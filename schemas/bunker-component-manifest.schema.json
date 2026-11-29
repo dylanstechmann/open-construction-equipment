@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/bunker-component-manifest.schema.json",
+  "title": "BUNKER-01 synthetic construction component manifest",
+  "description": "Synthetic component identity and one-time construction energy assumptions. Null records unknown energy. Use the producer's runtime validator for counts, unique component IDs and matching coverage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "exportId",
+    "exportType",
+    "projectId",
+    "status",
+    "sourceId",
+    "constructionAuthorized",
+    "physicalValidationPerformed",
+    "habitatDailyOperatingDemandIncluded",
+    "sparesStudyInput",
+    "provenance",
+    "sourceRevisionMethod",
+    "sources",
+    "components",
+    "unknownEnergyIds",
+    "counts",
+    "notice"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "exportId": {
+      "const": "BUNKER-01-COMPONENT-MANIFEST"
+    },
+    "exportType": {
+      "const": "SYNTHETIC_COMPONENT_MANIFEST_EXPORT"
+    },
+    "projectId": {
+      "const": "BUNKER-01"
+    },
+    "status": {
+      "const": "SYNTHETIC_UNREVIEWED"
+    },
+    "sourceId": {
+      "const": "BUNKER-01-SYNTHETIC-PLAN"
+    },
+    "constructionAuthorized": {
+      "const": false
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "habitatDailyOperatingDemandIncluded": {
+      "const": false
+    },
+    "sparesStudyInput": {
+      "const": true
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "sourceRevisionMethod": {
+      "const": "SHA-256 over UTF-8 canonical JSON (sorted keys, compact separators) of parsed source content; an integrity fingerprint, not a release or review status"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 3,
+      "items": false,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "sourceId": {
+                  "const": "BUNKER-01-SYNTHETIC-PLAN"
+                },
+                "canonicalPath": {
+                  "const": "examples/bunker/synthetic-bunker01.json"
+                },
+                "role": {
+                  "const": "ENERGY_ASSUMPTIONS"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "sourceId": {
+                  "const": "BUNKER-01-WORK-BREAKDOWN"
+                },
+                "canonicalPath": {
+                  "const": "projects/bunker01/construction/work-breakdown.csv"
+                },
+                "role": {
+                  "const": "WORK_PACKAGE_REGISTER"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "sourceId": {
+                  "const": "BUNKER-01-FLEET-REGISTER"
+                },
+                "canonicalPath": {
+                  "const": "projects/bunker01/construction/fleet-register.csv"
+                },
+                "role": {
+                  "const": "FLEET_REGISTER"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "unknownEnergyIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^B[WF]-[0-9]{3}$"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components",
+        "workPackages",
+        "fleetEntries",
+        "unknownEnergy"
+      ],
+      "properties": {
+        "components": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workPackages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fleetEntries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknownEnergy": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "notice": {
+      "type": "string",
+      "allOf": [
+        {
+          "pattern": "not zero"
+        },
+        {
+          "pattern": "no failure rates"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "canonicalPath",
+        "role",
+        "revision"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/text"
+        },
+        "canonicalPath": {
+          "$ref": "#/$defs/text"
+        },
+        "role": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind",
+        "name",
+        "revision",
+        "electricEnergy_kWh",
+        "energyUnknown",
+        "provenance"
+      ],
+      "properties": {
+        "componentId": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "work_package",
+            "fleet_entry"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^r[0-9]+$"
+        },
+        "electricEnergy_kWh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "energyUnknown": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "work_package"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "componentId": {
+                "pattern": "^BW-[0-9]{3}$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "componentId": {
+                "pattern": "^BF-[0-9]{3}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "energyUnknown": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "electricEnergy_kWh": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "electricEnergy_kWh": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

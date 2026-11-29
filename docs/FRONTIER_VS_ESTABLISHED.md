@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Frontier versus established — 2026-11-27
+# Frontier versus established — 2026-11-28
 
 This note separates reproducible host-software evidence from unresolved engineering and physical-work questions. It records agent-run checks for an AI-assisted personal hobby/learning project; it is not an owner review, engineering release, or physical validation record.
 
 ## Established: reproducible software, schema, and accounting behavior
 
-- `python3 tools/check_all.py` completed with `ALL CHECKS PASSED — SIMULATION ONLY`. Its Python suite reported **396 tests run, OK, 10 skipped**; the skips cover unavailable optional schema/physics tooling. Wheel smoke was explicitly skipped because preinstalled pip and setuptools 77+ were unavailable, and optional OpenSCAD rendering was not run.
+- `PYTHONDONTWRITEBYTECODE=1 /workspace/regen-workbench/.diagnosis-venv/bin/python3.12 -B tools/check_all.py` completed with `ALL CHECKS PASSED — SIMULATION ONLY`. Under **CPython 3.12.3 with jsonschema 4.25.1**, its Python suite reported **400 tests run, OK, 1 skipped**. All ten previously unavailable-jsonschema tests executed and passed; the sole remaining unit-test skip requires opt-in external tests and optional MuJoCo. Wheel smoke was explicitly skipped because preinstalled pip and setuptools 77+ were unavailable, and optional OpenSCAD rendering was not run.
 - The strict C++17 host suite reported **45 checks passed**. These are non-safety-rated host checks, not MCU, deployment, or independent protective-function evidence.
 - The current synthetic BUNKER-01 register produces a **246 kWh modeled-only construction-energy subtotal** from eight explicit assumptions. This is arithmetic coverage, not total construction energy.
 - The construction-energy export retains **14 work-package entries with unknown energy** and **BF-006 as the one fleet entry with unknown energy**. Unknown values remain `null`, not zero.
-- Repeated BUNKER-01 CLI runs produce byte-identical `result.json`, `schedule.svg`, and `construction-energy.json`. The strict export schema and runtime checks retain stable source/work-package/fleet IDs, parsed-content revision fingerprints, modeled values, and explicit unknowns.
+- Repeated BUNKER-01 CLI runs produce byte-identical `result.json`, `schedule.svg`, `construction-energy.json`, `component-manifest.json`, and `construction-resources.json`. The strict export schemas and runtime checks retain stable source/work-package/fleet IDs, parsed-content revision fingerprints, modeled values, and explicit unknowns. The component manifest covers 30 identities and all 15 unknown-energy IDs. The construction-resource export recomputes and exactly reconciles its quantities and nested energy against existing synthetic inputs and a shared parsed-plan revision.
 
 ## Frontier and not established
 
@@ -23,3 +23,54 @@ This note separates reproducible host-software evidence from unresolved engineer
 ## Update when evidence changes
 
 Update this note whenever reproducible evidence changes: record the exact source revision, command, test counts and skips, deterministic export totals, and explicit unknowns. Move a frontier item only with durable, scope-appropriate evidence and the required named human review; never promote software consistency into engineering adequacy, fabrication readiness, permission, physical validation, occupancy, or habitat sustainability.
+
+## Update — component manifest export (2026-11-27, agent-run)
+
+Added a `BUNKER-01-COMPONENT-MANIFEST` export to the bunker module and CLI:
+per-component identity (BW-/BF- IDs, names, r0 revisions, provenance blocks),
+modeled one-time construction energy with explicit null unknowns, and
+coverage counts. Focused BUNKER discovery reported 78 tests (3 optional skips)
+and the full `tools/check_all.py` run reported 400 tests with 11 optional skips
+and 45 firmware checks; dual CLI builds were byte-identical for all four
+BUNKER-01 artifacts.
+The manifest supplies no failure rates, repair times or spares quantities
+and authorizes no physical work; generated `component-manifest.json` build
+artifacts remain ignored rather than tracked source.
+
+
+## Update — optional JSON Schema closure (2026-11-28, agent-run)
+
+At HEAD `961e6d598c27c6a6e5b3364d493246cc449f9e48`, with the pre-existing working-tree changes preserved, the existing `/workspace/regen-workbench/.diagnosis-venv` environment supplied CPython 3.12.3 and jsonschema 4.25.1 without installation or network access. Focused BUNKER discovery ran **78 tests, OK, 0 skipped**; schema-filtered discovery ran **15 tests, OK, 0 skipped**, including all ten formerly skipped optional-jsonschema tests. Both generated component manifests validated as Draft 2020-12 against `schemas/bunker-component-manifest.schema.json`.
+
+The dual-run BUNKER artifacts remained byte-identical to the prior bytes. Their SHA-256 values are `435dd3223942f464e2bb5118522d60145b71572f8f1afe4c48dad675150eab36` (`result.json`), `472f3b64259fe078a0d81968f202adcaf03f629ec050afdf5d3b56a540171f74` (`schedule.svg`), `ff2c4115ba7adb5146dc4126fcc92994bfe9d7e89b3a9c9523ed1c2ddc858bac` (`construction-energy.json`), and `e295a1fd6c7e1519a96bbef4bf86736b5f6d16b393f0f9151eaa8df93b44c736` (`component-manifest.json`). No external CAD, rendering, or physics application was executed.
+
+## Update — construction-resource handoff (2026-11-28, agent-run)
+
+At unchanged HEAD `961e6d598c27c6a6e5b3364d493246cc449f9e48`, with the
+pre-existing BUNKER-01/component-manifest working-tree package preserved, the
+new producer artifact is `builds/bunker01/construction-resources.json` and its
+strict schema is `schemas/bunker-construction-resource.schema.json`. The
+verified 19,407-byte export has SHA-256
+`412a6bea0ca27b56fb70c8e7e6d8c8e621f544dac57de5fdcc4b2a25cf694c95`
+and parsed-plan revision
+`sha256:b60b2fff66a3a33058dfb475e4c63df46e0d4f01311834d955fffac93539fab9`.
+Its quantities and nested construction energy are runtime-reconciled; it adds
+no habitat load, site/location, water, price, or maintenance input.
+
+Using CPython 3.12.3 and jsonschema 4.25.1 from the existing diagnosis
+environment, focused BUNKER discovery ran **83 tests, OK, 0 skipped**. Full
+`tools/check_all.py` ran **405 tests, OK, 1 optional-MuJoCo skip**, passed
+repository validation (33 JSON and 19 CSV, no errors) and 45 firmware checks,
+and finished with `ALL CHECKS PASSED — SIMULATION ONLY`. Wheel smoke skipped
+because pip/setuptools 77+ were unavailable; OpenSCAD rendering and external
+CAD/physics applications were not run. Fresh dual CLI runs were byte-identical
+for all five artifacts. The previous four artifacts also matched their
+pre-change bytes and SHA-256 values exactly: result
+`435dd3223942f464e2bb5118522d60145b71572f8f1afe4c48dad675150eab36`, schedule
+`472f3b64259fe078a0d81968f202adcaf03f629ec050afdf5d3b56a540171f74`,
+construction energy
+`ff2c4115ba7adb5146dc4126fcc92994bfe9d7e89b3a9c9523ed1c2ddc858bac`,
+and component manifest
+`e295a1fd6c7e1519a96bbef4bf86736b5f6d16b393f0f9151eaa8df93b44c736`.
+All BG-001 through BG-015 remain unresolved; this is no physical validation,
+construction authorization, occupancy approval, or habitat integration.

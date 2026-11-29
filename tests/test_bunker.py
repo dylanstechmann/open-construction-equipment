@@ -19,8 +19,12 @@ from open_construction_equipment.bunker import (
     WorkPackage,
     QualityGate,
     bunker_result_json,
+    component_manifest_export,
+    component_manifest_json,
     construction_energy_export,
     construction_energy_json,
+    construction_resource_export,
+    construction_resource_json,
     calculate_energy,
     calculate_quantities,
     calculate_schedule,
@@ -31,6 +35,8 @@ from open_construction_equipment.bunker import (
     parse_bunker_input,
     plan_bunker,
     schedule_svg,
+    validate_component_manifest_export,
+    validate_construction_resource_export,
     write_bunker_outputs,
 )
 from open_construction_equipment.config import ConfigError
@@ -42,6 +48,7 @@ INPUT = ROOT / "examples/bunker/synthetic-bunker01.json"
 CONSTRUCTION = ROOT / "projects/bunker01/construction"
 SCHEMA = ROOT / "schemas/bunker-plan.schema.json"
 ENERGY_SCHEMA = ROOT / "schemas/bunker-construction-energy.schema.json"
+RESOURCE_SCHEMA = ROOT / "schemas/bunker-construction-resource.schema.json"
 
 
 class BunkerTests(unittest.TestCase):
@@ -82,6 +89,221 @@ class BunkerTests(unittest.TestCase):
 
     def registers_with_work(self, path):
         return load_bunker_registers(path, CONSTRUCTION / "quality-gates.csv", CONSTRUCTION / "fleet-register.csv")
+
+    def test_component_manifest_export_is_deterministic_and_covers_registers(self):
+        first = component_manifest_export(self.model, self.registers)
+        second = component_manifest_export(self.model, self.registers)
+        self.assertEqual(component_manifest_json(first), component_manifest_json(second))
+        self.assertEqual(first["counts"]["workPackages"], len(self.registers.packages))
+        self.assertEqual(first["counts"]["fleetEntries"], len(self.registers.fleet))
+        self.assertEqual(first["counts"]["components"],
+                         first["counts"]["workPackages"] + first["counts"]["fleetEntries"])
+        unknown = sorted(row["componentId"] for row in first["components"] if row["energyUnknown"])
+        self.assertEqual(first["unknownEnergyIds"], unknown)
+        self.assertEqual(first["counts"]["unknownEnergy"], len(unknown))
+        energy = construction_energy_export(self.model, self.registers)
+        self.assertEqual(first["unknownEnergyIds"],
+                         sorted(energy["unknownWorkPackageIds"] + energy["unknownFleetIds"]))
+        for row in first["components"]:
+            self.assertIn(row["kind"], {"work_package", "fleet_entry"})
+            self.assertTrue(row["revision"].startswith("r"))
+
+    def test_component_manifest_rejects_tampering_and_zeroed_unknowns(self):
+        export = component_manifest_export(self.model, self.registers)
+        drifted = copy.deepcopy(export)
+        drifted["counts"]["components"] += 1
+        with self.assertRaises(ConfigError):
+            validate_component_manifest_export(drifted)
+        zeroed = copy.deepcopy(export)
+        row = next(item for item in zeroed["components"] if item["energyUnknown"])
+        row["electricEnergy_kWh"] = 0
+        with self.assertRaises(ConfigError):
+            validate_component_manifest_export(zeroed)
+        dropped = copy.deepcopy(export)
+        dropped["unknownEnergyIds"] = []
+        with self.assertRaises(ConfigError):
+            validate_component_manifest_export(dropped)
+        duplicated = copy.deepcopy(export)
+        duplicated["components"].append(copy.deepcopy(duplicated["components"][0]))
+        with self.assertRaises(ConfigError):
+            validate_component_manifest_export(duplicated)
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema package unavailable")
+    def test_optional_component_manifest_jsonschema_validation(self):
+        import jsonschema
+
+        path = ROOT / "schemas/bunker-component-manifest.schema.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        export = component_manifest_export(self.model, self.registers)
+        validator.validate(export)
+
+        wrong_energy = copy.deepcopy(export)
+        unknown = next(row for row in wrong_energy["components"] if row["energyUnknown"])
+        unknown["electricEnergy_kWh"] = 0
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(wrong_energy)
+
+        wrong_order = copy.deepcopy(export)
+        wrong_order["sources"].reverse()
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(wrong_order)
+
+    def test_bunker_cli_writes_manifest_and_deterministic_outputs(self):
+        outputs = []
+        for name in ("cli-a", "cli-b"):
+            output = self.temp_path / name
+            environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
+            subprocess.run(
+                [sys.executable, "-m", "open_construction_equipment", "bunker",
+                 "--output-dir", str(output)],
+                capture_output=True, text=True, cwd=ROOT, env=environment, check=True,
+            )
+            outputs.append(tuple((output / artifact).read_bytes() for artifact in
+                                 ("result.json", "construction-energy.json", "component-manifest.json",
+                                  "construction-resources.json")))
+        self.assertEqual(outputs[0], outputs[1])
+        manifest = json.loads(outputs[0][2])
+        self.assertEqual(manifest["exportId"], "BUNKER-01-COMPONENT-MANIFEST")
+        self.assertEqual(manifest["counts"]["workPackages"], len(self.registers.packages))
+        self.assertEqual(manifest["counts"]["fleetEntries"], len(self.registers.fleet))
+        resources = json.loads(outputs[0][3])
+        self.assertEqual(resources, construction_resource_export(self.model, self.registers))
+        self.assertEqual(resources["exportId"], "BUNKER-01-CONSTRUCTION-RESOURCES")
+
+    def test_construction_resource_export_is_deterministic_and_reconciled(self):
+        first = construction_resource_export(self.model, self.registers)
+        second = construction_resource_export(self.model, self.registers)
+        self.assertEqual(construction_resource_json(first), construction_resource_json(second))
+        self.assertEqual(first["quantities"], calculate_quantities(self.model))
+        self.assertEqual(first["constructionEnergy"], construction_energy_export(self.model, self.registers))
+        self.assertEqual(first["quantityInputs"]["geometry"], self.data["geometry"])
+        self.assertEqual(first["quantityInputs"]["soilModel"], self.data["soilModel"])
+        self.assertEqual(first["quantityInputs"]["wasteModel"], self.data["wasteModel"])
+        self.assertEqual(first["planRevision"], first["constructionEnergy"]["sources"][0]["revision"])
+        self.assertEqual(first["sources"], first["constructionEnergy"]["sources"])
+        self.assertEqual(first["quantities"]["geometry"]["excavationVolume_m3"], 109.5)
+        self.assertEqual(first["quantities"]["concrete"]["grossVolume_m3"], 17.6625)
+        self.assertEqual(first["quantities"]["concrete"]["theoreticalAdjustedVolume_m3"], 18.545625)
+        self.assertEqual(first["quantities"]["earthworks"]["nominalCompactedBackfillVolume_m3"], 57.0375)
+        self.assertAlmostEqual(first["quantities"]["waterproofing"]["netArea_m2"], 62.95)
+        self.assertEqual(first["constructionEnergy"]["modeledOnlySubtotal_kWh"], 246)
+        self.assertEqual(first["constructionEnergy"]["unknownWorkPackageCount"], 14)
+        self.assertEqual(first["constructionEnergy"]["unknownFleetIds"], ["BF-006"])
+        self.assertEqual(first["unresolvedGateIds"], [f"BG-{index:03d}" for index in range(1, 16)])
+
+    def test_fractional_energy_reconciles_each_group_against_its_assumptions(self):
+        # The final two assumptions share a fleet but belong to distinct packages.
+        first, second, third = (self.data["energyAssumptions"][i] for i in (0, -2, -1))
+        for row, value in zip((first, second, third), (0.3, 0.1, 0.2)):
+            row["electricEnergy_kWh"] = value
+        self.data["energyAssumptions"] = [first, second, third]
+        model = parse_bunker_input(self.data)
+        export = construction_resource_export(model, self.registers)
+        energy = export["constructionEnergy"]
+        self.assertEqual(energy["modeledOnlySubtotal_kWh"], 0.6)
+        fleet = next(row for row in energy["fleet"] if row["fleetId"] == second["fleetId"])
+        self.assertEqual(fleet["electricEnergy_kWh"], 0.1 + 0.2)
+
+        for target, key, value in ((energy, "modeledOnlySubtotal_kWh", 0.6000000000000001),
+                                   (fleet, "electricEnergy_kWh", 0.3)):
+            with self.subTest(key=key):
+                original = target[key]
+                target[key] = value
+                with self.assertRaisesRegex(ConfigError, "subtotal"):
+                    construction_resource_json(export)
+                target[key] = original
+
+    def test_construction_resource_export_rejects_tampering_and_drift(self):
+        original = construction_resource_export(self.model, self.registers)
+        attacks = []
+        quantity = copy.deepcopy(original)
+        quantity["quantities"]["geometry"]["excavationVolume_m3"] = 0
+        attacks.append(quantity)
+        inputs = copy.deepcopy(original)
+        inputs["quantityInputs"]["geometry"]["internalLength_m"] = 5
+        attacks.append(inputs)
+        revision = copy.deepcopy(original)
+        revision["planRevision"] = "sha256:" + "0" * 64
+        attacks.append(revision)
+        unknown = copy.deepcopy(original)
+        row = next(row for row in unknown["constructionEnergy"]["workPackages"]
+                   if row["estimateStatus"] == "UNKNOWN")
+        row["electricEnergy_kWh"] = 0
+        attacks.append(unknown)
+        energy = copy.deepcopy(original)
+        energy["constructionEnergy"]["modeledOnlySubtotal_kWh"] = 0
+        attacks.append(energy)
+        extra = copy.deepcopy(original)
+        extra["siteLocation"] = "prohibited"
+        attacks.append(extra)
+        for index, export in enumerate(attacks):
+            with self.subTest(attack=index):
+                with self.assertRaises(ConfigError):
+                    validate_construction_resource_export(export)
+
+    def test_construction_resource_rejects_multilevel_plan_source(self):
+        export = construction_resource_export(self.model, self.registers)
+        multilevel_path = "examples/bunker/synthetic-bunker01-multilevel.json"
+        swapped = copy.deepcopy(export)
+        swapped["sources"][0]["canonicalPath"] = multilevel_path
+        swapped["constructionEnergy"]["sources"][0]["canonicalPath"] = multilevel_path
+        with self.assertRaisesRegex(ConfigError, "canonicalPath must be"):
+            validate_construction_resource_export(swapped)
+        with self.assertRaises(ConfigError):
+            construction_resource_json(swapped)
+
+    def test_construction_resource_false_boundary_flags_cannot_be_enabled(self):
+        export = construction_resource_export(self.model, self.registers)
+        self.assertEqual(export["status"], "SYNTHETIC_UNREVIEWED")
+        self.assertEqual(export["resourceScope"], "ONE_TIME_CONSTRUCTION_ONLY")
+        self.assertEqual(export["readinessStatus"], "BLOCKED_UNRESOLVED_HUMAN_GATES")
+        for key in ("constructionAuthorized", "physicalValidationPerformed", "habitatDailyOperatingDemandIncluded"):
+            self.assertIs(export[key], False)
+            tampered = copy.deepcopy(export)
+            tampered[key] = True
+            with self.subTest(flag=key), self.assertRaisesRegex(ConfigError, "must be false"):
+                construction_resource_json(tampered)
+
+    def test_construction_resource_schema_and_runtime_strictness_agree(self):
+        schema = json.loads(RESOURCE_SCHEMA.read_text(encoding="utf-8"))
+        export = construction_resource_export(self.model, self.registers)
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(set(schema["required"]), set(export))
+        self.assertTrue(set(export).issubset(schema["properties"]))
+        self.assertEqual(set(schema["properties"]) - set(schema["required"]),
+                         {"levelCount", "habitable", "nonHabitable", "constructionBlocked", "verticalTransportEnergy"})
+        for section in schema["properties"]["quantityInputs"]["properties"].values():
+            if "$ref" not in section:
+                self.assertFalse(section["additionalProperties"])
+        for section in schema["properties"]["quantities"]["properties"].values():
+            if "$ref" not in section:
+                self.assertFalse(section["additionalProperties"])
+        export["unexpectedPrivateCoordinate"] = None
+        with self.assertRaisesRegex(ConfigError, "unknown fields"):
+            construction_resource_json(export)
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema package unavailable")
+    def test_optional_construction_resource_jsonschema_validation(self):
+        import jsonschema
+        schema = json.loads(RESOURCE_SCHEMA.read_text(encoding="utf-8"))
+        export = construction_resource_export(self.model, self.registers)
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        validator.validate(export)
+        for key in ("constructionAuthorized", "physicalValidationPerformed", "habitatDailyOperatingDemandIncluded"):
+            tampered = copy.deepcopy(export)
+            tampered[key] = True
+            with self.subTest(flag=key), self.assertRaises(jsonschema.ValidationError):
+                validator.validate(tampered)
+        tampered = copy.deepcopy(export)
+        tampered["constructionEnergy"]["unknownFleetIds"] = []
+        with self.assertRaises(ConfigError):
+            construction_resource_json(tampered)
+        tampered["unexpected"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(tampered)
 
     def test_external_excavation_geometry_matches_independent_arithmetic(self):
         values = calculate_quantities(self.model)["geometry"]
@@ -868,9 +1090,12 @@ class BunkerTests(unittest.TestCase):
         self.assertEqual(project["project"]["version"], "0.5.0")
         data_files = project["tool"]["setuptools"]["data-files"]
         prefix = "share/open-construction-equipment/"
-        self.assertEqual(data_files[prefix + "examples/bunker"], ["examples/bunker/synthetic-bunker01.json"])
+        self.assertEqual(data_files[prefix + "examples/bunker"], [
+            "examples/bunker/synthetic-bunker01.json",
+            "examples/bunker/synthetic-bunker01-multilevel.json",
+        ])
         self.assertEqual(data_files[prefix + "projects/bunker01"], ["projects/bunker01/site-inputs.json"])
-        self.assertEqual(len(data_files[prefix + "projects/bunker01/construction"]), 3)
+        self.assertEqual(len(data_files[prefix + "projects/bunker01/construction"]), 4)
 
 
 if __name__ == "__main__":

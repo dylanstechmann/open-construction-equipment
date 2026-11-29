@@ -136,9 +136,11 @@ def main(argv: list[str] | None = None) -> int:
                 raise RuntimeError("wheel lacks installed synthetic analysis input")
             required_bunker_data = (
                 "examples/bunker/synthetic-bunker01.json",
+                "examples/bunker/synthetic-bunker01-multilevel.json",
                 "projects/bunker01/construction/work-breakdown.csv",
                 "projects/bunker01/construction/quality-gates.csv",
                 "projects/bunker01/construction/fleet-register.csv",
+                "projects/bunker01/construction/robot-interface-register.csv",
                 "projects/bunker01/site-inputs.json",
             )
             for relative in required_bunker_data:
@@ -212,6 +214,36 @@ def main(argv: list[str] | None = None) -> int:
                 or any(row["electricEnergy_kWh"] is not None for row in unknown_packages + unknown_fleet)
                 or bunker_energy["habitatDailyOperatingDemandIncluded"]):
             raise RuntimeError("installed bunker construction-energy export has invalid coverage or scope")
+        bunker_dir = run_dir / "builds/bunker01"
+        manifest = json.loads((bunker_dir / "component-manifest.json").read_text(encoding="utf-8"))
+        unknown_ids = sorted(row["packageId"] for row in unknown_packages) + [
+            row["fleetId"] for row in unknown_fleet
+        ]
+        if (manifest["unknownEnergyIds"] != sorted(unknown_ids)
+                or manifest["constructionAuthorized"] or manifest["physicalValidationPerformed"]
+                or manifest["habitatDailyOperatingDemandIncluded"]):
+            raise RuntimeError("installed bunker component manifest has invalid coverage or scope")
+        resources = json.loads((bunker_dir / "construction-resources.json").read_text(encoding="utf-8"))
+        if (resources["quantities"] != bunker["quantities"]
+                or resources["constructionEnergy"] != bunker_energy
+                or resources["planRevision"] != bunker_energy["sources"][0]["revision"]
+                or resources["unresolvedGateIds"] != bunker["unresolvedGateIds"]
+                or resources["constructionAuthorized"] or resources["physicalValidationPerformed"]
+                or resources["habitatDailyOperatingDemandIncluded"]):
+            raise RuntimeError("installed bunker construction resources have invalid reconciliation or scope")
+        _run([str(oce), "bunker", "--multilevel", "--json"], cwd=run_dir, env=installed_env)
+        multilevel = json.loads(
+            (bunker_dir / "construction-resources-multilevel.json").read_text(encoding="utf-8")
+        )
+        if (multilevel["exportId"] != "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL"
+                or multilevel["levelCount"] != 3
+                or len(multilevel["quantities"]["multilevel"]["levels"]) != 3
+                or multilevel["verticalTransportEnergy"]["estimateStatus"] != "MODELED_SYNTHETIC"
+                or multilevel["constructionEnergy"]["unknownWorkPackageCount"] != 14
+                or multilevel["constructionAuthorized"] or multilevel["physicalValidationPerformed"]
+                or multilevel["habitable"] or not multilevel["nonHabitable"]
+                or not multilevel["constructionBlocked"]):
+            raise RuntimeError("installed bunker multilevel resources have invalid coverage or scope")
         maintenance = json.loads(_run([str(oce), "maintenance", "--json"], cwd=run_dir, env=installed_env))
         if maintenance["summary"]["total"] != 20:
             raise RuntimeError("installed maintenance data is incomplete")

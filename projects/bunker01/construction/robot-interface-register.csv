@@ -1,0 +1,23 @@
+task_id,work_package,role_class,autonomy_class,evidence_status,human_gate,notes
+RI-001,BW-001,human,manual,concept,,Owner and responsible design leads define scope; no robot role.
+RI-002,BW-002,human,manual,concept,BG-001,Legal and permit pathway remains human-led; no robot role.
+RI-003,BW-003,human,manual,concept,BG-002,Geotechnical investigation remains qualified specialist work; no robot role.
+RI-004,BW-004,human,manual,concept,BG-002,Official utility locates remain authorized human work; no robot role.
+RI-005,BW-005,wheeled-concept,supervised-sim-concept,concept,BG-002;BG-003,Future positioning rover concept only; qualified surveyor remains responsible; no field capability claim.
+RI-006,BW-006,human,manual,concept,BG-002;BG-003;BG-004;BG-007,Design and excavation planning remain human specialist work; no robot role.
+RI-007,BW-007,human,manual,concept,BG-002;BG-003;BG-005;BG-006;BG-007,Temporary facilities and exclusion zones remain human-led; no robot role.
+RI-008,BW-008,tracked-concept,supervised-sim-concept,concept,BG-002;BG-003;BG-005;BG-006;BG-007,Future electric excavator concept only; competent excavation person and engineered support remain mandatory; no autonomy claim.
+RI-009,BW-009,wheeled-concept,supervised-sim-concept,concept,BG-006;BG-007,Future electric hauler concept only; competent supervision and lawful spoil handling remain human-led; no autonomy claim.
+RI-010,BW-010,human,manual,concept,BG-005;BG-006;BG-007,Drainage and foundation preparation remain specialist human work; no robot role.
+RI-011,BW-011,human,manual,concept,BG-005;BG-006,Formwork and reinforcement remain specialist human work; no robot role.
+RI-012,BW-012,human,manual,concept,BG-005;BG-006,Embeds and service penetrations remain specialist human work; no robot role.
+RI-013,BW-013,human,manual,concept,BG-005;BG-006,Lifting and preplacement inspection remain human hold points; no robot role.
+RI-014,BW-014,human,manual,concept,BG-005;BG-008;BG-009,Concrete placement testing and curing remain specialist human work; no robot role.
+RI-015,BW-015,humanoid-concept,teleop-concept,concept,BG-009;BG-010,"Digital humanoid concept only for future confined-space valve operation and tool handoff; specialist work and inspection remain human-led; no capability, fabrication, safety or autonomy claim."
+RI-016,BW-016,tracked-concept,supervised-sim-concept,concept,BG-010;BG-011,Future electric compactor concept only; specialist inspection remains mandatory; no autonomy claim.
+RI-017,BW-017,human,manual,concept,BG-009;BG-010;BG-011,Entrance security and escape hardware remain specialist human work; no robot role.
+RI-018,BW-018,human,manual,concept,BG-010;BG-012,Power and grounding fit-out remain qualified human electrical work; no robot role.
+RI-019,BW-019,humanoid-concept,teleop-concept,concept,BG-010;BG-012,"Digital humanoid concept only for future inspection carry and tool handoff; qualified systems specialists remain responsible; no capability, fabrication, safety or autonomy claim."
+RI-020,BW-020,humanoid-concept,supervised-sim-concept,concept,BG-010;BG-012,"Digital humanoid concept only for future inspection carry and sensor placement; commissioning authorities remain responsible; no capability, fabrication, safety or autonomy claim."
+RI-021,BW-021,human,manual,concept,BG-011;BG-012;BG-013,Final authority acceptance and handover remain human decisions; no robot role.
+RI-022,BW-022,human,manual,concept,BG-013;BG-014,Final use classification and closeout remain human decisions; no robot role.

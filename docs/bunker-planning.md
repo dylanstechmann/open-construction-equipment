@@ -113,6 +113,11 @@ Only eight explicitly listed package/fleet pairs carry synthetic electric-energy
 | BW-020 | BF-008 | 6 |
 | **Modeled-only sum** | | **246** |
 
+The modeled subtotal uses the sum of the work-package subtotals. Each fleet row
+also reconciles with its own assumptions. For fractional kWh, summing rounded
+fleet subtotals can produce a different final binary digit because the fleet and
+work-package views group the same assumptions differently.
+
 Every package appears in `energy.byPackage`; an unmodeled package has `null`, **not zero**. `modeledPackageIds`, `unmodeledPackageIds`, `modeledFleetIds`, and `unmodeledFleetIds` make coverage explicit. The 246 kWh sum is not total project energy. No unmodeled task/fleet energy, peak power, charger size, charging schedule, cost, tariff, date, or autonomous-readiness percentage is inferred.
 
 The versioned `constructionEnergy` object is also written standalone as `construction-energy.json`. Its eight assumptions retain their package/fleet IDs, values, basis and synthetic provenance. All 22 work packages and all eight fleet entries have `estimateStatus`; the 14 unmodeled packages and BF-006 have `electricEnergy_kWh:null`, never zero. Stable source IDs link each row to a source record with a SHA-256 revision fingerprint of canonical parsed content. These fingerprints provide change provenance, not Git revisions, releases or reviews. `energyScope:ONE_TIME_CONSTRUCTION_ONLY` and `habitatDailyOperatingDemandIncluded:false` keep the 246 kWh modeled-only subtotal out of habitat daily operating demand. The strict output envelope is `schemas/bunker-construction-energy.schema.json`; runtime serialization also rejects zeroed unknowns, inconsistent totals/coverage and malformed provenance.
@@ -128,7 +133,7 @@ PYTHONPATH=src python3 -m open_construction_equipment bunker   --input examples/
 
 After installation, use `oce bunker` with the same options and no checkout paths. Defaults resolve canonical installed resources. Controlled input/register failures print `ERROR: ...` and exit 2 without a traceback.
 
-Outputs are ignored `builds/bunker01/result.json`, `builds/bunker01/construction-energy.json` and self-contained `builds/bunker01/schedule.svg`. The SVG shows package IDs, relative durations, autonomy classes, ordinary and dashed hypothetical gate-evidence connectors, zero-duration gates, and prominent blocking language. Deterministic measured label columns, wrapped names, variable row heights, compact hour formatting, a dynamic banner, and a bounded critical-path footer prevent fixed-column overlaps. All three artifacts are deterministic and contain no actual dates or locations.
+Outputs are ignored `builds/bunker01/result.json`, `builds/bunker01/construction-energy.json`, `builds/bunker01/component-manifest.json`, `builds/bunker01/construction-resources.json` and self-contained `builds/bunker01/schedule.svg`. The SVG shows package IDs, relative durations, autonomy classes, ordinary and dashed hypothetical gate-evidence connectors, zero-duration gates, and prominent blocking language. Deterministic measured label columns, wrapped names, variable row heights, compact hour formatting, a dynamic banner, and a bounded critical-path footer prevent fixed-column overlaps. All five artifacts are deterministic and contain no actual dates or locations.
 
 The result's versioned `evidenceHandoff` is a synthetic reference manifest, not an evidence store or acceptance record. It carries canonical BW/BG IDs, package evidence statuses and gate statuses while naming the CSV registers as authoritative; it does not copy gate requirements or acceptance authority. `constructionAuthorized`, `physicalValidationPerformed`, and `humanAcceptancePerformed` remain `false`. Synthetic evidence references are separate from human acceptance and assert neither evidence completion nor gate acceptance.
 
@@ -159,3 +164,151 @@ Default result excerpt:
 Every result unconditionally states `constructionAuthorized:false`, `physicalValidationPerformed:false`, `readinessStatus:BLOCKED_UNRESOLVED_HUMAN_GATES`, and all unresolved `BG-001`–`BG-015` IDs. No input flag can override this baseline. All gate decision, reviewer, signature, and evidence fields must remain blank while unresolved; site inputs remain null/`TBD`.
 
 Passing calculations, tests, schemas, SVG generation, or wheel smoke is software consistency evidence only. It performs no physical validation, accepts no gate, designs no protective system, resolves no permit, and authorizes no actual construction or autonomous operation.
+
+
+## Construction-resource handoff
+
+`construction_resource_export` and the CLI's fifth artifact,
+`construction-resources.json`, combine the exact `calculate_quantities()` result
+with the exact standalone `constructionEnergy` export. The `quantityInputs`
+object retains only the existing geometry, soil and waste inputs and their
+synthetic provenance. `planRevision` repeats the parsed-plan SHA-256 fingerprint
+from the ordered source records; runtime validation requires those records to
+match the nested energy export exactly, recomputes every quantity from the
+retained inputs, and rejects any quantity, energy, revision or provenance drift.
+
+The portable envelope is
+[schemas/bunker-construction-resource.schema.json](../schemas/bunker-construction-resource.schema.json),
+a strict Draft 2020-12 schema with unknown-field rejection throughout its own
+objects and the embedded construction-energy schema. Its fixed identity is
+`BUNKER-01-CONSTRUCTION-RESOURCES`, with
+`resourceScope:ONE_TIME_CONSTRUCTION_ONLY`, `status:SYNTHETIC_UNREVIEWED`, all
+15 unresolved BG IDs, and false construction-authorization,
+physical-validation and habitat-daily-demand flags. It adds no physical design
+values, site/location fields, water or price data, maintenance scenario, or
+habitat operating loads. Unknown construction energy remains `null`, not zero;
+the 246 kWh value remains a modeled-only subtotal rather than total project
+energy.
+
+For a downstream consumer, copy `construction-resources.json` byte-for-byte and
+record its SHA-256 digest and schema path. The producer performs no habitat
+integration. Generating or validating this handoff is software consistency
+evidence only and does not resolve a BG gate or authorize construction.
+
+## Component manifest export
+
+`component_manifest_export` — also written by the `bunker` CLI beside the
+existing outputs — lists every work package and fleet entry as a component:
+ID, name, `r0` revision, provenance block, and the one-time construction
+energy with `null` where it is unknown, never zero. The register supplies no
+failure rates, repair times or spares quantities, so this is component
+identity for a future spares study, not a maintenance scenario and not a
+parts list. Existing outputs are unchanged, and every export passes
+`validate_component_manifest_export`. The
+[component manifest schema](../schemas/bunker-component-manifest.schema.json)
+describes the portable structure. The runtime validator also checks that
+component IDs are unique and that the declared counts and unknown IDs match
+the component rows.
+
+For the Habitat Resource Sandbox site comparison, generate the manifest in
+a scratch directory and record the digest of the exported bytes.
+
+```sh
+exchange_dir=$(mktemp -d)
+PYTHONPATH=src python3 -B -m open_construction_equipment bunker \
+  --output-dir "$exchange_dir"
+sha256sum "$exchange_dir/component-manifest.json"
+```
+
+Transfer the manifest as an explicit input to the habitat comparison with
+`--equipment-manifest` and use the recorded hex digest with
+`--expect-equipment-sha256`. Copy the JSON file byte-for-byte between project
+containers. The comparison records work-package and fleet coverage and
+lists unknown-energy IDs with the manifest provenance. Its site operating
+budgets and maintenance fixtures have their own sources.
+
+## Multi-level synthetic variant
+
+The opt-in multi-level variant is declared in
+`examples/bunker/synthetic-bunker01-multilevel.json` and written by
+`PYTHONPATH=src python3 -m open_construction_equipment bunker --multilevel`.
+It is a synthetic stacked-level concept inspired by vertical-habitat fiction
+(Silo). It is **not a habitable design and not construction-ready**; all
+`BG-001`–`BG-015` gates remain unresolved, and site-specific geotechnical and
+structural engineering, excavation protection, permits and qualified
+inspections remain mandatory.
+
+The declaration repeats the same synthetic base geometry, soil, waste and
+package/fleet energy assumptions and adds only explicit synthetic circulation assumptions:
+`levelCount`, a rectangular lift shaft, an egress stair, and a nullable
+per-level vertical-transport energy. The shaft and stair are assumed to be
+inside the external enclosure footprint. There are no opening deductions,
+reinforcement estimates, stair-incline corrections, egress analysis or
+structural design.
+
+Define `N = levelCount`, `Hm = tf + Hi`, `H = N Hm + tr`, and the declared
+shaft/stair values `Ls, Ws, ts` (internal length, width, wall thickness),
+`wst, rfl, tst` (stair clear width, horizontal run per flight, waist thickness),
+and `aland, tland` (landing area and thickness). The exported arithmetic is:
+
+```text
+Vfloor,total = N Le We tf
+Vroof        = Le We tr
+Vwalls,total = N (Le We Hi - Li Wi Hi)
+Vshaft       = N ((Ls + 2ts)(Ws + 2ts) - Ls Ws) Hm
+Vstair,flight  = N wst rfl tst
+Vstair,landing = N aland tland
+Vgross = Vfloor,total + Vroof + Vwalls,total + Vshaft + Vstair,flight + Vstair,landing
+Vconcrete_theoretical_adjusted = Vgross (1 + wc)
+```
+
+Excavation, drainage, displacement, backfill, spoil and external waterproofing
+use the same single-prism conventions as the single-level model with `H` as the
+total stacked height. Per-level rows expose the floor slab, wall shell, shaft
+segment, stair flight and landing volumes; only the top level carries the roof.
+
+`verticalTransportEnergy` is a separate synthetic allowance. If
+`electricEnergyPerLevel_kWh` is declared, the modeled total is
+`N * electricEnergyPerLevel_kWh`; if it is `null`, both the per-level and total
+values are `null` and `estimateStatus` is `UNKNOWN`, never zero. This allowance
+is excluded from the `constructionEnergy` package/fleet subtotal and is not
+total project energy.
+
+The artifact is `builds/bunker01/construction-resources-multilevel.json` with
+`exportId:BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL`, `habitable:false`,
+`nonHabitable:true`, `constructionBlocked:true`, all 15 unresolved gate IDs, a fourth
+`MULTILEVEL_DECLARATION` source fingerprint, and the same package/fleet
+`constructionEnergy` payload bound to the multilevel plan source. The
+multilevel export binds both its base plan and its
+declaration to `synthetic-bunker01-multilevel.json`, so the nested energy
+source path is that input; the single-level export remains bound to
+`synthetic-bunker01.json`. The default single-level path is unchanged and its
+five artifacts remain byte-identical.
+
+`schemas/bunker-construction-resource.schema.json` is extended with
+backward-compatible optional fields: `levelCount`, `habitable`,
+`nonHabitable`, `constructionBlocked`, `quantityInputs.multilevel`, `quantities.multilevel`,
+optional circulation concrete fields, and `verticalTransportEnergy`; its
+`exportId`/`exportType` accept both variants and `sources` may carry the fourth
+declaration record. Existing single-level exports still validate.
+
+## Robot and humanoid task-interface register
+
+`projects/bunker01/construction/robot-interface-register.csv` maps each work
+package `BW-001`–`BW-022` to a candidate operator role (`human`,
+`wheeled-concept`, `tracked-concept`, or `humanoid-concept`) and autonomy class
+(`manual`, `teleop-concept`, or `supervised-sim-concept`). Every row remains
+`concept` or `TBD`, and the referenced human gates remain `UNRESOLVED`. The
+register contains no coordinates, addresses or site identifiers.
+
+Humanoid rows are digital concepts for future research/construction operations
+such as inspection carry, tool handoff and valve operation in confined spaces.
+They make no capability, fabrication, safety or autonomy claims. The register is
+a planning cross-reference, not a robot specification, task allocation,
+procurement list or authorization.
+
+Link-only cross-references: the sibling
+[`uniStemCourseSimulators`](https://github.com/dylanstechmann/uniStemCourseSimulators)
+robotics course (a later wave adds the lesson), and the sibling
+[`machine-cad-agent` Pocket Pal](https://dylanstechmann.github.io/machine-cad-agent/)
+digital humanoid concept. No text, CAD or data is copied.

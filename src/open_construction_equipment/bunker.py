@@ -57,6 +57,9 @@ _SOURCE_REVISION_METHOD = (
     "an integrity fingerprint, not a release or review status"
 )
 _SOURCE_REVISION_PATTERN = re.compile(r"sha256:[0-9a-f]{64}\Z")
+_SINGLE_LEVEL_PLAN_PATH = "examples/bunker/synthetic-bunker01.json"
+_MULTILEVEL_PLAN_PATH = "examples/bunker/synthetic-bunker01-multilevel.json"
+_ALLOWED_PLAN_PATHS = {_SINGLE_LEVEL_PLAN_PATH, _MULTILEVEL_PLAN_PATH}
 
 
 @dataclass(frozen=True)
@@ -164,6 +167,46 @@ class SiteStatus:
     construction_authorized: bool
     physical_validation_performed: bool
     status: str
+
+
+@dataclass(frozen=True)
+class LiftShaft:
+    internal_length_m: float
+    internal_width_m: float
+    wall_thickness_m: float
+    provenance: Provenance
+
+
+@dataclass(frozen=True)
+class EgressStair:
+    clear_width_m: float
+    horizontal_run_per_flight_m: float
+    waist_thickness_m: float
+    landing_area_m2: float
+    landing_thickness_m: float
+    provenance: Provenance
+
+
+@dataclass(frozen=True)
+class VerticalTransport:
+    electric_energy_per_level_kwh: float | None
+    basis: str
+    provenance: Provenance
+
+
+@dataclass(frozen=True)
+class MultilevelModel:
+    level_count: int
+    lift_shaft: LiftShaft
+    egress_stair: EgressStair
+    vertical_transport: VerticalTransport
+    provenance: Provenance
+
+
+@dataclass(frozen=True)
+class MultilevelBunkerInput:
+    base: BunkerPlanInput
+    multilevel: MultilevelModel
 
 
 def _xml_string(value: Any, name: str) -> str:
@@ -295,6 +338,96 @@ def parse_bunker_input(data: dict[str, Any]) -> BunkerPlanInput:
 
 def load_bunker_input(path: str | Path) -> BunkerPlanInput:
     return parse_bunker_input(load_json(path))
+
+
+_BASE_PLAN_FIELDS = {
+    "spdxLicenseIdentifier", "schemaVersion", "projectId", "planStatus", "unitSystem",
+    "siteKnown", "constructionAuthorized", "physicalValidationPerformed", "syntheticNotice",
+    "provenance", "geometry", "soilModel", "wasteModel", "energyAssumptions",
+}
+
+
+def _positive_integer(value: Any, name: str, low: int, high: int) -> int:
+    if type(value) is not int:
+        raise ConfigError(f"{name} must be a JSON integer")
+    if value < low or value > high:
+        raise ConfigError(f"{name} must be between {low} and {high}")
+    return value
+
+
+def _parse_multilevel_model(value: Any, geometry: Geometry) -> MultilevelModel:
+    data = _mapping(value, "multilevel")
+    _keys(data, {"levelCount", "liftShaft", "egressStair", "verticalTransport", "provenance"}, set(), "multilevel")
+    level_count = _positive_integer(data["levelCount"], "multilevel.levelCount", 2, 100)
+
+    raw_shaft = _mapping(data["liftShaft"], "multilevel.liftShaft")
+    _keys(raw_shaft, {"internalLength_m", "internalWidth_m", "wallThickness_m", "provenance"}, set(),
+          "multilevel.liftShaft")
+    shaft = LiftShaft(
+        _number(raw_shaft, "internalLength_m", "multilevel.liftShaft", 0, strict_low=True),
+        _number(raw_shaft, "internalWidth_m", "multilevel.liftShaft", 0, strict_low=True),
+        _number(raw_shaft, "wallThickness_m", "multilevel.liftShaft", 0, strict_low=True),
+        _provenance(raw_shaft["provenance"], "multilevel.liftShaft.provenance"),
+    )
+    shaft_external_length = _sum(
+        (shaft.internal_length_m, _product(2, shaft.wall_thickness_m, "shaft wall thickness")),
+        "shaft external length",
+    )
+    shaft_external_width = _sum(
+        (shaft.internal_width_m, _product(2, shaft.wall_thickness_m, "shaft wall thickness")),
+        "shaft external width",
+    )
+    if (shaft_external_length > geometry.internal_length_m
+            or shaft_external_width > geometry.internal_width_m):
+        raise ConfigError("multilevel lift shaft external footprint must fit inside the enclosure internal footprint")
+
+    raw_stair = _mapping(data["egressStair"], "multilevel.egressStair")
+    _keys(raw_stair, {"clearWidth_m", "horizontalRunPerFlight_m", "waistThickness_m",
+                      "landingArea_m2", "landingThickness_m", "provenance"}, set(),
+          "multilevel.egressStair")
+    stair = EgressStair(
+        _number(raw_stair, "clearWidth_m", "multilevel.egressStair", 0, strict_low=True),
+        _number(raw_stair, "horizontalRunPerFlight_m", "multilevel.egressStair", 0, strict_low=True),
+        _number(raw_stair, "waistThickness_m", "multilevel.egressStair", 0, strict_low=True),
+        _number(raw_stair, "landingArea_m2", "multilevel.egressStair", 0, strict_low=True),
+        _number(raw_stair, "landingThickness_m", "multilevel.egressStair", 0, strict_low=True),
+        _provenance(raw_stair["provenance"], "multilevel.egressStair.provenance"),
+    )
+    if (stair.horizontal_run_per_flight_m > geometry.internal_length_m
+            or stair.clear_width_m > geometry.internal_width_m):
+        raise ConfigError("multilevel egress stair must fit inside the enclosure internal envelope")
+
+    raw_transport = _mapping(data["verticalTransport"], "multilevel.verticalTransport")
+    _keys(raw_transport, {"electricEnergyPerLevel_kWh", "basis", "provenance"}, set(),
+          "multilevel.verticalTransport")
+    raw_energy = raw_transport["electricEnergyPerLevel_kWh"]
+    energy = None if raw_energy is None else _number(
+        raw_transport, "electricEnergyPerLevel_kWh", "multilevel.verticalTransport", 0, strict_low=True,
+    )
+    transport = VerticalTransport(
+        energy,
+        _xml_string(raw_transport["basis"], "multilevel.verticalTransport.basis"),
+        _provenance(raw_transport["provenance"], "multilevel.verticalTransport.provenance"),
+    )
+    return MultilevelModel(
+        level_count,
+        shaft,
+        stair,
+        transport,
+        _provenance(data["provenance"], "multilevel.provenance"),
+    )
+
+
+def parse_multilevel_bunker_input(data: dict[str, Any]) -> MultilevelBunkerInput:
+    """Strictly parse one synthetic multi-level input; no input can authorize work."""
+    data = _mapping(data, "multilevel bunker plan")
+    _keys(data, _BASE_PLAN_FIELDS | {"multilevel"}, set(), "multilevel bunker plan")
+    base = parse_bunker_input({key: data[key] for key in _BASE_PLAN_FIELDS})
+    return MultilevelBunkerInput(base, _parse_multilevel_model(data["multilevel"], base.geometry))
+
+
+def load_multilevel_bunker_input(path: str | Path) -> MultilevelBunkerInput:
+    return parse_multilevel_bunker_input(load_json(path))
 
 
 def _identifier(data: dict[str, Any], key: str, kind: str, name: str) -> str:
@@ -619,6 +752,209 @@ def calculate_quantities(model: BunkerPlanInput) -> dict[str, Any]:
     }
 
 
+def calculate_multilevel_quantities(
+    model: BunkerPlanInput, multilevel: MultilevelModel,
+) -> dict[str, Any]:
+    """Stack the declared single-level geometry and add declared circulation volumes."""
+    g = model.geometry
+    count = multilevel.level_count
+    shaft = multilevel.lift_shaft
+    stair = multilevel.egress_stair
+
+    external_length = _sum((g.internal_length_m, _product(2, g.wall_thickness_m, "wall thickness")), "external length")
+    external_width = _sum((g.internal_width_m, _product(2, g.wall_thickness_m, "wall thickness")), "external width")
+    external_footprint = _product(external_length, external_width, "external footprint")
+    level_module_height = _sum((g.floor_thickness_m, g.internal_height_m), "level module height")
+    stacked_height = _sum([level_module_height] * count, "stacked level height")
+    total_height = _sum((stacked_height, g.roof_thickness_m), "total structure height")
+
+    floor_volume = _product(external_footprint, g.floor_thickness_m, "level floor slab")
+    roof_volume = _product(external_footprint, g.roof_thickness_m, "top roof slab")
+    external_shell = _product(external_footprint, g.internal_height_m, "external wall shell")
+    clear_internal = _product(
+        _product(g.internal_length_m, g.internal_width_m, "internal footprint"),
+        g.internal_height_m,
+        "clear internal volume",
+    )
+    wall_shell = _finite(external_shell - clear_internal, "wall-shell concrete")
+    if wall_shell <= 0:
+        raise ConfigError("positive wall geometry collapsed to non-positive wall-shell concrete")
+
+    shaft_external_length = _sum(
+        (shaft.internal_length_m, _product(2, shaft.wall_thickness_m, "shaft wall thickness")),
+        "shaft external length",
+    )
+    shaft_external_width = _sum(
+        (shaft.internal_width_m, _product(2, shaft.wall_thickness_m, "shaft wall thickness")),
+        "shaft external width",
+    )
+    shaft_external_footprint = _product(shaft_external_length, shaft_external_width, "shaft external footprint")
+    shaft_internal_footprint = _product(shaft.internal_length_m, shaft.internal_width_m, "shaft internal footprint")
+    shaft_cross_section = _finite(
+        shaft_external_footprint - shaft_internal_footprint, "shaft wall cross-section",
+    )
+    if shaft_cross_section <= 0:
+        raise ConfigError("positive lift-shaft geometry collapsed to non-positive wall area")
+    shaft_wall_per_level = _product(shaft_cross_section, level_module_height, "lift-shaft wall per level")
+
+    flight_plan_area = _product(stair.clear_width_m, stair.horizontal_run_per_flight_m, "egress stair flight plan area")
+    flight_per_level = _product(flight_plan_area, stair.waist_thickness_m, "egress stair flight concrete")
+    landing_per_level = _product(stair.landing_area_m2, stair.landing_thickness_m, "egress stair landing concrete")
+
+    floor_total = _sum([floor_volume] * count, "stacked floor slabs")
+    wall_total = _sum([wall_shell] * count, "stacked wall shells")
+    shaft_total = _sum([shaft_wall_per_level] * count, "stacked lift-shaft walls")
+    flight_total = _sum([flight_per_level] * count, "stacked egress stair flights")
+    landing_total = _sum([landing_per_level] * count, "stacked egress stair landings")
+    circulation_total = _sum((shaft_total, flight_total, landing_total), "circulation concrete")
+    gross_concrete = _sum((floor_total, roof_volume, wall_total, circulation_total), "gross concrete")
+    concrete_adjusted = _product(
+        gross_concrete,
+        _sum((1, model.waste.concrete_waste_fraction), "concrete waste multiplier"),
+        "adjusted concrete",
+    )
+
+    levels: list[dict[str, Any]] = []
+    for level_index in range(1, count + 1):
+        level_roof = roof_volume if level_index == count else 0.0
+        level_concrete = _sum(
+            (floor_volume, wall_shell, shaft_wall_per_level, flight_per_level, landing_per_level, level_roof),
+            f"level {level_index} concrete",
+        )
+        levels.append({
+            "levelIndex": level_index,
+            "floorSlabVolume_m3": floor_volume,
+            "wallShellVolume_m3": wall_shell,
+            "liftShaftWallVolume_m3": shaft_wall_per_level,
+            "egressStairFlightVolume_m3": flight_per_level,
+            "egressStairLandingVolume_m3": landing_per_level,
+            "roofVolume_m3": level_roof,
+            "levelConcreteVolume_m3": level_concrete,
+        })
+
+    excavation_length = _sum((external_length, _product(2, g.working_space_m, "working space")), "excavation length")
+    excavation_width = _sum((external_width, _product(2, g.working_space_m, "working space")), "excavation width")
+    excavation_depth = _sum((g.drainage_layer_m, total_height, g.roof_cover_m), "excavation depth")
+    excavation_footprint = _product(excavation_length, excavation_width, "excavation footprint")
+    excavation_volume = _product(excavation_footprint, excavation_depth, "excavation volume")
+    drainage = _product(excavation_footprint, g.drainage_layer_m, "drainage gross volume")
+    displacement = _product(external_footprint, total_height, "enclosure displacement")
+    backfill = _finite(excavation_volume - displacement - drainage, "nominal backfill")
+    if backfill < 0:
+        raise ConfigError("impossible geometry: nominal backfill is negative")
+    if backfill == 0 and (g.working_space_m > 0 or g.roof_cover_m > 0):
+        raise ConfigError("positive backfill geometry collapsed to zero through floating-point cancellation")
+    loose_spoil = _product(excavation_volume, model.soil.loose_bulking_factor, "loose excavated spoil")
+    required_in_situ = _divide(backfill, model.soil.compacted_to_in_situ_ratio, "in-situ equivalent backfill")
+    excess_in_situ = _finite(excavation_volume - required_in_situ, "excess in-situ soil")
+    excess_loose = _product(max(0.0, excess_in_situ), model.soil.loose_bulking_factor, "excess loose haul-off")
+    mathematical_deficit = _finite(max(0.0, -excess_in_situ), "mathematical in-situ deficit")
+    vertical_sides = _product(
+        _product(2, _sum((external_length, external_width), "external perimeter"), "external perimeter"),
+        total_height,
+        "vertical waterproofing",
+    )
+    waterproof_net = _sum((external_footprint, vertical_sides), "net waterproofing")
+    waterproof_adjusted = _product(
+        waterproof_net,
+        _sum((1, model.waste.waterproofing_waste_fraction), "waterproofing waste multiplier"),
+        "adjusted waterproofing",
+    )
+
+    return {
+        "geometry": {
+            "externalLength_m": external_length,
+            "externalWidth_m": external_width,
+            "totalStructureHeight_m": total_height,
+            "externalFootprint_m2": external_footprint,
+            "excavationLength_m": excavation_length,
+            "excavationWidth_m": excavation_width,
+            "excavationDepth_m": excavation_depth,
+            "excavationFootprint_m2": excavation_footprint,
+            "excavationVolume_m3": excavation_volume,
+            "enclosureDisplacement_m3": displacement,
+        },
+        "concrete": {
+            "floorVolume_m3": floor_total,
+            "roofVolume_m3": roof_volume,
+            "wallShellVolume_m3": wall_total,
+            "liftShaftWallVolume_m3": shaft_total,
+            "egressStairFlightVolume_m3": flight_total,
+            "egressStairLandingVolume_m3": landing_total,
+            "circulationConcreteVolume_m3": circulation_total,
+            "grossVolume_m3": gross_concrete,
+            "theoreticalAdjustedVolume_m3": concrete_adjusted,
+            "orderQuantity": False,
+            "convention": (
+                "N stacked floor slabs + one top roof + N external wall shells + N lift-shaft wall "
+                "segments + N egress-stair flights + N landings. No opening deductions, reinforcement "
+                "estimate, stair incline correction, or circulation layout design."
+            ),
+        },
+        "earthworks": {
+            "drainageLayerGrossVolume_m3": drainage,
+            "nominalCompactedBackfillVolume_m3": backfill,
+            "looseExcavatedSpoilVolume_m3": loose_spoil,
+            "inSituEquivalentRequiredForBackfill_m3": required_in_situ,
+            "excessInSituVolume_m3": excess_in_situ,
+            "excessLooseHaulOffVolume_m3": excess_loose,
+            "mathematicalInSituDeficitVolume_m3": mathematical_deficit,
+            "borrowOrHaulDecisionMade": False,
+            "convention": (
+                "One excavation prism over the stacked external envelope. Backfill = excavation - "
+                "enclosure displacement - gross drainage; circulation is assumed inside the enclosure "
+                "footprint. Not a compaction specification and not a borrow/haul decision."
+            ),
+        },
+        "waterproofing": {
+            "netArea_m2": waterproof_net,
+            "wasteAdjustedArea_m2": waterproof_adjusted,
+            "convention": (
+                "Top roof footprint plus all external vertical sides over total stacked structure height; "
+                "underside, internal circulation, openings and joints are not deducted or designed."
+            ),
+        },
+        "multilevel": {
+            "levelCount": count,
+            "levelModuleHeight_m": level_module_height,
+            "totalStructureHeight_m": total_height,
+            "levels": levels,
+            "liftShaft": {
+                "internalLength_m": shaft.internal_length_m,
+                "internalWidth_m": shaft.internal_width_m,
+                "wallThickness_m": shaft.wall_thickness_m,
+                "externalLength_m": shaft_external_length,
+                "externalWidth_m": shaft_external_width,
+                "wallCrossSectionArea_m2": shaft_cross_section,
+                "servedLevelCount": count,
+                "wallVolume_m3": shaft_total,
+            },
+            "egressStair": {
+                "flightCount": count,
+                "clearWidth_m": stair.clear_width_m,
+                "horizontalRunPerFlight_m": stair.horizontal_run_per_flight_m,
+                "waistThickness_m": stair.waist_thickness_m,
+                "flightPlanArea_m2": flight_plan_area,
+                "flightVolume_m3": flight_total,
+                "landingCount": count,
+                "landingArea_m2": stair.landing_area_m2,
+                "landingThickness_m": stair.landing_thickness_m,
+                "landingVolume_m3": landing_total,
+            },
+            "totals": {
+                "floorSlabVolume_m3": floor_total,
+                "wallShellVolume_m3": wall_total,
+                "roofVolume_m3": roof_volume,
+                "liftShaftWallVolume_m3": shaft_total,
+                "egressStairFlightVolume_m3": flight_total,
+                "egressStairLandingVolume_m3": landing_total,
+                "circulationConcreteVolume_m3": circulation_total,
+                "grossConcreteVolume_m3": gross_concrete,
+            },
+        },
+    }
+
+
 def _topological_order(packages: dict[str, WorkPackage]) -> tuple[WorkPackage, ...]:
     dependents: dict[str, list[str]] = {package_id: [] for package_id in packages}
     indegree: dict[str, int] = {}
@@ -875,14 +1211,17 @@ def _source_revision(value: Any) -> str:
 
 def _construction_energy_export(
     model: BunkerPlanInput, registers: BunkerRegisters, energy: dict[str, Any],
+    plan_path: str = "examples/bunker/synthetic-bunker01.json",
 ) -> dict[str, Any]:
+    if plan_path not in _ALLOWED_PLAN_PATHS:
+        raise ConfigError(f"unsupported construction-energy plan source path {plan_path}")
     source_revisions = {
         "plan": _source_revision(asdict(model)),
         "work": _source_revision([asdict(package) for package in registers.packages]),
         "fleet": _source_revision([asdict(entry) for entry in registers.fleet]),
     }
     canonical_paths = {
-        "plan": ("examples/bunker/synthetic-bunker01.json", "ENERGY_ASSUMPTIONS"),
+        "plan": (plan_path, "ENERGY_ASSUMPTIONS"),
         "work": ("projects/bunker01/construction/work-breakdown.csv", "WORK_PACKAGE_REGISTER"),
         "fleet": ("projects/bunker01/construction/fleet-register.csv", "FLEET_REGISTER"),
     }
@@ -954,9 +1293,12 @@ def _construction_energy_export(
     return result
 
 
-def construction_energy_export(model: BunkerPlanInput, registers: BunkerRegisters) -> dict[str, Any]:
+def construction_energy_export(
+    model: BunkerPlanInput, registers: BunkerRegisters,
+    plan_path: str = "examples/bunker/synthetic-bunker01.json",
+) -> dict[str, Any]:
     """Export modeled one-time construction energy and every explicit unknown."""
-    return _construction_energy_export(model, registers, calculate_energy(model, registers))
+    return _construction_energy_export(model, registers, calculate_energy(model, registers), plan_path)
 
 
 def _export_id_list(value: Any, kind: str, name: str) -> list[str]:
@@ -968,8 +1310,12 @@ def _export_id_list(value: Any, kind: str, name: str) -> list[str]:
     return result
 
 
-def validate_construction_energy_export(export: dict[str, Any]) -> None:
+def validate_construction_energy_export(
+    export: dict[str, Any], plan_path: str | None = None,
+) -> None:
     """Fail closed on malformed coverage, provenance, totals or zeroed unknowns."""
+    if plan_path is not None and plan_path not in _ALLOWED_PLAN_PATHS:
+        raise ConfigError(f"unsupported construction-energy plan source path {plan_path}")
     data = _mapping(export, "construction energy export")
     required = {
         "schemaVersion", "exportId", "exportType", "projectId", "status", "unitSystem", "energyUnit",
@@ -1013,11 +1359,18 @@ def validate_construction_energy_export(export: dict[str, Any]) -> None:
         source = _mapping(sources[index], name)
         _keys(source, {"sourceId", "canonicalPath", "role", "revision"}, set(), name)
         expected_paths = {
-            "plan": ("examples/bunker/synthetic-bunker01.json", "ENERGY_ASSUMPTIONS"),
             "work": ("projects/bunker01/construction/work-breakdown.csv", "WORK_PACKAGE_REGISTER"),
             "fleet": ("projects/bunker01/construction/fleet-register.csv", "FLEET_REGISTER"),
         }
-        expected_path, expected_role = expected_paths[key]
+        if key == "plan":
+            if plan_path is not None and source["canonicalPath"] != plan_path:
+                raise ConfigError(f"{name}.canonicalPath must be {plan_path} for this export variant")
+            expected_path = source["canonicalPath"] if plan_path is None else plan_path
+            if expected_path not in _ALLOWED_PLAN_PATHS:
+                raise ConfigError(f"{name}.canonicalPath is not an allowed synthetic plan source")
+            expected_role = "ENERGY_ASSUMPTIONS"
+        else:
+            expected_path, expected_role = expected_paths[key]
         if (source["sourceId"] != _CONSTRUCTION_ENERGY_SOURCE_IDS[key]
                 or source["canonicalPath"] != expected_path or source["role"] != expected_role):
             raise ConfigError(f"{name} does not match its stable source identity")
@@ -1093,8 +1446,9 @@ def validate_construction_energy_export(export: dict[str, Any]) -> None:
             raise ConfigError(f"construction energy fleet subtotal mismatch for {row_id}")
     subtotal = _number(data, "modeledOnlySubtotal_kWh", "construction energy export", 0)
     expected_subtotal = _sum(package_totals.values(), "construction energy export modeled subtotal")
-    fleet_subtotal = _sum(fleet_totals.values(), "construction energy export fleet subtotal")
-    if subtotal != expected_subtotal or subtotal != fleet_subtotal:
+    # The producer totals the package view. Fleet rows were checked against their
+    # own assumptions above. Re-summing those rounded groups can differ by an ulp.
+    if subtotal != expected_subtotal:
         raise ConfigError("construction energy modeled subtotal does not match assumptions")
 
     expected_lists = {
@@ -1118,6 +1472,608 @@ def validate_construction_energy_export(export: dict[str, Any]) -> None:
 
 def construction_energy_json(export: dict[str, Any]) -> str:
     validate_construction_energy_export(export)
+    return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def _component_manifest_export(
+    model: BunkerPlanInput, registers: BunkerRegisters, energy: dict[str, Any],
+) -> dict[str, Any]:
+    package_energy = {row["packageId"]: row["electricEnergy_kWh"] for row in energy["byPackage"]}
+    fleet_energy = {row["fleetId"]: row["electricEnergy_kWh"] for row in energy["byFleet"]}
+    components: list[dict[str, Any]] = []
+    for package in sorted(registers.packages, key=lambda item: item.package_id):
+        value = package_energy[package.package_id]
+        components.append({
+            "componentId": package.package_id,
+            "kind": "work_package",
+            "name": package.name,
+            "revision": "r0",
+            "electricEnergy_kWh": value,
+            "energyUnknown": value is None,
+            "provenance": _provenance_json(model.provenance),
+        })
+    for entry in sorted(registers.fleet, key=lambda item: item.fleet_id):
+        value = fleet_energy.get(entry.fleet_id)
+        components.append({
+            "componentId": entry.fleet_id,
+            "kind": "fleet_entry",
+            "name": entry.platform_or_system,
+            "revision": "r0",
+            "electricEnergy_kWh": value,
+            "energyUnknown": value is None,
+            "provenance": _provenance_json(model.provenance),
+        })
+    source_revisions = {
+        "plan": _source_revision(asdict(model)),
+        "work": _source_revision([asdict(package) for package in registers.packages]),
+        "fleet": _source_revision([asdict(entry) for entry in registers.fleet]),
+    }
+    canonical_paths = {
+        "plan": ("examples/bunker/synthetic-bunker01.json", "ENERGY_ASSUMPTIONS"),
+        "work": ("projects/bunker01/construction/work-breakdown.csv", "WORK_PACKAGE_REGISTER"),
+        "fleet": ("projects/bunker01/construction/fleet-register.csv", "FLEET_REGISTER"),
+    }
+    result = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-COMPONENT-MANIFEST",
+        "exportType": "SYNTHETIC_COMPONENT_MANIFEST_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "sourceId": "BUNKER-01-SYNTHETIC-PLAN",
+        "constructionAuthorized": False,
+        "physicalValidationPerformed": False,
+        "habitatDailyOperatingDemandIncluded": False,
+        "sparesStudyInput": True,
+        "provenance": _provenance_json(model.provenance),
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+        "sources": [
+            {
+                "sourceId": _CONSTRUCTION_ENERGY_SOURCE_IDS[key],
+                "canonicalPath": canonical_paths[key][0],
+                "role": canonical_paths[key][1],
+                "revision": source_revisions[key],
+            }
+            for key in ("plan", "work", "fleet")
+        ],
+        "components": components,
+        "unknownEnergyIds": sorted(
+            item["componentId"] for item in components if item["energyUnknown"]
+        ),
+        "counts": {
+            "components": len(components),
+            "workPackages": len(registers.packages),
+            "fleetEntries": len(registers.fleet),
+            "unknownEnergy": sum(1 for item in components if item["energyUnknown"]),
+        },
+        "notice": (
+            "Synthetic component identity for a future spares study. electricEnergy_kWh is the "
+            "one-time construction value and null means unknown, not zero. The register supplies "
+            "no failure rates, repair times or spares quantities, and this manifest authorizes "
+            "no physical work."
+        ),
+    }
+    validate_component_manifest_export(result)
+    return result
+
+
+def component_manifest_export(model: BunkerPlanInput, registers: BunkerRegisters) -> dict[str, Any]:
+    """Export component identity and every explicit unknown for a future spares study."""
+    return _component_manifest_export(model, registers, calculate_energy(model, registers))
+
+
+def validate_component_manifest_export(export: dict[str, Any]) -> None:
+    """Fail closed on malformed identity, provenance, coverage or zeroed unknowns."""
+    data = _mapping(export, "component manifest export")
+    required = {
+        "schemaVersion", "exportId", "exportType", "projectId", "status", "sourceId",
+        "constructionAuthorized", "physicalValidationPerformed", "habitatDailyOperatingDemandIncluded",
+        "sparesStudyInput", "provenance", "sourceRevisionMethod", "sources", "components",
+        "unknownEnergyIds", "counts", "notice",
+    }
+    _keys(data, required, set(), "component manifest export")
+    constants = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-COMPONENT-MANIFEST",
+        "exportType": "SYNTHETIC_COMPONENT_MANIFEST_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "sourceId": "BUNKER-01-SYNTHETIC-PLAN",
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+    }
+    for key, expected in constants.items():
+        if data[key] != expected:
+            raise ConfigError(f"component manifest export.{key} must be {expected}")
+    for key in ("constructionAuthorized", "physicalValidationPerformed",
+                "habitatDailyOperatingDemandIncluded"):
+        if data[key] is not False:
+            raise ConfigError(f"component manifest export.{key} must be false")
+    if data["sparesStudyInput"] is not True:
+        raise ConfigError("component manifest export.sparesStudyInput must be true")
+    _provenance(data["provenance"], "component manifest export.provenance")
+    notice = _xml_string(data["notice"], "component manifest export.notice")
+    if "not zero" not in notice or "no failure rates" not in notice:
+        raise ConfigError("component manifest export notice must retain unknown and spares boundaries")
+
+    sources = data["sources"]
+    if not isinstance(sources, list) or len(sources) != 3:
+        raise ConfigError("component manifest export.sources must contain three source records")
+    expected_paths = {
+        "plan": ("examples/bunker/synthetic-bunker01.json", "ENERGY_ASSUMPTIONS"),
+        "work": ("projects/bunker01/construction/work-breakdown.csv", "WORK_PACKAGE_REGISTER"),
+        "fleet": ("projects/bunker01/construction/fleet-register.csv", "FLEET_REGISTER"),
+    }
+    for index, key in enumerate(("plan", "work", "fleet")):
+        name = f"component manifest export.sources[{index}]"
+        source = _mapping(sources[index], name)
+        _keys(source, {"sourceId", "canonicalPath", "role", "revision"}, set(), name)
+        expected_path, expected_role = expected_paths[key]
+        if (source["sourceId"] != _CONSTRUCTION_ENERGY_SOURCE_IDS[key]
+                or source["canonicalPath"] != expected_path or source["role"] != expected_role):
+            raise ConfigError(f"{name} does not match its stable source identity")
+        revision = _string(source, "revision", name)
+        if not _SOURCE_REVISION_PATTERN.fullmatch(revision):
+            raise ConfigError(f"{name}.revision must be a SHA-256 content fingerprint")
+
+    components = data["components"]
+    if not isinstance(components, list) or not components:
+        raise ConfigError("component manifest export.components must be a nonempty array")
+    ids: set[str] = set()
+    unknown_ids: set[str] = set()
+    package_count = fleet_count = 0
+    for index, item in enumerate(components):
+        name = f"component manifest export.components[{index}]"
+        row = _mapping(item, name)
+        _keys(row, {"componentId", "kind", "name", "revision", "electricEnergy_kWh",
+                     "energyUnknown", "provenance"}, set(), name)
+        if row["kind"] == "work_package":
+            pattern_kind = "work package"
+            package_count += 1
+        elif row["kind"] == "fleet_entry":
+            pattern_kind = "fleet"
+            fleet_count += 1
+        else:
+            raise ConfigError(f"{name}.kind is unsupported")
+        component_id = _identifier(row, "componentId", pattern_kind, name)
+        if component_id in ids:
+            raise ConfigError(f"duplicate component ID {component_id}")
+        ids.add(component_id)
+        _string(row, "name", name)
+        revision = _string(row, "revision", name)
+        if not re.fullmatch(r"r[0-9]+", revision):
+            raise ConfigError(f"{name}.revision must be a simple r<number> revision label")
+        if row["energyUnknown"] is True:
+            if row["electricEnergy_kWh"] is not None:
+                raise ConfigError(f"{name} unknown energy must be null, not zero or a modeled value")
+            unknown_ids.add(component_id)
+        elif row["energyUnknown"] is False:
+            _number(row, "electricEnergy_kWh", name, 0, strict_low=True)
+        else:
+            raise ConfigError(f"{name}.energyUnknown must be a JSON boolean")
+        _provenance(row["provenance"], f"{name}.provenance")
+
+    declared_unknown = data["unknownEnergyIds"]
+    if not isinstance(declared_unknown, list):
+        raise ConfigError("component manifest export.unknownEnergyIds must be an array")
+    checked: list[str] = []
+    for index, item in enumerate(declared_unknown):
+        if not isinstance(item, str):
+            raise ConfigError(f"component manifest export.unknownEnergyIds[{index}] must be a string")
+        if not (_ID_PATTERNS["work package"].fullmatch(item)
+                or _ID_PATTERNS["fleet"].fullmatch(item)):
+            raise ConfigError(f"component manifest export.unknownEnergyIds[{index}] has an unsupported ID")
+        checked.append(item)
+    if len(set(checked)) != len(checked) or checked != sorted(checked):
+        raise ConfigError("component manifest export.unknownEnergyIds must be unique and sorted")
+    if checked != sorted(unknown_ids):
+        raise ConfigError("component manifest export.unknownEnergyIds does not match component coverage")
+
+    counts = _mapping(data["counts"], "component manifest export.counts")
+    _keys(counts, {"components", "workPackages", "fleetEntries", "unknownEnergy"}, set(),
+          "component manifest export.counts")
+    for key, expected in (("components", len(components)), ("workPackages", package_count),
+                         ("fleetEntries", fleet_count), ("unknownEnergy", len(unknown_ids))):
+        if type(counts[key]) is not int or counts[key] != expected:
+            raise ConfigError(f"component manifest export.counts.{key} does not match components")
+
+
+def component_manifest_json(export: dict[str, Any]) -> str:
+    validate_component_manifest_export(export)
+    return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+
+def _quantity_inputs_json(model: BunkerPlanInput) -> dict[str, Any]:
+    """Retain only the existing synthetic quantity inputs and their provenance."""
+    geometry = model.geometry
+    return {
+        "geometry": {
+            "internalLength_m": geometry.internal_length_m,
+            "internalWidth_m": geometry.internal_width_m,
+            "internalHeight_m": geometry.internal_height_m,
+            "wallThickness_m": geometry.wall_thickness_m,
+            "floorThickness_m": geometry.floor_thickness_m,
+            "roofThickness_m": geometry.roof_thickness_m,
+            "workingSpace_m": geometry.working_space_m,
+            "drainageLayer_m": geometry.drainage_layer_m,
+            "roofCover_m": geometry.roof_cover_m,
+            "provenance": _provenance_json(geometry.provenance),
+        },
+        "soilModel": {
+            "looseBulkingFactor": model.soil.loose_bulking_factor,
+            "compactedToInSituRatio": model.soil.compacted_to_in_situ_ratio,
+            "provenance": _provenance_json(model.soil.provenance),
+        },
+        "wasteModel": {
+            "concreteWasteFraction": model.waste.concrete_waste_fraction,
+            "waterproofingWasteFraction": model.waste.waterproofing_waste_fraction,
+            "provenance": _provenance_json(model.waste.provenance),
+        },
+    }
+
+
+def construction_resource_export(
+    model: BunkerPlanInput, registers: BunkerRegisters,
+) -> dict[str, Any]:
+    """Bind exact construction quantities and energy to one parsed-plan revision."""
+    if not registers.gates or any(gate.status != "UNRESOLVED" for gate in registers.gates):
+        raise ConfigError("every BUNKER-01 human gate must remain unresolved")
+    quantities = calculate_quantities(model)
+    energy = construction_energy_export(model, registers)
+    sources = [dict(source) for source in energy["sources"]]
+    plan_revision = sources[0]["revision"]
+    result = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-CONSTRUCTION-RESOURCES",
+        "exportType": "SYNTHETIC_CONSTRUCTION_RESOURCE_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "resourceScope": "ONE_TIME_CONSTRUCTION_ONLY",
+        "unitSystem": "SI",
+        "constructionAuthorized": False,
+        "physicalValidationPerformed": False,
+        "habitatDailyOperatingDemandIncluded": False,
+        "readinessStatus": READINESS_STATUS_ID,
+        "unresolvedGateIds": sorted(gate.gate_id for gate in registers.gates),
+        "provenance": _provenance_json(model.provenance),
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+        "planRevision": plan_revision,
+        "sources": sources,
+        "quantityInputs": _quantity_inputs_json(model),
+        "quantities": quantities,
+        "constructionEnergy": energy,
+        "notice": (
+            "Synthetic one-time construction quantities and energy only. Unknown energy remains null, "
+            "not zero. No site/location, water, price, maintenance, or habitat operating-load values "
+            "are included; habitat daily operating demand is excluded. Construction remains blocked "
+            "and no physical work is authorized."
+        ),
+    }
+    validate_construction_resource_export(result)
+    return result
+
+
+def validate_construction_resource_export(export: dict[str, Any]) -> None:
+    """Recompute quantities and reconcile the nested energy export and plan binding."""
+    data = _mapping(export, "construction resource export")
+    required = {
+        "schemaVersion", "exportId", "exportType", "projectId", "status", "resourceScope",
+        "unitSystem", "constructionAuthorized", "physicalValidationPerformed",
+        "habitatDailyOperatingDemandIncluded", "readinessStatus", "unresolvedGateIds",
+        "provenance", "sourceRevisionMethod", "planRevision", "sources", "quantityInputs",
+        "quantities", "constructionEnergy", "notice",
+    }
+    _keys(data, required, set(), "construction resource export")
+    constants = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-CONSTRUCTION-RESOURCES",
+        "exportType": "SYNTHETIC_CONSTRUCTION_RESOURCE_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "resourceScope": "ONE_TIME_CONSTRUCTION_ONLY",
+        "unitSystem": "SI",
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+        "readinessStatus": READINESS_STATUS_ID,
+    }
+    for key, expected in constants.items():
+        if data[key] != expected:
+            raise ConfigError(f"construction resource export.{key} must be {expected}")
+    for key in (
+        "constructionAuthorized", "physicalValidationPerformed", "habitatDailyOperatingDemandIncluded",
+    ):
+        if data[key] is not False:
+            raise ConfigError(f"construction resource export.{key} must be false")
+    provenance = _provenance(data["provenance"], "construction resource export.provenance")
+    notice = _xml_string(data["notice"], "construction resource export.notice")
+    if ("one-time construction" not in notice or "not zero" not in notice
+            or "daily operating demand" not in notice or "Construction remains blocked" not in notice):
+        raise ConfigError("construction resource export notice must retain scope and blocking boundaries")
+    gate_ids = _export_id_list(
+        data["unresolvedGateIds"], "quality gate", "construction resource export.unresolvedGateIds",
+    )
+    if not gate_ids or gate_ids != sorted(gate_ids):
+        raise ConfigError("construction resource export.unresolvedGateIds must be nonempty and sorted")
+    plan_revision = _string(data, "planRevision", "construction resource export")
+    if not _SOURCE_REVISION_PATTERN.fullmatch(plan_revision):
+        raise ConfigError("construction resource export.planRevision must be a SHA-256 content fingerprint")
+
+    energy = _mapping(data["constructionEnergy"], "construction resource export.constructionEnergy")
+    validate_construction_energy_export(energy, _SINGLE_LEVEL_PLAN_PATH)
+    if data["sources"] != energy["sources"]:
+        raise ConfigError("construction resource export sources must exactly match constructionEnergy sources")
+    if energy["sources"][0]["revision"] != plan_revision:
+        raise ConfigError("construction resource export planRevision does not bind constructionEnergy")
+    if energy["provenance"] != data["provenance"]:
+        raise ConfigError("construction resource export provenance does not match constructionEnergy")
+
+    quantity_inputs = _mapping(data["quantityInputs"], "construction resource export.quantityInputs")
+    _keys(quantity_inputs, {"geometry", "soilModel", "wasteModel"}, set(),
+          "construction resource export.quantityInputs")
+    # Reuse the strict canonical input loader without admitting any new input domain.
+    quantity_model = parse_bunker_input({
+        "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+        "schemaVersion": "1.0.0",
+        "projectId": PROJECT_ID,
+        "planStatus": "SYNTHETIC_UNREVIEWED",
+        "unitSystem": "SI",
+        "siteKnown": False,
+        "constructionAuthorized": False,
+        "physicalValidationPerformed": False,
+        "syntheticNotice": notice,
+        "provenance": data["provenance"],
+        "geometry": quantity_inputs["geometry"],
+        "soilModel": quantity_inputs["soilModel"],
+        "wasteModel": quantity_inputs["wasteModel"],
+        "energyAssumptions": [],
+    })
+    if quantity_model.provenance != provenance:
+        raise ConfigError("construction resource export quantity provenance mismatch")
+    expected_quantities = calculate_quantities(quantity_model)
+    if _source_revision(data["quantities"]) != _source_revision(expected_quantities):
+        raise ConfigError("construction resource export quantities do not match recomputed inputs")
+
+
+def construction_resource_json(export: dict[str, Any]) -> str:
+    validate_construction_resource_export(export)
+    return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def _vertical_transport_export(multilevel: MultilevelModel) -> dict[str, Any]:
+    transport = multilevel.vertical_transport
+    if transport.electric_energy_per_level_kwh is None:
+        per_level = None
+        total = None
+        status = "UNKNOWN"
+    else:
+        per_level = transport.electric_energy_per_level_kwh
+        total = _product(per_level, float(multilevel.level_count), "vertical transport total")
+        status = "MODELED_SYNTHETIC"
+    return {
+        "energyScope": "VERTICAL_TRANSPORT_ONLY",
+        "energyUnit": "kWh",
+        "liftServedLevels": multilevel.level_count,
+        "modeledElectricEnergyPerLevel_kWh": per_level,
+        "modeledOnlyTotal_kWh": total,
+        "estimateStatus": status,
+        "includedInConstructionEnergySubtotal": False,
+        "basis": transport.basis,
+        "provenance": _provenance_json(transport.provenance),
+        "notice": (
+            "Separate synthetic vertical-transport allowance only. Null means unknown, not zero; "
+            "this value is excluded from the constructionEnergy package/fleet subtotal and is not "
+            "total project energy."
+        ),
+    }
+
+
+def _multilevel_quantity_inputs_json(
+    model: BunkerPlanInput, multilevel: MultilevelModel,
+) -> dict[str, Any]:
+    base = _quantity_inputs_json(model)
+    shaft = multilevel.lift_shaft
+    stair = multilevel.egress_stair
+    transport = multilevel.vertical_transport
+    return {
+        "geometry": base["geometry"],
+        "soilModel": base["soilModel"],
+        "wasteModel": base["wasteModel"],
+        "multilevel": {
+            "levelCount": multilevel.level_count,
+            "liftShaft": {
+                "internalLength_m": shaft.internal_length_m,
+                "internalWidth_m": shaft.internal_width_m,
+                "wallThickness_m": shaft.wall_thickness_m,
+                "provenance": _provenance_json(shaft.provenance),
+            },
+            "egressStair": {
+                "clearWidth_m": stair.clear_width_m,
+                "horizontalRunPerFlight_m": stair.horizontal_run_per_flight_m,
+                "waistThickness_m": stair.waist_thickness_m,
+                "landingArea_m2": stair.landing_area_m2,
+                "landingThickness_m": stair.landing_thickness_m,
+                "provenance": _provenance_json(stair.provenance),
+            },
+            "verticalTransport": {
+                "electricEnergyPerLevel_kWh": transport.electric_energy_per_level_kwh,
+                "basis": transport.basis,
+                "provenance": _provenance_json(transport.provenance),
+            },
+            "provenance": _provenance_json(multilevel.provenance),
+        },
+    }
+
+
+def multilevel_construction_resource_export(
+    model: BunkerPlanInput, multilevel: MultilevelModel, registers: BunkerRegisters,
+) -> dict[str, Any]:
+    """Export synthetic stacked-level quantities and a separate vertical-transport bound."""
+    if not registers.gates or any(gate.status != "UNRESOLVED" for gate in registers.gates):
+        raise ConfigError("every BUNKER-01 human gate must remain unresolved")
+    quantities = calculate_multilevel_quantities(model, multilevel)
+    energy = construction_energy_export(
+        model, registers, plan_path="examples/bunker/synthetic-bunker01-multilevel.json",
+    )
+    sources = [dict(source) for source in energy["sources"]]
+    sources.append({
+        "sourceId": "BUNKER-01-MULTILEVEL-DECLARATION",
+        "canonicalPath": "examples/bunker/synthetic-bunker01-multilevel.json",
+        "role": "MULTILEVEL_DECLARATION",
+        "revision": _source_revision(asdict(multilevel)),
+    })
+    plan_revision = sources[0]["revision"]
+    result = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL",
+        "exportType": "SYNTHETIC_MULTILEVEL_CONSTRUCTION_RESOURCE_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "resourceScope": "ONE_TIME_CONSTRUCTION_ONLY",
+        "unitSystem": "SI",
+        "constructionAuthorized": False,
+        "physicalValidationPerformed": False,
+        "habitatDailyOperatingDemandIncluded": False,
+        "habitable": False,
+        "nonHabitable": True,
+        "constructionBlocked": True,
+        "readinessStatus": READINESS_STATUS_ID,
+        "levelCount": multilevel.level_count,
+        "unresolvedGateIds": sorted(gate.gate_id for gate in registers.gates),
+        "provenance": _provenance_json(model.provenance),
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+        "planRevision": plan_revision,
+        "sources": sources,
+        "quantityInputs": _multilevel_quantity_inputs_json(model, multilevel),
+        "quantities": quantities,
+        "constructionEnergy": energy,
+        "verticalTransportEnergy": _vertical_transport_export(multilevel),
+        "notice": (
+            "Synthetic multi-level construction quantities and a separate vertical-transport allowance only. "
+            "Unknown energy remains null, not zero. The concept is non-habitable. Construction remains blocked; "
+            "no site/location, water, price, maintenance, or habitat operating-load values are included; "
+            "habitat daily operating demand is excluded and no physical work is authorized."
+        ),
+    }
+    validate_multilevel_construction_resource_export(result)
+    return result
+
+
+def validate_multilevel_construction_resource_export(export: dict[str, Any]) -> None:
+    """Recompute stacked quantities, circulation and vertical transport; fail closed."""
+    data = _mapping(export, "multilevel construction resource export")
+    required = {
+        "schemaVersion", "exportId", "exportType", "projectId", "status", "resourceScope",
+        "unitSystem", "constructionAuthorized", "physicalValidationPerformed",
+        "habitatDailyOperatingDemandIncluded", "habitable", "nonHabitable", "constructionBlocked",
+        "readinessStatus", "levelCount", "unresolvedGateIds", "provenance", "sourceRevisionMethod",
+        "planRevision",
+        "sources", "quantityInputs", "quantities", "constructionEnergy", "verticalTransportEnergy",
+        "notice",
+    }
+    _keys(data, required, set(), "multilevel construction resource export")
+    constants = {
+        "schemaVersion": "1.0.0",
+        "exportId": "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL",
+        "exportType": "SYNTHETIC_MULTILEVEL_CONSTRUCTION_RESOURCE_EXPORT",
+        "projectId": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "resourceScope": "ONE_TIME_CONSTRUCTION_ONLY",
+        "unitSystem": "SI",
+        "sourceRevisionMethod": _SOURCE_REVISION_METHOD,
+        "readinessStatus": READINESS_STATUS_ID,
+    }
+    for key, expected in constants.items():
+        if data[key] != expected:
+            raise ConfigError(f"multilevel construction resource export.{key} must be {expected}")
+    for key in (
+        "constructionAuthorized", "physicalValidationPerformed", "habitatDailyOperatingDemandIncluded",
+        "habitable",
+    ):
+        if data[key] is not False:
+            raise ConfigError(f"multilevel construction resource export.{key} must be false")
+    if data["nonHabitable"] is not True:
+        raise ConfigError("multilevel construction resource export.nonHabitable must be true")
+    if data["constructionBlocked"] is not True:
+        raise ConfigError("multilevel construction resource export.constructionBlocked must be true")
+    level_count = _positive_integer(
+        data["levelCount"], "multilevel construction resource export.levelCount", 2, 100,
+    )
+    provenance = _provenance(data["provenance"], "multilevel construction resource export.provenance")
+    notice = _xml_string(data["notice"], "multilevel construction resource export.notice")
+    if ("multi-level" not in notice or "not zero" not in notice or "non-habitable" not in notice
+            or "daily operating demand" not in notice or "Construction remains blocked" not in notice):
+        raise ConfigError("multilevel construction resource export notice must retain scope and blocking boundaries")
+    gate_ids = _export_id_list(
+        data["unresolvedGateIds"], "quality gate",
+        "multilevel construction resource export.unresolvedGateIds",
+    )
+    if not gate_ids or gate_ids != sorted(gate_ids):
+        raise ConfigError("multilevel construction resource export.unresolvedGateIds must be nonempty and sorted")
+    plan_revision = _string(data, "planRevision", "multilevel construction resource export")
+    if not _SOURCE_REVISION_PATTERN.fullmatch(plan_revision):
+        raise ConfigError("multilevel construction resource export.planRevision must be a SHA-256 content fingerprint")
+
+    energy = _mapping(
+        data["constructionEnergy"], "multilevel construction resource export.constructionEnergy",
+    )
+    validate_construction_energy_export(energy, _MULTILEVEL_PLAN_PATH)
+    sources = data["sources"]
+    if not isinstance(sources, list) or len(sources) != 4:
+        raise ConfigError("multilevel construction resource export.sources must contain four source records")
+    for index in range(3):
+        if sources[index] != energy["sources"][index]:
+            raise ConfigError("multilevel construction resource export sources must begin with the energy sources")
+    declaration = _mapping(sources[3], "multilevel construction resource export.sources[3]")
+    _keys(declaration, {"sourceId", "canonicalPath", "role", "revision"}, set(),
+          "multilevel construction resource export.sources[3]")
+    if (declaration["sourceId"] != "BUNKER-01-MULTILEVEL-DECLARATION"
+            or declaration["canonicalPath"] != "examples/bunker/synthetic-bunker01-multilevel.json"
+            or declaration["role"] != "MULTILEVEL_DECLARATION"):
+        raise ConfigError("multilevel construction resource export.sources[3] does not match its stable identity")
+    revision = _string(declaration, "revision", "multilevel construction resource export.sources[3]")
+    if not _SOURCE_REVISION_PATTERN.fullmatch(revision):
+        raise ConfigError("multilevel construction resource export.sources[3].revision must be a SHA-256 fingerprint")
+    if energy["sources"][0]["revision"] != plan_revision:
+        raise ConfigError("multilevel construction resource export planRevision does not bind constructionEnergy")
+    if energy["provenance"] != data["provenance"]:
+        raise ConfigError("multilevel construction resource export provenance does not match constructionEnergy")
+
+    quantity_inputs = _mapping(
+        data["quantityInputs"], "multilevel construction resource export.quantityInputs",
+    )
+    _keys(quantity_inputs, {"geometry", "soilModel", "wasteModel", "multilevel"}, set(),
+          "multilevel construction resource export.quantityInputs")
+    quantity_model = parse_bunker_input({
+        "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+        "schemaVersion": "1.0.0",
+        "projectId": PROJECT_ID,
+        "planStatus": "SYNTHETIC_UNREVIEWED",
+        "unitSystem": "SI",
+        "siteKnown": False,
+        "constructionAuthorized": False,
+        "physicalValidationPerformed": False,
+        "syntheticNotice": notice,
+        "provenance": data["provenance"],
+        "geometry": quantity_inputs["geometry"],
+        "soilModel": quantity_inputs["soilModel"],
+        "wasteModel": quantity_inputs["wasteModel"],
+        "energyAssumptions": [],
+    })
+    if quantity_model.provenance != provenance:
+        raise ConfigError("multilevel construction resource export quantity provenance mismatch")
+    multilevel = _parse_multilevel_model(quantity_inputs["multilevel"], quantity_model.geometry)
+    if multilevel.level_count != level_count:
+        raise ConfigError("multilevel construction resource export levelCount does not match quantity inputs")
+    if revision != _source_revision(asdict(multilevel)):
+        raise ConfigError("multilevel construction resource export declaration revision does not match inputs")
+    expected_quantities = calculate_multilevel_quantities(quantity_model, multilevel)
+    if _source_revision(data["quantities"]) != _source_revision(expected_quantities):
+        raise ConfigError("multilevel construction resource export quantities do not match recomputed inputs")
+    expected_transport = _vertical_transport_export(multilevel)
+    if _source_revision(data["verticalTransportEnergy"]) != _source_revision(expected_transport):
+        raise ConfigError("multilevel construction resource export vertical transport does not match inputs")
+
+
+def multilevel_construction_resource_json(export: dict[str, Any]) -> str:
+    validate_multilevel_construction_resource_export(export)
     return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
 
 

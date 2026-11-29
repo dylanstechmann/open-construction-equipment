@@ -34,7 +34,10 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/examples/missions" = ["examples/missions/synthetic-yard.json"]
 "share/open-construction-equipment/examples/maintenance" = ["examples/maintenance/synthetic-service-history.json"]
 "share/open-construction-equipment/examples/analysis" = ["examples/analysis/synthetic-lc001.json"]
-"share/open-construction-equipment/examples/bunker" = ["examples/bunker/synthetic-bunker01.json"]
+"share/open-construction-equipment/examples/bunker" = [
+  "examples/bunker/synthetic-bunker01.json",
+  "examples/bunker/synthetic-bunker01-multilevel.json",
+]
 "share/open-construction-equipment/examples/physics" = ["examples/physics/synthetic-physics.json"]
 "share/open-construction-equipment/examples/cad" = ["examples/cad/synthetic-scene.json"]
 "share/open-construction-equipment/examples/powertrain" = ["examples/powertrain/synthetic-microgrid.json"]
@@ -44,6 +47,7 @@ include = ["open_construction_equipment*"]
   "projects/bunker01/construction/work-breakdown.csv",
   "projects/bunker01/construction/quality-gates.csv",
   "projects/bunker01/construction/fleet-register.csv",
+  "projects/bunker01/construction/robot-interface-register.csv",
 ]
 "share/open-construction-equipment/projects/bunker01" = ["projects/bunker01/site-inputs.json"]
 "share/open-construction-equipment/maintenance/ctl01" = [

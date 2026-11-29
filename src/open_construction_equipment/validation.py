@@ -12,8 +12,10 @@ import xml.etree.ElementTree as ET
 
 from .bom import read_bom
 from .bunker import (
-    BunkerPlanInput, construction_energy_json, load_bunker_input, load_bunker_registers,
-    load_bunker_site, plan_bunker,
+    BunkerPlanInput, component_manifest_export, construction_energy_json,
+    construction_resource_export, construction_resource_json, load_bunker_input, load_bunker_registers,
+    load_bunker_site, load_multilevel_bunker_input, multilevel_construction_resource_export,
+    multilevel_construction_resource_json, plan_bunker,
 )
 from .cad_blender import (
     export_wavefront,
@@ -290,13 +292,49 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 ]):
             raise ConfigError("BUNKER-01 unresolved-gate/no-authorization invariant failed")
         construction_energy_json(bunker_result["constructionEnergy"])
+        construction_resources = construction_resource_export(bunker_model, bunker_registers)
+        construction_resource_json(construction_resources)
+        multilevel_input = load_multilevel_bunker_input(
+            root / "examples/bunker/synthetic-bunker01-multilevel.json"
+        )
+        multilevel_export = multilevel_construction_resource_export(
+            multilevel_input.base, multilevel_input.multilevel, bunker_registers,
+        )
+        multilevel_construction_resource_json(multilevel_export)
+        if (multilevel_export["constructionAuthorized"]
+                or multilevel_export["physicalValidationPerformed"]
+                or multilevel_export["habitable"]
+                or not multilevel_export["nonHabitable"]
+                or not multilevel_export["constructionBlocked"]
+                or multilevel_export["levelCount"] != 3
+                or multilevel_export["unresolvedGateIds"] != [
+                    f"BG-{number:03d}" for number in range(1, 16)
+                ]):
+            raise ConfigError("BUNKER-01 multilevel no-authorization invariant failed")
         if full_repository:
-            schema = load_json(root / "schemas/bunker-construction-energy.schema.json")
-            export = bunker_result["constructionEnergy"]
-            if (schema.get("additionalProperties") is not False
-                    or set(schema.get("required", ())) != set(export)
-                    or set(schema.get("properties", ())) != set(export)):
-                raise ConfigError("BUNKER-01 construction-energy schema does not match the strict export envelope")
+            exports = {
+                "bunker-construction-energy": bunker_result["constructionEnergy"],
+                "bunker-component-manifest": component_manifest_export(bunker_model, bunker_registers),
+                "bunker-construction-resource": construction_resources,
+            }
+            for name, export in exports.items():
+                schema = load_json(root / "schemas" / f"{name}.schema.json")
+                if schema.get("additionalProperties") is not False:
+                    raise ConfigError(f"{name} schema must reject additional properties")
+                if name == "bunker-construction-resource":
+                    if (not set(schema.get("required", ())).issubset(export)
+                            or not set(export).issubset(schema.get("properties", ()))):
+                        raise ConfigError(f"{name} schema does not match the strict export envelope")
+                elif (set(schema.get("required", ())) != set(export)
+                      or set(schema.get("properties", ())) != set(export)):
+                    raise ConfigError(f"{name} schema does not match the strict export envelope")
+            resource_schema = load_json(root / "schemas/bunker-construction-resource.schema.json")
+            if (resource_schema.get("additionalProperties") is not False
+                    or not set(resource_schema.get("required", ())).issubset(multilevel_export)
+                    or not set(multilevel_export).issubset(resource_schema.get("properties", ()))):
+                raise ConfigError(
+                    "bunker-construction-resource schema does not match the multilevel export envelope"
+                )
     except (ConfigError, OSError, ValueError, csv.Error, KeyError) as exc:
         errors.append(f"BUNKER-01 planning inputs/references: {exc}")
     if full_repository and bunker_model is not None:

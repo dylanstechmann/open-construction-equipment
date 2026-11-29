@@ -174,14 +174,70 @@ def main() -> int:
                 or any(row["electricEnergy_kWh"] is not None for row in unknown_packages + unknown_fleet)
                 or energy_report["habitatDailyOperatingDemandIncluded"]):
             raise RuntimeError(f"bunker {name} has invalid construction-energy coverage or scope")
+        manifest_bytes = (directory / "component-manifest.json").read_bytes()
+        manifest = json.loads(manifest_bytes)
+        unknown_ids = sorted(row["packageId"] for row in unknown_packages) + [
+            row["fleetId"] for row in unknown_fleet
+        ]
+        if (manifest["constructionAuthorized"] or manifest["physicalValidationPerformed"]
+                or manifest["habitatDailyOperatingDemandIncluded"]
+                or manifest["unknownEnergyIds"] != sorted(unknown_ids)):
+            raise RuntimeError(f"bunker {name} has invalid component manifest coverage or scope")
+        resource_path = directory / "construction-resources.json"
+        resource_bytes = resource_path.read_bytes()
+        resources = json.loads(resource_bytes)
+        if (resources["constructionAuthorized"] or resources["physicalValidationPerformed"]
+                or resources["habitatDailyOperatingDemandIncluded"]
+                or resources["status"] != "SYNTHETIC_UNREVIEWED"
+                or resources["resourceScope"] != "ONE_TIME_CONSTRUCTION_ONLY"
+                or resources["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
+                or resources["unresolvedGateIds"] != report["unresolvedGateIds"]
+                or resources["quantities"] != report["quantities"]
+                or resources["constructionEnergy"] != energy_report
+                or resources["constructionEnergy"] != report["constructionEnergy"]
+                or resources["planRevision"] != energy_report["sources"][0]["revision"]):
+            raise RuntimeError(f"bunker {name} has invalid construction-resource reconciliation or scope")
         bunker_outputs.append((
             (directory / "result.json").read_bytes(), (directory / "schedule.svg").read_bytes(),
-            energy_path.read_bytes(),
+            energy_path.read_bytes(), manifest_bytes, resource_bytes,
         ))
     if bunker_outputs[0] != bunker_outputs[1]:
-        raise RuntimeError("deterministic bunker JSON, SVG or construction-energy outputs differ")
-    print("Deterministic BUNKER-01 result JSON, schedule SVG and construction-energy JSON: byte-identical; "
+        raise RuntimeError("deterministic bunker outputs differ")
+    print("Deterministic BUNKER-01 result, schedule, energy, manifest and resource outputs: byte-identical; "
           "246 kWh modeled subtotal; 14 package and one fleet unknowns; construction BLOCKED")
+    multilevel_outputs = []
+    for name in ("bunker-multilevel-a", "bunker-multilevel-b"):
+        directory = ROOT / "builds/check" / name
+        result = require(run([sys.executable, "-m", "open_construction_equipment", "bunker",
+                              "--multilevel", "--output-dir", str(directory), "--json"], capture=True),
+                         f"bunker multilevel {name}")
+        report = json.loads(result)
+        if (report["constructionAuthorized"] or report["physicalValidationPerformed"]
+                or report["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
+                or len(report["unresolvedGateIds"]) != 15):
+            raise RuntimeError(f"bunker multilevel {name} has an invalid identity/status")
+        multilevel_path = directory / "construction-resources-multilevel.json"
+        if not multilevel_path.is_file():
+            raise RuntimeError(f"bunker multilevel {name} did not write construction-resources-multilevel.json")
+        multilevel = json.loads(multilevel_path.read_text(encoding="utf-8"))
+        if (multilevel["exportId"] != "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL"
+                or multilevel["levelCount"] != 3
+                or len(multilevel["quantities"]["multilevel"]["levels"]) != 3
+                or multilevel["quantities"]["multilevel"]["liftShaft"]["servedLevelCount"] != 3
+                or multilevel["quantities"]["multilevel"]["egressStair"]["flightCount"] != 3
+                or multilevel["verticalTransportEnergy"]["estimateStatus"] != "MODELED_SYNTHETIC"
+                or multilevel["verticalTransportEnergy"]["modeledOnlyTotal_kWh"] != 12
+                or multilevel["constructionEnergy"]["unknownWorkPackageCount"] != 14
+                or multilevel["constructionEnergy"]["unknownFleetIds"] != ["BF-006"]
+                or multilevel["constructionAuthorized"] or multilevel["physicalValidationPerformed"]
+                or multilevel["habitable"] or not multilevel["nonHabitable"]
+                or not multilevel["constructionBlocked"]):
+            raise RuntimeError(f"bunker multilevel {name} has invalid multilevel coverage or scope")
+        multilevel_outputs.append(multilevel_path.read_bytes())
+    if multilevel_outputs[0] != multilevel_outputs[1]:
+        raise RuntimeError("deterministic bunker multilevel outputs differ")
+    print("Deterministic BUNKER-01 multilevel resource output: byte-identical; 3 levels; "
+          "12 kWh separate vertical-transport allowance; construction BLOCKED")
     physics_payloads = run_twice_and_compare(
         [sys.executable, "-m", "open_construction_equipment", "physics", "--output-dir", "{output}", "--json"],
         ("result.json",), "physics",

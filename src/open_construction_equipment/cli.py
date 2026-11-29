@@ -10,7 +10,20 @@ import sys
 from typing import Any, Sequence
 
 from .bom import summarize_bom
-from .bunker import load_bunker_input, load_bunker_registers, load_bunker_site, plan_bunker, write_bunker_outputs
+from .bunker import (
+    component_manifest_export,
+    component_manifest_json,
+    construction_resource_export,
+    construction_resource_json,
+    load_bunker_input,
+    load_bunker_registers,
+    load_bunker_site,
+    load_multilevel_bunker_input,
+    multilevel_construction_resource_export,
+    multilevel_construction_resource_json,
+    plan_bunker,
+    write_bunker_outputs,
+)
 from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, write_cad_export_result
 from .config import ConfigError, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
@@ -66,6 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
     bunker.add_argument("--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv")
     bunker.add_argument("--fleet-register", type=Path, default=data_root / "projects/bunker01/construction/fleet-register.csv")
     bunker.add_argument("--site-inputs", type=Path, default=data_root / "projects/bunker01/site-inputs.json")
+    bunker.add_argument("--multilevel", action="store_true",
+                        help="also write the synthetic multi-level construction-resource variant")
+    bunker.add_argument("--multilevel-input", type=Path,
+                        default=data_root / "examples/bunker/synthetic-bunker01-multilevel.json",
+                        help="synthetic multi-level declaration used only with --multilevel")
     bunker.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/bunker01")
     bunker.add_argument("--json", action="store_true", help="emit the complete blocked synthetic plan JSON to stdout")
     physics = subcommands.add_parser("physics", help="run unreviewed synthetic multi-physics screening arithmetic")
@@ -147,6 +165,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             site = load_bunker_site(args.site_inputs)
             result = plan_bunker(model, registers, site)
             result_path, svg_path = write_bunker_outputs(result, args.output_dir)
+            manifest_path = args.output_dir / "component-manifest.json"
+            manifest_path.write_text(
+                component_manifest_json(component_manifest_export(model, registers)),
+                encoding="utf-8", newline="\n",
+            )
+            resource_path = args.output_dir / "construction-resources.json"
+            resource_path.write_text(
+                construction_resource_json(construction_resource_export(model, registers)),
+                encoding="utf-8", newline="\n",
+            )
+            multilevel_path = None
+            if args.multilevel:
+                multilevel_input = load_multilevel_bunker_input(args.multilevel_input)
+                multilevel_path = args.output_dir / "construction-resources-multilevel.json"
+                multilevel_path.write_text(
+                    multilevel_construction_resource_json(
+                        multilevel_construction_resource_export(
+                            multilevel_input.base, multilevel_input.multilevel, registers,
+                        )
+                    ),
+                    encoding="utf-8", newline="\n",
+                )
             _emit(result, args.json)
             if not args.json:
                 quantities = result["quantities"]
@@ -155,7 +195,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Excavation {quantities['geometry']['excavationVolume_m3']:g} m^3; gross concrete "
                       f"{quantities['concrete']['grossVolume_m3']:g} m^3; modeled-only energy "
                       f"{result['energy']['modeledOnlyElectricEnergy_kWh']:g} kWh")
-                print(f"Reports: {result_path}, {svg_path}, and {result_path.with_name('construction-energy.json')}")
+                print(f"Reports: {result_path}, {svg_path}, {result_path.with_name('construction-energy.json')}, {manifest_path}, and {resource_path}")
+                if multilevel_path is not None:
+                    print(f"Multi-level variant: {multilevel_path}")
                 print("SYNTHETIC PLAN — CONSTRUCTION BLOCKED; all human gates unresolved; no physical validation or authorization.")
             return 0
         if args.command == "physics":
