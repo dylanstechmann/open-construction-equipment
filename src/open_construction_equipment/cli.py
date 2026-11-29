@@ -11,6 +11,7 @@ from typing import Any, Sequence
 
 from .bom import summarize_bom
 from .bunker import (
+    compare_schedule_dependencies,
     component_manifest_export,
     component_manifest_json,
     construction_resource_export,
@@ -19,13 +20,14 @@ from .bunker import (
     load_bunker_registers,
     load_bunker_site,
     load_multilevel_bunker_input,
+    load_work_breakdown,
     multilevel_construction_resource_export,
     multilevel_construction_resource_json,
     plan_bunker,
     write_bunker_outputs,
 )
 from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, write_cad_export_result
-from .config import ConfigError, load_mission_config, load_simulation_config
+from .config import ConfigError, load_json, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
 from .engineering import calculate_static_longitudinal, load_analysis_input, write_analysis_result
 from .geohazard_rural import (
@@ -38,6 +40,17 @@ from .geohazard_rural import (
 )
 from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
 from .mission import run_mission, write_mission_outputs
+from .operations_handoff import (
+    build_operating_handoff,
+    canonical_component_manifest_sha256,
+    component_manifest_sha256_from_file,
+    export_robot_interfaces,
+    load_operating_handoff_input,
+    operating_handoff_json,
+    robot_interfaces_json,
+    write_operating_handoff_result,
+    write_robot_interfaces_result,
+)
 from .physics import evaluate_physics, load_physics_input, physics_result_json, write_physics_result
 from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json, write_powertrain_result
 from .resources import default_data_root
@@ -86,6 +99,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="synthetic multi-level declaration used only with --multilevel")
     bunker.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/bunker01")
     bunker.add_argument("--json", action="store_true", help="emit the complete blocked synthetic plan JSON to stdout")
+    compare = subcommands.add_parser(
+        "compare-bunker-schedule", help="compare an archived package graph with the local work breakdown",
+    )
+    compare.add_argument("result", type=Path, help="BUNKER-01 result or downstream synthetic excerpt")
     physics = subcommands.add_parser("physics", help="run unreviewed synthetic multi-physics screening arithmetic")
     physics.add_argument("--input", type=Path, default=data_root / "examples/physics/synthetic-physics.json")
     physics.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/physics")
@@ -109,6 +126,50 @@ def build_parser() -> argparse.ArgumentParser:
     economics.add_argument("--input", type=Path, default=data_root / "examples/economics/synthetic-pathways.json")
     economics.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/economics")
     economics.add_argument("--json", action="store_true", help="emit the complete economics result JSON to stdout")
+    operating_handoff = subcommands.add_parser(
+        "operating-handoff",
+        help="export synthetic recurring outdoor OCE-CTL-01 operating duty cycles separate from construction energy",
+    )
+    operating_handoff.add_argument(
+        "--input", type=Path, default=data_root / "examples/operations/synthetic-operating-handoff.json",
+    )
+    operating_handoff.add_argument(
+        "--manifest", type=Path, default=None,
+        help="optional component-manifest.json to pin instead of computing from canonical BUNKER-01 inputs",
+    )
+    operating_handoff.add_argument(
+        "--bunker-input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json",
+    )
+    operating_handoff.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+    )
+    operating_handoff.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+    )
+    operating_handoff.add_argument(
+        "--fleet-register", type=Path, default=data_root / "projects/bunker01/construction/fleet-register.csv",
+    )
+    operating_handoff.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/operating-handoff")
+    operating_handoff.add_argument(
+        "--json", action="store_true", help="emit the complete operating-handoff JSON to stdout",
+    )
+    robot_interfaces = subcommands.add_parser(
+        "robot-interfaces",
+        help="export structured BUNKER-01 robot and humanoid work-package interfaces with CSV SHA-256 pins",
+    )
+    robot_interfaces.add_argument(
+        "--register", type=Path, default=data_root / "projects/bunker01/construction/robot-interface-register.csv",
+    )
+    robot_interfaces.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+    )
+    robot_interfaces.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+    )
+    robot_interfaces.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/robot-interfaces")
+    robot_interfaces.add_argument(
+        "--json", action="store_true", help="emit the complete robot-interfaces JSON to stdout",
+    )
     return parser
 
 
@@ -159,6 +220,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Result: {result_path}")
                 print("UNREVIEWED synthetic arithmetic only; acceptance NOT_ASSESSED; no physical validation or operational verdict.")
             return 0
+        if args.command == "compare-bunker-schedule":
+            work = default_data_root() / "projects/bunker01/construction/work-breakdown.csv"
+            report = compare_schedule_dependencies(load_json(args.result), load_work_breakdown(work))
+            _emit(report, True)
+            return 0 if report["graphMatches"] else 1
         if args.command == "bunker":
             model = load_bunker_input(args.input)
             registers = load_bunker_registers(args.work_breakdown, args.quality_gates, args.fleet_register)
@@ -270,6 +336,49 @@ def main(argv: Sequence[str] | None = None) -> int:
                 for subsystem, values in report["bySubsystem"].items():
                     print(f"{subsystem}: {values['items']} items, quantity {values['quantity']}, safety-critical {values['safetyCriticalItems']}")
                 print("Concept accounting only; not procurement or fabrication authority.")
+            return 0
+        if args.command == "operating-handoff":
+            handoff_input = load_operating_handoff_input(args.input)
+            if args.manifest is not None:
+                manifest_sha = component_manifest_sha256_from_file(args.manifest)
+                manifest_source = "supplied_component_manifest"
+            else:
+                manifest_sha = canonical_component_manifest_sha256(
+                    args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
+                )
+                manifest_source = "canonical_bunker_manifest"
+            export = build_operating_handoff(
+                handoff_input,
+                component_manifest_sha256=manifest_sha,
+                manifest_source=manifest_source,
+            )
+            result_path = write_operating_handoff_result(export, args.output_dir)
+            if args.json:
+                sys.stdout.write(operating_handoff_json(export))
+            else:
+                ledger = export["operating_energy_ledger"]
+                print(
+                    f"Operating handoff {export['export_id']}: "
+                    f"{ledger['modeled_daily_delivered_kwh']:g} kWh/day synthetic operating load "
+                    f"({ledger['modeled_daily_charger_input_kwh']:g} kWh/day charger input); "
+                    f"manifest sha256 {export['component_manifest_pin']['sha256'][:12]}..."
+                )
+                print(f"Result: {result_path}")
+                print("SYNTHETIC_ASSUMPTION ONLY — construction energy excluded; physical operation unauthorized.")
+            return 0
+        if args.command == "robot-interfaces":
+            export = export_robot_interfaces(args.register, args.work_breakdown, args.quality_gates)
+            result_path = write_robot_interfaces_result(export, args.output_dir)
+            if args.json:
+                sys.stdout.write(robot_interfaces_json(export))
+            else:
+                print(
+                    f"Robot interfaces {export['export_id']}: {export['work_packages_total']} work packages, "
+                    f"{len(export['humanoid_work_packages'])} humanoid-concept entries; "
+                    f"{export['human_gates_total']} human gates unresolved"
+                )
+                print(f"Result: {result_path}")
+                print("CONCEPT ONLY — manufacturing_release=false; construction_authorized=false; all BG gates UNRESOLVED.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

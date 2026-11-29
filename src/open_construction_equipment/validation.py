@@ -37,6 +37,14 @@ from .geohazard_rural import (
     screen_candidate_parcels,
 )
 from .maintenance import load_service_history, load_service_plan
+from .operations_handoff import (
+    build_operating_handoff,
+    canonical_component_manifest_sha256,
+    export_robot_interfaces,
+    load_operating_handoff_input,
+    operating_handoff_json,
+    robot_interfaces_json,
+)
 from .physics import evaluate_physics, load_physics_input, physics_result_json
 from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json
 from .resources import default_data_root, is_source_repository
@@ -187,6 +195,7 @@ def _validate_new_schema_envelopes(root: Path) -> None:
         ("cad-scene.schema.json", "examples/cad/synthetic-scene.json"),
         ("powertrain-input.schema.json", "examples/powertrain/synthetic-microgrid.json"),
         ("economics-input.schema.json", "examples/economics/synthetic-pathways.json"),
+        ("operating-handoff-input.schema.json", "examples/operations/synthetic-operating-handoff.json"),
     )
     for schema_name, example_name in pairs:
         schema = load_json(root / "schemas" / schema_name)
@@ -407,6 +416,53 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         economics_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"economics input/evaluator: {exc}")
+    operating_handoff_checked = 0
+    robot_interfaces_checked = 0
+    try:
+        oh_input = load_operating_handoff_input(root / "examples/operations/synthetic-operating-handoff.json")
+        manifest_sha = canonical_component_manifest_sha256(
+            root / "examples/bunker/synthetic-bunker01.json",
+            root / "projects/bunker01/construction/work-breakdown.csv",
+            root / "projects/bunker01/construction/quality-gates.csv",
+            root / "projects/bunker01/construction/fleet-register.csv",
+        )
+        oh_export = build_operating_handoff(oh_input, component_manifest_sha256=manifest_sha)
+        operating_handoff_json(oh_export)
+        if (oh_export["construction_authorized"] or oh_export["physical_operation_authorized"]
+                or oh_export["physical_validation_performed"]
+                or oh_export["one_time_construction_energy_included"]
+                or oh_export["privacy_boundary"]["site_identity_retained"]):
+            raise ConfigError("operating handoff authorization/separation/privacy invariant failed")
+        if full_repository:
+            oh_schema = load_json(root / "schemas/operating-handoff.schema.json")
+            if (oh_schema.get("additionalProperties") is not False
+                    or set(oh_schema.get("required", ())) != set(oh_export)
+                    or set(oh_schema.get("properties", ())) != set(oh_export)):
+                raise ConfigError("operating-handoff schema does not match the strict export envelope")
+        operating_handoff_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"operating handoff input/evaluator: {exc}")
+    try:
+        ri_export = export_robot_interfaces(
+            root / "projects/bunker01/construction/robot-interface-register.csv",
+            root / "projects/bunker01/construction/work-breakdown.csv",
+            root / "projects/bunker01/construction/quality-gates.csv",
+        )
+        robot_interfaces_json(ri_export)
+        if (ri_export["manufacturing_release"] or ri_export["construction_authorized"]
+                or ri_export["human_gates_resolved"] != 0
+                or not ri_export["all_human_gates_unresolved"]
+                or len(ri_export["humanoid_work_packages"]) != 3):
+            raise ConfigError("robot interfaces gate/non-release/humanoid invariant failed")
+        if full_repository:
+            ri_schema = load_json(root / "schemas/robot-interfaces.schema.json")
+            if (ri_schema.get("additionalProperties") is not False
+                    or set(ri_schema.get("required", ())) != set(ri_export)
+                    or set(ri_schema.get("properties", ())) != set(ri_export)):
+                raise ConfigError("robot-interfaces schema does not match the strict export envelope")
+        robot_interfaces_checked = 1
+    except (ConfigError, OSError, ValueError, csv.Error, KeyError) as exc:
+        errors.append(f"robot interfaces export: {exc}")
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
@@ -446,6 +502,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "geohazardScreenInputsChecked": geohazard_screen_inputs_checked,
         "geohazardAdaptInputsChecked": geohazard_adapt_inputs_checked,
         "economicsInputsChecked": economics_inputs_checked,
+        "operatingHandoffInputsChecked": operating_handoff_checked,
+        "robotInterfacesChecked": robot_interfaces_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,

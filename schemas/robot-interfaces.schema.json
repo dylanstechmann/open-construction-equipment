@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/robot-interfaces.schema.json",
+  "title": "BUNKER-01 robot and humanoid work-package interface export",
+  "description": "Schema open-construction-equipment/robot-interfaces/1. Structured summary of robot-interface-register.csv, work-breakdown.csv, and quality-gates.csv with source CSV SHA-256 pins, grouping by role_class, and explicit humanoid-concept extraction with all BG-* human gates unresolved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "export_id",
+    "project_id",
+    "platform_id",
+    "status",
+    "source_csv_pins",
+    "manufacturing_release",
+    "construction_authorized",
+    "physical_validation_performed",
+    "human_gates_total",
+    "human_gates_resolved",
+    "all_human_gates_unresolved",
+    "unresolved_human_gate_ids",
+    "role_class_counts",
+    "by_role_class",
+    "humanoid_work_packages",
+    "work_packages_total",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/robot-interfaces/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "export_id": {
+      "const": "BUNKER-01-ROBOT-INTERFACES"
+    },
+    "project_id": {
+      "const": "BUNKER-01"
+    },
+    "platform_id": {
+      "const": "OCE-CTL-01"
+    },
+    "status": {
+      "const": "SYNTHETIC_UNREVIEWED"
+    },
+    "source_csv_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "robot_interface_register",
+        "work_breakdown",
+        "quality_gates"
+      ],
+      "properties": {
+        "robot_interface_register": {
+          "$ref": "#/$defs/csvPin"
+        },
+        "work_breakdown": {
+          "$ref": "#/$defs/csvPin"
+        },
+        "quality_gates": {
+          "$ref": "#/$defs/csvPin"
+        }
+      }
+    },
+    "manufacturing_release": {
+      "const": false
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "human_gates_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "human_gates_resolved": {
+      "const": 0
+    },
+    "all_human_gates_unresolved": {
+      "const": true
+    },
+    "unresolved_human_gate_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^BG-[0-9]{3}$"
+      }
+    },
+    "role_class_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human",
+        "wheeled-concept",
+        "tracked-concept",
+        "humanoid-concept"
+      ],
+      "properties": {
+        "human": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wheeled-concept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tracked-concept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanoid-concept": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "by_role_class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human",
+        "wheeled-concept",
+        "tracked-concept",
+        "humanoid-concept"
+      ],
+      "properties": {
+        "human": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interfaceEntry"
+          }
+        },
+        "wheeled-concept": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interfaceEntry"
+          }
+        },
+        "tracked-concept": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interfaceEntry"
+          }
+        },
+        "humanoid-concept": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interfaceEntry"
+          }
+        }
+      }
+    },
+    "humanoid_work_packages": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/interfaceEntry"
+      }
+    },
+    "work_packages_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "csvPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_path",
+        "sha256",
+        "row_count"
+      ],
+      "properties": {
+        "canonical_path": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "linkedGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate_id",
+        "name",
+        "status",
+        "acceptance_authority"
+      ],
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "pattern": "^BG-[0-9]{3}$"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "const": "UNRESOLVED"
+        },
+        "acceptance_authority": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "interfaceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "work_package_id",
+        "work_package_title",
+        "prerequisite_work_package_ids",
+        "role_class",
+        "autonomy_class",
+        "work_breakdown_autonomy_class",
+        "evidence_status",
+        "work_breakdown_evidence_status",
+        "duration_hours_synthetic",
+        "human_gate_ids",
+        "linked_human_gates",
+        "all_linked_gates_unresolved",
+        "notes"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^RI-[0-9]{3}$"
+        },
+        "work_package_id": {
+          "type": "string",
+          "pattern": "^BW-[0-9]{3}$"
+        },
+        "work_package_title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prerequisite_work_package_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^BW-[0-9]{3}$"
+          }
+        },
+        "role_class": {
+          "enum": [
+            "human",
+            "wheeled-concept",
+            "tracked-concept",
+            "humanoid-concept"
+          ]
+        },
+        "autonomy_class": {
+          "enum": [
+            "manual",
+            "teleop-concept",
+            "supervised-sim-concept"
+          ]
+        },
+        "work_breakdown_autonomy_class": {
+          "enum": [
+            "future_supervised_autonomy",
+            "human_gate",
+            "simulation_candidate",
+            "specialist"
+          ]
+        },
+        "evidence_status": {
+          "enum": [
+            "concept",
+            "TBD"
+          ]
+        },
+        "work_breakdown_evidence_status": {
+          "enum": [
+            "CONCEPT_ONLY",
+            "TBD"
+          ]
+        },
+        "duration_hours_synthetic": {
+          "type": "number",
+          "minimum": 0
+        },
+        "human_gate_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^BG-[0-9]{3}$"
+          }
+        },
+        "linked_human_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkedGate"
+          }
+        },
+        "all_linked_gates_unresolved": {
+          "const": true
+        },
+        "notes": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    }
+  }
+}

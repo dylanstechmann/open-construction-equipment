@@ -54,6 +54,8 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
         (("site", "--mode", "screen"), "builds/geohazard/screen/result.json"),
         (("site", "--mode", "adapt"), "builds/geohazard/adapt/result.json"),
         (("economics",), "builds/economics/result.json"),
+        (("operating-handoff",), "builds/operating-handoff/result.json"),
+        (("robot-interfaces",), "builds/robot-interfaces/result.json"),
     )
     reports = {}
     for arguments, relative_result in commands:
@@ -82,6 +84,14 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
         raise RuntimeError("installed site commands made a prohibited decision")
     if reports[("economics",)]["procurementAuthorized"] or reports[("powertrain",)]["operationalRelease"]:
         raise RuntimeError("installed economics/powertrain made a prohibited release")
+    if (reports[("operating-handoff",)]["construction_authorized"]
+            or reports[("operating-handoff",)]["physical_operation_authorized"]
+            or reports[("operating-handoff",)]["one_time_construction_energy_included"]):
+        raise RuntimeError("installed operating-handoff violated separation or authorization boundaries")
+    if (reports[("robot-interfaces",)]["manufacturing_release"]
+            or reports[("robot-interfaces",)]["construction_authorized"]
+            or reports[("robot-interfaces",)]["human_gates_resolved"] != 0):
+        raise RuntimeError("installed robot-interfaces violated gate or non-release boundaries")
     print("Installed v0.5.0 commands: physics, export-cad, powertrain, site screen/adapt, economics passed")
 
 
@@ -154,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
                 "examples/geohazard/synthetic-screen.json",
                 "examples/geohazard/synthetic-adapt.json",
                 "examples/economics/synthetic-pathways.json",
+                "examples/operations/synthetic-operating-handoff.json",
             )
             for relative in required_v050_data:
                 suffix = f".data/data/share/open-construction-equipment/{relative}"

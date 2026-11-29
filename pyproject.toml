@@ -43,6 +43,7 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/examples/powertrain" = ["examples/powertrain/synthetic-microgrid.json"]
 "share/open-construction-equipment/examples/geohazard" = ["examples/geohazard/synthetic-screen.json", "examples/geohazard/synthetic-adapt.json"]
 "share/open-construction-equipment/examples/economics" = ["examples/economics/synthetic-pathways.json"]
+"share/open-construction-equipment/examples/operations" = ["examples/operations/synthetic-operating-handoff.json"]
 "share/open-construction-equipment/projects/bunker01/construction" = [
   "projects/bunker01/construction/work-breakdown.csv",
   "projects/bunker01/construction/quality-gates.csv",

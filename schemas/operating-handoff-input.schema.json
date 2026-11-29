@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/operating-handoff-input.schema.json",
+  "title": "OCE-CTL-01 synthetic recurring outdoor operating-handoff input",
+  "description": "Strict synthetic input for recurring outdoor dry-yard, agricultural-support, and utility-corridor duty cycles of OCE-CTL-01 (BF-001). Runtime additionally enforces recursive fail-closed privacy checks rejecting GPS/coordinates, addresses, geohashes, and parcel/APN/tax/deed fields, plus finite arithmetic and unique task cycle IDs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "handoffId",
+    "platformId",
+    "componentId",
+    "projectId",
+    "unitSystem",
+    "anonymousSiteLabel",
+    "siteKnown",
+    "constructionAuthorized",
+    "physicalOperationAuthorized",
+    "physicalValidationPerformed",
+    "oneTimeConstructionEnergyIncluded",
+    "syntheticNotice",
+    "provenance",
+    "chargingWindow",
+    "taskCycles"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "const": "CC-BY-SA-4.0"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "handoffId": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "platformId": {
+      "const": "OCE-CTL-01"
+    },
+    "componentId": {
+      "const": "BF-001"
+    },
+    "projectId": {
+      "const": "BUNKER-01"
+    },
+    "unitSystem": {
+      "const": "SI"
+    },
+    "anonymousSiteLabel": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$"
+    },
+    "siteKnown": {
+      "const": false
+    },
+    "constructionAuthorized": {
+      "const": false
+    },
+    "physicalOperationAuthorized": {
+      "const": false
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "oneTimeConstructionEnergyIncluded": {
+      "const": false
+    },
+    "syntheticNotice": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "chargingWindow": {
+      "$ref": "#/$defs/chargingWindow"
+    },
+    "taskCycles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/taskCycle"
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    },
+    "chargingWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windowLabel",
+        "chargerInput_kW",
+        "chargingEfficiency",
+        "windowDuration_h",
+        "preferredSource",
+        "basis"
+      ],
+      "properties": {
+        "windowLabel": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "chargerInput_kW": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "chargingEfficiency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "windowDuration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "preferredSource": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "taskCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cycleId",
+        "domain",
+        "title",
+        "modeledAveragePower_kW",
+        "cycleDuration_h",
+        "cyclesPerPeriod",
+        "cadenceUnit",
+        "basis",
+        "assumptionLabel"
+      ],
+      "properties": {
+        "cycleId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "domain": {
+          "enum": [
+            "dry_yard",
+            "agriculture_support",
+            "utility_corridor"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "modeledAveragePower_kW": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cycleDuration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "cyclesPerPeriod": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cadenceUnit": {
+          "enum": [
+            "day",
+            "week"
+          ]
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "assumptionLabel": {
+          "const": "synthetic_assumption"
+        }
+      }
+    }
+  }
+}

@@ -312,3 +312,70 @@ Link-only cross-references: the sibling
 robotics course (a later wave adds the lesson), and the sibling
 [`machine-cad-agent` Pocket Pal](https://dylanstechmann.github.io/machine-cad-agent/)
 digital humanoid concept. No text, CAD or data is copied.
+
+## Comparing an archived package schedule
+
+An aerial survey or equipment-handoff exercise may carry only a few packages.
+Use the checkout's work breakdown to inspect which direct prerequisites the
+excerpt covers. From the OCE checkout, run
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment compare-bunker-schedule /path/to/result.json
+```
+
+The JSON report lists missing and extra packages. For packages present in both
+inputs it lists each missing or extra prerequisite. The two SHA-256 digests
+cover package IDs and sorted direct prerequisites using compact sorted-key JSON,
+the same representation used in the aerial workload study. The exit code is 0
+for identical graphs, 1 for differences, and 2 for malformed input. Gate
+review and construction authorization remain separate from this comparison.
+
+## Recurring outdoor operating-equipment handoff (`operating-handoff`)
+
+The opt-in `oce operating-handoff` command exports a machine-readable JSON artifact
+(`schema: "open-construction-equipment/operating-handoff/1"`,
+`schemas/operating-handoff.schema.json`) modeling synthetic recurring outdoor dry-yard,
+agricultural-support, and utility-corridor duty cycles for `OCE-CTL-01` (`BF-001`) from
+`examples/operations/synthetic-operating-handoff.json` (`schemas/operating-handoff-input.schema.json`).
+
+- **Strict ledger separation**: `operating_energy_ledger` tracks recurring operating
+  kW/duration/kWh and charging-window assumptions separately from one-time `BUNKER-01`
+  construction energy (`one_time_construction_energy_included: false`,
+  `construction_energy_ledger_mutated: false`). Default `oce bunker` outputs and
+  `component-manifest.json` bytes are untouched.
+- **Manifest pin**: `component_manifest_pin.sha256` records the exact SHA-256 of canonical
+  `component-manifest.json` (or a validated manifest passed with `--manifest`).
+- **Synthetic & non-operational boundaries**: every task cycle carries
+  `data_classification: "synthetic_assumption"` and `measured_loader_performance: false`;
+  `construction_authorized`, `physical_operation_authorized`, and
+  `physical_validation_performed` remain `false`.
+- **Fail-closed privacy boundary**: inputs and outputs accept only `anonymousSiteLabel` /
+  `anonymous_site_label` and reuse recursive privacy validation rejecting GPS coordinates,
+  latitude/longitude, geohashes, street addresses, and APN/assessor/parcel/deed/tax fields.
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment operating-handoff --json
+```
+
+## Robot and humanoid work-package interface export (`robot-interfaces`)
+
+The opt-in `oce robot-interfaces` command reads the canonical
+`projects/bunker01/construction/robot-interface-register.csv`, `work-breakdown.csv`, and
+`quality-gates.csv` registers without modifying them and exports a deterministic summary
+(`schema: "open-construction-equipment/robot-interfaces/1"`,
+`schemas/robot-interfaces.schema.json`).
+
+- **Integrity pins**: `source_csv_pins` records exact SHA-256 digests and row counts for
+  all three source CSVs.
+- **Role grouping and humanoid extraction**: `by_role_class` groups all 22 work packages
+  by `role_class`, and `humanoid_work_packages` explicitly extracts the three
+  `humanoid-concept` entries (`RI-015`/`BW-015`, `RI-019`/`BW-019`, `RI-020`/`BW-020`)
+  with work-package titles, prerequisite `BW-*` IDs, `autonomy_class`,
+  `evidence_status: "concept"`, and linked `BG-*` human gates.
+- **Non-release & gate boundaries**: `manufacturing_release: false`,
+  `construction_authorized: false`, `physical_validation_performed: false`,
+  `human_gates_resolved: 0`, and `all_human_gates_unresolved: true` are enforced fail-closed.
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces --json
+```

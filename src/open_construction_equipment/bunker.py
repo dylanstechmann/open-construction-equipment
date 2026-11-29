@@ -1310,6 +1310,52 @@ def _export_id_list(value: Any, kind: str, name: str) -> list[str]:
     return result
 
 
+def compare_schedule_dependencies(result: dict[str, Any], packages: tuple[WorkPackage, ...]) -> dict[str, Any]:
+    """Compare package IDs and direct prerequisites with the local work breakdown."""
+    if result.get("schemaVersion") != "1.0.0" or result.get("projectId") != PROJECT_ID:
+        raise ConfigError("expected a version 1.0.0 BUNKER-01 result")
+    if (result.get("syntheticPlanningOnly") is not True
+            or result.get("constructionAuthorized") is not False
+            or result.get("physicalValidationPerformed") is not False):
+        raise ConfigError("expected a synthetic, unauthorized planning result")
+    rows = _mapping(result.get("schedule"), "schedule").get("packages")
+    if not isinstance(rows, list) or not rows:
+        raise ConfigError("schedule.packages must be a nonempty array")
+    supplied = {}
+    for entry in rows:
+        row = _mapping(entry, "schedule package")
+        package_id = _identifier(row, "packageId", "work package", "schedule package")
+        if package_id in supplied:
+            raise ConfigError(f"duplicate schedule package {package_id}")
+        supplied[package_id] = sorted(_export_id_list(
+            row.get("dependencies"), "work package", f"{package_id}.dependencies",
+        ))
+
+    reference = {p.package_id: sorted(p.dependencies) for p in packages}
+    differences = []
+    for key in sorted(reference.keys() & supplied.keys()):
+        required = set(reference[key])
+        present = set(supplied[key])
+        if present != required:
+            differences.append({
+                "packageId": key,
+                "missingPrerequisites": sorted(required - present),
+                "extraPrerequisites": sorted(present - required),
+            })
+    return {
+        "schemaVersion": "1.0.0",
+        "comparisonScope": "work package IDs and direct prerequisites",
+        "referenceGraphSha256": _source_revision(reference).removeprefix("sha256:"),
+        "suppliedGraphSha256": _source_revision(supplied).removeprefix("sha256:"),
+        "referencePackageCount": len(reference),
+        "suppliedPackageCount": len(supplied),
+        "missingPackageIds": sorted(reference.keys() - supplied.keys()),
+        "extraPackageIds": sorted(supplied.keys() - reference.keys()),
+        "sharedPackageDifferences": differences,
+        "graphMatches": supplied == reference,
+    }
+
+
 def validate_construction_energy_export(
     export: dict[str, Any], plan_path: str | None = None,
 ) -> None:

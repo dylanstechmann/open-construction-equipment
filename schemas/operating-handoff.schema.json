@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/operating-handoff.schema.json",
+  "title": "OCE-CTL-01 recurring outdoor operating-equipment handoff export",
+  "description": "Schema open-construction-equipment/operating-handoff/1. Synthetic recurring outdoor operating energy ledger strictly separated from one-time BUNKER-01 construction energy. Runtime also enforces recursive fail-closed privacy checks and arithmetic reconciliation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "export_id",
+    "status",
+    "unit_system",
+    "platform_id",
+    "component_id",
+    "project_id",
+    "component_manifest_pin",
+    "privacy_boundary",
+    "authorization_boundaries",
+    "construction_authorized",
+    "physical_operation_authorized",
+    "physical_validation_performed",
+    "one_time_construction_energy_included",
+    "operating_energy_ledger",
+    "charging_window_assumptions",
+    "task_cycles",
+    "provenance",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/operating-handoff/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "export_id": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "status": {
+      "const": "SYNTHETIC_UNREVIEWED"
+    },
+    "unit_system": {
+      "const": "SI"
+    },
+    "platform_id": {
+      "const": "OCE-CTL-01"
+    },
+    "component_id": {
+      "const": "BF-001"
+    },
+    "project_id": {
+      "const": "BUNKER-01"
+    },
+    "component_manifest_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "export_id",
+        "sha256",
+        "source"
+      ],
+      "properties": {
+        "export_id": {
+          "const": "BUNKER-01-COMPONENT-MANIFEST"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "privacy_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anonymous_site_label",
+        "site_known",
+        "site_identity_retained",
+        "fail_closed_privacy_enforced"
+      ],
+      "properties": {
+        "anonymous_site_label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$"
+        },
+        "site_known": {
+          "const": false
+        },
+        "site_identity_retained": {
+          "const": false
+        },
+        "fail_closed_privacy_enforced": {
+          "const": true
+        }
+      }
+    },
+    "authorization_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "construction_authorized",
+        "physical_operation_authorized",
+        "physical_validation_performed",
+        "one_time_construction_energy_included"
+      ],
+      "properties": {
+        "construction_authorized": {
+          "const": false
+        },
+        "physical_operation_authorized": {
+          "const": false
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "one_time_construction_energy_included": {
+          "const": false
+        }
+      }
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "physical_operation_authorized": {
+      "const": false
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "one_time_construction_energy_included": {
+      "const": false
+    },
+    "operating_energy_ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_scope",
+        "energy_unit",
+        "data_classification",
+        "measured_loader_performance",
+        "one_time_construction_energy_included",
+        "construction_energy_ledger_mutated",
+        "modeled_daily_operating_hours",
+        "modeled_weekly_operating_hours",
+        "modeled_daily_delivered_kwh",
+        "modeled_weekly_delivered_kwh",
+        "modeled_daily_charger_input_kwh",
+        "modeled_weekly_charger_input_kwh",
+        "separation_notice"
+      ],
+      "properties": {
+        "ledger_scope": {
+          "const": "RECURRING_OUTDOOR_OPERATING_ONLY"
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "measured_loader_performance": {
+          "const": false
+        },
+        "one_time_construction_energy_included": {
+          "const": false
+        },
+        "construction_energy_ledger_mutated": {
+          "const": false
+        },
+        "modeled_daily_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_weekly_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_daily_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_weekly_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_daily_charger_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_weekly_charger_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "separation_notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "charging_window_assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_label",
+        "data_classification",
+        "charger_input_kw",
+        "charging_efficiency",
+        "window_duration_h",
+        "preferred_source",
+        "window_max_input_kwh",
+        "window_max_delivered_kwh",
+        "daily_window_utilization_fraction",
+        "fits_single_daily_window",
+        "basis"
+      ],
+      "properties": {
+        "window_label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "charger_input_kw": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "charging_efficiency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "window_duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "preferred_source": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "window_max_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "window_max_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "daily_window_utilization_fraction": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "fits_single_daily_window": {
+          "type": "boolean"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "task_cycles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/taskCycle"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    },
+    "taskCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cycle_id",
+        "domain",
+        "title",
+        "data_classification",
+        "measured_loader_performance",
+        "modeled_average_power_kw",
+        "cycle_duration_h",
+        "modeled_energy_per_cycle_kwh",
+        "cycles_per_period",
+        "cadence_unit",
+        "modeled_daily_operating_hours",
+        "modeled_weekly_operating_hours",
+        "modeled_daily_energy_kwh",
+        "modeled_weekly_energy_kwh",
+        "basis"
+      ],
+      "properties": {
+        "cycle_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "domain": {
+          "enum": [
+            "dry_yard",
+            "agriculture_support",
+            "utility_corridor"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "measured_loader_performance": {
+          "const": false
+        },
+        "modeled_average_power_kw": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cycle_duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "modeled_energy_per_cycle_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cycles_per_period": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cadence_unit": {
+          "enum": [
+            "day",
+            "week"
+          ]
+        },
+        "modeled_daily_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_weekly_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_daily_energy_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_weekly_energy_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    }
+  }
+}

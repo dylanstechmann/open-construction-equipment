@@ -1,0 +1,67 @@
+{
+  "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+  "schemaVersion": "1.0.0",
+  "handoffId": "OCE-CTL-01-OPERATING-HANDOFF-001",
+  "platformId": "OCE-CTL-01",
+  "componentId": "BF-001",
+  "projectId": "BUNKER-01",
+  "unitSystem": "SI",
+  "anonymousSiteLabel": "SYNTHETIC-YARD-A",
+  "siteKnown": false,
+  "constructionAuthorized": false,
+  "physicalOperationAuthorized": false,
+  "physicalValidationPerformed": false,
+  "oneTimeConstructionEnergyIncluded": false,
+  "syntheticNotice": "All values are AI-authored synthetic_assumption duty-cycle estimates, never measured OCE-CTL-01 loader performance. One-time BUNKER-01 construction energy is excluded; no physical operation or construction is authorized.",
+  "provenance": {
+    "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+    "statement": "Synthetic recurring outdoor dry-yard, agricultural-support, and utility-corridor duty-cycle assumptions for cross-project energy linkage only; no measured equipment data, real site evidence, engineering review, or physical authorization.",
+    "aiAuthored": true,
+    "ownerSupplied": false,
+    "siteSupplied": false,
+    "physicalValidationPerformed": false
+  },
+  "chargingWindow": {
+    "windowLabel": "SYNTHETIC-DAYTIME-PV-WINDOW",
+    "chargerInput_kW": 3.3,
+    "chargingEfficiency": 0.9,
+    "windowDuration_h": 6.0,
+    "preferredSource": "local_solar_microgrid_surplus_assumption",
+    "basis": "Illustrative synthetic_assumption single-phase charging window for recurring outdoor duty cycles; not a selected charger, electrical design, or fire-approved charging location."
+  },
+  "taskCycles": [
+    {
+      "cycleId": "outdoor_tagged_tote_move",
+      "domain": "dry_yard",
+      "title": "Outdoor tagged tote transfer between dry-yard staging pads",
+      "modeledAveragePower_kW": 4.2,
+      "cycleDuration_h": 0.25,
+      "cyclesPerPeriod": 4,
+      "cadenceUnit": "day",
+      "basis": "Synthetic_assumption dry-yard shuttle duty cycle for tagged totes on level ground; never measured OCE-CTL-01 loader draw.",
+      "assumptionLabel": "synthetic_assumption"
+    },
+    {
+      "cycleId": "raised_bed_supply_staging",
+      "domain": "agriculture_support",
+      "title": "Bulk substrate and irrigation supply staging for raised-bed agricultural zone",
+      "modeledAveragePower_kW": 4.8,
+      "cycleDuration_h": 0.5,
+      "cyclesPerPeriod": 1,
+      "cadenceUnit": "day",
+      "basis": "Synthetic_assumption agricultural-support staging duty cycle separating recurring farm logistics from one-time construction energy.",
+      "assumptionLabel": "synthetic_assumption"
+    },
+    {
+      "cycleId": "corridor_snow_debris_sweep",
+      "domain": "utility_corridor",
+      "title": "Periodic outdoor utility-corridor snow or light debris clearing pass",
+      "modeledAveragePower_kW": 5.5,
+      "cycleDuration_h": 0.6,
+      "cyclesPerPeriod": 2,
+      "cadenceUnit": "week",
+      "basis": "Synthetic_assumption periodic corridor-maintenance pass averaged across a 7-day cadence; excludes severe storm or unmodeled grade loads.",
+      "assumptionLabel": "synthetic_assumption"
+    }
+  ]
+}

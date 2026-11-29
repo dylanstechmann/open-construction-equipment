@@ -29,6 +29,40 @@ class CliTests(unittest.TestCase):
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
 
+    def test_compare_bunker_schedule_with_full_result_and_excerpt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            produced = self.run_cli("bunker", "--output-dir", directory, "--json")
+            self.assertEqual(produced.returncode, 0, produced.stderr)
+            path = Path(directory) / "archive.json"
+            archive = json.loads(produced.stdout)
+            archive["schedule"]["packages"].reverse()
+            for package in archive["schedule"]["packages"]:
+                package["dependencies"].reverse()
+            path.write_text(json.dumps(archive))
+            full = self.run_cli("compare-bunker-schedule", path)
+            self.assertEqual(full.returncode, 0, full.stderr)
+            report = json.loads(full.stdout)
+            self.assertTrue(report["graphMatches"])
+            self.assertEqual(report["suppliedGraphSha256"], report["referenceGraphSha256"])
+
+            archive["schedule"]["packages"] = [
+                {"packageId": "BW-005", "dependencies": ["BW-001", "BW-003"]},
+                {"packageId": "BW-099", "dependencies": []},
+            ]
+            path.write_text(json.dumps(archive))
+            clipped = self.run_cli("compare-bunker-schedule", path)
+            self.assertEqual(clipped.returncode, 1, clipped.stderr)
+            report = json.loads(clipped.stdout)
+            self.assertFalse(report["graphMatches"])
+            self.assertEqual(report["extraPackageIds"], ["BW-099"])
+            self.assertEqual(len(report["missingPackageIds"]), 21)
+            self.assertEqual(report["sharedPackageDifferences"], [{
+                "packageId": "BW-005", "missingPrerequisites": ["BW-004"], "extraPrerequisites": ["BW-001"],
+            }])
+            archive["schedule"]["packages"] *= 2
+            path.write_text(json.dumps(archive))
+            self.assertEqual(self.run_cli("compare-bunker-schedule", path).returncode, 2)
+
     def test_validate_json_success(self):
         result = self.run_cli("validate", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)
