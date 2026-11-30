@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/operating-cycles.schema.json",
+  "title": "OCE-CTL-01 multi-day recurring operating-cycles export",
+  "description": "Schema open-construction-equipment/operating-cycles/1. Bounded multi-day repetition of the synthetic operating-handoff day cycle, strictly separated from one-time BUNKER-01 construction energy, with a rollup proving all BG-* human gates remain UNRESOLVED. Runtime also enforces recursive fail-closed privacy checks and arithmetic reconciliation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "export_id",
+    "status",
+    "unit_system",
+    "platform_id",
+    "component_id",
+    "project_id",
+    "days",
+    "component_manifest_pin",
+    "privacy_boundary",
+    "authorization_boundaries",
+    "construction_authorized",
+    "physical_operation_authorized",
+    "physical_validation_performed",
+    "one_time_construction_energy_included",
+    "cumulative_operating_energy",
+    "charging_window_assumptions",
+    "daily_operating_ledger",
+    "work_package_recurring_totals",
+    "human_gate_rollup",
+    "provenance",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/operating-cycles/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "export_id": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "status": {
+      "const": "SYNTHETIC_UNREVIEWED"
+    },
+    "unit_system": {
+      "const": "SI"
+    },
+    "platform_id": {
+      "const": "OCE-CTL-01"
+    },
+    "component_id": {
+      "const": "BF-001"
+    },
+    "project_id": {
+      "const": "BUNKER-01"
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "component_manifest_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "export_id",
+        "sha256",
+        "source"
+      ],
+      "properties": {
+        "export_id": {
+          "const": "BUNKER-01-COMPONENT-MANIFEST"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "privacy_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anonymous_site_label",
+        "site_known",
+        "site_identity_retained",
+        "fail_closed_privacy_enforced"
+      ],
+      "properties": {
+        "anonymous_site_label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$"
+        },
+        "site_known": {
+          "const": false
+        },
+        "site_identity_retained": {
+          "const": false
+        },
+        "fail_closed_privacy_enforced": {
+          "const": true
+        }
+      }
+    },
+    "authorization_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "construction_authorized",
+        "physical_operation_authorized",
+        "physical_validation_performed",
+        "one_time_construction_energy_included"
+      ],
+      "properties": {
+        "construction_authorized": {
+          "const": false
+        },
+        "physical_operation_authorized": {
+          "const": false
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "one_time_construction_energy_included": {
+          "const": false
+        }
+      }
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "physical_operation_authorized": {
+      "const": false
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "one_time_construction_energy_included": {
+      "const": false
+    },
+    "cumulative_operating_energy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_scope",
+        "energy_unit",
+        "data_classification",
+        "measured_loader_performance",
+        "one_time_construction_energy_included",
+        "construction_energy_ledger_mutated",
+        "day_count",
+        "modeled_cumulative_operating_hours",
+        "modeled_cumulative_delivered_kwh",
+        "modeled_cumulative_charger_input_kwh",
+        "separation_notice"
+      ],
+      "properties": {
+        "ledger_scope": {
+          "const": "RECURRING_OUTDOOR_OPERATING_ONLY"
+        },
+        "energy_unit": {
+          "const": "kWh"
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "measured_loader_performance": {
+          "const": false
+        },
+        "one_time_construction_energy_included": {
+          "const": false
+        },
+        "construction_energy_ledger_mutated": {
+          "const": false
+        },
+        "day_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "modeled_cumulative_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_cumulative_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_cumulative_charger_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "separation_notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "charging_window_assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_label",
+        "data_classification",
+        "charger_input_kw",
+        "charging_efficiency",
+        "window_duration_h",
+        "preferred_source",
+        "window_max_input_kwh",
+        "window_max_delivered_kwh",
+        "daily_window_utilization_fraction",
+        "fits_single_daily_window",
+        "basis"
+      ],
+      "properties": {
+        "window_label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "charger_input_kw": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "charging_efficiency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "window_duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "preferred_source": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "window_max_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "window_max_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "daily_window_utilization_fraction": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "fits_single_daily_window": {
+          "type": "boolean"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "daily_operating_ledger": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/dailyRow"
+      }
+    },
+    "work_package_recurring_totals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/packageRow"
+      }
+    },
+    "human_gate_rollup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human_gates_total",
+        "human_gates_resolved",
+        "all_human_gates_unresolved",
+        "unresolved_human_gate_ids",
+        "days_reviewed",
+        "rollup_notice"
+      ],
+      "properties": {
+        "human_gates_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "human_gates_resolved": {
+          "const": 0
+        },
+        "all_human_gates_unresolved": {
+          "const": true
+        },
+        "unresolved_human_gate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^BG-[0-9]{3}$"
+          }
+        },
+        "days_reviewed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "rollup_notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    },
+    "dailyRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day_index",
+        "modeled_delivered_kwh",
+        "modeled_operating_hours",
+        "modeled_charger_input_kwh",
+        "cumulative_delivered_kwh",
+        "cumulative_charger_input_kwh"
+      ],
+      "properties": {
+        "day_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "modeled_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_charger_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cumulative_delivered_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "cumulative_charger_input_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        }
+      }
+    },
+    "packageRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cycle_id",
+        "domain",
+        "cadence_unit",
+        "modeled_daily_energy_kwh",
+        "modeled_daily_operating_hours",
+        "modeled_cumulative_energy_kwh",
+        "modeled_cumulative_operating_hours"
+      ],
+      "properties": {
+        "cycle_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "domain": {
+          "enum": [
+            "dry_yard",
+            "agriculture_support",
+            "utility_corridor"
+          ]
+        },
+        "cadence_unit": {
+          "enum": [
+            "day",
+            "week"
+          ]
+        },
+        "modeled_daily_energy_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_daily_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_cumulative_energy_kwh": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "modeled_cumulative_operating_hours": {
+          "$ref": "#/$defs/positiveNumber"
+        }
+      }
+    }
+  }
+}

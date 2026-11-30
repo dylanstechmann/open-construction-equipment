@@ -332,6 +332,25 @@ def main() -> int:
             or not robot_interfaces["all_human_gates_unresolved"]
             or [row["task_id"] for row in robot_interfaces["humanoid_work_packages"]] != ["RI-015", "RI-019", "RI-020"]):
         raise RuntimeError("robot-interfaces result has invalid schema, humanoid entries, or gate flags")
+    operating_cycles_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "operating-cycles",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "operating-cycles",
+    )
+    operating_cycles = json.loads(operating_cycles_payloads[0])
+    if (operating_cycles["schema"] != "open-construction-equipment/operating-cycles/1"
+            or operating_cycles["platform_id"] != "OCE-CTL-01"
+            or operating_cycles["component_id"] != "BF-001"
+            or operating_cycles["construction_authorized"]
+            or operating_cycles["physical_operation_authorized"]
+            or operating_cycles["one_time_construction_energy_included"]
+            or operating_cycles["days"] != 7
+            or len(operating_cycles["daily_operating_ledger"]) != 7
+            or operating_cycles["human_gate_rollup"]["human_gates_total"] != 15
+            or operating_cycles["human_gate_rollup"]["human_gates_resolved"] != 0
+            or not operating_cycles["human_gate_rollup"]["all_human_gates_unresolved"]
+            or operating_cycles["component_manifest_pin"]["sha256"] != hashlib.sha256(bunker_outputs[0][3]).hexdigest()):
+        raise RuntimeError("operating-cycles result has invalid schema, pin, days, gate rollup, or authorization flags")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

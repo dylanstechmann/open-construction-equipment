@@ -38,10 +38,13 @@ from .geohazard_rural import (
 )
 from .maintenance import load_service_history, load_service_plan
 from .operations_handoff import (
+    DEFAULT_OPERATING_CYCLE_DAYS,
+    build_operating_cycles,
     build_operating_handoff,
     canonical_component_manifest_sha256,
     export_robot_interfaces,
     load_operating_handoff_input,
+    operating_cycles_json,
     operating_handoff_json,
     robot_interfaces_json,
 )
@@ -463,6 +466,41 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         robot_interfaces_checked = 1
     except (ConfigError, OSError, ValueError, csv.Error, KeyError) as exc:
         errors.append(f"robot interfaces export: {exc}")
+    operating_cycles_checked = 0
+    try:
+        cycles_input = load_operating_handoff_input(root / "examples/operations/synthetic-operating-handoff.json")
+        cycles_manifest_sha = canonical_component_manifest_sha256(
+            root / "examples/bunker/synthetic-bunker01.json",
+            root / "projects/bunker01/construction/work-breakdown.csv",
+            root / "projects/bunker01/construction/quality-gates.csv",
+            root / "projects/bunker01/construction/fleet-register.csv",
+        )
+        cycles_export = build_operating_cycles(
+            cycles_input,
+            days=DEFAULT_OPERATING_CYCLE_DAYS,
+            component_manifest_sha256=cycles_manifest_sha,
+            quality_gates=root / "projects/bunker01/construction/quality-gates.csv",
+        )
+        operating_cycles_json(cycles_export)
+        if (cycles_export["construction_authorized"] or cycles_export["physical_operation_authorized"]
+                or cycles_export["physical_validation_performed"]
+                or cycles_export["one_time_construction_energy_included"]
+                or cycles_export["privacy_boundary"]["site_identity_retained"]
+                or cycles_export["days"] != DEFAULT_OPERATING_CYCLE_DAYS
+                or len(cycles_export["daily_operating_ledger"]) != DEFAULT_OPERATING_CYCLE_DAYS
+                or cycles_export["human_gate_rollup"]["human_gates_total"] != 15
+                or cycles_export["human_gate_rollup"]["human_gates_resolved"] != 0
+                or not cycles_export["human_gate_rollup"]["all_human_gates_unresolved"]):
+            raise ConfigError("operating cycles authorization/separation/privacy/gate invariant failed")
+        if full_repository:
+            oc_schema = load_json(root / "schemas/operating-cycles.schema.json")
+            if (oc_schema.get("additionalProperties") is not False
+                    or set(oc_schema.get("required", ())) != set(cycles_export)
+                    or set(oc_schema.get("properties", ())) != set(cycles_export)):
+                raise ConfigError("operating-cycles schema does not match the strict export envelope")
+        operating_cycles_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"operating cycles input/evaluator: {exc}")
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
@@ -504,6 +542,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "economicsInputsChecked": economics_inputs_checked,
         "operatingHandoffInputsChecked": operating_handoff_checked,
         "robotInterfacesChecked": robot_interfaces_checked,
+        "operatingCyclesChecked": operating_cycles_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,

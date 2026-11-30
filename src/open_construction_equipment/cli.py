@@ -41,13 +41,18 @@ from .geohazard_rural import (
 from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
 from .mission import run_mission, write_mission_outputs
 from .operations_handoff import (
+    DEFAULT_OPERATING_CYCLE_DAYS,
+    MAX_OPERATING_CYCLE_DAYS,
+    build_operating_cycles,
     build_operating_handoff,
     canonical_component_manifest_sha256,
     component_manifest_sha256_from_file,
     export_robot_interfaces,
     load_operating_handoff_input,
+    operating_cycles_json,
     operating_handoff_json,
     robot_interfaces_json,
+    write_operating_cycles_result,
     write_operating_handoff_result,
     write_robot_interfaces_result,
 )
@@ -169,6 +174,37 @@ def build_parser() -> argparse.ArgumentParser:
     robot_interfaces.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/robot-interfaces")
     robot_interfaces.add_argument(
         "--json", action="store_true", help="emit the complete robot-interfaces JSON to stdout",
+    )
+    operating_cycles = subcommands.add_parser(
+        "operating-cycles",
+        help="repeat the synthetic operating-handoff day cycle over a bounded multi-day recurring ledger",
+    )
+    operating_cycles.add_argument(
+        "--input", type=Path, default=data_root / "examples/operations/synthetic-operating-handoff.json",
+    )
+    operating_cycles.add_argument(
+        "--days", type=int, default=DEFAULT_OPERATING_CYCLE_DAYS,
+        help=f"bounded consecutive synthetic operating days to model (1-{MAX_OPERATING_CYCLE_DAYS})",
+    )
+    operating_cycles.add_argument(
+        "--manifest", type=Path, default=None,
+        help="optional component-manifest.json to pin instead of computing from canonical BUNKER-01 inputs",
+    )
+    operating_cycles.add_argument(
+        "--bunker-input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json",
+    )
+    operating_cycles.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+    )
+    operating_cycles.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+    )
+    operating_cycles.add_argument(
+        "--fleet-register", type=Path, default=data_root / "projects/bunker01/construction/fleet-register.csv",
+    )
+    operating_cycles.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/operating-cycles")
+    operating_cycles.add_argument(
+        "--json", action="store_true", help="emit the complete operating-cycles JSON to stdout",
     )
     return parser
 
@@ -379,6 +415,42 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 print(f"Result: {result_path}")
                 print("CONCEPT ONLY — manufacturing_release=false; construction_authorized=false; all BG gates UNRESOLVED.")
+            return 0
+        if args.command == "operating-cycles":
+            cycles_input = load_operating_handoff_input(args.input)
+            if args.manifest is not None:
+                manifest_sha = component_manifest_sha256_from_file(args.manifest)
+                manifest_source = "supplied_component_manifest"
+            else:
+                manifest_sha = canonical_component_manifest_sha256(
+                    args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
+                )
+                manifest_source = "canonical_bunker_manifest"
+            export = build_operating_cycles(
+                cycles_input,
+                days=args.days,
+                component_manifest_sha256=manifest_sha,
+                quality_gates=args.quality_gates,
+                manifest_source=manifest_source,
+            )
+            result_path = write_operating_cycles_result(export, args.output_dir)
+            if args.json:
+                sys.stdout.write(operating_cycles_json(export))
+            else:
+                cumulative = export["cumulative_operating_energy"]
+                rollup = export["human_gate_rollup"]
+                print(
+                    f"Operating cycles {export['export_id']}: {export['days']} synthetic days, "
+                    f"{cumulative['modeled_cumulative_delivered_kwh']:g} kWh cumulative delivered "
+                    f"({cumulative['modeled_cumulative_charger_input_kwh']:g} kWh cumulative charger input); "
+                    f"manifest sha256 {export['component_manifest_pin']['sha256'][:12]}..."
+                )
+                print(
+                    f"{rollup['human_gates_total']} BG human gates remain UNRESOLVED; "
+                    "one-time construction energy excluded"
+                )
+                print(f"Result: {result_path}")
+                print("SYNTHETIC_ASSUMPTION ONLY — no gate resolved; physical operation unauthorized.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

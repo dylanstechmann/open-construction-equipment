@@ -47,6 +47,9 @@ oce powertrain
 oce site --mode screen
 oce site --mode adapt
 oce economics
+oce operating-handoff
+oce robot-interfaces
+oce operating-cycles
 make check
 ```
 
@@ -64,6 +67,9 @@ PYTHONPATH=src python3 -m open_construction_equipment powertrain
 PYTHONPATH=src python3 -m open_construction_equipment site --mode screen
 PYTHONPATH=src python3 -m open_construction_equipment site --mode adapt
 PYTHONPATH=src python3 -m open_construction_equipment economics
+PYTHONPATH=src python3 -m open_construction_equipment operating-handoff
+PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces
+PYTHONPATH=src python3 -m open_construction_equipment operating-cycles
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 tools/check_all.py
 ```
@@ -84,13 +90,14 @@ The JSON contains structured termination/event data, paths and metrics; the SVG 
 
 ## v0.5.0 deterministic trade studies and interchange
 
-All eleven CLI commands work from source defaults and from an installed wheel. The v0.5.0 additions write only ignored `builds/` outputs and return `SIMULATED_UNREVIEWED` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
+All fifteen CLI commands work from a source checkout or an installed wheel (`site` has both `screen` and `adapt` modes). The v0.5.0 additions write only ignored `builds/` outputs and return `SIMULATED_UNREVIEWED` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
 
 - **`oce physics`** evaluates transparent track/soil, bearing, infinite-slope, buoyancy, concrete-maturity, and weather-derating screens. These are simplified arithmetic models, not finite-element/CFD analysis, concrete acceptance, or an equipment rating. Output: `builds/physics/result.json`. See [multi-physics and CAD](docs/multiphysics-and-cad.md).
 - **`oce export-cad`** writes `scene.obj`, `scene.mtl`, `blender_scene.py`, `ctl01_bunker_physics.xml` (MuJoCo MJCF), `scene.scad`, `scene_freecad.py`, and their `result.json` manifest under `builds/cad/`. Geometry is generated natively without importing Blender, FreeCAD, OpenSCAD, MuJoCo, or a CAD kernel. Running those applications is a separate manual opt-in; generated geometry and scripts are not released manufacturing CAD or physical simulation evidence. See [external tools](docs/cad-external-tools.md).
 - **`oce powertrain`** compares LFP battery, solar-hydrogen PEMFC/H2-ICE, diesel, and gasoline paths using interval energy/mass ledgers, cold derating, curtailment, water/CHP, fuel logistics, noise/exhaust indicators, and allocated versus one-time costs. It does not design an electrical/hydrogen system, establish ventilation or safe entry, or authorize equipment operation. Output: `builds/powertrain/result.json`. See [powertrain microgrid](docs/powertrain-microgrid.md).
 - **`oce site --mode screen`** compares anonymous candidate parcels; **`--mode adapt`** derives concept adaptations and signed cost/schedule deltas for one anonymous existing site. Inputs fail closed on GPS/GNSS, latitude/longitude, geohashes, addresses, assessor/APN/parcel identifiers, and similar real-location data. Use only anonymous labels and local relative metres. Outputs under `builds/geohazard/{screen,adapt}/` omit raw feature vertices, retain no location data, make no purchase/permit decision, and leave all human gates unresolved. See [rural geohazards and privacy](docs/geohazard-rural.md).
 - **`oce economics`** compares DIY, rental, and hybrid pathways across tooling, fabrication, labor, wear, rental proration, energy, and selected site adaptations, with break-even operating hours. Every amount is synthetic and unquoted; results are not supplier prices or procurement authorization. Output: `builds/economics/result.json`. See [fabrication economics](docs/fabrication-economics.md).
+- **`oce operating-cycles`** repeats the synthetic `operating-handoff` day cycle over a bounded 1-30 day window (`--days`, default 7), writing per-day recurring energy rows, per-work-package totals, cumulative operating energy strictly separate from one-time BUNKER-01 construction energy, and a rollup showing all 15 `BG-*` human gates remain UNRESOLVED. Output: `builds/operating-cycles/result.json`. See [BUNKER-01 planning](docs/bunker-planning.md).
 
 Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `physics` (`mujoco`), and `schema` (`jsonschema`) support only local inspection/validation experiments. They are not needed to build, install, run any CLI command, or pass offline tests; `tools/check_all.py` never installs or executes them. Blender, OpenSCAD, and FreeCAD remain separate optional applications.
 

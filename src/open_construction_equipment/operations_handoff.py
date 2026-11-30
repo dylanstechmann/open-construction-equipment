@@ -45,10 +45,13 @@ from .config import ConfigError, _keys, _mapping, _number, _string, load_json
 from .geohazard_rural import reject_private_location_data
 
 OPERATING_HANDOFF_SCHEMA = "open-construction-equipment/operating-handoff/1"
+OPERATING_CYCLES_SCHEMA = "open-construction-equipment/operating-cycles/1"
 ROBOT_INTERFACES_SCHEMA = "open-construction-equipment/robot-interfaces/1"
 PLATFORM_ID = "OCE-CTL-01"
 COMPONENT_ID = "BF-001"
 SCHEMA_VERSION = "1.0.0"
+DEFAULT_OPERATING_CYCLE_DAYS = 7
+MAX_OPERATING_CYCLE_DAYS = 30
 
 _SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
 _ANONYMOUS_LABEL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{1,63}\Z")
@@ -785,6 +788,481 @@ def write_operating_handoff_result(export: dict[str, Any], output_dir: str | Pat
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
+
+def build_operating_cycles(
+    model: OperatingHandoffInput,
+    *,
+    days: int,
+    component_manifest_sha256: str,
+    quality_gates: str | Path,
+    manifest_source: str = "canonical_bunker_manifest",
+) -> dict[str, Any]:
+    """Repeat the synthetic operating-handoff day cycle over a bounded multi-day recurring ledger."""
+    if type(days) is not int or not 1 <= days <= MAX_OPERATING_CYCLE_DAYS:
+        raise ConfigError(
+            f"operating cycles days must be an integer between 1 and {MAX_OPERATING_CYCLE_DAYS}"
+        )
+    handoff = build_operating_handoff(
+        model,
+        component_manifest_sha256=component_manifest_sha256,
+        manifest_source=manifest_source,
+    )
+    gates: tuple[QualityGate, ...] = load_quality_gates(quality_gates)
+    if not gates:
+        raise ConfigError("operating cycles requires at least one BG-* human gate")
+    for gate in gates:
+        if gate.status != "UNRESOLVED":
+            raise ConfigError(
+                f"quality gate {gate.gate_id} must remain UNRESOLVED for the operating-cycles ledger"
+            )
+
+    ledger = handoff["operating_energy_ledger"]
+    daily_hours = ledger["modeled_daily_operating_hours"]
+    daily_delivered = ledger["modeled_daily_delivered_kwh"]
+    daily_charger_input = ledger["modeled_daily_charger_input_kwh"]
+
+    daily_rows: list[dict[str, Any]] = []
+    for day_index in range(1, days + 1):
+        daily_rows.append({
+            "day_index": day_index,
+            "modeled_delivered_kwh": daily_delivered,
+            "modeled_operating_hours": daily_hours,
+            "modeled_charger_input_kwh": daily_charger_input,
+            "cumulative_delivered_kwh": _round_energy(
+                _product(daily_delivered, float(day_index), "day cumulative delivered energy"),
+                "day cumulative delivered energy",
+            ),
+            "cumulative_charger_input_kwh": _round_energy(
+                _product(daily_charger_input, float(day_index), "day cumulative charger input energy"),
+                "day cumulative charger input energy",
+            ),
+        })
+
+    package_rows: list[dict[str, Any]] = []
+    for cycle in handoff["task_cycles"]:
+        package_rows.append({
+            "cycle_id": cycle["cycle_id"],
+            "domain": cycle["domain"],
+            "cadence_unit": cycle["cadence_unit"],
+            "modeled_daily_energy_kwh": cycle["modeled_daily_energy_kwh"],
+            "modeled_daily_operating_hours": cycle["modeled_daily_operating_hours"],
+            "modeled_cumulative_energy_kwh": _round_energy(
+                _product(
+                    cycle["modeled_daily_energy_kwh"], float(days),
+                    f"{cycle['cycle_id']} cumulative energy",
+                ),
+                f"{cycle['cycle_id']} cumulative energy",
+            ),
+            "modeled_cumulative_operating_hours": _round_energy(
+                _product(
+                    cycle["modeled_daily_operating_hours"], float(days),
+                    f"{cycle['cycle_id']} cumulative hours",
+                ),
+                f"{cycle['cycle_id']} cumulative hours",
+            ),
+        })
+
+    gate_ids = sorted(gate.gate_id for gate in gates)
+    result = {
+        "schema": OPERATING_CYCLES_SCHEMA,
+        "schema_version": SCHEMA_VERSION,
+        "export_id": f"{model.handoff_id}-CYCLES",
+        "status": "SYNTHETIC_UNREVIEWED",
+        "unit_system": "SI",
+        "platform_id": model.platform_id,
+        "component_id": model.component_id,
+        "project_id": model.project_id,
+        "days": days,
+        "component_manifest_pin": handoff["component_manifest_pin"],
+        "privacy_boundary": handoff["privacy_boundary"],
+        "authorization_boundaries": handoff["authorization_boundaries"],
+        "construction_authorized": False,
+        "physical_operation_authorized": False,
+        "physical_validation_performed": False,
+        "one_time_construction_energy_included": False,
+        "cumulative_operating_energy": {
+            "ledger_scope": "RECURRING_OUTDOOR_OPERATING_ONLY",
+            "energy_unit": "kWh",
+            "data_classification": "synthetic_assumption",
+            "measured_loader_performance": False,
+            "one_time_construction_energy_included": False,
+            "construction_energy_ledger_mutated": False,
+            "day_count": days,
+            "modeled_cumulative_operating_hours": _round_energy(
+                _product(daily_hours, float(days), "cumulative operating hours"),
+                "cumulative operating hours",
+            ),
+            "modeled_cumulative_delivered_kwh": _round_energy(
+                _product(daily_delivered, float(days), "cumulative delivered energy"),
+                "cumulative delivered energy",
+            ),
+            "modeled_cumulative_charger_input_kwh": _round_energy(
+                _product(daily_charger_input, float(days), "cumulative charger input energy"),
+                "cumulative charger input energy",
+            ),
+            "separation_notice": (
+                "Multi-day recurring outdoor operating duty-cycle ledger strictly separated from "
+                "one-time BUNKER-01 construction energy (construction-energy.json). "
+                "All power, duration, and kWh figures are synthetic_assumption estimates, "
+                "never measured OCE-CTL-01 loader performance."
+            ),
+        },
+        "charging_window_assumptions": handoff["charging_window_assumptions"],
+        "daily_operating_ledger": daily_rows,
+        "work_package_recurring_totals": package_rows,
+        "human_gate_rollup": {
+            "human_gates_total": len(gates),
+            "human_gates_resolved": 0,
+            "all_human_gates_unresolved": True,
+            "unresolved_human_gate_ids": gate_ids,
+            "days_reviewed": days,
+            "rollup_notice": (
+                f"All {len(gates)} BG-* human gates remain UNRESOLVED across all {days} modeled "
+                "recurring operating days; this synthetic ledger resolves no gate and authorizes "
+                "no physical work."
+            ),
+        },
+        "provenance": handoff["provenance"],
+        "notice": (
+            "Synthetic, non-operational multi-day recurring outdoor operating ledger only. "
+            f"The single-day OCE-CTL-01 operating-handoff duty cycle repeats over {days} bounded days. "
+            "All values are synthetic_assumption estimates, never measured loader performance. "
+            "One-time BUNKER-01 construction energy is excluded and unmutated; "
+            "all BG-* human gates remain UNRESOLVED; construction_authorized and "
+            "physical_operation_authorized remain false."
+        ),
+    }
+    validate_operating_cycles_export(result)
+    return result
+
+
+def validate_operating_cycles_export(export: dict[str, Any]) -> None:
+    """Fail closed on malformed operating-cycles exports, privacy leaks, or authorization drift."""
+    reject_private_location_data(export, "operatingCyclesExport")
+    data = _mapping(export, "operating cycles export")
+    required = {
+        "schema",
+        "schema_version",
+        "export_id",
+        "status",
+        "unit_system",
+        "platform_id",
+        "component_id",
+        "project_id",
+        "days",
+        "component_manifest_pin",
+        "privacy_boundary",
+        "authorization_boundaries",
+        "construction_authorized",
+        "physical_operation_authorized",
+        "physical_validation_performed",
+        "one_time_construction_energy_included",
+        "cumulative_operating_energy",
+        "charging_window_assumptions",
+        "daily_operating_ledger",
+        "work_package_recurring_totals",
+        "human_gate_rollup",
+        "provenance",
+        "notice",
+    }
+    _keys(data, required, set(), "operating cycles export")
+    constants = {
+        "schema": OPERATING_CYCLES_SCHEMA,
+        "schema_version": SCHEMA_VERSION,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "unit_system": "SI",
+        "platform_id": PLATFORM_ID,
+        "component_id": COMPONENT_ID,
+        "project_id": PROJECT_ID,
+    }
+    for key, expected in constants.items():
+        if data[key] != expected:
+            raise ConfigError(f"operating cycles export.{key} must be {expected}")
+    for key in (
+        "construction_authorized",
+        "physical_operation_authorized",
+        "physical_validation_performed",
+        "one_time_construction_energy_included",
+    ):
+        if data[key] is not False:
+            raise ConfigError(f"operating cycles export.{key} must be false")
+    _string(data, "export_id", "operating cycles export")
+    days = data["days"]
+    if type(days) is not int or not 1 <= days <= MAX_OPERATING_CYCLE_DAYS:
+        raise ConfigError(
+            f"operating cycles export.days must be an integer between 1 and {MAX_OPERATING_CYCLE_DAYS}"
+        )
+
+    pin = _mapping(data["component_manifest_pin"], "operating cycles export.component_manifest_pin")
+    _keys(pin, {"export_id", "sha256", "source"}, set(), "operating cycles export.component_manifest_pin")
+    if pin["export_id"] != "BUNKER-01-COMPONENT-MANIFEST":
+        raise ConfigError("component_manifest_pin.export_id must be BUNKER-01-COMPONENT-MANIFEST")
+    digest = _string(pin, "sha256", "component_manifest_pin")
+    if not _SHA256_RE.fullmatch(digest):
+        raise ConfigError("component_manifest_pin.sha256 must be a 64-char hex digest")
+    _string(pin, "source", "component_manifest_pin")
+
+    privacy = _mapping(data["privacy_boundary"], "operating cycles export.privacy_boundary")
+    _keys(
+        privacy,
+        {"anonymous_site_label", "site_known", "site_identity_retained", "fail_closed_privacy_enforced"},
+        set(),
+        "operating cycles export.privacy_boundary",
+    )
+    label = _string(privacy, "anonymous_site_label", "privacy_boundary")
+    if not _ANONYMOUS_LABEL_RE.fullmatch(label):
+        raise ConfigError("privacy_boundary.anonymous_site_label has invalid format")
+    if privacy["site_known"] is not False or privacy["site_identity_retained"] is not False:
+        raise ConfigError("privacy_boundary site_known and site_identity_retained must be false")
+    if privacy["fail_closed_privacy_enforced"] is not True:
+        raise ConfigError("privacy_boundary.fail_closed_privacy_enforced must be true")
+
+    auth = _mapping(data["authorization_boundaries"], "operating cycles export.authorization_boundaries")
+    _keys(
+        auth,
+        {
+            "construction_authorized",
+            "physical_operation_authorized",
+            "physical_validation_performed",
+            "one_time_construction_energy_included",
+        },
+        set(),
+        "operating cycles export.authorization_boundaries",
+    )
+    for key in auth:
+        if auth[key] is not False:
+            raise ConfigError(f"operating cycles export.authorization_boundaries.{key} must be false")
+
+    cumulative = _mapping(data["cumulative_operating_energy"], "operating cycles export.cumulative_operating_energy")
+    _keys(
+        cumulative,
+        {
+            "ledger_scope",
+            "energy_unit",
+            "data_classification",
+            "measured_loader_performance",
+            "one_time_construction_energy_included",
+            "construction_energy_ledger_mutated",
+            "day_count",
+            "modeled_cumulative_operating_hours",
+            "modeled_cumulative_delivered_kwh",
+            "modeled_cumulative_charger_input_kwh",
+            "separation_notice",
+        },
+        set(),
+        "operating cycles export.cumulative_operating_energy",
+    )
+    if (
+        cumulative["ledger_scope"] != "RECURRING_OUTDOOR_OPERATING_ONLY"
+        or cumulative["energy_unit"] != "kWh"
+        or cumulative["data_classification"] != "synthetic_assumption"
+        or cumulative["measured_loader_performance"] is not False
+        or cumulative["one_time_construction_energy_included"] is not False
+        or cumulative["construction_energy_ledger_mutated"] is not False
+    ):
+        raise ConfigError("cumulative_operating_energy scope/classification invariants failed")
+    if type(cumulative["day_count"]) is not int or cumulative["day_count"] != days:
+        raise ConfigError("cumulative_operating_energy.day_count must equal the export days")
+    cum_hours = _number(cumulative, "modeled_cumulative_operating_hours", "cumulative_operating_energy", 0, strict_low=True)
+    cum_delivered = _number(cumulative, "modeled_cumulative_delivered_kwh", "cumulative_operating_energy", 0, strict_low=True)
+    cum_charger_input = _number(
+        cumulative, "modeled_cumulative_charger_input_kwh", "cumulative_operating_energy", 0, strict_low=True,
+    )
+    _string(cumulative, "separation_notice", "cumulative_operating_energy")
+
+    window = _mapping(data["charging_window_assumptions"], "operating cycles export.charging_window_assumptions")
+    _keys(
+        window,
+        {
+            "window_label",
+            "data_classification",
+            "charger_input_kw",
+            "charging_efficiency",
+            "window_duration_h",
+            "preferred_source",
+            "window_max_input_kwh",
+            "window_max_delivered_kwh",
+            "daily_window_utilization_fraction",
+            "fits_single_daily_window",
+            "basis",
+        },
+        set(),
+        "operating cycles export.charging_window_assumptions",
+    )
+    if window["data_classification"] != "synthetic_assumption":
+        raise ConfigError("charging_window_assumptions.data_classification must be synthetic_assumption")
+    charger_kw = _number(window, "charger_input_kw", "charging_window_assumptions", 0, strict_low=True)
+    eff = _number(window, "charging_efficiency", "charging_window_assumptions", 0, 1.0, strict_low=True)
+    dur_h = _number(window, "window_duration_h", "charging_window_assumptions", 0, 24.0, strict_low=True)
+    if not isinstance(window["fits_single_daily_window"], bool):
+        raise ConfigError("charging_window_assumptions.fits_single_daily_window must be a boolean")
+    expected_window_cap = _round_energy(_product(charger_kw, dur_h, "window cap"), "window cap")
+    if not math.isclose(window["window_max_input_kwh"], expected_window_cap, rel_tol=0, abs_tol=1e-6):
+        raise ConfigError("charging_window_assumptions.window_max_input_kwh does not reconcile")
+
+    raw_daily = data["daily_operating_ledger"]
+    if not isinstance(raw_daily, list) or len(raw_daily) != days:
+        raise ConfigError("operating cycles export.daily_operating_ledger must contain exactly one row per day")
+    daily_kwh: list[float] = []
+    daily_hours: list[float] = []
+    daily_inputs: list[float] = []
+    running_delivered = 0.0
+    running_input = 0.0
+    for index, item in enumerate(raw_daily):
+        name = f"operating cycles export.daily_operating_ledger[{index}]"
+        row = _mapping(item, name)
+        _keys(
+            row,
+            {
+                "day_index",
+                "modeled_delivered_kwh",
+                "modeled_operating_hours",
+                "modeled_charger_input_kwh",
+                "cumulative_delivered_kwh",
+                "cumulative_charger_input_kwh",
+            },
+            set(),
+            name,
+        )
+        if row["day_index"] != index + 1:
+            raise ConfigError(f"{name}.day_index must be {index + 1}")
+        delivered = _number(row, "modeled_delivered_kwh", name, 0, strict_low=True)
+        hours = _number(row, "modeled_operating_hours", name, 0, strict_low=True)
+        charger_input = _number(row, "modeled_charger_input_kwh", name, 0, strict_low=True)
+        row_cumulative = _number(row, "cumulative_delivered_kwh", name, 0, strict_low=True)
+        row_cumulative_input = _number(row, "cumulative_charger_input_kwh", name, 0, strict_low=True)
+        running_delivered = _sum((running_delivered, delivered), "running delivered energy")
+        running_input = _sum((running_input, charger_input), "running charger input energy")
+        if not math.isclose(row_cumulative, _round_energy(running_delivered, "running delivered"), rel_tol=0, abs_tol=1e-6):
+            raise ConfigError(f"{name}.cumulative_delivered_kwh does not reconcile")
+        if not math.isclose(row_cumulative_input, _round_energy(running_input, "running charger input"), rel_tol=0, abs_tol=1e-6):
+            raise ConfigError(f"{name}.cumulative_charger_input_kwh does not reconcile")
+        expected_day_input = _round_energy(_divide(delivered, eff, "daily charger input"), "daily charger input")
+        if not math.isclose(charger_input, expected_day_input, rel_tol=0, abs_tol=1e-6):
+            raise ConfigError(f"{name}.modeled_charger_input_kwh does not reconcile with charging efficiency")
+        daily_kwh.append(delivered)
+        daily_hours.append(hours)
+        daily_inputs.append(charger_input)
+
+    total_delivered = _round_energy(_sum(daily_kwh, "daily delivered energy"), "daily delivered energy")
+    total_hours = _round_energy(_sum(daily_hours, "daily operating hours"), "daily operating hours")
+    total_input = _round_energy(_sum(daily_inputs, "daily charger input energy"), "daily charger input energy")
+    if not math.isclose(cum_delivered, total_delivered, rel_tol=0, abs_tol=1e-6):
+        raise ConfigError("cumulative_operating_energy.modeled_cumulative_delivered_kwh does not reconcile with the daily ledger")
+    if not math.isclose(cum_hours, total_hours, rel_tol=0, abs_tol=1e-6):
+        raise ConfigError("cumulative_operating_energy.modeled_cumulative_operating_hours does not reconcile with the daily ledger")
+    if not math.isclose(cum_charger_input, total_input, rel_tol=0, abs_tol=1e-6):
+        raise ConfigError("cumulative_operating_energy.modeled_cumulative_charger_input_kwh does not reconcile with the daily ledger")
+
+    raw_packages = data["work_package_recurring_totals"]
+    if not isinstance(raw_packages, list) or not raw_packages:
+        raise ConfigError("operating cycles export.work_package_recurring_totals must be a non-empty array")
+    seen: set[str] = set()
+    sum_package_daily = 0.0
+    sum_package_cumulative = 0.0
+    sum_package_daily_h = 0.0
+    sum_package_cumulative_h = 0.0
+    for index, item in enumerate(raw_packages):
+        name = f"operating cycles export.work_package_recurring_totals[{index}]"
+        row = _mapping(item, name)
+        _keys(
+            row,
+            {
+                "cycle_id",
+                "domain",
+                "cadence_unit",
+                "modeled_daily_energy_kwh",
+                "modeled_daily_operating_hours",
+                "modeled_cumulative_energy_kwh",
+                "modeled_cumulative_operating_hours",
+            },
+            set(),
+            name,
+        )
+        cid = _string(row, "cycle_id", name)
+        if cid in seen or not _TASK_ID_RE.fullmatch(cid):
+            raise ConfigError(f"{name}.cycle_id is invalid or duplicate")
+        seen.add(cid)
+        if row["domain"] not in _ALLOWED_CYCLE_DOMAINS:
+            raise ConfigError(f"{name}.domain must be one of {', '.join(_ALLOWED_CYCLE_DOMAINS)}")
+        if row["cadence_unit"] not in _ALLOWED_CADENCE_UNITS:
+            raise ConfigError(f"{name}.cadence_unit must be one of {', '.join(_ALLOWED_CADENCE_UNITS)}")
+        daily_energy = _number(row, "modeled_daily_energy_kwh", name, 0, strict_low=True)
+        daily_cycle_hours = _number(row, "modeled_daily_operating_hours", name, 0, strict_low=True)
+        cumulative_energy = _number(row, "modeled_cumulative_energy_kwh", name, 0, strict_low=True)
+        cumulative_cycle_hours = _number(row, "modeled_cumulative_operating_hours", name, 0, strict_low=True)
+        expected_energy = _round_energy(_product(daily_energy, float(days), "cumulative"), "cumulative")
+        if not math.isclose(cumulative_energy, expected_energy, rel_tol=0, abs_tol=1e-6):
+            raise ConfigError(f"{name}.modeled_cumulative_energy_kwh must equal daily energy times days")
+        expected_hours = _round_energy(_product(daily_cycle_hours, float(days), "cumulative"), "cumulative")
+        if not math.isclose(cumulative_cycle_hours, expected_hours, rel_tol=0, abs_tol=1e-6):
+            raise ConfigError(f"{name}.modeled_cumulative_operating_hours must equal daily hours times days")
+        sum_package_daily = _sum((sum_package_daily, daily_energy), "package daily energy")
+        sum_package_cumulative = _sum((sum_package_cumulative, cumulative_energy), "package cumulative energy")
+        sum_package_daily_h = _sum((sum_package_daily_h, daily_cycle_hours), "package daily hours")
+        sum_package_cumulative_h = _sum((sum_package_cumulative_h, cumulative_cycle_hours), "package cumulative hours")
+
+    package_daily_total = _round_energy(sum_package_daily, "package daily energy")
+    package_daily_hours_total = _round_energy(sum_package_daily_h, "package daily hours")
+    expected_cumulative_delivered = _round_energy(
+        _product(package_daily_total, float(days), "expected cumulative energy"), "expected cumulative energy",
+    )
+    if not math.isclose(cum_delivered, expected_cumulative_delivered, rel_tol=0, abs_tol=1e-4):
+        raise ConfigError("work_package_recurring_totals daily energy does not reconcile with the cumulative ledger")
+    expected_cumulative_hours = _round_energy(
+        _product(package_daily_hours_total, float(days), "expected cumulative hours"), "expected cumulative hours",
+    )
+    if not math.isclose(cum_hours, expected_cumulative_hours, rel_tol=0, abs_tol=1e-4):
+        raise ConfigError("work_package_recurring_totals daily hours do not reconcile with the cumulative ledger")
+    if not math.isclose(cum_delivered, _round_energy(sum_package_cumulative, "package cumulative energy"), rel_tol=0, abs_tol=1e-4):
+        raise ConfigError("work_package_recurring_totals cumulative energy does not reconcile with the cumulative ledger")
+    if not math.isclose(cum_hours, _round_energy(sum_package_cumulative_h, "package cumulative hours"), rel_tol=0, abs_tol=1e-4):
+        raise ConfigError("work_package_recurring_totals cumulative hours do not reconcile with the cumulative ledger")
+
+    rollup = _mapping(data["human_gate_rollup"], "operating cycles export.human_gate_rollup")
+    _keys(
+        rollup,
+        {
+            "human_gates_total",
+            "human_gates_resolved",
+            "all_human_gates_unresolved",
+            "unresolved_human_gate_ids",
+            "days_reviewed",
+            "rollup_notice",
+        },
+        set(),
+        "operating cycles export.human_gate_rollup",
+    )
+    if rollup["human_gates_resolved"] != 0 or rollup["all_human_gates_unresolved"] is not True:
+        raise ConfigError("human_gate_rollup must keep all human gates unresolved")
+    if type(rollup["days_reviewed"]) is not int or rollup["days_reviewed"] != days:
+        raise ConfigError("human_gate_rollup.days_reviewed must equal the export days")
+    total_gates = rollup["human_gates_total"]
+    if type(total_gates) is not int or total_gates <= 0:
+        raise ConfigError("human_gate_rollup.human_gates_total must be a positive integer")
+    gate_ids = rollup["unresolved_human_gate_ids"]
+    if (not isinstance(gate_ids, list) or len(gate_ids) != total_gates
+            or gate_ids != sorted(gate_ids) or len(set(gate_ids)) != len(gate_ids)
+            or any(not isinstance(gid, str) or not _BG_ID_RE.fullmatch(gid) for gid in gate_ids)):
+        raise ConfigError("human_gate_rollup.unresolved_human_gate_ids must be sorted unique BG-* IDs")
+    _string(rollup, "rollup_notice", "human_gate_rollup")
+
+    _provenance(data["provenance"], "operating cycles export.provenance")
+    _xml_string(data["notice"], "operating cycles export.notice")
+
+
+def operating_cycles_json(export: dict[str, Any]) -> str:
+    validate_operating_cycles_export(export)
+    return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def write_operating_cycles_result(export: dict[str, Any], output_dir: str | Path) -> Path:
+    text = operating_cycles_json(export)
+    destination = Path(output_dir)
+    destination.mkdir(parents=True, exist_ok=True)
+    path = destination / "result.json"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path
 
 def load_robot_interface_register(path: str | Path) -> tuple[RobotInterfaceRow, ...]:
     """Strictly parse projects/bunker01/construction/robot-interface-register.csv."""

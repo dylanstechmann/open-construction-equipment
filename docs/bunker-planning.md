@@ -379,3 +379,38 @@ The opt-in `oce robot-interfaces` command reads the canonical
 ```sh
 PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces --json
 ```
+
+
+## Multi-day recurring operating ledger (`operating-cycles`)
+
+The opt-in `oce operating-cycles` command repeats the synthetic `operating-handoff`
+day cycle over a bounded window of consecutive days (`--days`, 1-30; default 7) and
+writes deterministic `builds/operating-cycles/result.json`
+(`schema: "open-construction-equipment/operating-cycles/1"`,
+`schemas/operating-cycles.schema.json`). It reuses the existing
+`examples/operations/synthetic-operating-handoff.json` input
+(`schemas/operating-handoff-input.schema.json`) without adding a new input document.
+
+- **Bounded multi-day repetition**: `daily_operating_ledger` carries one row per modeled
+  day with the recurring delivered kWh, operating hours, charger input, and running
+  cumulative kWh; `work_package_recurring_totals` aggregates each synthetic task cycle
+  across the whole window.
+- **Strict ledger separation**: `cumulative_operating_energy` keeps recurring operating
+  energy strictly separate from one-time `BUNKER-01` construction energy
+  (`one_time_construction_energy_included: false`,
+  `construction_energy_ledger_mutated: false`); default `oce bunker` outputs and
+  `component-manifest.json` bytes are untouched.
+- **Gate rollup**: `human_gate_rollup` shows all 15 `BG-*` human gates remain
+  `UNRESOLVED` across every modeled day; a resolved gate in the supplied
+  `quality-gates.csv` fails the command closed.
+- **Manifest pin**: `component_manifest_pin.sha256` records the exact SHA-256 of canonical
+  `component-manifest.json` (or a validated manifest passed with `--manifest`).
+- **Synthetic & non-operational boundaries**: all values remain `synthetic_assumption`;
+  `construction_authorized`, `physical_operation_authorized`, and
+  `physical_validation_performed` remain `false`; the fail-closed privacy boundary
+  rejects GPS coordinates, latitude/longitude, geohashes, street addresses, and
+  APN/assessor/parcel/deed/tax fields.
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment operating-cycles --days 7 --json
+```

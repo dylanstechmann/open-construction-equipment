@@ -25,7 +25,8 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
         for command in ("validate", "simulate", "maintenance", "bom", "analyze", "bunker",
-                        "physics", "export-cad", "powertrain", "site", "economics"):
+                        "compare-bunker-schedule", "physics", "export-cad", "powertrain", "site",
+                        "economics", "operating-handoff", "robot-interfaces", "operating-cycles"):
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
 
