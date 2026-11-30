@@ -74,3 +74,29 @@ and component manifest
 `e295a1fd6c7e1519a96bbef4bf86736b5f6d16b393f0f9151eaa8df93b44c736`.
 All BG-001 through BG-015 remain unresolved; this is no physical validation,
 construction authorization, occupancy approval, or habitat integration.
+
+## Update — fail-closed recurring work-package linkage (2026-11-30, agent-run)
+
+The recurring-work exports (`open-construction-equipment/operating-handoff/1` and
+`open-construction-equipment/operating-cycles/1`) now fail closed when a task cycle
+declares an optional `workPackageId` that is absent from the canonical
+work-breakdown register (or that cannot be checked because no register was
+supplied), and when a supplied `--manifest` SHA-256 differs from the canonical
+manifest computed from the same register inputs. Export envelopes and the pinned
+export schemas are unchanged: the existing example input still produces
+byte-identical output (SHA-256 `cd786bfc00b591bac2b99f91e0ee49a9f045fa40496e003c9fe40da2fbb15dd7`
+for the handoff export; `35c1ebd94d65db4d7e0795da1cea6a28d8a97e0977fe36ff08a9a3e7fc7d760f`,
+`6bfcd1c3dde13955b273ebf784c1143532359e737e6be44e6da537038fde5144`,
+`4925d70bdecb347d9079e073f4c6536a42a0629292e3c41821fb5fb01f0cc8cf` and
+`c4b291329ff2d7076cc38d94eda5d83d2ef50e70fc8c24ccf50daf679a3662f8` for the
+operating-cycles export at 1, 3, 7 and 30 days). The negative fixture
+`examples/operations/synthetic-operating-handoff-missing-work-package.json`
+(`BW-999`) is rejected with a clear error and writes no output. On the committed
+repository tree, `PYTHONDONTWRITEBYTECODE=1 python3 -B tools/check_all.py`
+reported **450 tests, OK, 17 optional skips**, `ALL CHECKS PASSED — SIMULATION ONLY`,
+45 strict C++17 host checks, byte-identical dual runs for every command, and the
+documented wheel-smoke skip because preinstalled pip and setuptools 77+ were
+unavailable. OpenSCAD rendering and
+external CAD/physics applications were not run. All BG-001 through BG-015 remain
+unresolved; this is no physical validation, construction authorization or
+operating release.

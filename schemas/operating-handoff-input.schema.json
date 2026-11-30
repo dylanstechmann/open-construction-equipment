@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/open-construction-equipment/operating-handoff-input.schema.json",
   "title": "OCE-CTL-01 synthetic recurring outdoor operating-handoff input",
-  "description": "Strict synthetic input for recurring outdoor dry-yard, agricultural-support, and utility-corridor duty cycles of OCE-CTL-01 (BF-001). Runtime additionally enforces recursive fail-closed privacy checks rejecting GPS/coordinates, addresses, geohashes, and parcel/APN/tax/deed fields, plus finite arithmetic and unique task cycle IDs.",
+  "description": "Strict synthetic input for recurring outdoor dry-yard, agricultural-support, and utility-corridor duty cycles of OCE-CTL-01 (BF-001). Runtime additionally enforces recursive fail-closed privacy checks rejecting GPS/coordinates, addresses, geohashes, and parcel/APN/tax/deed fields, plus finite arithmetic and unique task cycle IDs. An optional per-cycle workPackageId cross-references the canonical BW-* BUNKER-01 work-breakdown register; a declared package that is absent from the register (or cannot be checked) rejects the build before any output.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -211,6 +211,10 @@
         },
         "assumptionLabel": {
           "const": "synthetic_assumption"
+        },
+        "workPackageId": {
+          "type": "string",
+          "pattern": "^BW-[0-9]{3}$"
         }
       }
     }

@@ -44,6 +44,9 @@ PINNED_COMPONENT_MANIFEST_SHA256 = (
     "e295a1fd6c7e1519a96bbef4bf86736b5f6d16b393f0f9151eaa8df93b44c736"
 )
 OPERATING_INPUT_PATH = ROOT / "examples/operations/synthetic-operating-handoff.json"
+MISSING_WORK_PACKAGE_INPUT_PATH = (
+    ROOT / "examples/operations/synthetic-operating-handoff-missing-work-package.json"
+)
 BUNKER_INPUT_PATH = ROOT / "examples/bunker/synthetic-bunker01.json"
 CONSTRUCTION_DIR = ROOT / "projects/bunker01/construction"
 WORK_PATH = CONSTRUCTION_DIR / "work-breakdown.csv"
@@ -247,6 +250,71 @@ class OperatingHandoffTests(unittest.TestCase):
             self.assertIn("private location", bad_proc.stderr)
             self.assertFalse(bad_out.exists())
 
+    def test_existing_example_handoff_bytes_unchanged(self):
+        # SHA-256 pinned before the fail-closed work-package change; the canonical example
+        # declares no workPackageId and must keep producing byte-identical output.
+        payload = operating_handoff_json(
+            build_operating_handoff(self.model, component_manifest_sha256=self.manifest_sha)
+        )
+        self.assertEqual(
+            hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "cd786bfc00b591bac2b99f91e0ee49a9f045fa40496e003c9fe40da2fbb15dd7",
+        )
+
+    def test_work_package_linkage_fails_closed_when_absent_or_unverifiable(self):
+        mutated = copy.deepcopy(self.raw_input)
+        mutated["taskCycles"][1]["workPackageId"] = "BW-999"
+        declared = parse_operating_handoff_input(mutated)
+        with self.assertRaisesRegex(ConfigError, "BW-999 absent from the work-breakdown register"):
+            build_operating_handoff(
+                declared, component_manifest_sha256=self.manifest_sha, work_breakdown=WORK_PATH,
+            )
+        with self.assertRaisesRegex(ConfigError, "no work-breakdown register was supplied"):
+            build_operating_handoff(declared, component_manifest_sha256=self.manifest_sha)
+
+        malformed = copy.deepcopy(self.raw_input)
+        malformed["taskCycles"][0]["workPackageId"] = "bw-7"
+        with self.assertRaisesRegex(ConfigError, "workPackageId"):
+            parse_operating_handoff_input(malformed)
+
+    def test_declared_valid_work_package_adds_no_energy_and_keeps_bytes(self):
+        mutated = copy.deepcopy(self.raw_input)
+        mutated["taskCycles"][0]["workPackageId"] = "BW-007"
+        declared = parse_operating_handoff_input(mutated)
+        export = build_operating_handoff(
+            declared, component_manifest_sha256=self.manifest_sha, work_breakdown=WORK_PATH,
+        )
+        payload = operating_handoff_json(export)
+        self.assertEqual(
+            hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "cd786bfc00b591bac2b99f91e0ee49a9f045fa40496e003c9fe40da2fbb15dd7",
+        )
+        self.assertFalse(export["one_time_construction_energy_included"])
+        self.assertFalse(export["operating_energy_ledger"]["one_time_construction_energy_included"])
+        self.assertFalse(export["operating_energy_ledger"]["construction_energy_ledger_mutated"])
+        self.assertEqual(export["component_manifest_pin"]["sha256"], PINNED_COMPONENT_MANIFEST_SHA256)
+
+    def test_manifest_pin_mismatch_rejected(self):
+        with self.assertRaisesRegex(ConfigError, "component-manifest pin mismatch"):
+            build_operating_handoff(
+                self.model,
+                component_manifest_sha256="0" * 64,
+                expected_component_manifest_sha256=self.manifest_sha,
+            )
+
+    def test_missing_work_package_fixture_cli_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "missing-wp-out"
+            proc = _run_cli(
+                "operating-handoff", "--input", MISSING_WORK_PACKAGE_INPUT_PATH,
+                "--output-dir", out, "--json",
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("ERROR:", proc.stderr)
+            self.assertIn("BW-999", proc.stderr)
+            self.assertIn("absent from the work-breakdown register", proc.stderr)
+            self.assertFalse(out.exists())
+
     @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema package unavailable")
     def test_optional_jsonschema_validation_for_operating_handoff(self):
         import jsonschema
@@ -256,6 +324,8 @@ class OperatingHandoffTests(unittest.TestCase):
         jsonschema.Draft202012Validator.check_schema(in_schema)
         jsonschema.Draft202012Validator.check_schema(out_schema)
         jsonschema.Draft202012Validator(in_schema).validate(self.raw_input)
+        missing_work_package_input = json.loads(MISSING_WORK_PACKAGE_INPUT_PATH.read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(in_schema).validate(missing_work_package_input)
         export = build_operating_handoff(self.model, component_manifest_sha256=self.manifest_sha)
         jsonschema.Draft202012Validator(out_schema).validate(export)
 

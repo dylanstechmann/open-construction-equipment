@@ -110,6 +110,7 @@ class OperatingTaskCycleInput:
     cadence_unit: str
     basis: str
     assumption_label: str
+    work_package_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -218,6 +219,44 @@ def component_manifest_sha256_from_file(manifest_path: str | Path) -> str:
     return sha256_file_hex(source)
 
 
+def validate_work_package_linkage(
+    model: OperatingHandoffInput,
+    work_breakdown: str | Path | None,
+) -> None:
+    """Fail closed when a declared task-cycle work package cannot be resolved in the register.
+
+    A task cycle may optionally declare `workPackageId` (a BW-### identity from the canonical
+    BUNKER-01 work-breakdown register). The linkage is an identity cross-reference only: it
+    adds no one-time construction energy to the recurring operating ledger and never mutates
+    the component-manifest pin. A declared package that is absent from the register, or a
+    declared package that cannot be checked because no register was supplied, rejects the
+    whole build instead of emitting a partial ledger or a silent zero-energy row.
+    """
+    declared = [
+        (cycle.cycle_id, cycle.work_package_id)
+        for cycle in model.task_cycles
+        if cycle.work_package_id is not None
+    ]
+    if not declared:
+        return
+    if work_breakdown is None:
+        cycle_id, package_id = declared[0]
+        raise ConfigError(
+            f"task cycle {cycle_id} declares workPackageId {package_id}, but no work-breakdown "
+            "register was supplied to resolve it; refusing to emit a recurring operating ledger "
+            "with an unverifiable work-package linkage"
+        )
+    packages: tuple[WorkPackage, ...] = load_work_breakdown(work_breakdown)
+    known_ids = {package.package_id for package in packages}
+    for cycle_id, package_id in declared:
+        if package_id not in known_ids:
+            raise ConfigError(
+                f"task cycle {cycle_id} references work package {package_id} absent from the "
+                f"work-breakdown register ({len(packages)} known packages); refusing to emit a "
+                "partial recurring operating ledger"
+            )
+
+
 def parse_operating_handoff_input(data: dict[str, Any]) -> OperatingHandoffInput:
     """Strictly parse a synthetic recurring outdoor operating duty-cycle input."""
     reject_private_location_data(data, "operatingHandoffInput")
@@ -316,7 +355,7 @@ def parse_operating_handoff_input(data: dict[str, Any]) -> OperatingHandoffInput
                 "basis",
                 "assumptionLabel",
             },
-            set(),
+            {"workPackageId"},
             name,
         )
         cycle_id = _string(entry, "cycleId", name)
@@ -334,6 +373,15 @@ def parse_operating_handoff_input(data: dict[str, Any]) -> OperatingHandoffInput
         assumption_label = _string(entry, "assumptionLabel", name)
         if assumption_label != "synthetic_assumption":
             raise ConfigError(f"{name}.assumptionLabel must be synthetic_assumption")
+        raw_work_package_id = entry.get("workPackageId")
+        work_package_id: str | None = None
+        if raw_work_package_id is not None:
+            if not isinstance(raw_work_package_id, str) or not _BW_ID_RE.fullmatch(raw_work_package_id):
+                raise ConfigError(
+                    f"{name}.workPackageId must be a BW-### work-package identifier "
+                    "(for example BW-007) from the canonical work-breakdown register"
+                )
+            work_package_id = raw_work_package_id
         cycles.append(
             OperatingTaskCycleInput(
                 cycle_id=cycle_id,
@@ -345,6 +393,7 @@ def parse_operating_handoff_input(data: dict[str, Any]) -> OperatingHandoffInput
                 cadence_unit=cadence_unit,
                 basis=_xml_string(entry["basis"], f"{name}.basis"),
                 assumption_label=assumption_label,
+                work_package_id=work_package_id,
             )
         )
 
@@ -378,10 +427,26 @@ def build_operating_handoff(
     *,
     component_manifest_sha256: str,
     manifest_source: str = "canonical_bunker_manifest",
+    work_breakdown: str | Path | None = None,
+    expected_component_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Compute a deterministic recurring outdoor operating-equipment handoff payload."""
     if not isinstance(component_manifest_sha256, str) or not _SHA256_RE.fullmatch(component_manifest_sha256):
         raise ConfigError("component_manifest_sha256 must be a 64-character lowercase hex SHA-256 digest")
+    if expected_component_manifest_sha256 is not None:
+        if (not isinstance(expected_component_manifest_sha256, str)
+                or not _SHA256_RE.fullmatch(expected_component_manifest_sha256)):
+            raise ConfigError(
+                "expected_component_manifest_sha256 must be a 64-character lowercase hex SHA-256 digest"
+            )
+        if expected_component_manifest_sha256 != component_manifest_sha256:
+            raise ConfigError(
+                "component-manifest pin mismatch: the supplied manifest sha256 "
+                f"{component_manifest_sha256} does not match the canonical component-manifest sha256 "
+                f"{expected_component_manifest_sha256} for the supplied BUNKER-01 register revision; "
+                "refusing to pin a stale or mismatched manifest"
+            )
+    validate_work_package_linkage(model, work_breakdown)
     reject_private_location_data(model, "operatingHandoffInput")
 
     cycles_out: list[dict[str, Any]] = []
@@ -796,6 +861,8 @@ def build_operating_cycles(
     component_manifest_sha256: str,
     quality_gates: str | Path,
     manifest_source: str = "canonical_bunker_manifest",
+    work_breakdown: str | Path | None = None,
+    expected_component_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Repeat the synthetic operating-handoff day cycle over a bounded multi-day recurring ledger."""
     if type(days) is not int or not 1 <= days <= MAX_OPERATING_CYCLE_DAYS:
@@ -806,6 +873,8 @@ def build_operating_cycles(
         model,
         component_manifest_sha256=component_manifest_sha256,
         manifest_source=manifest_source,
+        work_breakdown=work_breakdown,
+        expected_component_manifest_sha256=expected_component_manifest_sha256,
     )
     gates: tuple[QualityGate, ...] = load_quality_gates(quality_gates)
     if not gates:

@@ -1,0 +1,70 @@
+{
+  "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+  "schemaVersion": "1.0.0",
+  "handoffId": "OCE-CTL-01-OPERATING-HANDOFF-MISSING-WP",
+  "platformId": "OCE-CTL-01",
+  "componentId": "BF-001",
+  "projectId": "BUNKER-01",
+  "unitSystem": "SI",
+  "anonymousSiteLabel": "SYNTHETIC-YARD-A",
+  "siteKnown": false,
+  "constructionAuthorized": false,
+  "physicalOperationAuthorized": false,
+  "physicalValidationPerformed": false,
+  "oneTimeConstructionEnergyIncluded": false,
+  "syntheticNotice": "Intentionally rejected negative fixture: synthetic_assumption duty cycles whose optional workPackageId cross-references include BW-999, a work package absent from the canonical BUNKER-01 work-breakdown register. The operating-handoff and operating-cycles builders must fail closed with a clear error instead of emitting a partial ledger or a silent zero-energy row. All values are AI-authored synthetic_assumption estimates, never measured OCE-CTL-01 loader performance; one-time construction energy is excluded and no physical operation is authorized.",
+  "provenance": {
+    "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+    "statement": "Synthetic negative regression fixture for fail-closed work-package linkage validation; no measured equipment data, real site evidence, engineering review, or physical authorization.",
+    "aiAuthored": true,
+    "ownerSupplied": false,
+    "siteSupplied": false,
+    "physicalValidationPerformed": false
+  },
+  "chargingWindow": {
+    "windowLabel": "SYNTHETIC-DAYTIME-PV-WINDOW",
+    "chargerInput_kW": 3.3,
+    "chargingEfficiency": 0.9,
+    "windowDuration_h": 6.0,
+    "preferredSource": "local_solar_microgrid_surplus_assumption",
+    "basis": "Illustrative synthetic_assumption single-phase charging window reused unchanged from the canonical example; not a selected charger, electrical design, or fire-approved charging location."
+  },
+  "taskCycles": [
+    {
+      "cycleId": "outdoor_tagged_tote_move",
+      "domain": "dry_yard",
+      "title": "Outdoor tagged tote transfer between dry-yard staging pads",
+      "modeledAveragePower_kW": 4.2,
+      "cycleDuration_h": 0.25,
+      "cyclesPerPeriod": 4,
+      "cadenceUnit": "day",
+      "basis": "Synthetic_assumption dry-yard shuttle duty cycle for tagged totes on level ground; never measured OCE-CTL-01 loader draw.",
+      "assumptionLabel": "synthetic_assumption",
+      "workPackageId": "BW-007"
+    },
+    {
+      "cycleId": "raised_bed_supply_staging",
+      "domain": "agriculture_support",
+      "title": "Bulk substrate and irrigation supply staging for raised-bed agricultural zone",
+      "modeledAveragePower_kW": 4.8,
+      "cycleDuration_h": 0.5,
+      "cyclesPerPeriod": 1,
+      "cadenceUnit": "day",
+      "basis": "Synthetic_assumption agricultural-support staging duty cycle; workPackageId BW-999 is intentionally absent from the canonical work-breakdown register so every build must fail closed before any ledger output.",
+      "assumptionLabel": "synthetic_assumption",
+      "workPackageId": "BW-999"
+    },
+    {
+      "cycleId": "corridor_snow_debris_sweep",
+      "domain": "utility_corridor",
+      "title": "Periodic outdoor utility-corridor snow or light debris clearing pass",
+      "modeledAveragePower_kW": 5.5,
+      "cycleDuration_h": 0.6,
+      "cyclesPerPeriod": 2,
+      "cadenceUnit": "week",
+      "basis": "Synthetic_assumption periodic corridor-maintenance pass averaged across a 7-day cadence; excludes severe storm or unmodeled grade loads.",
+      "assumptionLabel": "synthetic_assumption",
+      "workPackageId": "BW-016"
+    }
+  ]
+}

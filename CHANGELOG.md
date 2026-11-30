@@ -5,6 +5,10 @@ All notable changes are recorded here. Dates document repository activity, not p
 
 ## [Unreleased]
 
+### Added — 2026-11-30
+
+- Fail-closed work-package linkage and manifest-pin mismatch rejection for the recurring-work exports (`open-construction-equipment/operating-handoff/1` and `open-construction-equipment/operating-cycles/1`): a task cycle may optionally declare `workPackageId` (`BW-###` from the canonical work-breakdown register). A declared package absent from the register, a declared package that cannot be checked because no register was supplied, or a supplied `--manifest` whose SHA-256 differs from the canonical manifest for the same register revision rejects the command before any output is written instead of emitting a partial ledger, a silent zero-energy row or a stale pin. The export envelopes gain no fields and the existing example input still produces byte-identical output (pinned SHA-256 regression tests). A new negative fixture `examples/operations/synthetic-operating-handoff-missing-work-package.json` (`BW-999`) proves the rejection. The linkage is an identity cross-reference only and adds no one-time construction energy; all 15 BG-* gates remain unresolved and no physical work is authorized.
+
 ### Added — 2026-11-28
 
 - Opt-in BUNKER-01 synthetic multi-level construction-resource variant (`bunker --multilevel`): declared three-level stacked geometry, per-level slab/wall/shaft/stair quantities, lift-shaft and egress-stair summaries, and a separate nullable vertical-transport allowance. The artifact is `construction-resources-multilevel.json` with `habitable:false`, `nonHabitable:true`, `constructionBlocked:true`, all 15 unresolved gates and an unchanged nested construction-energy export; the single-level five artifacts remain byte-identical. The shared construction-resource schema gains backward-compatible optional multi-level fields. A new concept-only robot/humanoid task-interface register maps BW-001–BW-022 to candidate operator roles with concept/TBD evidence, unresolved human gates and no capability, fabrication, safety or autonomy claims; humanoid rows are digital concepts only.

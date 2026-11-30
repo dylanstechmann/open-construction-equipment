@@ -140,7 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     operating_handoff.add_argument(
         "--manifest", type=Path, default=None,
-        help="optional component-manifest.json to pin instead of computing from canonical BUNKER-01 inputs",
+        help="optional component-manifest.json to pin; its SHA-256 must match the canonical manifest computed from the supplied BUNKER-01 inputs",
     )
     operating_handoff.add_argument(
         "--bunker-input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json",
@@ -188,7 +188,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     operating_cycles.add_argument(
         "--manifest", type=Path, default=None,
-        help="optional component-manifest.json to pin instead of computing from canonical BUNKER-01 inputs",
+        help="optional component-manifest.json to pin; its SHA-256 must match the canonical manifest computed from the supplied BUNKER-01 inputs",
     )
     operating_cycles.add_argument(
         "--bunker-input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json",
@@ -378,15 +378,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.manifest is not None:
                 manifest_sha = component_manifest_sha256_from_file(args.manifest)
                 manifest_source = "supplied_component_manifest"
+                expected_manifest_sha = canonical_component_manifest_sha256(
+                    args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
+                )
             else:
                 manifest_sha = canonical_component_manifest_sha256(
                     args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
                 )
                 manifest_source = "canonical_bunker_manifest"
+                expected_manifest_sha = None
             export = build_operating_handoff(
                 handoff_input,
                 component_manifest_sha256=manifest_sha,
                 manifest_source=manifest_source,
+                work_breakdown=args.work_breakdown,
+                expected_component_manifest_sha256=expected_manifest_sha,
             )
             result_path = write_operating_handoff_result(export, args.output_dir)
             if args.json:
@@ -421,17 +427,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.manifest is not None:
                 manifest_sha = component_manifest_sha256_from_file(args.manifest)
                 manifest_source = "supplied_component_manifest"
+                expected_manifest_sha = canonical_component_manifest_sha256(
+                    args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
+                )
             else:
                 manifest_sha = canonical_component_manifest_sha256(
                     args.bunker_input, args.work_breakdown, args.quality_gates, args.fleet_register,
                 )
                 manifest_source = "canonical_bunker_manifest"
+                expected_manifest_sha = None
             export = build_operating_cycles(
                 cycles_input,
                 days=args.days,
                 component_manifest_sha256=manifest_sha,
                 quality_gates=args.quality_gates,
                 manifest_source=manifest_source,
+                work_breakdown=args.work_breakdown,
+                expected_component_manifest_sha256=expected_manifest_sha,
             )
             result_path = write_operating_cycles_result(export, args.output_dir)
             if args.json:
