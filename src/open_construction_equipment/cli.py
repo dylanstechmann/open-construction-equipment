@@ -43,6 +43,13 @@ from .fab_schedule import (
     write_fabrication_bay_schedule,
     write_fabrication_bay_schedule_outputs,
 )
+from .fabrication_readiness import (
+    build_fabrication_readiness,
+    canonical_readiness_bytes,
+    canonical_readiness_json,
+    validate_fabrication_readiness,
+    write_fabrication_readiness,
+)
 from .geohazard_rural import (
     adapt_to_existing_site,
     geohazard_result_json,
@@ -309,6 +316,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="report directory for result.json, fab-schedule.json, and contribution.json (default: builds/settlement-002 when --out is omitted)",
     )
     settlement_multisite.add_argument(
+        "--json", action="store_true", help="emit canonical JSON to stdout",
+    )
+    fab_readiness = subcommands.add_parser(
+        "fab-readiness",
+        help="audit pure-stdlib R0/R1 concept & Wavefront mesh readiness (source checkout required)",
+    )
+    fab_readiness.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed without .scad sources)",
+    )
+    fab_readiness.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical fabrication-readiness/1 JSON",
+    )
+    fab_readiness.add_argument(
+        "--check", action="store_true",
+        help="verify committed examples/fabrication-readiness/readiness.json matches deterministic generator output",
+    )
+    fab_readiness.add_argument(
         "--json", action="store_true", help="emit canonical JSON to stdout",
     )
     return parser
@@ -700,6 +726,45 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"Reports: {result_path}, {dir_fab_path}, and {dir_contrib_path}")
                 print("SIMULATION ONLY — fabricationRelease=false, constructionAuthorized=false, "
                       "constructionBlocked=true, nonHabitable=true, sustainability=not_assessed.")
+            return 0
+        if args.command == "fab-readiness":
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            target_root = Path(args.root) if args.root is not None else data_root
+            report = build_fabrication_readiness(target_root)
+            out_path = None
+            checked_path = None
+            if args.check:
+                checked_path = target_root / "examples/fabrication-readiness/readiness.json"
+                if not checked_path.is_file():
+                    raise ConfigError(f"committed fabrication-readiness fixture missing: {checked_path}")
+                committed_doc = load_json(checked_path)
+                fixture_errors = validate_fabrication_readiness(committed_doc, target_root)
+                if fixture_errors:
+                    raise ConfigError("; ".join(fixture_errors))
+                if checked_path.read_bytes() != canonical_readiness_bytes(report):
+                    raise ConfigError(
+                        f"{checked_path} does not match deterministic fabrication-readiness/1 output"
+                    )
+            if args.out is not None:
+                out_path = write_fabrication_readiness(report, args.out)
+            if args.json:
+                sys.stdout.write(canonical_readiness_json(report))
+            else:
+                assets = report["assets"]
+                print(
+                    f"Fabrication readiness ({report['status']}): "
+                    f"ctl01_concept={assets['ctl01_concept']['readiness_level']}, "
+                    f"bunker01_concept={assets['bunker01_concept']['readiness_level']}, "
+                    f"cad_scene_obj={assets['cad_scene_obj']['readiness_level']}; "
+                    f"G0-G7 not_met; {report['bunker_human_gates']['human_gates_total']} BG gates UNRESOLVED"
+                )
+                if checked_path is not None:
+                    print(f"Verified fixture: {checked_path}")
+                if out_path is not None:
+                    print(f"Report: {out_path}")
+                print("CONCEPT ONLY — non_printable_full_scale_concept, slicing_applicable=false, "
+                      "fabrication_release=false, construction_authorized=false.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

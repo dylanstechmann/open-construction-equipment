@@ -1,0 +1,530 @@
+{
+  "assets": {
+    "bunker01_concept": {
+      "asset_id": "bunker01_concept",
+      "blocked_by_bunker_gates": [
+        "BG-001",
+        "BG-002",
+        "BG-003",
+        "BG-004",
+        "BG-005",
+        "BG-006",
+        "BG-007",
+        "BG-008",
+        "BG-009",
+        "BG-010",
+        "BG-011",
+        "BG-012",
+        "BG-013",
+        "BG-014",
+        "BG-015"
+      ],
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2950.0,
+        "length_mm": 4500.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 3500.0
+      },
+      "excavation_envelope_mm": {
+        "excavation_depth": 3650.0,
+        "excavation_length": 6000.0,
+        "excavation_width": 5000.0
+      },
+      "internal_dimensions_mm": {
+        "internal_height": 2400.0,
+        "internal_length": 4000.0,
+        "internal_width": 3000.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept enclosure only (external OpenSCAD binary not invoked); 4000x3000x2400 mm internal dimensions (4500x3500x2950 mm outer) exceed 220x220x250 mm desktop bed, non-printable, non-habitable, and BG-001..BG-015 remain UNRESOLVED.",
+      "outer_dimensions_mm": {
+        "outer_height": 2950.0,
+        "outer_length": 4500.0,
+        "outer_width": 3500.0
+      },
+      "parameters_mm": {
+        "drainage_layer": 200.0,
+        "entrance_opening_height": 1920.0,
+        "entrance_opening_width": 900.0,
+        "floor_thickness": 250.0,
+        "internal_height": 2400.0,
+        "internal_length": 4000.0,
+        "internal_width": 3000.0,
+        "roof_cover": 500.0,
+        "roof_thickness": 300.0,
+        "vent_path_radius": 96.0,
+        "visual_detail": 32.0,
+        "wall_thickness": 250.0,
+        "working_space": 750.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "projects/bunker01/cad/bunker01_concept.scad",
+        "projects/bunker01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "projects/bunker01/cad/bunker01_concept.scad": "73a955847d83b93e9128ffa8ec99cb7f197418d9e2a55951b8d094752185cac1",
+        "projects/bunker01/cad/parameters.scad": "1496038e299ae4aef94ab44bfc696341e0235e98d729704d4efd83f9b11b6b57"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "BUNKER-01 concept OpenSCAD non-habitable utility enclosure",
+      "units": "mm"
+    },
+    "cad_scene_obj": {
+      "asset_id": "cad_scene_obj",
+      "blocked_by_bunker_gates": [
+        "BG-001",
+        "BG-002",
+        "BG-003",
+        "BG-004",
+        "BG-005",
+        "BG-006",
+        "BG-007",
+        "BG-008",
+        "BG-009",
+        "BG-010",
+        "BG-011",
+        "BG-012",
+        "BG-013",
+        "BG-014",
+        "BG-015"
+      ],
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "generated_artifact": {
+        "filename": "scene.obj",
+        "media_type": "model/obj",
+        "mtl_filename": "scene.mtl",
+        "mtl_sha256": "60fa898654e1da8ac5e46f90ad365b0fd4b48f3db82c0201969f09ade2162273",
+        "sha256": "51d0206423d4012b079569814c2f50c415cbf7182a41c023c5a8470d19fa0989",
+        "size_bytes": 2952
+      },
+      "license": "CC-BY-SA-4.0",
+      "max_allowed_readiness_level": "R1",
+      "mesh_metrics": {
+        "all_bodies_exceed_reference_bed_mm": true,
+        "bbox_m": {
+          "max": [
+            10.0,
+            8.0,
+            2.4
+          ],
+          "min": [
+            -10.0,
+            -8.0,
+            -0.3
+          ],
+          "size": [
+            20.0,
+            16.0,
+            2.7
+          ]
+        },
+        "bbox_mm": {
+          "height_mm": 2700.0,
+          "length_mm": 20000.0,
+          "width_mm": 16000.0
+        },
+        "body_count": 7,
+        "body_ids": [
+          "terrain",
+          "machine_body",
+          "bunker_shell",
+          "bucket",
+          "tool_crate",
+          "microgrid",
+          "privacy_berm"
+        ],
+        "boundary_edge_count": 0,
+        "connected_components": 7,
+        "coordinate_unit": "m",
+        "degenerate_face_count": 0,
+        "edge_count": 126,
+        "euler_characteristic": 14,
+        "exceeds_reference_bed_mm": true,
+        "face_count": 84,
+        "manifold": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_vertex_count": 0,
+        "outward_wound": true,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "signed_volume_m3": 156.352,
+        "smallest_body_bbox_mm": {
+          "body_id": "tool_crate",
+          "height_mm": 800.0,
+          "length_mm": 800.0,
+          "width_mm": 800.0
+        },
+        "surface_area_m2": 815.78,
+        "unreferenced_vertex_count": 0,
+        "vertex_count": 56,
+        "watertight": true
+      },
+      "mesh_verified": true,
+      "notes": "Deterministic Wavefront OBJ generated in memory via cad_blender.export_wavefront; mesh is watertight, manifold, and positive-volume (156.352 m^3) at R1, but capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 20000x16000x2700 mm scene and all bodies exceed the 220x220x250 mm reference print bed.",
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R1",
+      "slicing_applicable": false,
+      "source_files": [
+        "examples/cad/synthetic-scene.json"
+      ],
+      "source_sha256": {
+        "examples/cad/synthetic-scene.json": "73e1aa9e712848a0101991ff322c923064cea1072d6c31f90cf06e78291c5f38"
+      },
+      "title": "Synthetic CTL-01 + BUNKER-01 Wavefront OBJ mesh"
+    },
+    "ctl01_concept": {
+      "asset_id": "ctl01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2066.25,
+        "length_mm": 2620.875,
+        "machine_width": 1500.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 1500.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope only (external OpenSCAD binary not invoked); full-scale 1500 mm machine_width concept (2620.88x1500x2066.25 mm) exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "bucket_depth": 720.0,
+        "bucket_height": 510.0,
+        "bucket_width": 1245.0,
+        "frame_height": 330.0,
+        "frame_length": 1725.0,
+        "frame_width": 900.0,
+        "machine_width": 1500.0,
+        "track_height": 645.0,
+        "track_length": 1920.0,
+        "track_width": 270.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/ctl01/cad/ctl01_concept.scad",
+        "hardware/ctl01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/ctl01/cad/ctl01_concept.scad": "231ff6e09c4a05ebba97a617f7656a37878f1fb6b8805291c3b896ea693d54b1",
+        "hardware/ctl01/cad/parameters.scad": "74a91a56f81270b7900d3cea7dc49b27f4ae1a24535cd94ea39aaf1b86230baa"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "OCE-CTL-01 concept OpenSCAD envelope",
+      "units": "mm"
+    }
+  },
+  "bunker_human_gates": {
+    "all_human_gates_unresolved": true,
+    "gates": [
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-001",
+        "name": "Requirements and non-habitable use classification",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-002",
+        "name": "Site legal property and permit pathway",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-003",
+        "name": "Official utility locates and conflict clearance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-004",
+        "name": "Geotechnical groundwater and soil basis",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-005",
+        "name": "Structural reinforcement concrete mix and durability release",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-006",
+        "name": "Excavation protective system access and rescue readiness",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-007",
+        "name": "Environmental archaeological contamination and spoil acceptance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-008",
+        "name": "Lifting plan equipment rigging and inspection",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-009",
+        "name": "Formwork reinforcement embeds and preplacement inspection",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-010",
+        "name": "Concrete placement tests cure and structural acceptance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-011",
+        "name": "Waterproofing and drainage acceptance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-012",
+        "name": "Backfill compaction and restoration acceptance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-013",
+        "name": "Electrical fire ventilation controls and life-safety acceptance",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-014",
+        "name": "Final authority acceptance and maintenance handover",
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-015",
+        "name": "Final occupancy and use classification",
+        "status": "UNRESOLVED"
+      }
+    ],
+    "human_gates_resolved": 0,
+    "human_gates_total": 15,
+    "project_id": "BUNKER-01",
+    "quality_gates_path": "projects/bunker01/construction/quality-gates.csv",
+    "quality_gates_sha256": "d74176e2b6d8572a4263d1823bcd95c182125e44224470a72f21f6dcdfcdc485",
+    "unresolved_human_gate_ids": [
+      "BG-001",
+      "BG-002",
+      "BG-003",
+      "BG-004",
+      "BG-005",
+      "BG-006",
+      "BG-007",
+      "BG-008",
+      "BG-009",
+      "BG-010",
+      "BG-011",
+      "BG-012",
+      "BG-013",
+      "BG-014",
+      "BG-015"
+    ]
+  },
+  "construction_authorized": false,
+  "construction_blocked": true,
+  "external_tool_execution_performed": false,
+  "fabrication_release": false,
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment fab-readiness --out examples/fabrication-readiness/readiness.json",
+  "highest_concept_readiness_level": "R1",
+  "lifecycle_gates": {
+    "G0": {
+      "allowed_next_activity": "Calculations, requirements and simulation only",
+      "gate_id": "G0",
+      "human_signoff_present": false,
+      "name": "concept baseline",
+      "status": "not_met"
+    },
+    "G1": {
+      "allowed_next_activity": "Procure controlled bench/prototype items; no assembly authorization",
+      "gate_id": "G1",
+      "human_signoff_present": false,
+      "name": "engineering definition",
+      "status": "not_met"
+    },
+    "G2": {
+      "allowed_next_activity": "Controlled component tests by qualified staff",
+      "gate_id": "G2",
+      "human_signoff_present": false,
+      "name": "component/bench",
+      "status": "not_met"
+    },
+    "G3": {
+      "allowed_next_activity": "Build identified unit under released instructions",
+      "gate_id": "G3",
+      "human_signoff_present": false,
+      "name": "prototype manufacture",
+      "status": "not_met"
+    },
+    "G4": {
+      "allowed_next_activity": "Energize/commission per a specific approved sequence",
+      "gate_id": "G4",
+      "human_signoff_present": false,
+      "name": "restricted commissioning",
+      "status": "not_met"
+    },
+    "G5": {
+      "allowed_next_activity": "Approved unoccupied/restricted then occupied manual tests as separately legal and safe",
+      "gate_id": "G5",
+      "human_signoff_present": false,
+      "name": "manual operational validation",
+      "status": "not_met"
+    },
+    "G6": {
+      "allowed_next_activity": "Software-in-loop/hardware-in-loop without hazardous motion",
+      "gate_id": "G6",
+      "human_signoff_present": false,
+      "name": "research autonomy bench/simulation",
+      "status": "not_met"
+    },
+    "G7": {
+      "allowed_next_activity": "Only a specifically bounded test configuration",
+      "gate_id": "G7",
+      "human_signoff_present": false,
+      "name": "physical autonomy trial",
+      "status": "not_met"
+    }
+  },
+  "non_habitable": true,
+  "notice": "Pure Python stdlib concept and mesh readiness audit; external CAD and slicer tools were not executed. All audited assets are non_printable_full_scale_concept (slicing_applicable=false), capped at R0/R1. Lifecycle gates G0-G7 remain not_met and BUNKER-01 gates BG-001..BG-015 remain UNRESOLVED; no fabrication release, physical validation, or construction authorization is claimed.",
+  "physical_validation_performed": false,
+  "readiness_scale": {
+    "automated_tool_ceiling": "R2",
+    "levels": {
+      "R0": "Concept CAD or illustrative un-meshed model; non-printable or unverified geometry",
+      "R1": "Pure-stdlib verified watertight positive-volume concept mesh; non-printable full-scale or unsliced",
+      "R2": "Offline slicer-checked printable geometry within build bed (tool ceiling; not applicable to full-scale OCE concepts)",
+      "R3": "Measured physical prototype bench record (requires human measurement file with uncertainty, zero PII; never tool-assigned)",
+      "R4": "Repeated/reviewed pre-release physical evidence (requires human measurement file; never tool-assigned)",
+      "R5": "Manual owner release only; prohibited for any automated tool or unreviewed measurement file"
+    },
+    "non_printable_concept_ceiling": "R1",
+    "owner_release_level": "R5",
+    "reference_print_bed_mm": {
+      "x_mm": 220.0,
+      "y_mm": 220.0,
+      "z_mm": 250.0
+    }
+  },
+  "schema": "open-construction-equipment/fabrication-readiness/1",
+  "schema_version": "1.0.0",
+  "simulation_only": true,
+  "source_pins": {
+    "examples/cad/synthetic-scene.json": {
+      "license": "CC-BY-SA-4.0",
+      "sha256": "73e1aa9e712848a0101991ff322c923064cea1072d6c31f90cf06e78291c5f38",
+      "size_bytes": 5117
+    },
+    "hardware/ctl01/cad/ctl01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "231ff6e09c4a05ebba97a617f7656a37878f1fb6b8805291c3b896ea693d54b1",
+      "size_bytes": 5452
+    },
+    "hardware/ctl01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "74a91a56f81270b7900d3cea7dc49b27f4ae1a24535cd94ea39aaf1b86230baa",
+      "size_bytes": 1782
+    },
+    "projects/bunker01/cad/bunker01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "73a955847d83b93e9128ffa8ec99cb7f197418d9e2a55951b8d094752185cac1",
+      "size_bytes": 5551
+    },
+    "projects/bunker01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "1496038e299ae4aef94ab44bfc696341e0235e98d729704d4efd83f9b11b6b57",
+      "size_bytes": 1272
+    },
+    "projects/bunker01/construction/quality-gates.csv": {
+      "license": "CC-BY-SA-4.0",
+      "sha256": "d74176e2b6d8572a4263d1823bcd95c182125e44224470a72f21f6dcdfcdc485",
+      "size_bytes": 4773
+    }
+  },
+  "status": "CONCEPT_ONLY_NOT_FOR_FABRICATION",
+  "synthetic": true
+}

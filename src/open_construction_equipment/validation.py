@@ -37,6 +37,11 @@ from .fab_schedule import (
     load_settlement_scenario_v2,
     validate_fabrication_bay_schedule,
 )
+from .fabrication_readiness import (
+    build_fabrication_readiness,
+    canonical_readiness_bytes,
+    validate_fabrication_readiness,
+)
 from .geohazard_rural import (
     adapt_to_existing_site,
     geohazard_result_json,
@@ -639,12 +644,29 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_multisite_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-002 multisite/fab-schedule: {exc}")
+    fabrication_readiness_checked = 0
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
             _validate_tracked_openscad(root)
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"new schemas/examples/tracked OpenSCAD: {exc}")
+        try:
+            readiness_path = root / "examples/fabrication-readiness/readiness.json"
+            expected_readiness = build_fabrication_readiness(root)
+            if not readiness_path.is_file():
+                raise ConfigError("examples/fabrication-readiness/readiness.json is missing")
+            committed_readiness = load_json(readiness_path)
+            readiness_errors = validate_fabrication_readiness(committed_readiness, root)
+            if readiness_errors:
+                raise ConfigError("; ".join(readiness_errors))
+            if readiness_path.read_bytes() != canonical_readiness_bytes(expected_readiness):
+                raise ConfigError(
+                    "examples/fabrication-readiness/readiness.json does not match deterministic readiness output"
+                )
+            fabrication_readiness_checked = 1
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"fabrication readiness: {exc}")
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
     except ConfigError as exc:
@@ -686,6 +708,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlementContributionChecked": settlement_contribution_checked,
         "fabScheduleChecked": fab_schedule_checked,
         "settlementMultisiteChecked": settlement_multisite_checked,
+        "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,
