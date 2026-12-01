@@ -392,6 +392,37 @@ PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces --json
 ```
 
 
+## Gate-evidence ledger (`bunker --gate-evidence-ledger`)
+
+The opt-in `oce bunker --gate-evidence-ledger` flag writes an additional
+`builds/bunker01/gate-evidence-ledger.json`
+(`schema: "open-construction-equipment/bunker-gate-evidence-ledger/1"`,
+[schemas/bunker-gate-evidence-ledger.schema.json](../schemas/bunker-gate-evidence-ledger.schema.json))
+beside the five default artifacts. It is a read-only projection of
+`projects/bunker01/construction/quality-gates.csv`:
+
+- **One row per BG-001–BG-015 gate** restating the gate name, required evidence,
+  related `BW-*` work packages, and acceptance authority, plus
+  `status: "UNRESOLVED"`, `acceptance_performed: false`,
+  `construction_authorized: false`, and null decision/reviewer/signature/
+  evidence-reference fields. `human_gates_resolved` remains `0` and
+  `all_human_gates_unresolved` remains `true`.
+- **Fail-closed**: a source gate that claims resolution, a gate with a non-blank
+  decision field, or a related package absent from the work-breakdown register
+  rejects the whole command before any output is written; the ledger records no
+  evidence completion, human acceptance, or construction authorization.
+- **Pinned and deterministic**: `source_csv_pin` records the exact SHA-256 digest
+  and row count of the quality-gates CSV. The default five artifacts
+  (`result.json`, `schedule.svg`, `construction-energy.json`,
+  `component-manifest.json`, `construction-resources.json`) remain
+  byte-identical whether or not the flag is passed, and `--multilevel` is
+  unaffected.
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment bunker --gate-evidence-ledger --json
+```
+
+
 ## Multi-day recurring operating ledger (`operating-cycles`)
 
 The opt-in `oce operating-cycles` command repeats the synthetic `operating-handoff`

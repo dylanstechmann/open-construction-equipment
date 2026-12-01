@@ -238,6 +238,29 @@ def main() -> int:
         raise RuntimeError("deterministic bunker multilevel outputs differ")
     print("Deterministic BUNKER-01 multilevel resource output: byte-identical; 3 levels; "
           "12 kWh separate vertical-transport allowance; construction BLOCKED")
+    gate_ledger_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "bunker", "--gate-evidence-ledger",
+         "--output-dir", "{output}", "--json"],
+        ("result.json", "schedule.svg", "construction-energy.json", "component-manifest.json",
+         "construction-resources.json", "gate-evidence-ledger.json"),
+        "bunker-gate-ledger",
+    )
+    if gate_ledger_payloads[:5] != bunker_outputs[0]:
+        raise RuntimeError("bunker --gate-evidence-ledger altered the default five artifacts")
+    gate_ledger = json.loads(gate_ledger_payloads[5])
+    expected_gate_ids = [f"BG-{number:03d}" for number in range(1, 16)]
+    if (gate_ledger["schema"] != "open-construction-equipment/bunker-gate-evidence-ledger/1"
+            or gate_ledger["construction_authorized"] or gate_ledger["physical_validation_performed"]
+            or gate_ledger["acceptance_performed"] or gate_ledger["human_gates_total"] != 15
+            or gate_ledger["human_gates_resolved"] != 0
+            or not gate_ledger["all_human_gates_unresolved"]
+            or gate_ledger["unresolved_human_gate_ids"] != expected_gate_ids
+            or [row["gate_id"] for row in gate_ledger["gates"]] != expected_gate_ids
+            or any(row["status"] != "UNRESOLVED" or row["acceptance_performed"]
+                   or row["construction_authorized"] for row in gate_ledger["gates"])):
+        raise RuntimeError("bunker gate-evidence ledger has invalid rows or a claimed resolution")
+    print("Deterministic BUNKER-01 gate-evidence ledger: byte-identical; 15 unresolved BG gates; "
+          "acceptance_performed=false; default five artifacts byte-identical")
     physics_payloads = run_twice_and_compare(
         [sys.executable, "-m", "open_construction_equipment", "physics", "--output-dir", "{output}", "--json"],
         ("result.json",), "physics",
@@ -332,6 +355,30 @@ def main() -> int:
             or not robot_interfaces["all_human_gates_unresolved"]
             or [row["task_id"] for row in robot_interfaces["humanoid_work_packages"]] != ["RI-015", "RI-019", "RI-020"]):
         raise RuntimeError("robot-interfaces result has invalid schema, humanoid entries, or gate flags")
+    agriculture_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "agriculture-support",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "agriculture-support",
+    )
+    agriculture = json.loads(agriculture_payloads[0])
+    if (agriculture["schema"] != "open-construction-equipment/agriculture-support/1"
+            or agriculture["platform_id"] != "OCE-CTL-01"
+            or agriculture["simulation_only"] is not True
+            or agriculture["physical_operation_authorized"]
+            or agriculture["agronomic_claim_allowed"]
+            or agriculture["construction_authorized"]
+            or agriculture["one_time_construction_energy_included"]
+            or agriculture["farm_energy_ledger"]["joined"]
+            or agriculture["farm_energy_ledger"]["farm_energy_values_imported"]
+            or agriculture["farm_energy_ledger"]["curtailed_solar_allocation_performed"]
+            or agriculture["construction_energy_separation"]["one_time_construction_energy_added"]
+            or agriculture["human_gate_rollup"]["human_gates_total"] != 15
+            or agriculture["human_gate_rollup"]["human_gates_resolved"] != 0
+            or not agriculture["human_gate_rollup"]["all_human_gates_unresolved"]
+            or agriculture["role_class_vocabulary"]["classes"]
+            != ["human", "wheeled-concept", "tracked-concept", "humanoid-concept"]
+            or agriculture["task_windows_total"] != 5):
+        raise RuntimeError("agriculture-support result has invalid schema, vocabulary, gate, or separation flags")
     operating_cycles_payloads = run_twice_and_compare(
         [sys.executable, "-m", "open_construction_equipment", "operating-cycles",
          "--output-dir", "{output}", "--json"],

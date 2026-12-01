@@ -9,6 +9,11 @@ from pathlib import Path
 import sys
 from typing import Any, Sequence
 
+from .agriculture_support import (
+    agriculture_support_json,
+    export_agriculture_support,
+    write_agriculture_support_result,
+)
 from .bom import summarize_bom
 from .bunker import (
     compare_schedule_dependencies,
@@ -16,6 +21,8 @@ from .bunker import (
     component_manifest_json,
     construction_resource_export,
     construction_resource_json,
+    gate_evidence_ledger_export,
+    gate_evidence_ledger_json,
     load_bunker_input,
     load_bunker_registers,
     load_bunker_site,
@@ -102,6 +109,8 @@ def build_parser() -> argparse.ArgumentParser:
     bunker.add_argument("--multilevel-input", type=Path,
                         default=data_root / "examples/bunker/synthetic-bunker01-multilevel.json",
                         help="synthetic multi-level declaration used only with --multilevel")
+    bunker.add_argument("--gate-evidence-ledger", action="store_true",
+                        help="also write a read-only BG-001..BG-015 gate-evidence ledger; every gate remains unresolved")
     bunker.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/bunker01")
     bunker.add_argument("--json", action="store_true", help="emit the complete blocked synthetic plan JSON to stdout")
     compare = subcommands.add_parser(
@@ -206,6 +215,20 @@ def build_parser() -> argparse.ArgumentParser:
     operating_cycles.add_argument(
         "--json", action="store_true", help="emit the complete operating-cycles JSON to stdout",
     )
+    agriculture_support = subcommands.add_parser(
+        "agriculture-support",
+        help="map the shared OCE role-class vocabulary to synthetic farm task windows (simulation only)",
+    )
+    agriculture_support.add_argument(
+        "--input", type=Path, default=data_root / "examples/operations/synthetic-agriculture-support-tasks.json",
+    )
+    agriculture_support.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+    )
+    agriculture_support.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/agriculture-support")
+    agriculture_support.add_argument(
+        "--json", action="store_true", help="emit the complete agriculture-support JSON to stdout",
+    )
     return parser
 
 
@@ -289,6 +312,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     ),
                     encoding="utf-8", newline="\n",
                 )
+            gate_ledger_path = None
+            if args.gate_evidence_ledger:
+                gate_ledger_path = args.output_dir / "gate-evidence-ledger.json"
+                gate_ledger_path.write_text(
+                    gate_evidence_ledger_json(gate_evidence_ledger_export(registers, args.quality_gates)),
+                    encoding="utf-8", newline="\n",
+                )
             _emit(result, args.json)
             if not args.json:
                 quantities = result["quantities"]
@@ -300,6 +330,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Reports: {result_path}, {svg_path}, {result_path.with_name('construction-energy.json')}, {manifest_path}, and {resource_path}")
                 if multilevel_path is not None:
                     print(f"Multi-level variant: {multilevel_path}")
+                if gate_ledger_path is not None:
+                    print(f"Gate-evidence ledger: {gate_ledger_path}")
                 print("SYNTHETIC PLAN — CONSTRUCTION BLOCKED; all human gates unresolved; no physical validation or authorization.")
             return 0
         if args.command == "physics":
@@ -463,6 +495,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 print(f"Result: {result_path}")
                 print("SYNTHETIC_ASSUMPTION ONLY — no gate resolved; physical operation unauthorized.")
+            return 0
+        if args.command == "agriculture-support":
+            export = export_agriculture_support(args.input, args.quality_gates)
+            result_path = write_agriculture_support_result(export, args.output_dir)
+            if args.json:
+                sys.stdout.write(agriculture_support_json(export))
+            else:
+                counts = export["role_class_counts"]
+                print(
+                    f"Agriculture support {export['export_id']}: {export['task_windows_total']} synthetic "
+                    f"farm task windows across {len(export['role_class_vocabulary']['classes'])} OCE role "
+                    f"classes ({counts['tracked-concept']} tracked-concept, "
+                    f"{counts['humanoid-concept']} humanoid-concept)"
+                )
+                print(f"Result: {result_path}")
+                print("SIMULATION ONLY — no farm energy ledger join, no construction energy, no agronomic claim; "
+                      "all BG gates UNRESOLVED.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
