@@ -398,6 +398,30 @@ def main() -> int:
             or not operating_cycles["human_gate_rollup"]["all_human_gates_unresolved"]
             or operating_cycles["component_manifest_pin"]["sha256"] != hashlib.sha256(bunker_outputs[0][3]).hexdigest()):
         raise RuntimeError("operating-cycles result has invalid schema, pin, days, gate rollup, or authorization flags")
+    settlement_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "settlement",
+         "--output-dir", "{output}", "--json"],
+        ("result.json", "contribution.json"), "settlement",
+    )
+    settlement_rollup = json.loads(settlement_payloads[0])
+    committed_contrib = (ROOT / "examples/settlement-001/contribution.json").read_bytes()
+    if (settlement_rollup["schema"] != "open-construction-equipment/fabrication-yard-rollup/1"
+            or settlement_rollup["simulation_only"] is not True
+            or settlement_rollup["constructionAuthorized"]
+            or not settlement_rollup["constructionBlocked"]
+            or not settlement_rollup["nonHabitable"]
+            or settlement_rollup["habitable"]
+            or settlement_rollup["physical_operation_authorized"]
+            or settlement_rollup["physicalValidationPerformed"]
+            or settlement_rollup["fabricationRelease"]
+            or settlement_rollup["sustainability"] != "not_assessed"
+            or settlement_rollup["bunker_construction_gates"]["human_gates_total"] != 15
+            or settlement_rollup["bunker_construction_gates"]["human_gates_resolved"] != 0
+            or not settlement_rollup["bunker_construction_gates"]["all_human_gates_unresolved"]
+            or settlement_rollup["agriculture_support_link"]["result_sha256"]
+            != hashlib.sha256(agriculture_payloads[0]).hexdigest()
+            or settlement_payloads[1] != committed_contrib):
+        raise RuntimeError("settlement rollup/contribution has invalid schema, gates, pin, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

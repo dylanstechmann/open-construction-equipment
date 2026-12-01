@@ -1,0 +1,168 @@
+{
+  "dependencies": [
+    {
+      "on_repo": "habitat-resource-sandbox",
+      "reason": "Daily electrical bus supply coordination, utility reservoir interfaces, and settlement-001 scenario/balance reconciliation."
+    },
+    {
+      "on_repo": "humanoid-robotics",
+      "reason": "Supervised humanoid-concept labor interfaces (RI-015, RI-019, RI-020; humanoid_tote_handoff_window) and shared fabrication-bay robot part coordination."
+    },
+    {
+      "on_repo": "follow-me-drone-agent",
+      "reason": "Autonomous perimeter/yard aerial optical inspection support and shared fabrication-bay drone mount/airframe spare part coordination."
+    },
+    {
+      "on_repo": "aerial-workload-study",
+      "reason": "BUNKER-01 work-package dependency graph comparison (compare-bunker-schedule) and aerial survey dispatch coordination."
+    },
+    {
+      "on_repo": "rural-florida-agriculture",
+      "reason": "Shared oce-role-class/1 vocabulary alignment (tracked-concept, humanoid-concept) and synthetic agriculture-support staging cycles without joining farm energy ledgers."
+    },
+    {
+      "on_repo": "uniStemCourseSimulators",
+      "reason": "Interactive operator simulation lessons for construction safety boundaries, robotics interfaces, and maintenance procedures."
+    }
+  ],
+  "gates": [
+    "BG-001..015 remain UNRESOLVED (human authority required; constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, acceptance_performed=false).",
+    "Sustainability remains not_assessed across all modeled sites and work packages.",
+    "SIMULATION ONLY: physical_operation_authorized=false, physicalValidationPerformed=false, fabricationRelease=false; no physical, habitation, agronomic, or construction readiness claimed.",
+    "One-time BUNKER-01 construction energy (246 kWh modeled subtotal; 14 work packages and BF-006 remain null/UNKNOWN) is strictly excluded from recurring daily operating demand.",
+    "Owner review and approval of synthetic settlement-001 contribution and fabrication-yard rollup pending (AI-assisted personal hobby/learning prototype; not owner-supplied requirements)."
+  ],
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment settlement --scenario examples/settlement-001/scenario.json --out examples/settlement-001/contribution.json",
+  "repo": "open-construction-equipment",
+  "resources": [
+    {
+      "basis": "Recurring OCE-CTL-01 (BF-001) daily battery-charging electrical input from operating-handoff ledger (7.542857 kWh/day delivered across dry_yard, agriculture_support, and utility_corridor cycles / 0.9 charging efficiency = 8.380952 kWh/day charger input; utilization 0.42328 of 19.8 kWh/day window). Strictly excludes one-time BUNKER-01 construction energy (246 kWh modeled subtotal; 14 work packages and BF-006 remain null/UNKNOWN).",
+      "direction": "demand",
+      "resource": "electricity_kwh_per_day",
+      "source_ref": "examples/operations/synthetic-operating-handoff.json",
+      "status": "derived",
+      "value": 8.380952
+    },
+    {
+      "basis": "OCE recurring operating-handoff and BUNKER-01 construction-resource ledgers do not model daily yard water consumption (optional seasonal hydrogen-electrolyzer water sensitivity in synthetic-microgrid.json is not an active daily yard allocation); not imputed.",
+      "direction": "demand",
+      "resource": "water_l_per_day",
+      "source_ref": "examples/operations/synthetic-operating-handoff.json",
+      "status": "not_assessed",
+      "value": null
+    },
+    {
+      "basis": "Synthetic OCE-CTL-01 rectangular yard geofence operating footprint from synthetic-yard.json (16.0 m * 12.0 m = 192 m2). Blocked non-habitable BUNKER-01 internal utility enclosure (12 m2; BG-001..015 UNRESOLVED, constructionBlocked=true, nonHabitable=true) is excluded and never claimed as supplied habitat floor area.",
+      "direction": "demand",
+      "resource": "floor_area_m2",
+      "source_ref": "examples/missions/synthetic-yard.json",
+      "status": "derived",
+      "value": 192.0
+    },
+    {
+      "basis": "Daily supervised operator/walkdown crew hours combining 1.671429 h/day recurring OCE-CTL-01 operating duty cycles (11.7 h/week / 7 from synthetic-operating-handoff.json; manual/supervised only, physical_operation_authorized=false) plus 0.5 h/day human_supervised_walkdown_window (30 min from synthetic-agriculture-support-tasks.json) = 2.171429 h/day. Proposed maintenance interval durations are not modeled and one-time BUNKER-01 critical-path hours (472 h) are excluded.",
+      "direction": "demand",
+      "resource": "crew_hours_per_day",
+      "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "derived",
+      "value": 2.171429
+    },
+    {
+      "basis": "Synthetic daily humanoid-concept material-handoff task window from agriculture-support export (humanoid_tote_handoff_window: 60 min = 1 h/day, role_class=humanoid-concept, simulation_only=true, physical_operation_authorized=false). Blocked one-time BUNKER-01 humanoid packages (RI-015/BW-015, RI-019/BW-019, RI-020/BW-020) are excluded.",
+      "direction": "demand",
+      "resource": "robot_hours_per_day",
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "derived",
+      "value": 1.0
+    },
+    {
+      "basis": "OCE compares BUNKER-01 work-package dependency graphs (compare-bunker-schedule) and does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+      "direction": "demand",
+      "resource": "drone_flight_minutes_per_day",
+      "source_ref": "docs/bunker-planning.md",
+      "status": "not_assessed",
+      "value": null
+    },
+    {
+      "basis": "OCE models non-habitable construction equipment and utility enclosures only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+      "direction": "demand",
+      "resource": "oxygen_kg_per_day",
+      "source_ref": "projects/bunker01/construction/quality-gates.csv",
+      "status": "not_assessed",
+      "value": null
+    },
+    {
+      "basis": "Concept BOM (63 items, mixed units) and proposed service-intervals.json (20 intervals) carry no daily replacement mass rates and economics wear reserves are monetary only; daily consumable mass is not imputed.",
+      "direction": "demand",
+      "resource": "consumables_kg_per_day",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json",
+      "status": "not_assessed",
+      "value": null
+    },
+    {
+      "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+      "direction": "demand",
+      "resource": "food_kcal_per_day",
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "not_assessed",
+      "value": null
+    }
+  ],
+  "scenario_id": "settlement-001",
+  "scenario_sha256": "7f0afd3e4553a3ba2560fba8256aba6ba68c4c8fb0c75b495e51cb2317f73e00",
+  "schema": "settlement-contribution/1",
+  "services": [
+    {
+      "counterpart_zone": "life-support",
+      "description": "Synthetic subsurface/site excavation, grading, trenching, and bulk earthmoving quantity/schedule modeling (BUNKER-01 109.5 m3 geometric excavation; constructionAuthorized=false, constructionBlocked=true, BG-001..015 UNRESOLVED, BF-002/BF-003/BF-004 fleet concepts missing; simulation only).",
+      "direction": "provides",
+      "service_id": "excavation_and_earthworks",
+      "status": "planned"
+    },
+    {
+      "counterpart_zone": null,
+      "description": "Proposed non-OEM inspection and repair planning across 20 SVC-001..SVC-020 service intervals and 8 PR-001..PR-008 procedures for OCE-CTL-01 machinery and shared utility/robot rigs (not an OEM schedule; physical servicing unauthorized).",
+      "direction": "provides",
+      "service_id": "equipment_maintenance",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": null,
+      "description": "Shared workshop machining, welding, and part fabrication capacity covering humanoid robot parts (robotics-bay) and drone airframe/mount parts (drone-ops) as well as OCE-CTL-01 machinery and attachment parts (synthetic simulation-only declaration; fabricationRelease=false, constructionAuthorized=false).",
+      "direction": "provides",
+      "service_id": "fabrication_bay_time",
+      "status": "planned"
+    },
+    {
+      "counterpart_zone": "life-support",
+      "description": "Requires daily electrical bus supply (8.380952 kWh/day charger input from synthetic-operating-handoff.json) for OCE-CTL-01 battery charging and utility coordination with life-support; daily water demand remains not_assessed.",
+      "direction": "needs",
+      "service_id": "power_and_water_utilities",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": "robotics-bay",
+      "description": "Requires supervised digital humanoid robot assistance for tagged-tote material handoff (1 h/day window in agriculture-support) and conceptual confined-space tool/valve/sensor tasks (RI-015/BW-015, RI-019/BW-019, RI-020/BW-020; BG-009, BG-010, BG-012 UNRESOLVED).",
+      "direction": "needs",
+      "service_id": "robot_labor",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": "drone-ops",
+      "description": "Requires aerial optical and telemetry yard/site inspection and work-package schedule comparison support coordinated via compare-bunker-schedule with drone-ops; daily drone flight minutes remain not_assessed.",
+      "direction": "needs",
+      "service_id": "aerial_inspection",
+      "status": "planned"
+    },
+    {
+      "counterpart_zone": "training-center",
+      "description": "Requires interactive simulation training modules covering OCE-CTL-01 manual and supervisory safety boundaries, BUNKER-01 human-gate reviews, and proposed maintenance procedures.",
+      "direction": "needs",
+      "service_id": "crew_training",
+      "status": "planned"
+    }
+  ],
+  "site": "earth-subsurface",
+  "synthetic": true,
+  "zone_id": "fabrication-yard"
+}

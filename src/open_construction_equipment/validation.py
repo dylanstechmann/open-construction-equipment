@@ -53,6 +53,13 @@ from .operations_handoff import (
 from .physics import evaluate_physics, load_physics_input, physics_result_json
 from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json
 from .resources import default_data_root, is_source_repository
+from .settlement import (
+    PINNED_SCENARIO_SHA256,
+    build_settlement_contribution,
+    canonical_json_bytes,
+    load_settlement_scenario,
+    validate_settlement_contribution,
+)
 
 IGNORED_PARTS = {".git", ".venv", "venv", "builds", "__pycache__"}
 _OWNER_ATTRIBUTION = re.compile(
@@ -548,6 +555,37 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         agriculture_support_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"agriculture support export: {exc}")
+    settlement_contribution_checked = 0
+    try:
+        scenario_path = root / "examples/settlement-001/scenario.json"
+        contrib_path = root / "examples/settlement-001/contribution.json"
+        scenario_obj, scenario_sha = load_settlement_scenario(scenario_path)
+        if scenario_sha != PINNED_SCENARIO_SHA256:
+            raise ConfigError(
+                f"vendored settlement-001 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_SHA256}, got {scenario_sha}"
+            )
+        settlement_rollup, settlement_contrib = build_settlement_contribution(root, scenario_path=scenario_path)
+        contrib_errors = validate_settlement_contribution(settlement_contrib, scenario_obj, scenario_sha)
+        if contrib_errors:
+            raise ConfigError("; ".join(contrib_errors))
+        if (settlement_rollup["simulation_only"] is not True
+                or settlement_rollup["constructionAuthorized"]
+                or not settlement_rollup["constructionBlocked"]
+                or not settlement_rollup["nonHabitable"]
+                or settlement_rollup["habitable"]
+                or settlement_rollup["physical_operation_authorized"]
+                or settlement_rollup["physicalValidationPerformed"]
+                or settlement_rollup["fabricationRelease"]
+                or settlement_rollup["sustainability"] != "not_assessed"
+                or settlement_rollup["bunker_construction_gates"]["human_gates_total"] != 15
+                or settlement_rollup["bunker_construction_gates"]["human_gates_resolved"] != 0
+                or not settlement_rollup["bunker_construction_gates"]["all_human_gates_unresolved"]):
+            raise ConfigError("settlement rollup gate/non-authorization/sustainability invariant failed")
+        if contrib_path.read_bytes() != canonical_json_bytes(settlement_contrib):
+            raise ConfigError("examples/settlement-001/contribution.json does not match deterministic emitter bytes")
+        settlement_contribution_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement contribution/rollup: {exc}")
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
@@ -592,6 +630,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "operatingCyclesChecked": operating_cycles_checked,
         "agricultureSupportChecked": agriculture_support_checked,
         "gateEvidenceLedgerChecked": gate_evidence_ledger_checked,
+        "settlementContributionChecked": settlement_contribution_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,

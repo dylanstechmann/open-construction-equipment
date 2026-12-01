@@ -66,6 +66,12 @@ from .operations_handoff import (
 from .physics import evaluate_physics, load_physics_input, physics_result_json, write_physics_result
 from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json, write_powertrain_result
 from .resources import default_data_root
+from .settlement import (
+    build_settlement_contribution,
+    canonical_json_text,
+    write_settlement_contribution,
+    write_settlement_outputs,
+)
 from .validation import validate_repository
 
 
@@ -228,6 +234,29 @@ def build_parser() -> argparse.ArgumentParser:
     agriculture_support.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/agriculture-support")
     agriculture_support.add_argument(
         "--json", action="store_true", help="emit the complete agriculture-support JSON to stdout",
+    )
+    settlement = subcommands.add_parser(
+        "settlement",
+        help="build synthetic fabrication-yard rollup and settlement-contribution/1 JSON (simulation only)",
+    )
+    settlement.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-001/scenario.json",
+        help="vendored settlement-scenario/1 JSON file",
+    )
+    settlement.add_argument(
+        "--site", type=str, default=None,
+        help="target site declared in scenario.sites (defaults to scenario default_site)",
+    )
+    settlement.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical settlement-contribution/1 JSON",
+    )
+    settlement.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json rollup and contribution.json (default: builds/settlement-001 when --out is omitted)",
+    )
+    settlement.add_argument(
+        "--json", action="store_true", help="emit canonical JSON to stdout",
     )
     return parser
 
@@ -512,6 +541,43 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Result: {result_path}")
                 print("SIMULATION ONLY — no farm energy ledger join, no construction energy, no agronomic claim; "
                       "all BG gates UNRESOLVED.")
+            return 0
+        if args.command == "settlement":
+            rollup, contribution = build_settlement_contribution(
+                data_root,
+                scenario_path=args.scenario,
+                site=args.site,
+            )
+            contrib_out_path = None
+            result_path = None
+            dir_contrib_path = None
+            if args.out is not None:
+                contrib_out_path = write_settlement_contribution(contribution, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/settlement-001"
+                result_path, dir_contrib_path = write_settlement_outputs(rollup, contribution, output_dir)
+            if args.json:
+                if result_path is not None:
+                    sys.stdout.write(canonical_json_text(rollup))
+                else:
+                    sys.stdout.write(canonical_json_text(contribution))
+            else:
+                fleet = rollup["fleet_daily_demand"]
+                gates = rollup["bunker_construction_gates"]
+                print(
+                    f"Settlement {contribution['scenario_id']} ({contribution['zone_id']}/{contribution['site']}): "
+                    f"{fleet['electricity_kwh_per_day']['value']:g} kWh/day demand, "
+                    f"{fleet['crew_hours_per_day']['value']:g} crew h/day, "
+                    f"{fleet['floor_area_m2']['value']:g} m2 yard, "
+                    f"{fleet['robot_hours_per_day']['value']:g} robot h/day; "
+                    f"{gates['human_gates_total']} BG gates UNRESOLVED"
+                )
+                if contrib_out_path is not None:
+                    print(f"Contribution: {contrib_out_path}")
+                if result_path is not None and dir_contrib_path is not None:
+                    print(f"Reports: {result_path} and {dir_contrib_path}")
+                print("SIMULATION ONLY — constructionAuthorized=false, constructionBlocked=true, "
+                      "nonHabitable=true, sustainability=not_assessed.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
