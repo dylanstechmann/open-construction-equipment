@@ -1,0 +1,2862 @@
+{
+  "agronomic_claim_allowed": false,
+  "baseline_site": "earth-subsurface",
+  "baseline_summary": {
+    "bay_floor_area_m2": 24.0,
+    "client_zone_hours_per_day": {
+      "drone-ops": 1.0,
+      "farm": 0.5,
+      "life-support": 1.5,
+      "robotics-bay": 1.25
+    },
+    "client_zone_part_families": {
+      "drone-ops": [
+        "drone_airframe_and_mount_spares",
+        "drone_bench_maintenance"
+      ],
+      "farm": [
+        "hydroponic_and_irrigation_fixtures"
+      ],
+      "life-support": [
+        "scrubber_and_pump_brackets",
+        "scrubber_and_pump_maintenance"
+      ],
+      "robotics-bay": [
+        "humanoid_bench_maintenance",
+        "humanoid_wear_parts_and_brackets"
+      ]
+    },
+    "consumables_kg_per_day": null,
+    "equipment_maintenance_hours_per_day": 2.5,
+    "fabrication_bay_hours_per_day": 2.5,
+    "scheduled_work_orders": 8,
+    "total_workshop_hours_per_day": 5.0,
+    "water_l_per_day": null,
+    "workshop_electricity_kwh_per_day": 5.65
+  },
+  "bunker_human_gates": {
+    "acceptance_performed": false,
+    "all_human_gates_unresolved": true,
+    "construction_authorized": false,
+    "construction_blocked": true,
+    "gate_evidence_ledger_sha256": "a8d1800b4ff605923e5f2cfe3a70ff8ff64374f57fd1633fe45ee5bb6025f958",
+    "human_gates_resolved": 0,
+    "human_gates_total": 15,
+    "non_habitable": true,
+    "project_id": "BUNKER-01",
+    "readiness_status": "BLOCKED_UNRESOLVED_HUMAN_GATES",
+    "unresolved_human_gate_ids": [
+      "BG-001",
+      "BG-002",
+      "BG-003",
+      "BG-004",
+      "BG-005",
+      "BG-006",
+      "BG-007",
+      "BG-008",
+      "BG-009",
+      "BG-010",
+      "BG-011",
+      "BG-012",
+      "BG-013",
+      "BG-014",
+      "BG-015"
+    ]
+  },
+  "component_id": "BF-001",
+  "constructionAuthorized": false,
+  "constructionBlocked": true,
+  "fabricationRelease": false,
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment fab-schedule --scenario examples/settlement-002/scenario.json --out examples/settlement-002/fab-schedule.json",
+  "habitable": false,
+  "linked_oce_references": {
+    "agriculture_support_export_sha256": "362ae091f82de71cf81473ea8954ed34df038efd8d9fe9fe6449bef4c33f4c71",
+    "concept_bom_item_count": 63,
+    "concept_bom_status": "CONCEPT_UNRELEASED_NOT_PROCUREMENT_AUTHORITY",
+    "daily_consumables_kg_assessed": false,
+    "daily_workshop_water_l_assessed": false,
+    "humanoid_interface_ids": [
+      "RI-015",
+      "RI-019",
+      "RI-020"
+    ],
+    "proposed_service_interval_count": 20,
+    "reference_one_time_diy_fabrication_hours": 120.0,
+    "synthetic_due_or_overdue_count": 14
+  },
+  "nonHabitable": true,
+  "notice": "SIMULATION ONLY — AI-assisted personal hobby/learning synthetic fabrication-bay and maintenance work-order schedule. BG-001..015 remain UNRESOLVED (fabricationRelease=false, constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, physical_operation_authorized=false), sustainability remains not_assessed, and daily consumable mass and water demand are never imputed.",
+  "one_time_construction_energy_included": false,
+  "physicalValidationPerformed": false,
+  "physical_operation_authorized": false,
+  "platform_id": "OCE-CTL-01",
+  "project_id": "BUNKER-01",
+  "repo": "open-construction-equipment",
+  "requesting_client_zones": [
+    "life-support",
+    "robotics-bay",
+    "drone-ops",
+    "farm"
+  ],
+  "scenario_id": "settlement-002",
+  "scenario_sha256": "6ea84242c01b3dfdb44ce62723e6de99651c0ccab531f7f120cfd0ea1b35e9ea",
+  "schema": "open-construction-equipment/fabrication-bay-schedule/1",
+  "schema_version": "1.0.0",
+  "simulation_only": true,
+  "site_schedules": [
+    {
+      "active": true,
+      "applicability": "applicable",
+      "atmosphere_mode": "terrestrial_subsurface_enclosed",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.9,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.75,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [
+            "ctl01_fleet_preventive_maintenance"
+          ],
+          "total_hours_per_day": 0.75,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-OCE-001"
+          ]
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.6,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.8,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.6,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 3.6,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 2.05,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 4
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": true,
+      "gravity_g": 1.0,
+      "mode_note": "Full terrestrial 1.0 g subsurface yard plus 24.0 m2 enclosed fabrication and maintenance bay serving life-support, robotics-bay, drone-ops, farm, and OCE-CTL-01 fleet maintenance work orders (1.0x synthetic station power).",
+      "power_multiplier": 1.0,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.2,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.8,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.2,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:35",
+          "end_minute": 635,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.8,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.4,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:15",
+          "end_minute": 675,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "10:45",
+          "start_minute": 645,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:55",
+          "end_minute": 715,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "11:25",
+          "start_minute": 685,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.3,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:35",
+          "end_minute": 755,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "12:05",
+          "start_minute": 725,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:15",
+          "end_minute": 795,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:45",
+          "start_minute": 765,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        },
+        {
+          "average_power_kw": 1.0,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.75,
+          "electricity_status": "declared_assumption",
+          "end_clock": "14:10",
+          "end_minute": 850,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/maintenance/synthetic-service-history.json",
+            "hardware/ctl01/bom/ctl01-bom.csv"
+          ],
+          "part_family": "ctl01_fleet_preventive_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 4,
+          "requesting_repos": [
+            "open-construction-equipment"
+          ],
+          "requesting_zone": "fabrication-yard",
+          "scope_note": "Synthetic priority-4 internal fleet maintenance bench slot for proposed non-OEM OCE-CTL-01 pre/post-use checks, hydraulic-line visual checks, and battery-isolation inspection on subsurface earthmoving sites; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "13:25",
+          "start_minute": 805,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "OCE-CTL-01 (BF-001) daily proposed SVC-001..SVC-020 / PR-001..PR-008 inspection slot",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-OCE-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 300,
+        "active_utilization_fraction": 0.625,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 70,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 370,
+        "occupied_utilization_fraction": 0.770833,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "earth-subsurface",
+      "site_tier": "priority_integrated",
+      "site_title": "Earth Subsurface Bunker",
+      "totals": {
+        "bay_floor_area_m2": 24.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 2.5,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 3.6,
+        "maintenance_electricity_kwh_per_day": 2.05,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 8,
+        "total_workshop_hours_per_day": 5.0,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 5.0,
+        "workshop_electricity_kwh_per_day": 5.65
+      },
+      "workshop_mode": "full_yard_and_enclosed_workshop"
+    },
+    {
+      "active": true,
+      "applicability": "limited_envelope",
+      "atmosphere_mode": "pressurized_subsea_umbilical",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.9,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.6,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.8,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.6,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 3.6,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 1.75,
+          "active_minutes": 105,
+          "electricity_kwh_per_day": 1.3,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 3
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": false,
+      "gravity_g": 1.0,
+      "mode_note": "Compact 18.0 m2 pressurized subsea indoor workshop and maintenance bay only: no earthmoving excavation fleet (WO-OCE-001 excluded); schedules all 7 cross-zone fabrication and maintenance slots for life-support, robotics-bay, drone-ops (interior/tethered optical mounts), and farm.",
+      "power_multiplier": 1.0,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.2,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.8,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.2,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:35",
+          "end_minute": 635,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.8,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.4,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:15",
+          "end_minute": 675,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "10:45",
+          "start_minute": 645,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:55",
+          "end_minute": 715,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "11:25",
+          "start_minute": 685,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.3,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:35",
+          "end_minute": 755,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "12:05",
+          "start_minute": 725,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.6,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:15",
+          "end_minute": 795,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:45",
+          "start_minute": 765,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 255,
+        "active_utilization_fraction": 0.53125,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 60,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 315,
+        "occupied_utilization_fraction": 0.65625,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "earth-underwater",
+      "site_tier": "comparative_exploration",
+      "site_title": "Earth Underwater Habitat",
+      "totals": {
+        "bay_floor_area_m2": 18.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 1.75,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 3.6,
+        "maintenance_electricity_kwh_per_day": 1.3,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 7,
+        "total_workshop_hours_per_day": 4.25,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 4.25,
+        "workshop_electricity_kwh_per_day": 4.9
+      },
+      "workshop_mode": "compact_indoor_pressurized_workshop_only"
+    },
+    {
+      "active": true,
+      "applicability": "limited_envelope",
+      "atmosphere_mode": "pressurized_thin_co2_external",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.99,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.65,
+          "equipment_maintenance_hours_per_day": 1.5,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [
+            "ctl01_fleet_preventive_maintenance",
+            "regolith_and_dust_seal_mitigation"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DUST-001",
+            "WO-OCE-001"
+          ]
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.66,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.98,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.76,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 3.96,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 3.25,
+          "active_minutes": 195,
+          "electricity_kwh_per_day": 3.08,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 5
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": true,
+      "gravity_g": 0.38,
+      "mode_note": "Reduced-gravity (0.38 g) thin-CO2 Martian subsurface envelope: adds a 45 min WO-DUST-001 fine-dust/perchlorate-safe seal and cold-soak inspection slot and 1.1x workshop power overhead for filtration and bay thermal conditioning.",
+      "power_multiplier": 1.1,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.76,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.88,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.1,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.825,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:35",
+          "end_minute": 635,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "regolith_and_dust_seal_mitigation",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "open-construction-equipment"
+          ],
+          "requesting_zone": "fabrication-yard",
+          "scope_note": "Synthetic priority-2 Martian fine-dust and cold thin-CO2 maintenance slot covering dust-exclusion seals, HEPA intake screens, and cold-soak battery pre-heat verification for 0.38 g operations; physical readiness unvalidated.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Martian fine-dust filter cleaning, perchlorate-safe seal check, and battery pre-heat check",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DUST-001"
+        },
+        {
+          "average_power_kw": 1.76,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:30",
+          "end_minute": 690,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "10:45",
+          "start_minute": 645,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.88,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.44,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:10",
+          "end_minute": 730,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "11:40",
+          "start_minute": 700,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 1.32,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:50",
+          "end_minute": 770,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:20",
+          "start_minute": 740,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.66,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.33,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:30",
+          "end_minute": 810,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "13:00",
+          "start_minute": 780,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 1.32,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "14:10",
+          "end_minute": 850,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "13:40",
+          "start_minute": 820,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        },
+        {
+          "average_power_kw": 1.1,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.825,
+          "electricity_status": "declared_assumption",
+          "end_clock": "15:05",
+          "end_minute": 905,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/maintenance/synthetic-service-history.json",
+            "hardware/ctl01/bom/ctl01-bom.csv"
+          ],
+          "part_family": "ctl01_fleet_preventive_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 4,
+          "requesting_repos": [
+            "open-construction-equipment"
+          ],
+          "requesting_zone": "fabrication-yard",
+          "scope_note": "Synthetic priority-4 internal fleet maintenance bench slot for proposed non-OEM OCE-CTL-01 pre/post-use checks, hydraulic-line visual checks, and battery-isolation inspection on subsurface earthmoving sites; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "14:20",
+          "start_minute": 860,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "OCE-CTL-01 (BF-001) daily proposed SVC-001..SVC-020 / PR-001..PR-008 inspection slot",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-OCE-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 345,
+        "active_utilization_fraction": 0.71875,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 80,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 425,
+        "occupied_utilization_fraction": 0.885417,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "mars-subsurface",
+      "site_tier": "priority_integrated",
+      "site_title": "Mars Subsurface Habitat",
+      "totals": {
+        "bay_floor_area_m2": 24.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 3.25,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 3.96,
+        "maintenance_electricity_kwh_per_day": 3.08,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 9,
+        "total_workshop_hours_per_day": 5.75,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 5.75,
+        "workshop_electricity_kwh_per_day": 7.04
+      },
+      "workshop_mode": "pressurized_fine_dust_mitigation_workshop"
+    },
+    {
+      "active": true,
+      "applicability": "limited_envelope",
+      "atmosphere_mode": "pressurized_vacuum_external",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.99,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 2.145,
+          "equipment_maintenance_hours_per_day": 1.75,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [
+            "ctl01_fleet_preventive_maintenance",
+            "regolith_and_dust_seal_mitigation"
+          ],
+          "total_hours_per_day": 1.75,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DUST-001",
+            "WO-OCE-001"
+          ]
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.66,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.98,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.76,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 3.96,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 3.5,
+          "active_minutes": 210,
+          "electricity_kwh_per_day": 3.575,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 5
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": true,
+      "gravity_g": 0.165,
+      "mode_note": "Reduced-gravity (0.165 g) vacuum-external lunar subsurface envelope: adds a 60 min WO-DUST-001 abrasive-regolith decontamination/seal-inspection slot and 1.1x workshop power overhead for pressurized dust filtration and thermal rejection. Drone spares apply strictly to pressurized-interior optical mounts (no vacuum rotorcraft flight).",
+      "power_multiplier": 1.1,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.76,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.88,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.32,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 1.0,
+          "duration_hours": 1.0,
+          "duration_minutes": 60,
+          "electricity_kwh": 1.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:50",
+          "end_minute": 650,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "regolith_and_dust_seal_mitigation",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "open-construction-equipment"
+          ],
+          "requesting_zone": "fabrication-yard",
+          "scope_note": "Synthetic priority-2 lunar regolith dust-mitigation maintenance slot covering airlock wipe-down, rotary/linear seal inspection, and thermal-radiator cleaning for reduced-gravity 0.165 g vacuum-external operations; physical readiness unvalidated.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Lunar abrasive-regolith airlock decontamination and vacuum-seal inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DUST-001"
+        },
+        {
+          "average_power_kw": 1.76,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 1.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:45",
+          "end_minute": 705,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "11:00",
+          "start_minute": 660,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.88,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.44,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:25",
+          "end_minute": 745,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "11:55",
+          "start_minute": 715,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 1.32,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:05",
+          "end_minute": 785,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:35",
+          "start_minute": 755,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.66,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.33,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:45",
+          "end_minute": 825,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "13:15",
+          "start_minute": 795,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 1.32,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.66,
+          "electricity_status": "declared_assumption",
+          "end_clock": "14:25",
+          "end_minute": 865,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "13:55",
+          "start_minute": 835,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        },
+        {
+          "average_power_kw": 1.1,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.825,
+          "electricity_status": "declared_assumption",
+          "end_clock": "15:20",
+          "end_minute": 920,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/maintenance/synthetic-service-history.json",
+            "hardware/ctl01/bom/ctl01-bom.csv"
+          ],
+          "part_family": "ctl01_fleet_preventive_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 4,
+          "requesting_repos": [
+            "open-construction-equipment"
+          ],
+          "requesting_zone": "fabrication-yard",
+          "scope_note": "Synthetic priority-4 internal fleet maintenance bench slot for proposed non-OEM OCE-CTL-01 pre/post-use checks, hydraulic-line visual checks, and battery-isolation inspection on subsurface earthmoving sites; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "14:35",
+          "start_minute": 875,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "OCE-CTL-01 (BF-001) daily proposed SVC-001..SVC-020 / PR-001..PR-008 inspection slot",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-OCE-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 360,
+        "active_utilization_fraction": 0.75,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 80,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 440,
+        "occupied_utilization_fraction": 0.916667,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "moon-subsurface",
+      "site_tier": "priority_integrated",
+      "site_title": "Moon Subsurface Habitat",
+      "totals": {
+        "bay_floor_area_m2": 24.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 3.5,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 3.96,
+        "maintenance_electricity_kwh_per_day": 3.575,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 9,
+        "total_workshop_hours_per_day": 6.0,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 6.0,
+        "workshop_electricity_kwh_per_day": 7.535
+      },
+      "workshop_mode": "pressurized_regolith_dust_mitigation_workshop"
+    },
+    {
+      "active": true,
+      "applicability": "limited_envelope",
+      "atmosphere_mode": "pressurized_microgravity",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.675,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.45,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.35,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.2,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 2.7,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 1.75,
+          "active_minutes": 105,
+          "electricity_kwh_per_day": 0.975,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 3
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": false,
+      "gravity_g": 0.0,
+      "mode_note": "Compact 12.0 m2 microgravity (0.0 g) enclosed fabrication/maintenance glovebox rack only: no earthmoving excavation fleet (WO-OCE-001 excluded); power-limited at 0.75x station draw across the 7 cross-zone client work orders (interior free-flyer mounts for drone-ops; enclosed additive/bench brackets without open terrestrial welding).",
+      "power_multiplier": 0.75,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.9,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.45,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.2,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.9,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:35",
+          "end_minute": 635,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.6,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.3,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:15",
+          "end_minute": 675,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "10:45",
+          "start_minute": 645,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 0.9,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.45,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:55",
+          "end_minute": 715,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "11:25",
+          "start_minute": 685,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.45,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.225,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:35",
+          "end_minute": 755,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "12:05",
+          "start_minute": 725,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 0.9,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.45,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:15",
+          "end_minute": 795,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:45",
+          "start_minute": 765,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 255,
+        "active_utilization_fraction": 0.53125,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 60,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 315,
+        "occupied_utilization_fraction": 0.65625,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "orbital-station",
+      "site_tier": "comparative_exploration",
+      "site_title": "ISS-Like Orbital Station",
+      "totals": {
+        "bay_floor_area_m2": 12.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 1.75,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 2.7,
+        "maintenance_electricity_kwh_per_day": 0.975,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 7,
+        "total_workshop_hours_per_day": 4.25,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 4.25,
+        "workshop_electricity_kwh_per_day": 3.675
+      },
+      "workshop_mode": "compact_microgravity_workshop_rack_only"
+    },
+    {
+      "active": false,
+      "applicability": "not_applicable",
+      "atmosphere_mode": "uncrewed_or_tended_microgravity",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 0.0,
+          "active_minutes": 0,
+          "electricity_kwh_per_day": 0.0,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 0
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 0.0,
+          "active_minutes": 0,
+          "electricity_kwh_per_day": 0.0,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 0
+        }
+      },
+      "deferred_work_orders": [
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "life-support",
+          "service_id": "fabrication_bay_time",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "life-support",
+          "service_id": "equipment_maintenance",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "robotics-bay",
+          "service_id": "fabrication_bay_time",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "robotics-bay",
+          "service_id": "equipment_maintenance",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "drone-ops",
+          "service_id": "fabrication_bay_time",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "drone-ops",
+          "service_id": "equipment_maintenance",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "farm",
+          "service_id": "fabrication_bay_time",
+          "work_order_id": "WO-FRM-001"
+        },
+        {
+          "reason": "site_not_applicable_uncrewed_no_local_workshop",
+          "requesting_zone": "fabrication-yard",
+          "service_id": "equipment_maintenance",
+          "work_order_id": "WO-OCE-001"
+        }
+      ],
+      "earthmoving_fleet_included": false,
+      "gravity_g": 0.0,
+      "mode_note": "Uncrewed/periodically tended microgravity satellite platform: no local heavy earthmoving machinery and no crewed fabrication/maintenance bay (0 scheduled slots, 0.0 local workshop electricity, floor area, and technician hours).",
+      "power_multiplier": 0.0,
+      "scheduled_slots": [],
+      "shift_window": {
+        "active_minutes": 0,
+        "active_utilization_fraction": 0.0,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 0,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 0,
+        "occupied_utilization_fraction": 0.0,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 0
+      },
+      "site_id": "satellite-platform",
+      "site_tier": "comparative_exploration",
+      "site_title": "Uncrewed / Tended Satellite Platform",
+      "totals": {
+        "bay_floor_area_m2": 0.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 8,
+        "equipment_maintenance_hours_per_day": 0.0,
+        "fabrication_bay_hours_per_day": 0.0,
+        "fabrication_electricity_kwh_per_day": 0.0,
+        "maintenance_electricity_kwh_per_day": 0.0,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 0,
+        "total_workshop_hours_per_day": 0.0,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 0.0,
+        "workshop_electricity_kwh_per_day": 0.0
+      },
+      "workshop_mode": "uncrewed_no_local_workshop"
+    },
+    {
+      "active": true,
+      "applicability": "limited_envelope",
+      "atmosphere_mode": "high_altitude_wind_condensation",
+      "by_requesting_zone": {
+        "drone-ops": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.72,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "drone_airframe_and_mount_spares",
+            "drone_bench_maintenance"
+          ],
+          "total_hours_per_day": 1.0,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-DRN-001",
+            "WO-DRN-002"
+          ]
+        },
+        "fabrication-yard": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.0,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.0,
+          "part_families": [],
+          "total_hours_per_day": 0.0,
+          "work_order_count": 0,
+          "work_order_ids": []
+        },
+        "farm": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 0.48,
+          "equipment_maintenance_hours_per_day": 0.0,
+          "fabrication_bay_hours_per_day": 0.5,
+          "part_families": [
+            "hydroponic_and_irrigation_fixtures"
+          ],
+          "total_hours_per_day": 0.5,
+          "work_order_count": 1,
+          "work_order_ids": [
+            "WO-FRM-001"
+          ]
+        },
+        "life-support": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.44,
+          "equipment_maintenance_hours_per_day": 0.75,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "scrubber_and_pump_brackets",
+            "scrubber_and_pump_maintenance"
+          ],
+          "total_hours_per_day": 1.5,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-LS-001",
+            "WO-LS-002"
+          ]
+        },
+        "robotics-bay": {
+          "consumables_kg_per_day": null,
+          "electricity_kwh_per_day": 1.28,
+          "equipment_maintenance_hours_per_day": 0.5,
+          "fabrication_bay_hours_per_day": 0.75,
+          "part_families": [
+            "humanoid_bench_maintenance",
+            "humanoid_wear_parts_and_brackets"
+          ],
+          "total_hours_per_day": 1.25,
+          "work_order_count": 2,
+          "work_order_ids": [
+            "WO-ROB-001",
+            "WO-ROB-002"
+          ]
+        }
+      },
+      "by_station": {
+        "BAY-FAB-01": {
+          "active_hours_per_day": 2.5,
+          "active_minutes": 150,
+          "electricity_kwh_per_day": 2.88,
+          "service_id": "fabrication_bay_time",
+          "work_order_count": 4
+        },
+        "BAY-MAINT-01": {
+          "active_hours_per_day": 1.75,
+          "active_minutes": 105,
+          "electricity_kwh_per_day": 1.04,
+          "service_id": "equipment_maintenance",
+          "work_order_count": 3
+        }
+      },
+      "deferred_work_orders": [],
+      "earthmoving_fleet_included": false,
+      "gravity_g": 1.0,
+      "mode_note": "Compact 16.0 m2 lightweight high-altitude deck workshop and maintenance bay only: no earthmoving excavation fleet (WO-OCE-001 excluded); wind-intermittent lightweight bench tooling capped at 0.8x station draw across the 7 cross-zone client work orders.",
+      "power_multiplier": 0.8,
+      "scheduled_slots": [
+        {
+          "average_power_kw": 1.28,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.96,
+          "electricity_status": "declared_assumption",
+          "end_clock": "08:45",
+          "end_minute": 525,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "examples/economics/synthetic-pathways.json"
+          ],
+          "part_family": "scrubber_and_pump_brackets",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 bench fabrication slot for scrubber housing and circulation-pump mounting brackets supporting life-support utility hardware; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "08:00",
+          "start_minute": 480,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Life-support CO2 scrubber and water-pump mounting brackets",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-001"
+        },
+        {
+          "average_power_kw": 0.64,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.48,
+          "electricity_status": "declared_assumption",
+          "end_clock": "09:40",
+          "end_minute": 580,
+          "fabrication_release": false,
+          "linked_refs": [
+            "maintenance/ctl01/service-intervals.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "scrubber_and_pump_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 1,
+          "requesting_repos": [
+            "habitat-resource-sandbox"
+          ],
+          "requesting_zone": "life-support",
+          "scope_note": "Synthetic priority-1 electrical/mechanical lockout inspection and bench repair slot supporting life-support scrubber, treatment, and thermal-rejection pumps; simulation only.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "08:55",
+          "start_minute": 535,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Life-support scrubber blower, treatment-pump, and heat-rejection bench maintenance",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-LS-002"
+        },
+        {
+          "average_power_kw": 1.28,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.75,
+          "duration_hours": 0.75,
+          "duration_minutes": 45,
+          "electricity_kwh": 0.96,
+          "electricity_status": "declared_assumption",
+          "end_clock": "10:35",
+          "end_minute": 635,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "examples/operations/synthetic-agriculture-support-tasks.json"
+          ],
+          "part_family": "humanoid_wear_parts_and_brackets",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 workshop fabrication slot for digital humanoid wear bushings, joint brackets, and tote-handoff adapters linked to RI-015, RI-019, RI-020 and humanoid_tote_handoff_window; fabricationRelease=false.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "09:50",
+          "start_minute": 590,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Humanoid robot wear parts, actuator brackets, and end-effector adapters",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-001"
+        },
+        {
+          "average_power_kw": 0.64,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.32,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:15",
+          "end_minute": 675,
+          "fabrication_release": false,
+          "linked_refs": [
+            "projects/bunker01/construction/robot-interface-register.csv",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "humanoid_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 2,
+          "requesting_repos": [
+            "humanoid-robotics"
+          ],
+          "requesting_zone": "robotics-bay",
+          "scope_note": "Synthetic priority-2 maintenance bench slot for humanoid joint-harness continuity and mechanical wear inspection; physical servicing unauthorized.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "10:45",
+          "start_minute": 645,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Humanoid actuator-harness, fastener, and sensor-mount bench inspection",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-ROB-002"
+        },
+        {
+          "average_power_kw": 0.96,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.48,
+          "electricity_status": "declared_assumption",
+          "end_clock": "11:55",
+          "end_minute": 715,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "docs/bunker-planning.md"
+          ],
+          "part_family": "drone_airframe_and_mount_spares",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for drone-ops airframe brackets, skids, and optical/telemetry sensor mounts (pressurized-interior micro-UAV/free-flyer mounts on vacuum/microgravity sites); fabricationRelease=false, no flight approval.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "11:25",
+          "start_minute": 685,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Drone airframe struts, landing skids, and optical sensor-mount spares",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-001"
+        },
+        {
+          "average_power_kw": 0.48,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.24,
+          "electricity_status": "declared_assumption",
+          "end_clock": "12:35",
+          "end_minute": 755,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/settlement-002/scenario.json",
+            "maintenance/ctl01/service-intervals.json"
+          ],
+          "part_family": "drone_bench_maintenance",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "follow-me-drone-agent",
+            "aerial-workload-study"
+          ],
+          "requesting_zone": "drone-ops",
+          "scope_note": "Synthetic priority-3 bench inspection and mount alignment slot for drone-ops inspection vehicles; no airworthiness or flight readiness claimed.",
+          "service_id": "equipment_maintenance",
+          "simulation_only": true,
+          "start_clock": "12:05",
+          "start_minute": 725,
+          "station_id": "BAY-MAINT-01",
+          "synthetic": true,
+          "title": "Drone motor-mount, gimbal, and telemetry-harness bench diagnostics",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-DRN-002"
+        },
+        {
+          "average_power_kw": 0.96,
+          "construction_authorized": false,
+          "consumables_kg": null,
+          "consumables_status": "not_assessed",
+          "crew_hours": 0.5,
+          "duration_hours": 0.5,
+          "duration_minutes": 30,
+          "electricity_kwh": 0.48,
+          "electricity_status": "declared_assumption",
+          "end_clock": "13:15",
+          "end_minute": 795,
+          "fabrication_release": false,
+          "linked_refs": [
+            "examples/operations/synthetic-agriculture-support-tasks.json",
+            "examples/settlement-002/scenario.json"
+          ],
+          "part_family": "hydroponic_and_irrigation_fixtures",
+          "physical_operation_authorized": false,
+          "priority": 3,
+          "requesting_repos": [
+            "rural-florida-agriculture"
+          ],
+          "requesting_zone": "farm",
+          "scope_note": "Synthetic priority-3 workshop fabrication slot for controlled-environment farm hydroponic rail brackets, irrigation manifold clips, and valve fixtures; no agronomic claim or farm energy ledger join.",
+          "service_id": "fabrication_bay_time",
+          "simulation_only": true,
+          "start_clock": "12:45",
+          "start_minute": 765,
+          "station_id": "BAY-FAB-01",
+          "synthetic": true,
+          "title": "Hydroponic tray brackets, manifold clips, and irrigation valve fixtures",
+          "water_l": null,
+          "water_status": "not_assessed",
+          "work_order_id": "WO-FRM-001"
+        }
+      ],
+      "shift_window": {
+        "active_minutes": 255,
+        "active_utilization_fraction": 0.53125,
+        "capacity_minutes": 480,
+        "changeover_gap_minutes": 10,
+        "changeover_minutes_total": 60,
+        "end_clock": "16:00",
+        "end_minute": 960,
+        "occupied_span_minutes": 315,
+        "occupied_utilization_fraction": 0.65625,
+        "start_clock": "08:00",
+        "start_minute": 480,
+        "technician_count": 1
+      },
+      "site_id": "sky-island",
+      "site_tier": "comparative_exploration",
+      "site_title": "High-Altitude Sky Island",
+      "totals": {
+        "bay_floor_area_m2": 16.0,
+        "consumables_kg_per_day": null,
+        "deferred_work_orders": 0,
+        "equipment_maintenance_hours_per_day": 1.75,
+        "fabrication_bay_hours_per_day": 2.5,
+        "fabrication_electricity_kwh_per_day": 2.88,
+        "maintenance_electricity_kwh_per_day": 1.04,
+        "resource_basis_status": "declared_assumption",
+        "scheduled_work_orders": 7,
+        "total_workshop_hours_per_day": 4.25,
+        "water_l_per_day": null,
+        "workshop_crew_hours_per_day": 4.25,
+        "workshop_electricity_kwh_per_day": 3.92
+      },
+      "workshop_mode": "compact_lightweight_deck_workshop_only"
+    }
+  ],
+  "source_pins": {
+    "agriculture_support_tasks": {
+      "canonical_path": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "sha256": "5d26d3e4525e1ed46b6b0f5cae3d09ca5731cb0886024c7d52dbe1e486314d47"
+    },
+    "concept_bom": {
+      "canonical_path": "hardware/ctl01/bom/ctl01-bom.csv",
+      "sha256": "3a0a87225e17ffa88dab7457aa4c3f92148f4017bad7feba6061f2d6f97556f4"
+    },
+    "economics_pathways": {
+      "canonical_path": "examples/economics/synthetic-pathways.json",
+      "sha256": "dd25aa009aa09f7e76c41723271c829f02bedf268b09a599978248e39ee48f1c"
+    },
+    "quality_gates": {
+      "canonical_path": "projects/bunker01/construction/quality-gates.csv",
+      "sha256": "d74176e2b6d8572a4263d1823bcd95c182125e44224470a72f21f6dcdfcdc485"
+    },
+    "robot_interface_register": {
+      "canonical_path": "projects/bunker01/construction/robot-interface-register.csv",
+      "sha256": "22d20f8bfe923ed99a70dcd3cbba41ce816b03755a33f003ff9db7ebd98c65d4"
+    },
+    "scenario_v2": {
+      "canonical_path": "examples/settlement-002/scenario.json",
+      "sha256": "6ea84242c01b3dfdb44ce62723e6de99651c0ccab531f7f120cfd0ea1b35e9ea"
+    },
+    "service_intervals": {
+      "canonical_path": "maintenance/ctl01/service-intervals.json",
+      "sha256": "349b6d841c71e6a305bc4c10fcf11e21d423cf54bb95db32d29f5f4c29016409"
+    }
+  },
+  "stations": [
+    {
+      "linked_oce_references": [
+        "hardware/ctl01/bom/ctl01-bom.csv",
+        "examples/economics/synthetic-pathways.json",
+        "projects/bunker01/construction/robot-interface-register.csv"
+      ],
+      "max_daily_minutes": 480,
+      "scope_note": "Synthetic bench fabrication station concept linked to tool-welder, tool-fixture, and fabricator role assumptions in synthetic-pathways.json; fabricationRelease=false and no manufacturing CAD or weld qualification is released.",
+      "service_id": "fabrication_bay_time",
+      "station_id": "BAY-FAB-01",
+      "title": "Shared Bench Machining, Fixture & Light Welding Station"
+    },
+    {
+      "linked_oce_references": [
+        "maintenance/ctl01/service-intervals.json",
+        "maintenance/ctl01/service-schedule.csv",
+        "examples/maintenance/synthetic-service-history.json"
+      ],
+      "max_daily_minutes": 480,
+      "scope_note": "Synthetic maintenance bench concept linked to 20 proposed non-OEM SVC-001..SVC-020 intervals and 8 PR-001..PR-008 procedures; physical servicing unauthorized.",
+      "service_id": "equipment_maintenance",
+      "station_id": "BAY-MAINT-01",
+      "title": "Mechanical, Hydraulic & Electrical Maintenance Bench"
+    }
+  ],
+  "status": "SYNTHETIC_UNREVIEWED",
+  "sustainability": "not_assessed",
+  "synthetic": true,
+  "zone_id": "fabrication-yard"
+}

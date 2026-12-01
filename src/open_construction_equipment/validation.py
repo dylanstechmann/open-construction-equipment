@@ -31,6 +31,12 @@ from .cad_blender import (
 from .config import ConfigError, load_json, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input
 from .engineering import LongitudinalAnalysisInput, load_analysis_input
+from .fab_schedule import (
+    PINNED_SCENARIO_V2_SHA256,
+    build_fabrication_bay_schedule,
+    load_settlement_scenario_v2,
+    validate_fabrication_bay_schedule,
+)
 from .geohazard_rural import (
     adapt_to_existing_site,
     geohazard_result_json,
@@ -59,6 +65,10 @@ from .settlement import (
     canonical_json_bytes,
     load_settlement_scenario,
     validate_settlement_contribution,
+)
+from .settlement_multisite import (
+    build_settlement_multisite,
+    validate_settlement_contribution_v2,
 )
 
 IGNORED_PARTS = {".git", ".venv", "venv", "builds", "__pycache__"}
@@ -586,6 +596,49 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_contribution_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement contribution/rollup: {exc}")
+    fab_schedule_checked = 0
+    settlement_multisite_checked = 0
+    try:
+        scenario_v2_path = root / "examples/settlement-002/scenario.json"
+        fab_sched_path = root / "examples/settlement-002/fab-schedule.json"
+        contrib_v2_path = root / "examples/settlement-002/contribution.json"
+        scenario_v2_obj, scenario_v2_sha = load_settlement_scenario_v2(scenario_v2_path)
+        if scenario_v2_sha != PINNED_SCENARIO_V2_SHA256:
+            raise ConfigError(
+                f"vendored settlement-002 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V2_SHA256}, got {scenario_v2_sha}"
+            )
+        fab_sched = build_fabrication_bay_schedule(root, scenario_path=scenario_v2_path)
+        fab_errors = validate_fabrication_bay_schedule(fab_sched, scenario_v2_obj, scenario_v2_sha)
+        if fab_errors:
+            raise ConfigError("; ".join(fab_errors))
+        if fab_sched_path.read_bytes() != canonical_json_bytes(fab_sched):
+            raise ConfigError("examples/settlement-002/fab-schedule.json does not match deterministic scheduler bytes")
+        fab_schedule_checked = 1
+        ms_rollup, ms_fab, ms_contrib = build_settlement_multisite(root, scenario_path=scenario_v2_path)
+        ms_errors = validate_settlement_contribution_v2(ms_contrib, scenario_v2_obj, scenario_v2_sha)
+        if ms_errors:
+            raise ConfigError("; ".join(ms_errors))
+        if (ms_rollup["simulation_only"] is not True
+                or ms_rollup["fabricationRelease"]
+                or ms_rollup["constructionAuthorized"]
+                or not ms_rollup["constructionBlocked"]
+                or not ms_rollup["nonHabitable"]
+                or ms_rollup["habitable"]
+                or ms_rollup["physical_operation_authorized"]
+                or ms_rollup["physicalValidationPerformed"]
+                or ms_rollup["sustainability"] != "not_assessed"
+                or ms_rollup["site_count"] != 7
+                or ms_rollup["bunker_construction_gates"]["human_gates_total"] != 15
+                or ms_rollup["bunker_construction_gates"]["human_gates_resolved"] != 0
+                or not ms_rollup["bunker_construction_gates"]["all_human_gates_unresolved"]):
+            raise ConfigError("settlement-002 multisite rollup gate/non-authorization/sustainability invariant failed")
+        if canonical_json_bytes(ms_fab) != fab_sched_path.read_bytes():
+            raise ConfigError("settlement-multisite fab-schedule output drifted from examples/settlement-002/fab-schedule.json")
+        if contrib_v2_path.read_bytes() != canonical_json_bytes(ms_contrib):
+            raise ConfigError("examples/settlement-002/contribution.json does not match deterministic emitter bytes")
+        settlement_multisite_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-002 multisite/fab-schedule: {exc}")
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
@@ -631,6 +684,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "agricultureSupportChecked": agriculture_support_checked,
         "gateEvidenceLedgerChecked": gate_evidence_ledger_checked,
         "settlementContributionChecked": settlement_contribution_checked,
+        "fabScheduleChecked": fab_schedule_checked,
+        "settlementMultisiteChecked": settlement_multisite_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,

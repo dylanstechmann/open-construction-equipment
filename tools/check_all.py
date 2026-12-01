@@ -422,6 +422,50 @@ def main() -> int:
             != hashlib.sha256(agriculture_payloads[0]).hexdigest()
             or settlement_payloads[1] != committed_contrib):
         raise RuntimeError("settlement rollup/contribution has invalid schema, gates, pin, or committed-file drift")
+    fab_sched_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "fab-schedule",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "fab-schedule",
+    )
+    fab_sched_doc = json.loads(fab_sched_payloads[0])
+    committed_fab_sched = (ROOT / "examples/settlement-002/fab-schedule.json").read_bytes()
+    if (fab_sched_doc["schema"] != "open-construction-equipment/fabrication-bay-schedule/1"
+            or fab_sched_doc["simulation_only"] is not True
+            or fab_sched_doc["fabricationRelease"]
+            or fab_sched_doc["constructionAuthorized"]
+            or not fab_sched_doc["constructionBlocked"]
+            or not fab_sched_doc["nonHabitable"]
+            or fab_sched_doc["sustainability"] != "not_assessed"
+            or fab_sched_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or fab_sched_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not fab_sched_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or len(fab_sched_doc["site_schedules"]) != 7
+            or fab_sched_payloads[0] != committed_fab_sched):
+        raise RuntimeError("fab-schedule has invalid schema, gates, site count, or committed-file drift")
+    multisite_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "settlement-multisite",
+         "--output-dir", "{output}", "--json"],
+        ("result.json", "fab-schedule.json", "contribution.json"), "settlement-multisite",
+    )
+    multisite_rollup = json.loads(multisite_payloads[0])
+    committed_contrib_v2 = (ROOT / "examples/settlement-002/contribution.json").read_bytes()
+    if (multisite_rollup["schema"] != "open-construction-equipment/settlement-multisite-rollup/1"
+            or multisite_rollup["simulation_only"] is not True
+            or multisite_rollup["fabricationRelease"]
+            or multisite_rollup["constructionAuthorized"]
+            or not multisite_rollup["constructionBlocked"]
+            or not multisite_rollup["nonHabitable"]
+            or multisite_rollup["habitable"]
+            or multisite_rollup["physical_operation_authorized"]
+            or multisite_rollup["physicalValidationPerformed"]
+            or multisite_rollup["sustainability"] != "not_assessed"
+            or multisite_rollup["site_count"] != 7
+            or multisite_rollup["bunker_construction_gates"]["human_gates_total"] != 15
+            or multisite_rollup["bunker_construction_gates"]["human_gates_resolved"] != 0
+            or not multisite_rollup["bunker_construction_gates"]["all_human_gates_unresolved"]
+            or multisite_payloads[1] != committed_fab_sched
+            or multisite_payloads[2] != committed_contrib_v2):
+        raise RuntimeError("settlement-multisite rollup/contribution has invalid schema, gates, pin, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

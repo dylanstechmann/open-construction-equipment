@@ -37,6 +37,12 @@ from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, w
 from .config import ConfigError, load_json, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
 from .engineering import calculate_static_longitudinal, load_analysis_input, write_analysis_result
+from .fab_schedule import (
+    build_fabrication_bay_schedule,
+    format_schedule_summary,
+    write_fabrication_bay_schedule,
+    write_fabrication_bay_schedule_outputs,
+)
 from .geohazard_rural import (
     adapt_to_existing_site,
     geohazard_result_json,
@@ -71,6 +77,11 @@ from .settlement import (
     canonical_json_text,
     write_settlement_contribution,
     write_settlement_outputs,
+)
+from .settlement_multisite import (
+    build_settlement_multisite,
+    write_settlement_contribution_v2,
+    write_settlement_multisite_outputs,
 )
 from .validation import validate_repository
 
@@ -256,6 +267,48 @@ def build_parser() -> argparse.ArgumentParser:
         help="report directory for result.json rollup and contribution.json (default: builds/settlement-001 when --out is omitted)",
     )
     settlement.add_argument(
+        "--json", action="store_true", help="emit canonical JSON to stdout",
+    )
+    fab_schedule = subcommands.add_parser(
+        "fab-schedule",
+        help="build deterministic 7-site synthetic fabrication-bay and maintenance work-order schedule (simulation only)",
+    )
+    fab_schedule.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-002/scenario.json",
+        help="vendored settlement-scenario/2 JSON file",
+    )
+    fab_schedule.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical fabrication-bay-schedule/1 JSON",
+    )
+    fab_schedule.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/fab-schedule when --out is omitted)",
+    )
+    fab_schedule.add_argument(
+        "--json", action="store_true", help="emit canonical JSON to stdout",
+    )
+    settlement_multisite = subcommands.add_parser(
+        "settlement-multisite",
+        help="build synthetic 7-site settlement-002 rollup, fab-schedule, and settlement-contribution/2 JSON (simulation only)",
+    )
+    settlement_multisite.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-002/scenario.json",
+        help="vendored settlement-scenario/2 JSON file",
+    )
+    settlement_multisite.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical settlement-contribution/2 JSON",
+    )
+    settlement_multisite.add_argument(
+        "--fab-schedule-out", type=Path, default=None,
+        help="optional explicit file path to also write canonical fabrication-bay-schedule/1 JSON",
+    )
+    settlement_multisite.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json, fab-schedule.json, and contribution.json (default: builds/settlement-002 when --out is omitted)",
+    )
+    settlement_multisite.add_argument(
         "--json", action="store_true", help="emit canonical JSON to stdout",
     )
     return parser
@@ -578,6 +631,75 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"Reports: {result_path} and {dir_contrib_path}")
                 print("SIMULATION ONLY — constructionAuthorized=false, constructionBlocked=true, "
                       "nonHabitable=true, sustainability=not_assessed.")
+            return 0
+        if args.command == "fab-schedule":
+            schedule = build_fabrication_bay_schedule(
+                data_root,
+                scenario_path=args.scenario,
+            )
+            out_path = None
+            result_path = None
+            if args.out is not None:
+                out_path = write_fabrication_bay_schedule(schedule, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/fab-schedule"
+                result_path = write_fabrication_bay_schedule_outputs(schedule, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_json_text(schedule))
+            else:
+                print(format_schedule_summary(schedule))
+                if out_path is not None:
+                    print(f"Schedule: {out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
+                print("SIMULATION ONLY — fabricationRelease=false, constructionAuthorized=false, "
+                      "BG-001..015 UNRESOLVED, sustainability=not_assessed.")
+            return 0
+        if args.command == "settlement-multisite":
+            rollup, fab_schedule_doc, contribution = build_settlement_multisite(
+                data_root,
+                scenario_path=args.scenario,
+            )
+            contrib_out_path = None
+            fab_out_path = None
+            result_path = None
+            dir_fab_path = None
+            dir_contrib_path = None
+            if args.out is not None:
+                contrib_out_path = write_settlement_contribution_v2(contribution, args.out)
+            if args.fab_schedule_out is not None:
+                fab_out_path = write_fabrication_bay_schedule(fab_schedule_doc, args.fab_schedule_out)
+            if args.output_dir is not None or (args.out is None and args.fab_schedule_out is None):
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/settlement-002"
+                result_path, dir_fab_path, dir_contrib_path = write_settlement_multisite_outputs(
+                    rollup, fab_schedule_doc, contribution, output_dir,
+                )
+            if args.json:
+                if result_path is not None:
+                    sys.stdout.write(canonical_json_text(rollup))
+                elif contrib_out_path is not None:
+                    sys.stdout.write(canonical_json_text(contribution))
+                else:
+                    sys.stdout.write(canonical_json_text(fab_schedule_doc))
+            else:
+                earth = next(item for item in rollup["site_breakdowns"] if item["site_id"] == "earth-subsurface")
+                print(
+                    f"Settlement {contribution['scenario_id']} ({contribution['zone_id']}, "
+                    f"{len(contribution['site_profiles'])} sites): Earth baseline+workshop "
+                    f"{earth['total_electricity_kwh_per_day']:.6f} kWh/day, "
+                    f"{earth['total_crew_hours_per_day']:.6f} crew h/day, "
+                    f"{earth['total_floor_area_m2']:g} m2, "
+                    f"{earth['robot_hours_per_day']:g} robot h/day; "
+                    f"{rollup['bunker_construction_gates']['human_gates_total']} BG gates UNRESOLVED"
+                )
+                if contrib_out_path is not None:
+                    print(f"Contribution: {contrib_out_path}")
+                if fab_out_path is not None:
+                    print(f"Fabrication schedule: {fab_out_path}")
+                if result_path is not None and dir_fab_path is not None and dir_contrib_path is not None:
+                    print(f"Reports: {result_path}, {dir_fab_path}, and {dir_contrib_path}")
+                print("SIMULATION ONLY — fabricationRelease=false, constructionAuthorized=false, "
+                      "constructionBlocked=true, nonHabitable=true, sustainability=not_assessed.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

@@ -1,0 +1,649 @@
+{
+  "dependencies": [
+    {
+      "on_repo": "habitat-resource-sandbox",
+      "reason": "Multi-site electrical bus supply coordination, utility reservoir interfaces, scrubber/pump bracket workshop work orders (WO-LS-001, WO-LS-002), and settlement-002 7-site balance reconciliation."
+    },
+    {
+      "on_repo": "humanoid-robotics",
+      "reason": "Supervised humanoid-concept labor interfaces (RI-015, RI-019, RI-020; humanoid_tote_handoff_window) and scheduled fabrication-bay wear-part/bracket work orders (WO-ROB-001, WO-ROB-002)."
+    },
+    {
+      "on_repo": "follow-me-drone-agent",
+      "reason": "Autonomous perimeter/yard aerial optical inspection support and scheduled fabrication-bay drone airframe/mount spare work orders (WO-DRN-001, WO-DRN-002)."
+    },
+    {
+      "on_repo": "aerial-workload-study",
+      "reason": "BUNKER-01 work-package dependency graph comparison (compare-bunker-schedule) and aerial survey dispatch coordination."
+    },
+    {
+      "on_repo": "rural-florida-agriculture",
+      "reason": "Shared oce-role-class/1 vocabulary alignment (tracked-concept, humanoid-concept), synthetic agriculture-support staging cycles, and scheduled hydroponic/irrigation fixture work orders (WO-FRM-001) without joining farm energy ledgers."
+    },
+    {
+      "on_repo": "uniStemCourseSimulators",
+      "reason": "Interactive operator simulation lessons for multi-site construction safety boundaries, robotics interfaces, workshop fabrication, and maintenance procedures."
+    }
+  ],
+  "gates": [
+    "BG-001..015 remain UNRESOLVED (human authority required; constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, acceptance_performed=false).",
+    "Sustainability remains not_assessed across all 7 modeled sites and work packages.",
+    "SIMULATION ONLY: physical_operation_authorized=false, physicalValidationPerformed=false, fabricationRelease=false; no physical, habitation, agronomic, or construction readiness claimed.",
+    "One-time BUNKER-01 construction energy (246 kWh modeled subtotal; 14 work packages and BF-006 remain null/UNKNOWN) is strictly excluded from recurring daily operating and workshop demand.",
+    "Integrated deep-space-ship remains deferred in settlement-002 scenario metadata pending the five physical ledgers in examples/spaceship-concept-boundary.json.",
+    "Owner review and approval of synthetic settlement-002 multi-site contribution and fabrication-bay work-order schedule pending (AI-assisted personal hobby/learning prototype; not owner-supplied requirements)."
+  ],
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment settlement-multisite --scenario examples/settlement-002/scenario.json --out examples/settlement-002/contribution.json",
+  "repo": "open-construction-equipment",
+  "scenario_id": "settlement-002",
+  "scenario_sha256": "6ea84242c01b3dfdb44ce62723e6de99651c0ccab531f7f120cfd0ea1b35e9ea",
+  "schema": "settlement-contribution/2",
+  "services": [
+    {
+      "counterpart_zone": "life-support",
+      "description": "Synthetic subsurface/site excavation, grading, trenching, and bulk earthmoving quantity/schedule modeling for Earth, Moon, and Mars subsurface profiles (BUNKER-01 109.5 m3 terrestrial reference excavation; inapplicable on underwater, orbital, sky-island, and satellite sites; constructionAuthorized=false, constructionBlocked=true, BG-001..015 UNRESOLVED; simulation only).",
+      "direction": "provides",
+      "service_id": "excavation_and_earthworks",
+      "status": "planned"
+    },
+    {
+      "counterpart_zone": null,
+      "description": "Proposed non-OEM inspection and repair planning across 20 SVC-001..SVC-020 intervals, 8 PR-001..PR-008 procedures, and scheduled daily BAY-MAINT-01 slots in examples/settlement-002/fab-schedule.json (2.5 h/day Earth baseline; 3.5 h/day Moon and 3.25 h/day Mars including dust-mitigation WO-DUST-001; 1.75 h/day compact indoor bays; physical servicing unauthorized).",
+      "direction": "provides",
+      "service_id": "equipment_maintenance",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": null,
+      "description": "Deterministic daily BAY-FAB-01 workshop machining, fixture, and part-fabrication schedule emitted in examples/settlement-002/fab-schedule.json (2.5 h/day across all 6 crewed sites) explicitly allocating slots for humanoid robot wear parts/brackets (WO-ROB-001, robotics-bay), drone airframe/mount spares (WO-DRN-001, drone-ops), hydroponic/irrigation fixtures (WO-FRM-001, farm), and scrubber/pump brackets (WO-LS-001, life-support); simulation only with fabricationRelease=false and constructionAuthorized=false.",
+      "direction": "provides",
+      "service_id": "fabrication_bay_time",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": "life-support",
+      "description": "Requires daily electrical bus supply across 6 crewed sites (Earth baseline 14.030952 kWh/day = 8.380952 kWh/day derived OCE-CTL-01 charger input + 5.65 kWh/day declared workshop schedule in fab-schedule.json; 18.01119 kWh/day Moon, 16.468571 kWh/day Mars, 3.675–4.9 kWh/day compact indoor bays; 0 kWh/day uncrewed satellite-platform); daily water demand remains not_assessed.",
+      "direction": "needs",
+      "service_id": "power_and_water_utilities",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": "robotics-bay",
+      "description": "Requires supervised digital humanoid robot assistance for tagged-tote material handoff (1 h/day derived Earth window in agriculture-support; 1.5 h/day Moon and 1.25 h/day Mars dust-lock envelopes; 0.5 h/day compact 1.0 g indoor bays; 0 h/day on 0.0 g orbital-station and uncrewed satellite-platform) alongside conceptual RI-015/RI-019/RI-020 tasks (BG-009, BG-010, BG-012 UNRESOLVED).",
+      "direction": "needs",
+      "service_id": "robot_labor",
+      "status": "derived"
+    },
+    {
+      "counterpart_zone": "drone-ops",
+      "description": "Requires aerial optical and telemetry yard/site inspection and work-package schedule comparison support coordinated via compare-bunker-schedule with drone-ops (interior/pressurized inspection mounts on vacuum and microgravity sites); daily drone flight minutes remain not_assessed.",
+      "direction": "needs",
+      "service_id": "aerial_inspection",
+      "status": "planned"
+    },
+    {
+      "counterpart_zone": "training-center",
+      "description": "Requires interactive multi-site simulation training modules covering OCE-CTL-01 manual/supervisory safety boundaries, BUNKER-01 human-gate reviews, workshop lockout/fabrication procedures, and dust-mitigation maintenance.",
+      "direction": "needs",
+      "service_id": "crew_training",
+      "status": "planned"
+    }
+  ],
+  "site_profiles": [
+    {
+      "applicability": "applicable",
+      "applicability_note": "Full terrestrial 1.0 g subsurface yard and enclosed fabrication/maintenance bay: integrates the derived settlement-001 OCE-CTL-01 baseline (8.380952 kWh/d charger input, 192 m2 yard geofence, 2.171429 crew h/d, 1 h/d humanoid handoff) with the declared daily workshop bay schedule from examples/settlement-002/fab-schedule.json (5.65 kWh/d, 24 m2 enclosed bay, 5 crew h/d across 8 work orders). One-time BUNKER-01 construction energy (246 kWh modeled subtotal) remains strictly excluded and BG-001..015 remain UNRESOLVED.",
+      "resources": [
+        {
+          "basis": "Integrated Earth demand summing the derived OCE-CTL-01 daily charger input baseline (8.380952 kWh/day from synthetic-operating-handoff.json) plus the declared daily workshop schedule load (5.65 kWh/day across 8 slots in fab-schedule.json: 3.6 kWh/day fabrication_bay_time + 2.05 kWh/day equipment_maintenance) = 14.030952 kWh/day; marked declared_assumption because workshop station power is a declared synthetic assumption added to the derived fleet baseline. Excludes one-time BUNKER-01 construction energy.",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 14.030952
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Integrated Earth floor area summing the derived OCE-CTL-01 yard geofence operating footprint (16.0 m * 12.0 m = 192 m2 from synthetic-yard.json) plus a separate declared 24 m2 enclosed fabrication and maintenance workshop bay (fab-schedule.json) = 216 m2; marked declared_assumption due to the added workshop bay envelope. Blocked non-habitable BUNKER-01 internal floor area (12 m2; BG-001..015 UNRESOLVED) is excluded.",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/missions/synthetic-yard.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 216.0
+        },
+        {
+          "basis": "Integrated Earth crew hours summing the derived settlement-001 fleet/walkdown baseline (1.671429 h/day OCE-CTL-01 operating cycles + 0.5 h/day human_supervised_walkdown_window = 2.171429 h/day) plus 5 h/day declared workshop technician slots from fab-schedule.json (2.5 h/day fabrication_bay_time + 2.5 h/day equipment_maintenance across 8 work orders) = 7.171429 h/day; marked declared_assumption because workshop slot durations are synthetic declarations added to the derived baseline.",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 7.171429
+        },
+        {
+          "basis": "Derived terrestrial baseline from agriculture-support export (humanoid_tote_handoff_window: 60 min = 1 h/day, role_class=humanoid-concept, simulation_only=true, physical_operation_authorized=false); workshop machining and maintenance remain human-led per robot-interface-register.csv. Blocked one-time BUNKER-01 humanoid packages (RI-015/BW-015, RI-019/BW-019, RI-020/BW-020) are excluded.",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "derived",
+          "value": 1.0
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "earth-subsurface"
+    },
+    {
+      "applicability": "limited_envelope",
+      "applicability_note": "Limited compact indoor workshop and maintenance bay envelope only (pressurized subsea umbilical habitat, 1.0 g): no earthmoving excavation machinery or 192 m2 outdoor yard (WO-OCE-001 excluded). Schedules 7 cross-zone fabrication and maintenance slots in fab-schedule.json (4.25 crew h/day, 4.9 kWh/day, 18 m2 enclosed bay) serving life-support, robotics-bay, drone-ops (interior/tethered mounts), and farm.",
+      "resources": [
+        {
+          "basis": "Declared compact subsea indoor workshop electrical load from fab-schedule.json (4.9 kWh/day across 7 cross-zone work orders: 3.6 kWh/day fabrication_bay_time + 1.3 kWh/day equipment_maintenance; no heavy OCE-CTL-01 traction charging).",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 4.9
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Declared compact pressurized subsea indoor workshop and maintenance bay floor area from fab-schedule.json (18 m2; no terrestrial 192 m2 earthmoving yard).",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 18.0
+        },
+        {
+          "basis": "Declared compact subsea indoor workshop technician hours from fab-schedule.json (4.25 h/day across 7 cross-zone work orders: 2.5 h/day fabrication_bay_time + 1.75 h/day equipment_maintenance; no earthmoving loader operator hours).",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 4.25
+        },
+        {
+          "basis": "Declared compact 1.0 g indoor pressurized subsea workshop material-handoff assist (0.5x terrestrial 60-min humanoid_tote_handoff_window = 0.5 h/day; no outdoor yard earthmoving operations; simulation_only=true, physical_operation_authorized=false).",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.5
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "earth-underwater"
+    },
+    {
+      "applicability": "limited_envelope",
+      "applicability_note": "Limited reduced-gravity (0.38 g) thin-CO2 Martian subsurface envelope: terrestrial OCE-CTL-01 hardware is unvalidated for cold-soak batteries, thin-atmosphere convective cooling, and perchlorate-bearing fine dust. Models a 1.125x thermal-conditioned fleet charging allowance plus pressurized workshop schedule (fab-schedule.json: 9 slots including 45 min WO-DUST-001 dust-filter/seal/pre-heat check and 1.1x filtration/thermal power overhead); BG-001..015 remain UNRESOLVED.",
+      "resources": [
+        {
+          "basis": "Declared Martian subsurface electrical envelope summing 1.125x terrestrial OCE-CTL-01 charger input for cold thin-CO2 thermal conditioning (1.125 * 8.380952 = 9.428571 kWh/day) plus the mars-subsurface pressurized workshop schedule from fab-schedule.json (7.04 kWh/day across 9 work orders at 1.1x filtration/thermal overhead, including WO-DUST-001) = 16.468571 kWh/day.",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 16.468571
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Declared Martian subsurface yard and bay footprint combining a compact 120 m2 regolith staging apron (0.625x terrestrial 192 m2 yard geofence) plus a 24 m2 pressurized fabrication and maintenance workshop bay (fab-schedule.json) = 144 m2.",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/missions/synthetic-yard.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 144.0
+        },
+        {
+          "basis": "Declared Martian subsurface crew hours combining 2.171429 h/day teleoperated/supervised fleet and walkdown baseline plus 5.75 h/day pressurized workshop schedule from fab-schedule.json (2.5 h/day fabrication_bay_time + 3.25 h/day equipment_maintenance including 0.75 h/day WO-DUST-001 fine-dust filter/seal/battery pre-heat check) = 7.921429 h/day.",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 7.921429
+        },
+        {
+          "basis": "Declared reduced-gravity (0.38 g) Martian dust-lock material-handoff envelope: 1 h/day baseline humanoid_tote_handoff_window plus 0.25 h/day supervised fine-dust airlock tool/part transfer assist linked to RI-015/RI-019/RI-020 = 1.25 h/day (simulation_only=true, physical_operation_authorized=false; Martian readiness unvalidated).",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json; projects/bunker01/construction/robot-interface-register.csv",
+          "status": "declared_assumption",
+          "value": 1.25
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "mars-subsurface"
+    },
+    {
+      "applicability": "limited_envelope",
+      "applicability_note": "Limited reduced-gravity (0.165 g) vacuum-external lunar subsurface envelope: terrestrial OCE-CTL-01 hardware is unvalidated for vacuum thermal rejection, reduced traction drawbar limits, and abrasive lunar regolith dust. Models a 1.25x thermal-conditioned fleet charging allowance plus pressurized workshop schedule (fab-schedule.json: 9 slots including 60 min WO-DUST-001 regolith decon/seal inspection and 1.1x filtration/thermal power overhead); BG-001..015 remain UNRESOLVED.",
+      "resources": [
+        {
+          "basis": "Declared lunar subsurface electrical envelope summing 1.25x terrestrial OCE-CTL-01 charger input for vacuum thermal conditioning and airlock cycling (1.25 * 8.380952 = 10.47619 kWh/day) plus the moon-subsurface pressurized workshop schedule from fab-schedule.json (7.535 kWh/day across 9 work orders at 1.1x filtration/thermal overhead, including WO-DUST-001) = 18.01119 kWh/day.",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 18.01119
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Declared lunar subsurface yard and bay footprint combining a compact 96 m2 airlock-coupled regolith staging apron (0.5x terrestrial 192 m2 yard geofence) plus a 24 m2 pressurized fabrication and maintenance workshop bay (fab-schedule.json) = 120 m2.",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/missions/synthetic-yard.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 120.0
+        },
+        {
+          "basis": "Declared lunar subsurface crew hours combining 2.171429 h/day teleoperated/supervised fleet and walkdown baseline plus 6 h/day pressurized workshop schedule from fab-schedule.json (2.5 h/day fabrication_bay_time + 3.5 h/day equipment_maintenance including 1 h/day WO-DUST-001 abrasive-regolith decon and vacuum-seal inspection) = 8.171429 h/day.",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 8.171429
+        },
+        {
+          "basis": "Declared reduced-gravity (0.165 g) lunar dust-lock material-handoff envelope: 1 h/day baseline humanoid_tote_handoff_window plus 0.5 h/day supervised airlock/dust-lock tool and part transfer assist linked to RI-015/RI-019/RI-020 = 1.5 h/day (simulation_only=true, physical_operation_authorized=false; vacuum/regolith readiness unvalidated).",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json; projects/bunker01/construction/robot-interface-register.csv",
+          "status": "declared_assumption",
+          "value": 1.5
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "moon-subsurface"
+    },
+    {
+      "applicability": "limited_envelope",
+      "applicability_note": "Limited compact microgravity (0.0 g) enclosed workshop rack and glovebox maintenance bay only: no earthmoving excavation machinery or yard (WO-OCE-001 excluded) and no open terrestrial welding. Schedules 7 power-limited (0.75x) cross-zone slots in fab-schedule.json (4.25 crew h/day, 3.675 kWh/day, 12 m2 rack footprint) covering life-support, robotics-bay, interior free-flyer drone-ops mounts, and farm.",
+      "resources": [
+        {
+          "basis": "Declared power-limited microgravity enclosed workshop rack electrical load from fab-schedule.json (3.675 kWh/day across 7 cross-zone work orders at 0.75x station power: 2.7 kWh/day fabrication_bay_time + 0.975 kWh/day equipment_maintenance; no heavy earthmoving charging).",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 3.675
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Declared compact ISS-style enclosed maintenance and fabrication rack footprint from fab-schedule.json (12 m2; no earthmoving yard).",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 12.0
+        },
+        {
+          "basis": "Declared microgravity enclosed workshop rack technician hours from fab-schedule.json (4.25 h/day across 7 cross-zone work orders: 2.5 h/day fabrication_bay_time + 1.75 h/day equipment_maintenance; no earthmoving operator hours).",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 4.25
+        },
+        {
+          "basis": "Declared 0.0 h/day bipedal humanoid tote-handoff demand on ISS-like orbital-station (0.0 g microgravity): terrestrial walking humanoid-concept windows in synthetic-agriculture-support-tasks.json do not apply in microgravity, and free-flying orbital manipulators are outside OCE scope.",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.0
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "orbital-station"
+    },
+    {
+      "applicability": "not_applicable",
+      "applicability_note": "Not applicable: uncrewed/periodically tended microgravity satellite platform hosts neither local heavy construction machinery nor a crewed fabrication/maintenance bay (0 scheduled slots in fab-schedule.json; 0.0 local electricity, floor area, crew, and robot demand; unmodeled resources remain not_assessed).",
+      "resources": [
+        {
+          "basis": "Uncrewed satellite platform: fabrication-yard is not_applicable with 0 local machinery or workshop electrical demand (0 kWh/day; 0 scheduled slots in fab-schedule.json).",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.0
+        },
+        {
+          "basis": "Uncrewed satellite-platform is not_applicable for local fabrication-yard operations; OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Uncrewed satellite platform: fabrication-yard is not_applicable with 0 local yard or crewed workshop bay floor area (0 m2 in fab-schedule.json).",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/settlement-002/fab-schedule.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.0
+        },
+        {
+          "basis": "Uncrewed satellite platform: fabrication-yard is not_applicable with 0 local workshop technician or equipment operator hours (0 h/day in fab-schedule.json).",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.0
+        },
+        {
+          "basis": "Uncrewed/periodically tended microgravity satellite platform: fabrication-yard is not_applicable; 0 h/day local humanoid-concept handoff demand (orbital servicing spacecraft robotics are outside OCE scope).",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.0
+        },
+        {
+          "basis": "Uncrewed satellite-platform is not_applicable for local fabrication-yard operations; OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Uncrewed satellite-platform is not_applicable for local fabrication-yard operations; OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Uncrewed satellite-platform is not_applicable for local fabrication-yard operations; Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Uncrewed satellite-platform is not_applicable for local fabrication-yard operations; OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "satellite-platform"
+    },
+    {
+      "applicability": "limited_envelope",
+      "applicability_note": "Limited compact lightweight high-altitude indoor deck workshop and maintenance bay only (1.0 g, intermittent wind power): no earthmoving excavation machinery or yard (WO-OCE-001 excluded). Schedules 7 lightweight (0.8x power) cross-zone slots in fab-schedule.json (4.25 crew h/day, 3.92 kWh/day, 16 m2 deck bay) serving life-support, robotics-bay, drone-ops, and farm.",
+      "resources": [
+        {
+          "basis": "Declared wind-intermittent lightweight indoor workshop electrical load from fab-schedule.json (3.92 kWh/day across 7 cross-zone work orders at 0.8x station power: 2.88 kWh/day fabrication_bay_time + 1.04 kWh/day equipment_maintenance; no heavy earthmoving charging).",
+          "direction": "demand",
+          "resource": "electricity_kwh_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 3.92
+        },
+        {
+          "basis": "OCE recurring operating-handoff and fab-schedule.json do not model daily yard or workshop water consumption (dry/minimum-quantity bench assumptions; seasonal hydrogen-electrolyzer sensitivity is not an active daily allocation); not imputed.",
+          "direction": "demand",
+          "resource": "water_l_per_day",
+          "source_ref": "examples/operations/synthetic-operating-handoff.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Declared compact lightweight high-altitude indoor deck workshop bay floor area from fab-schedule.json (16 m2; no heavy earthmoving yard).",
+          "direction": "demand",
+          "resource": "floor_area_m2",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 16.0
+        },
+        {
+          "basis": "Declared compact high-altitude indoor workshop technician hours from fab-schedule.json (4.25 h/day across 7 cross-zone work orders: 2.5 h/day fabrication_bay_time + 1.75 h/day equipment_maintenance; no earthmoving operator hours).",
+          "direction": "demand",
+          "resource": "crew_hours_per_day",
+          "source_ref": "examples/settlement-002/fab-schedule.json",
+          "status": "declared_assumption",
+          "value": 4.25
+        },
+        {
+          "basis": "Declared compact 1.0 g high-altitude indoor deck workshop material-handoff assist (0.5x terrestrial 60-min humanoid_tote_handoff_window = 0.5 h/day; no outdoor heavy earthmoving operations; simulation_only=true, physical_operation_authorized=false).",
+          "direction": "demand",
+          "resource": "robot_hours_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json; examples/settlement-002/scenario.json",
+          "status": "declared_assumption",
+          "value": 0.5
+        },
+        {
+          "basis": "OCE fabricates drone mount/airframe spares (WO-DRN-001/WO-DRN-002 in fab-schedule.json) and compares BUNKER-01 work-package graphs, but does not model daily aerial drone flight minutes; flight budgets remain in drone-ops.",
+          "direction": "demand",
+          "resource": "drone_flight_minutes_per_day",
+          "source_ref": "docs/bunker-planning.md; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models non-habitable construction equipment, utility enclosures, and workshop benches only (nonHabitable=true, BG-015 UNRESOLVED) and models no crew metabolic O2 demand or atmosphere revitalization.",
+          "direction": "demand",
+          "resource": "oxygen_kg_per_day",
+          "source_ref": "projects/bunker01/construction/quality-gates.csv",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "Concept BOM (63 items, mixed units), proposed service-intervals.json (20 intervals), and fab-schedule.json track slot hours without daily feedstock or spare replacement mass rates; daily consumable mass is never imputed.",
+          "direction": "demand",
+          "resource": "consumables_kg_per_day",
+          "source_ref": "hardware/ctl01/bom/ctl01-bom.csv; maintenance/ctl01/service-intervals.json; examples/settlement-002/fab-schedule.json",
+          "status": "not_assessed",
+          "value": null
+        },
+        {
+          "basis": "OCE models no crew nutrition or agronomic food yield (agronomic_claim_allowed=false in agriculture-support, nonHabitable=true in BUNKER-01).",
+          "direction": "demand",
+          "resource": "food_kcal_per_day",
+          "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+          "status": "not_assessed",
+          "value": null
+        }
+      ],
+      "site_id": "sky-island"
+    }
+  ],
+  "synthetic": true,
+  "zone_id": "fabrication-yard"
+}

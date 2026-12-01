@@ -52,6 +52,8 @@ oce robot-interfaces
 oce operating-cycles
 oce agriculture-support
 oce settlement
+oce fab-schedule
+oce settlement-multisite
 make check
 ```
 
@@ -74,6 +76,8 @@ PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces
 PYTHONPATH=src python3 -m open_construction_equipment operating-cycles
 PYTHONPATH=src python3 -m open_construction_equipment agriculture-support
 PYTHONPATH=src python3 -m open_construction_equipment settlement
+PYTHONPATH=src python3 -m open_construction_equipment fab-schedule
+PYTHONPATH=src python3 -m open_construction_equipment settlement-multisite
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 tools/check_all.py
 ```
@@ -94,7 +98,7 @@ The JSON contains structured termination/event data, paths and metrics; the SVG 
 
 ## v0.5.0 deterministic trade studies and interchange
 
-All seventeen CLI commands work from a source checkout or an installed wheel (`site` has both `screen` and `adapt` modes). The v0.5.0 additions write only ignored `builds/` outputs and return `SIMULATED_UNREVIEWED` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
+All nineteen CLI commands work from a source checkout or an installed wheel (`site` has both `screen` and `adapt` modes). The v0.5.0 additions write only ignored `builds/` outputs and return `SIMULATED_UNREVIEWED` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
 
 - **`oce physics`** evaluates transparent track/soil, bearing, infinite-slope, buoyancy, concrete-maturity, and weather-derating screens. These are simplified arithmetic models, not finite-element/CFD analysis, concrete acceptance, or an equipment rating. Output: `builds/physics/result.json`. See [multi-physics and CAD](docs/multiphysics-and-cad.md).
 - **`oce export-cad`** writes `scene.obj`, `scene.mtl`, `blender_scene.py`, `ctl01_bunker_physics.xml` (MuJoCo MJCF), `scene.scad`, `scene_freecad.py`, and their `result.json` manifest under `builds/cad/`. Geometry is generated natively without importing Blender, FreeCAD, OpenSCAD, MuJoCo, or a CAD kernel. Running those applications is a separate manual opt-in; generated geometry and scripts are not released manufacturing CAD or physical simulation evidence. See [external tools](docs/cad-external-tools.md).
@@ -104,6 +108,8 @@ All seventeen CLI commands work from a source checkout or an installed wheel (`s
 - **`oce operating-cycles`** repeats the synthetic `operating-handoff` day cycle over a bounded 1-30 day window (`--days`, default 7), writing per-day recurring energy rows, per-work-package totals, cumulative operating energy strictly separate from one-time BUNKER-01 construction energy, and a rollup showing all 15 `BG-*` human gates remain UNRESOLVED. Output: `builds/operating-cycles/result.json`. See [BUNKER-01 planning](docs/bunker-planning.md).
 - **`oce agriculture-support`** maps the shared OCE role-class vocabulary (`human`, `wheeled-concept`, `tracked-concept`, `humanoid-concept`) to synthetic farm task windows with `simulation_only: true`, `physical_operation_authorized: false`, and `agronomic_claim_allowed: false`. It joins no farm energy ledger, adds no construction energy, and keeps all 15 `BG-*` human gates UNRESOLVED. Output: `builds/agriculture-support/result.json`. See [agriculture-support](docs/agriculture-support.md).
 - **`oce settlement`** builds the synthetic `settlement-001` fabrication-bay and fleet daily-demand rollup (`builds/settlement-001/result.json`) and emits the canonical `settlement-contribution/1` ledger (`examples/settlement-001/contribution.json`) linking recurring operating energy, yard geofence, agriculture-support windows, unresolved `BG-001`–`BG-015` gates, and humanoid/drone/machinery part-fabrication declarations with `constructionBlocked=true`, `nonHabitable=true`, and `sustainability: not_assessed`. See [settlement-001](docs/settlement-001.md).
+- **`oce fab-schedule`** deterministically schedules daily synthetic `fabrication_bay_time` and `equipment_maintenance` workshop slots across requesting zones (`life-support`, `robotics-bay`, `drone-ops`, `farm`, plus subsurface fleet/dust-mitigation maintenance) for all 7 `settlement-002` sites, emitting `examples/settlement-002/fab-schedule.json` (`open-construction-equipment/fabrication-bay-schedule/1`, `simulation_only=true`, `fabricationRelease=false`, `BG-001`–`BG-015` UNRESOLVED). See [settlement-002](docs/settlement-002.md).
+- **`oce settlement-multisite`** builds the synthetic 7-site `settlement-002` fabrication-yard rollup (`builds/settlement-002/result.json`) and emits the canonical `settlement-contribution/2` ledger (`examples/settlement-002/contribution.json`) integrating the derived `settlement-001` Earth baseline with `fab-schedule.json`, compact indoor workshop envelopes, lunar/Martian dust-mitigation notes, uncrewed `satellite-platform` inapplicability, and `sustainability: not_assessed`. See [settlement-002](docs/settlement-002.md).
 
 Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `physics` (`mujoco`), and `schema` (`jsonschema`) support only local inspection/validation experiments. They are not needed to build, install, run any CLI command, or pass offline tests; `tools/check_all.py` never installs or executes them. Blender, OpenSCAD, and FreeCAD remain separate optional applications.
 
