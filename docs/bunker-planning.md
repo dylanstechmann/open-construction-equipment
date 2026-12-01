@@ -343,8 +343,19 @@ agricultural-support, and utility-corridor duty cycles for `OCE-CTL-01` (`BF-001
   construction energy (`one_time_construction_energy_included: false`,
   `construction_energy_ledger_mutated: false`). Default `oce bunker` outputs and
   `component-manifest.json` bytes are untouched.
-- **Manifest pin**: `component_manifest_pin.sha256` records the exact SHA-256 of canonical
-  `component-manifest.json` (or a validated manifest passed with `--manifest`).
+- **Manifest pin and mismatch rejection**: `component_manifest_pin.sha256` records the
+  exact SHA-256 of canonical `component-manifest.json` (or a validated manifest passed with
+  `--manifest`). When `--manifest` is supplied, its SHA-256 is cross-checked against the
+  canonical manifest computed from the same `--bunker-input`/`--work-breakdown`/
+  `--quality-gates`/`--fleet-register` revision; a mismatch rejects the command before any
+  output is written instead of silently pinning a stale or mismatched revision.
+- **Fail-closed work-package linkage**: a task cycle may optionally declare `workPackageId`,
+  a `BW-###` identity from the canonical work-breakdown register. The linkage is an identity
+  cross-reference only: it adds no one-time construction energy to the recurring ledger and
+  never alters the component-manifest pin. A declared package absent from the register — or a
+  declared package that cannot be checked because no register was supplied — rejects the
+  whole build with a clear error instead of emitting a partial ledger or a silent
+  zero-energy row.
 - **Synthetic & non-operational boundaries**: every task cycle carries
   `data_classification: "synthetic_assumption"` and `measured_loader_performance: false`;
   `construction_authorized`, `physical_operation_authorized`, and
@@ -381,6 +392,37 @@ PYTHONPATH=src python3 -m open_construction_equipment robot-interfaces --json
 ```
 
 
+## Gate-evidence ledger (`bunker --gate-evidence-ledger`)
+
+The opt-in `oce bunker --gate-evidence-ledger` flag writes an additional
+`builds/bunker01/gate-evidence-ledger.json`
+(`schema: "open-construction-equipment/bunker-gate-evidence-ledger/1"`,
+[schemas/bunker-gate-evidence-ledger.schema.json](../schemas/bunker-gate-evidence-ledger.schema.json))
+beside the five default artifacts. It is a read-only projection of
+`projects/bunker01/construction/quality-gates.csv`:
+
+- **One row per BG-001–BG-015 gate** restating the gate name, required evidence,
+  related `BW-*` work packages, and acceptance authority, plus
+  `status: "UNRESOLVED"`, `acceptance_performed: false`,
+  `construction_authorized: false`, and null decision/reviewer/signature/
+  evidence-reference fields. `human_gates_resolved` remains `0` and
+  `all_human_gates_unresolved` remains `true`.
+- **Fail-closed**: a source gate that claims resolution, a gate with a non-blank
+  decision field, or a related package absent from the work-breakdown register
+  rejects the whole command before any output is written; the ledger records no
+  evidence completion, human acceptance, or construction authorization.
+- **Pinned and deterministic**: `source_csv_pin` records the exact SHA-256 digest
+  and row count of the quality-gates CSV. The default five artifacts
+  (`result.json`, `schedule.svg`, `construction-energy.json`,
+  `component-manifest.json`, `construction-resources.json`) remain
+  byte-identical whether or not the flag is passed, and `--multilevel` is
+  unaffected.
+
+```sh
+PYTHONPATH=src python3 -m open_construction_equipment bunker --gate-evidence-ledger --json
+```
+
+
 ## Multi-day recurring operating ledger (`operating-cycles`)
 
 The opt-in `oce operating-cycles` command repeats the synthetic `operating-handoff`
@@ -403,8 +445,19 @@ writes deterministic `builds/operating-cycles/result.json`
 - **Gate rollup**: `human_gate_rollup` shows all 15 `BG-*` human gates remain
   `UNRESOLVED` across every modeled day; a resolved gate in the supplied
   `quality-gates.csv` fails the command closed.
-- **Manifest pin**: `component_manifest_pin.sha256` records the exact SHA-256 of canonical
-  `component-manifest.json` (or a validated manifest passed with `--manifest`).
+- **Manifest pin and mismatch rejection**: `component_manifest_pin.sha256` records the
+  exact SHA-256 of canonical `component-manifest.json` (or a validated manifest passed with
+  `--manifest`). When `--manifest` is supplied, its SHA-256 is cross-checked against the
+  canonical manifest computed from the same `--bunker-input`/`--work-breakdown`/
+  `--quality-gates`/`--fleet-register` revision; a mismatch rejects the command before any
+  output is written instead of silently pinning a stale or mismatched revision.
+- **Fail-closed work-package linkage**: a task cycle may optionally declare `workPackageId`,
+  a `BW-###` identity from the canonical work-breakdown register. The linkage is an identity
+  cross-reference only: it adds no one-time construction energy to the recurring ledger and
+  never alters the component-manifest pin. A declared package absent from the register — or a
+  declared package that cannot be checked because no register was supplied — rejects the
+  whole build with a clear error instead of emitting a partial ledger or a silent
+  zero-energy row.
 - **Synthetic & non-operational boundaries**: all values remain `synthetic_assumption`;
   `construction_authorized`, `physical_operation_authorized`, and
   `physical_validation_performed` remain `false`; the fail-closed privacy boundary
@@ -414,3 +467,18 @@ writes deterministic `builds/operating-cycles/result.json`
 ```sh
 PYTHONPATH=src python3 -m open_construction_equipment operating-cycles --days 7 --json
 ```
+
+### Cross-project vocabulary note (documentation only)
+
+The `agriculture_support` cycle `raised_bed_supply_staging` in the synthetic
+operating-handoff example shares its role vocabulary with the sibling
+[rural-florida-agriculture](https://github.com/dylanstechmann/rural-florida-agriculture)
+farm yard-task schedule: farm `yard-schedule` tasks tag the OCE-CTL-01 loader work as
+`role_class: "tracked-concept"` with `component_id: "BF-001"` and the pocket-pal tote
+handoff as `role_class: "humanoid-concept"` — the same role-class vocabulary used by
+`projects/bunker01/construction/robot-interface-register.csv` (`human`,
+`wheeled-concept`, `tracked-concept`, `humanoid-concept`). This note is documentation
+only: there is no code dependency, no ledger join and no summed energy between the two
+repositories; each project keeps its own synthetic, non-operational ledgers. The farm
+repository's above-ground yard-energy documentation remains the authoritative
+description of its own yard-task model; no text or data is copied.

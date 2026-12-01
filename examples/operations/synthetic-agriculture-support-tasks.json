@@ -1,0 +1,67 @@
+{
+  "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+  "schemaVersion": "1.0.0",
+  "tasksId": "OCE-CTL-01-AGRICULTURE-SUPPORT-001",
+  "platformId": "OCE-CTL-01",
+  "componentId": "BF-001",
+  "projectId": "BUNKER-01",
+  "unitSystem": "SI",
+  "simulationOnly": true,
+  "physicalOperationAuthorized": false,
+  "agronomicClaimAllowed": false,
+  "constructionAuthorized": false,
+  "physicalValidationPerformed": false,
+  "oneTimeConstructionEnergyIncluded": false,
+  "farmEnergyLedgerJoined": false,
+  "syntheticNotice": "All task windows are AI-authored synthetic_assumption placeholders, never a farm schedule, equipment capability claim, or agronomic result. No farm energy ledger is joined, no construction energy is added, and no physical operation is authorized.",
+  "provenance": {
+    "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+    "statement": "Synthetic role-class task-window mapping for cross-project vocabulary alignment with the sibling rural-florida-agriculture yard schedule; no measured equipment data, farm data, energy values, site evidence, or physical authorization.",
+    "aiAuthored": true,
+    "ownerSupplied": false,
+    "siteSupplied": false,
+    "physicalValidationPerformed": false
+  },
+  "taskWindows": [
+    {
+      "windowId": "tracked_loader_staging_window",
+      "roleClass": "tracked-concept",
+      "taskFamily": "equipment_staging",
+      "startMinute": 600,
+      "endMinute": 690,
+      "basis": "Synthetic_assumption above-ground dry-yard staging window for the tracked OCE-CTL-01 loader concept; no machine duty, payload, or suitability is assessed."
+    },
+    {
+      "windowId": "humanoid_tote_handoff_window",
+      "roleClass": "humanoid-concept",
+      "taskFamily": "material_handoff",
+      "startMinute": 700,
+      "endMinute": 760,
+      "basis": "Synthetic_assumption inert tagged-tote handoff window for a digital humanoid concept; no capability, fabrication, safety, or autonomy claim."
+    },
+    {
+      "windowId": "wheeled_survey_window",
+      "roleClass": "wheeled-concept",
+      "taskFamily": "survey_walkdown",
+      "startMinute": 780,
+      "endMinute": 840,
+      "basis": "Synthetic_assumption wheeled-concept perimeter survey walkdown window; no mapping, sensing performance, or field capability is claimed."
+    },
+    {
+      "windowId": "tracked_standby_contrast_window",
+      "roleClass": "tracked-concept",
+      "taskFamily": "standby_contrast",
+      "startMinute": 900,
+      "endMinute": 960,
+      "basis": "Synthetic_assumption afternoon standby contrast window; no storm response, weather, or outage behavior is modeled."
+    },
+    {
+      "windowId": "human_supervised_walkdown_window",
+      "roleClass": "human",
+      "taskFamily": "survey_walkdown",
+      "startMinute": 990,
+      "endMinute": 1020,
+      "basis": "Synthetic_assumption supervised human walkdown window placeholder; no human factors, safety, or staffing analysis is performed."
+    }
+  ]
+}

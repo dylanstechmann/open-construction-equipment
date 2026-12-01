@@ -1,0 +1,412 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/agriculture-support.schema.json",
+  "title": "OCE-CTL-01 synthetic agriculture-support role-class task-window export",
+  "description": "Schema open-construction-equipment/agriculture-support/1. Maps the shared OCE role-class vocabulary (human, wheeled-concept, tracked-concept, humanoid-concept - the same strings used by the sibling rural-florida-agriculture yard schedule and the BUNKER-01 robot-interface register) to synthetic farm task windows. Strict simulation_only=true, physical_operation_authorized=false, and agronomic_claim_allowed=false. The export joins no farm energy ledger, allocates no curtailed solar, adds no one-time construction energy, and keeps every BG-* human gate UNRESOLVED. Runtime validation additionally enforces recursive fail-closed privacy rejection of GPS/coordinates, addresses, geohashes, and parcel/APN/tax/deed fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "export_id",
+    "project_id",
+    "platform_id",
+    "component_id",
+    "status",
+    "simulation_only",
+    "physical_operation_authorized",
+    "agronomic_claim_allowed",
+    "construction_authorized",
+    "physical_validation_performed",
+    "one_time_construction_energy_included",
+    "data_classification",
+    "farm_energy_ledger",
+    "construction_energy_separation",
+    "source_pins",
+    "human_gate_rollup",
+    "role_class_vocabulary",
+    "role_class_counts",
+    "role_class_task_windows",
+    "task_windows_total",
+    "task_window_minutes_total",
+    "provenance",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/agriculture-support/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "export_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+    },
+    "project_id": {
+      "const": "BUNKER-01"
+    },
+    "platform_id": {
+      "const": "OCE-CTL-01"
+    },
+    "component_id": {
+      "const": "BF-001"
+    },
+    "status": {
+      "const": "SYNTHETIC_UNREVIEWED"
+    },
+    "simulation_only": {
+      "const": true
+    },
+    "physical_operation_authorized": {
+      "const": false
+    },
+    "agronomic_claim_allowed": {
+      "const": false
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "one_time_construction_energy_included": {
+      "const": false
+    },
+    "data_classification": {
+      "const": "synthetic_assumption"
+    },
+    "farm_energy_ledger": {
+      "$ref": "#/$defs/farmEnergyLedger"
+    },
+    "construction_energy_separation": {
+      "$ref": "#/$defs/constructionEnergySeparation"
+    },
+    "source_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agriculture_support_tasks",
+        "quality_gates"
+      ],
+      "properties": {
+        "agriculture_support_tasks": {
+          "$ref": "#/$defs/sourcePin"
+        },
+        "quality_gates": {
+          "$ref": "#/$defs/sourcePin"
+        }
+      }
+    },
+    "human_gate_rollup": {
+      "$ref": "#/$defs/humanGateRollup"
+    },
+    "role_class_vocabulary": {
+      "$ref": "#/$defs/roleClassVocabulary"
+    },
+    "role_class_counts": {
+      "$ref": "#/$defs/roleClassCounts"
+    },
+    "role_class_task_windows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human",
+        "wheeled-concept",
+        "tracked-concept",
+        "humanoid-concept"
+      ],
+      "properties": {
+        "human": {
+          "$ref": "#/$defs/taskWindowList"
+        },
+        "wheeled-concept": {
+          "$ref": "#/$defs/taskWindowList"
+        },
+        "tracked-concept": {
+          "$ref": "#/$defs/taskWindowList"
+        },
+        "humanoid-concept": {
+          "$ref": "#/$defs/taskWindowList"
+        }
+      }
+    },
+    "task_windows_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "task_window_minutes_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "farmEnergyLedger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "joined",
+        "farm_energy_values_imported",
+        "curtailed_solar_allocation_performed",
+        "separation_notice"
+      ],
+      "properties": {
+        "joined": {
+          "const": false
+        },
+        "farm_energy_values_imported": {
+          "const": false
+        },
+        "curtailed_solar_allocation_performed": {
+          "const": false
+        },
+        "separation_notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "constructionEnergySeparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "one_time_construction_energy_added",
+        "construction_energy_ledger_mutated",
+        "separation_notice"
+      ],
+      "properties": {
+        "one_time_construction_energy_added": {
+          "const": false
+        },
+        "construction_energy_ledger_mutated": {
+          "const": false
+        },
+        "separation_notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "sourcePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_path",
+        "sha256",
+        "row_count"
+      ],
+      "properties": {
+        "canonical_path": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "humanGateRollup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human_gates_total",
+        "human_gates_resolved",
+        "all_human_gates_unresolved",
+        "acceptance_performed",
+        "unresolved_human_gate_ids"
+      ],
+      "properties": {
+        "human_gates_total": {
+          "const": 15
+        },
+        "human_gates_resolved": {
+          "const": 0
+        },
+        "all_human_gates_unresolved": {
+          "const": true
+        },
+        "acceptance_performed": {
+          "const": false
+        },
+        "unresolved_human_gate_ids": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^BG-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    "roleClassVocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vocabulary_id",
+        "classes",
+        "farm_yard_schedule_role_classes_observed",
+        "notice"
+      ],
+      "properties": {
+        "vocabulary_id": {
+          "const": "oce-role-class/1"
+        },
+        "classes": {
+          "const": [
+            "human",
+            "wheeled-concept",
+            "tracked-concept",
+            "humanoid-concept"
+          ]
+        },
+        "farm_yard_schedule_role_classes_observed": {
+          "const": [
+            "tracked-concept",
+            "humanoid-concept"
+          ]
+        },
+        "notice": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "roleClassCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human",
+        "wheeled-concept",
+        "tracked-concept",
+        "humanoid-concept"
+      ],
+      "properties": {
+        "human": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wheeled-concept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tracked-concept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanoid-concept": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "taskWindowList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/taskWindow"
+      }
+    },
+    "taskWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "role_class",
+        "task_family",
+        "start_minute",
+        "end_minute",
+        "window_minutes",
+        "data_classification",
+        "basis"
+      ],
+      "properties": {
+        "window_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "role_class": {
+          "enum": [
+            "human",
+            "wheeled-concept",
+            "tracked-concept",
+            "humanoid-concept"
+          ]
+        },
+        "task_family": {
+          "enum": [
+            "equipment_staging",
+            "material_handoff",
+            "survey_walkdown",
+            "standby_contrast"
+          ]
+        },
+        "start_minute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        "end_minute": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "window_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "data_classification": {
+          "const": "synthetic_assumption"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    }
+  }
+}

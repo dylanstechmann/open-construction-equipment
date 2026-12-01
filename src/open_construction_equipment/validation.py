@@ -10,10 +10,12 @@ import re
 from typing import Any
 import xml.etree.ElementTree as ET
 
+from .agriculture_support import agriculture_support_json, export_agriculture_support
 from .bom import read_bom
 from .bunker import (
     BunkerPlanInput, component_manifest_export, construction_energy_json,
-    construction_resource_export, construction_resource_json, load_bunker_input, load_bunker_registers,
+    construction_resource_export, construction_resource_json, gate_evidence_ledger_export,
+    gate_evidence_ledger_json, load_bunker_input, load_bunker_registers,
     load_bunker_site, load_multilevel_bunker_input, multilevel_construction_resource_export,
     multilevel_construction_resource_json, plan_bunker,
 )
@@ -289,6 +291,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             errors.append(f"analysis source traces: {exc}")
     bunker_model = None
     bunker_registers = None
+    gate_evidence_ledger_checked = 0
     try:
         bunker_model = load_bunker_input(root / "examples/bunker/synthetic-bunker01.json")
         bunker_registers = load_bunker_registers(
@@ -347,6 +350,24 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 raise ConfigError(
                     "bunker-construction-resource schema does not match the multilevel export envelope"
                 )
+        ledger_export = gate_evidence_ledger_export(
+            bunker_registers, root / "projects/bunker01/construction/quality-gates.csv",
+        )
+        gate_evidence_ledger_json(ledger_export)
+        if (ledger_export["construction_authorized"] or ledger_export["physical_validation_performed"]
+                or ledger_export["acceptance_performed"] or ledger_export["human_gates_resolved"] != 0
+                or not ledger_export["all_human_gates_unresolved"]
+                or any(row["status"] != "UNRESOLVED" for row in ledger_export["gates"])):
+            raise ConfigError("gate evidence ledger resolution/authorization invariant failed")
+        if full_repository:
+            ledger_schema = load_json(root / "schemas/bunker-gate-evidence-ledger.schema.json")
+            if (ledger_schema.get("additionalProperties") is not False
+                    or set(ledger_schema.get("required", ())) != set(ledger_export)
+                    or set(ledger_schema.get("properties", ())) != set(ledger_export)):
+                raise ConfigError(
+                    "bunker-gate-evidence-ledger schema does not match the strict export envelope"
+                )
+        gate_evidence_ledger_checked = 1
     except (ConfigError, OSError, ValueError, csv.Error, KeyError) as exc:
         errors.append(f"BUNKER-01 planning inputs/references: {exc}")
     if full_repository and bunker_model is not None:
@@ -501,6 +522,32 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         operating_cycles_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"operating cycles input/evaluator: {exc}")
+    agriculture_support_checked = 0
+    try:
+        agriculture_export = export_agriculture_support(
+            root / "examples/operations/synthetic-agriculture-support-tasks.json",
+            root / "projects/bunker01/construction/quality-gates.csv",
+        )
+        agriculture_support_json(agriculture_export)
+        if (agriculture_export["simulation_only"] is not True
+                or agriculture_export["physical_operation_authorized"]
+                or agriculture_export["agronomic_claim_allowed"]
+                or agriculture_export["construction_authorized"]
+                or agriculture_export["one_time_construction_energy_included"]
+                or agriculture_export["farm_energy_ledger"]["joined"]
+                or agriculture_export["farm_energy_ledger"]["curtailed_solar_allocation_performed"]
+                or agriculture_export["human_gate_rollup"]["human_gates_resolved"] != 0
+                or not agriculture_export["human_gate_rollup"]["all_human_gates_unresolved"]):
+            raise ConfigError("agriculture support simulation/gate/separation invariant failed")
+        if full_repository:
+            agriculture_schema = load_json(root / "schemas/agriculture-support.schema.json")
+            if (agriculture_schema.get("additionalProperties") is not False
+                    or set(agriculture_schema.get("required", ())) != set(agriculture_export)
+                    or set(agriculture_schema.get("properties", ())) != set(agriculture_export)):
+                raise ConfigError("agriculture-support schema does not match the strict export envelope")
+        agriculture_support_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"agriculture support export: {exc}")
     if full_repository:
         try:
             _validate_new_schema_envelopes(root)
@@ -543,6 +590,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "operatingHandoffInputsChecked": operating_handoff_checked,
         "robotInterfacesChecked": robot_interfaces_checked,
         "operatingCyclesChecked": operating_cycles_checked,
+        "agricultureSupportChecked": agriculture_support_checked,
+        "gateEvidenceLedgerChecked": gate_evidence_ledger_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,

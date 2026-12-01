@@ -60,6 +60,10 @@ _SOURCE_REVISION_PATTERN = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _SINGLE_LEVEL_PLAN_PATH = "examples/bunker/synthetic-bunker01.json"
 _MULTILEVEL_PLAN_PATH = "examples/bunker/synthetic-bunker01-multilevel.json"
 _ALLOWED_PLAN_PATHS = {_SINGLE_LEVEL_PLAN_PATH, _MULTILEVEL_PLAN_PATH}
+GATE_EVIDENCE_LEDGER_SCHEMA = "open-construction-equipment/bunker-gate-evidence-ledger/1"
+GATE_EVIDENCE_LEDGER_EXPORT_ID = "BUNKER-01-GATE-EVIDENCE-LEDGER"
+_GATE_LEDGER_CANONICAL_PATH = "projects/bunker01/construction/quality-gates.csv"
+_SHA256_HEX_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 
 
 @dataclass(frozen=True)
@@ -2120,6 +2124,193 @@ def validate_multilevel_construction_resource_export(export: dict[str, Any]) -> 
 
 def multilevel_construction_resource_json(export: dict[str, Any]) -> str:
     validate_multilevel_construction_resource_export(export)
+    return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def _sha256_file_hex(path: str | Path) -> str:
+    source = Path(path)
+    try:
+        payload = source.read_bytes()
+    except OSError as exc:
+        raise ConfigError(f"cannot read {source} for SHA-256 pin: {exc}") from exc
+    return hashlib.sha256(payload).hexdigest()
+
+
+def gate_evidence_ledger_export(
+    registers: BunkerRegisters,
+    quality_gates_path: str | Path,
+) -> dict[str, Any]:
+    """Project quality-gates.csv into a read-only ledger; every gate stays UNRESOLVED.
+
+    The ledger restates each gate's required evidence, related work packages and
+    acceptance authority, adds explicit acceptance_performed:false and
+    construction_authorized:false rows, and pins the source CSV by SHA-256. It
+    asserts no evidence completion or gate acceptance. A gate that claims
+    resolution, or a related work package absent from the register, fails closed.
+    """
+    gates = sorted(registers.gates, key=lambda gate: gate.gate_id)
+    if not gates:
+        raise ConfigError("gate-evidence ledger requires at least one BG-* human gate")
+    for gate in gates:
+        if gate.status != "UNRESOLVED":
+            raise ConfigError(
+                f"quality gate {gate.gate_id} must remain UNRESOLVED; the gate-evidence ledger "
+                "refuses to record a claimed resolution"
+            )
+    package_ids = {package.package_id for package in registers.packages}
+    for gate in gates:
+        missing = set(gate.related_work_packages) - package_ids
+        if missing:
+            raise ConfigError(
+                f"{gate.gate_id} references work packages absent from the work-breakdown register: "
+                f"{', '.join(sorted(missing))}"
+            )
+    gate_rows = [
+        {
+            "gate_id": gate.gate_id,
+            "name": gate.name,
+            "required_evidence": gate.required_evidence,
+            "acceptance_authority": gate.acceptance_authority,
+            "related_work_package_ids": list(gate.related_work_packages),
+            "status": "UNRESOLVED",
+            "acceptance_performed": False,
+            "construction_authorized": False,
+            "decision_date": None,
+            "reviewer": None,
+            "signature": None,
+            "evidence_reference": None,
+        }
+        for gate in gates
+    ]
+    result = {
+        "schema": GATE_EVIDENCE_LEDGER_SCHEMA,
+        "schema_version": "1.0.0",
+        "export_id": GATE_EVIDENCE_LEDGER_EXPORT_ID,
+        "project_id": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+        "source_csv_pin": {
+            "canonical_path": _GATE_LEDGER_CANONICAL_PATH,
+            "sha256": _sha256_file_hex(quality_gates_path),
+            "row_count": len(gates),
+        },
+        "construction_authorized": False,
+        "physical_validation_performed": False,
+        "acceptance_performed": False,
+        "human_gates_total": len(gates),
+        "human_gates_resolved": 0,
+        "all_human_gates_unresolved": True,
+        "unresolved_human_gate_ids": [gate.gate_id for gate in gates],
+        "gates": gate_rows,
+        "notice": (
+            "Read-only synthetic gate-evidence ledger projection of quality-gates.csv. Every BG-* gate "
+            "remains UNRESOLVED with acceptance_performed=false and construction_authorized=false. "
+            "No evidence completion, human acceptance, physical validation, or construction is asserted."
+        ),
+    }
+    validate_gate_evidence_ledger_export(result)
+    return result
+
+
+def validate_gate_evidence_ledger_export(export: dict[str, Any]) -> None:
+    """Fail closed on a tampered ledger or any claimed gate resolution."""
+    data = _mapping(export, "gate evidence ledger export")
+    required = {
+        "schema",
+        "schema_version",
+        "export_id",
+        "project_id",
+        "status",
+        "source_csv_pin",
+        "construction_authorized",
+        "physical_validation_performed",
+        "acceptance_performed",
+        "human_gates_total",
+        "human_gates_resolved",
+        "all_human_gates_unresolved",
+        "unresolved_human_gate_ids",
+        "gates",
+        "notice",
+    }
+    _keys(data, required, set(), "gate evidence ledger export")
+    constants = {
+        "schema": GATE_EVIDENCE_LEDGER_SCHEMA,
+        "schema_version": "1.0.0",
+        "export_id": GATE_EVIDENCE_LEDGER_EXPORT_ID,
+        "project_id": PROJECT_ID,
+        "status": "SYNTHETIC_UNREVIEWED",
+    }
+    for key, expected in constants.items():
+        if data[key] != expected:
+            raise ConfigError(f"gate evidence ledger export.{key} must be {expected}")
+    for key in ("construction_authorized", "physical_validation_performed", "acceptance_performed"):
+        if data[key] is not False:
+            raise ConfigError(f"gate evidence ledger export.{key} must be false")
+    if data["human_gates_resolved"] != 0 or data["all_human_gates_unresolved"] is not True:
+        raise ConfigError("gate evidence ledger export must keep all human gates unresolved")
+    pin = _mapping(data["source_csv_pin"], "gate evidence ledger export.source_csv_pin")
+    _keys(pin, {"canonical_path", "sha256", "row_count"}, set(), "gate evidence ledger export.source_csv_pin")
+    if pin["canonical_path"] != _GATE_LEDGER_CANONICAL_PATH:
+        raise ConfigError(f"source_csv_pin.canonical_path must be {_GATE_LEDGER_CANONICAL_PATH}")
+    digest = _string(pin, "sha256", "source_csv_pin")
+    if not _SHA256_HEX_PATTERN.fullmatch(digest):
+        raise ConfigError("source_csv_pin.sha256 must be a 64-char lowercase hex digest")
+    if type(pin["row_count"]) is not int or pin["row_count"] <= 0:
+        raise ConfigError("source_csv_pin.row_count must be a positive integer")
+    rows = data["gates"]
+    if not isinstance(rows, list) or not rows:
+        raise ConfigError("gate evidence ledger export.gates must be a non-empty array")
+    if data["human_gates_total"] != len(rows):
+        raise ConfigError("gate evidence ledger export.human_gates_total does not match its rows")
+    expected_ids = [f"BG-{number:03d}" for number in range(1, 16)]
+    if len(rows) != len(expected_ids) or data["unresolved_human_gate_ids"] != expected_ids:
+        raise ConfigError("gate evidence ledger export must list BG-001 through BG-015 as unresolved")
+    for index, item in enumerate(rows):
+        name = f"gate evidence ledger export.gates[{index}]"
+        row = _mapping(item, name)
+        _keys(
+            row,
+            {
+                "gate_id",
+                "name",
+                "required_evidence",
+                "acceptance_authority",
+                "related_work_package_ids",
+                "status",
+                "acceptance_performed",
+                "construction_authorized",
+                "decision_date",
+                "reviewer",
+                "signature",
+                "evidence_reference",
+            },
+            set(),
+            name,
+        )
+        if row["gate_id"] != expected_ids[index]:
+            raise ConfigError(f"{name}.gate_id must be {expected_ids[index]}")
+        if row["status"] != "UNRESOLVED":
+            raise ConfigError(f"{name} must remain UNRESOLVED")
+        if row["acceptance_performed"] is not False or row["construction_authorized"] is not False:
+            raise ConfigError(f"{name} must keep acceptance_performed=false and construction_authorized=false")
+        for key in ("decision_date", "reviewer", "signature", "evidence_reference"):
+            if row[key] is not None:
+                raise ConfigError(f"{name}.{key} must remain null while the gate is unresolved")
+        _xml_string(row["name"], f"{name}.name")
+        _xml_string(row["required_evidence"], f"{name}.required_evidence")
+        _xml_string(row["acceptance_authority"], f"{name}.acceptance_authority")
+        related = row["related_work_package_ids"]
+        if not isinstance(related, list) or not related:
+            raise ConfigError(f"{name}.related_work_package_ids must be a non-empty array")
+        for package_id in related:
+            if not isinstance(package_id, str) or not _ID_PATTERNS["work package"].fullmatch(package_id):
+                raise ConfigError(f"{name}.related_work_package_ids contains invalid ID {package_id!r}")
+        if len(set(related)) != len(related):
+            raise ConfigError(f"{name}.related_work_package_ids contains duplicate IDs")
+    _xml_string(data["notice"], "gate evidence ledger export.notice")
+
+
+def gate_evidence_ledger_json(export: dict[str, Any]) -> str:
+    validate_gate_evidence_ledger_export(export)
     return json.dumps(export, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
 
 

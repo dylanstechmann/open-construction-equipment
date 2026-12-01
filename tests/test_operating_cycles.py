@@ -40,6 +40,9 @@ PINNED_COMPONENT_MANIFEST_SHA256 = (
     "e295a1fd6c7e1519a96bbef4bf86736b5f6d16b393f0f9151eaa8df93b44c736"
 )
 OPERATING_INPUT_PATH = ROOT / "examples/operations/synthetic-operating-handoff.json"
+MISSING_WORK_PACKAGE_INPUT_PATH = (
+    ROOT / "examples/operations/synthetic-operating-handoff-missing-work-package.json"
+)
 BUNKER_INPUT_PATH = ROOT / "examples/bunker/synthetic-bunker01.json"
 CONSTRUCTION_DIR = ROOT / "projects/bunker01/construction"
 WORK_PATH = CONSTRUCTION_DIR / "work-breakdown.csv"
@@ -280,6 +283,108 @@ class OperatingCyclesTests(unittest.TestCase):
         self.assertEqual(report["operatingCyclesChecked"], 1)
         self.assertEqual(report["operatingHandoffInputsChecked"], 1)
         self.assertEqual(report["robotInterfacesChecked"], 1)
+
+    def test_existing_example_cycles_bytes_unchanged(self):
+        # SHA-256 values pinned before the fail-closed work-package change; the canonical
+        # example declares no workPackageId and must keep producing byte-identical output.
+        expected = {
+            1: "35c1ebd94d65db4d7e0795da1cea6a28d8a97e0977fe36ff08a9a3e7fc7d760f",
+            3: "6bfcd1c3dde13955b273ebf784c1143532359e737e6be44e6da537038fde5144",
+            7: "4925d70bdecb347d9079e073f4c6536a42a0629292e3c41821fb5fb01f0cc8cf",
+            30: "c4b291329ff2d7076cc38d94eda5d83d2ef50e70fc8c24ccf50daf679a3662f8",
+        }
+        for days, digest in expected.items():
+            with self.subTest(days=days):
+                payload = operating_cycles_json(self._build(days))
+                self.assertEqual(hashlib.sha256(payload.encode("utf-8")).hexdigest(), digest)
+
+    def test_work_package_linkage_rejects_absent_package_and_keeps_valid_bytes(self):
+        fixture = load_operating_handoff_input(MISSING_WORK_PACKAGE_INPUT_PATH)
+        with self.assertRaisesRegex(ConfigError, "BW-999 absent from the work-breakdown register"):
+            build_operating_cycles(
+                fixture, days=3, component_manifest_sha256=self.manifest_sha,
+                quality_gates=GATES_PATH, work_breakdown=WORK_PATH,
+            )
+
+        # Declaring a valid register work package is an identity cross-reference only:
+        # no one-time construction energy is added and the canonical bytes are unchanged.
+        mutated = copy.deepcopy(self.raw_input)
+        mutated["taskCycles"][0]["workPackageId"] = "BW-016"
+        declared = parse_operating_handoff_input(mutated)
+        export = build_operating_cycles(
+            declared, days=7, component_manifest_sha256=self.manifest_sha,
+            quality_gates=GATES_PATH, work_breakdown=WORK_PATH,
+        )
+        payload = operating_cycles_json(export)
+        self.assertEqual(
+            hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "4925d70bdecb347d9079e073f4c6536a42a0629292e3c41821fb5fb01f0cc8cf",
+        )
+        cumulative = export["cumulative_operating_energy"]
+        self.assertFalse(cumulative["one_time_construction_energy_included"])
+        self.assertFalse(cumulative["construction_energy_ledger_mutated"])
+        rollup = export["human_gate_rollup"]
+        self.assertEqual(rollup["human_gates_total"], 15)
+        self.assertEqual(rollup["human_gates_resolved"], 0)
+        self.assertTrue(rollup["all_human_gates_unresolved"])
+        self.assertEqual(rollup["days_reviewed"], 7)
+        self.assertEqual(
+            rollup["unresolved_human_gate_ids"], [f"BG-{number:03d}" for number in range(1, 16)],
+        )
+
+    def test_work_package_linkage_and_pin_mismatch_fail_closed(self):
+        with self.assertRaisesRegex(ConfigError, "no work-breakdown register was supplied"):
+            build_operating_cycles(
+                load_operating_handoff_input(MISSING_WORK_PACKAGE_INPUT_PATH),
+                days=3, component_manifest_sha256=self.manifest_sha, quality_gates=GATES_PATH,
+            )
+        with self.assertRaisesRegex(ConfigError, "component-manifest pin mismatch"):
+            build_operating_cycles(
+                self.model, days=3, component_manifest_sha256="0" * 64,
+                quality_gates=GATES_PATH, expected_component_manifest_sha256=self.manifest_sha,
+            )
+
+    def test_missing_work_package_fixture_cli_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "missing-wp-out"
+            proc = _run_cli(
+                "operating-cycles", "--input", MISSING_WORK_PACKAGE_INPUT_PATH,
+                "--output-dir", out, "--json",
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("ERROR:", proc.stderr)
+            self.assertIn("BW-999", proc.stderr)
+            self.assertIn("absent from the work-breakdown register", proc.stderr)
+            self.assertFalse(out.exists())
+
+    def test_manifest_pin_mismatch_cli_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            modified_work = tmp / "work-breakdown-modified.csv"
+            with WORK_PATH.open(newline="", encoding="utf-8") as handle:
+                reader = csv.DictReader(handle)
+                fieldnames = reader.fieldnames
+                rows = list(reader)
+            rows[0]["name"] = rows[0]["name"] + " (synthetic fixture rename)"
+            with modified_work.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            bunker_dir = tmp / "bunker-modified"
+            bunker_proc = _run_cli("bunker", "--work-breakdown", modified_work, "--output-dir", bunker_dir)
+            self.assertEqual(bunker_proc.returncode, 0, bunker_proc.stderr)
+            modified_manifest = bunker_dir / "component-manifest.json"
+            self.assertNotEqual(
+                hashlib.sha256(modified_manifest.read_bytes()).hexdigest(),
+                PINNED_COMPONENT_MANIFEST_SHA256,
+            )
+
+            out = tmp / "should-not-exist"
+            proc = _run_cli("operating-cycles", "--manifest", modified_manifest, "--output-dir", out, "--json")
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("component-manifest pin mismatch", proc.stderr)
+            self.assertFalse(out.exists())
 
     @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema package unavailable")
     def test_optional_jsonschema_validation_for_operating_cycles(self):
