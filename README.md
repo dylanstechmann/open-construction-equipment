@@ -55,6 +55,8 @@ oce settlement
 oce fab-schedule
 oce settlement-multisite
 oce fab-readiness --check
+oce implement-matrix
+oce emit-settlement-003
 make check
 ```
 
@@ -80,6 +82,8 @@ PYTHONPATH=src python3 -m open_construction_equipment settlement
 PYTHONPATH=src python3 -m open_construction_equipment fab-schedule
 PYTHONPATH=src python3 -m open_construction_equipment settlement-multisite
 PYTHONPATH=src python3 -m open_construction_equipment fab-readiness --check
+PYTHONPATH=src python3 -m open_construction_equipment implement-matrix
+PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-003
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 tools/check_all.py
 ```
@@ -113,6 +117,7 @@ All nineteen CLI commands work from a source checkout or an installed wheel (`si
 - **`oce fab-schedule`** deterministically schedules daily synthetic `fabrication_bay_time` and `equipment_maintenance` workshop slots across requesting zones (`life-support`, `robotics-bay`, `drone-ops`, `farm`, plus subsurface fleet/dust-mitigation maintenance) for all 7 `settlement-002` sites, emitting `examples/settlement-002/fab-schedule.json` (`open-construction-equipment/fabrication-bay-schedule/1`, `simulation_only=true`, `fabricationRelease=false`, `BG-001`–`BG-015` UNRESOLVED). See [settlement-002](docs/settlement-002.md).
 - **`oce settlement-multisite`** builds the synthetic 7-site `settlement-002` fabrication-yard rollup (`builds/settlement-002/result.json`) and emits the canonical `settlement-contribution/2` ledger (`examples/settlement-002/contribution.json`) integrating the derived `settlement-001` Earth baseline with `fab-schedule.json`, compact indoor workshop envelopes, lunar/Martian dust-mitigation notes, uncrewed `satellite-platform` inapplicability, and `sustainability: not_assessed`. See [settlement-002](docs/settlement-002.md).
 - **`oce fab-readiness`** audits `ctl01_concept` (`R0`), `bunker01_concept` (`R0`), and `cad_scene_obj` (`R1` watertight positive-volume Wavefront mesh exceeding a `220×220×250 mm` bed) purely with Python stdlib, marking all three `non_printable_full_scale_concept` with `slicing_applicable=false`, lifecycle gates `G0`–`G7` `not_met`, and `BG-001`–`BG-015` `UNRESOLVED`, verified against [`examples/fabrication-readiness/readiness.json`](examples/fabrication-readiness/readiness.json). Requires a source checkout with `CERN-OHL-S-2.0` `.scad` files and fails closed (exit `2`) when those files are absent (such as inside an installed `Apache-2.0` wheel). See [fabrication readiness](docs/fabrication-readiness.md).
+- **`oce implement-matrix` & `oce emit-settlement-003`** emit the `settlement-003` CTL-01 `R0` concept implement matrix ([`examples/settlement-003/implement-matrix.json`](examples/settlement-003/implement-matrix.json), mapping 7 concept attachments to 6 rural-Florida farm tasks and real `BUNKER-01` WBS items) and canonical `operations-contribution/1` ledger ([`examples/settlement-003/operations-contribution.json`](examples/settlement-003/operations-contribution.json), Earth/Florida `construction_equipment`, `settlement-002`-derived `fabrication_bay` weekly capacities, `S2_human_in_loop` maintenance tasks, `longevity_links: []`, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, and `sustainability: not_assessed`). See [settlement-003](docs/settlement-003.md).
 
 Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `physics` (`mujoco`), and `schema` (`jsonschema`) support only local inspection/validation experiments. They are not needed to build, install, run any CLI command, or pass offline tests; `tools/check_all.py` never installs or executes them. Blender, OpenSCAD, and FreeCAD remain separate optional applications.
 

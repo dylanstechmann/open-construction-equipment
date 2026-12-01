@@ -1,0 +1,613 @@
+{
+  "agronomic_claim_allowed": false,
+  "attachments": [
+    {
+      "attachment_id": "auger",
+      "auxiliary_hydraulics_required": true,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-001"
+      ],
+      "notes": "R0 concept only: requires future auxiliary hydraulic flow/return circuit (DI-HYD-002 TBD) and torque-reaction assessment on universal-style quick attach.",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept hydraulic earth auger"
+    },
+    {
+      "attachment_id": "box_blade",
+      "auxiliary_hydraulics_required": false,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-002",
+        "IF-HYD-003"
+      ],
+      "notes": "R0 concept only: passive lift/tilt grading implement; cutting-edge loads, pitch geometry, and traction-slip envelopes remain TBD.",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept grading box blade / land plane"
+    },
+    {
+      "attachment_id": "bucket",
+      "auxiliary_hydraulics_required": false,
+      "bom_ref": "BOM-ATT-002",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-002",
+        "IF-HYD-003"
+      ],
+      "notes": "R0 concept bucket listed in ctl01-bom.csv (concept_unreleased); capacity, mass, CG, and breakout stability remain TBD under DI-ROC-001 (500 kg target).",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "General-purpose concept loader bucket"
+    },
+    {
+      "attachment_id": "grapple",
+      "auxiliary_hydraulics_required": true,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-001"
+      ],
+      "notes": "R0 concept only: requires auxiliary hydraulic clamp circuit (DI-HYD-002 TBD), load-holding check valves, and irregular-load stability analysis.",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept root and brush grapple"
+    },
+    {
+      "attachment_id": "mulcher_brush_cutter",
+      "auxiliary_hydraulics_required": true,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-001",
+        "IF-THM-001"
+      ],
+      "notes": "R0 concept only: high continuous power draw approaches the 10 kW hydraulic pump target (DI-HYD-001/DI-HYD-002 TBD) and requires debris-throw guarding (ROPS/FOPS TBD) plus cooling verification (DI-THM-001 TBD).",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept rotary brush cutter / light mulcher"
+    },
+    {
+      "attachment_id": "pallet_forks",
+      "auxiliary_hydraulics_required": false,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-002",
+        "IF-HYD-003"
+      ],
+      "notes": "R0 concept only: bounded by the unvalidated 500 kg rated operating capacity target (DI-ROC-001); load-center stability and fork retention remain TBD.",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept pallet forks and material-handling frame"
+    },
+    {
+      "attachment_id": "trencher",
+      "auxiliary_hydraulics_required": true,
+      "bom_ref": "SYS-ATT (unlisted concept attachment; coupler BOM-ATT-001)",
+      "interface_refs": [
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HYD-001",
+        "IF-THM-001"
+      ],
+      "notes": "R0 concept only: requires auxiliary hydraulic drive circuit (DI-HYD-002 TBD), creep-speed traction coordination, and official utility locates before any ground disturbance.",
+      "readiness": "R0",
+      "source_ref": "hardware/ctl01/bom/ctl01-bom.csv",
+      "status": "declared_assumption",
+      "title": "Concept hydraulic utility and irrigation trencher"
+    }
+  ],
+  "bunker_human_gates": {
+    "acceptance_performed": false,
+    "all_human_gates_unresolved": true,
+    "construction_authorized": false,
+    "construction_blocked": true,
+    "gate_evidence_ledger_sha256": "a8d1800b4ff605923e5f2cfe3a70ff8ff64374f57fd1633fe45ee5bb6025f958",
+    "human_gates_resolved": 0,
+    "human_gates_total": 15,
+    "non_habitable": true,
+    "project_id": "BUNKER-01",
+    "readiness_status": "BLOCKED_UNRESOLVED_HUMAN_GATES",
+    "unresolved_human_gate_ids": [
+      "BG-001",
+      "BG-002",
+      "BG-003",
+      "BG-004",
+      "BG-005",
+      "BG-006",
+      "BG-007",
+      "BG-008",
+      "BG-009",
+      "BG-010",
+      "BG-011",
+      "BG-012",
+      "BG-013",
+      "BG-014",
+      "BG-015"
+    ]
+  },
+  "bunker_wbs_mappings": [
+    {
+      "assumed_power_draw_kw": "8",
+      "attachment_id": "bucket",
+      "duty_hours_per_week": "4",
+      "mapping_id": "BUNKER-MAP-001",
+      "modeled_energy_kwh_per_week": "32",
+      "notes": "Synthetic R0 auxiliary excavation trim/support envelope only: fleet-register.csv explicitly notes BF-001 cannot excavate BUNKER-01 alone (BF-002 missing); one-time construction energy remains strictly excluded and BG-002/003/005/006/007 UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-002",
+        "BG-003",
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "earthmoving_bulk"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "excavation",
+      "wbs_duration_hours": "40",
+      "wbs_id": "BW-008",
+      "wbs_name": "Excavation and engineered support"
+    },
+    {
+      "assumed_power_draw_kw": "7",
+      "attachment_id": "bucket",
+      "duty_hours_per_week": "3",
+      "mapping_id": "BUNKER-MAP-002",
+      "modeled_energy_kwh_per_week": "21",
+      "notes": "Synthetic R0 spoil stockpile loading and short-haul staging under BF-001 alongside missing hauler BF-003; BG-006 and BG-007 remain UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "earthmoving_bulk",
+        "material_transport"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "excavation",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-009",
+      "wbs_name": "Spoil handling characterization and lawful removal or stockpile"
+    },
+    {
+      "assumed_power_draw_kw": "9.5",
+      "attachment_id": "trencher",
+      "duty_hours_per_week": "3",
+      "mapping_id": "BUNKER-MAP-003",
+      "modeled_energy_kwh_per_week": "28.5",
+      "notes": "Synthetic R0 perimeter drainage-trench assistance concept under specialist groundwork direction; auxiliary hydraulics TBD and BG-005/006/007 UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "trenching"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "excavation",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-010",
+      "wbs_name": "Drainage foundations preparation and subbase"
+    },
+    {
+      "assumed_power_draw_kw": "7.5",
+      "attachment_id": "box_blade",
+      "duty_hours_per_week": "2.5",
+      "mapping_id": "BUNKER-MAP-004",
+      "modeled_energy_kwh_per_week": "18.75",
+      "notes": "Synthetic R0 drainage subbase leveling and bedding-slope grading assistance under specialist groundwork supervision; BG-005/006/007 remain UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "grading"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "grading",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-010",
+      "wbs_name": "Drainage foundations preparation and subbase"
+    },
+    {
+      "assumed_power_draw_kw": "7",
+      "attachment_id": "bucket",
+      "duty_hours_per_week": "3.5",
+      "mapping_id": "BUNKER-MAP-005",
+      "modeled_energy_kwh_per_week": "24.5",
+      "notes": "Synthetic R0 controlled backfill lift placement under BF-001 prior to specialist compaction (BF-004 missing); BG-010 and BG-011 remain UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-010",
+        "BG-011"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "earthmoving_bulk",
+        "material_transport"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "backfill",
+      "wbs_duration_hours": "32",
+      "wbs_id": "BW-016",
+      "wbs_name": "Backfill compaction and surface restoration"
+    },
+    {
+      "assumed_power_draw_kw": "7.2",
+      "attachment_id": "box_blade",
+      "duty_hours_per_week": "2.5",
+      "mapping_id": "BUNKER-MAP-006",
+      "modeled_energy_kwh_per_week": "18",
+      "notes": "Synthetic R0 final soil-cover grading and surface-drainage restoration after backfill under specialist inspection; BG-010 and BG-011 remain UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-010",
+        "BG-011"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "grading"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "grading",
+      "wbs_duration_hours": "32",
+      "wbs_id": "BW-016",
+      "wbs_name": "Backfill compaction and surface restoration"
+    },
+    {
+      "assumed_power_draw_kw": "4.5",
+      "attachment_id": "pallet_forks",
+      "duty_hours_per_week": "2",
+      "mapping_id": "BUNKER-MAP-007",
+      "modeled_energy_kwh_per_week": "9",
+      "notes": "Synthetic R0 temporary barrier, conduit pallet, and exclusion-zone material staging listed under BF-001 in fleet-register.csv; BG-002/003/005/006/007 remain UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-002",
+        "BG-003",
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "lifting_heavy",
+        "material_transport"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "site_staging",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-007",
+      "wbs_name": "Temporary facilities utilities controls and exclusion zones"
+    },
+    {
+      "assumed_power_draw_kw": "7.5",
+      "attachment_id": "auger",
+      "duty_hours_per_week": "1.5",
+      "mapping_id": "BUNKER-MAP-008",
+      "modeled_energy_kwh_per_week": "11.25",
+      "notes": "Synthetic R0 temporary exclusion-zone perimeter post-hole concept support after official utility locates (BW-004); auxiliary hydraulics TBD.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-002",
+        "BG-003",
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "trenching"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "site_staging",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-007",
+      "wbs_name": "Temporary facilities utilities controls and exclusion zones"
+    },
+    {
+      "assumed_power_draw_kw": "6.2",
+      "attachment_id": "grapple",
+      "duty_hours_per_week": "1",
+      "mapping_id": "BUNKER-MAP-009",
+      "modeled_energy_kwh_per_week": "6.2",
+      "notes": "Synthetic R0 laydown-pad brush and surface debris clearing concept support during site setup; auxiliary hydraulics TBD and BG-002..007 UNRESOLVED.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-002",
+        "BG-003",
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "lifting_heavy",
+        "material_transport"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "site_staging",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-007",
+      "wbs_name": "Temporary facilities utilities controls and exclusion zones"
+    },
+    {
+      "assumed_power_draw_kw": "11.5",
+      "attachment_id": "mulcher_brush_cutter",
+      "duty_hours_per_week": "1",
+      "mapping_id": "BUNKER-MAP-010",
+      "modeled_energy_kwh_per_week": "11.5",
+      "notes": "Synthetic R0 access-corridor vegetation clearing concept support during temporary site setup; auxiliary hydraulics and thermal envelope TBD.",
+      "readiness": "R0",
+      "required_gate_ids": [
+        "BG-002",
+        "BG-003",
+        "BG-005",
+        "BG-006",
+        "BG-007"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-subsurface",
+      "skills": [
+        "earthmoving_bulk",
+        "grading"
+      ],
+      "source_ref": "projects/bunker01/construction/work-breakdown.csv",
+      "status": "declared_assumption",
+      "wbs_activity_category": "site_staging",
+      "wbs_duration_hours": "24",
+      "wbs_id": "BW-007",
+      "wbs_name": "Temporary facilities utilities controls and exclusion zones"
+    }
+  ],
+  "component_id": "BF-001",
+  "constructionAuthorized": false,
+  "constructionBlocked": true,
+  "disclaimer": "SIMULATION ONLY — AI-assisted personal hobby and learning CTL-01 concept implement matrix for settlement-003. All attachments, duty hours, and power draws are synthetic illustrative R0 declared assumptions; BG-001..015 remain UNRESOLVED, lifecycle gates G0-G7 remain not_met, sustainability remains not_assessed, and one-time BUNKER-01 construction energy is excluded. Moon/Mars earthmoving remains R0 exploratory only (not active capability sites). Owner review pending (not owner-supplied requirements).",
+  "exploratory_offworld_note": "Moon (moon-subsurface, 0.165 g vacuum) and Mars (mars-subsurface, 0.38 g thin CO2) CTL-01 earthmoving remains R0 exploratory only and is documented solely in docs/settlement-003.md; active construction_equipment capabilities are restricted to earth-subsurface and earth-surface-rural-florida.",
+  "fabricationRelease": false,
+  "farm_task_mappings": [
+    {
+      "assumed_power_draw_kw": "11.5",
+      "attachment_id": "mulcher_brush_cutter",
+      "duty_hours_per_week": "4",
+      "farm_task_id": "palmetto_scrub_clearing",
+      "mapping_id": "FARM-MAP-001",
+      "modeled_energy_kwh_per_week": "46",
+      "notes": "Synthetic R0 rural-Florida scrub-clearing duty assumption; requires unreleased auxiliary hydraulics, operator impact shielding, and thermal cooling review.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "earthmoving_bulk",
+        "grading"
+      ],
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "declared_assumption",
+      "title": "Palmetto scrub and woody understory clearing along field margins"
+    },
+    {
+      "assumed_power_draw_kw": "7.5",
+      "attachment_id": "auger",
+      "duty_hours_per_week": "2.5",
+      "farm_task_id": "fence_post_holes",
+      "mapping_id": "FARM-MAP-002",
+      "modeled_energy_kwh_per_week": "18.75",
+      "notes": "Synthetic R0 rural-Florida post-hole boring assumption; official utility locates and auxiliary hydraulic flow/torque limits remain TBD.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "trenching"
+      ],
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "declared_assumption",
+      "title": "Perimeter and paddock fence-post hole boring in sandy coastal-plain soil"
+    },
+    {
+      "assumed_power_draw_kw": "10",
+      "attachment_id": "trencher",
+      "duty_hours_per_week": "3.5",
+      "farm_task_id": "irrigation_trenching",
+      "mapping_id": "FARM-MAP-003",
+      "modeled_energy_kwh_per_week": "35",
+      "notes": "Synthetic R0 rural-Florida irrigation-trenching assumption; no agronomic claim, soil-stability assessment, or auxiliary hydraulic release.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "trenching"
+      ],
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "declared_assumption",
+      "title": "Shallow agricultural irrigation manifold and drip-header trenching"
+    },
+    {
+      "assumed_power_draw_kw": "6.5",
+      "attachment_id": "bucket",
+      "duty_hours_per_week": "3",
+      "farm_task_id": "raised_bed_shaping",
+      "mapping_id": "FARM-MAP-004",
+      "modeled_energy_kwh_per_week": "19.5",
+      "notes": "Synthetic R0 rural-Florida raised-bed earthwork assumption using BOM-ATT-002 concept bucket; no agronomic or physical suitability claimed.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "earthmoving_bulk",
+        "grading",
+        "material_transport"
+      ],
+      "source_ref": "examples/operations/synthetic-operating-handoff.json",
+      "status": "declared_assumption",
+      "title": "Raised-bed soil, compost, and mulch placement and rough shaping"
+    },
+    {
+      "assumed_power_draw_kw": "4.8",
+      "attachment_id": "pallet_forks",
+      "duty_hours_per_week": "2.5",
+      "farm_task_id": "raised_bed_shaping",
+      "mapping_id": "FARM-MAP-005",
+      "modeled_energy_kwh_per_week": "12",
+      "notes": "Synthetic R0 rural-Florida staging duty aligned with the 4.8 kW raised_bed_supply_staging assumption in synthetic-operating-handoff.json.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "lifting_heavy",
+        "material_transport"
+      ],
+      "source_ref": "examples/operations/synthetic-operating-handoff.json",
+      "status": "declared_assumption",
+      "title": "Raised-bed bulk substrate, amendment, and irrigation pallet staging"
+    },
+    {
+      "assumed_power_draw_kw": "7.5",
+      "attachment_id": "box_blade",
+      "duty_hours_per_week": "3",
+      "farm_task_id": "retention_pond_ditch_maintenance",
+      "mapping_id": "FARM-MAP-006",
+      "modeled_energy_kwh_per_week": "22.5",
+      "notes": "Synthetic R0 rural-Florida surface-drainage grading assumption; wetland/waterway setbacks and slope-stability limits remain unassessed human gates.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "grading"
+      ],
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "declared_assumption",
+      "title": "Retention-pond berm, drainage swale, and ditch-bank finish grading"
+    },
+    {
+      "assumed_power_draw_kw": "7",
+      "attachment_id": "bucket",
+      "duty_hours_per_week": "2",
+      "farm_task_id": "retention_pond_ditch_maintenance",
+      "mapping_id": "FARM-MAP-007",
+      "modeled_energy_kwh_per_week": "14",
+      "notes": "Synthetic R0 rural-Florida drainage-ditch spoil loading assumption using BOM-ATT-002 concept bucket; wet-soil bearing and buoyancy limits remain TBD.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "earthmoving_bulk",
+        "material_transport"
+      ],
+      "source_ref": "examples/operations/synthetic-agriculture-support-tasks.json",
+      "status": "declared_assumption",
+      "title": "Retention-pond sediment cleanout and ditch spoil loading"
+    },
+    {
+      "assumed_power_draw_kw": "6.2",
+      "attachment_id": "grapple",
+      "duty_hours_per_week": "3.5",
+      "farm_task_id": "hurricane_debris_cleanup",
+      "mapping_id": "FARM-MAP-008",
+      "modeled_energy_kwh_per_week": "21.7",
+      "notes": "Synthetic R0 annualized storm-season debris-cleanup assumption; physical storm response, auxiliary hydraulics, and overhead-hazard protection remain TBD.",
+      "readiness": "R0",
+      "safety_class": "S2_human_in_loop",
+      "site_id": "earth-surface-rural-florida",
+      "skills": [
+        "lifting_heavy",
+        "material_transport"
+      ],
+      "source_ref": "examples/operations/synthetic-operating-handoff.json",
+      "status": "declared_assumption",
+      "title": "Post-storm downed timber, palmetto frond, and yard debris clearing"
+    }
+  ],
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment implement-matrix --scenario examples/settlement-003/scenario.json --out examples/settlement-003/implement-matrix.json",
+  "habitable": false,
+  "lifecycle_gates_status": "G0-G7 not_met",
+  "nonHabitable": true,
+  "one_time_construction_energy_included": false,
+  "physicalValidationPerformed": false,
+  "physical_operation_authorized": false,
+  "platform_id": "OCE-CTL-01",
+  "project_id": "BUNKER-01",
+  "readiness": "R0",
+  "repo": "open-construction-equipment",
+  "scenario_id": "settlement-003",
+  "scenario_sha256": "c5ec0463af9f6ed752ff8cb39713ca837bd8c80b98f7d0114fa46f3c4c8219c6",
+  "schema": "open-construction-equipment/implement-matrix/1",
+  "schema_version": "1.0.0",
+  "simulation_only": true,
+  "summary": {
+    "attachment_count": 7,
+    "bunker_wbs_ids_cited": [
+      "BW-007",
+      "BW-008",
+      "BW-009",
+      "BW-010",
+      "BW-016"
+    ],
+    "bunker_wbs_mapping_count": 10,
+    "derived_weekly_equipment_hours_per_site": {
+      "earth-subsurface": "24",
+      "earth-surface-rural-florida": "24"
+    },
+    "farm_task_ids_covered": [
+      "fence_post_holes",
+      "hurricane_debris_cleanup",
+      "irrigation_trenching",
+      "palmetto_scrub_clearing",
+      "raised_bed_shaping",
+      "retention_pond_ditch_maintenance"
+    ],
+    "farm_task_mapping_count": 8,
+    "total_bunker_wbs_duty_hours_per_week": "24",
+    "total_bunker_wbs_energy_kwh_per_week": "180.7",
+    "total_farm_duty_hours_per_week": "24",
+    "total_farm_energy_kwh_per_week": "189.45"
+  },
+  "sustainability": "not_assessed",
+  "synthetic": true,
+  "zone_id": "fabrication-yard"
+}

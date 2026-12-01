@@ -71,9 +71,21 @@ from .settlement import (
     load_settlement_scenario,
     validate_settlement_contribution,
 )
+from .settlement_003 import (
+    PINNED_SCENARIO_V3_SHA256,
+    build_implement_matrix,
+    build_settlement_003_contribution,
+    validate_implement_matrix,
+)
 from .settlement_multisite import (
     build_settlement_multisite,
     validate_settlement_contribution_v2,
+)
+from .settlement_operations import (
+    OperationsError,
+    canonical_json_bytes as canonical_operations_bytes,
+    load_scenario as load_settlement_scenario_v3,
+    validate_contribution as validate_operations_contribution,
 )
 
 IGNORED_PARTS = {".git", ".venv", "venv", "builds", "__pycache__"}
@@ -644,6 +656,37 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_multisite_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-002 multisite/fab-schedule: {exc}")
+    implement_matrix_checked = 0
+    settlement_operations_checked = 0
+    try:
+        scenario_v3_path = root / "examples/settlement-003/scenario.json"
+        implement_matrix_path = root / "examples/settlement-003/implement-matrix.json"
+        ops_contrib_path = root / "examples/settlement-003/operations-contribution.json"
+        scenario_v3_obj, scenario_v3_sha = load_settlement_scenario_v3(scenario_v3_path)
+        if scenario_v3_sha != PINNED_SCENARIO_V3_SHA256:
+            raise ConfigError(
+                f"vendored settlement-003 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V3_SHA256}, got {scenario_v3_sha}"
+            )
+        implement_matrix_doc = build_implement_matrix(root, scenario_path=scenario_v3_path)
+        matrix_errors = validate_implement_matrix(
+            implement_matrix_doc, scenario_v3_obj, scenario_v3_sha, repo_root=root,
+        )
+        if matrix_errors:
+            raise ConfigError("; ".join(matrix_errors))
+        if implement_matrix_path.read_bytes() != canonical_operations_bytes(implement_matrix_doc):
+            raise ConfigError("examples/settlement-003/implement-matrix.json does not match deterministic emitter bytes")
+        implement_matrix_checked = 1
+        s3_matrix, s3_contrib = build_settlement_003_contribution(root, scenario_path=scenario_v3_path)
+        s3_errors = validate_operations_contribution(s3_contrib, scenario_v3_obj, scenario_v3_sha, repo_root=root)
+        if s3_errors:
+            raise ConfigError("; ".join(s3_errors))
+        if canonical_operations_bytes(s3_matrix) != implement_matrix_path.read_bytes():
+            raise ConfigError("emit-settlement-003 implement-matrix output drifted from examples/settlement-003/implement-matrix.json")
+        if ops_contrib_path.read_bytes() != canonical_operations_bytes(s3_contrib):
+            raise ConfigError("examples/settlement-003/operations-contribution.json does not match deterministic emitter bytes")
+        settlement_operations_checked = 1
+    except (ConfigError, OperationsError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-003 operations/implement-matrix: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -708,6 +751,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlementContributionChecked": settlement_contribution_checked,
         "fabScheduleChecked": fab_schedule_checked,
         "settlementMultisiteChecked": settlement_multisite_checked,
+        "implementMatrixChecked": implement_matrix_checked,
+        "settlementOperationsChecked": settlement_operations_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

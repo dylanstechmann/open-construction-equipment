@@ -466,6 +466,42 @@ def main() -> int:
             or multisite_payloads[1] != committed_fab_sched
             or multisite_payloads[2] != committed_contrib_v2):
         raise RuntimeError("settlement-multisite rollup/contribution has invalid schema, gates, pin, or committed-file drift")
+    impl_matrix_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "implement-matrix",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "implement-matrix",
+    )
+    impl_matrix_doc = json.loads(impl_matrix_payloads[0])
+    committed_impl_matrix = (ROOT / "examples/settlement-003/implement-matrix.json").read_bytes()
+    if (impl_matrix_doc["schema"] != "open-construction-equipment/implement-matrix/1"
+            or impl_matrix_doc["simulation_only"] is not True
+            or impl_matrix_doc["readiness"] != "R0"
+            or impl_matrix_doc["fabricationRelease"]
+            or impl_matrix_doc["constructionAuthorized"]
+            or not impl_matrix_doc["constructionBlocked"]
+            or not impl_matrix_doc["nonHabitable"]
+            or impl_matrix_doc["sustainability"] != "not_assessed"
+            or impl_matrix_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or impl_matrix_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not impl_matrix_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or impl_matrix_payloads[0] != committed_impl_matrix):
+        raise RuntimeError("implement-matrix has invalid schema, gates, readiness, or committed-file drift")
+    s3_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-003",
+         "--output-dir", "{output}", "--json"],
+        ("result.json", "implement-matrix.json"), "emit-settlement-003",
+    )
+    s3_contrib_doc = json.loads(s3_payloads[0])
+    committed_s3_contrib = (ROOT / "examples/settlement-003/operations-contribution.json").read_bytes()
+    if (s3_contrib_doc["schema"] != "operations-contribution/1"
+            or s3_contrib_doc["scenario_id"] != "settlement-003"
+            or s3_contrib_doc["repo"] != "open-construction-equipment"
+            or s3_contrib_doc["zone_id"] != "fabrication-yard"
+            or s3_contrib_doc["longevity_links"] != []
+            or not s3_contrib_doc["longevity_note"]
+            or s3_payloads[0] != committed_s3_contrib
+            or s3_payloads[1] != committed_impl_matrix):
+        raise RuntimeError("emit-settlement-003 has invalid schema, fields, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

@@ -85,6 +85,15 @@ from .settlement import (
     write_settlement_contribution,
     write_settlement_outputs,
 )
+from .settlement_003 import (
+    build_implement_matrix,
+    build_settlement_003_contribution,
+    canonical_json as canonical_operations_json,
+    write_implement_matrix,
+    write_implement_matrix_outputs,
+    write_operations_contribution,
+    write_settlement_003_outputs,
+)
 from .settlement_multisite import (
     build_settlement_multisite,
     write_settlement_contribution_v2,
@@ -336,6 +345,68 @@ def build_parser() -> argparse.ArgumentParser:
     )
     fab_readiness.add_argument(
         "--json", action="store_true", help="emit canonical JSON to stdout",
+    )
+    implement_matrix = subcommands.add_parser(
+        "implement-matrix",
+        help="emit deterministic R0 CTL-01 concept implement-to-task matrix for settlement-003 (simulation only)",
+    )
+    implement_matrix.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-003/scenario.json",
+        help="vendored settlement-operations-scenario/1 JSON file",
+    )
+    implement_matrix.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    implement_matrix.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    implement_matrix.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical implement-matrix/1 JSON",
+    )
+    implement_matrix.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/implement-matrix when --out is omitted)",
+    )
+    implement_matrix.add_argument(
+        "--json", action="store_true", help="emit canonical JSON to stdout",
+    )
+    emit_s3 = subcommands.add_parser(
+        "emit-settlement-003",
+        help="emit canonical settlement-003 operations-contribution/1 JSON for fabrication-yard (simulation only)",
+    )
+    emit_s3.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-003/scenario.json",
+        help="vendored settlement-operations-scenario/1 JSON file",
+    )
+    emit_s3.add_argument(
+        "--fab-schedule", type=Path, default=data_root / "examples/settlement-002/fab-schedule.json",
+        help="settlement-002 fabrication-bay schedule JSON file",
+    )
+    emit_s3.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    emit_s3.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    emit_s3.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical operations-contribution/1 JSON",
+    )
+    emit_s3.add_argument(
+        "--implement-matrix-out", type=Path, default=None,
+        help="optional explicit file path to also write canonical implement-matrix/1 JSON",
+    )
+    emit_s3.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json and implement-matrix.json (default: builds/settlement-003 when --out is omitted)",
+    )
+    emit_s3.add_argument(
+        "--json", action="store_true", help="emit canonical operations-contribution/1 JSON to stdout",
     )
     return parser
 
@@ -765,6 +836,76 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"Report: {out_path}")
                 print("CONCEPT ONLY — non_printable_full_scale_concept, slicing_applicable=false, "
                       "fabrication_release=false, construction_authorized=false.")
+            return 0
+        if args.command == "implement-matrix":
+            matrix = build_implement_matrix(
+                data_root,
+                scenario_path=args.scenario,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            out_path = None
+            result_path = None
+            if args.out is not None:
+                out_path = write_implement_matrix(matrix, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/implement-matrix"
+                result_path = write_implement_matrix_outputs(matrix, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_operations_json(matrix))
+            else:
+                summary = matrix["summary"]
+                print(
+                    f"Implement matrix {matrix['scenario_id']} ({matrix['platform_id']} / {matrix['readiness']}): "
+                    f"{summary['attachment_count']} attachments, {summary['farm_task_mapping_count']} farm mappings "
+                    f"({summary['total_farm_duty_hours_per_week']} h/wk), "
+                    f"{summary['bunker_wbs_mapping_count']} BUNKER-01 WBS mappings "
+                    f"({summary['total_bunker_wbs_duty_hours_per_week']} h/wk); "
+                    f"{matrix['bunker_human_gates']['human_gates_total']} BG gates UNRESOLVED"
+                )
+                if out_path is not None:
+                    print(f"Implement matrix: {out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
+                print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed.")
+            return 0
+        if args.command == "emit-settlement-003":
+            matrix, contribution = build_settlement_003_contribution(
+                data_root,
+                scenario_path=args.scenario,
+                fab_schedule_path=args.fab_schedule,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            contrib_out_path = None
+            matrix_out_path = None
+            result_path = None
+            dir_matrix_path = None
+            if args.out is not None:
+                contrib_out_path = write_operations_contribution(contribution, args.out)
+            if args.implement_matrix_out is not None:
+                matrix_out_path = write_implement_matrix(matrix, args.implement_matrix_out)
+            if args.output_dir is not None or (args.out is None and args.implement_matrix_out is None):
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/settlement-003"
+                result_path, dir_matrix_path = write_settlement_003_outputs(matrix, contribution, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_operations_json(contribution))
+            else:
+                print(
+                    f"Settlement {contribution['scenario_id']} ({contribution['zone_id']}): "
+                    f"{len(contribution['capabilities'])} R0 capabilities, "
+                    f"{len(contribution['tasks'])} maintenance tasks, "
+                    f"{len(contribution['longevity_links'])} longevity links"
+                )
+                if contrib_out_path is not None:
+                    print(f"Contribution: {contrib_out_path}")
+                if matrix_out_path is not None:
+                    print(f"Implement matrix: {matrix_out_path}")
+                if result_path is not None and dir_matrix_path is not None:
+                    print(f"Reports: {result_path} and {dir_matrix_path}")
+                print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
