@@ -61,7 +61,7 @@ CF_PATH = HUB_DIR / "counterfactual-cap-inc.csv"
 GANTT_V1_PATH = REPO_ROOT / "examples/settlement-006/workshop-gantt-and-power-profile.json"
 
 PINNED_GANTT_V1_BYTES = 535814
-PINNED_GANTT_V1_SHA256 = "d94bc3e5d29924f4344a62d51291723f7d770c6ee9e56aedbefa2c87e6244b80"
+PINNED_GANTT_V1_SHA256 = "d88b48e9228af6e095e99f5bd6c143f1242e275e191f99b00663692cf6cb4670"
 
 EXPECTED_S6_FAB_BAY_BY_SITE: dict[str, tuple[str, str, str]] = {
     # site_id: (capacity, allocated, remaining_full)

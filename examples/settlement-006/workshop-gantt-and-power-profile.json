@@ -4633,10 +4633,10 @@
         "sha256": "86b1d10caa1b3d91f9a72b886e94db34b03c4b8bec3fc3ad296bf32bd3f6a18e"
       },
       "habitat_resource_sandbox_phase3_allocation_json": {
-        "bytes": 1591911,
+        "bytes": 1592555,
         "path": "examples/settlement-006/allocation/allocation.json",
         "repo": "habitat-resource-sandbox",
-        "sha256": "11127cd0a0a0f653bbcb14db79ed32e3640648114fc91735d5bfc87c67a21d4e"
+        "sha256": "c0ba3a89a0501267e5c3a54ebf138d2a6adfd78c59292f9a857c6e4ace77c7c9"
       },
       "humanoid_capability_roadmap_baseline": {
         "bytes": 51697,

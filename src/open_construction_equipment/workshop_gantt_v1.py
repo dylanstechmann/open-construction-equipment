@@ -134,9 +134,10 @@ PINNED_PHASE3_S6_COUNTERFACTUAL_BYTES = 11704
 PINNED_PHASE3_S6_COUNTERFACTUAL_SHA256 = (
     "bc39b6f51908caf6dbcbe7c8473b204e8fa582f126d1e1a22d8274f9923d794f"
 )
-PINNED_PHASE3_S6_ALLOCATION_JSON_BYTES = 1591911
+# Updated Phase-5 Hub settlement-006 allocation.json read-only reference pin (Hub commit 27b8ed8c7a).
+PINNED_PHASE3_S6_ALLOCATION_JSON_BYTES = 1592555
 PINNED_PHASE3_S6_ALLOCATION_JSON_SHA256 = (
-    "11127cd0a0a0f653bbcb14db79ed32e3640648114fc91735d5bfc87c67a21d4e"
+    "c0ba3a89a0501267e5c3a54ebf138d2a6adfd78c59292f9a857c6e4ace77c7c9"
 )
 
 # Frozen Phase-2 OCE settlement-006 operations contribution pin (must remain untouched).
