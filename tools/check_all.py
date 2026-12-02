@@ -587,6 +587,21 @@ def main() -> int:
             or v2_summary["wo_ls_001_restoration_summary"]["restored_wo_ls_001_hours_per_enclosed_site_per_week"] != "5.25"
             or cap_inc_v2_payloads[0] != committed_cap_inc_v2):
         raise RuntimeError("cap-inc-fab-plan-v2 has invalid schema, gates, totals, or committed-file drift")
+    s6_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-006",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "emit-settlement-006",
+    )
+    s6_contrib_doc = json.loads(s6_payloads[0])
+    committed_s6_contrib = (ROOT / "examples/settlement-006/operations-contribution.json").read_bytes()
+    if (s6_contrib_doc["schema"] != "operations-contribution/4"
+            or s6_contrib_doc["scenario_id"] != "settlement-006"
+            or s6_contrib_doc["repo"] != "open-construction-equipment"
+            or s6_contrib_doc["zone_id"] != "fabrication-yard"
+            or s6_contrib_doc["longevity_links"] != []
+            or not s6_contrib_doc["longevity_note"]
+            or s6_payloads[0] != committed_s6_contrib):
+        raise RuntimeError("emit-settlement-006 has invalid schema, fields, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

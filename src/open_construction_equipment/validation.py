@@ -105,6 +105,16 @@ from .settlement_005_contract import (
     sha256_bytes as sha256_settlement_005_bytes,
     validate_contribution as validate_operations_contribution_v5,
 )
+from .settlement_006 import (
+    PINNED_SCENARIO_V6_SHA256,
+    build_settlement_006_contribution,
+)
+from .settlement_006_contract import (
+    ContractError as OperationsV6Error,
+    canonical_json_bytes as canonical_settlement_006_bytes,
+    load_scenario as load_settlement_scenario_v6,
+    validate_contribution as validate_operations_contribution_v6,
+)
 from .settlement_multisite import (
     build_settlement_multisite,
     validate_settlement_contribution_v2,
@@ -795,6 +805,26 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         cap_inc_fab_plan_v2_checked = 1
     except (ConfigError, OperationsV5Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-005 cap-inc-fab-plan-v2: {exc}")
+    settlement_006_checked = 0
+    try:
+        scenario_v6_path = root / "examples/settlement-006/scenario.json"
+        ops_v6_contrib_path = root / "examples/settlement-006/operations-contribution.json"
+        scenario_v6_obj, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
+        if scenario_v6_sha != PINNED_SCENARIO_V6_SHA256:
+            raise ConfigError(
+                f"vendored settlement-006 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V6_SHA256}, got {scenario_v6_sha}"
+            )
+        s6_contrib = build_settlement_006_contribution(root, scenario_path=scenario_v6_path)
+        s6_errors = validate_operations_contribution_v6(
+            s6_contrib, scenario_v6_obj, scenario_v6_sha, repo_root=root, raise_on_error=False
+        )
+        if s6_errors:
+            raise ConfigError("; ".join(s6_errors))
+        if ops_v6_contrib_path.read_bytes() != canonical_settlement_006_bytes(s6_contrib):
+            raise ConfigError("examples/settlement-006/operations-contribution.json does not match deterministic emitter bytes")
+        settlement_006_checked = 1
+    except (ConfigError, OperationsV6Error, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-006 operations contribution: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -865,6 +895,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlement004Checked": settlement_004_checked,
         "settlement005Checked": settlement_005_checked,
         "capIncFabPlanV2Checked": cap_inc_fab_plan_v2_checked,
+        "settlement006Checked": settlement_006_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

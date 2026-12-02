@@ -1,0 +1,225 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "open-construction-equipment:ctl01-construction-equipment",
+      "hours_per_week": "24",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "construction_equipment",
+      "readiness": "R0",
+      "site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida"
+      ],
+      "skills": [
+        "earthmoving_bulk",
+        "grading",
+        "lifting_heavy",
+        "material_transport",
+        "trenching"
+      ],
+      "source_ref": "examples/settlement-003/implement-matrix.json",
+      "status": "declared_assumption"
+    },
+    {
+      "capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+      "hours_per_week": "29.75",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "fabrication_bay",
+      "readiness": "R0",
+      "site_ids": [
+        "earth-underwater",
+        "orbital-station",
+        "sky-island"
+      ],
+      "skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "derived"
+    },
+    {
+      "capability_id": "open-construction-equipment:fabrication-bay-deep-space-ship",
+      "hours_per_week": "14",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "fabrication_bay",
+      "readiness": "R0",
+      "site_ids": [
+        "deep-space-ship"
+      ],
+      "skills": [
+        "additive_fabrication",
+        "machine_maintenance"
+      ],
+      "source_ref": "examples/settlement-004/cap-inc-fab-plan.json",
+      "status": "declared_assumption"
+    },
+    {
+      "capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+      "hours_per_week": "35",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "fabrication_bay",
+      "readiness": "R0",
+      "site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida"
+      ],
+      "skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "derived"
+    },
+    {
+      "capability_id": "open-construction-equipment:fabrication-bay-mars-subsurface",
+      "hours_per_week": "40.25",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "fabrication_bay",
+      "readiness": "R0",
+      "site_ids": [
+        "mars-subsurface"
+      ],
+      "skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "derived"
+    },
+    {
+      "capability_id": "open-construction-equipment:fabrication-bay-moon-subsurface",
+      "hours_per_week": "42",
+      "max_safety_class": "S2_human_in_loop",
+      "performer_class": "fabrication_bay",
+      "readiness": "R0",
+      "site_ids": [
+        "moon-subsurface"
+      ],
+      "skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "derived"
+    }
+  ],
+  "dependencies": [
+    {
+      "on_repo": "bioprinting-workbench",
+      "reason": "Sole active bio-lab repository in settlement-006; non-sterile benchtop printer fixture and enclosure coordination boundary (following retirement of the 0.82 h/wk syringe_carriage recurring print slot, preserving WO-LS-001 at its full 5.25 h/wk across enclosed sites; no sterile fluid path or biological validation is claimed)."
+    },
+    {
+      "on_repo": "follow-me-drone-agent",
+      "reason": "Yard and rural-Florida field-site aerial spot inspection, unprinted R2 drone bench/mount spares (cad/parts.json, WO-DRN-001 / WO-DRN-002; measured=false, none is a flight part), and CAP01-PART-03 calibration dock slot alignment."
+    },
+    {
+      "on_repo": "habitat-resource-sandbox",
+      "reason": "Settlement-006 operations scenario contract (settlement_006_contract.py, primary tie-break prefer_non_humanoid_stationary_first), multi-site electrical bus and crew capacity ledgers, comparative 5/5 deep-space-ship ledgers, and life-support fabrication-bay work orders (WO-LS-001 restored to full 5.25 h/wk, WO-LS-002)."
+    },
+    {
+      "on_repo": "humanoid-robotics",
+      "reason": "Supervised humanoid-concept material handoff interfaces (RI-015, RI-019, RI-020), recurring wear-part spares (WO-ROB-001, WO-ROB-002), and one-time CAP-INC-01..06 workshop queue coupling (settlement-005 baseline in examples/settlement-005/cap-inc-fab-plan-v2.json; updated settlement-006 Gantt schedule deferred to Phase 4 after Hub Phase 3)."
+    },
+    {
+      "on_repo": "rural-florida-agriculture",
+      "reason": "Rural Florida surface farm field-site (earth-surface-rural-florida) CTL-01 implement-matrix alignment (24 h/wk, 189.45 kWh/wk machine / 210.5 kWh/wk AC = 35.083333 kWh/op-day at 0.90 efficiency) and irrigation-fixture fabrication (WO-FRM-001 plus CAP-INC-03/CAP-INC-05 fixture slots)."
+    },
+    {
+      "on_repo": "uniStemCourseSimulators",
+      "reason": "Operator safety-boundary, lockout/tagout (PR-002), implement inspection (PR-006), and fabrication-bay training simulations."
+    }
+  ],
+  "disclaimer": "AI-assisted personal hobby and learning operations contribution for open-construction-equipment (settlement-006, 14-repo active portfolio, zone fabrication-yard, primary allocation tie-break policy prefer_non_humanoid_stationary_first with standard retained for legacy comparison). All OCE-CTL-01 construction_equipment capacities, fabrication_bay hours derived from examples/settlement-002/fab-schedule.json (with the retired 0.82 h/wk syringe_carriage recurring print slot dropped, restoring WO-LS-001 to its full 5.25 h/wk across enclosed sites), the compact 14 h/wk deep-space-ship zero-g additive/small-bench workshop allowance (NO heavy welding or earthmoving), and maintenance tasks are synthetic and illustrative (all OCE hardware R0 concept only). Phase 2 pins operations-contribution/4; the post-allocation settlement-006 fabrication-bay Gantt schedule is deferred to Phase 4 after Hub Phase 3 allocation. BG-001..015 remain UNRESOLVED, lifecycle gates G0-G7 remain not_met, sustainability remains not_assessed, physical_flight_ready remains false, and habitability_assessed remains false. Moon/Mars CTL-01 earthmoving remains R0 exploratory only in docs/settlement-003.md and is excluded from active construction_equipment capability sites. No flight, physical, habitation, clinical, wet-lab, agronomic, fabrication, or construction readiness is claimed.",
+  "gates": [
+    "BG-001..015 remain UNRESOLVED (human authority required; constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, acceptance_performed=false).",
+    "Lifecycle gates G0-G7 remain not_met (human_signoff_present=false, fabricationRelease=false, physical_operation_authorized=false, physicalValidationPerformed=false).",
+    "All OCE hardware platforms, CTL-01 attachments, fabrication-bay models, and workshop allowances remain R0 concept only (follow-me-drone-agent printable bench/mount parts remain unprinted R2 slicer estimates with measured=false and none is a flight part); no flight, physical, habitation, clinical, wet-lab, agronomic, fabrication, or construction readiness is claimed.",
+    "Sustainability remains not_assessed across all 9 settlement-006 sites; workshop consumable and fabricated part masses remain null (not_assessed).",
+    "All 6 pruned settlement-004 repositories are recorded read-only in scenario.retired_repos; live dependencies are restricted strictly to active settlement-006 contributing_repos, primary tie-break policy is prefer_non_humanoid_stationary_first, and the retired 0.82 h/wk syringe_carriage recurring print slot remains dropped, preserving WO-LS-001 at its full 5.25 h/wk across enclosed sites.",
+    "deep-space-ship remains in comparative_transit_ledger operations bookkeeping with a compact 14 h/wk R0 declared_assumption zero-g additive-printing and small-bench maintenance workshop allowance (machining_welding and earthmoving strictly excluded; physical_flight_ready=false, habitability_assessed=false); Moon and Mars CTL-01 earthmoving remains R0 exploratory only (docs/settlement-003.md), not active construction_equipment capability sites.",
+    "One-time BUNKER-01 construction energy (246 kWh modeled subtotal; 14 work packages and BF-006 remain null/UNKNOWN) is strictly excluded from recurring weekly operations, and one-time CAP-INC-01..06 / drone kit build hours remain separate from recurring weekly task demand (post-allocation settlement-006 Gantt schedule deferred to Phase 4 after Hub Phase 3).",
+    "Owner review of synthetic settlement-006 operations contribution pending (AI-assisted personal hobby and learning prototype; not owner-supplied requirements)."
+  ],
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment emit-settlement-006 --scenario examples/settlement-006/scenario.json --out examples/settlement-006/operations-contribution.json",
+  "longevity_links": [],
+  "longevity_note": "open-construction-equipment models conceptual earthmoving equipment (OCE-CTL-01 / BF-001), blocked BUNKER-01 work-breakdown support, multi-site fabrication/maintenance bay schedules (with the retired 0.82 h/wk syringe_carriage slot dropped, restoring WO-LS-001 to full 5.25 h/wk), and bounded zero-g workshop allowances rather than biological aging hallmarks directly; longevity evidence links with evidence_depth grades, owner_review_status annotations, and non-authorizing owner-s3-adjudication-worksheet/1 packets are authored in the active bio-lab, gene-editing-evidence, medical-research, neonatal-support-research, and training-center repositories.",
+  "repo": "open-construction-equipment",
+  "scenario_id": "settlement-006",
+  "scenario_sha256": "ede4fbba0218b1fc2a05c4cf329e0730f952c81094161a45395d13ed16e92ff8",
+  "schema": "operations-contribution/4",
+  "tasks": [
+    {
+      "hours_per_week": "5.25",
+      "longevity_hallmarks": [],
+      "required_skills": [
+        "machine_maintenance"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "derived",
+      "task_id": "open-construction-equipment:ctl01-fleet-preventive-maintenance",
+      "title": "OCE-CTL-01 (BF-001) preventive mechanical, hydraulic, and battery-isolation maintenance (WO-OCE-001 / SVC-001..SVC-020)",
+      "zone_id": "fabrication-yard"
+    },
+    {
+      "hours_per_week": "2.5",
+      "longevity_hallmarks": [],
+      "required_skills": [
+        "machine_maintenance"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida"
+      ],
+      "source_ref": "maintenance/ctl01/service-intervals.json",
+      "status": "declared_assumption",
+      "task_id": "open-construction-equipment:ctl01-implement-coupler-inspection",
+      "title": "CTL-01 quick-attach coupler, implement wear-parts, and hydraulic-line inspection (SVC-004 / SVC-010 / PR-006)",
+      "zone_id": "fabrication-yard"
+    },
+    {
+      "hours_per_week": "2",
+      "longevity_hallmarks": [],
+      "required_skills": [
+        "machine_maintenance"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_ids": [
+        "deep-space-ship"
+      ],
+      "source_ref": "examples/settlement-004/cap-inc-fab-plan.json",
+      "status": "declared_assumption",
+      "task_id": "open-construction-equipment:deep-space-workshop-printer-maintenance",
+      "title": "Deep-space zero-g enclosed additive printer, particulate containment, and compact spares-bay maintenance",
+      "zone_id": "fabrication-yard"
+    },
+    {
+      "hours_per_week": "3.5",
+      "longevity_hallmarks": [],
+      "required_skills": [
+        "machine_maintenance"
+      ],
+      "safety_class": "S2_human_in_loop",
+      "site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida"
+      ],
+      "source_ref": "examples/settlement-002/fab-schedule.json",
+      "status": "declared_assumption",
+      "task_id": "open-construction-equipment:fabrication-bay-tooling-maintenance",
+      "title": "Fabrication-bay machine-tool calibration, bench lockout inspection, and fixture maintenance",
+      "zone_id": "fabrication-yard"
+    }
+  ],
+  "zone_id": "fabrication-yard"
+}
