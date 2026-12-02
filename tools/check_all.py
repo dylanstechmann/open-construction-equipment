@@ -556,6 +556,37 @@ def main() -> int:
             or not s5_contrib_doc["longevity_note"]
             or s5_payloads[0] != committed_s5_contrib):
         raise RuntimeError("emit-settlement-005 has invalid schema, fields, or committed-file drift")
+    cap_inc_v2_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "cap-inc-fab-plan-v2",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "cap-inc-fab-plan-v2",
+    )
+    cap_inc_v2_doc = json.loads(cap_inc_v2_payloads[0])
+    committed_cap_inc_v2 = (ROOT / "examples/settlement-005/cap-inc-fab-plan-v2.json").read_bytes()
+    v2_summary = cap_inc_v2_doc["portfolio_summary"]
+    if (cap_inc_v2_doc["schema"] != "open-construction-equipment/cap-inc-fab-plan/2"
+            or cap_inc_v2_doc["scenario_id"] != "settlement-005"
+            or cap_inc_v2_doc["simulation_only"] is not True
+            or cap_inc_v2_doc["readiness"] != "R0"
+            or cap_inc_v2_doc["lifecycle_gates_status"] != "G0-G7 not_met"
+            or cap_inc_v2_doc["fabricationRelease"]
+            or cap_inc_v2_doc["constructionAuthorized"]
+            or not cap_inc_v2_doc["constructionBlocked"]
+            or not cap_inc_v2_doc["nonHabitable"]
+            or cap_inc_v2_doc["physical_flight_ready"]
+            or cap_inc_v2_doc["habitability_assessed"]
+            or cap_inc_v2_doc["sustainability"] != "not_assessed"
+            or cap_inc_v2_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or cap_inc_v2_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not cap_inc_v2_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or v2_summary["phase3_recurring_fab_bay_study_totals"]["total_allocated_fab_bay_hours_per_week"] != "48.152354"
+            or v2_summary["cap_inc_one_time_study_totals"]["roadmap_7_site_total_hours"] != "301"
+            or v2_summary["cap_inc_one_time_study_totals"]["total_hours_including_optional_deep_space_ship"] != "346"
+            or v2_summary["follow_me_drone_agent_wo_drn_001_summary"]["recurring_envelope_hours_per_site_per_week"] != "3.019618"
+            or v2_summary["follow_me_drone_agent_wo_drn_001_summary"]["one_time_commissioning_kit_setup_inclusive_hours_per_site"] != "6.569722"
+            or v2_summary["wo_ls_001_restoration_summary"]["restored_wo_ls_001_hours_per_enclosed_site_per_week"] != "5.25"
+            or cap_inc_v2_payloads[0] != committed_cap_inc_v2):
+        raise RuntimeError("cap-inc-fab-plan-v2 has invalid schema, gates, totals, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

@@ -28,6 +28,11 @@ from .cad_blender import (
     load_cad_scene,
     mesh_box,
 )
+from .cap_inc_fab_plan_v2 import (
+    PINNED_PHASE3_TASK_ASSIGNMENTS_SHA256,
+    build_cap_inc_fab_plan_v2,
+    validate_cap_inc_fab_plan_v2,
+)
 from .config import ConfigError, load_json, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input
 from .engineering import LongitudinalAnalysisInput, load_analysis_input
@@ -97,6 +102,7 @@ from .settlement_005_contract import (
     ContractError as OperationsV5Error,
     canonical_json_bytes as canonical_settlement_005_bytes,
     load_scenario as load_settlement_scenario_v5,
+    sha256_bytes as sha256_settlement_005_bytes,
     validate_contribution as validate_operations_contribution_v5,
 )
 from .settlement_multisite import (
@@ -758,6 +764,37 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_005_checked = 1
     except (ConfigError, OperationsV5Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-005 operations contribution: {exc}")
+    cap_inc_fab_plan_v2_checked = 0
+    try:
+        scenario_v5_path = root / "examples/settlement-005/scenario.json"
+        task_assignments_v5_path = root / "examples/settlement-005/allocation/task-assignments.csv"
+        cap_inc_v2_path = root / "examples/settlement-005/cap-inc-fab-plan-v2.json"
+        scenario_v5_obj, scenario_v5_sha = load_settlement_scenario_v5(scenario_v5_path)
+        if scenario_v5_sha != PINNED_SCENARIO_V5_SHA256:
+            raise ConfigError(
+                f"vendored settlement-005 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V5_SHA256}, got {scenario_v5_sha}"
+            )
+        csv_sha = sha256_settlement_005_bytes(task_assignments_v5_path.read_bytes())
+        if csv_sha != PINNED_PHASE3_TASK_ASSIGNMENTS_SHA256:
+            raise ConfigError(
+                f"vendored settlement-005 Phase-3 task-assignments.csv SHA-256 mismatch: "
+                f"expected {PINNED_PHASE3_TASK_ASSIGNMENTS_SHA256}, got {csv_sha}"
+            )
+        cap_inc_v2_doc = build_cap_inc_fab_plan_v2(
+            root,
+            scenario_path=scenario_v5_path,
+            task_assignments_path=task_assignments_v5_path,
+        )
+        v2_errors = validate_cap_inc_fab_plan_v2(cap_inc_v2_doc, scenario_v5_obj, scenario_v5_sha)
+        if v2_errors:
+            raise ConfigError("; ".join(v2_errors))
+        if cap_inc_v2_path.read_bytes() != canonical_settlement_005_bytes(cap_inc_v2_doc):
+            raise ConfigError(
+                "examples/settlement-005/cap-inc-fab-plan-v2.json does not match deterministic emitter bytes"
+            )
+        cap_inc_fab_plan_v2_checked = 1
+    except (ConfigError, OperationsV5Error, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-005 cap-inc-fab-plan-v2: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -827,6 +864,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "capIncFabPlanChecked": cap_inc_fab_plan_checked,
         "settlement004Checked": settlement_004_checked,
         "settlement005Checked": settlement_005_checked,
+        "capIncFabPlanV2Checked": cap_inc_fab_plan_v2_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

@@ -34,6 +34,12 @@ from .bunker import (
     write_bunker_outputs,
 )
 from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, write_cad_export_result
+from .cap_inc_fab_plan_v2 import (
+    build_cap_inc_fab_plan_v2,
+    canonical_json as canonical_cap_inc_fab_plan_v2_json,
+    write_cap_inc_fab_plan_v2,
+    write_cap_inc_fab_plan_v2_outputs,
+)
 from .config import ConfigError, load_json, load_mission_config, load_simulation_config
 from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
 from .engineering import calculate_static_longitudinal, load_analysis_input, write_analysis_result
@@ -535,6 +541,49 @@ def build_parser() -> argparse.ArgumentParser:
     )
     emit_s5.add_argument(
         "--json", action="store_true", help="emit canonical operations-contribution/3 JSON to stdout",
+    )
+    cap_inc_plan_v2 = subcommands.add_parser(
+        "cap-inc-fab-plan-v2",
+        help="emit deterministic settlement-005 unified Phase-3 CAP-INC and drone WO-DRN-001 workshop queue plan v2 (simulation only)",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-005/scenario.json",
+        help="vendored settlement-operations-scenario/3 JSON file",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--task-assignments", type=Path, default=data_root / "examples/settlement-005/allocation/task-assignments.csv",
+        help="vendored Phase-3 Hub task-assignments.csv file",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--fab-schedule", type=Path, default=data_root / "examples/settlement-002/fab-schedule.json",
+        help="settlement-002 fabrication-bay schedule JSON file",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--implement-matrix", type=Path, default=data_root / "examples/settlement-003/implement-matrix.json",
+        help="settlement-003 CTL-01 implement-matrix JSON file",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--deep-space-plan", type=Path, default=data_root / "examples/settlement-004/cap-inc-fab-plan.json",
+        help="settlement-004 deep-space zero-g workshop boundary source JSON file",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical cap-inc-fab-plan/2 JSON",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/cap-inc-fab-plan-v2 when --out is omitted)",
+    )
+    cap_inc_plan_v2.add_argument(
+        "--json", action="store_true", help="emit canonical cap-inc-fab-plan/2 JSON to stdout",
     )
     return parser
 
@@ -1140,6 +1189,49 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 if contrib_out_path is not None:
                     print(f"Contribution: {contrib_out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
+                print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
+            return 0
+        if args.command == "cap-inc-fab-plan-v2":
+            plan = build_cap_inc_fab_plan_v2(
+                data_root,
+                scenario_path=args.scenario,
+                task_assignments_path=args.task_assignments,
+                fab_schedule_path=args.fab_schedule,
+                implement_matrix_path=args.implement_matrix,
+                deep_space_plan_path=args.deep_space_plan,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            out_path = None
+            result_path = None
+            if args.out is not None:
+                out_path = write_cap_inc_fab_plan_v2(plan, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/cap-inc-fab-plan-v2"
+                result_path = write_cap_inc_fab_plan_v2_outputs(plan, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_cap_inc_fab_plan_v2_json(plan))
+            else:
+                summary = plan["portfolio_summary"]
+                p3 = summary["phase3_recurring_fab_bay_study_totals"]
+                cap_inc_totals = summary["cap_inc_one_time_study_totals"]
+                drone_sum = summary["follow_me_drone_agent_wo_drn_001_summary"]
+                print(
+                    f"CAP-INC fab plan v2 {plan['scenario_id']} ({summary['site_count']} sites, "
+                    f"Phase-3 fab_bay {p3['total_allocated_fab_bay_hours_per_week']} h/wk): "
+                    f"active CAP-INC {cap_inc_totals['roadmap_7_site_total_hours']} h "
+                    f"(+{cap_inc_totals['optional_deep_space_ship_hours']} h optional deep-space = "
+                    f"{cap_inc_totals['total_hours_including_optional_deep_space_ship']} h), "
+                    f"WO-DRN-001 recurring {drone_sum['recurring_envelope_hours_per_site_per_week']} h/wk "
+                    f"(headroom {drone_sum['recurring_envelope_headroom_hours_per_site_per_week']} h/wk), "
+                    f"pre-ops kit {drone_sum['one_time_commissioning_kit_setup_inclusive_hours_per_site']} h/kit, "
+                    f"WO-LS-001 restored to {summary['wo_ls_001_restoration_summary']['restored_wo_ls_001_hours_per_enclosed_site_per_week']} h/wk"
+                )
+                if out_path is not None:
+                    print(f"CAP-INC fab plan v2: {out_path}")
                 if result_path is not None:
                     print(f"Report: {result_path}")
                 print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "

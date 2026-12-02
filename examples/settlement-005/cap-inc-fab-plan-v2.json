@@ -1,0 +1,2754 @@
+{
+  "agronomic_claim_allowed": false,
+  "bunker_human_gates": {
+    "acceptance_performed": false,
+    "all_human_gates_unresolved": true,
+    "construction_authorized": false,
+    "construction_blocked": true,
+    "gate_evidence_ledger_sha256": "a8d1800b4ff605923e5f2cfe3a70ff8ff64374f57fd1633fe45ee5bb6025f958",
+    "human_gates_resolved": 0,
+    "human_gates_total": 15,
+    "non_habitable": true,
+    "project_id": "BUNKER-01",
+    "readiness_status": "BLOCKED_UNRESOLVED_HUMAN_GATES",
+    "unresolved_human_gate_ids": [
+      "BG-001",
+      "BG-002",
+      "BG-003",
+      "BG-004",
+      "BG-005",
+      "BG-006",
+      "BG-007",
+      "BG-008",
+      "BG-009",
+      "BG-010",
+      "BG-011",
+      "BG-012",
+      "BG-013",
+      "BG-014",
+      "BG-015"
+    ]
+  },
+  "component_id": "BF-001",
+  "constructionAuthorized": false,
+  "constructionBlocked": true,
+  "consumable_mass_kg": null,
+  "consumable_mass_status": "not_assessed",
+  "deep_space_workshop_allowance": {
+    "additive_printing_slot_hours_per_week": "10.5",
+    "allowed_skills": [
+      "additive_fabrication",
+      "machine_maintenance"
+    ],
+    "capability_id": "open-construction-equipment:fabrication-bay-deep-space-ship",
+    "declared_maintenance_task_hours_per_week": "2",
+    "declared_maintenance_task_id": "open-construction-equipment:deep-space-workshop-printer-maintenance",
+    "declared_maintenance_task_phase3_performer_classes": [
+      "humanoid"
+    ],
+    "earthmoving_allowed": false,
+    "excluded_skills": [
+      "earthmoving_bulk",
+      "grading",
+      "lifting_heavy",
+      "machining_welding",
+      "material_transport",
+      "trenching"
+    ],
+    "habitability_assessed": false,
+    "heavy_welding_allowed": false,
+    "hours_per_week": "14",
+    "max_safety_class": "S2_human_in_loop",
+    "notes": "Compact zero-g closed-cabin workshop allowance for deep-space-ship (comparative_transit_ledger): 14 h/wk total (2 h/day x 7) split into 10.5 h/wk enclosed zero-g additive printing and 3.5 h/wk small benchtop hand-tool/fixture servicing. In Phase-3 task-assignments.csv, humanoid-robotics:wear-part-spares-fabrication-deep-space-ship consumes 1.2 h/wk additive printing on fabrication-bay-deep-space-ship (while OCE's 2 h/wk printer-maintenance task is allocated to humanoid-deep-space-ship), leaving 12.8 h/wk total workshop headroom and 9.3 h/wk additive headroom. Strictly excludes heavy welding, open chip-generating metal cutting (machining_welding), and earthmoving/construction equipment; optional 45 h CAP-INC-01/02/03/05 requires pre-launch fabrication/cargo manifest for its 21 h machining_welding parts. Remains R0 declared_assumption with physical_flight_ready=false and habitability_assessed=false.",
+    "optional_cap_inc_hours": "45",
+    "optional_cap_inc_onboard_additive_eligible_hours": "24",
+    "optional_cap_inc_onboard_additive_only_weeks": "2.580645",
+    "optional_cap_inc_prelaunch_machining_required_hours": "21",
+    "phase3_allocated_fab_bay_hours_per_week": "1.2",
+    "phase3_allocated_fab_bay_task_ids": [
+      "humanoid-robotics:wear-part-spares-fabrication-deep-space-ship"
+    ],
+    "physical_flight_ready": false,
+    "readiness": "R0",
+    "remaining_additive_printing_headroom_hours": "9.3",
+    "remaining_weekly_headroom_hours": "12.8",
+    "site_id": "deep-space-ship",
+    "small_bench_machining_scope": "enclosed_hand_tool_and_fixture_fitment_only_no_open_chips_or_welding",
+    "small_bench_maintenance_slot_hours_per_week": "3.5",
+    "status": "declared_assumption",
+    "tier": "comparative_transit_ledger"
+  },
+  "demand_catalog": {
+    "follow_me_drone_agent_wo_drn_001_unified": {
+      "assumed_profile_id": "generic-fdm-220-0.4mm",
+      "atmospheric_site_count": 3,
+      "atmospheric_site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida",
+        "sky-island"
+      ],
+      "bom_readiness": "R0",
+      "cad_readiness": "R2",
+      "double_counting_prevented": true,
+      "measured": false,
+      "none_is_flight_part": true,
+      "notes": "Unifies OCE BAY-FAB-01 WO-DRN-001 (3.5 h/wk drone_airframe_and_mount_spares) with follow-me-drone-agent/examples/settlement-005/spares-fab-coupling-v2.json across the 3 atmospheric sites (earth-subsurface, earth-surface-rural-florida, sky-island). Recurring steady-state weekly spares (3.019618 h/wk conservative envelope -> 0.480382 h/wk remaining WO-DRN-001 headroom; duty-scaled 3.019618 Earth / 2.588244 FL / 1.509809 Sky with 0.480382 / 0.911756 / 1.990191 h/wk headroom) are reconciled SEPARATELY from the one-time pre-operations 4-part CAD commissioning kit (5.569722 h print + 4x0.25 = 1 h setup = 6.569722 h/kit, 1.877063 wk inside pre-ops 3.5 h/wk WO-DRN-001). All 4 CAD parts remain unprinted R2 estimates (measured=false, r3_printed=false, r4_tested=false, r5_released=false, none is a flight part) and all 3 BOM items remain unmodeled R0 placeholders.",
+      "oce_slot_category": "drone_airframe_and_mount_spares",
+      "oce_station_id": "BAY-FAB-01",
+      "oce_work_order_id": "WO-DRN-001",
+      "one_time_cad_commissioning_kit": {
+        "all_parts_unprinted": true,
+        "dedicated_wo_drn_001_weeks_print_only": "1.591349",
+        "dedicated_wo_drn_001_weeks_setup_inclusive": "1.877063",
+        "included_part_ids": [
+          "flex_test_bars",
+          "fit_gauge",
+          "thrust_stand",
+          "tag_enclosure"
+        ],
+        "non_atmospheric_site_policy": "zero_drone_commissioning_kit_hours",
+        "oce_job_id": "DRONE-PRINTABLE-SPARES-KIT",
+        "oce_settlement_004_delta_hours_per_kit": "1",
+        "owner_measurement_pending": true,
+        "part_count": 4,
+        "per_part_breakdown": [
+          {
+            "file": "cad/flex_test_bars.scad",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "owner_measurement_pending": true,
+            "part_id": "flex_test_bars",
+            "print_only_hours": "0.667222",
+            "r2_slicer_grams": "7.47",
+            "r2_slicer_seconds": 2402,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "sequence_order": 1,
+            "setup_hours": "0.25",
+            "setup_inclusive_bay_hours": "0.917222",
+            "status": "unprinted",
+            "title": "Test bars for a break test"
+          },
+          {
+            "file": "cad/fit_gauge.scad",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "owner_measurement_pending": true,
+            "part_id": "fit_gauge",
+            "print_only_hours": "0.636667",
+            "r2_slicer_grams": "4.68",
+            "r2_slicer_seconds": 2292,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "sequence_order": 2,
+            "setup_hours": "0.25",
+            "setup_inclusive_bay_hours": "0.886667",
+            "status": "unprinted",
+            "title": "Hole-size gauge for M2 to M4 screws"
+          },
+          {
+            "file": "cad/thrust_stand.scad",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PETG",
+            "measured": false,
+            "owner_measurement_pending": true,
+            "part_id": "thrust_stand",
+            "print_only_hours": "2.934444",
+            "r2_slicer_grams": "36.16",
+            "r2_slicer_seconds": 10564,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "sequence_order": 3,
+            "setup_hours": "0.25",
+            "setup_inclusive_bay_hours": "3.184444",
+            "status": "unprinted",
+            "title": "Thrust-stand jig"
+          },
+          {
+            "file": "cad/tag_enclosure.scad",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "owner_measurement_pending": true,
+            "part_id": "tag_enclosure",
+            "print_only_hours": "1.331389",
+            "r2_slicer_grams": "13.33",
+            "r2_slicer_seconds": 4793,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "sequence_order": 4,
+            "setup_hours": "0.25",
+            "setup_inclusive_bay_hours": "1.581389",
+            "status": "unprinted",
+            "title": "Case for the rider's tag"
+          }
+        ],
+        "print_only_hours_per_kit": "5.569722",
+        "print_only_seconds_per_kit": 20051,
+        "r2_slicer_grams_per_kit": "61.64",
+        "r3_printed": false,
+        "r4_tested": false,
+        "r5_released": false,
+        "readiness": "R2",
+        "scope": "one_time_pre_ops_bench_qualification_kit",
+        "setup_hours_per_job": "0.25",
+        "setup_hours_per_kit": "1",
+        "setup_inclusive_bay_hours_per_kit": "6.569722",
+        "setup_jobs_per_kit": 4,
+        "three_site_comparative_study_sums": {
+          "comparison_basis": "Comparative alternative atmospheric sites are evaluated individually per site and are never summed as concurrent multi-site deployments; 3-site sums are reported strictly for cross-repo conservation.",
+          "print_only_hours": "16.709167",
+          "setup_hours": "3",
+          "setup_inclusive_bay_hours": "19.709167"
+        }
+      },
+      "owner_measurement_pending": true,
+      "process": "additive_fabrication",
+      "r3_printed": false,
+      "r4_tested": false,
+      "r5_released": false,
+      "recurring_steady_state_schedule": {
+        "bom_airframe_mount_parts": [
+          {
+            "cad_modeled": false,
+            "is_flight_part": false,
+            "material_input_key": "petg_per_kg",
+            "measured": false,
+            "name": "Printed frame (PETG), from materials",
+            "nominal_grams": "150",
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "part_id": "frame_printed_petg",
+            "part_role": "airframe_petg_chassis_spare",
+            "print_hours_per_job": "10",
+            "readiness": "R0",
+            "replenishment_cycle_weeks": 8,
+            "setup_hours_per_job": "0.25",
+            "source_ref": "bom/catalog.json:frame_printed_petg",
+            "status": "unprinted",
+            "total_bay_hours_per_job": "10.25",
+            "weekly_bay_hours_baseline": "1.28125",
+            "weekly_nominal_grams_baseline": "18.75",
+            "weekly_print_only_hours_baseline": "1.25",
+            "weekly_setup_hours_baseline": "0.03125",
+            "weekly_with_waste_grams_baseline": "22.5"
+          },
+          {
+            "cad_modeled": false,
+            "is_flight_part": false,
+            "material_input_key": "petg_per_kg",
+            "measured": false,
+            "name": "Printed prop guards (set of four), from materials",
+            "nominal_grams": "30",
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "part_id": "guard_printed_set",
+            "part_role": "airframe_propeller_guard_set_spare",
+            "print_hours_per_job": "2",
+            "readiness": "R0",
+            "replenishment_cycle_weeks": 4,
+            "setup_hours_per_job": "0.25",
+            "source_ref": "bom/catalog.json:guard_printed_set",
+            "status": "unprinted",
+            "total_bay_hours_per_job": "2.25",
+            "weekly_bay_hours_baseline": "0.5625",
+            "weekly_nominal_grams_baseline": "7.5",
+            "weekly_print_only_hours_baseline": "0.5",
+            "weekly_setup_hours_baseline": "0.0625",
+            "weekly_with_waste_grams_baseline": "9"
+          },
+          {
+            "cad_modeled": false,
+            "is_flight_part": false,
+            "material_input_key": "pla_per_kg",
+            "measured": false,
+            "name": "Printed camera mount, from materials",
+            "nominal_grams": "30",
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "part_id": "cam_mount_printed",
+            "part_role": "optical_camera_mount_spare",
+            "print_hours_per_job": "2",
+            "readiness": "R0",
+            "replenishment_cycle_weeks": 4,
+            "setup_hours_per_job": "0.25",
+            "source_ref": "bom/catalog.json:cam_mount_printed",
+            "status": "unprinted",
+            "total_bay_hours_per_job": "2.25",
+            "weekly_bay_hours_baseline": "0.5625",
+            "weekly_nominal_grams_baseline": "7.5",
+            "weekly_print_only_hours_baseline": "0.5",
+            "weekly_setup_hours_baseline": "0.0625",
+            "weekly_with_waste_grams_baseline": "9"
+          }
+        ],
+        "bom_parts_count": 3,
+        "bom_weekly_bay_hours_baseline": "2.40625",
+        "bom_weekly_print_only_hours_baseline": "2.25",
+        "bom_weekly_setup_hours_baseline": "0.15625",
+        "cad_parts": [
+          {
+            "file": "cad/flex_test_bars.scad",
+            "gate": "Before any printed part is trusted",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "owner_measurement_pending": true,
+            "part_id": "flex_test_bars",
+            "part_role": "material_spool_flexural_qualification",
+            "print_hours_per_job": "0.667222",
+            "r2_slicer_grams": "7.47",
+            "r2_slicer_seconds": 2402,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "replenishment_cycle_weeks": 12,
+            "setup_hours_per_job": "0.25",
+            "status": "unprinted",
+            "title": "Test bars for a break test",
+            "total_bay_hours_per_job": "0.917222",
+            "weekly_bay_hours_baseline": "0.076435",
+            "weekly_nominal_grams_baseline": "0.6225",
+            "weekly_print_only_hours_baseline": "0.055602",
+            "weekly_setup_hours_baseline": "0.020833",
+            "weekly_with_waste_grams_baseline": "0.747"
+          },
+          {
+            "file": "cad/fit_gauge.scad",
+            "gate": "Before the thrust stand and the tag case",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "owner_measurement_pending": true,
+            "part_id": "fit_gauge",
+            "part_role": "bench_fastener_clearance_qualification",
+            "print_hours_per_job": "0.636667",
+            "r2_slicer_grams": "4.68",
+            "r2_slicer_seconds": 2292,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "replenishment_cycle_weeks": 12,
+            "setup_hours_per_job": "0.25",
+            "status": "unprinted",
+            "title": "Hole-size gauge for M2 to M4 screws",
+            "total_bay_hours_per_job": "0.886667",
+            "weekly_bay_hours_baseline": "0.073889",
+            "weekly_nominal_grams_baseline": "0.39",
+            "weekly_print_only_hours_baseline": "0.053056",
+            "weekly_setup_hours_baseline": "0.020833",
+            "weekly_with_waste_grams_baseline": "0.468"
+          },
+          {
+            "file": "cad/thrust_stand.scad",
+            "gate": "Gate 4, the bench",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PETG",
+            "measured": false,
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "owner_measurement_pending": true,
+            "part_id": "thrust_stand",
+            "part_role": "bench_motor_and_mount_qualification_jig",
+            "print_hours_per_job": "2.934444",
+            "r2_slicer_grams": "36.16",
+            "r2_slicer_seconds": 10564,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "replenishment_cycle_weeks": 12,
+            "setup_hours_per_job": "0.25",
+            "status": "unprinted",
+            "title": "Thrust-stand jig",
+            "total_bay_hours_per_job": "3.184444",
+            "weekly_bay_hours_baseline": "0.26537",
+            "weekly_nominal_grams_baseline": "3.013333",
+            "weekly_print_only_hours_baseline": "0.244537",
+            "weekly_setup_hours_baseline": "0.020833",
+            "weekly_with_waste_grams_baseline": "3.616"
+          },
+          {
+            "file": "cad/tag_enclosure.scad",
+            "gate": "Gate 4, the bench, once a tag board exists",
+            "is_flight_part": false,
+            "material_slicer_assumed": "PLA",
+            "measured": false,
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "owner_measurement_pending": true,
+            "part_id": "tag_enclosure",
+            "part_role": "rider_companion_tag_enclosure_and_mount",
+            "print_hours_per_job": "1.331389",
+            "r2_slicer_grams": "13.33",
+            "r2_slicer_seconds": 4793,
+            "r3_printed": false,
+            "r4_tested": false,
+            "r5_released": false,
+            "readiness": "R2",
+            "replenishment_cycle_weeks": 8,
+            "setup_hours_per_job": "0.25",
+            "status": "unprinted",
+            "title": "Case for the rider's tag",
+            "total_bay_hours_per_job": "1.581389",
+            "weekly_bay_hours_baseline": "0.197674",
+            "weekly_nominal_grams_baseline": "1.66625",
+            "weekly_print_only_hours_baseline": "0.166424",
+            "weekly_setup_hours_baseline": "0.03125",
+            "weekly_with_waste_grams_baseline": "1.9995"
+          }
+        ],
+        "cad_parts_count": 4,
+        "cad_weekly_bay_hours_baseline": "0.613368",
+        "cad_weekly_print_only_hours_baseline": "0.519618",
+        "cad_weekly_setup_hours_baseline": "0.09375",
+        "combined_weekly_bay_hours_baseline_per_site": "3.019618",
+        "combined_weekly_nominal_grams_baseline_per_site": "39.442083",
+        "combined_weekly_print_only_hours_baseline_per_site": "2.769618",
+        "combined_weekly_setup_hours_baseline_per_site": "0.25",
+        "combined_weekly_with_waste_grams_baseline_per_site": "47.3305",
+        "envelope_fits_within_wo_drn_001": true,
+        "envelope_headroom_within_wo_drn_001_hours_per_week": "0.480382",
+        "envelope_utilization_of_wo_drn_001_fraction": "0.862748",
+        "envelope_utilization_of_wo_drn_001_percent": "86.2748",
+        "operations_contribution_task_id": "follow-me-drone-agent:airframe-and-mount-spare-printing",
+        "per_site_duty_scaled_breakdown": [
+          {
+            "drone_flight_hours_per_week": "14",
+            "duty_scale_vs_earth_subsurface": "1",
+            "duty_scaled_headroom_hours_per_week": "0.480382",
+            "duty_scaled_hours_per_week": "3.019618",
+            "envelope_headroom_hours_per_week": "0.480382",
+            "envelope_hours_per_week": "3.019618",
+            "fits_within_wo_drn_001_slot": true,
+            "site_id": "earth-subsurface"
+          },
+          {
+            "drone_flight_hours_per_week": "12",
+            "duty_scale_vs_earth_subsurface": "0.857143",
+            "duty_scaled_headroom_hours_per_week": "0.911756",
+            "duty_scaled_hours_per_week": "2.588244",
+            "envelope_headroom_hours_per_week": "0.480382",
+            "envelope_hours_per_week": "3.019618",
+            "fits_within_wo_drn_001_slot": true,
+            "site_id": "earth-surface-rural-florida"
+          },
+          {
+            "drone_flight_hours_per_week": "7",
+            "duty_scale_vs_earth_subsurface": "0.5",
+            "duty_scaled_headroom_hours_per_week": "1.990191",
+            "duty_scaled_hours_per_week": "1.509809",
+            "envelope_headroom_hours_per_week": "0.480382",
+            "envelope_hours_per_week": "3.019618",
+            "fits_within_wo_drn_001_slot": true,
+            "site_id": "sky-island"
+          }
+        ],
+        "scope": "steady_state_weekly_replenishment",
+        "three_site_comparative_sums": {
+          "comparison_basis": "Comparative alternative atmospheric sites are evaluated individually per site and are never summed as concurrent multi-site deployments; 3-site totals are reported strictly for cross-repo conservation.",
+          "duty_scaled_hours_per_week": "7.117671",
+          "envelope_hours_per_week": "9.058854"
+        }
+      },
+      "repo": "follow-me-drone-agent",
+      "setup_hours_per_job": "0.25",
+      "source_refs": [
+        "follow-me-drone-agent:examples/settlement-005/spares-fab-coupling-v2.json",
+        "follow-me-drone-agent:cad/parts.json",
+        "follow-me-drone-agent:fabrication/readiness.json",
+        "follow-me-drone-agent:bom/catalog.json"
+      ],
+      "source_sha256": "86b1d10caa1b3d91f9a72b886e94db34b03c4b8bec3fc3ad296bf32bd3f6a18e",
+      "streams_are_mutually_exclusive_phases": true,
+      "unmodeled_bom_fdm_print_rate_g_per_hour": "15",
+      "wo_drn_001_weekly_slot_hours": "3.5"
+    },
+    "humanoid_cap_inc_increments": [
+      {
+        "additive_hours_per_site": "8",
+        "eligible_for_fabrication": false,
+        "fabrication_release": false,
+        "hours_per_site": "14",
+        "increment_id": "CAP-INC-01",
+        "machining_hours_per_site": "6",
+        "optional_deep_space_ship_applicable": true,
+        "optional_deep_space_ship_hours": "14",
+        "parts": [
+          {
+            "description": "Quick-change wrist kinematic mount and datum-alignment collar for diagnostic and calibration probes",
+            "hours_per_site": "6",
+            "hours_per_unit": "3",
+            "oce_slot_category": "humanoid_wear_parts_and_brackets",
+            "oce_work_order_id": "WO-ROB-001",
+            "part_id": "CAP01-PART-01",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "machining_welding",
+            "total_hours_across_roadmap_sites": "42",
+            "total_hours_including_optional_deep_space_ship": "48",
+            "units_per_site": 2
+          },
+          {
+            "description": "Optical microscope stage-indexing cradle and brightfield cassette registration jig",
+            "hours_per_site": "5",
+            "hours_per_unit": "2.5",
+            "oce_slot_category": "humanoid_wear_parts_and_brackets",
+            "oce_work_order_id": "WO-ROB-001",
+            "part_id": "CAP01-PART-02",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "35",
+            "total_hours_including_optional_deep_space_ship": "40",
+            "units_per_site": 2
+          },
+          {
+            "description": "Atmosphere leak-detector wand, thermal probe, and preflight airframe sensor calibration dock shroud",
+            "hours_per_site": "3",
+            "hours_per_unit": "1.5",
+            "oce_slot_category": "drone_airframe_and_mount_spares",
+            "oce_work_order_id": "WO-DRN-001",
+            "part_id": "CAP01-PART-03",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "21",
+            "total_hours_including_optional_deep_space_ship": "24",
+            "units_per_site": 2
+          }
+        ],
+        "rank": 1,
+        "readiness": "R0",
+        "settlement_003_roadmap_rank": 1,
+        "settlement_005_gap_hours_per_week": "86.5",
+        "simulation_only": true,
+        "site_count": 7,
+        "site_ids": [
+          "earth-subsurface",
+          "earth-surface-rural-florida",
+          "earth-underwater",
+          "mars-subsurface",
+          "moon-subsurface",
+          "orbital-station",
+          "sky-island"
+        ],
+        "status": "declared_assumption",
+        "sterile_fluid_path": false,
+        "target_skills": [
+          "instrument_operation"
+        ],
+        "title": "Optical, microscope, and sensor alignment & calibration probe end-effector",
+        "total_additive_hours_across_roadmap_sites": "56",
+        "total_additive_hours_including_optional_deep_space_ship": "64",
+        "total_hours_across_roadmap_sites": "98",
+        "total_hours_including_optional_deep_space_ship": "112",
+        "total_machining_hours_across_roadmap_sites": "42",
+        "total_machining_hours_including_optional_deep_space_ship": "48"
+      },
+      {
+        "additive_hours_per_site": "6",
+        "eligible_for_fabrication": false,
+        "fabrication_release": false,
+        "hours_per_site": "10",
+        "increment_id": "CAP-INC-03",
+        "machining_hours_per_site": "4",
+        "optional_deep_space_ship_applicable": true,
+        "optional_deep_space_ship_hours": "10",
+        "parts": [
+          {
+            "description": "Compliant soft-jaw elastomer finger molds and replaceable crop-harvesting gripper contact pads",
+            "hours_per_site": "6",
+            "hours_per_unit": "1.5",
+            "oce_slot_category": "humanoid_wear_parts_and_brackets",
+            "oce_work_order_id": "WO-ROB-001",
+            "part_id": "CAP03-PART-01",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "42",
+            "total_hours_including_optional_deep_space_ship": "48",
+            "units_per_site": 4
+          },
+          {
+            "description": "Lightweight shear-blade wrist carrier and CEA grow-tray indexing rail guide",
+            "hours_per_site": "4",
+            "hours_per_unit": "2",
+            "oce_slot_category": "hydroponic_and_irrigation_fixtures",
+            "oce_work_order_id": "WO-FRM-001",
+            "part_id": "CAP03-PART-02",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "machining_welding",
+            "total_hours_across_roadmap_sites": "28",
+            "total_hours_including_optional_deep_space_ship": "32",
+            "units_per_site": 2
+          }
+        ],
+        "rank": 2,
+        "readiness": "R0",
+        "settlement_003_roadmap_rank": 3,
+        "settlement_005_gap_hours_per_week": "61",
+        "simulation_only": true,
+        "site_count": 7,
+        "site_ids": [
+          "earth-subsurface",
+          "earth-surface-rural-florida",
+          "earth-underwater",
+          "mars-subsurface",
+          "moon-subsurface",
+          "orbital-station",
+          "sky-island"
+        ],
+        "status": "declared_assumption",
+        "sterile_fluid_path": false,
+        "target_skills": [
+          "planting_harvesting"
+        ],
+        "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector",
+        "total_additive_hours_across_roadmap_sites": "42",
+        "total_additive_hours_including_optional_deep_space_ship": "48",
+        "total_hours_across_roadmap_sites": "70",
+        "total_hours_including_optional_deep_space_ship": "80",
+        "total_machining_hours_across_roadmap_sites": "28",
+        "total_machining_hours_including_optional_deep_space_ship": "32"
+      },
+      {
+        "additive_hours_per_site": "7",
+        "eligible_for_fabrication": false,
+        "fabrication_release": false,
+        "hours_per_site": "14",
+        "increment_id": "CAP-INC-02",
+        "machining_hours_per_site": "7",
+        "optional_deep_space_ship_applicable": true,
+        "optional_deep_space_ship_hours": "14",
+        "parts": [
+          {
+            "description": "Machined peristaltic pump-head coupler block and dripless quick-disconnect manifold receiver",
+            "hours_per_site": "7",
+            "hours_per_unit": "3.5",
+            "oce_slot_category": "scrubber_and_pump_brackets",
+            "oce_work_order_id": "WO-LS-001",
+            "part_id": "CAP02-PART-01",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "machining_welding",
+            "total_hours_across_roadmap_sites": "42",
+            "total_hours_including_optional_deep_space_ship": "49",
+            "units_per_site": 2
+          },
+          {
+            "description": "Closed inert-fluid dosing manifold carriage and motorized pipette/syringe actuator housing",
+            "hours_per_site": "5",
+            "hours_per_unit": "2.5",
+            "oce_slot_category": "humanoid_wear_parts_and_brackets",
+            "oce_work_order_id": "WO-ROB-001",
+            "part_id": "CAP02-PART-02",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "30",
+            "total_hours_including_optional_deep_space_ship": "35",
+            "units_per_site": 2
+          },
+          {
+            "description": "Spill-containment drip tray, tubing strain-relief clips, and calibration-beaker bench nest",
+            "hours_per_site": "2",
+            "hours_per_unit": "1",
+            "oce_slot_category": "humanoid_wear_parts_and_brackets",
+            "oce_work_order_id": "WO-ROB-001",
+            "part_id": "CAP02-PART-03",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "12",
+            "total_hours_including_optional_deep_space_ship": "14",
+            "units_per_site": 2
+          }
+        ],
+        "rank": 3,
+        "readiness": "R0",
+        "settlement_003_roadmap_rank": 2,
+        "settlement_005_gap_hours_per_week": "44",
+        "simulation_only": true,
+        "site_count": 6,
+        "site_ids": [
+          "earth-subsurface",
+          "earth-underwater",
+          "mars-subsurface",
+          "moon-subsurface",
+          "orbital-station",
+          "sky-island"
+        ],
+        "status": "declared_assumption",
+        "sterile_fluid_path": false,
+        "target_skills": [
+          "liquid_handling"
+        ],
+        "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector",
+        "total_additive_hours_across_roadmap_sites": "42",
+        "total_additive_hours_including_optional_deep_space_ship": "49",
+        "total_hours_across_roadmap_sites": "84",
+        "total_hours_including_optional_deep_space_ship": "98",
+        "total_machining_hours_across_roadmap_sites": "42",
+        "total_machining_hours_including_optional_deep_space_ship": "49"
+      },
+      {
+        "additive_hours_per_site": "3",
+        "eligible_for_fabrication": false,
+        "fabrication_release": false,
+        "hours_per_site": "7",
+        "increment_id": "CAP-INC-05",
+        "machining_hours_per_site": "4",
+        "optional_deep_space_ship_applicable": true,
+        "optional_deep_space_ship_hours": "7",
+        "parts": [
+          {
+            "description": "Quick-disconnect drip-emitter wrench and irrigation valve-collar actuation tool head",
+            "hours_per_site": "4",
+            "hours_per_unit": "2",
+            "oce_slot_category": "hydroponic_and_irrigation_fixtures",
+            "oce_work_order_id": "WO-FRM-001",
+            "part_id": "CAP05-PART-01",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "machining_welding",
+            "total_hours_across_roadmap_sites": "28",
+            "total_hours_including_optional_deep_space_ship": "32",
+            "units_per_site": 2
+          },
+          {
+            "description": "Irrigation tubing flush-coupler adapter and manifold line-retention clip kit",
+            "hours_per_site": "3",
+            "hours_per_unit": "1",
+            "oce_slot_category": "hydroponic_and_irrigation_fixtures",
+            "oce_work_order_id": "WO-FRM-001",
+            "part_id": "CAP05-PART-02",
+            "part_mass_kg": null,
+            "part_mass_status": "not_assessed",
+            "process": "additive_fabrication",
+            "total_hours_across_roadmap_sites": "21",
+            "total_hours_including_optional_deep_space_ship": "24",
+            "units_per_site": 3
+          }
+        ],
+        "rank": 4,
+        "readiness": "R0",
+        "settlement_003_roadmap_rank": 5,
+        "settlement_005_gap_hours_per_week": "30",
+        "simulation_only": true,
+        "site_count": 7,
+        "site_ids": [
+          "earth-subsurface",
+          "earth-surface-rural-florida",
+          "earth-underwater",
+          "mars-subsurface",
+          "moon-subsurface",
+          "orbital-station",
+          "sky-island"
+        ],
+        "status": "declared_assumption",
+        "sterile_fluid_path": false,
+        "target_skills": [
+          "irrigation_maintenance"
+        ],
+        "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head",
+        "total_additive_hours_across_roadmap_sites": "21",
+        "total_additive_hours_including_optional_deep_space_ship": "24",
+        "total_hours_across_roadmap_sites": "49",
+        "total_hours_including_optional_deep_space_ship": "56",
+        "total_machining_hours_across_roadmap_sites": "28",
+        "total_machining_hours_including_optional_deep_space_ship": "32"
+      }
+    ]
+  },
+  "disclaimer": "SIMULATION ONLY — AI-assisted personal hobby and learning settlement-005 Phase 4.1 unified workshop fabrication queue plan (v2) for open-construction-equipment (zone fabrication-yard). Drives recurring fabrication_bay baselines across all 9 sites directly from Phase-3 examples/settlement-005/allocation/task-assignments.csv (48.152354 h/wk comparative sum; zero hardcoded settlement-003 maintenance tables), unifies WO-DRN-001 (3.5 h/wk) with follow-me-drone-agent spares-fab-coupling-v2.json (3.019618 h/wk recurring envelope -> 0.480382 h/wk headroom; duty-scaled 3.019618 Earth / 2.588244 FL / 1.509809 Sky; separately tracking the one-time setup-inclusive 4-part CAD commissioning kit at 5.569722 h print + 1 h setup = 6.569722 h/kit with zero double-counting), removes retired open-perfusion-rig (0.82 h/wk syringe_carriage dropped, restoring WO-LS-001 to full 5.25 h/wk across enclosed sites), and updates the one-time CAP-INC queue to the 4 active increments (CAP-INC-01, CAP-INC-02, CAP-INC-03, CAP-INC-05: 301 h across 7 roadmap sites; +45 h optional deep-space-ship = 346 h; retired CAP-INC-04 and CAP-INC-06 dropped). All OCE hardware remains strictly R0 concept only; BG-001..015 remain UNRESOLVED, G0-G7 remain not_met, sustainability remains not_assessed, physical_flight_ready=false, habitability_assessed=false, fabricationRelease=false, constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, and consumable/part masses remain null (not_assessed). Owner review pending (not owner-supplied requirements).",
+  "fabricationRelease": false,
+  "gates": [
+    "BG-001..015 remain UNRESOLVED (human authority required; constructionAuthorized=false, constructionBlocked=true, nonHabitable=true, acceptance_performed=false).",
+    "Lifecycle gates G0-G7 remain not_met (human_signoff_present=false, fabricationRelease=false, physical_operation_authorized=false, physicalValidationPerformed=false).",
+    "All OCE hardware, CTL-01 attachments, CAP-INC-01/02/03/05 workshop build batches, and the 14 h/wk deep-space-ship workshop allowance remain R0 concept/declared assumptions only.",
+    "follow-me-drone-agent 4 CAD parts (5.569722 h print + 4x0.25 = 1 h setup = 6.569722 h/kit) remain unprinted R2 slicer estimates (measured=false, r3_printed=false, r4_tested=false, r5_released=false, none is a flight part) and its 3 BOM printed items remain unmodeled R0 placeholders; one-time commissioning and steady-state recurring replenishment (3.019618 h/wk envelope) remain mutually exclusive phases with zero double-counting.",
+    "Retired open-perfusion-rig (0.82 h/wk syringe_carriage) and retired CAP-INC-04 / CAP-INC-06 are excluded from active settlement-005 workshop demand, restoring WO-LS-001 to its full 5.25 h/wk across all 6 enclosed sites.",
+    "deep-space-ship remains in comparative_transit_ledger bookkeeping with physical_flight_ready=false and habitability_assessed=false; heavy welding (machining_welding) and earthmoving are strictly excluded from the onboard zero-g workshop, so optional 45 h CAP-INC requires pre-launch fabrication/cargo manifest for its 21 h machining parts.",
+    "Sustainability remains not_assessed across all 9 settlement-005 sites; workshop consumable and CAP-INC fabricated part masses remain null (not_assessed).",
+    "Owner review of synthetic settlement-005 Phase 4.1 unified CAP-INC workshop queue plan v2 pending (AI-assisted personal hobby and learning prototype; not owner-supplied requirements)."
+  ],
+  "generated_by": "PYTHONPATH=src python3 -B -m open_construction_equipment cap-inc-fab-plan-v2 --scenario examples/settlement-005/scenario.json --task-assignments examples/settlement-005/allocation/task-assignments.csv --out examples/settlement-005/cap-inc-fab-plan-v2.json",
+  "habitability_assessed": false,
+  "habitable": false,
+  "lifecycle_gates_status": "G0-G7 not_met",
+  "nonHabitable": true,
+  "one_time_construction_energy_included": false,
+  "physicalValidationPerformed": false,
+  "physical_flight_ready": false,
+  "physical_operation_authorized": false,
+  "platform_id": "OCE-CTL-01",
+  "portfolio_summary": {
+    "active_fab_bay_site_count": 8,
+    "bottleneck_summary": {
+      "atmospheric_wo_drn_001_bottleneck_site": {
+        "cap_inc_wo_drn_001_duty_scaled_weeks": "3.290354",
+        "cap_inc_wo_drn_001_envelope_weeks": "6.24503",
+        "site_id": "earth-surface-rural-florida",
+        "wo_rob_001_weeks": "3.238095"
+      },
+      "fastest_enclosed_site_bay_fab_01_cap_inc": {
+        "site_id": "orbital-station",
+        "weeks": "2.696916"
+      },
+      "fastest_enclosed_site_full_headroom_cap_inc": {
+        "site_id": "moon-subsurface",
+        "weeks": "1.249546"
+      },
+      "tightest_wo_rob_001_site": {
+        "dedicated_slot_parallel_makespan_weeks": "10.605049",
+        "site_id": "moon-subsurface",
+        "wo_rob_001_serialized_weeks": "19.884467"
+      }
+    },
+    "cap_inc_one_time_study_totals": {
+      "active_increment_ids": [
+        "CAP-INC-01",
+        "CAP-INC-02",
+        "CAP-INC-03",
+        "CAP-INC-05"
+      ],
+      "active_priority_order": [
+        "CAP-INC-01",
+        "CAP-INC-03",
+        "CAP-INC-02",
+        "CAP-INC-05"
+      ],
+      "by_oce_slot_category_including_optional_deep_space_hours": {
+        "drone_airframe_and_mount_spares": "24",
+        "humanoid_wear_parts_and_brackets": "185",
+        "hydroponic_and_irrigation_fixtures": "88",
+        "scrubber_and_pump_brackets": "49"
+      },
+      "by_oce_slot_category_roadmap_7_site_hours": {
+        "drone_airframe_and_mount_spares": "21",
+        "humanoid_wear_parts_and_brackets": "161",
+        "hydroponic_and_irrigation_fixtures": "77",
+        "scrubber_and_pump_brackets": "42"
+      },
+      "enclosed_site_additive_hours": "24",
+      "enclosed_site_count": 6,
+      "enclosed_site_hours_per_site": "45",
+      "enclosed_site_machining_hours": "21",
+      "optional_deep_space_ship_additive_hours": "24",
+      "optional_deep_space_ship_hours": "45",
+      "optional_deep_space_ship_machining_hours": "21",
+      "retired_increment_ids": [
+        "CAP-INC-04",
+        "CAP-INC-06"
+      ],
+      "roadmap_7_site_additive_hours": "161",
+      "roadmap_7_site_machining_hours": "140",
+      "roadmap_7_site_total_hours": "301",
+      "rural_florida_additive_hours": "17",
+      "rural_florida_hours": "31",
+      "rural_florida_machining_hours": "14",
+      "total_additive_hours_including_optional_deep_space_ship": "185",
+      "total_hours_including_optional_deep_space_ship": "346",
+      "total_machining_hours_including_optional_deep_space_ship": "161"
+    },
+    "comparison_basis": "Comparative alternative sites are evaluated individually per site and are never summed as concurrent multi-planet deployments; multi-site study sums (48.152354 h/wk Phase-3 fabrication_bay baseline, 301 h 7-site / 346 h 8-site CAP-INC, 9.058854 h/wk envelope / 7.117671 h/wk duty-scaled recurring drone spares, 19.709167 h setup-inclusive 3-site commissioning kits) are reported strictly for cross-repository conservation.",
+    "deep_space_ship_summary": {
+      "optional_cap_inc_hours": "45",
+      "optional_cap_inc_prelaunch_machining_hours": "21",
+      "phase3_allocated_fab_bay_hours_per_week": "1.2",
+      "remaining_additive_headroom_hours_per_week": "9.3",
+      "remaining_full_headroom_hours_per_week": "12.8",
+      "workshop_weekly_capacity_hours": "14"
+    },
+    "follow_me_drone_agent_wo_drn_001_summary": {
+      "atmospheric_site_count": 3,
+      "atmospheric_site_ids": [
+        "earth-subsurface",
+        "earth-surface-rural-florida",
+        "sky-island"
+      ],
+      "bom_readiness": "R0",
+      "cad_readiness": "R2",
+      "double_counting_prevented": true,
+      "measured": false,
+      "none_is_flight_part": true,
+      "one_time_commissioning_kit_3_site_print_only_hours": "16.709167",
+      "one_time_commissioning_kit_3_site_setup_inclusive_hours": "19.709167",
+      "one_time_commissioning_kit_pre_ops_wo_drn_001_weeks": "1.877063",
+      "one_time_commissioning_kit_print_only_hours_per_site": "5.569722",
+      "one_time_commissioning_kit_setup_hours_per_site": "1",
+      "one_time_commissioning_kit_setup_inclusive_hours_per_site": "6.569722",
+      "printable_cad_part_count": 4,
+      "recurring_3_site_duty_scaled_hours_per_week": "7.117671",
+      "recurring_3_site_envelope_hours_per_week": "9.058854",
+      "recurring_duty_scaled_headroom_by_site": {
+        "earth-subsurface": "0.480382",
+        "earth-surface-rural-florida": "0.911756",
+        "sky-island": "1.990191"
+      },
+      "recurring_duty_scaled_hours_by_site": {
+        "earth-subsurface": "3.019618",
+        "earth-surface-rural-florida": "2.588244",
+        "sky-island": "1.509809"
+      },
+      "recurring_envelope_headroom_hours_per_site_per_week": "0.480382",
+      "recurring_envelope_hours_per_site_per_week": "3.019618",
+      "unmodeled_bom_part_count": 3,
+      "wo_drn_001_slot_hours_per_site_per_week": "3.5"
+    },
+    "phase3_recurring_fab_bay_study_totals": {
+      "by_site_allocated_hours_per_week": {
+        "deep-space-ship": "1.2",
+        "earth-subsurface": "8.948568",
+        "earth-surface-rural-florida": "15.019618",
+        "earth-underwater": "2.2512",
+        "mars-subsurface": "5.799548",
+        "moon-subsurface": "5.986927",
+        "orbital-station": "3.814275",
+        "satellite-platform": "0",
+        "sky-island": "5.132218"
+      },
+      "by_site_remaining_hours_per_week": {
+        "deep-space-ship": "12.8",
+        "earth-subsurface": "26.051432",
+        "earth-surface-rural-florida": "19.980382",
+        "earth-underwater": "27.4988",
+        "mars-subsurface": "34.450452",
+        "moon-subsurface": "36.013073",
+        "orbital-station": "25.935725",
+        "satellite-platform": "0",
+        "sky-island": "24.617782"
+      },
+      "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+      "source_sha256": "53bc0da4604d6d0ed819a8c43081c2b4ace4355119e4f27325ba81db85c9475f",
+      "task_assignments_row_count": 270,
+      "total_allocated_fab_bay_hours_per_week": "48.152354",
+      "total_capacity_fab_bay_hours_per_week": "255.5",
+      "total_remaining_fab_bay_hours_per_week": "207.347646"
+    },
+    "site_count": 9,
+    "wo_ls_001_restoration_summary": {
+      "enclosed_site_count": 6,
+      "enclosed_site_ids": [
+        "earth-subsurface",
+        "earth-underwater",
+        "mars-subsurface",
+        "moon-subsurface",
+        "orbital-station",
+        "sky-island"
+      ],
+      "restored_wo_ls_001_hours_per_enclosed_site_per_week": "5.25",
+      "retired_hours_per_enclosed_site_per_week": "0.82",
+      "retired_part_id": "syringe_carriage",
+      "retired_repo": "open-perfusion-rig",
+      "retired_study_sum_hours_per_week": "4.92"
+    }
+  },
+  "project_id": "BUNKER-01",
+  "readiness": "R0",
+  "repo": "open-construction-equipment",
+  "retired_from_settlement_004": {
+    "cap_inc_study_hours_delta_vs_settlement_004": "-72",
+    "retired_cap_inc_increments": [
+      {
+        "increment_id": "CAP-INC-04",
+        "previous_hours_per_site": "0",
+        "previous_site_count": 6,
+        "previous_study_sum_hours": "0",
+        "reason": "Retired with organoid-phenotyping mask-QC triage boundary in settlement-005 (0 h workshop hardware).",
+        "target_skills": [
+          "data_review_evidence"
+        ],
+        "title": "S2-to-S0 software-assisted mask-QC telemetry pre-screening boundary increment"
+      },
+      {
+        "increment_id": "CAP-INC-06",
+        "previous_hours_per_site": "12",
+        "previous_site_count": 6,
+        "previous_study_sum_hours": "72",
+        "reason": "Retired with organoid-phenotyping / open-perfusion-rig sterile_technique tasks in settlement-005 (72 h removed across 6 enclosed sites).",
+        "target_skills": [
+          "sterile_technique"
+        ],
+        "title": "Positive-pressure sterile-glovebox docking cuff & sealed-sleeve interface"
+      }
+    ],
+    "retired_recurring_slots": [
+      {
+        "affected_site_ids": [
+          "earth-subsurface",
+          "earth-underwater",
+          "mars-subsurface",
+          "moon-subsurface",
+          "orbital-station",
+          "sky-island"
+        ],
+        "part_id": "syringe_carriage",
+        "previous_hours_per_enclosed_site_per_week": "0.82",
+        "previous_study_sum_hours_per_week": "4.92",
+        "repo": "open-perfusion-rig",
+        "restored_wo_ls_001_hours_per_week": "5.25",
+        "restored_work_order_id": "WO-LS-001",
+        "retired_in_scenario": true
+      }
+    ]
+  },
+  "scenario_id": "settlement-005",
+  "scenario_sha256": "0be359efe13d7fd471f9e825d8a384507638dda0080895e984ff94ad61611217",
+  "schema": "open-construction-equipment/cap-inc-fab-plan/2",
+  "schema_version": "2.0.0",
+  "simulation_only": true,
+  "site_queues": [
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance"
+      ],
+      "atmosphere_mode": "closed_cabin_microgravity",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "10.5",
+        "bay_maint_01_hours": "3.5",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "0",
+          "WO-FRM-001": "0",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "0"
+        },
+        "source_ref": "examples/settlement-004/cap-inc-fab-plan.json",
+        "status": "declared_assumption",
+        "total_fab_bay_hours": "14"
+      },
+      "excluded_skills": [
+        "earthmoving_bulk",
+        "grading",
+        "lifting_heavy",
+        "machining_welding",
+        "material_transport",
+        "trenching"
+      ],
+      "gravity_g": 0.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "9.3",
+        "remaining_bay_maint_01_headroom": "3.5",
+        "remaining_full_site_fab_bay_headroom": "12.8",
+        "remaining_wo_drn_001_headroom_duty_scaled": "0",
+        "remaining_wo_drn_001_headroom_envelope": "0",
+        "remaining_wo_frm_001_headroom": "0",
+        "remaining_wo_ls_001_headroom": "0",
+        "remaining_wo_rob_001_headroom": "0"
+      },
+      "notes": "Compact onboard 0 g workshop allowance (14 h/wk R0 declared_assumption: 10.5 h/wk enclosed zero-g additive printing + 3.5 h/wk small benchtop maintenance). Phase-3 task-assignments.csv allocates 1.2 h/wk recurring humanoid-robotics wear-part spares to fabrication-bay-deep-space-ship (while OCE's 2 h/wk printer-maintenance task is dispatched to humanoid-deep-space-ship), leaving 12.8 h/wk full workshop headroom and 9.3 h/wk additive headroom. Heavy welding and chip-generating machining_welding are strictly excluded in closed-cabin 0 g: optional 45 h CAP-INC-01/02/03/05 contains 21 h machining_welding requiring pre-launch fabrication/cargo manifest (only the 24 h additive portion could conceptually run onboard in 2.580645 wk if 0 g qualified). physical_flight_ready=false, habitability_assessed=false.",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-deep-space-ship",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [],
+        "cap_inc_additive_hours": "0",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "0",
+          "WO-FRM-001": "0",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "0"
+        },
+        "cap_inc_machining_hours": "0",
+        "cap_inc_total_hours": "0",
+        "combined_one_time_hours_including_commissioning_kit": "0",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "24",
+        "optional_deep_space_cap_inc_hours": "45",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "21"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": null,
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": null,
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": null,
+          "WO-FRM-001": null,
+          "WO-LS-001": null,
+          "WO-ROB-001": null
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": null,
+        "cap_inc_weeks_at_full_site_headroom": null,
+        "cap_inc_weeks_within_wo_rob_001_only": null,
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": null,
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": null,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": null,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": null,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": null,
+        "ceiling_weeks_combined_at_full_site_headroom": null,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": null,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": null,
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": "2.580645"
+      },
+      "ranked_dispatch_queue_bay_fab_01": [],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "1.2",
+        "machine_maintenance_fab_bay_hours": "0",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-deep-space-ship",
+            "hours_per_week": "1.2",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-deep-space-ship",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "1.2",
+        "total_recurring_fab_bay_hours": "1.2"
+      },
+      "site_id": "deep-space-ship",
+      "tier": "comparative_transit_ledger"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "terrestrial_subsurface_enclosed",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "17.5",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "35"
+      },
+      "excluded_skills": [],
+      "gravity_g": 1.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "12.051432",
+        "remaining_bay_maint_01_headroom": "14",
+        "remaining_full_site_fab_bay_headroom": "26.051432",
+        "remaining_wo_drn_001_headroom_duty_scaled": "0.480382",
+        "remaining_wo_drn_001_headroom_envelope": "0.480382",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "2.82105"
+      },
+      "notes": "Atmospheric enclosed habitat (35 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 8.948568 h/wk recurring (2.42895 h/wk humanoid spares + 3.019618 h/wk WO-DRN-001 drone spares envelope + 3.5 h/wk maintenance), leaving 26.051432 h/wk full headroom and 12.051432 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig; WO-DRN-001 headroom 0.480382 h/wk envelope / 0.480382 h/wk duty-scaled). Active CAP-INC-01/02/03/05 require 45 h one-time; pre-ops 4-part drone CAD commissioning kit (6.569722 h setup-inclusive) runs separately in pre-ops WO-DRN-001 (1.877063 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "51.569722",
+        "drone_commissioning_kit_print_only_hours": "5.569722",
+        "drone_commissioning_kit_setup_hours": "1",
+        "drone_commissioning_kit_setup_inclusive_hours": "6.569722",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": {
+        "completion_week_index_in_wo_drn_001": 2,
+        "dedicated_wo_drn_001_slot_hours_per_week": "3.5",
+        "duration_weeks_in_wo_drn_001_print_only": "1.591349",
+        "duration_weeks_in_wo_drn_001_setup_inclusive": "1.877063",
+        "fabrication_release": false,
+        "is_flight_part": false,
+        "job_id": "DRONE-PRINTABLE-SPARES-KIT",
+        "measured": false,
+        "mutually_exclusive_with_steady_state_recurring": true,
+        "part_count": 4,
+        "print_only_hours": "5.569722",
+        "readiness": "R2",
+        "setup_hours": "1",
+        "setup_inclusive_bay_hours": "6.569722",
+        "source_repo": "follow-me-drone-agent",
+        "title": "Pre-operations 4-part R2 unprinted CAD commissioning kit (flex_test_bars, fit_gauge, thrust_stand, tag_enclosure; 4x0.25 h setup included)"
+      },
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "8.507471",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "6.24503",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "8.507471"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "3.733996",
+        "cap_inc_weeks_at_full_site_headroom": "1.727352",
+        "cap_inc_weeks_within_wo_rob_001_only": "15.951507",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "6.24503",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 9,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 5,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": 2,
+        "ceiling_weeks_within_wo_rob_001_only": 16,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "4.279136",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.979535",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": "1.591349",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": "1.877063",
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 2,
+          "duration_weeks": "1.161688",
+          "end_week_exact": "1.161688",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.829777",
+          "end_week_exact": "1.991465",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.161688",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 4,
+          "duration_weeks": "1.161688",
+          "end_week_exact": "3.153152",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.991465",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 4,
+          "duration_weeks": "0.580844",
+          "end_week_exact": "3.733996",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "3.153152",
+          "start_week_index": 4,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "3.019618",
+        "drone_printable_spares_recurring_envelope": "3.019618",
+        "humanoid_recurring_spares": "2.42895",
+        "machine_maintenance_fab_bay_hours": "3.5",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3.019618",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "follow-me-drone-agent",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "follow-me-drone-agent:airframe-and-mount-spare-printing",
+            "zone_id": "drone-ops"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "2.42895",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-earth-subsurface",
+            "zone_id": "robotics-bay"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3.5",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "open-construction-equipment",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "open-construction-equipment:fabrication-bay-tooling-maintenance",
+            "zone_id": "fabrication-yard"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "5.448568",
+        "total_recurring_fab_bay_hours": "8.948568"
+      },
+      "site_id": "earth-subsurface",
+      "tier": "priority_integrated"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "open_air_humid_subtropical",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "17.5",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "35"
+      },
+      "excluded_skills": [],
+      "gravity_g": 1.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "14.480382",
+        "remaining_bay_maint_01_headroom": "5.5",
+        "remaining_full_site_fab_bay_headroom": "19.980382",
+        "remaining_wo_drn_001_headroom_duty_scaled": "0.911756",
+        "remaining_wo_drn_001_headroom_envelope": "0.480382",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "5.25"
+      },
+      "notes": "Atmospheric terrestrial field site (35 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 15.019618 h/wk recurring (3.019618 h/wk WO-DRN-001 drone spares envelope + 12 h/wk machine_maintenance), leaving 19.980382 h/wk full headroom and 14.480382 h/wk BAY-FAB-01 headroom (WO-DRN-001 headroom 0.480382 h/wk envelope / 0.911756 h/wk duty-scaled at 2.588244 h/wk). Active CAP-INC-01/03/05 require 31 h one-time; the pre-ops 4-part drone CAD commissioning kit (6.569722 h setup-inclusive = 5.569722 h print + 1 h setup) runs separately in pre-ops WO-DRN-001 (1.877063 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "17",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "17"
+        },
+        "cap_inc_machining_hours": "14",
+        "cap_inc_total_hours": "31",
+        "combined_one_time_hours_including_commissioning_kit": "37.569722",
+        "drone_commissioning_kit_print_only_hours": "5.569722",
+        "drone_commissioning_kit_setup_hours": "1",
+        "drone_commissioning_kit_setup_inclusive_hours": "6.569722",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": {
+        "completion_week_index_in_wo_drn_001": 2,
+        "dedicated_wo_drn_001_slot_hours_per_week": "3.5",
+        "duration_weeks_in_wo_drn_001_print_only": "1.591349",
+        "duration_weeks_in_wo_drn_001_setup_inclusive": "1.877063",
+        "fabrication_release": false,
+        "is_flight_part": false,
+        "job_id": "DRONE-PRINTABLE-SPARES-KIT",
+        "measured": false,
+        "mutually_exclusive_with_steady_state_recurring": true,
+        "part_count": 4,
+        "print_only_hours": "5.569722",
+        "readiness": "R2",
+        "setup_hours": "1",
+        "setup_inclusive_bay_hours": "6.569722",
+        "source_repo": "follow-me-drone-agent",
+        "title": "Pre-operations 4-part R2 unprinted CAD commissioning kit (flex_test_bars, fit_gauge, thrust_stand, tag_enclosure; 4x0.25 h setup included)"
+      },
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-DRN-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "6.24503",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "6.24503",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "3.238095"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "2.140828",
+        "cap_inc_weeks_at_full_site_headroom": "1.551522",
+        "cap_inc_weeks_within_wo_rob_001_only": "5.904762",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "3.290354",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 7,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": 2,
+        "ceiling_weeks_within_wo_rob_001_only": 6,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "2.594526",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.880331",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": "1.591349",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": "1.877063",
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 1,
+          "duration_weeks": "0.966825",
+          "end_week_exact": "0.966825",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.69059",
+          "end_week_exact": "1.657415",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0.966825",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 3,
+          "duration_weeks": "0.483413",
+          "end_week_exact": "2.140828",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.657415",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "2.588244",
+        "drone_printable_spares_recurring_envelope": "3.019618",
+        "humanoid_recurring_spares": "0",
+        "machine_maintenance_fab_bay_hours": "12",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3.019618",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "follow-me-drone-agent",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "follow-me-drone-agent:airframe-and-mount-spare-printing",
+            "zone_id": "drone-ops"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "follow-me-drone-agent",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "follow-me-drone-agent:battery-and-propeller-maintenance",
+            "zone_id": "drone-ops"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "humanoid-robotics:actuator-seal-maintenance",
+            "zone_id": "robotics-bay"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "2.5",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "open-construction-equipment",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "open-construction-equipment:ctl01-implement-coupler-inspection",
+            "zone_id": "fabrication-yard"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-earth-terrestrial",
+            "hours_per_week": "3.5",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "open-construction-equipment",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "open-construction-equipment:fabrication-bay-tooling-maintenance",
+            "zone_id": "fabrication-yard"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "3.019618",
+        "total_recurring_fab_bay_hours": "15.019618"
+      },
+      "site_id": "earth-surface-rural-florida",
+      "tier": "terrestrial_field_site"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "pressurized_subsea_umbilical",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "12.25",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "29.75"
+      },
+      "excluded_skills": [],
+      "gravity_g": 1.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "15.2488",
+        "remaining_bay_maint_01_headroom": "12.25",
+        "remaining_full_site_fab_bay_headroom": "27.4988",
+        "remaining_wo_drn_001_headroom_duty_scaled": "3.5",
+        "remaining_wo_drn_001_headroom_envelope": "3.5",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "2.9988"
+      },
+      "notes": "Non-atmospheric enclosed habitat (29.75 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 2.2512 h/wk recurring (2.2512 h/wk humanoid spares + 0 h/wk maintenance), leaving 27.4988 h/wk full headroom and 15.2488 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig). Active CAP-INC-01/02/03/05 require 45 h one-time; no multirotor drone fleet, so WO-DRN-001 (3.5 h/wk) handles CAP01-PART-03 interior sensor-dock shrouds (3 h = 0.857143 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-compact-indoor",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "45",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "8.003201",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "0.857143",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "8.003201"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "2.951052",
+        "cap_inc_weeks_at_full_site_headroom": "1.636435",
+        "cap_inc_weeks_within_wo_rob_001_only": "15.006002",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "0.857143",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 9,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": 16,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "2.951052",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.636435",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 1,
+          "duration_weeks": "0.918105",
+          "end_week_exact": "0.918105",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.655789",
+          "end_week_exact": "1.573894",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0.918105",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 3,
+          "duration_weeks": "0.918105",
+          "end_week_exact": "2.491999",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.573894",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 3,
+          "duration_weeks": "0.459053",
+          "end_week_exact": "2.951052",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "2.491999",
+          "start_week_index": 3,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "2.2512",
+        "machine_maintenance_fab_bay_hours": "0",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+            "hours_per_week": "2.2512",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-earth-underwater",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "2.2512",
+        "total_recurring_fab_bay_hours": "2.2512"
+      },
+      "site_id": "earth-underwater",
+      "tier": "comparative_exploration"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "pressurized_thin_co2_external",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "22.75",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "40.25"
+      },
+      "excluded_skills": [],
+      "gravity_g": 0.38,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "14.700452",
+        "remaining_bay_maint_01_headroom": "19.75",
+        "remaining_full_site_fab_bay_headroom": "34.450452",
+        "remaining_wo_drn_001_headroom_duty_scaled": "3.5",
+        "remaining_wo_drn_001_headroom_envelope": "3.5",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "2.450452"
+      },
+      "notes": "Non-atmospheric enclosed habitat (40.25 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 5.799548 h/wk recurring (2.799548 h/wk humanoid spares + 3 h/wk maintenance), leaving 34.450452 h/wk full headroom and 14.700452 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig). Active CAP-INC-01/02/03/05 require 45 h one-time; no multirotor drone fleet, so WO-DRN-001 (3.5 h/wk) handles CAP01-PART-03 interior sensor-dock shrouds (3 h = 0.857143 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-mars-subsurface",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "45",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "9.794111",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "0.857143",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "9.794111"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "3.06113",
+        "cap_inc_weeks_at_full_site_headroom": "1.306224",
+        "cap_inc_weeks_within_wo_rob_001_only": "18.363959",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "0.857143",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 10,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": 19,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "3.06113",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.306224",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 1,
+          "duration_weeks": "0.952352",
+          "end_week_exact": "0.952352",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.680251",
+          "end_week_exact": "1.632603",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0.952352",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 3,
+          "duration_weeks": "0.952352",
+          "end_week_exact": "2.584955",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.632603",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 4,
+          "duration_weeks": "0.476176",
+          "end_week_exact": "3.06113",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "2.584955",
+          "start_week_index": 3,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "2.799548",
+        "machine_maintenance_fab_bay_hours": "3",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-mars-subsurface",
+            "hours_per_week": "3",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "humanoid-robotics:actuator-seal-maintenance",
+            "zone_id": "robotics-bay"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-mars-subsurface",
+            "hours_per_week": "2.799548",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-mars-subsurface",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "2.799548",
+        "total_recurring_fab_bay_hours": "5.799548"
+      },
+      "site_id": "mars-subsurface",
+      "tier": "priority_integrated"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "pressurized_vacuum_external",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "24.5",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "42"
+      },
+      "excluded_skills": [],
+      "gravity_g": 0.165,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "14.513073",
+        "remaining_bay_maint_01_headroom": "21.5",
+        "remaining_full_site_fab_bay_headroom": "36.013073",
+        "remaining_wo_drn_001_headroom_duty_scaled": "3.5",
+        "remaining_wo_drn_001_headroom_envelope": "3.5",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "2.263073"
+      },
+      "notes": "Non-atmospheric enclosed habitat (42 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 5.986927 h/wk recurring (2.986927 h/wk humanoid spares + 3 h/wk maintenance), leaving 36.013073 h/wk full headroom and 14.513073 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig). Active CAP-INC-01/02/03/05 require 45 h one-time; no multirotor drone fleet, so WO-DRN-001 (3.5 h/wk) handles CAP01-PART-03 interior sensor-dock shrouds (3 h = 0.857143 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-moon-subsurface",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "45",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "10.605049",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "0.857143",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "10.605049"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "3.100653",
+        "cap_inc_weeks_at_full_site_headroom": "1.249546",
+        "cap_inc_weeks_within_wo_rob_001_only": "19.884467",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "0.857143",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 11,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": 20,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "3.100653",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.249546",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 1,
+          "duration_weeks": "0.964648",
+          "end_week_exact": "0.964648",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.689034",
+          "end_week_exact": "1.653681",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0.964648",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 3,
+          "duration_weeks": "0.964648",
+          "end_week_exact": "2.618329",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.653681",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 4,
+          "duration_weeks": "0.482324",
+          "end_week_exact": "3.100653",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "2.618329",
+          "start_week_index": 3,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "2.986927",
+        "machine_maintenance_fab_bay_hours": "3",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-moon-subsurface",
+            "hours_per_week": "3",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "humanoid-robotics:actuator-seal-maintenance",
+            "zone_id": "robotics-bay"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-moon-subsurface",
+            "hours_per_week": "2.986927",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-moon-subsurface",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "2.986927",
+        "total_recurring_fab_bay_hours": "5.986927"
+      },
+      "site_id": "moon-subsurface",
+      "tier": "priority_integrated"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "pressurized_microgravity",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "12.25",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "29.75"
+      },
+      "excluded_skills": [],
+      "gravity_g": 0.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "16.685725",
+        "remaining_bay_maint_01_headroom": "9.25",
+        "remaining_full_site_fab_bay_headroom": "25.935725",
+        "remaining_wo_drn_001_headroom_duty_scaled": "3.5",
+        "remaining_wo_drn_001_headroom_envelope": "3.5",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "4.435725"
+      },
+      "notes": "Non-atmospheric enclosed habitat (29.75 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 3.814275 h/wk recurring (0.814275 h/wk humanoid spares + 3 h/wk maintenance), leaving 25.935725 h/wk full headroom and 16.685725 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig). Active CAP-INC-01/02/03/05 require 45 h one-time; no multirotor drone fleet, so WO-DRN-001 (3.5 h/wk) handles CAP01-PART-03 interior sensor-dock shrouds (3 h = 0.857143 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-compact-indoor",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "45",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "5.410615",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "0.857143",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "5.410615"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "2.696916",
+        "cap_inc_weeks_at_full_site_headroom": "1.735058",
+        "cap_inc_weeks_within_wo_rob_001_only": "10.144903",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "0.857143",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 6,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 3,
+        "ceiling_weeks_combined_at_full_site_headroom": 2,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": 11,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "2.696916",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "1.735058",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 1,
+          "duration_weeks": "0.839041",
+          "end_week_exact": "0.839041",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.599315",
+          "end_week_exact": "1.438355",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0.839041",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 3,
+          "duration_weeks": "0.839041",
+          "end_week_exact": "2.277396",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.438355",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 3,
+          "duration_weeks": "0.41952",
+          "end_week_exact": "2.696916",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "2.277396",
+          "start_week_index": 3,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "0.814275",
+        "machine_maintenance_fab_bay_hours": "3",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+            "hours_per_week": "3",
+            "oce_station_bucket": "BAY-MAINT-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "machine_maintenance"
+            ],
+            "task_id": "humanoid-robotics:actuator-seal-maintenance",
+            "zone_id": "robotics-bay"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+            "hours_per_week": "0.814275",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-orbital-station",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "0.814275",
+        "total_recurring_fab_bay_hours": "3.814275"
+      },
+      "site_id": "orbital-station",
+      "tier": "comparative_exploration"
+    },
+    {
+      "allowed_skills": [],
+      "atmosphere_mode": "uncrewed_or_tended_microgravity",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "0",
+        "bay_maint_01_hours": "0",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "0",
+          "WO-FRM-001": "0",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "0"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "inactive_no_local_bay",
+        "total_fab_bay_hours": "0"
+      },
+      "excluded_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "gravity_g": 0.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "0",
+        "remaining_bay_maint_01_headroom": "0",
+        "remaining_full_site_fab_bay_headroom": "0",
+        "remaining_wo_drn_001_headroom_duty_scaled": "0",
+        "remaining_wo_drn_001_headroom_envelope": "0",
+        "remaining_wo_frm_001_headroom": "0",
+        "remaining_wo_ls_001_headroom": "0",
+        "remaining_wo_rob_001_headroom": "0"
+      },
+      "notes": "Uncrewed satellite-platform hosts no local fabrication bay (0 h/wk local capacity, 0 h/wk Phase-3 fabrication_bay load, 0 h one-time build queue); any robotic wear-part spares remain external cargo-resupplied.",
+      "oce_fab_capability_profile": "none_no_local_fabrication_bay",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [],
+        "cap_inc_additive_hours": "0",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "0",
+          "WO-FRM-001": "0",
+          "WO-LS-001": "0",
+          "WO-ROB-001": "0"
+        },
+        "cap_inc_machining_hours": "0",
+        "cap_inc_total_hours": "0",
+        "combined_one_time_hours_including_commissioning_kit": "0",
+        "drone_commissioning_kit_print_only_hours": "0",
+        "drone_commissioning_kit_setup_hours": "0",
+        "drone_commissioning_kit_setup_inclusive_hours": "0",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": null,
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": null,
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": null,
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": null,
+          "WO-FRM-001": null,
+          "WO-LS-001": null,
+          "WO-ROB-001": null
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": null,
+        "cap_inc_weeks_at_full_site_headroom": null,
+        "cap_inc_weeks_within_wo_rob_001_only": null,
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": null,
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": null,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": null,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": null,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": null,
+        "ceiling_weeks_combined_at_full_site_headroom": null,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": null,
+        "ceiling_weeks_within_wo_rob_001_only": null,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": null,
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": null,
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": null,
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "0",
+        "drone_printable_spares_recurring_envelope": "0",
+        "humanoid_recurring_spares": "0",
+        "machine_maintenance_fab_bay_hours": "0",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "0",
+        "total_recurring_fab_bay_hours": "0"
+      },
+      "site_id": "satellite-platform",
+      "tier": "comparative_exploration"
+    },
+    {
+      "allowed_skills": [
+        "additive_fabrication",
+        "machine_maintenance",
+        "machining_welding"
+      ],
+      "atmosphere_mode": "high_altitude_wind_condensation",
+      "capacity_hours_per_week": {
+        "bay_fab_01_hours": "17.5",
+        "bay_maint_01_hours": "12.25",
+        "dedicated_fab_slots": {
+          "WO-DRN-001": "3.5",
+          "WO-FRM-001": "3.5",
+          "WO-LS-001": "5.25",
+          "WO-ROB-001": "5.25"
+        },
+        "source_ref": "examples/settlement-002/fab-schedule.json",
+        "status": "derived",
+        "total_fab_bay_hours": "29.75"
+      },
+      "excluded_skills": [],
+      "gravity_g": 1.0,
+      "headroom_hours_per_week": {
+        "remaining_bay_fab_01_headroom": "12.367782",
+        "remaining_bay_maint_01_headroom": "12.25",
+        "remaining_full_site_fab_bay_headroom": "24.617782",
+        "remaining_wo_drn_001_headroom_duty_scaled": "1.990191",
+        "remaining_wo_drn_001_headroom_envelope": "0.480382",
+        "remaining_wo_frm_001_headroom": "3.5",
+        "remaining_wo_ls_001_headroom": "5.25",
+        "remaining_wo_rob_001_headroom": "3.1374"
+      },
+      "notes": "Atmospheric enclosed habitat (29.75 h/wk OCE fabrication_bay; 17.5 h/wk BAY-FAB-01). Phase-3 task-assignments.csv allocates 5.132218 h/wk recurring (2.1126 h/wk humanoid spares + 3.019618 h/wk WO-DRN-001 drone spares envelope + 0 h/wk maintenance), leaving 24.617782 h/wk full headroom and 12.367782 h/wk BAY-FAB-01 headroom (WO-LS-001 restored to full 5.25 h/wk after retiring open-perfusion-rig; WO-DRN-001 headroom 0.480382 h/wk envelope / 1.990191 h/wk duty-scaled). Active CAP-INC-01/02/03/05 require 45 h one-time; pre-ops 4-part drone CAD commissioning kit (6.569722 h setup-inclusive) runs separately in pre-ops WO-DRN-001 (1.877063 wk).",
+      "oce_fab_capability_profile": "open-construction-equipment:fabrication-bay-compact-indoor",
+      "one_time_build_demand_hours": {
+        "applicable_increment_ids": [
+          "CAP-INC-01",
+          "CAP-INC-03",
+          "CAP-INC-02",
+          "CAP-INC-05"
+        ],
+        "cap_inc_additive_hours": "24",
+        "cap_inc_by_slot_work_order": {
+          "WO-DRN-001": "3",
+          "WO-FRM-001": "11",
+          "WO-LS-001": "7",
+          "WO-ROB-001": "24"
+        },
+        "cap_inc_machining_hours": "21",
+        "cap_inc_total_hours": "45",
+        "combined_one_time_hours_including_commissioning_kit": "51.569722",
+        "drone_commissioning_kit_print_only_hours": "5.569722",
+        "drone_commissioning_kit_setup_hours": "1",
+        "drone_commissioning_kit_setup_inclusive_hours": "6.569722",
+        "optional_deep_space_cap_inc_additive_hours": "0",
+        "optional_deep_space_cap_inc_hours": "0",
+        "optional_deep_space_cap_inc_machining_prelaunch_required_hours": "0"
+      },
+      "pre_ops_drone_commissioning_dispatch": {
+        "completion_week_index_in_wo_drn_001": 2,
+        "dedicated_wo_drn_001_slot_hours_per_week": "3.5",
+        "duration_weeks_in_wo_drn_001_print_only": "1.591349",
+        "duration_weeks_in_wo_drn_001_setup_inclusive": "1.877063",
+        "fabrication_release": false,
+        "is_flight_part": false,
+        "job_id": "DRONE-PRINTABLE-SPARES-KIT",
+        "measured": false,
+        "mutually_exclusive_with_steady_state_recurring": true,
+        "part_count": 4,
+        "print_only_hours": "5.569722",
+        "readiness": "R2",
+        "setup_hours": "1",
+        "setup_inclusive_bay_hours": "6.569722",
+        "source_repo": "follow-me-drone-agent",
+        "title": "Pre-operations 4-part R2 unprinted CAD commissioning kit (flex_test_bars, fit_gauge, thrust_stand, tag_enclosure; 4x0.25 h setup included)"
+      },
+      "queue_timelines": {
+        "cap_inc_dedicated_slot_bottleneck_work_order": "WO-ROB-001",
+        "cap_inc_dedicated_slot_parallel_makespan_weeks": "7.649646",
+        "cap_inc_dedicated_slot_weeks_by_work_order": {
+          "WO-DRN-001": "6.24503",
+          "WO-FRM-001": "3.142857",
+          "WO-LS-001": "1.333333",
+          "WO-ROB-001": "7.649646"
+        },
+        "cap_inc_weeks_at_bay_fab_01_headroom": "3.638486",
+        "cap_inc_weeks_at_full_site_headroom": "1.827947",
+        "cap_inc_weeks_within_wo_rob_001_only": "14.343087",
+        "cap_inc_wo_drn_001_weeks_at_duty_scaled_headroom": "1.507393",
+        "ceiling_weeks_cap_inc_at_bay_fab_01_headroom": 4,
+        "ceiling_weeks_cap_inc_at_full_site_headroom": 2,
+        "ceiling_weeks_cap_inc_dedicated_slot_parallel": 8,
+        "ceiling_weeks_combined_at_bay_fab_01_headroom": 5,
+        "ceiling_weeks_combined_at_full_site_headroom": 3,
+        "ceiling_weeks_drone_commissioning_kit_pre_ops": 2,
+        "ceiling_weeks_within_wo_rob_001_only": 15,
+        "combined_with_commissioning_kit_weeks_at_bay_fab_01_headroom": "4.169682",
+        "combined_with_commissioning_kit_weeks_at_full_site_headroom": "2.094816",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_print_only": "1.591349",
+        "drone_commissioning_kit_pre_ops_wo_drn_001_weeks_setup_inclusive": "1.877063",
+        "optional_deep_space_onboard_additive_only_weeks": null
+      },
+      "ranked_dispatch_queue_bay_fab_01": [
+        {
+          "additive_hours": "8",
+          "completion_week_index": 2,
+          "duration_weeks": "1.131973",
+          "end_week_exact": "1.131973",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-01",
+          "machining_hours": "6",
+          "rank_order": 1,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "86.5",
+          "settlement_005_gap_rank": 1,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "0",
+          "start_week_index": 1,
+          "sterile_fluid_path": false,
+          "title": "Optical, microscope, and sensor alignment & calibration probe end-effector"
+        },
+        {
+          "additive_hours": "6",
+          "completion_week_index": 2,
+          "duration_weeks": "0.808552",
+          "end_week_exact": "1.940526",
+          "fabrication_release": false,
+          "hours": "10",
+          "job_id": "CAP-INC-03",
+          "machining_hours": "4",
+          "rank_order": 2,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "61",
+          "settlement_005_gap_rank": 2,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.131973",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Compliant soft-grip crop harvesting & CEA tray-tending end-effector"
+        },
+        {
+          "additive_hours": "7",
+          "completion_week_index": 4,
+          "duration_weeks": "1.131973",
+          "end_week_exact": "3.072499",
+          "fabrication_release": false,
+          "hours": "14",
+          "job_id": "CAP-INC-02",
+          "machining_hours": "7",
+          "rank_order": 3,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "44",
+          "settlement_005_gap_rank": 3,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "1.940526",
+          "start_week_index": 2,
+          "sterile_fluid_path": false,
+          "title": "Closed inert-pipette dosing manifold & peristaltic coupler end-effector"
+        },
+        {
+          "additive_hours": "3",
+          "completion_week_index": 4,
+          "duration_weeks": "0.565987",
+          "end_week_exact": "3.638486",
+          "fabrication_release": false,
+          "hours": "7",
+          "job_id": "CAP-INC-05",
+          "machining_hours": "4",
+          "rank_order": 4,
+          "readiness": "R0",
+          "settlement_005_gap_hours_per_week": "30",
+          "settlement_005_gap_rank": 4,
+          "source_repo": "humanoid-robotics",
+          "start_week_exact": "3.072499",
+          "start_week_index": 4,
+          "sterile_fluid_path": false,
+          "title": "Quick-disconnect emitter, valve, & irrigation-tubing servicing tool head"
+        }
+      ],
+      "recurring_weekly_demand_hours": {
+        "drone_printable_spares_recurring_duty_scaled": "1.509809",
+        "drone_printable_spares_recurring_envelope": "3.019618",
+        "humanoid_recurring_spares": "2.1126",
+        "machine_maintenance_fab_bay_hours": "0",
+        "other_additive_fab_hours": "0",
+        "phase3_allocated_tasks": [
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+            "hours_per_week": "3.019618",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "follow-me-drone-agent",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "follow-me-drone-agent:airframe-and-mount-spare-printing",
+            "zone_id": "drone-ops"
+          },
+          {
+            "assigned_capability_id": "open-construction-equipment:fabrication-bay-compact-indoor",
+            "hours_per_week": "2.1126",
+            "oce_station_bucket": "BAY-FAB-01",
+            "repo": "humanoid-robotics",
+            "required_skills": [
+              "additive_fabrication"
+            ],
+            "task_id": "humanoid-robotics:wear-part-spares-fabrication-sky-island",
+            "zone_id": "robotics-bay"
+          }
+        ],
+        "source_ref": "examples/settlement-005/allocation/task-assignments.csv",
+        "total_recurring_additive_fab_hours": "5.132218",
+        "total_recurring_fab_bay_hours": "5.132218"
+      },
+      "site_id": "sky-island",
+      "tier": "comparative_exploration"
+    }
+  ],
+  "source_inputs": {
+    "cross_repo_references": {
+      "follow_me_drone_agent_spares_fab_coupling_v2": {
+        "bytes": 39723,
+        "commit": "5bf9cc7c28",
+        "path": "examples/settlement-005/spares-fab-coupling-v2.json",
+        "repo": "follow-me-drone-agent",
+        "sha256": "86b1d10caa1b3d91f9a72b886e94db34b03c4b8bec3fc3ad296bf32bd3f6a18e"
+      },
+      "habitat_resource_sandbox_phase3_allocation_json": {
+        "bytes": 1468270,
+        "commit": "77cce813e8e77cc1556fadc1c169bbdbab8464cf",
+        "path": "examples/settlement-005/allocation/allocation.json",
+        "repo": "habitat-resource-sandbox",
+        "sha256": "9fb0aadcd290c60f155ef4da096dcb9b797b63fb6bf743c3ead6e6d26f18d178"
+      },
+      "habitat_resource_sandbox_phase3_task_assignments_csv": {
+        "bytes": 72746,
+        "commit": "77cce813e8e77cc1556fadc1c169bbdbab8464cf",
+        "path": "examples/settlement-005/allocation/task-assignments.csv",
+        "repo": "habitat-resource-sandbox",
+        "sha256": "53bc0da4604d6d0ed819a8c43081c2b4ace4355119e4f27325ba81db85c9475f"
+      },
+      "humanoid_capability_roadmap_baseline": {
+        "bytes": 51697,
+        "path": "examples/settlement-003/capability-roadmap.json",
+        "repo": "humanoid-robotics",
+        "sha256": "ab1434ba09064fe0dbc0df20cedf1034f9dba9afd232d2c0e269aa2d592ebae4"
+      }
+    },
+    "local_inputs": {
+      "deep_space_workshop_source_json": {
+        "bytes": 86145,
+        "path": "examples/settlement-004/cap-inc-fab-plan.json",
+        "sha256": "6704c05aefff4eec239be8771012f593d3ed0c5de483bbde6d7ca71a32af0a40"
+      },
+      "fab_schedule_json": {
+        "bytes": 113438,
+        "path": "examples/settlement-002/fab-schedule.json",
+        "sha256": "154a30339c26320c7b6b5c350d41e51c75ad6d8dbe804d360677f72a126d973a"
+      },
+      "implement_matrix_json": {
+        "bytes": 23784,
+        "path": "examples/settlement-003/implement-matrix.json",
+        "sha256": "86448e2cfa7bc9416226ab2d250af4ea3178d2a084b51a44dfb7ec0409190cc0"
+      },
+      "phase3_task_assignments_csv": {
+        "bytes": 72746,
+        "path": "examples/settlement-005/allocation/task-assignments.csv",
+        "sha256": "53bc0da4604d6d0ed819a8c43081c2b4ace4355119e4f27325ba81db85c9475f"
+      },
+      "scenario_json": {
+        "bytes": 15581,
+        "path": "examples/settlement-005/scenario.json",
+        "sha256": "0be359efe13d7fd471f9e825d8a384507638dda0080895e984ff94ad61611217"
+      }
+    }
+  },
+  "sustainability": "not_assessed",
+  "synthetic": true,
+  "zone_id": "fabrication-yard"
+}

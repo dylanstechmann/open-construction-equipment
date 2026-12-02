@@ -349,6 +349,13 @@ class Settlement005Tests(unittest.TestCase):
             [
                 "examples/settlement-005/scenario.json",
                 "examples/settlement-005/operations-contribution.json",
+                "examples/settlement-005/cap-inc-fab-plan-v2.json",
+            ],
+        )
+        self.assertEqual(
+            data_files["share/open-construction-equipment/examples/settlement-005/allocation"],
+            [
+                "examples/settlement-005/allocation/task-assignments.csv",
             ],
         )
         for patterns in data_files.values():
