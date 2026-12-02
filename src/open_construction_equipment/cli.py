@@ -127,6 +127,12 @@ from .settlement_multisite import (
     write_settlement_multisite_outputs,
 )
 from .validation import validate_repository
+from .workshop_gantt_v1 import (
+    build_workshop_gantt_v1,
+    canonical_json as canonical_workshop_gantt_v1_json,
+    write_workshop_gantt_v1,
+    write_workshop_gantt_v1_outputs,
+)
 
 
 def _emit(data: Any, as_json: bool) -> None:
@@ -629,6 +635,61 @@ def build_parser() -> argparse.ArgumentParser:
     )
     emit_s6.add_argument(
         "--json", action="store_true", help="emit canonical operations-contribution/4 JSON to stdout",
+    )
+    workshop_gantt = subcommands.add_parser(
+        "workshop-gantt-v1",
+        help="emit deterministic settlement-006 workshop Gantt, slot-resolved power profile, and CTL-01 reconciliation (simulation only)",
+    )
+    workshop_gantt.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-006/scenario.json",
+        help="vendored settlement-operations-scenario/4 JSON file",
+    )
+    workshop_gantt.add_argument(
+        "--task-assignments", type=Path, default=data_root / "examples/settlement-006/hub/task-assignments.csv",
+        help="vendored Phase-3 Hub settlement-006 task-assignments.csv file",
+    )
+    workshop_gantt.add_argument(
+        "--site-summary", type=Path, default=data_root / "examples/settlement-006/hub/site-summary.csv",
+        help="vendored Phase-3 Hub settlement-006 site-summary.csv file",
+    )
+    workshop_gantt.add_argument(
+        "--counterfactual-cap-inc", type=Path, default=data_root / "examples/settlement-006/hub/counterfactual-cap-inc.csv",
+        help="vendored Phase-3 Hub settlement-006 counterfactual-cap-inc.csv file",
+    )
+    workshop_gantt.add_argument(
+        "--fab-schedule", type=Path, default=data_root / "examples/settlement-002/fab-schedule.json",
+        help="settlement-002 fabrication-bay schedule JSON file",
+    )
+    workshop_gantt.add_argument(
+        "--implement-matrix", type=Path, default=data_root / "examples/settlement-003/implement-matrix.json",
+        help="settlement-003 CTL-01 implement-matrix JSON file",
+    )
+    workshop_gantt.add_argument(
+        "--operating-handoff", type=Path, default=data_root / "examples/operations/synthetic-operating-handoff.json",
+        help="OCE-CTL-01 baseline operating-handoff JSON file",
+    )
+    workshop_gantt.add_argument(
+        "--deep-space-plan", type=Path, default=data_root / "examples/settlement-004/cap-inc-fab-plan.json",
+        help="settlement-004 deep-space zero-g workshop boundary source JSON file",
+    )
+    workshop_gantt.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    workshop_gantt.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    workshop_gantt.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical workshop-gantt-and-power-profile/1 JSON",
+    )
+    workshop_gantt.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/workshop-gantt-v1 when --out is omitted)",
+    )
+    workshop_gantt.add_argument(
+        "--json", action="store_true", help="emit canonical workshop-gantt-and-power-profile/1 JSON to stdout",
     )
     return parser
 
@@ -1314,6 +1375,50 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if result_path is not None:
                     print(f"Report: {result_path}")
                 print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
+            return 0
+        if args.command == "workshop-gantt-v1":
+            doc = build_workshop_gantt_v1(
+                data_root,
+                scenario_path=args.scenario,
+                task_assignments_path=args.task_assignments,
+                site_summary_path=args.site_summary,
+                counterfactual_path=args.counterfactual_cap_inc,
+                fab_schedule_path=args.fab_schedule,
+                implement_matrix_path=args.implement_matrix,
+                operating_handoff_path=args.operating_handoff,
+                deep_space_plan_path=args.deep_space_plan,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            out_path = None
+            result_path = None
+            if args.out is not None:
+                out_path = write_workshop_gantt_v1(doc, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/workshop-gantt-v1"
+                result_path = write_workshop_gantt_v1_outputs(doc, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_workshop_gantt_v1_json(doc))
+            else:
+                p3 = doc["phase3_hub_reconciliation"]["phase3_recurring_fab_bay_study_totals"]
+                storm = doc["daily_electrical_and_thermal_profiles"]["florida_storm_window_verification"]
+                ctl = doc["florida_ctl01_energy_reconciliation"]["oce_full_attachment_rural_florida_duty"]
+                gantt_sum = doc["portfolio_summary"]["gantt_makespan_summary_across_7_roadmap_sites"]
+                print(
+                    f"Workshop Gantt v1 {doc['scenario_id']} (Phase-3 fab_bay "
+                    f"{p3['total_allocated_fab_bay_hours_per_week']} h/wk invariant, 0 displacement): "
+                    f"pooled {gantt_sum['pooled_min_integer_weeks']}-{gantt_sum['pooled_max_integer_weeks']} wk vs "
+                    f"dedicated {gantt_sum['dedicated_min_integer_weeks']}-{gantt_sum['dedicated_max_integer_weeks']} wk, "
+                    f"FL workshop ends {storm['workshop_last_slot_end_clock']} ({storm['workshop_storm_shed_kwh']} kWh storm shed), "
+                    f"FL CTL-01 {ctl['ac_charger_input_kwh_per_op_day']} kWh/op-day reconciled"
+                )
+                if out_path is not None:
+                    print(f"Workshop Gantt v1: {out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
+                print("SIMULATION ONLY — R0 concept only, physical_fabrication_completed=false, "
+                      "synthetic_illustrative_only=true, G0-G7 not_met, BG-001..015 UNRESOLVED, "
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:

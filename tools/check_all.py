@@ -602,6 +602,39 @@ def main() -> int:
             or not s6_contrib_doc["longevity_note"]
             or s6_payloads[0] != committed_s6_contrib):
         raise RuntimeError("emit-settlement-006 has invalid schema, fields, or committed-file drift")
+    wg_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "workshop-gantt-v1",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "workshop-gantt-v1",
+    )
+    wg_doc = json.loads(wg_payloads[0])
+    committed_wg = (ROOT / "examples/settlement-006/workshop-gantt-and-power-profile.json").read_bytes()
+    wg_p3 = wg_doc["phase3_hub_reconciliation"]
+    wg_storm = wg_doc["daily_electrical_and_thermal_profiles"]["florida_storm_window_verification"]
+    wg_ctl = wg_doc["florida_ctl01_energy_reconciliation"]
+    if (wg_doc["schema"] != "open-construction-equipment/workshop-gantt-and-power-profile/1"
+            or wg_doc["scenario_id"] != "settlement-006"
+            or wg_doc["readiness"] != "R0"
+            or wg_doc["physical_fabrication_completed"] is not False
+            or wg_doc["synthetic_illustrative_only"] is not True
+            or wg_doc["simulation_only"] is not True
+            or wg_doc["fabricationRelease"]
+            or wg_doc["constructionAuthorized"]
+            or not wg_doc["constructionBlocked"]
+            or not wg_doc["nonHabitable"]
+            or wg_doc["bunker_gates_status"] != "BG-001..015 UNRESOLVED"
+            or wg_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or wg_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not wg_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or wg_p3["phase3_recurring_fab_bay_study_totals"]["total_allocated_fab_bay_hours_per_week"] != "80.652354"
+            or not wg_p3["counterfactual_invariance"]["zero_fabrication_bay_to_humanoid_displacement"]
+            or not wg_storm["avoids_1500_1900_storm_window"]
+            or wg_storm["workshop_last_slot_end_clock"] != "14:10"
+            or wg_storm["workshop_storm_shed_kwh"] != "0"
+            or wg_ctl["oce_full_attachment_rural_florida_duty"]["ac_charger_input_kwh_per_op_day"] != "35.083333"
+            or wg_ctl["rfa_midday_solar_and_overnight_split"]["overnight_split_topup"]["energy_kwh_per_op_day"] != "23.083333"
+            or wg_payloads[0] != committed_wg):
+        raise RuntimeError("workshop-gantt-v1 has invalid schema, gates, invariants, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

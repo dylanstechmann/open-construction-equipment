@@ -113,7 +113,15 @@ from .settlement_006_contract import (
     ContractError as OperationsV6Error,
     canonical_json_bytes as canonical_settlement_006_bytes,
     load_scenario as load_settlement_scenario_v6,
+    sha256_bytes as sha256_settlement_006_bytes,
     validate_contribution as validate_operations_contribution_v6,
+)
+from .workshop_gantt_v1 import (
+    PINNED_PHASE3_S6_COUNTERFACTUAL_SHA256,
+    PINNED_PHASE3_S6_SITE_SUMMARY_SHA256,
+    PINNED_PHASE3_S6_TASK_ASSIGNMENTS_SHA256,
+    build_workshop_gantt_v1,
+    validate_workshop_gantt_v1,
 )
 from .settlement_multisite import (
     build_settlement_multisite,
@@ -825,6 +833,45 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_006_checked = 1
     except (ConfigError, OperationsV6Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-006 operations contribution: {exc}")
+    workshop_gantt_v1_checked = 0
+    try:
+        scenario_v6_path = root / "examples/settlement-006/scenario.json"
+        ta_v6_path = root / "examples/settlement-006/hub/task-assignments.csv"
+        ss_v6_path = root / "examples/settlement-006/hub/site-summary.csv"
+        cf_v6_path = root / "examples/settlement-006/hub/counterfactual-cap-inc.csv"
+        gantt_v1_path = root / "examples/settlement-006/workshop-gantt-and-power-profile.json"
+        scenario_v6_obj, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
+        if scenario_v6_sha != PINNED_SCENARIO_V6_SHA256:
+            raise ConfigError(
+                f"vendored settlement-006 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V6_SHA256}, got {scenario_v6_sha}"
+            )
+        for label, csv_path, expected_sha in (
+            ("hub/task-assignments.csv", ta_v6_path, PINNED_PHASE3_S6_TASK_ASSIGNMENTS_SHA256),
+            ("hub/site-summary.csv", ss_v6_path, PINNED_PHASE3_S6_SITE_SUMMARY_SHA256),
+            ("hub/counterfactual-cap-inc.csv", cf_v6_path, PINNED_PHASE3_S6_COUNTERFACTUAL_SHA256),
+        ):
+            actual_sha = sha256_settlement_006_bytes(csv_path.read_bytes())
+            if actual_sha != expected_sha:
+                raise ConfigError(
+                    f"vendored settlement-006 {label} SHA-256 mismatch: expected {expected_sha}, got {actual_sha}"
+                )
+        gantt_v1_doc = build_workshop_gantt_v1(
+            root,
+            scenario_path=scenario_v6_path,
+            task_assignments_path=ta_v6_path,
+            site_summary_path=ss_v6_path,
+            counterfactual_path=cf_v6_path,
+        )
+        gantt_errors = validate_workshop_gantt_v1(gantt_v1_doc, scenario_v6_obj, scenario_v6_sha)
+        if gantt_errors:
+            raise ConfigError("; ".join(gantt_errors))
+        if gantt_v1_path.read_bytes() != canonical_settlement_006_bytes(gantt_v1_doc):
+            raise ConfigError(
+                "examples/settlement-006/workshop-gantt-and-power-profile.json does not match deterministic emitter bytes"
+            )
+        workshop_gantt_v1_checked = 1
+    except (ConfigError, OperationsV6Error, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-006 workshop-gantt-v1: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -896,6 +943,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlement005Checked": settlement_005_checked,
         "capIncFabPlanV2Checked": cap_inc_fab_plan_v2_checked,
         "settlement006Checked": settlement_006_checked,
+        "workshopGanttV1Checked": workshop_gantt_v1_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

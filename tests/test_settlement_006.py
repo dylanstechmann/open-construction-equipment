@@ -365,6 +365,15 @@ class Settlement006Tests(unittest.TestCase):
             [
                 "examples/settlement-006/scenario.json",
                 "examples/settlement-006/operations-contribution.json",
+                "examples/settlement-006/workshop-gantt-and-power-profile.json",
+            ],
+        )
+        self.assertEqual(
+            data_files["share/open-construction-equipment/examples/settlement-006/hub"],
+            [
+                "examples/settlement-006/hub/task-assignments.csv",
+                "examples/settlement-006/hub/site-summary.csv",
+                "examples/settlement-006/hub/counterfactual-cap-inc.csv",
             ],
         )
         for patterns in data_files.values():
