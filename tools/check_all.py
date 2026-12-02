@@ -502,6 +502,45 @@ def main() -> int:
             or s3_payloads[0] != committed_s3_contrib
             or s3_payloads[1] != committed_impl_matrix):
         raise RuntimeError("emit-settlement-003 has invalid schema, fields, or committed-file drift")
+    cap_inc_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "cap-inc-fab-plan",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "cap-inc-fab-plan",
+    )
+    cap_inc_doc = json.loads(cap_inc_payloads[0])
+    committed_cap_inc = (ROOT / "examples/settlement-004/cap-inc-fab-plan.json").read_bytes()
+    if (cap_inc_doc["schema"] != "open-construction-equipment/cap-inc-fab-plan/1"
+            or cap_inc_doc["scenario_id"] != "settlement-004"
+            or cap_inc_doc["simulation_only"] is not True
+            or cap_inc_doc["readiness"] != "R0"
+            or cap_inc_doc["fabricationRelease"]
+            or cap_inc_doc["constructionAuthorized"]
+            or not cap_inc_doc["constructionBlocked"]
+            or not cap_inc_doc["nonHabitable"]
+            or cap_inc_doc["physical_flight_ready"]
+            or cap_inc_doc["habitability_assessed"]
+            or cap_inc_doc["sustainability"] != "not_assessed"
+            or cap_inc_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or cap_inc_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not cap_inc_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or cap_inc_payloads[0] != committed_cap_inc):
+        raise RuntimeError("cap-inc-fab-plan has invalid schema, gates, readiness, or committed-file drift")
+    s4_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-004",
+         "--output-dir", "{output}", "--json"],
+        ("result.json", "cap-inc-fab-plan.json"), "emit-settlement-004",
+    )
+    s4_contrib_doc = json.loads(s4_payloads[0])
+    committed_s4_contrib = (ROOT / "examples/settlement-004/operations-contribution.json").read_bytes()
+    if (s4_contrib_doc["schema"] != "operations-contribution/2"
+            or s4_contrib_doc["scenario_id"] != "settlement-004"
+            or s4_contrib_doc["repo"] != "open-construction-equipment"
+            or s4_contrib_doc["zone_id"] != "fabrication-yard"
+            or s4_contrib_doc["longevity_links"] != []
+            or not s4_contrib_doc["longevity_note"]
+            or s4_payloads[0] != committed_s4_contrib
+            or s4_payloads[1] != committed_cap_inc):
+        raise RuntimeError("emit-settlement-004 has invalid schema, fields, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

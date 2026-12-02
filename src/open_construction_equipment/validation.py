@@ -77,6 +77,18 @@ from .settlement_003 import (
     build_settlement_003_contribution,
     validate_implement_matrix,
 )
+from .settlement_004 import (
+    PINNED_SCENARIO_V4_SHA256,
+    build_cap_inc_fab_plan,
+    build_settlement_004_contribution,
+    validate_cap_inc_fab_plan,
+)
+from .settlement_004_contract import (
+    OperationsError as OperationsV4Error,
+    canonical_json_bytes as canonical_settlement_004_bytes,
+    load_scenario as load_settlement_scenario_v4,
+    validate_contribution as validate_operations_contribution_v4,
+)
 from .settlement_multisite import (
     build_settlement_multisite,
     validate_settlement_contribution_v2,
@@ -687,6 +699,35 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_operations_checked = 1
     except (ConfigError, OperationsError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-003 operations/implement-matrix: {exc}")
+    cap_inc_fab_plan_checked = 0
+    settlement_004_checked = 0
+    try:
+        scenario_v4_path = root / "examples/settlement-004/scenario.json"
+        cap_inc_plan_path = root / "examples/settlement-004/cap-inc-fab-plan.json"
+        ops_v4_contrib_path = root / "examples/settlement-004/operations-contribution.json"
+        scenario_v4_obj, scenario_v4_sha = load_settlement_scenario_v4(scenario_v4_path)
+        if scenario_v4_sha != PINNED_SCENARIO_V4_SHA256:
+            raise ConfigError(
+                f"vendored settlement-004 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V4_SHA256}, got {scenario_v4_sha}"
+            )
+        cap_inc_plan_doc = build_cap_inc_fab_plan(root, scenario_path=scenario_v4_path)
+        plan_errors = validate_cap_inc_fab_plan(cap_inc_plan_doc, scenario_v4_obj, scenario_v4_sha)
+        if plan_errors:
+            raise ConfigError("; ".join(plan_errors))
+        if cap_inc_plan_path.read_bytes() != canonical_settlement_004_bytes(cap_inc_plan_doc):
+            raise ConfigError("examples/settlement-004/cap-inc-fab-plan.json does not match deterministic emitter bytes")
+        cap_inc_fab_plan_checked = 1
+        s4_plan, s4_contrib = build_settlement_004_contribution(root, scenario_path=scenario_v4_path)
+        s4_errors = validate_operations_contribution_v4(s4_contrib, scenario_v4_obj, scenario_v4_sha, repo_root=root)
+        if s4_errors:
+            raise ConfigError("; ".join(s4_errors))
+        if canonical_settlement_004_bytes(s4_plan) != cap_inc_plan_path.read_bytes():
+            raise ConfigError("emit-settlement-004 cap-inc-fab-plan output drifted from examples/settlement-004/cap-inc-fab-plan.json")
+        if ops_v4_contrib_path.read_bytes() != canonical_settlement_004_bytes(s4_contrib):
+            raise ConfigError("examples/settlement-004/operations-contribution.json does not match deterministic emitter bytes")
+        settlement_004_checked = 1
+    except (ConfigError, OperationsV4Error, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-004 operations/cap-inc-fab-plan: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -753,6 +794,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlementMultisiteChecked": settlement_multisite_checked,
         "implementMatrixChecked": implement_matrix_checked,
         "settlementOperationsChecked": settlement_operations_checked,
+        "capIncFabPlanChecked": cap_inc_fab_plan_checked,
+        "settlement004Checked": settlement_004_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
