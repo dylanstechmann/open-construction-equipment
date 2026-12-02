@@ -59,6 +59,7 @@ oce implement-matrix
 oce emit-settlement-003
 oce cap-inc-fab-plan
 oce emit-settlement-004
+oce emit-settlement-005
 make check
 ```
 
@@ -88,6 +89,7 @@ PYTHONPATH=src python3 -m open_construction_equipment implement-matrix
 PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-003
 PYTHONPATH=src python3 -m open_construction_equipment cap-inc-fab-plan
 PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-004
+PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-005
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 tools/check_all.py
 ```
@@ -123,6 +125,7 @@ All nineteen CLI commands work from a source checkout or an installed wheel (`si
 - **`oce fab-readiness`** audits `ctl01_concept` (`R0`), `bunker01_concept` (`R0`), and `cad_scene_obj` (`R1` watertight positive-volume Wavefront mesh exceeding a `220×220×250 mm` bed) purely with Python stdlib, marking all three `non_printable_full_scale_concept` with `slicing_applicable=false`, lifecycle gates `G0`–`G7` `not_met`, and `BG-001`–`BG-015` `UNRESOLVED`, verified against [`examples/fabrication-readiness/readiness.json`](examples/fabrication-readiness/readiness.json). Requires a source checkout with `CERN-OHL-S-2.0` `.scad` files and fails closed (exit `2`) when those files are absent (such as inside an installed `Apache-2.0` wheel). See [fabrication readiness](docs/fabrication-readiness.md).
 - **`oce implement-matrix` & `oce emit-settlement-003`** emit the `settlement-003` CTL-01 `R0` concept implement matrix ([`examples/settlement-003/implement-matrix.json`](examples/settlement-003/implement-matrix.json), mapping 7 concept attachments to 6 rural-Florida farm tasks and real `BUNKER-01` WBS items) and canonical `operations-contribution/1` ledger ([`examples/settlement-003/operations-contribution.json`](examples/settlement-003/operations-contribution.json), Earth/Florida `construction_equipment`, `settlement-002`-derived `fabrication_bay` weekly capacities, `S2_human_in_loop` maintenance tasks, `longevity_links: []`, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, and `sustainability: not_assessed`). See [settlement-003](docs/settlement-003.md).
 - **`oce cap-inc-fab-plan` & `oce emit-settlement-004`** emit the `settlement-004` workshop queue plan ([`examples/settlement-004/cap-inc-fab-plan.json`](examples/settlement-004/cap-inc-fab-plan.json), coupling OCE `fabrication_bay` weekly capacities plus a compact `14 h/wk` `deep-space-ship` zero-g additive/small-bench allowance with NO heavy welding or earthmoving against `humanoid-robotics` `CAP-INC-01..06` `373 h`, `open-perfusion-rig` `0.82 h/wk` `syringe_carriage`, and `follow-me-drone-agent` printable bench/mount spares) and canonical `operations-contribution/2` ledger ([`examples/settlement-004/operations-contribution.json`](examples/settlement-004/operations-contribution.json), `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, `sustainability: not_assessed`, `physical_flight_ready=false`, `habitability_assessed=false`). See [settlement-004](docs/settlement-004.md).
+- **`oce emit-settlement-005`** emits the `settlement-005` canonical `operations-contribution/3` ledger ([`examples/settlement-005/operations-contribution.json`](examples/settlement-005/operations-contribution.json)) validated against the 14-repository `settlement_005_contract.py` and `examples/settlement-005/scenario.json`, dropping retired `open-perfusion-rig` (`0.82 h/wk` `syringe_carriage` retired, restoring `WO-LS-001` to full `5.25 h/wk`), restricting live dependencies to active repositories only (`bioprinting-workbench`, `follow-me-drone-agent`, `habitat-resource-sandbox`, `humanoid-robotics`, `rural-florida-agriculture`, `uniStemCourseSimulators`), and preserving `longevity_links: []`, `R0` concept boundaries, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, `sustainability: not_assessed`, `physical_flight_ready=false`, and `habitability_assessed=false`. See [settlement-005](docs/settlement-005.md).
 
 Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `physics` (`mujoco`), and `schema` (`jsonschema`) support only local inspection/validation experiments. They are not needed to build, install, run any CLI command, or pass offline tests; `tools/check_all.py` never installs or executes them. Blender, OpenSCAD, and FreeCAD remain separate optional applications.
 

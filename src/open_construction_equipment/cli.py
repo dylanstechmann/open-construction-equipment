@@ -103,6 +103,12 @@ from .settlement_004 import (
     write_settlement_004_contribution,
     write_settlement_004_outputs,
 )
+from .settlement_005 import (
+    build_settlement_005_contribution,
+    canonical_json as canonical_settlement_005_json,
+    write_settlement_005_contribution,
+    write_settlement_005_outputs,
+)
 from .settlement_multisite import (
     build_settlement_multisite,
     write_settlement_contribution_v2,
@@ -490,6 +496,45 @@ def build_parser() -> argparse.ArgumentParser:
     )
     emit_s4.add_argument(
         "--json", action="store_true", help="emit canonical operations-contribution/2 JSON to stdout",
+    )
+    emit_s5 = subcommands.add_parser(
+        "emit-settlement-005",
+        help="emit canonical settlement-005 operations-contribution/3 JSON for fabrication-yard (simulation only)",
+    )
+    emit_s5.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-005/scenario.json",
+        help="vendored settlement-operations-scenario/3 JSON file",
+    )
+    emit_s5.add_argument(
+        "--fab-schedule", type=Path, default=data_root / "examples/settlement-002/fab-schedule.json",
+        help="settlement-002 fabrication-bay schedule JSON file",
+    )
+    emit_s5.add_argument(
+        "--implement-matrix", type=Path, default=data_root / "examples/settlement-003/implement-matrix.json",
+        help="settlement-003 CTL-01 implement-matrix JSON file",
+    )
+    emit_s5.add_argument(
+        "--deep-space-plan", type=Path, default=data_root / "examples/settlement-004/cap-inc-fab-plan.json",
+        help="settlement-004 deep-space zero-g workshop boundary source JSON file",
+    )
+    emit_s5.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    emit_s5.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    emit_s5.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical operations-contribution/3 JSON",
+    )
+    emit_s5.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/settlement-005 when --out is omitted)",
+    )
+    emit_s5.add_argument(
+        "--json", action="store_true", help="emit canonical operations-contribution/3 JSON to stdout",
     )
     return parser
 
@@ -1063,6 +1108,40 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"CAP-INC fab plan: {plan_out_path}")
                 if result_path is not None and dir_plan_path is not None:
                     print(f"Reports: {result_path} and {dir_plan_path}")
+                print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
+            return 0
+        if args.command == "emit-settlement-005":
+            contribution = build_settlement_005_contribution(
+                data_root,
+                scenario_path=args.scenario,
+                fab_schedule_path=args.fab_schedule,
+                implement_matrix_path=args.implement_matrix,
+                deep_space_plan_path=args.deep_space_plan,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            contrib_out_path = None
+            result_path = None
+            if args.out is not None:
+                contrib_out_path = write_settlement_005_contribution(contribution, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/settlement-005"
+                result_path = write_settlement_005_outputs(contribution, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_settlement_005_json(contribution))
+            else:
+                print(
+                    f"Settlement {contribution['scenario_id']} ({contribution['zone_id']}): "
+                    f"{len(contribution['capabilities'])} R0 capabilities, "
+                    f"{len(contribution['tasks'])} maintenance tasks, "
+                    f"{len(contribution['longevity_links'])} longevity links, "
+                    f"{len(contribution['dependencies'])} active dependencies"
+                )
+                if contrib_out_path is not None:
+                    print(f"Contribution: {contrib_out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
                 print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
