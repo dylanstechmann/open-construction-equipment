@@ -635,6 +635,21 @@ def main() -> int:
             or wg_ctl["rfa_midday_solar_and_overnight_split"]["overnight_split_topup"]["energy_kwh_per_op_day"] != "23.083333"
             or wg_payloads[0] != committed_wg):
         raise RuntimeError("workshop-gantt-v1 has invalid schema, gates, invariants, or committed-file drift")
+    s7_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-007",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "emit-settlement-007",
+    )
+    s7_contrib_doc = json.loads(s7_payloads[0])
+    committed_s7_contrib = (ROOT / "examples/settlement-007/operations-contribution.json").read_bytes()
+    if (s7_contrib_doc["schema"] != "operations-contribution/5"
+            or s7_contrib_doc["scenario_id"] != "settlement-007"
+            or s7_contrib_doc["repo"] != "open-construction-equipment"
+            or s7_contrib_doc["zone_id"] != "fabrication-yard"
+            or s7_contrib_doc["longevity_links"] != []
+            or not s7_contrib_doc["longevity_note"]
+            or s7_payloads[0] != committed_s7_contrib):
+        raise RuntimeError("emit-settlement-007 has invalid schema, fields, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

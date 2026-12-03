@@ -84,6 +84,10 @@ include = ["open_construction_equipment*"]
   "examples/settlement-006/hub/site-summary.csv",
   "examples/settlement-006/hub/counterfactual-cap-inc.csv",
 ]
+"share/open-construction-equipment/examples/settlement-007" = [
+  "examples/settlement-007/scenario.json",
+  "examples/settlement-007/operations-contribution.json",
+]
 "share/open-construction-equipment/projects/bunker01/construction" = [
   "projects/bunker01/construction/work-breakdown.csv",
   "projects/bunker01/construction/quality-gates.csv",
