@@ -133,6 +133,12 @@ from .settlement_multisite import (
     write_settlement_multisite_outputs,
 )
 from .validation import validate_repository
+from .workshop_campaign_bom_v1 import (
+    build_workshop_campaign_bom_v1,
+    canonical_json as canonical_workshop_campaign_bom_v1_json,
+    write_workshop_campaign_bom_v1,
+    write_workshop_campaign_bom_v1_outputs,
+)
 from .workshop_gantt_v1 import (
     build_workshop_gantt_v1,
     canonical_json as canonical_workshop_gantt_v1_json,
@@ -735,6 +741,61 @@ def build_parser() -> argparse.ArgumentParser:
     )
     emit_s7.add_argument(
         "--json", action="store_true", help="emit canonical operations-contribution/5 JSON to stdout",
+    )
+    workshop_campaign_bom = subcommands.add_parser(
+        "workshop-campaign-bom-v1",
+        help="emit deterministic settlement-007 13-week workshop campaign energy/thermal and honest 2-tier BOM rollup (simulation only)",
+    )
+    workshop_campaign_bom.add_argument(
+        "--scenario", type=Path, default=data_root / "examples/settlement-007/scenario.json",
+        help="vendored settlement-operations-scenario/5 JSON file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--task-assignments", type=Path, default=data_root / "examples/settlement-007/hub/task-assignments.csv",
+        help="vendored Phase-3 Hub settlement-007 task-assignments.csv file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--site-summary", type=Path, default=data_root / "examples/settlement-007/hub/site-summary.csv",
+        help="vendored Phase-3 Hub settlement-007 site-summary.csv file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--counterfactual-cap-inc", type=Path, default=data_root / "examples/settlement-007/hub/counterfactual-cap-inc.csv",
+        help="vendored Phase-3 Hub settlement-007 counterfactual-cap-inc.csv file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--energy-thermal-overlay", type=Path, default=data_root / "examples/settlement-007/hub/energy-thermal-overlay.csv",
+        help="vendored Phase-3 Hub settlement-007 energy-thermal-overlay.csv file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--fab-schedule", type=Path, default=data_root / "examples/settlement-002/fab-schedule.json",
+        help="settlement-002 fabrication-bay schedule JSON file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--implement-matrix", type=Path, default=data_root / "examples/settlement-003/implement-matrix.json",
+        help="settlement-003 CTL-01 implement-matrix JSON file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--deep-space-plan", type=Path, default=data_root / "examples/settlement-004/cap-inc-fab-plan.json",
+        help="settlement-004 deep-space zero-g workshop boundary source JSON file",
+    )
+    workshop_campaign_bom.add_argument(
+        "--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv",
+        help="BUNKER-01 work-breakdown CSV",
+    )
+    workshop_campaign_bom.add_argument(
+        "--quality-gates", type=Path, default=data_root / "projects/bunker01/construction/quality-gates.csv",
+        help="BUNKER-01 quality-gates CSV",
+    )
+    workshop_campaign_bom.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical workshop-campaign-energy-and-bom-rollup/1 JSON",
+    )
+    workshop_campaign_bom.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="report directory for result.json (default: builds/workshop-campaign-bom-v1 when --out is omitted)",
+    )
+    workshop_campaign_bom.add_argument(
+        "--json", action="store_true", help="emit canonical workshop-campaign-energy-and-bom-rollup/1 JSON to stdout",
     )
     return parser
 
@@ -1498,6 +1559,47 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if result_path is not None:
                     print(f"Report: {result_path}")
                 print("SIMULATION ONLY — R0 concept only, G0-G7 not_met, BG-001..015 UNRESOLVED, "
+                      "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
+            return 0
+        if args.command == "workshop-campaign-bom-v1":
+            doc = build_workshop_campaign_bom_v1(
+                data_root,
+                scenario_path=args.scenario,
+                task_assignments_path=args.task_assignments,
+                site_summary_path=args.site_summary,
+                counterfactual_path=args.counterfactual_cap_inc,
+                energy_thermal_overlay_path=args.energy_thermal_overlay,
+                fab_schedule_path=args.fab_schedule,
+                implement_matrix_path=args.implement_matrix,
+                deep_space_plan_path=args.deep_space_plan,
+                work_breakdown=args.work_breakdown,
+                quality_gates=args.quality_gates,
+            )
+            out_path = None
+            result_path = None
+            if args.out is not None:
+                out_path = write_workshop_campaign_bom_v1(doc, args.out)
+            if args.output_dir is not None or args.out is None:
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/workshop-campaign-bom-v1"
+                result_path = write_workshop_campaign_bom_v1_outputs(doc, output_dir)
+            if args.json:
+                sys.stdout.write(canonical_workshop_campaign_bom_v1_json(doc))
+            else:
+                p3 = doc["phase3_hub_reconciliation"]["phase3_recurring_fab_bay_study_totals"]
+                ps = doc["portfolio_summary"]
+                print(
+                    f"Workshop campaign BOM v1 {doc['scenario_id']} (Phase-3 fab_bay "
+                    f"{p3['total_allocated_fab_bay_hours_per_week']} h/wk invariant, 0 displacement): "
+                    f"Tier-1 R2 drone {ps['tier_1_r2_per_atmospheric_site_13wk_gross_grams']} g/site "
+                    f"({ps['tier_1_r2_per_atmospheric_site_1kg_spools_to_stock']} x 1 kg spools, r3_printed=false), "
+                    f"Tier-2 R0 CAP-INC {ps['tier_2_r0_active_cap_inc_part_count']} parts (part_mass_kg=null)"
+                )
+                if out_path is not None:
+                    print(f"Workshop campaign BOM v1: {out_path}")
+                if result_path is not None:
+                    print(f"Report: {result_path}")
+                print("SIMULATION ONLY — R0 concept only, physical_fabrication_completed=false, "
+                      "synthetic_illustrative_only=true, G0-G7 not_met, BG-001..015 UNRESOLVED, "
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:

@@ -124,7 +124,16 @@ from .settlement_007_contract import (
     ContractError as OperationsV7Error,
     canonical_json_bytes as canonical_settlement_007_bytes,
     load_scenario as load_settlement_scenario_v7,
+    sha256_bytes as sha256_settlement_007_bytes,
     validate_contribution as validate_operations_contribution_v7,
+)
+from .workshop_campaign_bom_v1 import (
+    PINNED_PHASE3_S7_COUNTERFACTUAL_SHA256,
+    PINNED_PHASE3_S7_ENERGY_THERMAL_OVERLAY_SHA256,
+    PINNED_PHASE3_S7_SITE_SUMMARY_SHA256,
+    PINNED_PHASE3_S7_TASK_ASSIGNMENTS_SHA256,
+    build_workshop_campaign_bom_v1,
+    validate_workshop_campaign_bom_v1,
 )
 from .workshop_gantt_v1 import (
     PINNED_PHASE3_S6_COUNTERFACTUAL_SHA256,
@@ -902,6 +911,48 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         settlement_007_checked = 1
     except (ConfigError, OperationsV7Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-007 operations contribution: {exc}")
+    workshop_campaign_bom_v1_checked = 0
+    try:
+        scenario_v7_path = root / "examples/settlement-007/scenario.json"
+        ta_v7_path = root / "examples/settlement-007/hub/task-assignments.csv"
+        ss_v7_path = root / "examples/settlement-007/hub/site-summary.csv"
+        cf_v7_path = root / "examples/settlement-007/hub/counterfactual-cap-inc.csv"
+        ov_v7_path = root / "examples/settlement-007/hub/energy-thermal-overlay.csv"
+        wcb_v1_path = root / "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json"
+        scenario_v7_obj, scenario_v7_sha = load_settlement_scenario_v7(scenario_v7_path)
+        if scenario_v7_sha != PINNED_SCENARIO_V7_SHA256:
+            raise ConfigError(
+                f"vendored settlement-007 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V7_SHA256}, got {scenario_v7_sha}"
+            )
+        for label, csv_path, expected_sha in (
+            ("hub/task-assignments.csv", ta_v7_path, PINNED_PHASE3_S7_TASK_ASSIGNMENTS_SHA256),
+            ("hub/site-summary.csv", ss_v7_path, PINNED_PHASE3_S7_SITE_SUMMARY_SHA256),
+            ("hub/counterfactual-cap-inc.csv", cf_v7_path, PINNED_PHASE3_S7_COUNTERFACTUAL_SHA256),
+            ("hub/energy-thermal-overlay.csv", ov_v7_path, PINNED_PHASE3_S7_ENERGY_THERMAL_OVERLAY_SHA256),
+        ):
+            actual_sha = sha256_settlement_007_bytes(csv_path.read_bytes())
+            if actual_sha != expected_sha:
+                raise ConfigError(
+                    f"vendored settlement-007 {label} SHA-256 mismatch: expected {expected_sha}, got {actual_sha}"
+                )
+        wcb_v1_doc = build_workshop_campaign_bom_v1(
+            root,
+            scenario_path=scenario_v7_path,
+            task_assignments_path=ta_v7_path,
+            site_summary_path=ss_v7_path,
+            counterfactual_path=cf_v7_path,
+            energy_thermal_overlay_path=ov_v7_path,
+        )
+        wcb_errors = validate_workshop_campaign_bom_v1(wcb_v1_doc, scenario_v7_obj, scenario_v7_sha)
+        if wcb_errors:
+            raise ConfigError("; ".join(wcb_errors))
+        if wcb_v1_path.read_bytes() != canonical_settlement_007_bytes(wcb_v1_doc):
+            raise ConfigError(
+                "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json does not match deterministic emitter bytes"
+            )
+        workshop_campaign_bom_v1_checked = 1
+    except (ConfigError, OperationsV7Error, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"settlement-007 workshop-campaign-bom-v1: {exc}")
     fabrication_readiness_checked = 0
     if full_repository:
         try:
@@ -975,6 +1026,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlement006Checked": settlement_006_checked,
         "workshopGanttV1Checked": workshop_gantt_v1_checked,
         "settlement007Checked": settlement_007_checked,
+        "workshopCampaignBomV1Checked": workshop_campaign_bom_v1_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

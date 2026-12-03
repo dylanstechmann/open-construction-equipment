@@ -87,6 +87,13 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/examples/settlement-007" = [
   "examples/settlement-007/scenario.json",
   "examples/settlement-007/operations-contribution.json",
+  "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json",
+]
+"share/open-construction-equipment/examples/settlement-007/hub" = [
+  "examples/settlement-007/hub/task-assignments.csv",
+  "examples/settlement-007/hub/site-summary.csv",
+  "examples/settlement-007/hub/counterfactual-cap-inc.csv",
+  "examples/settlement-007/hub/energy-thermal-overlay.csv",
 ]
 "share/open-construction-equipment/projects/bunker01/construction" = [
   "projects/bunker01/construction/work-breakdown.csv",

@@ -650,6 +650,50 @@ def main() -> int:
             or not s7_contrib_doc["longevity_note"]
             or s7_payloads[0] != committed_s7_contrib):
         raise RuntimeError("emit-settlement-007 has invalid schema, fields, or committed-file drift")
+    wcb_payloads = run_twice_and_compare(
+        [sys.executable, "-m", "open_construction_equipment", "workshop-campaign-bom-v1",
+         "--output-dir", "{output}", "--json"],
+        ("result.json",), "workshop-campaign-bom-v1",
+    )
+    wcb_doc = json.loads(wcb_payloads[0])
+    committed_wcb = (ROOT / "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json").read_bytes()
+    wcb_p3 = wcb_doc["phase3_hub_reconciliation"]
+    wcb_bom = wcb_doc["honest_two_tier_bom"]
+    wcb_t1 = wcb_bom["tier_1_quantified_r2_drone_filament_bom"]
+    wcb_t2 = wcb_bom["tier_2_unquantified_r0_cap_inc_concept_bom"]
+    wcb_pins = wcb_doc["provenance"]["cross_repo_read_only_pins"]
+    if (wcb_doc["schema"] != "open-construction-equipment/workshop-campaign-energy-and-bom-rollup/1"
+            or wcb_doc["scenario_id"] != "settlement-007"
+            or wcb_doc["readiness"] != "R0"
+            or wcb_doc["physical_fabrication_completed"] is not False
+            or wcb_doc["synthetic_illustrative_only"] is not True
+            or wcb_doc["simulation_only"] is not True
+            or wcb_doc["fabricationRelease"]
+            or wcb_doc["constructionAuthorized"]
+            or not wcb_doc["constructionBlocked"]
+            or not wcb_doc["nonHabitable"]
+            or wcb_doc["bunker_gates_status"] != "BG-001..015 UNRESOLVED"
+            or wcb_doc["bunker_human_gates"]["human_gates_total"] != 15
+            or wcb_doc["bunker_human_gates"]["human_gates_resolved"] != 0
+            or not wcb_doc["bunker_human_gates"]["all_human_gates_unresolved"]
+            or wcb_p3["phase3_recurring_fab_bay_study_totals"]["total_allocated_fab_bay_hours_per_week"] != "80.652354"
+            or not wcb_p3["counterfactual_invariance"]["zero_fabrication_bay_to_humanoid_displacement"]
+            or wcb_pins["habitat_resource_sandbox_phase3_allocation_json"]["sha256"]
+            != "976fc241f35805bfacd279aae05e3f08320effa78396085ef3cec16edd633e7f"
+            or wcb_pins["habitat_resource_sandbox_phase3_energy_thermal_overlay_csv"]["sha256"]
+            != "678f5dede32d74d11b3657ab1a2d6b23b3c1a293dd4cb9f2c118bfefeaa8ade3"
+            or wcb_t1["r3_printed"] is not False
+            or wcb_t2["tier_2_total_mass_kg"] is not None
+            or wcb_bom["tier_boundary_policy"]["combined_tier1_plus_tier2_mass_kg"] is not None
+            or any(
+                part["part_mass_kg"] is not None
+                or part["mass_status"] != "unquantified_r0_concept_only"
+                or part["print_authorized"] is not False
+                or part["sterile_fluid_path"] is not False
+                for part in wcb_t2["parts"]
+            )
+            or wcb_payloads[0] != committed_wcb):
+        raise RuntimeError("workshop-campaign-bom-v1 has invalid schema, gates, 2-tier BOM, Hub pins, or committed-file drift")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")
