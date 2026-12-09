@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -124,11 +125,65 @@ class ConfigTests(unittest.TestCase):
                 with self.assertRaisesRegex(ConfigError, "non-standard JSON"):
                     load_simulation_config(path)
 
+    def test_optional_metadata_fields_reject_blank_or_non_string(self):
+        for key in ("schemaVersion", "spdxLicenseIdentifier", "provenance", "valueStatus"):
+            for bad_value in ("", "   ", 123, None):
+                with self.subTest(kind="simulation", key=key, bad_value=bad_value):
+                    changed = copy.deepcopy(self.simulation)
+                    changed[key] = bad_value
+                    with self.assertRaisesRegex(ConfigError, f"simulation\\.{key}"):
+                        load_simulation_config(self.write(changed))
+
+        for key in ("schemaVersion", "spdxLicenseIdentifier", "syntheticNotice"):
+            for bad_value in ("", "   ", 123, None):
+                with self.subTest(kind="mission", key=key, bad_value=bad_value):
+                    changed = copy.deepcopy(self.mission)
+                    changed[key] = bad_value
+                    with self.assertRaisesRegex(ConfigError, f"mission\\.{key}"):
+                        load_mission_config(self.write(changed, True))
+
     def test_malformed_json_has_clear_error(self):
         path = Path(self.temp.name) / "broken.json"
         path.write_text("{broken", encoding="utf-8")
         with self.assertRaisesRegex(ConfigError, "cannot load"):
             load_simulation_config(path)
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_simulation_config_and_mission_schemas_are_strict_draft_2020_12(self):
+        import jsonschema
+
+        sim_schema = json.loads((ROOT / "schemas/simulation-config.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(sim_schema)
+        sim_validator = jsonschema.Draft202012Validator(sim_schema)
+        sim_validator.validate(self.simulation)
+        for mutate in (
+            lambda v: v.update(unexpected=1),
+            lambda v: v.update(provenance="   "),
+            lambda v: v["limits"].update(max_tilt_deg=46),
+            lambda v: v["control"].update(period_s=0.001),
+        ):
+            changed = copy.deepcopy(self.simulation)
+            mutate(changed)
+            self.assertFalse(sim_validator.is_valid(changed))
+
+        mission_schema = json.loads((ROOT / "schemas/mission.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(mission_schema)
+        mission_validator = jsonschema.Draft202012Validator(mission_schema)
+        mission_validator.validate(self.mission)
+        for mutate in (
+            lambda v: v.update(unexpected=True),
+            lambda v: v.update(name=" \t"),
+            lambda v: v.update(syntheticNotice="   "),
+            lambda v: v["obstacles"][0].update(id="  "),
+            lambda v: v.update(grid_resolution_m=0.01),
+            lambda v: v.update(grid_resolution_m=10.5),
+            lambda v: v.update(safety_margin_m=11.0),
+            lambda v: v.update(max_duration_s=0.1),
+            lambda v: v.update(max_duration_s=86401.0),
+        ):
+            changed = copy.deepcopy(self.mission)
+            mutate(changed)
+            self.assertFalse(mission_validator.is_valid(changed))
 
 
 if __name__ == "__main__":

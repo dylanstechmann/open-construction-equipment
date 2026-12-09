@@ -1,7 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/mission.schema.json",
   "title": "Synthetic OCE-CTL-01 mission",
+  "description": "Strict Draft 2020-12 interchange schema. The internal loader additionally rejects non-finite values, duplicate obstacle IDs, self-intersecting or degenerate geofences, and out-of-fence start/goal poses.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "name",
     "platform",
@@ -15,9 +18,20 @@
     "max_duration_s"
   ],
   "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "name": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "platform": {
       "const": "OCE-CTL-01"
@@ -26,7 +40,9 @@
       "const": true
     },
     "syntheticNotice": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "geofence": {
       "type": "array",
@@ -59,7 +75,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "center": {
             "type": "array",
@@ -124,17 +141,18 @@
     },
     "grid_resolution_m": {
       "type": "number",
-      "exclusiveMinimum": 0
+      "exclusiveMinimum": 0.01,
+      "maximum": 10
     },
     "safety_margin_m": {
       "type": "number",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 10
     },
     "max_duration_s": {
       "type": "number",
-      "exclusiveMinimum": 0
+      "exclusiveMinimum": 0.1,
+      "maximum": 86400
     }
-  },
-  "additionalProperties": true,
-  "description": "The internal loader additionally rejects non-finite values, degenerate fences, out-of-fence endpoints and unsafe bounds."
+  }
 }

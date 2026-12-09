@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import copy
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -172,6 +173,72 @@ class MaintenanceTests(unittest.TestCase):
             path.write_text(json.dumps(duplicate), encoding="utf-8")
             with self.assertRaisesRegex(ConfigError, "multiple completion"):
                 load_service_history(path)
+
+    def test_unknown_keys_rejected_in_service_plan_and_history_loaders(self):
+        with tempfile.TemporaryDirectory() as directory:
+            plan_path = Path(directory) / "plan.json"
+            bad_plan = {
+                "recordType": "OCE-CTL-01-service-interval-plan",
+                "platform": "OCE-CTL-01",
+                "intervalStatus": "PROPOSED_NOT_OEM_SCHEDULE",
+                "items": [plan_item()],
+                "unexpected": True,
+            }
+            plan_path.write_text(json.dumps(bad_plan), encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "unknown fields"):
+                load_service_plan(plan_path)
+            with self.assertRaisesRegex(ConfigError, "unknown fields"):
+                evaluate_maintenance({"items": [plan_item(extra=1)]}, history())
+
+            history_path = Path(directory) / "history.json"
+            bad_history = history(unexpected=True)
+            history_path.write_text(json.dumps(bad_history), encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "unknown fields"):
+                load_service_history(history_path)
+            bad_event_history = history(events=[{
+                "eventType": "impact", "occurredAt": "2026-11-02T12:00:00Z",
+                "operatingHours": 70, "useCount": 9, "extra": "bad",
+            }])
+            history_path.write_text(json.dumps(bad_event_history), encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "unknown fields"):
+                load_service_history(history_path)
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_service_plan_and_history_schemas_are_strict_draft_2020_12(self):
+        import jsonschema
+
+        plan_schema = json.loads((ROOT / "schemas/service-interval-plan.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(plan_schema)
+        plan_validator = jsonschema.Draft202012Validator(plan_schema)
+        plan_doc = json.loads((ROOT / "maintenance/ctl01/service-intervals.json").read_text(encoding="utf-8"))
+        plan_validator.validate(plan_doc)
+        for mutate in (
+            lambda v: v.update(unexpected=1),
+            lambda v: v.update(notice="  "),
+            lambda v: v["items"][0].update(basis=" \t"),
+            lambda v: v["items"][0].update(intervalHours=0),
+            lambda v: v["items"][0].update(intervalDays=4000000),
+            lambda v: v["items"][0].update(eventTriggers=["  "]),
+        ):
+            changed = copy.deepcopy(plan_doc)
+            mutate(changed)
+            self.assertFalse(plan_validator.is_valid(changed))
+
+        history_schema = json.loads((ROOT / "schemas/service-history.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(history_schema)
+        history_validator = jsonschema.Draft202012Validator(history_schema)
+        history_doc = json.loads((ROOT / "examples/maintenance/synthetic-service-history.json").read_text(encoding="utf-8"))
+        history_validator.validate(history_doc)
+        for mutate in (
+            lambda v: v.update(unexpected=1),
+            lambda v: v.update(syntheticNotice="  "),
+            lambda v: v["completedServices"][0].update(sourceRecordId="  "),
+            lambda v: v["events"][0].update(extra="bad"),
+            lambda v: v["events"][0].update(eventType="  "),
+        ):
+            changed = copy.deepcopy(history_doc)
+            mutate(changed)
+            self.assertFalse(history_validator.is_valid(changed))
 
 
 if __name__ == "__main__":

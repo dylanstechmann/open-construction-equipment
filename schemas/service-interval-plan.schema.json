@@ -1,7 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/service-interval-plan.schema.json",
   "title": "Proposed non-OEM service interval plan",
+  "description": "Strict Draft 2020-12 interchange schema for OCE-CTL-01 proposed service intervals. Runtime additionally enforces unique service IDs, at least one active interval or trigger per item, and cross-references against maintenance/ctl01/service-schedule.csv.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "recordType",
     "platform",
@@ -9,6 +12,16 @@
     "items"
   ],
   "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "recordType": {
       "const": "OCE-CTL-01-service-interval-plan"
     },
@@ -17,6 +30,11 @@
     },
     "intervalStatus": {
       "const": "PROPOSED_NOT_OEM_SCHEDULE"
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "items": {
       "type": "array",
@@ -42,14 +60,15 @@
               "number",
               "null"
             ],
-            "exclusiveMinimum": 0
+            "minimum": 1e-9
           },
           "intervalDays": {
             "type": [
               "number",
               "null"
             ],
-            "exclusiveMinimum": 0
+            "minimum": 1e-9,
+            "maximum": 3652058
           },
           "everyUse": {
             "type": "boolean"
@@ -58,17 +77,18 @@
             "type": "array",
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "\\S"
             },
             "uniqueItems": true
           },
           "basis": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           }
         }
       }
     }
-  },
-  "additionalProperties": true
+  }
 }

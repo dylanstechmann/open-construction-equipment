@@ -34,22 +34,43 @@ class BomTests(unittest.TestCase):
 
 
 class RepositoryValidationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._template_dir = tempfile.TemporaryDirectory(prefix="oce-validation-template-")
+        cls._template_root = Path(cls._template_dir.name)
+        for name in ("configs", "docs", "examples", "hardware", "maintenance", "manufacturing", "projects", "schemas"):
+            shutil.copytree(ROOT / name, cls._template_root / name)
+        shutil.copytree(ROOT / "src", cls._template_root / "src", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        shutil.copyfile(ROOT / "LICENSE", cls._template_root / "LICENSE")
+        shutil.copyfile(ROOT / "pyproject.toml", cls._template_root / "pyproject.toml")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._template_dir.cleanup()
+
     def test_current_repository_passes(self):
         report = validate_repository(ROOT)
         self.assertEqual(report["status"], "passed", report["errors"])
         self.assertFalse(report["physicalValidationPerformed"])
         self.assertGreaterEqual(report["jsonFilesChecked"], 10)
         for counter in (
+            "analysisInputsChecked",
+            "analysisLc002InputsChecked",
+            "analysisLc003InputsChecked",
+            "analysisHydraulicInputsChecked",
+            "analysisElectricalThermalInputsChecked",
             "physicsInputsChecked", "cadScenesChecked", "powertrainInputsChecked",
             "geohazardScreenInputsChecked", "geohazardAdaptInputsChecked", "economicsInputsChecked",
         ):
             self.assertEqual(report[counter], 1)
+        self.assertEqual(report["analysisTraceIdsChecked"], 9)
+        self.assertEqual(report["extendedAnalysisTraceIdsChecked"], 69)
+        self.assertEqual(report["explorerArtifactsChecked"], 1)
+        self.assertEqual(report["portfolioSummaryChecked"], 1)
 
     def make_copy(self, directory):
         target = Path(directory)
-        for name in ("configs", "examples", "hardware", "maintenance", "projects", "schemas"):
-            shutil.copytree(ROOT / name, target / name)
-        shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")
+        shutil.copytree(self._template_root, target, dirs_exist_ok=True)
         return target
 
     def test_csv_width_and_procedure_cross_reference_fail(self):
@@ -116,6 +137,9 @@ class RepositoryValidationTests(unittest.TestCase):
             ("hardware/ctl01/interface-control.md", "These are owner-provided targets.\n"),
             ("LICENSE", "No software package is included in this phase.\n"),
             ("projects/bunker01/requirements.md", "These synthetic values are owner-supplied targets.\n"),
+            ("docs/engineering-status.md", "These metrics are owner-provided targets.\n"),
+            ("docs/index.html", "\n<!-- These metrics are owner-provided targets. -->\n"),
+            ("manufacturing/ctl01/README.md", "These tolerances are owner-supplied targets.\n"),
         )
         for relative, content in mutations:
             with self.subTest(relative=relative), tempfile.TemporaryDirectory() as directory:
@@ -233,6 +257,28 @@ class RepositoryValidationTests(unittest.TestCase):
             report = validate_repository(root)
             self.assertEqual(report["status"], "failed")
             self.assertTrue(report["errors"])
+
+    def test_non_utf8_provenance_file_reports_error_without_crashing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_copy(directory)
+            (root / "docs/corrupt-utf8.md").write_bytes(b"\xff\xfe\x00invalid")
+            report = validate_repository(root)
+            self.assertEqual(report["status"], "failed")
+            self.assertTrue(
+                any("docs/corrupt-utf8.md" in error for error in report["errors"]),
+                report["errors"],
+            )
+
+    def test_fab_schedule_counter_remains_isolated_from_multisite_yard_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_copy(directory)
+            (root / "examples/missions/synthetic-yard.json").write_text(
+                '{"broken": true}\n', encoding="utf-8"
+            )
+            report = validate_repository(root)
+            self.assertEqual(report["status"], "failed")
+            self.assertEqual(report["fabScheduleChecked"], 1)
+            self.assertEqual(report["settlementMultisiteChecked"], 0)
 
 
 if __name__ == "__main__":

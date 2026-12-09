@@ -1,0 +1,198 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-ELC-001A",
+  "analysisType": "LFP_PACK_ELECTRICAL_THERMAL_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept electrical-thermal screening only; all physical protection, fuse, contactor, precharge, and bleed settings remain TBD, not measured, and not owner-supplied.",
+  "unitSystem": "SI",
+  "coordinateConvention": "scalar_si_electrical_thermal_rc_network",
+  "traceIds": [
+    "DI-BAT-V001",
+    "DI-BAT-E001",
+    "DI-BAT-C001",
+    "DI-TRAC-P001",
+    "DI-HYD-P001",
+    "DI-THM-001",
+    "SR-010",
+    "SR-011",
+    "SR-012",
+    "SR-013",
+    "SR-025",
+    "HZ-007",
+    "HZ-008",
+    "HZ-009",
+    "HZ-019",
+    "IF-HV-001",
+    "IF-HV-002",
+    "IF-HV-003",
+    "IF-HV-004",
+    "IF-THM-001"
+  ],
+  "inputs": {
+    "pack": {
+      "openCircuitVoltage_V": {
+        "value": 96.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 96 V nominal LFP pack open-circuit voltage for concept screening; cell configuration remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-BAT-V001", "DI-BAT-C001", "IF-HV-001"]
+        }
+      },
+      "nominalEnergy_J": {
+        "value": 108000000.0,
+        "unit": "J",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 30 kWh concept energy expressed strictly in SI joules (1.08e8 J) for C-rate screening; usable energy remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-BAT-E001", "DI-BAT-C001"]
+        }
+      },
+      "internalResistance_Ohm": {
+        "value": 0.03,
+        "unit": "Ohm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lumped pack and busbar internal resistance for quadratic current and I2R screening; not measured cell impedance and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-BAT-V001", "SR-010", "HZ-008", "IF-HV-001"]
+        }
+      },
+      "packThermalMass_J_K": {
+        "value": 240000.0,
+        "unit": "J/K",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lumped pack thermal capacitance for adiabatic I2R temperature-rise screening; pack thermal architecture remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-013", "SR-025", "HZ-008", "HZ-019", "IF-THM-001"]
+        }
+      },
+      "ambientTemperature_C": {
+        "value": 35.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored warm ambient temperature assumption for concept pack thermal screening; operating envelope remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "HZ-019"]
+        }
+      }
+    },
+    "load": {
+      "continuousLoadPower_W": {
+        "value": 18000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored continuous combined DC bus load power for concept current and I2R screening; actual duty cycle remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-TRAC-P001", "DI-HYD-P001", "IF-HV-002", "IF-HV-003"]
+        }
+      },
+      "peakLoadPower_W": {
+        "value": 32000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored transient peak DC bus load power for quadratic current and voltage-drop screening; not a fuse rating and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-TRAC-P001", "DI-HYD-P001", "SR-010", "IF-HV-002", "IF-HV-003"]
+        }
+      },
+      "continuousDuration_s": {
+        "value": 1800.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 30-minute continuous interval in SI seconds for adiabatic I2R heat screening; not a certified thermal test and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "HZ-019"]
+        }
+      }
+    },
+    "prechargeAndBleed": {
+      "busCapacitance_F": {
+        "value": 0.008,
+        "unit": "F",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored total inverter DC-link capacitance in SI farads for precharge and bleed screening; final inverter hardware remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["SR-012", "HZ-007", "HZ-009", "IF-HV-001", "IF-HV-002", "IF-HV-003"]
+        }
+      },
+      "prechargeResistance_Ohm": {
+        "value": 25.0,
+        "unit": "Ohm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored precharge resistor value for finite-fraction pulse-energy screening; physical precharge circuit remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["SR-012", "HZ-007", "IF-HV-001"]
+        }
+      },
+      "prechargeTargetFraction": {
+        "value": 0.95,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored finite precharge close fraction (0.95 of V_oc) for exact resistor energy screening; contactor sequencing remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["SR-012", "IF-HV-001"]
+        }
+      },
+      "bleedResistance_Ohm": {
+        "value": 2000.0,
+        "unit": "Ohm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored passive bleed resistor value for DC-bus discharge time screening; physical discharge circuit remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["SR-011", "SR-012", "HZ-009", "IF-HV-001"]
+        }
+      },
+      "initialBusVoltage_V": {
+        "value": 108.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored upper-SOC charged LFP DC-bus voltage for conservative passive bleed discharge screening; charger limits remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-BAT-V001", "SR-011", "HZ-009", "IF-HV-004"]
+        }
+      },
+      "safeVoltageThreshold_V": {
+        "value": 60.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored DC threshold screen value for passive bleed arithmetic only; applicable electrical-safety standards and verification remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["SR-011", "SR-012", "HZ-007", "HZ-009"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "acyclic_pin_policy": "Strictly acyclic DAG: portfolio-summary.json pins explorer-bundle.json, index.html, .nojekyll, and canonical source artifacts; neither explorer artifact references portfolio-summary.json's hash.",
+  "analysis_cases": [
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-001A",
+      "case": "lc001",
+      "input_sha256": "686306ce644ddc5b7cd1fabd8e9976b578b7651203320ecafe7dae193a40b4b7",
+      "review_status": "UNREVIEWED",
+      "trace_id_count": 9
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-002A",
+      "case": "lc002",
+      "input_sha256": "207dd6b29b6971cb196d982bb24a36f1761d78f143a70087ea856f0d0eee2989",
+      "review_status": "UNREVIEWED",
+      "trace_id_count": 14
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-003A",
+      "case": "lc003",
+      "input_sha256": "29180cf56b49143fc1fa44e6edb0a45c28b44e2189ac2eadd88920ba5d074f8c",
+      "review_status": "UNREVIEWED",
+      "trace_id_count": 15
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-HYD-001A",
+      "case": "hydraulic",
+      "input_sha256": "851a5100c61588219cd01358c9b288ee9c2205635cac8299e81bcbb4e8aeea5b",
+      "review_status": "UNREVIEWED",
+      "trace_id_count": 20
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-ELC-001A",
+      "case": "electrical-thermal",
+      "input_sha256": "a80cb1c2549662bdc68e4eeea88ecb828e73e0d41026f911232f09feab10b3c8",
+      "review_status": "UNREVIEWED",
+      "trace_id_count": 20
+    }
+  ],
+  "artifact_pins": {
+    "docs/.nojekyll": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "docs/data/explorer-bundle.json": {
+      "sha256": "cb36d3afcb9f3d26f9e50c2cb5147a1549c1dad07630c234b0cba83005669295",
+      "size_bytes": 35380
+    },
+    "docs/index.html": {
+      "sha256": "07607eb0cec478121b00450388cbe686e03f51f91ebf80a002772461f796f5da",
+      "size_bytes": 79762
+    },
+    "examples/fabrication-readiness/readiness.json": {
+      "sha256": "5818596c6b334182900958b884e44b8eeb58112777cc59a50837d4c249e928c1",
+      "size_bytes": 17498
+    },
+    "examples/settlement-001/contribution.json": {
+      "sha256": "12ecab632b3105eb03a3e8ae3d1952c0a1f88811522ba7bb356bd9d53c7c939d",
+      "size_bytes": 10197
+    },
+    "examples/settlement-002/contribution.json": {
+      "sha256": "0dced13845bb2ab6e3d73a5121e2389b63f18b218d29b7f632e909803867dbec",
+      "size_bytes": 44573
+    },
+    "examples/settlement-003/operations-contribution.json": {
+      "sha256": "b3a30ab65a4e02d1e13f657e3318bba80b70414e99f7babb560fb0f9188a59b1",
+      "size_bytes": 8954
+    },
+    "examples/settlement-004/operations-contribution.json": {
+      "sha256": "44e4be47af7af404096d5ab482e88a8923afd36e6df74f9d6af064a2d1d18388",
+      "size_bytes": 11571
+    },
+    "examples/settlement-005/operations-contribution.json": {
+      "sha256": "c82f918acd44a53269b1984d81b39c0f51bf2ed0caa3143355cedfc03fb8b689",
+      "size_bytes": 11997
+    },
+    "examples/settlement-006/operations-contribution.json": {
+      "sha256": "f52ac637e783d55b2e10c2ec6b23bfa653c62b91ee6b4ec2d077326246a93f9c",
+      "size_bytes": 12633
+    },
+    "examples/settlement-007/operations-contribution.json": {
+      "sha256": "5bcb5791207367aaf151ea15a8ef72f1a685d26785a655018c4363a63f0821d9",
+      "size_bytes": 12745
+    },
+    "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json": {
+      "sha256": "4b2221b61e673bebd2f29013f2be60845dbfebfa30656db1bb9b64c164360832",
+      "size_bytes": 353870
+    }
+  },
+  "construction_authorized": false,
+  "fabrication_release": false,
+  "notice": "SIMULATED_UNREVIEWED concept-only portfolio summary receipt for a personal AI-assisted hobby/learning project; zero wall-clock timestamps, zero commit SHAs, zero host paths, and zero release authority.",
+  "operational_release": false,
+  "package_version": "0.5.0",
+  "physical_validation_performed": false,
+  "readiness_summary": {
+    "bunker_human_gates_resolved": 0,
+    "bunker_human_gates_total": 15,
+    "highest_concept_readiness_level": "R1",
+    "lifecycle_gates_met": 0,
+    "lifecycle_gates_total": 8
+  },
+  "repository": "open-construction-equipment",
+  "runtime_dependencies_count": 0,
+  "scad_in_src_or_wheel": 0,
+  "schema": "open-construction-equipment/portfolio-summary/1",
+  "schema_inventory": {
+    "strict_additional_properties_false": 35,
+    "total": 36
+  },
+  "schema_version": "1.0.0",
+  "settlement_007_summary": {
+    "phase3_fab_bay_hours_per_week": "80.652354",
+    "readiness": "R0",
+    "tier_1_r3_printed": false,
+    "tier_2_total_mass_kg": null
+  },
+  "simulation_only": true,
+  "status": "SIMULATED_UNREVIEWED",
+  "synthetic": true,
+  "tracked_openscad_source_count": 4
+}

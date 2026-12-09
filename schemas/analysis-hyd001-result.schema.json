@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-hyd001-result.schema.json",
+  "title": "AN-HYD-001A synthetic hydraulic concept power, force, and thermal screen result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case hydraulic`. Preserves unambiguous single-pass volumetric efficiency flow, separated electric motor vs hydraulic oil heat loads, and partial unreviewed LC-004 linkage without lift-arm FEA.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": { "const": "AN-HYD-001A" },
+    "analysisType": { "const": "HYDRAULIC_CONCEPT_POWER_FORCE_THERMAL_SCREEN" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "traceIds": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "LC-004" },
+        { "const": "DI-HYD-P001" },
+        { "const": "DI-HYD-001" },
+        { "const": "DI-HYD-002" },
+        { "const": "DI-HYD-003" },
+        { "const": "DI-THM-001" },
+        { "const": "SR-005" },
+        { "const": "SR-006" },
+        { "const": "SR-014" },
+        { "const": "SR-015" },
+        { "const": "SR-025" },
+        { "const": "HZ-003" },
+        { "const": "HZ-010" },
+        { "const": "HZ-011" },
+        { "const": "HZ-019" },
+        { "const": "IF-HV-003" },
+        { "const": "IF-HYD-001" },
+        { "const": "IF-HYD-002" },
+        { "const": "IF-HYD-003" },
+        { "const": "IF-THM-001" }
+      ]
+    },
+    "inputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "normalizedInput": { "$ref": "#/$defs/normalizedInput" },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deliveredFlowDefinition", "heatSeparationNote", "lc004LinkageBoundary"],
+      "properties": {
+        "deliveredFlowDefinition": { "$ref": "#/$defs/nonEmptyString" },
+        "heatSeparationNote": { "$ref": "#/$defs/nonEmptyString" },
+        "lc004LinkageBoundary": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["powerAndFlow", "cylinderEnvelope", "thermalSeparation"],
+      "properties": {
+        "powerAndFlow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "electricalInputPower_W",
+            "pumpShaftPower_W",
+            "totalPumpEfficiency",
+            "pumpOutletHydraulicPower_W",
+            "effectiveCylinderPressure_Pa",
+            "usefulCylinderPower_W",
+            "deliveredPumpFlow_m3_s",
+            "theoreticalZeroSlipFlow_m3_s",
+            "internalPumpSlipFlow_m3_s",
+            "powerClosureResidual_W"
+          ],
+          "properties": {
+            "electricalInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "pumpShaftPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "totalPumpEfficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "pumpOutletHydraulicPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "effectiveCylinderPressure_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "usefulCylinderPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "deliveredPumpFlow_m3_s": { "type": "number", "exclusiveMinimum": 0 },
+            "theoreticalZeroSlipFlow_m3_s": { "type": "number", "exclusiveMinimum": 0 },
+            "internalPumpSlipFlow_m3_s": { "type": "number", "minimum": 0 },
+            "powerClosureResidual_W": { "type": "number" }
+          }
+        },
+        "cylinderEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cylinderCount",
+            "singleCapArea_m2",
+            "singleRodAnnularArea_m2",
+            "totalCapArea_m2",
+            "totalRodAnnularArea_m2",
+            "operatingExtendForce_N",
+            "operatingRetractForce_N",
+            "reliefStallExtendForce_N",
+            "reliefStallRetractForce_N",
+            "extendSpeed_mps",
+            "retractSpeed_mps",
+            "extendStrokeTime_s",
+            "retractStrokeTime_s"
+          ],
+          "properties": {
+            "cylinderCount": { "type": "integer", "minimum": 1 },
+            "singleCapArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "singleRodAnnularArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "totalCapArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "totalRodAnnularArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "operatingExtendForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "operatingRetractForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "reliefStallExtendForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "reliefStallRetractForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "extendSpeed_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "retractSpeed_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "extendStrokeTime_s": { "type": "number", "exclusiveMinimum": 0 },
+            "retractStrokeTime_s": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "thermalSeparation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "electricMotorHeatLossPeak_W",
+            "electricMotorHeatLossDutyAveraged_W",
+            "pumpMechanicalOilHeatLoss_W",
+            "pumpVolumetricSlipOilHeatLoss_W",
+            "circuitThrottlingOilHeatLoss_W",
+            "hydraulicOilHeatLoadPeak_W",
+            "hydraulicOilHeatLoadDutyAveraged_W",
+            "reliefStallOilHeatLoad_W",
+            "oilMass_kg",
+            "oilThermalCapacitance_J_K",
+            "coolerRejectionCapacity_W",
+            "netOilHeatBalance_W",
+            "coolerCapacityMeetsModeledDutyOilHeat",
+            "adiabaticOilTemperatureRise_K",
+            "netOilTemperatureRise_K",
+            "projectedOilTemperature_C"
+          ],
+          "properties": {
+            "electricMotorHeatLossPeak_W": { "type": "number", "minimum": 0 },
+            "electricMotorHeatLossDutyAveraged_W": { "type": "number", "minimum": 0 },
+            "pumpMechanicalOilHeatLoss_W": { "type": "number", "minimum": 0 },
+            "pumpVolumetricSlipOilHeatLoss_W": { "type": "number", "minimum": 0 },
+            "circuitThrottlingOilHeatLoss_W": { "type": "number", "minimum": 0 },
+            "hydraulicOilHeatLoadPeak_W": { "type": "number", "minimum": 0 },
+            "hydraulicOilHeatLoadDutyAveraged_W": { "type": "number", "minimum": 0 },
+            "reliefStallOilHeatLoad_W": { "type": "number", "exclusiveMinimum": 0 },
+            "oilMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "oilThermalCapacitance_J_K": { "type": "number", "exclusiveMinimum": 0 },
+            "coolerRejectionCapacity_W": { "type": "number", "minimum": 0 },
+            "netOilHeatBalance_W": { "type": "number" },
+            "coolerCapacityMeetsModeledDutyOilHeat": { "type": "boolean" },
+            "adiabaticOilTemperatureRise_K": { "type": "number", "minimum": 0 },
+            "netOilTemperatureRise_K": { "type": "number", "minimum": 0 },
+            "projectedOilTemperature_C": { "type": "number", "exclusiveMinimum": -273.15 }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "$ref": "#/$defs/nonEmptyString" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-004", "DI-HYD-P001", "DI-HYD-001", "DI-HYD-002", "DI-HYD-003", "DI-THM-001",
+              "SR-005", "SR-006", "SR-014", "SR-015", "SR-025",
+              "HZ-003", "HZ-010", "HZ-011", "HZ-019",
+              "IF-HV-003", "IF-HYD-001", "IF-HYD-002", "IF-HYD-003", "IF-THM-001"
+            ]
+          }
+        }
+      }
+    },
+    "quantityNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spdxLicenseIdentifier",
+        "schemaVersion",
+        "platform",
+        "analysisId",
+        "analysisType",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "syntheticNotice",
+        "unitSystem",
+        "coordinateConvention",
+        "traceIds",
+        "inputs"
+      ],
+      "properties": {
+        "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+        "schemaVersion": { "const": "1.0.0" },
+        "platform": { "const": "OCE-CTL-01" },
+        "analysisId": { "const": "AN-HYD-001A" },
+        "analysisType": { "const": "HYDRAULIC_CONCEPT_POWER_FORCE_THERMAL_SCREEN" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+        "unitSystem": { "const": "SI" },
+        "coordinateConvention": { "const": "scalar_si_hydraulic_power_force_thermal" },
+        "traceIds": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": false,
+          "prefixItems": [
+            { "const": "LC-004" },
+            { "const": "DI-HYD-P001" },
+            { "const": "DI-HYD-001" },
+            { "const": "DI-HYD-002" },
+            { "const": "DI-HYD-003" },
+            { "const": "DI-THM-001" },
+            { "const": "SR-005" },
+            { "const": "SR-006" },
+            { "const": "SR-014" },
+            { "const": "SR-015" },
+            { "const": "SR-025" },
+            { "const": "HZ-003" },
+            { "const": "HZ-010" },
+            { "const": "HZ-011" },
+            { "const": "HZ-019" },
+            { "const": "IF-HV-003" },
+            { "const": "IF-HYD-001" },
+            { "const": "IF-HYD-002" },
+            { "const": "IF-HYD-003" },
+            { "const": "IF-THM-001" }
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pumpDrive", "liftCylinder", "thermal"],
+          "properties": {
+            "pumpDrive": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "electricalInputPower_W",
+                "motorInverterEfficiency",
+                "pumpVolumetricEfficiency",
+                "pumpMechanicalEfficiency",
+                "operatingPressure_Pa",
+                "reliefPressure_Pa",
+                "circuitPressureDrop_Pa"
+              ],
+              "properties": {
+                "electricalInputPower_W": { "$ref": "#/$defs/quantityNumber" },
+                "motorInverterEfficiency": { "$ref": "#/$defs/quantityNumber" },
+                "pumpVolumetricEfficiency": { "$ref": "#/$defs/quantityNumber" },
+                "pumpMechanicalEfficiency": { "$ref": "#/$defs/quantityNumber" },
+                "operatingPressure_Pa": { "$ref": "#/$defs/quantityNumber" },
+                "reliefPressure_Pa": { "$ref": "#/$defs/quantityNumber" },
+                "circuitPressureDrop_Pa": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "liftCylinder": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["cylinderCount", "boreDiameter_m", "rodDiameter_m", "strokeLength_m"],
+              "properties": {
+                "cylinderCount": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["value", "unit", "provenance"],
+                  "properties": {
+                    "value": { "type": "integer", "minimum": 1 },
+                    "unit": { "const": "1" },
+                    "provenance": { "$ref": "#/$defs/provenance" }
+                  }
+                },
+                "boreDiameter_m": { "$ref": "#/$defs/quantityNumber" },
+                "rodDiameter_m": { "$ref": "#/$defs/quantityNumber" },
+                "strokeLength_m": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "thermal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hydraulicDutyFactor",
+                "oilVolume_m3",
+                "oilDensity_kg_m3",
+                "oilSpecificHeat_J_kgK",
+                "ambientTemperature_C",
+                "coolerRejectionCapacity_W",
+                "continuousDuration_s"
+              ],
+              "properties": {
+                "hydraulicDutyFactor": { "$ref": "#/$defs/quantityNumber" },
+                "oilVolume_m3": { "$ref": "#/$defs/quantityNumber" },
+                "oilDensity_kg_m3": { "$ref": "#/$defs/quantityNumber" },
+                "oilSpecificHeat_J_kgK": { "$ref": "#/$defs/quantityNumber" },
+                "ambientTemperature_C": { "$ref": "#/$defs/quantityNumber" },
+                "coolerRejectionCapacity_W": { "$ref": "#/$defs/quantityNumber" },
+                "continuousDuration_s": { "$ref": "#/$defs/quantityNumber" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

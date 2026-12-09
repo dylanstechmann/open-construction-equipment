@@ -9,142 +9,11 @@ from pathlib import Path
 import sys
 from typing import Any, Sequence
 
-from .agriculture_support import (
-    agriculture_support_json,
-    export_agriculture_support,
-    write_agriculture_support_result,
-)
-from .bom import summarize_bom
-from .bunker import (
-    compare_schedule_dependencies,
-    component_manifest_export,
-    component_manifest_json,
-    construction_resource_export,
-    construction_resource_json,
-    gate_evidence_ledger_export,
-    gate_evidence_ledger_json,
-    load_bunker_input,
-    load_bunker_registers,
-    load_bunker_site,
-    load_multilevel_bunker_input,
-    load_work_breakdown,
-    multilevel_construction_resource_export,
-    multilevel_construction_resource_json,
-    plan_bunker,
-    write_bunker_outputs,
-)
-from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, write_cad_export_result
-from .cap_inc_fab_plan_v2 import (
-    build_cap_inc_fab_plan_v2,
-    canonical_json as canonical_cap_inc_fab_plan_v2_json,
-    write_cap_inc_fab_plan_v2,
-    write_cap_inc_fab_plan_v2_outputs,
-)
-from .config import ConfigError, load_json, load_mission_config, load_simulation_config
-from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
-from .engineering import calculate_static_longitudinal, load_analysis_input, write_analysis_result
-from .fab_schedule import (
-    build_fabrication_bay_schedule,
-    format_schedule_summary,
-    write_fabrication_bay_schedule,
-    write_fabrication_bay_schedule_outputs,
-)
-from .fabrication_readiness import (
-    build_fabrication_readiness,
-    canonical_readiness_bytes,
-    canonical_readiness_json,
-    validate_fabrication_readiness,
-    write_fabrication_readiness,
-)
-from .geohazard_rural import (
-    adapt_to_existing_site,
-    geohazard_result_json,
-    load_geohazard_document,
-    parse_geohazard_input,
-    screen_candidate_parcels,
-    write_geohazard_result,
-)
-from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
-from .mission import run_mission, write_mission_outputs
-from .operations_handoff import (
-    DEFAULT_OPERATING_CYCLE_DAYS,
-    MAX_OPERATING_CYCLE_DAYS,
-    build_operating_cycles,
-    build_operating_handoff,
-    canonical_component_manifest_sha256,
-    component_manifest_sha256_from_file,
-    export_robot_interfaces,
-    load_operating_handoff_input,
-    operating_cycles_json,
-    operating_handoff_json,
-    robot_interfaces_json,
-    write_operating_cycles_result,
-    write_operating_handoff_result,
-    write_robot_interfaces_result,
-)
-from .physics import evaluate_physics, load_physics_input, physics_result_json, write_physics_result
-from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json, write_powertrain_result
+from .config import ConfigError
 from .resources import default_data_root
-from .settlement import (
-    build_settlement_contribution,
-    canonical_json_text,
-    write_settlement_contribution,
-    write_settlement_outputs,
-)
-from .settlement_003 import (
-    build_implement_matrix,
-    build_settlement_003_contribution,
-    canonical_json as canonical_operations_json,
-    write_implement_matrix,
-    write_implement_matrix_outputs,
-    write_operations_contribution,
-    write_settlement_003_outputs,
-)
-from .settlement_004 import (
-    build_cap_inc_fab_plan,
-    build_settlement_004_contribution,
-    canonical_json as canonical_settlement_004_json,
-    write_cap_inc_fab_plan,
-    write_cap_inc_fab_plan_outputs,
-    write_settlement_004_contribution,
-    write_settlement_004_outputs,
-)
-from .settlement_005 import (
-    build_settlement_005_contribution,
-    canonical_json as canonical_settlement_005_json,
-    write_settlement_005_contribution,
-    write_settlement_005_outputs,
-)
-from .settlement_006 import (
-    build_settlement_006_contribution,
-    canonical_json as canonical_settlement_006_json,
-    write_settlement_006_contribution,
-    write_settlement_006_outputs,
-)
-from .settlement_007 import (
-    build_settlement_007_contribution,
-    canonical_json as canonical_settlement_007_json,
-    write_settlement_007_contribution,
-    write_settlement_007_outputs,
-)
-from .settlement_multisite import (
-    build_settlement_multisite,
-    write_settlement_contribution_v2,
-    write_settlement_multisite_outputs,
-)
-from .validation import validate_repository
-from .workshop_campaign_bom_v1 import (
-    build_workshop_campaign_bom_v1,
-    canonical_json as canonical_workshop_campaign_bom_v1_json,
-    write_workshop_campaign_bom_v1,
-    write_workshop_campaign_bom_v1_outputs,
-)
-from .workshop_gantt_v1 import (
-    build_workshop_gantt_v1,
-    canonical_json as canonical_workshop_gantt_v1_json,
-    write_workshop_gantt_v1,
-    write_workshop_gantt_v1_outputs,
-)
+
+_DEFAULT_OPERATING_CYCLE_DAYS = 7
+_MAX_OPERATING_CYCLE_DAYS = 30
 
 
 def _emit(data: Any, as_json: bool) -> None:
@@ -172,9 +41,25 @@ def build_parser() -> argparse.ArgumentParser:
     bom = subcommands.add_parser("bom", help="summarize the concept BOM by subsystem and safety criticality")
     bom.add_argument("--bom", type=Path, default=data_root / "hardware/ctl01/bom/ctl01-bom.csv")
     bom.add_argument("--json", action="store_true", help="emit the full BOM summary as JSON")
-    analyze = subcommands.add_parser("analyze", help="run unreviewed synthetic AN-LC-001A static arithmetic")
-    analyze.add_argument("--input", type=Path, default=data_root / "examples/analysis/synthetic-lc001.json")
-    analyze.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/analysis/lc001")
+    analyze = subcommands.add_parser("analyze", help="run unreviewed synthetic OCE-CTL-01 engineering calculations")
+    analyze.add_argument(
+        "--case",
+        choices=("lc001", "lc002", "lc003", "hydraulic", "electrical-thermal"),
+        default="lc001",
+        help="synthetic analysis case (default: lc001)",
+    )
+    analyze.add_argument(
+        "--input",
+        type=Path,
+        default=None,
+        help="strict SI synthetic input JSON; defaults to the selected --case",
+    )
+    analyze.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="report directory; defaults to builds/analysis/<case>",
+    )
     analyze.add_argument("--json", action="store_true", help="emit the complete analysis result JSON to stdout")
     bunker = subcommands.add_parser("bunker", help="calculate a blocked synthetic BUNKER-01 quantity/dependency plan")
     bunker.add_argument("--input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json")
@@ -270,8 +155,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--input", type=Path, default=data_root / "examples/operations/synthetic-operating-handoff.json",
     )
     operating_cycles.add_argument(
-        "--days", type=int, default=DEFAULT_OPERATING_CYCLE_DAYS,
-        help=f"bounded consecutive synthetic operating days to model (1-{MAX_OPERATING_CYCLE_DAYS})",
+        "--days", type=int, default=_DEFAULT_OPERATING_CYCLE_DAYS,
+        help=f"bounded consecutive synthetic operating days to model (1-{_MAX_OPERATING_CYCLE_DAYS})",
     )
     operating_cycles.add_argument(
         "--manifest", type=Path, default=None,
@@ -797,6 +682,46 @@ def build_parser() -> argparse.ArgumentParser:
     workshop_campaign_bom.add_argument(
         "--json", action="store_true", help="emit canonical workshop-campaign-energy-and-bom-rollup/1 JSON to stdout",
     )
+    build_explorer = subcommands.add_parser(
+        "build-explorer",
+        help="build or verify offline zero-CDN docs/ static concept explorer and portfolio receipt (source checkout required)",
+    )
+    build_explorer.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
+    )
+    build_explorer.add_argument(
+        "--out", type=Path, default=None,
+        help="output directory for index.html, .nojekyll, data/explorer-bundle.json, and data/portfolio-summary.json",
+    )
+    build_explorer.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/ explorer and portfolio-summary artifacts match deterministic generator bytes",
+    )
+    build_explorer.add_argument(
+        "--json", action="store_true",
+        help="emit canonical explorer-bundle/1 JSON to stdout",
+    )
+    portfolio_summary = subcommands.add_parser(
+        "portfolio-summary",
+        help="build or verify compact acyclic docs/data/portfolio-summary.json receipt (source checkout required)",
+    )
+    portfolio_summary.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
+    )
+    portfolio_summary.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write canonical portfolio-summary/1 JSON",
+    )
+    portfolio_summary.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/data/portfolio-summary.json matches deterministic acyclic generator bytes",
+    )
+    portfolio_summary.add_argument(
+        "--json", action="store_true",
+        help="emit canonical portfolio-summary/1 JSON to stdout",
+    )
     return parser
 
 
@@ -806,6 +731,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     data_root = default_data_root()
     try:
         if args.command == "validate":
+            from .validation import validate_repository
+
             report = validate_repository(args.root)
             _emit(report, args.json)
             if not args.json:
@@ -815,6 +742,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"ERROR: {error}", file=sys.stderr)
             return 0 if report["status"] == "passed" else 1
         if args.command == "simulate":
+            from .config import load_mission_config, load_simulation_config
+            from .mission import run_mission, write_mission_outputs
+
             config, mission = load_simulation_config(args.config), load_mission_config(args.mission)
             result = run_mission(config, mission)
             result_path, svg_path = write_mission_outputs(result, mission, args.output_dir)
@@ -825,6 +755,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Reports: {result_path} and {svg_path}")
             return {"succeeded": 0, "no_path": 2, "stopped": 3, "timeout": 4}.get(result["status"], 1)
         if args.command == "maintenance":
+            from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
+
             plan, history = load_service_plan(args.plan), load_service_history(args.records)
             report = evaluate_maintenance(plan, history)
             _emit(report, args.json)
@@ -836,23 +768,88 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Intervals are proposed, not an OEM schedule; no service completion was invented.")
             return 0
         if args.command == "analyze":
-            analysis_input = load_analysis_input(args.input)
-            result = calculate_static_longitudinal(analysis_input)
-            result_path = write_analysis_result(result, args.output_dir)
-            _emit(result, args.json)
-            if not args.json:
+            from .engineering_cases import (
+                ANALYSIS_CASE_SPECS,
+                analysis_result_json,
+                run_analysis_case,
+                write_analysis_result,
+            )
+
+            spec = ANALYSIS_CASE_SPECS[args.case]
+            input_path = args.input if args.input is not None else data_root / spec["default_input"]
+            output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / spec["default_output_dir"]
+            result = run_analysis_case(args.case, input_path)
+            result_path = write_analysis_result(result, output_dir)
+            if args.json:
+                sys.stdout.write(analysis_result_json(result))
+            else:
                 values = result["results"]
-                print(f"Analysis {result['analysisId']}: total mass {values['totalMass_kg']:.3f} kg; resultant x {values['resultantX_m']:.6f} m")
-                print(f"Minimum signed static moment margin: {values['staticMomentMargins_Nm']['minimum']:.3f} N*m")
+                if args.case == "lc001":
+                    print(f"Analysis {result['analysisId']}: total mass {values['totalMass_kg']:.3f} kg; resultant x {values['resultantX_m']:.6f} m")
+                    print(f"Minimum signed static moment margin: {values['staticMomentMargins_Nm']['minimum']:.3f} N*m")
+                elif args.case == "lc002":
+                    kin = values["kinematicsAtSuppliedDeceleration"]
+                    adh = values["brakingAndAdhesion"]
+                    print(
+                        f"Analysis {result['analysisId']}: stopping distance {kin['totalStoppingDistance_m']:.3f} m "
+                        f"at {kin['suppliedDeceleration_mps2']:.3f} m/s^2; adhesion utilization {adh['adhesionUtilization']:.4f}"
+                    )
+                    print(
+                        f"Dynamic load transfer: {values['dynamicLoadTransfer_N']:.3f} N; "
+                        f"rear reaction: {values['dynamicSupportReactions_N']['rear']:.3f} N"
+                    )
+                elif args.case == "lc003":
+                    fault = values["asymmetricTractionFault"]
+                    print(
+                        f"Analysis {result['analysisId']}: min combined tip margin "
+                        f"{values['tipMomentMargins_Nm']['minimumCombined']:.3f} N*m; "
+                        f"asymmetric yaw moment {fault['asymmetricYawMoment_Nm']:.3f} N*m ({fault['faultedTrackMode']})"
+                    )
+                elif args.case == "hydraulic":
+                    pf = values["powerAndFlow"]
+                    th = values["thermalSeparation"]
+                    print(
+                        f"Analysis {result['analysisId']}: delivered flow {pf['deliveredPumpFlow_m3_s']:.6f} m^3/s; "
+                        f"electric motor heat {th['electricMotorHeatLossPeak_W']:.1f} W; "
+                        f"hydraulic oil heat {th['hydraulicOilHeatLoadPeak_W']:.1f} W"
+                    )
+                else:
+                    cl = values["continuousLoad"]
+                    bl = values["bleedDischarge"]
+                    print(
+                        f"Analysis {result['analysisId']}: continuous current {cl['packCurrent_A']:.2f} A "
+                        f"({cl['cRate_per_h']:.3f} C, I2R {cl['jouleHeat_W']:.1f} W); "
+                        f"bleed time {bl['dischargeTime_s']:.3f} s; protection settings TBD"
+                    )
                 print(f"Result: {result_path}")
                 print("UNREVIEWED synthetic arithmetic only; acceptance NOT_ASSESSED; no physical validation or operational verdict.")
             return 0
         if args.command == "compare-bunker-schedule":
+            from .bunker import compare_schedule_dependencies, load_work_breakdown
+            from .config import load_json
+
             work = default_data_root() / "projects/bunker01/construction/work-breakdown.csv"
             report = compare_schedule_dependencies(load_json(args.result), load_work_breakdown(work))
             _emit(report, True)
             return 0 if report["graphMatches"] else 1
         if args.command == "bunker":
+            from .bunker import (
+                component_manifest_export,
+                component_manifest_json,
+                construction_resource_export,
+                construction_resource_json,
+                gate_evidence_ledger_export,
+                gate_evidence_ledger_json,
+                load_bunker_input,
+                load_bunker_registers,
+                load_bunker_site,
+                load_multilevel_bunker_input,
+                multilevel_construction_resource_export,
+                multilevel_construction_resource_json,
+                plan_bunker,
+                write_bunker_outputs,
+            )
+
             model = load_bunker_input(args.input)
             registers = load_bunker_registers(args.work_breakdown, args.quality_gates, args.fleet_register)
             site = load_bunker_site(args.site_inputs)
@@ -903,6 +900,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("SYNTHETIC PLAN — CONSTRUCTION BLOCKED; all human gates unresolved; no physical validation or authorization.")
             return 0
         if args.command == "physics":
+            from .physics import evaluate_physics, load_physics_input, physics_result_json, write_physics_result
+
             result = evaluate_physics(load_physics_input(args.input))
             result_path = write_physics_result(result, args.output_dir)
             if args.json:
@@ -913,6 +912,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("SIMULATED_UNREVIEWED screening arithmetic only; no physical validation or operational release.")
             return 0
         if args.command == "export-cad":
+            from .cad_blender import cad_export_result_json, export_scene, load_cad_scene, write_cad_export_result
+
             scene = load_cad_scene(args.input)
             result = export_scene(scene, args.output_dir)
             result_path = write_cad_export_result(result, args.output_dir)
@@ -924,6 +925,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("External applications were not executed; no fabrication release or physical validation.")
             return 0
         if args.command == "powertrain":
+            from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json, write_powertrain_result
+
             result = compare_powertrains(load_powertrain_input(args.input))
             result_path = write_powertrain_result(result, args.output_dir)
             if args.json:
@@ -935,6 +938,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Synthetic energy/cost trade study only; no hydrogen, electrical, equipment or operational authorization.")
             return 0
         if args.command == "site":
+            from .geohazard_rural import (
+                adapt_to_existing_site,
+                geohazard_result_json,
+                load_geohazard_document,
+                parse_geohazard_input,
+                screen_candidate_parcels,
+                write_geohazard_result,
+            )
+
             input_path = args.input
             if input_path is None:
                 input_path = data_root / f"examples/geohazard/synthetic-{args.mode}.json"
@@ -955,6 +967,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("No purchase, permit, construction or site-engineering decision; no location data retained.")
             return 0
         if args.command == "economics":
+            from .economics import compare_pathways, economics_result_json, load_economics_input, write_economics_result
+
             result = compare_pathways(load_economics_input(args.input))
             result_path = write_economics_result(result, args.output_dir)
             if args.json:
@@ -965,6 +979,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Unquoted assumptions only; no procurement, fabrication, rental or physical authorization.")
             return 0
         if args.command == "bom":
+            from .bom import summarize_bom
+
             report = summarize_bom(args.bom)
             _emit(report, args.json)
             if not args.json:
@@ -974,6 +990,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Concept accounting only; not procurement or fabrication authority.")
             return 0
         if args.command == "operating-handoff":
+            from .operations_handoff import (
+                build_operating_handoff,
+                canonical_component_manifest_sha256,
+                component_manifest_sha256_from_file,
+                load_operating_handoff_input,
+                operating_handoff_json,
+                write_operating_handoff_result,
+            )
+
             handoff_input = load_operating_handoff_input(args.input)
             if args.manifest is not None:
                 manifest_sha = component_manifest_sha256_from_file(args.manifest)
@@ -1009,6 +1034,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("SYNTHETIC_ASSUMPTION ONLY — construction energy excluded; physical operation unauthorized.")
             return 0
         if args.command == "robot-interfaces":
+            from .operations_handoff import (
+                export_robot_interfaces,
+                robot_interfaces_json,
+                write_robot_interfaces_result,
+            )
+
             export = export_robot_interfaces(args.register, args.work_breakdown, args.quality_gates)
             result_path = write_robot_interfaces_result(export, args.output_dir)
             if args.json:
@@ -1023,6 +1054,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("CONCEPT ONLY — manufacturing_release=false; construction_authorized=false; all BG gates UNRESOLVED.")
             return 0
         if args.command == "operating-cycles":
+            from .operations_handoff import (
+                build_operating_cycles,
+                canonical_component_manifest_sha256,
+                component_manifest_sha256_from_file,
+                load_operating_handoff_input,
+                operating_cycles_json,
+                write_operating_cycles_result,
+            )
+
             cycles_input = load_operating_handoff_input(args.input)
             if args.manifest is not None:
                 manifest_sha = component_manifest_sha256_from_file(args.manifest)
@@ -1065,6 +1105,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("SYNTHETIC_ASSUMPTION ONLY — no gate resolved; physical operation unauthorized.")
             return 0
         if args.command == "agriculture-support":
+            from .agriculture_support import (
+                agriculture_support_json,
+                export_agriculture_support,
+                write_agriculture_support_result,
+            )
+
             export = export_agriculture_support(args.input, args.quality_gates)
             result_path = write_agriculture_support_result(export, args.output_dir)
             if args.json:
@@ -1082,6 +1128,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "all BG gates UNRESOLVED.")
             return 0
         if args.command == "settlement":
+            from .settlement import (
+                build_settlement_contribution,
+                canonical_json_text,
+                write_settlement_contribution,
+                write_settlement_outputs,
+            )
+
             rollup, contribution = build_settlement_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1119,6 +1172,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "nonHabitable=true, sustainability=not_assessed.")
             return 0
         if args.command == "fab-schedule":
+            from .fab_schedule import (
+                build_fabrication_bay_schedule,
+                format_schedule_summary,
+                write_fabrication_bay_schedule,
+                write_fabrication_bay_schedule_outputs,
+            )
+            from .settlement import canonical_json_text
+
             schedule = build_fabrication_bay_schedule(
                 data_root,
                 scenario_path=args.scenario,
@@ -1142,6 +1203,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "BG-001..015 UNRESOLVED, sustainability=not_assessed.")
             return 0
         if args.command == "settlement-multisite":
+            from .fab_schedule import write_fabrication_bay_schedule
+            from .settlement import canonical_json_text
+            from .settlement_multisite import (
+                build_settlement_multisite,
+                write_settlement_contribution_v2,
+                write_settlement_multisite_outputs,
+            )
+
             rollup, fab_schedule_doc, contribution = build_settlement_multisite(
                 data_root,
                 scenario_path=args.scenario,
@@ -1188,6 +1257,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "constructionBlocked=true, nonHabitable=true, sustainability=not_assessed.")
             return 0
         if args.command == "fab-readiness":
+            from .config import load_json
+            from .fabrication_readiness import (
+                build_fabrication_readiness,
+                canonical_readiness_bytes,
+                canonical_readiness_json,
+                validate_fabrication_readiness,
+                write_fabrication_readiness,
+            )
+
             if args.check and args.out is not None:
                 raise ConfigError("--check and --out cannot be combined")
             target_root = Path(args.root) if args.root is not None else data_root
@@ -1227,6 +1305,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "fabrication_release=false, construction_authorized=false.")
             return 0
         if args.command == "implement-matrix":
+            from .settlement_003 import (
+                build_implement_matrix,
+                canonical_json as canonical_operations_json,
+                write_implement_matrix,
+                write_implement_matrix_outputs,
+            )
+
             matrix = build_implement_matrix(
                 data_root,
                 scenario_path=args.scenario,
@@ -1260,6 +1345,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed.")
             return 0
         if args.command == "emit-settlement-003":
+            from .settlement_003 import (
+                build_settlement_003_contribution,
+                canonical_json as canonical_operations_json,
+                write_implement_matrix,
+                write_operations_contribution,
+                write_settlement_003_outputs,
+            )
+
             matrix, contribution = build_settlement_003_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1297,6 +1390,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed.")
             return 0
         if args.command == "cap-inc-fab-plan":
+            from .settlement_004 import (
+                build_cap_inc_fab_plan,
+                canonical_json as canonical_settlement_004_json,
+                write_cap_inc_fab_plan,
+                write_cap_inc_fab_plan_outputs,
+            )
+
             plan = build_cap_inc_fab_plan(
                 data_root,
                 scenario_path=args.scenario,
@@ -1335,6 +1435,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "emit-settlement-004":
+            from .settlement_004 import (
+                build_settlement_004_contribution,
+                canonical_json as canonical_settlement_004_json,
+                write_cap_inc_fab_plan,
+                write_settlement_004_contribution,
+                write_settlement_004_outputs,
+            )
+
             plan, contribution = build_settlement_004_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1373,6 +1481,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "emit-settlement-005":
+            from .settlement_005 import (
+                build_settlement_005_contribution,
+                canonical_json as canonical_settlement_005_json,
+                write_settlement_005_contribution,
+                write_settlement_005_outputs,
+            )
+
             contribution = build_settlement_005_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1407,6 +1522,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "cap-inc-fab-plan-v2":
+            from .cap_inc_fab_plan_v2 import (
+                build_cap_inc_fab_plan_v2,
+                canonical_json as canonical_cap_inc_fab_plan_v2_json,
+                write_cap_inc_fab_plan_v2,
+                write_cap_inc_fab_plan_v2_outputs,
+            )
+
             plan = build_cap_inc_fab_plan_v2(
                 data_root,
                 scenario_path=args.scenario,
@@ -1450,6 +1572,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "emit-settlement-006":
+            from .settlement_006 import (
+                build_settlement_006_contribution,
+                canonical_json as canonical_settlement_006_json,
+                write_settlement_006_contribution,
+                write_settlement_006_outputs,
+            )
+
             contribution = build_settlement_006_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1484,6 +1613,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "workshop-gantt-v1":
+            from .workshop_gantt_v1 import (
+                build_workshop_gantt_v1,
+                canonical_json as canonical_workshop_gantt_v1_json,
+                write_workshop_gantt_v1,
+                write_workshop_gantt_v1_outputs,
+            )
+
             doc = build_workshop_gantt_v1(
                 data_root,
                 scenario_path=args.scenario,
@@ -1528,6 +1664,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "emit-settlement-007":
+            from .settlement_007 import (
+                build_settlement_007_contribution,
+                canonical_json as canonical_settlement_007_json,
+                write_settlement_007_contribution,
+                write_settlement_007_outputs,
+            )
+
             contribution = build_settlement_007_contribution(
                 data_root,
                 scenario_path=args.scenario,
@@ -1562,6 +1705,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
         if args.command == "workshop-campaign-bom-v1":
+            from .workshop_campaign_bom_v1 import (
+                build_workshop_campaign_bom_v1,
+                canonical_json as canonical_workshop_campaign_bom_v1_json,
+                write_workshop_campaign_bom_v1,
+                write_workshop_campaign_bom_v1_outputs,
+            )
+
             doc = build_workshop_campaign_bom_v1(
                 data_root,
                 scenario_path=args.scenario,
@@ -1601,6 +1751,90 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("SIMULATION ONLY — R0 concept only, physical_fabrication_completed=false, "
                       "synthetic_illustrative_only=true, G0-G7 not_met, BG-001..015 UNRESOLVED, "
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
+            return 0
+        if args.command == "build-explorer":
+            from .explorer import (
+                EXPLORER_BUNDLE_REL,
+                EXPLORER_HTML_REL,
+                EXPLORER_NOJEKYLL_REL,
+                PORTFOLIO_SUMMARY_REL,
+                build_all_explorer_artifacts,
+                check_committed_explorer_artifacts,
+                write_explorer_artifacts,
+            )
+
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            target_root = Path(args.root) if args.root is not None else data_root
+            if args.check:
+                artifacts, mismatches = check_committed_explorer_artifacts(target_root)
+                if mismatches:
+                    for item in mismatches:
+                        print(f"DRIFT: {item}", file=sys.stderr)
+                    return 1
+                if args.json:
+                    sys.stdout.write(artifacts[EXPLORER_BUNDLE_REL].decode("ascii"))
+                else:
+                    print(
+                        "Verified committed offline explorer & portfolio receipt: "
+                        f"{EXPLORER_HTML_REL}, {EXPLORER_BUNDLE_REL}, {EXPLORER_NOJEKYLL_REL}, {PORTFOLIO_SUMMARY_REL}"
+                    )
+                    print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — zero external CDNs, zero release authority.")
+                return 0
+            artifacts = build_all_explorer_artifacts(target_root)
+            written: list[Path] = []
+            if args.out is not None:
+                written = write_explorer_artifacts(artifacts, args.out)
+            elif not args.json:
+                written = write_explorer_artifacts(artifacts, target_root / "docs")
+            if args.json:
+                sys.stdout.write(artifacts[EXPLORER_BUNDLE_REL].decode("ascii"))
+            else:
+                print(
+                    f"Built offline explorer ({len(artifacts[EXPLORER_HTML_REL])} B HTML, "
+                    f"{len(artifacts[EXPLORER_BUNDLE_REL])} B bundle, "
+                    f"{len(artifacts[PORTFOLIO_SUMMARY_REL])} B portfolio summary)"
+                )
+                for path in written:
+                    print(f"Wrote: {path}")
+                print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — zero external CDNs, zero release authority.")
+            return 0
+        if args.command == "portfolio-summary":
+            from .explorer import (
+                PORTFOLIO_SUMMARY_REL,
+                build_all_explorer_artifacts,
+                check_committed_explorer_artifacts,
+            )
+
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            target_root = Path(args.root) if args.root is not None else data_root
+            if args.check:
+                artifacts, mismatches = check_committed_explorer_artifacts(target_root)
+                if mismatches:
+                    for item in mismatches:
+                        print(f"DRIFT: {item}", file=sys.stderr)
+                    return 1
+                if args.json:
+                    sys.stdout.write(artifacts[PORTFOLIO_SUMMARY_REL].decode("ascii"))
+                else:
+                    print(f"Verified committed portfolio summary receipt: {PORTFOLIO_SUMMARY_REL}")
+                    print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — acyclic SHA-256 pins verified.")
+                return 0
+            artifacts = build_all_explorer_artifacts(target_root)
+            receipt_bytes = artifacts[PORTFOLIO_SUMMARY_REL]
+            out_path = None
+            if args.out is not None:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_bytes(receipt_bytes)
+                out_path = args.out
+            if args.json:
+                sys.stdout.write(receipt_bytes.decode("ascii"))
+            else:
+                print(f"Portfolio summary receipt ({len(receipt_bytes)} B, acyclic SHA-256 pins)")
+                if out_path is not None:
+                    print(f"Wrote: {out_path}")
+                print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — zero timestamps, zero commit SHAs, zero release authority.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

@@ -1,0 +1,218 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-LC-002A",
+  "analysisType": "DYNAMIC_FORWARD_BRAKING_LOAD_TRANSFER",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for software demonstration; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "coordinateConvention": "x_forward_z_up_m_front_x_greater_than_rear_x",
+  "traceIds": [
+    "LC-002",
+    "DI-MASS-001",
+    "DI-ROC-001",
+    "DI-SPD-001",
+    "DI-BRK-001",
+    "SR-003",
+    "SR-006",
+    "HZ-002",
+    "HZ-005",
+    "IF-MEC-001",
+    "IF-MEC-002",
+    "IF-MEC-003",
+    "IF-MEC-004",
+    "IF-HV-002"
+  ],
+  "inputs": {
+    "machine": {
+      "mass_kg": {
+        "value": 1600,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine mass for forward braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-MASS-001"]
+        }
+      },
+      "cgX_m": {
+        "value": -0.15,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine longitudinal CG for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-002"]
+        }
+      },
+      "cgZ_m": {
+        "value": 0.65,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine CG height for braking pitch transfer only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "HZ-005"]
+        }
+      }
+    },
+    "attachment": {
+      "mass_kg": {
+        "value": 240,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment mass for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-004"]
+        }
+      },
+      "cgX_m": {
+        "value": 1.05,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment longitudinal CG for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-003", "IF-MEC-004"]
+        }
+      },
+      "cgZ_m": {
+        "value": 0.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment CG height for braking pitch transfer only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-003"]
+        }
+      }
+    },
+    "payload": {
+      "mass_kg": {
+        "value": 180,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored payload mass for braking arithmetic only; not a rated capacity claim and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-ROC-001", "SR-006", "HZ-005"]
+        }
+      },
+      "cgX_m": {
+        "value": 1.55,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored payload longitudinal load center for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-ROC-001", "SR-006"]
+        }
+      },
+      "cgZ_m": {
+        "value": 1.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored carried payload height for braking pitch transfer only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-ROC-001", "HZ-005"]
+        }
+      }
+    },
+    "supports": {
+      "rearX_m": {
+        "value": -0.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored rear ideal support coordinate for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-001"]
+        }
+      },
+      "frontX_m": {
+        "value": 0.8,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored front ideal support coordinate for braking arithmetic only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "IF-MEC-001"]
+        }
+      }
+    },
+    "braking": {
+      "initialSpeed_mps": {
+        "value": 1.6,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored forward speed strictly in SI m/s; not a measured speed limit and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-SPD-001"]
+        }
+      },
+      "suppliedDeceleration_mps2": {
+        "value": 2.0,
+        "unit": "m/s^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored braking deceleration for concept load-transfer screening; brake architecture remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "DI-BRK-001", "SR-003", "IF-HV-002"]
+        }
+      },
+      "reactionTime_s": {
+        "value": 0.5,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored brake command latency assumption for kinematic screening only; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "SR-003", "HZ-002"]
+        }
+      },
+      "adhesionCoefficient": {
+        "value": 0.55,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored track-ground adhesion coefficient for deceleration bound screening only; not terrain test data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "HZ-002", "IF-MEC-001"]
+        }
+      },
+      "gradeAngle_rad": {
+        "value": 0.0,
+        "unit": "rad",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored level grade angle in radians for baseline forward braking screening; not a site survey and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-002", "HZ-002", "HZ-005"]
+        }
+      }
+    }
+  }
+}

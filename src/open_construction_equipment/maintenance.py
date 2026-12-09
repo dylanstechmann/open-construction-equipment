@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .config import ConfigError, load_json
+from .config import ConfigError, _keys, load_json
 
 _MAX_INTERVAL_DAYS = (datetime.max.date() - datetime.min.date()).days
 
@@ -45,10 +45,23 @@ def _identifier(value: Any, name: str) -> str:
 
 def _validate_plan(data: dict[str, Any], valid_service_ids: set[str] | None = None,
                    require_metadata: bool = True) -> dict[str, Any]:
-    if require_metadata and (data.get("recordType") != "OCE-CTL-01-service-interval-plan" or
-                             data.get("platform") != "OCE-CTL-01"):
+    if not isinstance(data, dict):
+        raise ConfigError("service plan must be an object")
+    required_keys = {"recordType", "platform", "intervalStatus", "items"} if require_metadata else {"items"}
+    optional_keys = (
+        {"spdxLicenseIdentifier", "schemaVersion", "notice"}
+        if require_metadata
+        else {"recordType", "platform", "intervalStatus", "spdxLicenseIdentifier", "schemaVersion", "notice"}
+    )
+    _keys(data, required_keys, optional_keys, "service plan")
+    for meta_key in ("spdxLicenseIdentifier", "schemaVersion", "notice"):
+        if meta_key in data:
+            _identifier(data[meta_key], f"service plan.{meta_key}")
+    if (require_metadata or "recordType" in data or "platform" in data) and (
+            data.get("recordType") != "OCE-CTL-01-service-interval-plan" or
+            data.get("platform") != "OCE-CTL-01"):
         raise ConfigError("service plan recordType/platform is invalid")
-    if require_metadata and data.get("intervalStatus") != "PROPOSED_NOT_OEM_SCHEDULE":
+    if (require_metadata or "intervalStatus" in data) and data.get("intervalStatus") != "PROPOSED_NOT_OEM_SCHEDULE":
         raise ConfigError("service plan must remain PROPOSED_NOT_OEM_SCHEDULE")
     items = data.get("items")
     if not isinstance(items, list) or not items:
@@ -57,6 +70,12 @@ def _validate_plan(data: dict[str, Any], valid_service_ids: set[str] | None = No
     for index, item in enumerate(items):
         if not isinstance(item, dict):
             raise ConfigError(f"service plan item {index} must be an object")
+        _keys(
+            item,
+            {"serviceId", "intervalHours", "intervalDays", "everyUse", "eventTriggers", "basis"},
+            set(),
+            f"service plan items[{index}]",
+        )
         service_id = _identifier(item.get("serviceId"), f"items[{index}].serviceId")
         if service_id in seen:
             raise ConfigError(f"duplicate service plan ID {service_id}")
@@ -73,8 +92,10 @@ def _validate_plan(data: dict[str, Any], valid_service_ids: set[str] | None = No
         if not isinstance(item.get("everyUse"), bool):
             raise ConfigError(f"{service_id}.everyUse must be Boolean")
         events = item.get("eventTriggers")
-        if not isinstance(events, list) or any(not isinstance(event, str) or not event for event in events):
-            raise ConfigError(f"{service_id}.eventTriggers must be an array of names")
+        if (not isinstance(events, list)
+                or any(not isinstance(event, str) or not event.strip() for event in events)
+                or len(set(events)) != len(events)):
+            raise ConfigError(f"{service_id}.eventTriggers must be an array of unique non-empty names")
         _identifier(item.get("basis"), f"{service_id}.basis")
         if hours is None and days is None and not item["everyUse"] and not events:
             raise ConfigError(f"{service_id} needs at least one interval or trigger")
@@ -86,6 +107,17 @@ def load_service_plan(path: str | Path, valid_service_ids: set[str] | None = Non
 
 
 def _validate_history(data: dict[str, Any], valid_service_ids: set[str] | None = None) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ConfigError("service history must be an object")
+    _keys(
+        data,
+        {"recordType", "platform", "asOf", "operatingHours", "useCount", "completedServices", "events"},
+        {"spdxLicenseIdentifier", "schemaVersion", "syntheticNotice"},
+        "service history",
+    )
+    for meta_key in ("spdxLicenseIdentifier", "schemaVersion", "syntheticNotice"):
+        if meta_key in data:
+            _identifier(data[meta_key], f"service history.{meta_key}")
     if data.get("recordType") != "OCE-CTL-01-service-history" or data.get("platform") != "OCE-CTL-01":
         raise ConfigError("service history recordType/platform is invalid")
     as_of = _timestamp(data.get("asOf"), "asOf")
@@ -99,6 +131,12 @@ def _validate_history(data: dict[str, Any], valid_service_ids: set[str] | None =
     for index, record in enumerate(completed):
         if not isinstance(record, dict):
             raise ConfigError(f"completedServices[{index}] must be an object")
+        _keys(
+            record,
+            {"serviceId", "completedAt", "operatingHours", "useCount", "sourceRecordId", "recordStatus"},
+            set(),
+            f"completedServices[{index}]",
+        )
         service_id = _identifier(record.get("serviceId"), f"completedServices[{index}].serviceId")
         if service_id in seen:
             raise ConfigError(f"multiple completion records for {service_id}; retain one explicit latest record")
@@ -122,6 +160,14 @@ def _validate_history(data: dict[str, Any], valid_service_ids: set[str] | None =
     for index, event in enumerate(events):
         if not isinstance(event, dict):
             raise ConfigError(f"events[{index}] must be an object")
+        _keys(
+            event,
+            {"eventType", "occurredAt", "operatingHours", "useCount"},
+            {"synthetic"},
+            f"events[{index}]",
+        )
+        if "synthetic" in event and not isinstance(event["synthetic"], bool):
+            raise ConfigError(f"events[{index}].synthetic must be Boolean")
         _identifier(event.get("eventType"), f"events[{index}].eventType")
         occurred_at = _timestamp(event.get("occurredAt"), f"events[{index}].occurredAt")
         hours = _finite(event.get("operatingHours"), f"events[{index}].operatingHours")

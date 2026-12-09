@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/economics-result.schema.json",
+  "title": "OCE-CTL-01 / BUNKER-01 synthetic fabrication and pathway economics result",
+  "description": "Strict Draft 2020-12 output schema for `oce economics`. Enforces exact 9 ordered cost-line categories (allowing signed fixedCost only on SITE_ADAPTATION), exact 3 ordered break-even pairs, strict positive operatingHours whenever non-null, and zero quotes, procurement authorization, or physical validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "status",
+    "pathwayCosts",
+    "breakEven",
+    "currency",
+    "quotesObtained",
+    "procurementAuthorized",
+    "physicalValidationPerformed"
+  ],
+  "properties": {
+    "analysisId": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "pathwayCosts": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/pathwayCost"
+      }
+    },
+    "breakEven": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": false,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/breakEvenEntry"
+            },
+            {
+              "properties": {
+                "leftPath": {
+                  "const": "diy"
+                },
+                "rightPath": {
+                  "const": "rental"
+                },
+                "lowerCostPathBelow": {
+                  "enum": [
+                    "diy",
+                    "rental",
+                    null
+                  ]
+                },
+                "lowerCostPathAbove": {
+                  "enum": [
+                    "diy",
+                    "rental",
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "operatingHours": {
+                    "type": "number"
+                  }
+                }
+              },
+              "then": {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "diy" },
+                      "lowerCostPathAbove": { "const": "rental" }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "rental" },
+                      "lowerCostPathAbove": { "const": "diy" }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/breakEvenEntry"
+            },
+            {
+              "properties": {
+                "leftPath": {
+                  "const": "diy"
+                },
+                "rightPath": {
+                  "const": "hybrid"
+                },
+                "lowerCostPathBelow": {
+                  "enum": [
+                    "diy",
+                    "hybrid",
+                    null
+                  ]
+                },
+                "lowerCostPathAbove": {
+                  "enum": [
+                    "diy",
+                    "hybrid",
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "operatingHours": {
+                    "type": "number"
+                  }
+                }
+              },
+              "then": {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "diy" },
+                      "lowerCostPathAbove": { "const": "hybrid" }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "hybrid" },
+                      "lowerCostPathAbove": { "const": "diy" }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/breakEvenEntry"
+            },
+            {
+              "properties": {
+                "leftPath": {
+                  "const": "rental"
+                },
+                "rightPath": {
+                  "const": "hybrid"
+                },
+                "lowerCostPathBelow": {
+                  "enum": [
+                    "rental",
+                    "hybrid",
+                    null
+                  ]
+                },
+                "lowerCostPathAbove": {
+                  "enum": [
+                    "rental",
+                    "hybrid",
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "operatingHours": {
+                    "type": "number"
+                  }
+                }
+              },
+              "then": {
+                "oneOf": [
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "rental" },
+                      "lowerCostPathAbove": { "const": "hybrid" }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "lowerCostPathBelow": { "const": "hybrid" },
+                      "lowerCostPathAbove": { "const": "rental" }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "currency": {
+      "$ref": "#/$defs/currency"
+    },
+    "quotesObtained": {
+      "const": false
+    },
+    "procurementAuthorized": {
+      "const": false
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nonNegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "pathway": {
+      "enum": [
+        "diy",
+        "rental",
+        "hybrid"
+      ]
+    },
+    "nonNegativeCostLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "fixedCost",
+        "variableCostPer_h",
+        "basis"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "TOOLING",
+            "FABRICATION_MATERIAL",
+            "FABRICATION_COMPONENT",
+            "LABOR",
+            "RENTAL",
+            "MOBILIZATION",
+            "WEAR_MAINTENANCE",
+            "ENERGY"
+          ]
+        },
+        "fixedCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "variableCostPer_h": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "siteAdaptationCostLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "fixedCost",
+        "variableCostPer_h",
+        "basis"
+      ],
+      "properties": {
+        "category": {
+          "const": "SITE_ADAPTATION"
+        },
+        "fixedCost": {
+          "type": "number"
+        },
+        "variableCostPer_h": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "pathwayCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pathway",
+        "operatingHours",
+        "currency",
+        "lines",
+        "shopStartupToolingCapex",
+        "fabricationCost",
+        "laborHours",
+        "laborCost",
+        "rentalCost",
+        "wearMaintenanceCost",
+        "energyCost",
+        "siteAdaptationCost",
+        "totalCost"
+      ],
+      "properties": {
+        "pathway": {
+          "$ref": "#/$defs/pathway"
+        },
+        "operatingHours": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": false,
+          "prefixItems": [
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "TOOLING" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "FABRICATION_MATERIAL" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "FABRICATION_COMPONENT" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "LABOR" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "RENTAL" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "MOBILIZATION" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "WEAR_MAINTENANCE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/nonNegativeCostLine" }, { "properties": { "category": { "const": "ENERGY" } } }] },
+            { "$ref": "#/$defs/siteAdaptationCostLine" }
+          ]
+        },
+        "shopStartupToolingCapex": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "fabricationCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "laborHours": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "laborCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "rentalCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "wearMaintenanceCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "energyCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "siteAdaptationCost": {
+          "type": "number"
+        },
+        "totalCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      }
+    },
+    "breakEvenEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leftPath",
+        "rightPath",
+        "lowerCostPathBelow",
+        "lowerCostPathAbove",
+        "operatingHours",
+        "isExactTieEverywhere",
+        "reason"
+      ],
+      "properties": {
+        "leftPath": {
+          "$ref": "#/$defs/pathway"
+        },
+        "rightPath": {
+          "$ref": "#/$defs/pathway"
+        },
+        "lowerCostPathBelow": {
+          "enum": [
+            "diy",
+            "rental",
+            "hybrid",
+            null
+          ]
+        },
+        "lowerCostPathAbove": {
+          "enum": [
+            "diy",
+            "rental",
+            "hybrid",
+            null
+          ]
+        },
+        "operatingHours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "isExactTieEverywhere": {
+          "type": "boolean"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "isExactTieEverywhere": {
+              "const": true
+            },
+            "operatingHours": {
+              "type": "null"
+            },
+            "lowerCostPathBelow": {
+              "type": "null"
+            },
+            "lowerCostPathAbove": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "isExactTieEverywhere": {
+              "const": false
+            },
+            "operatingHours": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lowerCostPathBelow": {
+              "$ref": "#/$defs/pathway"
+            },
+            "lowerCostPathAbove": {
+              "$ref": "#/$defs/pathway"
+            }
+          }
+        },
+        {
+          "properties": {
+            "isExactTieEverywhere": {
+              "const": false
+            },
+            "operatingHours": {
+              "type": "null"
+            },
+            "lowerCostPathBelow": {
+              "enum": [
+                "diy",
+                "rental",
+                "hybrid",
+                null
+              ]
+            },
+            "lowerCostPathAbove": {
+              "$ref": "#/$defs/pathway"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

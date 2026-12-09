@@ -1,0 +1,519 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/geohazard-result.schema.json",
+  "title": "OCE-CTL-01 / BUNKER-01 anonymous rural geohazard screening and adaptation result",
+  "description": "Strict Draft 2020-12 output schema for `oce site` (`screen` and `adapt` modes). Preserves locationDataRetained=false, physicalValidationPerformed=false, unresolved SG-001 through SG-009 human gates, anonymous labels, closed 16 risk domains and 5 permit topics, and zero purchase recommendation or construction authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "humanGates",
+    "locationDataRetained",
+    "physicalValidationPerformed"
+  ],
+  "properties": {
+    "mode": {
+      "enum": [
+        "screen",
+        "adapt"
+      ]
+    },
+    "parcels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/parcelAssessment"
+      }
+    },
+    "purchaseRecommendationMade": {
+      "const": false
+    },
+    "anonymousLabel": {
+      "const": "EXISTING-SITE"
+    },
+    "adaptations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/engineeringAdaptation"
+      }
+    },
+    "baselineCost": {
+      "type": "number",
+      "minimum": 0
+    },
+    "totalCostDelta": {
+      "type": "number"
+    },
+    "baselineSchedule_h": {
+      "type": "number",
+      "minimum": 0
+    },
+    "totalScheduleDelta_h": {
+      "type": "number"
+    },
+    "currency": {
+      "$ref": "#/$defs/currency"
+    },
+    "humanGateIds": {
+      "$ref": "#/$defs/allGateIds"
+    },
+    "humanGates": {
+      "$ref": "#/$defs/allHumanGates"
+    },
+    "constructionAuthorized": {
+      "const": false
+    },
+    "siteEngineeringComplete": {
+      "const": false
+    },
+    "locationDataRetained": {
+      "const": false
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "mode",
+        "parcels",
+        "humanGates",
+        "purchaseRecommendationMade",
+        "locationDataRetained",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "screen"
+        },
+        "anonymousLabel": false,
+        "adaptations": false,
+        "baselineCost": false,
+        "totalCostDelta": false,
+        "baselineSchedule_h": false,
+        "totalScheduleDelta_h": false,
+        "currency": false,
+        "humanGateIds": false,
+        "constructionAuthorized": false,
+        "siteEngineeringComplete": false
+      }
+    },
+    {
+      "required": [
+        "mode",
+        "anonymousLabel",
+        "adaptations",
+        "baselineCost",
+        "totalCostDelta",
+        "baselineSchedule_h",
+        "totalScheduleDelta_h",
+        "currency",
+        "humanGateIds",
+        "humanGates",
+        "constructionAuthorized",
+        "siteEngineeringComplete",
+        "locationDataRetained",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "adapt"
+        },
+        "parcels": false,
+        "purchaseRecommendationMade": false
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "gateId": {
+      "enum": [
+        "SG-001",
+        "SG-002",
+        "SG-003",
+        "SG-004",
+        "SG-005",
+        "SG-006",
+        "SG-007",
+        "SG-008",
+        "SG-009"
+      ]
+    },
+    "allGateIds": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": false,
+      "prefixItems": [
+        { "const": "SG-001" },
+        { "const": "SG-002" },
+        { "const": "SG-003" },
+        { "const": "SG-004" },
+        { "const": "SG-005" },
+        { "const": "SG-006" },
+        { "const": "SG-007" },
+        { "const": "SG-008" },
+        { "const": "SG-009" }
+      ]
+    },
+    "humanDiscipline": {
+      "enum": [
+        "GEOTECHNICAL",
+        "STRUCTURAL",
+        "EXCAVATION",
+        "HYDROLOGY",
+        "ENVIRONMENTAL",
+        "PERMIT_AHJ",
+        "ROAD_ACCESS",
+        "ELECTRICAL",
+        "PRIVACY_NOISE"
+      ]
+    },
+    "humanGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gateId",
+        "discipline",
+        "requiredEvidence",
+        "status"
+      ],
+      "properties": {
+        "gateId": {
+          "$ref": "#/$defs/gateId"
+        },
+        "discipline": {
+          "$ref": "#/$defs/humanDiscipline"
+        },
+        "requiredEvidence": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "const": "UNRESOLVED"
+        }
+      }
+    },
+    "allHumanGates": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": false,
+      "prefixItems": [
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-001" }, "discipline": { "const": "GEOTECHNICAL" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-002" }, "discipline": { "const": "STRUCTURAL" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-003" }, "discipline": { "const": "EXCAVATION" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-004" }, "discipline": { "const": "HYDROLOGY" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-005" }, "discipline": { "const": "ENVIRONMENTAL" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-006" }, "discipline": { "const": "PERMIT_AHJ" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-007" }, "discipline": { "const": "ROAD_ACCESS" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-008" }, "discipline": { "const": "ELECTRICAL" } } }] },
+        { "allOf": [{ "$ref": "#/$defs/humanGate" }, { "properties": { "gateId": { "const": "SG-009" }, "discipline": { "const": "PRIVACY_NOISE" } } }] }
+      ]
+    },
+    "riskDomain": {
+      "enum": [
+        "CLOSED_DEPRESSION",
+        "KARST_BEDROCK",
+        "SUBSIDENCE",
+        "GROUNDWATER",
+        "WATERWAY_SETBACK",
+        "WETLAND_SETBACK",
+        "FLOOD_100YR",
+        "SLOPE_STABILITY",
+        "EXPANSIVE_CLAY",
+        "LAND_SHIFT",
+        "SOLAR_RESOURCE",
+        "WINTER_DESIGN",
+        "ROAD_AXLE",
+        "OVERHEAD_CLEARANCE",
+        "SIGHTLINE",
+        "ACOUSTIC_PRIVACY"
+      ]
+    },
+    "riskAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "level",
+        "metricValue",
+        "threshold",
+        "reason",
+        "requiredGateIds"
+      ],
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/riskDomain"
+        },
+        "level": {
+          "enum": [
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "UNKNOWN"
+          ]
+        },
+        "metricValue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "threshold": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "requiredGateIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/gateId"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "level": {
+            "const": "UNKNOWN"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "requiredGateIds": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "permitTopic": {
+      "enum": [
+        "RURAL_AGRICULTURAL_ACCESSORY_EXEMPTION",
+        "GRADING_SWPPP",
+        "WELL_SEPTIC",
+        "DRIVEWAY_CULVERT",
+        "AHJ_DETERMINATION"
+      ]
+    },
+    "permitAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "finding",
+        "reason",
+        "ahjGateId"
+      ],
+      "properties": {
+        "topic": {
+          "$ref": "#/$defs/permitTopic"
+        },
+        "finding": {
+          "enum": [
+            "EXEMPTION_CANDIDATE",
+            "TRIGGERED",
+            "AHJ_CONFIRMATION_REQUIRED"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "ahjGateId": {
+          "const": "SG-006"
+        }
+      }
+    },
+    "parcelAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anonymousLabel",
+        "decision",
+        "risks",
+        "permits",
+        "roadAccessReviewRequired",
+        "privacyBermVolume_m3",
+        "unresolvedGateIds"
+      ],
+      "properties": {
+        "anonymousLabel": {
+          "type": "string",
+          "pattern": "^CANDIDATE-[A-Z0-9-]+$"
+        },
+        "decision": {
+          "enum": [
+            "RELATIVE_CANDIDATE",
+            "ENGINEERING_REVIEW",
+            "REJECT_ON_MODELED_CONSTRAINT"
+          ]
+        },
+        "risks": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "items": false,
+          "prefixItems": [
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "CLOSED_DEPRESSION" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "KARST_BEDROCK" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "SUBSIDENCE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "GROUNDWATER" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "WATERWAY_SETBACK" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "WETLAND_SETBACK" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "FLOOD_100YR" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "SLOPE_STABILITY" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "EXPANSIVE_CLAY" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "LAND_SHIFT" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "SOLAR_RESOURCE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "WINTER_DESIGN" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "ROAD_AXLE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "OVERHEAD_CLEARANCE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "SIGHTLINE" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/riskAssessment" }, { "properties": { "domain": { "const": "ACOUSTIC_PRIVACY" } } }] }
+          ]
+        },
+        "permits": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": false,
+          "prefixItems": [
+            { "allOf": [{ "$ref": "#/$defs/permitAssessment" }, { "properties": { "topic": { "const": "RURAL_AGRICULTURAL_ACCESSORY_EXEMPTION" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/permitAssessment" }, { "properties": { "topic": { "const": "GRADING_SWPPP" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/permitAssessment" }, { "properties": { "topic": { "const": "WELL_SEPTIC" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/permitAssessment" }, { "properties": { "topic": { "const": "DRIVEWAY_CULVERT" } } }] },
+            { "allOf": [{ "$ref": "#/$defs/permitAssessment" }, { "properties": { "topic": { "const": "AHJ_DETERMINATION" } } }] }
+          ]
+        },
+        "roadAccessReviewRequired": {
+          "type": "boolean"
+        },
+        "privacyBermVolume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unresolvedGateIds": {
+          "$ref": "#/$defs/allGateIds"
+        }
+      }
+    },
+    "costScheduleDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptationId",
+        "costDelta",
+        "scheduleDelta_h",
+        "laborDelta_h",
+        "currency",
+        "basis"
+      ],
+      "properties": {
+        "adaptationId": {
+          "type": "string",
+          "pattern": "^SA-[0-9]{3}$"
+        },
+        "costDelta": {
+          "type": "number"
+        },
+        "scheduleDelta_h": {
+          "type": "number"
+        },
+        "laborDelta_h": {
+          "type": "number"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "basis": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "engineeringAdaptation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptationId",
+        "kind",
+        "triggerReason",
+        "constructionStrategy",
+        "foundationStrategy",
+        "antiFlotationDeadweightVolume_m3",
+        "redundantSolarSumpCount",
+        "privacyBermVolume_m3",
+        "delta",
+        "requiredGateIds"
+      ],
+      "properties": {
+        "adaptationId": {
+          "type": "string",
+          "pattern": "^SA-[0-9]{3}$"
+        },
+        "kind": {
+          "enum": [
+            "SHALLOW_MOUND",
+            "CELLULAR_RAFT",
+            "ANTI_FLOTATION_COLLAR",
+            "REDUNDANT_SOLAR_DRAINAGE",
+            "PRIVACY_SPOIL_BERM",
+            "WATERWAY_SETBACK",
+            "ACCESS_REVIEW"
+          ]
+        },
+        "triggerReason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "constructionStrategy": {
+          "enum": [
+            "DEEP_CUT_AND_COVER",
+            "SEMI_BURIED_EARTH_BERMED_MOUND"
+          ]
+        },
+        "foundationStrategy": {
+          "enum": [
+            "STRIP_CONCEPT_ONLY",
+            "STIFFENED_CELLULAR_RAFT_ON_GEOGRID",
+            "SPECIALIST_DESIGN_TBD"
+          ]
+        },
+        "antiFlotationDeadweightVolume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "redundantSolarSumpCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "privacyBermVolume_m3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "delta": {
+          "$ref": "#/$defs/costScheduleDelta"
+        },
+        "requiredGateIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/gateId"
+          }
+        }
+      }
+    }
+  }
+}

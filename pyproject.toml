@@ -33,7 +33,13 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/configs" = ["configs/ctl01.simulation.json"]
 "share/open-construction-equipment/examples/missions" = ["examples/missions/synthetic-yard.json"]
 "share/open-construction-equipment/examples/maintenance" = ["examples/maintenance/synthetic-service-history.json"]
-"share/open-construction-equipment/examples/analysis" = ["examples/analysis/synthetic-lc001.json"]
+"share/open-construction-equipment/examples/analysis" = [
+  "examples/analysis/synthetic-lc001.json",
+  "examples/analysis/synthetic-lc002.json",
+  "examples/analysis/synthetic-lc003.json",
+  "examples/analysis/synthetic-hyd001.json",
+  "examples/analysis/synthetic-elc001.json",
+]
 "share/open-construction-equipment/examples/bunker" = [
   "examples/bunker/synthetic-bunker01.json",
   "examples/bunker/synthetic-bunker01-multilevel.json",

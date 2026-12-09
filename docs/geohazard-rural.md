@@ -15,10 +15,11 @@ The two canonical inputs are:
 - `examples/geohazard/synthetic-adapt.json` (`mode: adapt`): one `EXISTING-SITE`
   with explicit synthetic adaptation cost/schedule/labor assumptions.
 
-`schemas/geohazard-rural.schema.json` describes Draft 2020-12 interchange. The
-runtime parser is stricter where JSON Schema cannot prove uniqueness,
-self-intersection, privacy, finite arithmetic, or cross-field invariants. The
-schema is not a substitute for the parser.
+`schemas/geohazard-rural.schema.json` (input) and
+`schemas/geohazard-result.schema.json` (strict `screen`/`adapt` output)
+describe Draft 2020-12 interchange. The runtime parser is stricter where JSON
+Schema cannot prove uniqueness, self-intersection, privacy, finite arithmetic,
+or cross-field invariants. The schemas are not a substitute for the parser.
 
 ## Privacy threat model
 
@@ -35,8 +36,8 @@ After structural validation, `assess_risks`, every candidate in
 to typed inputs. `geohazard_result_json` applies it again to the complete result
 before conversion to JSON, so private text introduced into a typed result cannot
 bypass the input boundary. `write_geohazard_result` calls that serializer before
-creating its output directory. No second scanner, pattern family, result schema,
-or serializer is involved.
+creating its output directory. No second scanner, pattern family, result
+envelope, or serializer is involved.
 
 Forbidden key tokens include latitude/longitude, `lat`/`lon`, GPS/GNSS,
 geohashes, plus codes, street or postal fields, APN/assessor/deed references,
@@ -240,7 +241,7 @@ or converts a modeled finding into evidence of safety.
 
 ## Agent-run verification — 2026-11-16
 
-Using `/home/vscode/.local/bin/python3.12` (Python 3.12.16), the typed/result
+Using Python 3.12.16, the typed/result
 privacy increment produced these observed software results:
 
 - `PYTHONPATH=src python3.12 -m unittest tests.test_geohazard_rural -v` ran 49

@@ -10,10 +10,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields, is_dataclass
 from enum import StrEnum
+from functools import lru_cache
 import json
 import math
 from pathlib import Path
 import re
+import threading
 from typing import Any, Sequence
 
 from .config import ConfigError, _keys, _mapping, _number, _string, load_json
@@ -351,37 +353,139 @@ _PRIVATE_TEXT_PATTERNS = (
 )
 
 
+_KEY_CAMEL_ACRONYM_RE = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_KEY_CAMEL_BOUNDARY_RE = re.compile(r"([a-z0-9])([A-Z])")
+_KEY_NON_ALNUM_RE = re.compile(r"[^A-Za-z0-9]+")
+_FORBIDDEN_KEY_PHRASE_RE = re.compile(
+    r"(?:^|_)(?:" + "|".join(re.escape(phrase) for phrase in _FORBIDDEN_KEY_PHRASES) + r")(?:_|$)"
+)
+_PRIVATE_TEXT_COMBINED_RE = re.compile(
+    "|".join(f"(?:{pattern.pattern})" for pattern in _PRIVATE_TEXT_PATTERNS),
+    re.I,
+)
+# Bounded caches retain only verified-safe plain strings, never rejected location text.
+_SAFE_CACHE_LOCK = threading.Lock()
+_SAFE_KEY_CACHE: set[str] = set()
+_SAFE_KEY_CACHE_MAX = 4096
+_SAFE_TEXT_CACHE: set[str] = set()
+_SAFE_TEXT_CACHE_MAX = 8192
+_SAFE_TEXT_MAX_LEN = 512
+
+
 def _normalized_key(key: str) -> str:
-    value = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", key)
-    value = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", value)
-    return re.sub(r"_+", "_", re.sub(r"[^A-Za-z0-9]+", "_", value)).strip("_").lower()
+    value = _KEY_CAMEL_ACRONYM_RE.sub(r"\1_\2", key)
+    value = _KEY_CAMEL_BOUNDARY_RE.sub(r"\1_\2", value)
+    return _KEY_NON_ALNUM_RE.sub("_", value).strip("_").lower()
+
+
+def _is_forbidden_key(key: str) -> bool:
+    cacheable = type(key) is str
+    if cacheable and key in _SAFE_KEY_CACHE:
+        return False
+    normalized = _normalized_key(key)
+    if not _FORBIDDEN_KEY_PARTS.isdisjoint(normalized.split("_")):
+        return True
+    if _FORBIDDEN_KEY_PHRASE_RE.search(normalized) is not None:
+        return True
+    if cacheable:
+        with _SAFE_CACHE_LOCK:
+            if len(_SAFE_KEY_CACHE) >= _SAFE_KEY_CACHE_MAX:
+                _SAFE_KEY_CACHE.clear()
+            _SAFE_KEY_CACHE.add(key)
+    return False
+
+
+def _contains_private_text(value: str) -> bool:
+    cacheable = type(value) is str and len(value) <= _SAFE_TEXT_MAX_LEN
+    if cacheable and value in _SAFE_TEXT_CACHE:
+        return False
+    if _PRIVATE_TEXT_COMBINED_RE.search(value) is not None:
+        return True
+    if cacheable:
+        with _SAFE_CACHE_LOCK:
+            if len(_SAFE_TEXT_CACHE) >= _SAFE_TEXT_CACHE_MAX:
+                _SAFE_TEXT_CACHE.clear()
+            _SAFE_TEXT_CACHE.add(value)
+    return False
+
+
+@lru_cache(maxsize=256)
+def _dataclass_field_names(cls: type[Any]) -> tuple[str, ...]:
+    return tuple(field.name for field in fields(cls))
+
+
+class _PrivateLocationViolation(Exception):
+    def __init__(self, message_suffix: str, segment: str | None = None) -> None:
+        self.message_suffix = message_suffix
+        self.segments: list[str] = [segment] if segment is not None else []
+
+
+def _scan_private_location(value: Any) -> None:
+    value_type = type(value)
+    if value is None or value_type is int or value_type is float or value_type is bool:
+        return
+    if value_type is str:
+        if _contains_private_text(value):
+            raise _PrivateLocationViolation(" contains prohibited location or property-identifier text")
+        return
+    if value_type is dict:
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise _PrivateLocationViolation(" contains a non-string object key")
+            if _is_forbidden_key(key):
+                raise _PrivateLocationViolation(" contains prohibited private location data", f".{key}")
+            try:
+                _scan_private_location(item)
+            except _PrivateLocationViolation as exc:
+                exc.segments.append(f".{key}")
+                raise
+        return
+    if value_type is list or value_type is tuple:
+        for index, item in enumerate(value):
+            try:
+                _scan_private_location(item)
+            except _PrivateLocationViolation as exc:
+                exc.segments.append(f"[{index}]")
+                raise
+        return
+    if is_dataclass(value) and not isinstance(value, type):
+        for field_name in _dataclass_field_names(value_type):
+            try:
+                _scan_private_location(getattr(value, field_name))
+            except _PrivateLocationViolation as exc:
+                exc.segments.append(f".{field_name}")
+                raise
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise _PrivateLocationViolation(" contains a non-string object key")
+            if _is_forbidden_key(key):
+                raise _PrivateLocationViolation(" contains prohibited private location data", f".{key}")
+            try:
+                _scan_private_location(item)
+            except _PrivateLocationViolation as exc:
+                exc.segments.append(f".{key}")
+                raise
+    elif isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            try:
+                _scan_private_location(item)
+            except _PrivateLocationViolation as exc:
+                exc.segments.append(f"[{index}]")
+                raise
+    elif isinstance(value, str):
+        if _contains_private_text(value):
+            raise _PrivateLocationViolation(" contains prohibited location or property-identifier text")
 
 
 def reject_private_location_data(value: Any, path: str = "site") -> None:
     """Fail closed on raw location identifiers, coordinates, and postal text."""
 
-    if is_dataclass(value) and not isinstance(value, type):
-        for field in fields(value):
-            reject_private_location_data(getattr(value, field.name), f"{path}.{field.name}")
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            if not isinstance(key, str):
-                raise ConfigError(f"{path} contains a non-string object key")
-            normalized = _normalized_key(key)
-            tokens = set(normalized.split("_"))
-            if tokens & _FORBIDDEN_KEY_PARTS or any(
-                re.search(rf"(?:^|_){re.escape(phrase)}(?:_|$)", normalized)
-                for phrase in _FORBIDDEN_KEY_PHRASES
-            ):
-                raise ConfigError(f"{path}.{key} contains prohibited private location data")
-            reject_private_location_data(item, f"{path}.{key}")
-    elif isinstance(value, (list, tuple)):
-        for index, item in enumerate(value):
-            reject_private_location_data(item, f"{path}[{index}]")
-    elif isinstance(value, str):
-        for pattern in _PRIVATE_TEXT_PATTERNS:
-            if pattern.search(value):
-                raise ConfigError(f"{path} contains prohibited location or property-identifier text")
+    try:
+        _scan_private_location(value)
+    except _PrivateLocationViolation as exc:
+        full_path = path + "".join(reversed(exc.segments))
+        raise ConfigError(f"{full_path}{exc.message_suffix}") from None
 
 
 def _boolean(value: Any, name: str) -> bool:

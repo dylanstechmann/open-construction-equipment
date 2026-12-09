@@ -75,16 +75,24 @@ def _reject_json_constant(value: str) -> None:
     raise ConfigError(f"non-standard JSON numeric constant: {value}")
 
 
+def parse_json_text(text: str, source: str | Path) -> dict[str, Any]:
+    """Parse one strict JSON object from UTF-8 text, rejecting duplicates and NaN/Infinity."""
+    try:
+        value = json.loads(text, object_pairs_hook=_unique_object,
+                           parse_constant=_reject_json_constant)
+    except json.JSONDecodeError as exc:
+        raise ConfigError(f"cannot load {source}: {exc}") from exc
+    return _mapping(value, str(source))
+
+
 def load_json(path: str | Path) -> dict[str, Any]:
     """Load one strict JSON object, rejecting duplicates and NaN/Infinity."""
     source = Path(path)
     try:
-        with source.open(encoding="utf-8") as handle:
-            value = json.load(handle, object_pairs_hook=_unique_object,
-                              parse_constant=_reject_json_constant)
-    except (OSError, json.JSONDecodeError) as exc:
+        text = source.read_text(encoding="utf-8")
+    except OSError as exc:
         raise ConfigError(f"cannot load {source}: {exc}") from exc
-    return _mapping(value, str(source))
+    return parse_json_text(text, source)
 
 
 @dataclass(frozen=True)
@@ -154,8 +162,12 @@ class MissionConfig:
 
 def load_simulation_config(path: str | Path) -> SimulationConfig:
     data = load_json(path)
+    optional_metadata = {"schemaVersion", "spdxLicenseIdentifier", "provenance", "valueStatus"}
     _keys(data, {"platform", "simulationOnly", "machine", "limits", "control", "tracker", "battery"},
-          {"schemaVersion", "spdxLicenseIdentifier", "provenance", "valueStatus"}, "simulation")
+          optional_metadata, "simulation")
+    for meta_key in sorted(optional_metadata):
+        if meta_key in data:
+            _string(data, meta_key, "simulation")
     if data["platform"] != "OCE-CTL-01" or data["simulationOnly"] is not True:
         raise ConfigError("simulation.platform must be OCE-CTL-01 and simulationOnly must be true")
     machine_data = _mapping(data["machine"], "machine")
@@ -232,8 +244,12 @@ def _pose(data: Any, name: str) -> Pose:
 
 def load_mission_config(path: str | Path) -> MissionConfig:
     data = load_json(path)
+    optional_metadata = {"schemaVersion", "spdxLicenseIdentifier", "syntheticNotice"}
     _keys(data, {"name", "platform", "simulationOnly", "geofence", "obstacles", "start", "goal", "grid_resolution_m", "safety_margin_m", "max_duration_s"},
-          {"schemaVersion", "spdxLicenseIdentifier", "syntheticNotice"}, "mission")
+          optional_metadata, "mission")
+    for meta_key in sorted(optional_metadata):
+        if meta_key in data:
+            _string(data, meta_key, "mission")
     if data["platform"] != "OCE-CTL-01" or data["simulationOnly"] is not True:
         raise ConfigError("mission.platform must be OCE-CTL-01 and simulationOnly must be true")
     raw_fence = data["geofence"]

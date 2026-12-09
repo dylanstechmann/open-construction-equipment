@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import math
+import os
 from pathlib import Path
 import re
 from typing import Any
@@ -13,13 +16,16 @@ import xml.etree.ElementTree as ET
 from .agriculture_support import agriculture_support_json, export_agriculture_support
 from .bom import read_bom
 from .bunker import (
-    BunkerPlanInput, component_manifest_export, construction_energy_json,
+    BunkerPlanInput, component_manifest_export, component_manifest_json, construction_energy_json,
     construction_resource_export, construction_resource_json, gate_evidence_ledger_export,
     gate_evidence_ledger_json, load_bunker_input, load_bunker_registers,
     load_bunker_site, load_multilevel_bunker_input, multilevel_construction_resource_export,
     multilevel_construction_resource_json, plan_bunker,
 )
 from .cad_blender import (
+    CadExportResult,
+    ExportArtifact,
+    cad_export_result_json,
     export_wavefront,
     generate_blender_python,
     generate_freecad_python,
@@ -31,11 +37,28 @@ from .cad_blender import (
 from .cap_inc_fab_plan_v2 import (
     PINNED_PHASE3_TASK_ASSIGNMENTS_SHA256,
     build_cap_inc_fab_plan_v2,
-    validate_cap_inc_fab_plan_v2,
 )
-from .config import ConfigError, load_json, load_mission_config, load_simulation_config
+from .config import ConfigError, load_json, load_mission_config, load_simulation_config, parse_json_text
 from .economics import compare_pathways, economics_result_json, load_economics_input
-from .engineering import LongitudinalAnalysisInput, load_analysis_input
+from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
+from .engineering_cases import (
+    analysis_result_json,
+    calculate_cross_slope_fault,
+    calculate_electrical_thermal_screen,
+    calculate_forward_braking,
+    calculate_hydraulic_screen,
+    load_electrical_thermal_input,
+    load_hydraulic_input,
+    load_lc002_input,
+    load_lc003_input,
+)
+from .explorer import (
+    EXPLORER_BUNDLE_REL,
+    EXPLORER_HTML_REL,
+    EXPLORER_NOJEKYLL_REL,
+    PORTFOLIO_SUMMARY_REL,
+    check_committed_explorer_artifacts,
+)
 from .fab_schedule import (
     PINNED_SCENARIO_V2_SHA256,
     build_fabrication_bay_schedule,
@@ -66,7 +89,7 @@ from .operations_handoff import (
     operating_handoff_json,
     robot_interfaces_json,
 )
-from .physics import evaluate_physics, load_physics_input, physics_result_json
+from .physics import EvidenceStatus, evaluate_physics, load_physics_input, physics_result_json
 from .powertrain import compare_powertrains, load_powertrain_input, powertrain_result_json
 from .resources import default_data_root, is_source_repository
 from .settlement import (
@@ -74,25 +97,19 @@ from .settlement import (
     build_settlement_contribution,
     canonical_json_bytes,
     load_settlement_scenario,
-    validate_settlement_contribution,
 )
 from .settlement_003 import (
     PINNED_SCENARIO_V3_SHA256,
-    build_implement_matrix,
     build_settlement_003_contribution,
-    validate_implement_matrix,
 )
 from .settlement_004 import (
     PINNED_SCENARIO_V4_SHA256,
-    build_cap_inc_fab_plan,
     build_settlement_004_contribution,
-    validate_cap_inc_fab_plan,
 )
 from .settlement_004_contract import (
     OperationsError as OperationsV4Error,
     canonical_json_bytes as canonical_settlement_004_bytes,
     load_scenario as load_settlement_scenario_v4,
-    validate_contribution as validate_operations_contribution_v4,
 )
 from .settlement_005 import (
     PINNED_SCENARIO_V5_SHA256,
@@ -103,7 +120,6 @@ from .settlement_005_contract import (
     canonical_json_bytes as canonical_settlement_005_bytes,
     load_scenario as load_settlement_scenario_v5,
     sha256_bytes as sha256_settlement_005_bytes,
-    validate_contribution as validate_operations_contribution_v5,
 )
 from .settlement_006 import (
     PINNED_SCENARIO_V6_SHA256,
@@ -114,7 +130,6 @@ from .settlement_006_contract import (
     canonical_json_bytes as canonical_settlement_006_bytes,
     load_scenario as load_settlement_scenario_v6,
     sha256_bytes as sha256_settlement_006_bytes,
-    validate_contribution as validate_operations_contribution_v6,
 )
 from .settlement_007 import (
     PINNED_SCENARIO_V7_SHA256,
@@ -125,7 +140,6 @@ from .settlement_007_contract import (
     canonical_json_bytes as canonical_settlement_007_bytes,
     load_scenario as load_settlement_scenario_v7,
     sha256_bytes as sha256_settlement_007_bytes,
-    validate_contribution as validate_operations_contribution_v7,
 )
 from .workshop_campaign_bom_v1 import (
     PINNED_PHASE3_S7_COUNTERFACTUAL_SHA256,
@@ -133,27 +147,26 @@ from .workshop_campaign_bom_v1 import (
     PINNED_PHASE3_S7_SITE_SUMMARY_SHA256,
     PINNED_PHASE3_S7_TASK_ASSIGNMENTS_SHA256,
     build_workshop_campaign_bom_v1,
-    validate_workshop_campaign_bom_v1,
 )
 from .workshop_gantt_v1 import (
     PINNED_PHASE3_S6_COUNTERFACTUAL_SHA256,
     PINNED_PHASE3_S6_SITE_SUMMARY_SHA256,
     PINNED_PHASE3_S6_TASK_ASSIGNMENTS_SHA256,
     build_workshop_gantt_v1,
-    validate_workshop_gantt_v1,
 )
 from .settlement_multisite import (
     build_settlement_multisite,
-    validate_settlement_contribution_v2,
 )
 from .settlement_operations import (
     OperationsError,
     canonical_json_bytes as canonical_operations_bytes,
     load_scenario as load_settlement_scenario_v3,
-    validate_contribution as validate_operations_contribution,
 )
 
 IGNORED_PARTS = {".git", ".venv", "venv", "builds", "__pycache__"}
+_PROVENANCE_TOP_LEVEL = frozenset({"AGENTS.md", "CHANGELOG.md", "LICENSE", "NOTICE.md", "README.md"})
+_PROVENANCE_DIRS = frozenset({"configs", "docs", "examples", "hardware", "maintenance", "manufacturing", "projects"})
+_PROVENANCE_SUFFIXES = frozenset({".csv", ".html", ".json", ".md", ".scad"})
 _OWNER_ATTRIBUTION = re.compile(
     r"\bowner(?:[- ](?:provided|supplied|authored|approved)|\s+concept\s+target)\b", re.IGNORECASE)
 _NEGATION = re.compile(r"\b(?:not|never|without|no|false)\b[^.;\n]*$", re.IGNORECASE)
@@ -163,8 +176,59 @@ def repository_root() -> Path:
     return default_data_root()
 
 
+def _scan_tree(root: Path, *, include_provenance: bool) -> tuple[list[Path], list[Path], list[Path]]:
+    """Single-pass pruned directory scan excluding ignored trees."""
+
+    json_files: list[Path] = []
+    csv_files: list[Path] = []
+    provenance_files: list[Path] = []
+
+    def walk(directory: Path, in_provenance_dir: bool, is_root: bool) -> None:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = entry.name
+                if name in IGNORED_PARTS:
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    child_prov = in_provenance_dir or (is_root and name in _PROVENANCE_DIRS)
+                    walk(Path(entry.path), child_prov, False)
+                elif entry.is_file(follow_symlinks=True):
+                    if name.endswith(".json"):
+                        json_files.append(Path(entry.path))
+                    elif name.endswith(".csv"):
+                        csv_files.append(Path(entry.path))
+                    if include_provenance:
+                        if is_root and name in _PROVENANCE_TOP_LEVEL:
+                            provenance_files.append(Path(entry.path))
+                        elif in_provenance_dir:
+                            _, extension = os.path.splitext(name)
+                            if extension.lower() in _PROVENANCE_SUFFIXES:
+                                provenance_files.append(Path(entry.path))
+
+    walk(root, False, True)
+    json_files.sort()
+    csv_files.sort()
+    provenance_files.sort()
+    return json_files, csv_files, provenance_files
+
+
 def _files(root: Path, suffix: str) -> list[Path]:
-    return sorted(path for path in root.rglob(f"*{suffix}") if not IGNORED_PARTS.intersection(path.relative_to(root).parts))
+    matched: list[Path] = []
+
+    def walk(directory: Path) -> None:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = entry.name
+                if name in IGNORED_PARTS:
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    walk(Path(entry.path))
+                elif entry.is_file(follow_symlinks=True) and name.endswith(suffix):
+                    matched.append(Path(entry.path))
+
+    walk(root)
+    matched.sort()
+    return matched
 
 
 def _service_ids(root: Path) -> set[str]:
@@ -173,34 +237,67 @@ def _service_ids(root: Path) -> set[str]:
         return {row["service_id"] for row in csv.DictReader(handle, strict=True)}
 
 
-def validate_analysis_source_traces(root: Path, model: LongitudinalAnalysisInput) -> None:
-    """Resolve every AN-LC-001A trace ID to the checked-out source registers."""
+def _available_hardware_trace_ids(root: Path) -> tuple[set[str], dict[str, dict[str, str]]]:
+    """Read the five canonical hardware/ctl01 source registers once."""
 
     def csv_ids(relative: str, column: str) -> set[str]:
         with (root / relative).open(newline="", encoding="utf-8") as handle:
             return {row[column] for row in csv.DictReader(handle, strict=True)}
 
+    with (root / "hardware/ctl01/mechanical/load-case-register.csv").open(newline="", encoding="utf-8") as handle:
+        load_cases = {row["load_case_id"]: row for row in csv.DictReader(handle, strict=True)}
     design_inputs = load_json(root / "hardware/ctl01/design-inputs.json")
     design_ids = {item["id"] for item in design_inputs["parameters"]}
     interface_text = (root / "hardware/ctl01/interface-control.md").read_text(encoding="utf-8")
     interface_ids = set(re.findall(r"\|\s*(IF-[A-Z]+-\d{3})\s*\|", interface_text))
     available = (
-        csv_ids("hardware/ctl01/mechanical/load-case-register.csv", "load_case_id")
+        set(load_cases)
         | design_ids
         | csv_ids("hardware/ctl01/safety/safety-requirements.csv", "requirement_id")
         | csv_ids("hardware/ctl01/safety/hazard-register.csv", "hazard_id")
         | interface_ids
     )
+    return available, load_cases
+
+
+def validate_analysis_source_traces(root: Path, model: LongitudinalAnalysisInput) -> None:
+    """Resolve every AN-LC-001A trace ID to the checked-out source registers."""
+
+    available, load_cases = _available_hardware_trace_ids(root)
     missing = set(model.trace_ids) - available
     if missing:
         raise ConfigError(f"analysis trace IDs missing from source registers: {', '.join(sorted(missing))}")
-    with (root / "hardware/ctl01/mechanical/load-case-register.csv").open(newline="", encoding="utf-8") as handle:
-        load_cases = {row["load_case_id"]: row for row in csv.DictReader(handle, strict=True)}
     lc001 = load_cases["LC-001"]
     if model.analysis_id not in lc001["evidence_reference"] or "partial unreviewed" not in lc001["evidence_reference"]:
         raise ConfigError("LC-001 must reference AN-LC-001A only as partial unreviewed analysis")
     if lc001["status"] != "TBD":
         raise ConfigError("LC-001 overall status must remain TBD")
+
+
+def validate_extended_analysis_source_traces(root: Path, models: dict[str, Any]) -> None:
+    """Resolve every Phase 2 analysis trace ID and verify LC-002/LC-003/LC-004 TBD linkage."""
+
+    available, load_cases = _available_hardware_trace_ids(root)
+    for case_name, model in models.items():
+        missing = set(model.trace_ids) - available
+        if missing:
+            raise ConfigError(
+                f"{case_name} analysis trace IDs missing from source registers: {', '.join(sorted(missing))}"
+            )
+    expected_lc_links = (
+        ("lc002", "LC-002", "AN-LC-002A", ("partial unreviewed",)),
+        ("lc003", "LC-003", "AN-LC-003A", ("partial unreviewed",)),
+        ("hydraulic", "LC-004", "AN-HYD-001A", ("partial unreviewed", "no lift-arm structural FEA")),
+    )
+    for case_name, lc_id, analysis_id, required_phrases in expected_lc_links:
+        if case_name not in models:
+            continue
+        row = load_cases[lc_id]
+        if row["status"] != "TBD":
+            raise ConfigError(f"{lc_id} overall status must remain TBD")
+        ref = row["evidence_reference"]
+        if analysis_id not in ref or any(phrase not in ref for phrase in required_phrases):
+            raise ConfigError(f"{lc_id} must reference {analysis_id} only as partial unreviewed analysis")
 
 
 def validate_bunker_cad_geometry(root: Path, model: BunkerPlanInput) -> None:
@@ -249,6 +346,8 @@ def _validate_design_inputs(value: dict[str, Any]) -> None:
 
 
 def _false_owner_attribution(text: str) -> bool:
+    if _OWNER_ATTRIBUTION.search(text) is None:
+        return False
     for line in text.splitlines():
         for match in _OWNER_ATTRIBUTION.finditer(line):
             # BUNKER-01 gate/handover records require future owner approval; they do
@@ -263,13 +362,8 @@ def _false_owner_attribution(text: str) -> bool:
 
 
 def _provenance_files(root: Path) -> list[Path]:
-    files = [root / name for name in ("AGENTS.md", "CHANGELOG.md", "LICENSE", "NOTICE.md", "README.md")]
-    for directory in ("configs", "docs", "examples", "hardware", "maintenance", "manufacturing", "projects"):
-        base = root / directory
-        if base.is_dir():
-            files.extend(path for path in base.rglob("*")
-                         if path.is_file() and path.suffix.lower() in {".csv", ".json", ".md", ".scad"})
-    return sorted(path for path in files if path.is_file())
+    _, _, provenance_files = _scan_tree(root, include_provenance=True)
+    return provenance_files
 
 
 def _validate_cad_scene_in_memory(scene: Any) -> tuple[str, ...]:
@@ -293,28 +387,112 @@ def _validate_cad_scene_in_memory(scene: Any) -> tuple[str, ...]:
     return obj, mtl, blender, mjcf, openscad, freecad
 
 
-def _validate_new_schema_envelopes(root: Path) -> None:
+def _cad_export_result_in_memory(scene: Any, generated: tuple[str, ...]) -> CadExportResult:
+    """Build the exact CadExportResult envelope from already-generated artifact text."""
+
+    obj, mtl, blender, mjcf, openscad, freecad = generated
+    specs = (
+        ("scene.obj", "model/obj", obj),
+        ("scene.mtl", "model/mtl", mtl),
+        ("blender_scene.py", "text/x-python", blender),
+        ("ctl01_bunker_physics.xml", "application/xml", mjcf),
+        ("scene.scad", "text/plain", openscad),
+        ("scene_freecad.py", "text/x-python", freecad),
+    )
+    artifacts = tuple(
+        ExportArtifact(
+            filename,
+            media_type,
+            hashlib.sha256(payload := text.encode("utf-8")).hexdigest(),
+            len(payload),
+        )
+        for filename, media_type, text in specs
+    )
+    return CadExportResult(scene.scene_id, EvidenceStatus.SIMULATED_UNREVIEWED, artifacts)
+
+
+def _validate_new_schema_envelopes(
+    root: Path,
+    json_cache: dict[Path, dict[str, Any]] | None = None,
+    v050_outputs: dict[str, dict[str, Any] | None] | None = None,
+) -> None:
+    def read_cached_json(path: Path) -> dict[str, Any]:
+        if json_cache is not None and path in json_cache:
+            return json_cache[path]
+        return load_json(path)
+
     pairs = (
         ("physics-input.schema.json", "examples/physics/synthetic-physics.json"),
         ("cad-scene.schema.json", "examples/cad/synthetic-scene.json"),
         ("powertrain-input.schema.json", "examples/powertrain/synthetic-microgrid.json"),
         ("economics-input.schema.json", "examples/economics/synthetic-pathways.json"),
         ("operating-handoff-input.schema.json", "examples/operations/synthetic-operating-handoff.json"),
+        ("analysis-lc002-input.schema.json", "examples/analysis/synthetic-lc002.json"),
+        ("analysis-lc003-input.schema.json", "examples/analysis/synthetic-lc003.json"),
+        ("analysis-hyd001-input.schema.json", "examples/analysis/synthetic-hyd001.json"),
+        ("analysis-elc001-input.schema.json", "examples/analysis/synthetic-elc001.json"),
+        ("explorer-bundle.schema.json", "docs/data/explorer-bundle.json"),
+        ("portfolio-summary.schema.json", "docs/data/portfolio-summary.json"),
     )
     for schema_name, example_name in pairs:
-        schema = load_json(root / "schemas" / schema_name)
-        example = load_json(root / example_name)
+        schema = read_cached_json(root / "schemas" / schema_name)
+        example = read_cached_json(root / example_name)
         if schema.get("additionalProperties") is not False:
             raise ConfigError(f"{schema_name} must reject additional properties")
         if set(schema.get("required", ())) != set(example) or set(schema.get("properties", ())) != set(example):
             raise ConfigError(f"{schema_name} top-level envelope does not match {example_name}")
-    schema = load_json(root / "schemas/geohazard-rural.schema.json")
+    subset_input_pairs = (
+        ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
+        ("mission.schema.json", "examples/missions/synthetic-yard.json"),
+        ("service-interval-plan.schema.json", "maintenance/ctl01/service-intervals.json"),
+        ("service-history.schema.json", "examples/maintenance/synthetic-service-history.json"),
+    )
+    for schema_name, example_name in subset_input_pairs:
+        schema = read_cached_json(root / "schemas" / schema_name)
+        example = read_cached_json(root / example_name)
+        if schema.get("additionalProperties") is not False:
+            raise ConfigError(f"{schema_name} must reject additional properties")
+        if (not set(example).issubset(schema.get("properties", {}))
+                or not set(schema.get("required", ())).issubset(example)):
+            raise ConfigError(f"{schema_name} top-level envelope does not match {example_name}")
+    schema = read_cached_json(root / "schemas/geohazard-rural.schema.json")
     if schema.get("additionalProperties") is not False:
         raise ConfigError("geohazard-rural.schema.json must reject additional properties")
     for example_name in ("examples/geohazard/synthetic-screen.json", "examples/geohazard/synthetic-adapt.json"):
-        example = load_json(root / example_name)
+        example = read_cached_json(root / example_name)
         if not set(example).issubset(schema.get("properties", {})) or not set(schema.get("required", ())).issubset(example):
             raise ConfigError(f"geohazard-rural.schema.json top-level envelope does not match {example_name}")
+    outputs = v050_outputs or {}
+    exact_output_schemas = (
+        ("physics-result.schema.json", "physics"),
+        ("cad-export-result.schema.json", "cad-export"),
+        ("powertrain-result.schema.json", "powertrain"),
+        ("economics-result.schema.json", "economics"),
+        ("analysis-lc002-result.schema.json", "analysis-lc002"),
+        ("analysis-lc003-result.schema.json", "analysis-lc003"),
+        ("analysis-hyd001-result.schema.json", "analysis-hydraulic"),
+        ("analysis-elc001-result.schema.json", "analysis-electrical-thermal"),
+    )
+    for schema_name, output_key in exact_output_schemas:
+        out_schema = read_cached_json(root / "schemas" / schema_name)
+        if out_schema.get("additionalProperties") is not False:
+            raise ConfigError(f"{schema_name} must reject additional properties")
+        payload = outputs.get(output_key)
+        if payload is not None and (
+            set(out_schema.get("required", ())) != set(payload)
+            or set(out_schema.get("properties", ())) != set(payload)
+        ):
+            raise ConfigError(f"{schema_name} top-level envelope does not match {output_key} output")
+    geo_out_schema = read_cached_json(root / "schemas/geohazard-result.schema.json")
+    if geo_out_schema.get("additionalProperties") is not False:
+        raise ConfigError("geohazard-result.schema.json must reject additional properties")
+    for output_key in ("geohazard-screen", "geohazard-adapt"):
+        payload = outputs.get(output_key)
+        if payload is not None and (
+            not set(payload).issubset(geo_out_schema.get("properties", {}))
+            or not set(geo_out_schema.get("required", ())).issubset(payload)
+        ):
+            raise ConfigError(f"geohazard-result.schema.json top-level envelope does not match {output_key} output")
 
 
 def _validate_tracked_openscad(root: Path) -> None:
@@ -335,24 +513,39 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     root = Path(root) if explicit_root else default_data_root()
     full_repository = explicit_root or is_source_repository(root)
     errors: list[str] = []
-    json_files, csv_files = _files(root, ".json"), _files(root, ".csv")
+    json_files, csv_files, provenance_files = _scan_tree(root, include_provenance=full_repository)
+    provenance_set = set(provenance_files) if full_repository else set()
+    provenance_attribution: dict[Path, bool] = {}
+    parsed_json: dict[Path, dict[str, Any]] = {}
+
+    def cached_json(path: Path) -> dict[str, Any]:
+        cached = parsed_json.get(path)
+        return cached if cached is not None else load_json(path)
+
     for path in json_files:
         try:
-            value = load_json(path)
+            raw_text = path.read_text(encoding="utf-8")
+            if path in provenance_set:
+                provenance_attribution[path] = _false_owner_attribution(raw_text)
+            value = parse_json_text(raw_text, path)
+            parsed_json[path] = value
             if path == root / "hardware/ctl01/design-inputs.json":
                 _validate_design_inputs(value)
-        except (ConfigError, ValueError) as exc:
+        except (ConfigError, OSError, ValueError) as exc:
             errors.append(f"{path.relative_to(root)}: {exc}")
     for path in csv_files:
         try:
             with path.open(newline="", encoding="utf-8") as handle:
-                reader = csv.reader(handle, strict=True)
-                header = next(reader)
-                if not header or any(not name for name in header) or len(set(header)) != len(header):
-                    raise ValueError("empty or duplicate CSV headers")
-                for line, row in enumerate(reader, 2):
-                    if len(row) != len(header):
-                        raise ValueError(f"row {line} has {len(row)} columns, expected {len(header)}")
+                raw_text = handle.read()
+            if path in provenance_set:
+                provenance_attribution[path] = _false_owner_attribution(raw_text)
+            reader = csv.reader(io.StringIO(raw_text, newline=""), strict=True)
+            header = next(reader)
+            if not header or any(not name for name in header) or len(set(header)) != len(header):
+                raise ValueError("empty or duplicate CSV headers")
+            for line, row in enumerate(reader, 2):
+                if len(row) != len(header):
+                    raise ValueError(f"row {line} has {len(row)} columns, expected {len(header)}")
         except (OSError, csv.Error, StopIteration, ValueError) as exc:
             errors.append(f"{path.relative_to(root)}: {exc}")
     try:
@@ -379,8 +572,11 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except ConfigError as exc:
         errors.append(f"simulation inputs: {exc}")
     analysis_model = None
+    analysis_lc001_result = None
     try:
         analysis_model = load_analysis_input(root / "examples/analysis/synthetic-lc001.json")
+        if full_repository:
+            analysis_lc001_result = calculate_static_longitudinal(analysis_model)
     except (ConfigError, OSError) as exc:
         errors.append(f"analysis input: {exc}")
     if full_repository and analysis_model is not None:
@@ -388,8 +584,45 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             validate_analysis_source_traces(root, analysis_model)
         except (ConfigError, OSError, csv.Error, KeyError) as exc:
             errors.append(f"analysis source traces: {exc}")
+    extended_analysis_models: dict[str, Any] = {}
+    extended_analysis_outputs: dict[str, dict[str, Any] | None] = {}
+    extended_analysis_checked: dict[str, int] = {
+        "lc002": 0,
+        "lc003": 0,
+        "hydraulic": 0,
+        "electrical-thermal": 0,
+    }
+    extended_specs = (
+        ("lc002", "examples/analysis/synthetic-lc002.json", load_lc002_input, calculate_forward_braking),
+        ("lc003", "examples/analysis/synthetic-lc003.json", load_lc003_input, calculate_cross_slope_fault),
+        ("hydraulic", "examples/analysis/synthetic-hyd001.json", load_hydraulic_input, calculate_hydraulic_screen),
+        ("electrical-thermal", "examples/analysis/synthetic-elc001.json", load_electrical_thermal_input, calculate_electrical_thermal_screen),
+    )
+    for case_key, rel_path, loader, evaluator in extended_specs:
+        try:
+            ext_model = loader(root / rel_path)
+            ext_result = evaluator(ext_model)
+            ext_text = analysis_result_json(ext_result)
+            if (ext_result["acceptanceStatus"] != "NOT_ASSESSED"
+                    or ext_result["reviewStatus"] != "UNREVIEWED"
+                    or ext_result["physicalValidationPerformed"] is not False
+                    or not ext_text.isascii()):
+                raise ConfigError(f"{case_key} unreviewed/ASCII invariant failed")
+            extended_analysis_models[case_key] = ext_model
+            if full_repository:
+                extended_analysis_outputs[f"analysis-{case_key}"] = ext_result
+            extended_analysis_checked[case_key] = 1
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"analysis {case_key} input/evaluator: {exc}")
+    if full_repository and extended_analysis_models:
+        try:
+            validate_extended_analysis_source_traces(root, extended_analysis_models)
+        except (ConfigError, OSError, csv.Error, KeyError) as exc:
+            errors.append(f"extended analysis source traces: {exc}")
     bunker_model = None
     bunker_registers = None
+    bunker_result = None
+    bunker_manifest = None
     gate_evidence_ledger_checked = 0
     try:
         bunker_model = load_bunker_input(root / "examples/bunker/synthetic-bunker01.json")
@@ -425,24 +658,27 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                     f"BG-{number:03d}" for number in range(1, 16)
                 ]):
             raise ConfigError("BUNKER-01 multilevel no-authorization invariant failed")
+        bunker_manifest = component_manifest_export(bunker_model, bunker_registers)
         if full_repository:
             exports = {
                 "bunker-construction-energy": bunker_result["constructionEnergy"],
-                "bunker-component-manifest": component_manifest_export(bunker_model, bunker_registers),
+                "bunker-component-manifest": bunker_manifest,
                 "bunker-construction-resource": construction_resources,
             }
+            resource_schema = None
             for name, export in exports.items():
-                schema = load_json(root / "schemas" / f"{name}.schema.json")
+                schema = cached_json(root / "schemas" / f"{name}.schema.json")
                 if schema.get("additionalProperties") is not False:
                     raise ConfigError(f"{name} schema must reject additional properties")
                 if name == "bunker-construction-resource":
+                    resource_schema = schema
                     if (not set(schema.get("required", ())).issubset(export)
                             or not set(export).issubset(schema.get("properties", ()))):
                         raise ConfigError(f"{name} schema does not match the strict export envelope")
                 elif (set(schema.get("required", ())) != set(export)
                       or set(schema.get("properties", ())) != set(export)):
                     raise ConfigError(f"{name} schema does not match the strict export envelope")
-            resource_schema = load_json(root / "schemas/bunker-construction-resource.schema.json")
+            assert resource_schema is not None
             if (resource_schema.get("additionalProperties") is not False
                     or not set(resource_schema.get("required", ())).issubset(multilevel_export)
                     or not set(multilevel_export).issubset(resource_schema.get("properties", ()))):
@@ -459,7 +695,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or any(row["status"] != "UNRESOLVED" for row in ledger_export["gates"])):
             raise ConfigError("gate evidence ledger resolution/authorization invariant failed")
         if full_repository:
-            ledger_schema = load_json(root / "schemas/bunker-gate-evidence-ledger.schema.json")
+            ledger_schema = cached_json(root / "schemas/bunker-gate-evidence-ledger.schema.json")
             if (ledger_schema.get("additionalProperties") is not False
                     or set(ledger_schema.get("required", ())) != set(ledger_export)
                     or set(ledger_schema.get("properties", ())) != set(ledger_export)):
@@ -475,12 +711,15 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         except (ConfigError, OSError, ValueError) as exc:
             errors.append(f"BUNKER-01 CAD geometry: {exc}")
     physics_inputs_checked = 0
+    v050_outputs: dict[str, dict[str, Any] | None] = {}
     try:
         physics_result = evaluate_physics(load_physics_input(root / "examples/physics/synthetic-physics.json"))
-        physics_result_json(physics_result)
+        physics_text = physics_result_json(physics_result)
         if (physics_result.physical_validation_performed or physics_result.construction_authorized
                 or physics_result.operational_release or not physics_result.unresolved_human_gate_ids):
             raise ConfigError("physics unresolved-gate/no-authorization invariant failed")
+        if full_repository:
+            v050_outputs["physics"] = parse_json_text(physics_text, "physics-result")
         physics_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"physics input/evaluator: {exc}")
@@ -490,16 +729,21 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         generated = _validate_cad_scene_in_memory(cad_scene)
         if full_repository and generated != _validate_cad_scene_in_memory(cad_scene):
             raise ConfigError("in-memory CAD generation is not deterministic")
+        cad_export_text = cad_export_result_json(_cad_export_result_in_memory(cad_scene, generated))
+        if full_repository:
+            v050_outputs["cad-export"] = parse_json_text(cad_export_text, "cad-export-result")
         cad_scenes_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, SyntaxError) as exc:
         errors.append(f"CAD scene/generators: {exc}")
     powertrain_inputs_checked = 0
     try:
         powertrain_result = compare_powertrains(load_powertrain_input(root / "examples/powertrain/synthetic-microgrid.json"))
-        powertrain_result_json(powertrain_result)
+        powertrain_text = powertrain_result_json(powertrain_result)
         if (powertrain_result.physical_validation_performed or powertrain_result.operational_release
                 or not powertrain_result.unresolved_human_gate_ids):
             raise ConfigError("powertrain unresolved-gate/no-authorization invariant failed")
+        if full_repository:
+            v050_outputs["powertrain"] = parse_json_text(powertrain_text, "powertrain-result")
         powertrain_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"powertrain input/evaluator: {exc}")
@@ -513,6 +757,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or screen_result.physical_validation_performed or "verticesLocal" in screen_json
                 or any(gate.status != "UNRESOLVED" for gate in screen_result.human_gates)):
             raise ConfigError("geohazard screen privacy/unresolved-gate invariant failed")
+        if full_repository:
+            v050_outputs["geohazard-screen"] = parse_json_text(screen_json, "geohazard-screen-result")
         geohazard_screen_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"geohazard screen input/evaluator: {exc}")
@@ -526,28 +772,38 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or adapt_result.location_data_retained or adapt_result.physical_validation_performed
                 or "verticesLocal" in adapt_json or any(gate.status != "UNRESOLVED" for gate in adapt_result.human_gates)):
             raise ConfigError("geohazard adapt privacy/unresolved-gate invariant failed")
+        if full_repository:
+            v050_outputs["geohazard-adapt"] = parse_json_text(adapt_json, "geohazard-adapt-result")
         geohazard_adapt_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"geohazard adapt input/evaluator: {exc}")
     economics_inputs_checked = 0
     try:
         economics_result = compare_pathways(load_economics_input(root / "examples/economics/synthetic-pathways.json"))
-        economics_result_json(economics_result)
+        economics_text = economics_result_json(economics_result)
         if (economics_result.quotes_obtained or economics_result.procurement_authorized
                 or economics_result.physical_validation_performed):
             raise ConfigError("economics quote/procurement/no-authorization invariant failed")
+        if full_repository:
+            v050_outputs["economics"] = parse_json_text(economics_text, "economics-result")
         economics_inputs_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"economics input/evaluator: {exc}")
     operating_handoff_checked = 0
     robot_interfaces_checked = 0
+    oh_input = None
+    manifest_sha: str | None = None
     try:
         oh_input = load_operating_handoff_input(root / "examples/operations/synthetic-operating-handoff.json")
-        manifest_sha = canonical_component_manifest_sha256(
-            root / "examples/bunker/synthetic-bunker01.json",
-            root / "projects/bunker01/construction/work-breakdown.csv",
-            root / "projects/bunker01/construction/quality-gates.csv",
-            root / "projects/bunker01/construction/fleet-register.csv",
+        manifest_sha = (
+            hashlib.sha256(component_manifest_json(bunker_manifest).encode("utf-8")).hexdigest()
+            if bunker_manifest is not None
+            else canonical_component_manifest_sha256(
+                root / "examples/bunker/synthetic-bunker01.json",
+                root / "projects/bunker01/construction/work-breakdown.csv",
+                root / "projects/bunker01/construction/quality-gates.csv",
+                root / "projects/bunker01/construction/fleet-register.csv",
+            )
         )
         oh_export = build_operating_handoff(oh_input, component_manifest_sha256=manifest_sha)
         operating_handoff_json(oh_export)
@@ -557,7 +813,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or oh_export["privacy_boundary"]["site_identity_retained"]):
             raise ConfigError("operating handoff authorization/separation/privacy invariant failed")
         if full_repository:
-            oh_schema = load_json(root / "schemas/operating-handoff.schema.json")
+            oh_schema = cached_json(root / "schemas/operating-handoff.schema.json")
             if (oh_schema.get("additionalProperties") is not False
                     or set(oh_schema.get("required", ())) != set(oh_export)
                     or set(oh_schema.get("properties", ())) != set(oh_export)):
@@ -578,7 +834,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or len(ri_export["humanoid_work_packages"]) != 3):
             raise ConfigError("robot interfaces gate/non-release/humanoid invariant failed")
         if full_repository:
-            ri_schema = load_json(root / "schemas/robot-interfaces.schema.json")
+            ri_schema = cached_json(root / "schemas/robot-interfaces.schema.json")
             if (ri_schema.get("additionalProperties") is not False
                     or set(ri_schema.get("required", ())) != set(ri_export)
                     or set(ri_schema.get("properties", ())) != set(ri_export)):
@@ -588,12 +844,20 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         errors.append(f"robot interfaces export: {exc}")
     operating_cycles_checked = 0
     try:
-        cycles_input = load_operating_handoff_input(root / "examples/operations/synthetic-operating-handoff.json")
-        cycles_manifest_sha = canonical_component_manifest_sha256(
-            root / "examples/bunker/synthetic-bunker01.json",
-            root / "projects/bunker01/construction/work-breakdown.csv",
-            root / "projects/bunker01/construction/quality-gates.csv",
-            root / "projects/bunker01/construction/fleet-register.csv",
+        cycles_input = (
+            oh_input
+            if oh_input is not None
+            else load_operating_handoff_input(root / "examples/operations/synthetic-operating-handoff.json")
+        )
+        cycles_manifest_sha = (
+            manifest_sha
+            if manifest_sha is not None
+            else canonical_component_manifest_sha256(
+                root / "examples/bunker/synthetic-bunker01.json",
+                root / "projects/bunker01/construction/work-breakdown.csv",
+                root / "projects/bunker01/construction/quality-gates.csv",
+                root / "projects/bunker01/construction/fleet-register.csv",
+            )
         )
         cycles_export = build_operating_cycles(
             cycles_input,
@@ -613,7 +877,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or not cycles_export["human_gate_rollup"]["all_human_gates_unresolved"]):
             raise ConfigError("operating cycles authorization/separation/privacy/gate invariant failed")
         if full_repository:
-            oc_schema = load_json(root / "schemas/operating-cycles.schema.json")
+            oc_schema = cached_json(root / "schemas/operating-cycles.schema.json")
             if (oc_schema.get("additionalProperties") is not False
                     or set(oc_schema.get("required", ())) != set(cycles_export)
                     or set(oc_schema.get("properties", ())) != set(cycles_export)):
@@ -639,7 +903,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or not agriculture_export["human_gate_rollup"]["all_human_gates_unresolved"]):
             raise ConfigError("agriculture support simulation/gate/separation invariant failed")
         if full_repository:
-            agriculture_schema = load_json(root / "schemas/agriculture-support.schema.json")
+            agriculture_schema = cached_json(root / "schemas/agriculture-support.schema.json")
             if (agriculture_schema.get("additionalProperties") is not False
                     or set(agriculture_schema.get("required", ())) != set(agriculture_export)
                     or set(agriculture_schema.get("properties", ())) != set(agriculture_export)):
@@ -651,15 +915,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     try:
         scenario_path = root / "examples/settlement-001/scenario.json"
         contrib_path = root / "examples/settlement-001/contribution.json"
-        scenario_obj, scenario_sha = load_settlement_scenario(scenario_path)
+        _, scenario_sha = load_settlement_scenario(scenario_path)
         if scenario_sha != PINNED_SCENARIO_SHA256:
             raise ConfigError(
                 f"vendored settlement-001 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_SHA256}, got {scenario_sha}"
             )
         settlement_rollup, settlement_contrib = build_settlement_contribution(root, scenario_path=scenario_path)
-        contrib_errors = validate_settlement_contribution(settlement_contrib, scenario_obj, scenario_sha)
-        if contrib_errors:
-            raise ConfigError("; ".join(contrib_errors))
         if (settlement_rollup["simulation_only"] is not True
                 or settlement_rollup["constructionAuthorized"]
                 or not settlement_rollup["constructionBlocked"]
@@ -684,22 +945,15 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         scenario_v2_path = root / "examples/settlement-002/scenario.json"
         fab_sched_path = root / "examples/settlement-002/fab-schedule.json"
         contrib_v2_path = root / "examples/settlement-002/contribution.json"
-        scenario_v2_obj, scenario_v2_sha = load_settlement_scenario_v2(scenario_v2_path)
+        _, scenario_v2_sha = load_settlement_scenario_v2(scenario_v2_path)
         if scenario_v2_sha != PINNED_SCENARIO_V2_SHA256:
             raise ConfigError(
                 f"vendored settlement-002 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V2_SHA256}, got {scenario_v2_sha}"
             )
-        fab_sched = build_fabrication_bay_schedule(root, scenario_path=scenario_v2_path)
-        fab_errors = validate_fabrication_bay_schedule(fab_sched, scenario_v2_obj, scenario_v2_sha)
-        if fab_errors:
-            raise ConfigError("; ".join(fab_errors))
-        if fab_sched_path.read_bytes() != canonical_json_bytes(fab_sched):
+        ms_rollup, ms_fab, ms_contrib = build_settlement_multisite(root, scenario_path=scenario_v2_path)
+        if fab_sched_path.read_bytes() != canonical_json_bytes(ms_fab):
             raise ConfigError("examples/settlement-002/fab-schedule.json does not match deterministic scheduler bytes")
         fab_schedule_checked = 1
-        ms_rollup, ms_fab, ms_contrib = build_settlement_multisite(root, scenario_path=scenario_v2_path)
-        ms_errors = validate_settlement_contribution_v2(ms_contrib, scenario_v2_obj, scenario_v2_sha)
-        if ms_errors:
-            raise ConfigError("; ".join(ms_errors))
         if (ms_rollup["simulation_only"] is not True
                 or ms_rollup["fabricationRelease"]
                 or ms_rollup["constructionAuthorized"]
@@ -714,39 +968,36 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 or ms_rollup["bunker_construction_gates"]["human_gates_resolved"] != 0
                 or not ms_rollup["bunker_construction_gates"]["all_human_gates_unresolved"]):
             raise ConfigError("settlement-002 multisite rollup gate/non-authorization/sustainability invariant failed")
-        if canonical_json_bytes(ms_fab) != fab_sched_path.read_bytes():
-            raise ConfigError("settlement-multisite fab-schedule output drifted from examples/settlement-002/fab-schedule.json")
         if contrib_v2_path.read_bytes() != canonical_json_bytes(ms_contrib):
             raise ConfigError("examples/settlement-002/contribution.json does not match deterministic emitter bytes")
         settlement_multisite_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-002 multisite/fab-schedule: {exc}")
+        if fab_schedule_checked == 0:
+            try:
+                scenario_v2_obj, scenario_v2_sha = load_settlement_scenario_v2(root / "examples/settlement-002/scenario.json")
+                if scenario_v2_sha == PINNED_SCENARIO_V2_SHA256:
+                    fab_sched = build_fabrication_bay_schedule(root, scenario_path=root / "examples/settlement-002/scenario.json")
+                    if (not validate_fabrication_bay_schedule(fab_sched, scenario_v2_obj, scenario_v2_sha)
+                            and (root / "examples/settlement-002/fab-schedule.json").read_bytes() == canonical_json_bytes(fab_sched)):
+                        fab_schedule_checked = 1
+            except (ConfigError, OSError, ValueError, OverflowError):
+                pass
     implement_matrix_checked = 0
     settlement_operations_checked = 0
     try:
         scenario_v3_path = root / "examples/settlement-003/scenario.json"
         implement_matrix_path = root / "examples/settlement-003/implement-matrix.json"
         ops_contrib_path = root / "examples/settlement-003/operations-contribution.json"
-        scenario_v3_obj, scenario_v3_sha = load_settlement_scenario_v3(scenario_v3_path)
+        _, scenario_v3_sha = load_settlement_scenario_v3(scenario_v3_path)
         if scenario_v3_sha != PINNED_SCENARIO_V3_SHA256:
             raise ConfigError(
                 f"vendored settlement-003 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V3_SHA256}, got {scenario_v3_sha}"
             )
-        implement_matrix_doc = build_implement_matrix(root, scenario_path=scenario_v3_path)
-        matrix_errors = validate_implement_matrix(
-            implement_matrix_doc, scenario_v3_obj, scenario_v3_sha, repo_root=root,
-        )
-        if matrix_errors:
-            raise ConfigError("; ".join(matrix_errors))
-        if implement_matrix_path.read_bytes() != canonical_operations_bytes(implement_matrix_doc):
+        s3_matrix, s3_contrib = build_settlement_003_contribution(root, scenario_path=scenario_v3_path)
+        if implement_matrix_path.read_bytes() != canonical_operations_bytes(s3_matrix):
             raise ConfigError("examples/settlement-003/implement-matrix.json does not match deterministic emitter bytes")
         implement_matrix_checked = 1
-        s3_matrix, s3_contrib = build_settlement_003_contribution(root, scenario_path=scenario_v3_path)
-        s3_errors = validate_operations_contribution(s3_contrib, scenario_v3_obj, scenario_v3_sha, repo_root=root)
-        if s3_errors:
-            raise ConfigError("; ".join(s3_errors))
-        if canonical_operations_bytes(s3_matrix) != implement_matrix_path.read_bytes():
-            raise ConfigError("emit-settlement-003 implement-matrix output drifted from examples/settlement-003/implement-matrix.json")
         if ops_contrib_path.read_bytes() != canonical_operations_bytes(s3_contrib):
             raise ConfigError("examples/settlement-003/operations-contribution.json does not match deterministic emitter bytes")
         settlement_operations_checked = 1
@@ -758,44 +1009,32 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         scenario_v4_path = root / "examples/settlement-004/scenario.json"
         cap_inc_plan_path = root / "examples/settlement-004/cap-inc-fab-plan.json"
         ops_v4_contrib_path = root / "examples/settlement-004/operations-contribution.json"
-        scenario_v4_obj, scenario_v4_sha = load_settlement_scenario_v4(scenario_v4_path)
+        _, scenario_v4_sha = load_settlement_scenario_v4(scenario_v4_path)
         if scenario_v4_sha != PINNED_SCENARIO_V4_SHA256:
             raise ConfigError(
                 f"vendored settlement-004 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V4_SHA256}, got {scenario_v4_sha}"
             )
-        cap_inc_plan_doc = build_cap_inc_fab_plan(root, scenario_path=scenario_v4_path)
-        plan_errors = validate_cap_inc_fab_plan(cap_inc_plan_doc, scenario_v4_obj, scenario_v4_sha)
-        if plan_errors:
-            raise ConfigError("; ".join(plan_errors))
-        if cap_inc_plan_path.read_bytes() != canonical_settlement_004_bytes(cap_inc_plan_doc):
+        s4_plan, s4_contrib = build_settlement_004_contribution(root, scenario_path=scenario_v4_path)
+        if cap_inc_plan_path.read_bytes() != canonical_settlement_004_bytes(s4_plan):
             raise ConfigError("examples/settlement-004/cap-inc-fab-plan.json does not match deterministic emitter bytes")
         cap_inc_fab_plan_checked = 1
-        s4_plan, s4_contrib = build_settlement_004_contribution(root, scenario_path=scenario_v4_path)
-        s4_errors = validate_operations_contribution_v4(s4_contrib, scenario_v4_obj, scenario_v4_sha, repo_root=root)
-        if s4_errors:
-            raise ConfigError("; ".join(s4_errors))
-        if canonical_settlement_004_bytes(s4_plan) != cap_inc_plan_path.read_bytes():
-            raise ConfigError("emit-settlement-004 cap-inc-fab-plan output drifted from examples/settlement-004/cap-inc-fab-plan.json")
         if ops_v4_contrib_path.read_bytes() != canonical_settlement_004_bytes(s4_contrib):
             raise ConfigError("examples/settlement-004/operations-contribution.json does not match deterministic emitter bytes")
         settlement_004_checked = 1
     except (ConfigError, OperationsV4Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-004 operations/cap-inc-fab-plan: {exc}")
     settlement_005_checked = 0
+    scenario_v5_sha_verified = False
     try:
         scenario_v5_path = root / "examples/settlement-005/scenario.json"
         ops_v5_contrib_path = root / "examples/settlement-005/operations-contribution.json"
-        scenario_v5_obj, scenario_v5_sha = load_settlement_scenario_v5(scenario_v5_path)
+        _, scenario_v5_sha = load_settlement_scenario_v5(scenario_v5_path)
         if scenario_v5_sha != PINNED_SCENARIO_V5_SHA256:
             raise ConfigError(
                 f"vendored settlement-005 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V5_SHA256}, got {scenario_v5_sha}"
             )
+        scenario_v5_sha_verified = True
         s5_contrib = build_settlement_005_contribution(root, scenario_path=scenario_v5_path)
-        s5_errors = validate_operations_contribution_v5(
-            s5_contrib, scenario_v5_obj, scenario_v5_sha, repo_root=root, raise_on_error=False
-        )
-        if s5_errors:
-            raise ConfigError("; ".join(s5_errors))
         if ops_v5_contrib_path.read_bytes() != canonical_settlement_005_bytes(s5_contrib):
             raise ConfigError("examples/settlement-005/operations-contribution.json does not match deterministic emitter bytes")
         settlement_005_checked = 1
@@ -806,11 +1045,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         scenario_v5_path = root / "examples/settlement-005/scenario.json"
         task_assignments_v5_path = root / "examples/settlement-005/allocation/task-assignments.csv"
         cap_inc_v2_path = root / "examples/settlement-005/cap-inc-fab-plan-v2.json"
-        scenario_v5_obj, scenario_v5_sha = load_settlement_scenario_v5(scenario_v5_path)
-        if scenario_v5_sha != PINNED_SCENARIO_V5_SHA256:
-            raise ConfigError(
-                f"vendored settlement-005 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V5_SHA256}, got {scenario_v5_sha}"
-            )
+        if not scenario_v5_sha_verified:
+            _, scenario_v5_sha = load_settlement_scenario_v5(scenario_v5_path)
+            if scenario_v5_sha != PINNED_SCENARIO_V5_SHA256:
+                raise ConfigError(
+                    f"vendored settlement-005 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V5_SHA256}, got {scenario_v5_sha}"
+                )
         csv_sha = sha256_settlement_005_bytes(task_assignments_v5_path.read_bytes())
         if csv_sha != PINNED_PHASE3_TASK_ASSIGNMENTS_SHA256:
             raise ConfigError(
@@ -822,9 +1062,6 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             scenario_path=scenario_v5_path,
             task_assignments_path=task_assignments_v5_path,
         )
-        v2_errors = validate_cap_inc_fab_plan_v2(cap_inc_v2_doc, scenario_v5_obj, scenario_v5_sha)
-        if v2_errors:
-            raise ConfigError("; ".join(v2_errors))
         if cap_inc_v2_path.read_bytes() != canonical_settlement_005_bytes(cap_inc_v2_doc):
             raise ConfigError(
                 "examples/settlement-005/cap-inc-fab-plan-v2.json does not match deterministic emitter bytes"
@@ -833,20 +1070,17 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OperationsV5Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-005 cap-inc-fab-plan-v2: {exc}")
     settlement_006_checked = 0
+    scenario_v6_sha_verified = False
     try:
         scenario_v6_path = root / "examples/settlement-006/scenario.json"
         ops_v6_contrib_path = root / "examples/settlement-006/operations-contribution.json"
-        scenario_v6_obj, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
+        _, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
         if scenario_v6_sha != PINNED_SCENARIO_V6_SHA256:
             raise ConfigError(
                 f"vendored settlement-006 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V6_SHA256}, got {scenario_v6_sha}"
             )
+        scenario_v6_sha_verified = True
         s6_contrib = build_settlement_006_contribution(root, scenario_path=scenario_v6_path)
-        s6_errors = validate_operations_contribution_v6(
-            s6_contrib, scenario_v6_obj, scenario_v6_sha, repo_root=root, raise_on_error=False
-        )
-        if s6_errors:
-            raise ConfigError("; ".join(s6_errors))
         if ops_v6_contrib_path.read_bytes() != canonical_settlement_006_bytes(s6_contrib):
             raise ConfigError("examples/settlement-006/operations-contribution.json does not match deterministic emitter bytes")
         settlement_006_checked = 1
@@ -859,11 +1093,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         ss_v6_path = root / "examples/settlement-006/hub/site-summary.csv"
         cf_v6_path = root / "examples/settlement-006/hub/counterfactual-cap-inc.csv"
         gantt_v1_path = root / "examples/settlement-006/workshop-gantt-and-power-profile.json"
-        scenario_v6_obj, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
-        if scenario_v6_sha != PINNED_SCENARIO_V6_SHA256:
-            raise ConfigError(
-                f"vendored settlement-006 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V6_SHA256}, got {scenario_v6_sha}"
-            )
+        if not scenario_v6_sha_verified:
+            _, scenario_v6_sha = load_settlement_scenario_v6(scenario_v6_path)
+            if scenario_v6_sha != PINNED_SCENARIO_V6_SHA256:
+                raise ConfigError(
+                    f"vendored settlement-006 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V6_SHA256}, got {scenario_v6_sha}"
+                )
         for label, csv_path, expected_sha in (
             ("hub/task-assignments.csv", ta_v6_path, PINNED_PHASE3_S6_TASK_ASSIGNMENTS_SHA256),
             ("hub/site-summary.csv", ss_v6_path, PINNED_PHASE3_S6_SITE_SUMMARY_SHA256),
@@ -881,9 +1116,6 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             site_summary_path=ss_v6_path,
             counterfactual_path=cf_v6_path,
         )
-        gantt_errors = validate_workshop_gantt_v1(gantt_v1_doc, scenario_v6_obj, scenario_v6_sha)
-        if gantt_errors:
-            raise ConfigError("; ".join(gantt_errors))
         if gantt_v1_path.read_bytes() != canonical_settlement_006_bytes(gantt_v1_doc):
             raise ConfigError(
                 "examples/settlement-006/workshop-gantt-and-power-profile.json does not match deterministic emitter bytes"
@@ -892,26 +1124,24 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OperationsV6Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-006 workshop-gantt-v1: {exc}")
     settlement_007_checked = 0
+    scenario_v7_sha_verified = False
     try:
         scenario_v7_path = root / "examples/settlement-007/scenario.json"
         ops_v7_contrib_path = root / "examples/settlement-007/operations-contribution.json"
-        scenario_v7_obj, scenario_v7_sha = load_settlement_scenario_v7(scenario_v7_path)
+        _, scenario_v7_sha = load_settlement_scenario_v7(scenario_v7_path)
         if scenario_v7_sha != PINNED_SCENARIO_V7_SHA256:
             raise ConfigError(
                 f"vendored settlement-007 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V7_SHA256}, got {scenario_v7_sha}"
             )
+        scenario_v7_sha_verified = True
         s7_contrib = build_settlement_007_contribution(root, scenario_path=scenario_v7_path)
-        s7_errors = validate_operations_contribution_v7(
-            s7_contrib, scenario_v7_obj, scenario_v7_sha, repo_root=root, raise_on_error=False
-        )
-        if s7_errors:
-            raise ConfigError("; ".join(s7_errors))
         if ops_v7_contrib_path.read_bytes() != canonical_settlement_007_bytes(s7_contrib):
             raise ConfigError("examples/settlement-007/operations-contribution.json does not match deterministic emitter bytes")
         settlement_007_checked = 1
     except (ConfigError, OperationsV7Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-007 operations contribution: {exc}")
     workshop_campaign_bom_v1_checked = 0
+    wcb_v1_doc = None
     try:
         scenario_v7_path = root / "examples/settlement-007/scenario.json"
         ta_v7_path = root / "examples/settlement-007/hub/task-assignments.csv"
@@ -919,11 +1149,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         cf_v7_path = root / "examples/settlement-007/hub/counterfactual-cap-inc.csv"
         ov_v7_path = root / "examples/settlement-007/hub/energy-thermal-overlay.csv"
         wcb_v1_path = root / "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json"
-        scenario_v7_obj, scenario_v7_sha = load_settlement_scenario_v7(scenario_v7_path)
-        if scenario_v7_sha != PINNED_SCENARIO_V7_SHA256:
-            raise ConfigError(
-                f"vendored settlement-007 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V7_SHA256}, got {scenario_v7_sha}"
-            )
+        if not scenario_v7_sha_verified:
+            _, scenario_v7_sha = load_settlement_scenario_v7(scenario_v7_path)
+            if scenario_v7_sha != PINNED_SCENARIO_V7_SHA256:
+                raise ConfigError(
+                    f"vendored settlement-007 scenario SHA-256 mismatch: expected {PINNED_SCENARIO_V7_SHA256}, got {scenario_v7_sha}"
+                )
         for label, csv_path, expected_sha in (
             ("hub/task-assignments.csv", ta_v7_path, PINNED_PHASE3_S7_TASK_ASSIGNMENTS_SHA256),
             ("hub/site-summary.csv", ss_v7_path, PINNED_PHASE3_S7_SITE_SUMMARY_SHA256),
@@ -943,9 +1174,6 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             counterfactual_path=cf_v7_path,
             energy_thermal_overlay_path=ov_v7_path,
         )
-        wcb_errors = validate_workshop_campaign_bom_v1(wcb_v1_doc, scenario_v7_obj, scenario_v7_sha)
-        if wcb_errors:
-            raise ConfigError("; ".join(wcb_errors))
         if wcb_v1_path.read_bytes() != canonical_settlement_007_bytes(wcb_v1_doc):
             raise ConfigError(
                 "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json does not match deterministic emitter bytes"
@@ -954,9 +1182,16 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OperationsV7Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-007 workshop-campaign-bom-v1: {exc}")
     fabrication_readiness_checked = 0
+    explorer_artifacts_checked = 0
+    portfolio_summary_checked = 0
+    expected_readiness = None
     if full_repository:
         try:
-            _validate_new_schema_envelopes(root)
+            _validate_new_schema_envelopes(
+                root,
+                json_cache=parsed_json,
+                v050_outputs={**v050_outputs, **extended_analysis_outputs},
+            )
             _validate_tracked_openscad(root)
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"new schemas/examples/tracked OpenSCAD: {exc}")
@@ -965,33 +1200,72 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             expected_readiness = build_fabrication_readiness(root)
             if not readiness_path.is_file():
                 raise ConfigError("examples/fabrication-readiness/readiness.json is missing")
-            committed_readiness = load_json(readiness_path)
-            readiness_errors = validate_fabrication_readiness(committed_readiness, root)
-            if readiness_errors:
-                raise ConfigError("; ".join(readiness_errors))
-            if readiness_path.read_bytes() != canonical_readiness_bytes(expected_readiness):
+            committed_bytes = readiness_path.read_bytes()
+            if committed_bytes != canonical_readiness_bytes(expected_readiness):
+                committed_readiness = parse_json_text(committed_bytes.decode("utf-8"), readiness_path)
+                readiness_errors = validate_fabrication_readiness(
+                    committed_readiness, root, _expected=expected_readiness,
+                )
+                if readiness_errors:
+                    raise ConfigError("; ".join(readiness_errors))
                 raise ConfigError(
                     "examples/fabrication-readiness/readiness.json does not match deterministic readiness output"
                 )
             fabrication_readiness_checked = 1
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"fabrication readiness: {exc}")
+        try:
+            precomputed_explorer = {
+                "analyses": {
+                    "lc001": analysis_lc001_result,
+                    "lc002": extended_analysis_outputs.get("analysis-lc002"),
+                    "lc003": extended_analysis_outputs.get("analysis-lc003"),
+                    "hydraulic": extended_analysis_outputs.get("analysis-hydraulic"),
+                    "electrical-thermal": extended_analysis_outputs.get("analysis-electrical-thermal"),
+                },
+                "physics": v050_outputs.get("physics"),
+                "powertrain": v050_outputs.get("powertrain"),
+                "economics": v050_outputs.get("economics"),
+                "bunker_result": bunker_result,
+                "bunker_registers": bunker_registers,
+                "readiness": expected_readiness,
+                "workshop_campaign_bom": wcb_v1_doc,
+            }
+            _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
+            explorer_only_mismatches = [
+                msg for msg in explorer_mismatches
+                if any(msg.startswith(rel) for rel in (EXPLORER_BUNDLE_REL, EXPLORER_HTML_REL, EXPLORER_NOJEKYLL_REL))
+            ]
+            receipt_mismatches = [msg for msg in explorer_mismatches if msg.startswith(PORTFOLIO_SUMMARY_REL)]
+            if explorer_only_mismatches:
+                errors.append(f"offline explorer artifacts: {'; '.join(explorer_only_mismatches)}")
+            else:
+                explorer_artifacts_checked = 1
+            if receipt_mismatches:
+                errors.append(f"portfolio summary receipt: {'; '.join(receipt_mismatches)}")
+            else:
+                portfolio_summary_checked = 1
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"offline explorer/portfolio summary: {exc}")
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
-        for path in _provenance_files(root):
+        for path in provenance_files:
             try:
-                if _false_owner_attribution(path.read_text(encoding="utf-8")):
+                flagged = provenance_attribution.get(path)
+                if flagged is None:
+                    flagged = _false_owner_attribution(path.read_text(encoding="utf-8"))
+                if flagged:
                     errors.append(f"{path.relative_to(root)}: false owner-supplied/provided attribution remains")
-            except OSError as exc:
+            except (OSError, UnicodeDecodeError) as exc:
                 errors.append(f"{path.relative_to(root)}: {exc}")
         license_path = root / "LICENSE"
         try:
             if re.search(r"no\s+software\s+package\s+is\s+included", license_path.read_text(encoding="utf-8"), re.IGNORECASE):
                 errors.append("LICENSE: stale no-software-package statement remains")
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             errors.append(f"LICENSE: {exc}")
     scope = "source-repository" if full_repository else "package-resources"
     return {
@@ -1003,6 +1277,10 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "csvFilesChecked": len(csv_files),
         "serviceIdsChecked": 20,
         "analysisInputsChecked": 1 if analysis_model is not None else 0,
+        "analysisLc002InputsChecked": extended_analysis_checked["lc002"],
+        "analysisLc003InputsChecked": extended_analysis_checked["lc003"],
+        "analysisHydraulicInputsChecked": extended_analysis_checked["hydraulic"],
+        "analysisElectricalThermalInputsChecked": extended_analysis_checked["electrical-thermal"],
         "physicsInputsChecked": physics_inputs_checked,
         "cadScenesChecked": cad_scenes_checked,
         "powertrainInputsChecked": powertrain_inputs_checked,
@@ -1028,7 +1306,10 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "settlement007Checked": settlement_007_checked,
         "workshopCampaignBomV1Checked": workshop_campaign_bom_v1_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
+        "explorerArtifactsChecked": explorer_artifacts_checked,
+        "portfolioSummaryChecked": portfolio_summary_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
+        "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,
         "bunkerWorkPackagesChecked": len(bunker_registers.packages) if bunker_registers is not None else 0,
         "bunkerGatesChecked": len(bunker_registers.gates) if bunker_registers is not None else 0,

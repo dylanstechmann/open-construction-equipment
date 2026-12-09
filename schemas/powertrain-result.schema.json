@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/powertrain-result.schema.json",
+  "title": "OCE-CTL-01 / BUNKER-01 synthetic powertrain comparison result",
+  "description": "Strict Draft 2020-12 output schema for `oce powertrain`. Enforces path-conditional battery/hydrogen storage balances, round-trip efficiency and acoustic nullability, ordered 5-pathway system CAPEX, closed EnergyFinding values, and all six unresolved EN-* human gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "status",
+    "taskResults",
+    "systemCapexByPath",
+    "hydrogenNiche",
+    "dailyBatteryPreferred",
+    "comparisonNotes",
+    "unresolvedHumanGateIds",
+    "physicalValidationPerformed",
+    "operationalRelease"
+  ],
+  "properties": {
+    "analysisId": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "taskResults": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/taskPathResult"
+      }
+    },
+    "systemCapexByPath": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": false,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/systemCapex"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "BATTERY_LFP"
+                },
+                "componentKeys": {
+                  "const": [
+                    "solar_capex",
+                    "battery_capex"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/systemCapex"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "SOLAR_H2_PEMFC"
+                },
+                "componentKeys": {
+                  "const": [
+                    "solar_capex",
+                    "battery_capex",
+                    "electrolyzer_capex",
+                    "hydrogen_compressor_capex",
+                    "hydrogen_storage_capex",
+                    "pem_fuel_cell_capex"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/systemCapex"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "SOLAR_H2_ICE"
+                },
+                "componentKeys": {
+                  "const": [
+                    "solar_capex",
+                    "battery_capex",
+                    "electrolyzer_capex",
+                    "hydrogen_compressor_capex",
+                    "hydrogen_storage_capex",
+                    "h2_ice_capex"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/systemCapex"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "DIESEL_ICE"
+                },
+                "componentKeys": {
+                  "const": [
+                    "solar_capex",
+                    "diesel_generator_capex"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/systemCapex"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "GASOLINE_ICE"
+                },
+                "componentKeys": {
+                  "const": [
+                    "solar_capex",
+                    "gasoline_generator_capex"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "hydrogenNiche": {
+      "enum": [
+        "DAILY_CYCLING",
+        "SEASONAL_CURTAILMENT",
+        "WINTER_CHP"
+      ]
+    },
+    "dailyBatteryPreferred": {
+      "type": "boolean"
+    },
+    "comparisonNotes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "unresolvedHumanGateIds": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": false,
+      "prefixItems": [
+        {
+          "const": "EN-ENERGY-001"
+        },
+        {
+          "const": "EN-ELECTRICAL-001"
+        },
+        {
+          "const": "EN-HYDROGEN-001"
+        },
+        {
+          "const": "EN-FIRE-001"
+        },
+        {
+          "const": "EN-NOISE-001"
+        },
+        {
+          "const": "EN-AHJ-001"
+        }
+      ]
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "operationalRelease": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "nonNegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "powertrainKind": {
+      "enum": [
+        "BATTERY_LFP",
+        "SOLAR_H2_PEMFC",
+        "SOLAR_H2_ICE",
+        "DIESEL_ICE",
+        "GASOLINE_ICE"
+      ]
+    },
+    "energyFinding": {
+      "enum": [
+        "MODELED",
+        "UNSERVED_ENERGY",
+        "CONFINED_EXHAUST_REVIEW",
+        "PEAK_POWER_EXCEEDED",
+        "HYDROGEN_REVIEW_REQUIRED"
+      ]
+    },
+    "noiseEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_dBA",
+        "referenceDistance_m",
+        "target_dBA",
+        "freeFieldGeometricDistance_m",
+        "confinedSpaceReviewRequired"
+      ],
+      "properties": {
+        "source_dBA": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "referenceDistance_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "target_dBA": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "freeFieldGeometricDistance_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "confinedSpaceReviewRequired": {
+          "type": "boolean"
+        }
+      }
+    },
+    "batteryStorageBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_kWh",
+        "chargingInput_kWh",
+        "conversionLoss_kWh",
+        "closing_kWh"
+      ],
+      "properties": {
+        "opening_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "chargingInput_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "conversionLoss_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "closing_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      }
+    },
+    "hydrogenStorageBalance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_kg",
+        "produced_kg",
+        "consumed_kg",
+        "closing_kg"
+      ],
+      "properties": {
+        "opening_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "produced_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "consumed_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "closing_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      }
+    },
+    "systemCapex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "amount",
+        "currency",
+        "componentKeys"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/powertrainKind"
+        },
+        "amount": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "componentKeys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "taskPathResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskId",
+        "path",
+        "requiredElectricalEnergy_kWh",
+        "servedEnergy_kWh",
+        "unservedEnergy_kWh",
+        "solarDirect_kWh",
+        "batteryDischarge_kWh",
+        "hydrogenElectricalOutput_kWh",
+        "hydrogenSolarInput_kWh",
+        "hydrogenProduced_kg",
+        "hydrogenConsumed_kg",
+        "deionizedWater_l",
+        "solarCurtailed_kWh",
+        "fuelConsumed_l",
+        "refillEvents",
+        "recoveredHeat_kWh",
+        "unmetHeat_kWh",
+        "electricalRoundTripEfficiency",
+        "noise",
+        "conversionLossHeat_kWh",
+        "refillDelivery_km",
+        "allocatedCapex",
+        "operatingCost",
+        "currency",
+        "findings",
+        "generatorOutput_kWh",
+        "batteryStorage",
+        "hydrogenStorage",
+        "solarCollected_kWh"
+      ],
+      "properties": {
+        "taskId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "path": {
+          "$ref": "#/$defs/powertrainKind"
+        },
+        "requiredElectricalEnergy_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "servedEnergy_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "unservedEnergy_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "solarDirect_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "batteryDischarge_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "hydrogenElectricalOutput_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "hydrogenSolarInput_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "hydrogenProduced_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "hydrogenConsumed_kg": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "deionizedWater_l": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "solarCurtailed_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "fuelConsumed_l": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "refillEvents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recoveredHeat_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "unmetHeat_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "electricalRoundTripEfficiency": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "noise": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/noiseEstimate"
+            }
+          ]
+        },
+        "conversionLossHeat_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "refillDelivery_km": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "allocatedCapex": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "operatingCost": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/energyFinding"
+          }
+        },
+        "generatorOutput_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "batteryStorage": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/batteryStorageBalance"
+            }
+          ]
+        },
+        "hydrogenStorage": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hydrogenStorageBalance"
+            }
+          ]
+        },
+        "solarCollected_kWh": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "path": {
+                "const": "BATTERY_LFP"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hydrogenElectricalOutput_kWh": {
+                "const": 0
+              },
+              "hydrogenSolarInput_kWh": {
+                "const": 0
+              },
+              "hydrogenProduced_kg": {
+                "const": 0
+              },
+              "hydrogenConsumed_kg": {
+                "const": 0
+              },
+              "deionizedWater_l": {
+                "const": 0
+              },
+              "fuelConsumed_l": {
+                "const": 0
+              },
+              "refillEvents": {
+                "const": 0
+              },
+              "recoveredHeat_kWh": {
+                "const": 0
+              },
+              "refillDelivery_km": {
+                "const": 0
+              },
+              "generatorOutput_kWh": {
+                "const": 0
+              },
+              "batteryStorage": {
+                "$ref": "#/$defs/batteryStorageBalance"
+              },
+              "hydrogenStorage": {
+                "type": "null"
+              },
+              "electricalRoundTripEfficiency": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "path": {
+                "enum": [
+                  "SOLAR_H2_PEMFC",
+                  "SOLAR_H2_ICE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fuelConsumed_l": {
+                "const": 0
+              },
+              "refillEvents": {
+                "const": 0
+              },
+              "refillDelivery_km": {
+                "const": 0
+              },
+              "generatorOutput_kWh": {
+                "const": 0
+              },
+              "findings": {
+                "contains": {
+                  "const": "HYDROGEN_REVIEW_REQUIRED"
+                }
+              },
+              "batteryStorage": {
+                "$ref": "#/$defs/batteryStorageBalance"
+              },
+              "hydrogenStorage": {
+                "$ref": "#/$defs/hydrogenStorageBalance"
+              },
+              "electricalRoundTripEfficiency": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "path": {
+                "enum": [
+                  "DIESEL_ICE",
+                  "GASOLINE_ICE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "batteryDischarge_kWh": {
+                "const": 0
+              },
+              "hydrogenElectricalOutput_kWh": {
+                "const": 0
+              },
+              "hydrogenSolarInput_kWh": {
+                "const": 0
+              },
+              "hydrogenProduced_kg": {
+                "const": 0
+              },
+              "hydrogenConsumed_kg": {
+                "const": 0
+              },
+              "deionizedWater_l": {
+                "const": 0
+              },
+              "recoveredHeat_kWh": {
+                "const": 0
+              },
+              "batteryStorage": {
+                "type": "null"
+              },
+              "hydrogenStorage": {
+                "type": "null"
+              },
+              "electricalRoundTripEfficiency": {
+                "type": "null"
+              },
+              "noise": {
+                "$ref": "#/$defs/noiseEstimate"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

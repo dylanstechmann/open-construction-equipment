@@ -30,7 +30,7 @@ From the repository, Wave 1's Python API can generate the ignored `builds/cad/`
 artifacts without importing any optional application:
 
 ```sh
-PYTHONPATH=src /home/vscode/.local/bin/python3.12 -c 'from open_construction_equipment.cad_blender import export_scene, load_cad_scene, write_cad_export_result; result = export_scene(load_cad_scene("examples/cad/synthetic-scene.json"), "builds/cad"); write_cad_export_result(result, "builds/cad")'
+PYTHONPATH=src python3 -c 'from open_construction_equipment.cad_blender import export_scene, load_cad_scene, write_cad_export_result; result = export_scene(load_cad_scene("examples/cad/synthetic-scene.json"), "builds/cad"); write_cad_export_result(result, "builds/cad")'
 ```
 
 The command performs arithmetic and local file output only. It does not imply

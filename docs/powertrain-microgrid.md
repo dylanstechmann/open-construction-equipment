@@ -24,8 +24,10 @@ that inspection occurred.
 ## Input and deterministic output
 
 `examples/powertrain/synthetic-microgrid.json` conforms to
-`schemas/powertrain-input.schema.json` (JSON Schema Draft 2020-12). The Python
-parser independently enforces exact keys, finite non-Boolean numbers, ranges,
+`schemas/powertrain-input.schema.json` and its result conforms to strict
+`schemas/powertrain-result.schema.json` (both JSON Schema Draft 2020-12). The
+Python parser independently enforces exact keys, finite non-Boolean numbers,
+ranges,
 unique task IDs, chronological relative-duration profiles, battery and hydrogen
 storage bounds, an all-null or all-set electric acoustic triple, canonical
 diesel-then-gasoline inputs, fixed synthetic provenance, and ISO-4217-shaped
@@ -278,3 +280,23 @@ and unallocated one-time system CAPEX are separate labels; adding both as though
 they were independent purchases would double count capital. Operating cost does
 not secretly include allocated CAPEX. All paths use the same currency label,
 and all costs remain synthetic and unquoted.
+
+### Battery and hydrogen stock across a task
+
+For paths with an LFP battery (`BATTERY_LFP`, `SOLAR_H2_PEMFC`, `SOLAR_H2_ICE`),
+each task row includes `batteryStorage` with opening and closing kWh, charging
+input, and combined charge/discharge losses. Opening stock plus charging input
+equals closing stock plus delivered battery discharge plus battery conversion
+loss. The generator comparators (`DIESEL_ICE`, `GASOLINE_ICE`) use `null` for
+this field. Each representative task starts from its configured opening stock.
+
+For hydrogen paths (`SOLAR_H2_PEMFC`, `SOLAR_H2_ICE`), each task row
+symmetrically includes `hydrogenStorage` with `opening_kg`, `produced_kg`,
+`consumed_kg`, and `closing_kg`, where `opening_kg + produced_kg - consumed_kg`
+equals `closing_kg` and `produced_kg`/`consumed_kg` match the row's hydrogen
+flow totals. Non-hydrogen paths use `null` for `hydrogenStorage`.
+
+Each path reports `solarCollected_kWh` after the declared DC collection
+efficiency. This total reconciles with non-negative direct solar delivery,
+battery charging input, hydrogen production input, and curtailed solar. Initial
+stored energy and generator output are external to that total.

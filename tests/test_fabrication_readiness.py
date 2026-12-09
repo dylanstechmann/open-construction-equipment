@@ -33,8 +33,9 @@ COMMITTED_READINESS_PATH = REPO_ROOT / "examples/fabrication-readiness/readiness
 
 
 def _copy_source_checkout(destination: Path) -> Path:
-    for name in ("configs", "examples", "hardware", "maintenance", "projects", "schemas"):
+    for name in ("configs", "docs", "examples", "hardware", "maintenance", "manufacturing", "projects", "schemas"):
         shutil.copytree(REPO_ROOT / name, destination / name)
+    shutil.copytree(REPO_ROOT / "src", destination / "src", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for filename in ("LICENSE", "NOTICE.md", "README.md", "pyproject.toml"):
         shutil.copyfile(REPO_ROOT / filename, destination / filename)
     return destination

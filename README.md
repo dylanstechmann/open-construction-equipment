@@ -38,6 +38,10 @@ oce --help
 oce validate
 oce simulate
 oce analyze
+oce analyze --case lc002
+oce analyze --case lc003
+oce analyze --case hydraulic
+oce analyze --case electrical-thermal
 oce bunker
 oce maintenance
 oce bom
@@ -61,6 +65,12 @@ oce cap-inc-fab-plan
 oce emit-settlement-004
 oce emit-settlement-005
 oce cap-inc-fab-plan-v2
+oce emit-settlement-006
+oce workshop-gantt-v1
+oce emit-settlement-007
+oce workshop-campaign-bom-v1
+oce build-explorer --check
+oce portfolio-summary --check
 make check
 ```
 
@@ -92,6 +102,12 @@ PYTHONPATH=src python3 -m open_construction_equipment cap-inc-fab-plan
 PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-004
 PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-005
 PYTHONPATH=src python3 -m open_construction_equipment cap-inc-fab-plan-v2
+PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-006
+PYTHONPATH=src python3 -m open_construction_equipment workshop-gantt-v1
+PYTHONPATH=src python3 -m open_construction_equipment emit-settlement-007
+PYTHONPATH=src python3 -m open_construction_equipment workshop-campaign-bom-v1
+PYTHONPATH=src python3 -m open_construction_equipment build-explorer --check
+PYTHONPATH=src python3 -m open_construction_equipment portfolio-summary --check
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 python3 tools/check_all.py
 ```
@@ -106,13 +122,15 @@ Reports: .../builds/demo/result.json and .../builds/demo/trajectory.svg
 
 The JSON contains structured termination/event data, paths and metrics; the SVG is self-contained. Reports go under ignored `builds/`. See [examples](examples/README.md), [simulation](docs/simulation.md) and [autonomy](docs/autonomy.md).
 
-`oce analyze` additionally runs AN-LC-001A, an unreviewed static longitudinal load-moment calculation on explicitly synthetic inputs. It writes deterministic `builds/analysis/lc001/result.json`; the sample total mass is 2020 kg and resultant x is 0.144059405940594 m. Acceptance remains `NOT_ASSESSED`: this is neither a stability rating nor a capacity result. See [engineering calculations](docs/engineering-calculations.md).
+`oce analyze` runs five deterministic, unreviewed OCE-CTL-01 concept calculations on explicitly synthetic SI inputs (`--case lc001` default `AN-LC-001A`, plus `lc002`/`AN-LC-002A`, `lc003`/`AN-LC-003A`, `hydraulic`/`AN-HYD-001A`, and `electrical-thermal`/`AN-ELC-001A`). Default `oce analyze` writes deterministic `builds/analysis/lc001/result.json` (total mass 2020 kg, resultant x 0.144059405940594 m). Acceptance remains `NOT_ASSESSED` and all load cases remain `TBD`: these are neither stability ratings nor capacity or protection specifications. See [engineering calculations](docs/engineering-calculations.md).
+
+**Offline Concept Explorer & Portfolio Summary Receipt:** [`docs/index.html`](docs/index.html) is a deterministic, zero-CDN, pure-ASCII offline static explorer generated from [`docs/data/explorer-bundle.json`](docs/data/explorer-bundle.json) (with accessible keyboard-navigable tabs, persistent `SIMULATED_UNREVIEWED` / `CONCEPT ONLY` banners, and browser-local `CLIENT_PREVIEW_UNREVIEWED` sensitivity sliders). [`docs/data/portfolio-summary.json`](docs/data/portfolio-summary.json) is a compact, acyclic SHA-256 receipt summarizing repository invariants (`dependencies=[]`, `0` `.scad` in `src/` or wheel, unresolved `G0`–`G7` and `BG-001`–`BG-015` gates) and pinning committed source/explorer artifacts. Both `oce build-explorer` and `oce portfolio-summary` require a full source checkout and fail closed with exit `2` in a wheel install.
 
 `oce bunker` runs blocked BUNKER-01 synthetic quantity/dependency/energy arithmetic and writes deterministic `builds/bunker01/result.json`, `construction-energy.json`, `component-manifest.json`, `construction-resources.json` plus `schedule.svg`. The default geometric excavation is 109.5 m³, gross concrete is 17.6625 m³, relative duration is 472 h, and the eight-assumption energy subtotal is 246 kWh. The [component-manifest schema](schemas/bunker-component-manifest.schema.json) describes the fourth output: 30 component identities (22 work packages and eight fleet entries), with 15 null unknown-energy IDs and no failure rates, repair times or spares quantities. The [construction-resource schema](schemas/bunker-construction-resource.schema.json) describes the fifth output: exact quantity and construction-energy payloads, existing synthetic geometry/soil/waste inputs, and their shared parsed-plan revision fingerprint. Its one-time construction scope excludes habitat operating demand, site/location, water, prices and maintenance inputs. An opt-in `bunker --gate-evidence-ledger` flag additionally writes a read-only `gate-evidence-ledger.json` projecting all 15 unresolved BG gates with `acceptance_performed: false` and `construction_authorized: false`. An opt-in `bunker --multilevel` variant writes a separate synthetic stacked-level resource export with per-level, lift-shaft, egress-stair and vertical-transport quantities; it is Silo-inspired fiction, not a habitable design or construction release. These are not order quantities, total project energy, an excavation/structural design, or an executable construction schedule. All 15 human gates remain unresolved. See [BUNKER-01 planning](docs/bunker-planning.md).
 
 ## v0.5.0 deterministic trade studies and interchange
 
-All nineteen CLI commands work from a source checkout or an installed wheel (`site` has both `screen` and `adapt` modes). The v0.5.0 additions write only ignored `builds/` outputs and return `SIMULATED_UNREVIEWED` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
+All 32 CLI subcommands work from a source checkout, and 29 work from an installed wheel (`analyze` supports all five `--case` modes, `site` has both `screen` and `adapt` modes, `bunker` supports `--multilevel` and `--gate-evidence-ledger`, and `compare-bunker-schedule` compares an archived package graph; `fab-readiness`, `build-explorer`, and `portfolio-summary` require a source checkout and fail closed with exit `2` in a wheel). The v0.5.0 and settlement additions write only ignored `builds/` outputs (or explicitly requested `--out` paths) and return `SIMULATED_UNREVIEWED` / `simulation_only` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
 
 - **`oce physics`** evaluates transparent track/soil, bearing, infinite-slope, buoyancy, concrete-maturity, and weather-derating screens. These are simplified arithmetic models, not finite-element/CFD analysis, concrete acceptance, or an equipment rating. Output: `builds/physics/result.json`. See [multi-physics and CAD](docs/multiphysics-and-cad.md).
 - **`oce export-cad`** writes `scene.obj`, `scene.mtl`, `blender_scene.py`, `ctl01_bunker_physics.xml` (MuJoCo MJCF), `scene.scad`, `scene_freecad.py`, and their `result.json` manifest under `builds/cad/`. Geometry is generated natively without importing Blender, FreeCAD, OpenSCAD, MuJoCo, or a CAD kernel. Running those applications is a separate manual opt-in; generated geometry and scripts are not released manufacturing CAD or physical simulation evidence. See [external tools](docs/cad-external-tools.md).
@@ -128,17 +146,19 @@ All nineteen CLI commands work from a source checkout or an installed wheel (`si
 - **`oce implement-matrix` & `oce emit-settlement-003`** emit the `settlement-003` CTL-01 `R0` concept implement matrix ([`examples/settlement-003/implement-matrix.json`](examples/settlement-003/implement-matrix.json), mapping 7 concept attachments to 6 rural-Florida farm tasks and real `BUNKER-01` WBS items) and canonical `operations-contribution/1` ledger ([`examples/settlement-003/operations-contribution.json`](examples/settlement-003/operations-contribution.json), Earth/Florida `construction_equipment`, `settlement-002`-derived `fabrication_bay` weekly capacities, `S2_human_in_loop` maintenance tasks, `longevity_links: []`, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, and `sustainability: not_assessed`). See [settlement-003](docs/settlement-003.md).
 - **`oce cap-inc-fab-plan` & `oce emit-settlement-004`** emit the `settlement-004` workshop queue plan ([`examples/settlement-004/cap-inc-fab-plan.json`](examples/settlement-004/cap-inc-fab-plan.json), coupling OCE `fabrication_bay` weekly capacities plus a compact `14 h/wk` `deep-space-ship` zero-g additive/small-bench allowance with NO heavy welding or earthmoving against `humanoid-robotics` `CAP-INC-01..06` `373 h`, `open-perfusion-rig` `0.82 h/wk` `syringe_carriage`, and `follow-me-drone-agent` printable bench/mount spares) and canonical `operations-contribution/2` ledger ([`examples/settlement-004/operations-contribution.json`](examples/settlement-004/operations-contribution.json), `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, `sustainability: not_assessed`, `physical_flight_ready=false`, `habitability_assessed=false`). See [settlement-004](docs/settlement-004.md).
 - **`oce emit-settlement-005` & `oce cap-inc-fab-plan-v2`** emit the `settlement-005` canonical `operations-contribution/3` ledger ([`examples/settlement-005/operations-contribution.json`](examples/settlement-005/operations-contribution.json)) validated against the 14-repository `settlement_005_contract.py` and `examples/settlement-005/scenario.json`, and the Phase 4.1 unified post-allocation workshop queue plan ([`examples/settlement-005/cap-inc-fab-plan-v2.json`](examples/settlement-005/cap-inc-fab-plan-v2.json)) driving recurring `fabrication_bay` baselines directly from vendored Phase-3 [`examples/settlement-005/allocation/task-assignments.csv`](examples/settlement-005/allocation/task-assignments.csv) (`48.152354 h/wk` comparative sum), unifying `WO-DRN-001` (`3.5 h/wk`) with `follow-me-drone-agent` (`3.019618 h/wk` recurring envelope / `0.480382 h/wk` headroom; duty-scaled `3.019618` Earth / `2.588244` FL / `1.509809` Sky; separately tracking the `6.569722 h/kit` setup-inclusive 4-part CAD commissioning kit), dropping retired `open-perfusion-rig` (`WO-LS-001` restored to full `5.25 h/wk`), and updating active `CAP-INC-01/02/03/05` (`301 h` 7-site roadmap, `+45 h` optional `deep-space-ship` = `346 h`; retired `CAP-INC-04` and `CAP-INC-06` dropped), preserving `R0` concept boundaries, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, `sustainability: not_assessed`, `physical_flight_ready=false`, and `habitability_assessed=false`. See [settlement-005](docs/settlement-005.md) and [settlement-005 CAP-INC fab plan v2](docs/settlement-005-cap-inc-fab-plan.md).
+- **`oce emit-settlement-006` & `oce workshop-gantt-v1`** emit the `settlement-006` canonical `operations-contribution/4` ledger ([`examples/settlement-006/operations-contribution.json`](examples/settlement-006/operations-contribution.json)) validated against `settlement_006_contract.py`, and the slot-resolved post-allocation workshop Gantt, daily electrical/thermal load profile, Florida `15:00–19:00` storm-window avoidance check, and CTL-01 charger/energy reconciliation ([`examples/settlement-006/workshop-gantt-and-power-profile.json`](examples/settlement-006/workshop-gantt-and-power-profile.json)) driven from vendored Hub Phase-3 CSVs under `examples/settlement-006/hub/`, keeping `R0` boundaries, `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, and `sustainability: not_assessed`. See [settlement-006](docs/settlement-006.md) and [settlement-006 workshop Gantt](docs/settlement-006-workshop-gantt.md).
+- **`oce emit-settlement-007` & `oce workshop-campaign-bom-v1`** emit the `settlement-007` canonical `operations-contribution/5` ledger ([`examples/settlement-007/operations-contribution.json`](examples/settlement-007/operations-contribution.json)) validated against `settlement_007_contract.py`, and the 13-week (`P1–P2` + `W1..W11`) campaign energy/thermal rollup and honest two-tier BOM ([`examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json`](examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json), keeping Tier-1 quantified `R2` drone filament separate from Tier-2 unquantified `R0` CAP-INC concept parts with `null` mass), preserving `BG-001`–`BG-015` UNRESOLVED, `G0`–`G7` `not_met`, and `sustainability: not_assessed`. See [settlement-007](docs/settlement-007.md) and [settlement-007 campaign BOM](docs/settlement-007-campaign-bom.md).
 
 Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `physics` (`mujoco`), and `schema` (`jsonschema`) support only local inspection/validation experiments. They are not needed to build, install, run any CLI command, or pass offline tests; `tools/check_all.py` never installs or executes them. Blender, OpenSCAD, and FreeCAD remain separate optional applications.
 
 ## Repository guide
 
-- [`src/open_construction_equipment/`](src/open_construction_equipment/) — strict config loaders, geometry, A*, pure pursuit, supervisor, kinematic simulator, mission, maintenance, BOM, deterministic engineering, BUNKER-01 planning, multi-physics, CAD/interchange, microgrid, privacy-safe geohazard, economics, validation and CLI modules.
+- [`src/open_construction_equipment/`](src/open_construction_equipment/) — strict config loaders, geometry, A*, pure pursuit, supervisor, kinematic simulator, mission, maintenance, BOM, deterministic engineering (`engineering.py`, `engineering_cases.py`), BUNKER-01 planning, multi-physics, CAD/interchange, microgrid, privacy-safe geohazard, economics, operations/readiness/`settlement-001`–`settlement-007` ledgers, offline concept explorer (`explorer.py`), validation and CLI modules.
 - [`configs/`](configs/ctl01.simulation.json) and [`schemas/`](schemas/) — explicit simulation assumptions and interchange schemas; internal runtime validation needs no schema package.
 - [`examples/`](examples/README.md) — synthetic yard, analysis, BUNKER-01 planning, service history, multi-physics, CAD scene, microgrid, anonymous geohazard and lifecycle-economics envelopes only.
 - [`firmware/ctl01/`](firmware/ctl01/) — portable non-safety-rated C++17 command-gate reference and host tests.
 - [`tests/`](tests/) and [`tools/check_all.py`](tools/check_all.py) — offline unit/integration/CLI tests and unified verification.
-- [`docs/`](docs/engineering-status.md) — status, architecture, safety case, algorithms, engineering calculations, maintenance tooling, standards and decisions.
+- [`docs/`](docs/engineering-status.md) — status, architecture, safety case, algorithms, engineering calculations, maintenance tooling, standards, decisions, plus the offline zero-CDN concept explorer ([`docs/index.html`](docs/index.html), [`docs/data/explorer-bundle.json`](docs/data/explorer-bundle.json)) and acyclic portfolio summary receipt ([`docs/data/portfolio-summary.json`](docs/data/portfolio-summary.json)).
 - [`hardware/ctl01/`](hardware/ctl01/README.md) — concept breakdown, interfaces, BOM, hazards and visualization-only OpenSCAD.
 - [`manufacturing/ctl01/`](manufacturing/ctl01/README.md) — **unreleased controlled templates**, not permission to fabricate.
 - [`maintenance/ctl01/`](maintenance/ctl01/README.md) — **proposed** service planning and procedures, not an OEM manual.

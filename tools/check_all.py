@@ -3,24 +3,48 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import threading
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+_PRINT_LOCK = threading.Lock()
+_MAX_WORKERS = min(8, os.cpu_count() or 1)
+_SLOW_TEST_MODULES = (
+    "tests.test_bom_validation",
+    "tests.test_cli",
+    "tests.test_fabrication_readiness",
+    "tests.test_settlement_multisite",
+    "tests.test_settlement_006",
+    "tests.test_settlement_007",
+)
+
+
+def _child_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(ROOT / "src"), env.get("PYTHONPATH"))))
+    if sys.dont_write_bytecode:
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+def _log(*parts: object) -> None:
+    with _PRINT_LOCK:
+        print(*parts, flush=True)
 
 
 def run(command: list[str], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
-    print("+", " ".join(command), flush=True)
-    env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(ROOT / "src"), env.get("PYTHONPATH"))))
-    return subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=capture, check=False)
+    _log("+", " ".join(command))
+    return subprocess.run(command, cwd=ROOT, env=_child_env(), text=True, capture_output=capture, check=False)
 
 
 def require(result: subprocess.CompletedProcess[str], label: str) -> str:
@@ -62,7 +86,7 @@ def run_twice_and_compare(
         runs.append(payloads)
     if runs[0] != runs[1]:
         raise RuntimeError(f"deterministic {label} outputs differ")
-    print(f"Deterministic {label}: {', '.join(artifact_names)} byte-identical")
+    _log(f"Deterministic {label}: {', '.join(artifact_names)} byte-identical")
     return runs[0]
 
 
@@ -75,8 +99,52 @@ def run_json_twice(command: list[str], label: str) -> str:
         outputs.append(stdout.encode("utf-8"))
     if outputs[0] != outputs[1]:
         raise RuntimeError(f"deterministic {label} stdout JSON differs")
-    print(f"Deterministic {label} stdout JSON: byte-identical")
+    _log(f"Deterministic {label} stdout JSON: byte-identical")
     return outputs[0].decode("utf-8")
+
+
+def run_python_tests() -> None:
+    """Discover and execute every tests/test_*.py module in isolated subprocesses."""
+
+    test_files = sorted((ROOT / "tests").rglob("test_*.py"))
+    if not test_files:
+        raise RuntimeError("no test_*.py modules discovered under tests/")
+    modules = [
+        ".".join(path.relative_to(ROOT).with_suffix("").parts)
+        for path in test_files
+    ]
+    # Schedule the longest-running modules first so workers finish evenly.
+    priority = {name: index for index, name in enumerate(_SLOW_TEST_MODULES)}
+    modules.sort(key=lambda name: (priority.get(name, len(_SLOW_TEST_MODULES)), name))
+    _log(f"+ running {len(modules)} unittest modules across {_MAX_WORKERS} workers")
+
+    def run_module(module: str) -> tuple[str, subprocess.CompletedProcess[str]]:
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", module, "-v"],
+            cwd=ROOT, env=_child_env(), text=True, capture_output=True, check=False,
+        )
+        return module, proc
+
+    total_tests = 0
+    total_skips = 0
+    with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as executor:
+        results = list(executor.map(run_module, modules))
+    for module, proc in results:
+        if proc.returncode != 0:
+            if proc.stdout:
+                print(proc.stdout, file=sys.stderr)
+            if proc.stderr:
+                print(proc.stderr, file=sys.stderr)
+            raise RuntimeError(f"Python tests failed in {module} with exit {proc.returncode}")
+        ran_match = re.search(r"Ran (\d+) tests? in", proc.stderr)
+        if not ran_match:
+            raise RuntimeError(f"could not parse unittest count for {module}")
+        total_tests += int(ran_match.group(1))
+        skip_match = re.search(r"skipped=(\d+)", proc.stderr)
+        if skip_match:
+            total_skips += int(skip_match.group(1))
+    skip_note = f" (skipped={total_skips})" if total_skips else ""
+    _log(f"Python tests: Ran {total_tests} tests across {len(modules)} modules — OK{skip_note}")
 
 
 def validate_generated_cad_sources(scene, output_dir: Path | None = None) -> None:
@@ -116,135 +184,214 @@ def validate_generated_cad_sources(scene, output_dir: Path | None = None) -> Non
 
 def main() -> int:
     require(run([sys.executable, "-m", "compileall", "-q", "src", "tests", "tools", "firmware/ctl01"]), "Python compile")
-    require(run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]), "Python tests")
-    validation = run_json_twice(
-        [sys.executable, "-m", "open_construction_equipment", "validate", "--json"], "validate",
-    )
-    print(json.dumps(json.loads(validation), indent=2, sort_keys=True))
-    for command_name in ("maintenance", "bom"):
-        run_json_twice(
-            [sys.executable, "-m", "open_construction_equipment", command_name, "--json"], command_name,
+    run_python_tests()
+    cli_base = [sys.executable, "-m", "open_construction_equipment"]
+    dual_artifact_specs = {
+        "demo": ([*cli_base, "simulate", "--output-dir", "{output}", "--json"], ("result.json", "trajectory.svg")),
+        "analysis": ([*cli_base, "analyze", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-lc002": ([*cli_base, "analyze", "--case", "lc002", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-lc003": ([*cli_base, "analyze", "--case", "lc003", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-hydraulic": ([*cli_base, "analyze", "--case", "hydraulic", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-electrical-thermal": (
+            [*cli_base, "analyze", "--case", "electrical-thermal", "--output-dir", "{output}", "--json"], ("result.json",),
+        ),
+        "bunker": (
+            [*cli_base, "bunker", "--output-dir", "{output}", "--json"],
+            ("result.json", "schedule.svg", "construction-energy.json", "component-manifest.json",
+             "construction-resources.json"),
+        ),
+        "bunker-multilevel": (
+            [*cli_base, "bunker", "--multilevel", "--output-dir", "{output}", "--json"],
+            ("result.json", "construction-resources-multilevel.json"),
+        ),
+        "bunker-gate-ledger": (
+            [*cli_base, "bunker", "--gate-evidence-ledger", "--output-dir", "{output}", "--json"],
+            ("result.json", "schedule.svg", "construction-energy.json", "component-manifest.json",
+             "construction-resources.json", "gate-evidence-ledger.json"),
+        ),
+        "physics": ([*cli_base, "physics", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "export-cad": (
+            [*cli_base, "export-cad", "--output-dir", "{output}", "--json"],
+            ("scene.obj", "scene.mtl", "blender_scene.py", "ctl01_bunker_physics.xml",
+             "scene.scad", "scene_freecad.py", "result.json"),
+        ),
+        "powertrain": ([*cli_base, "powertrain", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "geohazard-screen": (
+            [*cli_base, "site", "--mode", "screen", "--output-dir", "{output}", "--json"], ("result.json",),
+        ),
+        "geohazard-adapt": (
+            [*cli_base, "site", "--mode", "adapt", "--output-dir", "{output}", "--json"], ("result.json",),
+        ),
+        "economics": ([*cli_base, "economics", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "operating-handoff": ([*cli_base, "operating-handoff", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "robot-interfaces": ([*cli_base, "robot-interfaces", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "operating-cycles": ([*cli_base, "operating-cycles", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "agriculture-support": ([*cli_base, "agriculture-support", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "settlement": (
+            [*cli_base, "settlement", "--output-dir", "{output}", "--json"], ("result.json", "contribution.json"),
+        ),
+        "fab-schedule": ([*cli_base, "fab-schedule", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "settlement-multisite": (
+            [*cli_base, "settlement-multisite", "--output-dir", "{output}", "--json"],
+            ("result.json", "fab-schedule.json", "contribution.json"),
+        ),
+        "implement-matrix": ([*cli_base, "implement-matrix", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "emit-settlement-003": (
+            [*cli_base, "emit-settlement-003", "--output-dir", "{output}", "--json"],
+            ("result.json", "implement-matrix.json"),
+        ),
+        "cap-inc-fab-plan": ([*cli_base, "cap-inc-fab-plan", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "emit-settlement-004": (
+            [*cli_base, "emit-settlement-004", "--output-dir", "{output}", "--json"],
+            ("result.json", "cap-inc-fab-plan.json"),
+        ),
+        "emit-settlement-005": ([*cli_base, "emit-settlement-005", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "cap-inc-fab-plan-v2": ([*cli_base, "cap-inc-fab-plan-v2", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "emit-settlement-006": ([*cli_base, "emit-settlement-006", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "workshop-gantt-v1": ([*cli_base, "workshop-gantt-v1", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "emit-settlement-007": ([*cli_base, "emit-settlement-007", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "workshop-campaign-bom-v1": (
+            [*cli_base, "workshop-campaign-bom-v1", "--output-dir", "{output}", "--json"], ("result.json",),
+        ),
+    }
+    with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as executor:
+        validate_future = executor.submit(run_json_twice, [*cli_base, "validate", "--json"], "validate")
+        maint_future = executor.submit(run_json_twice, [*cli_base, "maintenance", "--json"], "maintenance")
+        bom_future = executor.submit(run_json_twice, [*cli_base, "bom", "--json"], "bom")
+        explorer_future = executor.submit(run_json_twice, [*cli_base, "build-explorer", "--check", "--json"], "build-explorer")
+        portfolio_future = executor.submit(
+            run_json_twice, [*cli_base, "portfolio-summary", "--check", "--json"], "portfolio-summary"
         )
-    outputs = []
-    for name in ("demo-a", "demo-b"):
-        directory = ROOT / "builds/check" / name
-        result = require(run([sys.executable, "-m", "open_construction_equipment", "simulate", "--output-dir", str(directory), "--json"], capture=True), f"demo {name}")
-        report = json.loads(result)
-        if report["status"] != "succeeded":
-            raise RuntimeError(f"demo {name} did not succeed: {report['finalReasons']}")
-        outputs.append(((directory / "result.json").read_bytes(), (directory / "trajectory.svg").read_bytes()))
-        print(f"Demo {name}: {report['status']}; {report['metrics']['duration_s']:.1f} s; goal error {report['metrics']['finalGoalError_m']:.3f} m")
-    if outputs[0] != outputs[1]:
-        raise RuntimeError("deterministic demo outputs differ")
+        dual_futures = {
+            label: executor.submit(run_twice_and_compare, command, artifacts, label)
+            for label, (command, artifacts) in dual_artifact_specs.items()
+        }
+        validation = validate_future.result()
+        maint_future.result()
+        bom_future.result()
+        explorer_json_stdout = explorer_future.result()
+        portfolio_json_stdout = portfolio_future.result()
+        dual_results = {label: future.result() for label, future in dual_futures.items()}
+    validation_doc = json.loads(validation)
+    print(json.dumps(validation_doc, indent=2, sort_keys=True))
+    if (validation_doc.get("explorerArtifactsChecked") != 1
+            or validation_doc.get("portfolioSummaryChecked") != 1):
+        raise RuntimeError("repository validation did not verify offline explorer and portfolio summary artifacts")
+    committed_explorer_bundle = (ROOT / "docs/data/explorer-bundle.json").read_bytes()
+    committed_explorer_html = (ROOT / "docs/index.html").read_bytes()
+    committed_portfolio_receipt = (ROOT / "docs/data/portfolio-summary.json").read_bytes()
+    if (explorer_json_stdout.encode("utf-8") != committed_explorer_bundle
+            or portfolio_json_stdout.encode("utf-8") != committed_portfolio_receipt):
+        raise RuntimeError("committed docs/ explorer or portfolio-summary drifted from --check --json output")
+    receipt_sha = hashlib.sha256(committed_portfolio_receipt).hexdigest().encode("ascii")
+    if receipt_sha in committed_explorer_bundle or receipt_sha in committed_explorer_html:
+        raise RuntimeError("acyclic pin violation: portfolio-summary hash appeared inside explorer artifacts")
+    if shutil.which("node") is not None:
+        import tempfile as _tempfile
+        html_text = committed_explorer_html.decode("ascii")
+        js_match = re.search(r"<script>\n(.*?)\n  </script>", html_text, re.S)
+        if not js_match:
+            raise RuntimeError("docs/index.html missing inline explorer <script> block")
+        with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="ascii", delete=True) as js_file:
+            js_file.write(js_match.group(1))
+            js_file.flush()
+            require(run(["node", "--check", js_file.name], capture=True), "docs/index.html inline JS node --check")
+        print("Deterministic offline explorer & portfolio receipt: byte-identical, acyclic SHA-256, node --check OK")
+    else:
+        print("Deterministic offline explorer & portfolio receipt: byte-identical, acyclic SHA-256 (node unavailable)")
+    demo_payloads = dual_results["demo"]
+    demo_report = json.loads(demo_payloads[0])
+    if demo_report["status"] != "succeeded":
+        raise RuntimeError(f"demo did not succeed: {demo_report['finalReasons']}")
+    print(f"Demo: {demo_report['status']}; {demo_report['metrics']['duration_s']:.1f} s; "
+          f"goal error {demo_report['metrics']['finalGoalError_m']:.3f} m")
     print("Deterministic demo JSON and SVG: byte-identical")
-    analysis_outputs = []
-    for name in ("analysis-a", "analysis-b"):
-        directory = ROOT / "builds/check" / name
-        result = require(run([sys.executable, "-m", "open_construction_equipment", "analyze",
-                              "--output-dir", str(directory), "--json"], capture=True), f"analysis {name}")
-        report = json.loads(result)
-        if (report["analysisId"] != "AN-LC-001A" or report["acceptanceStatus"] != "NOT_ASSESSED"
-                or report["reviewStatus"] != "UNREVIEWED" or report["physicalValidationPerformed"]):
-            raise RuntimeError(f"analysis {name} has an invalid identity/status")
-        analysis_outputs.append((directory / "result.json").read_bytes())
-    if analysis_outputs[0] != analysis_outputs[1]:
-        raise RuntimeError("deterministic analysis outputs differ")
+    analysis_payloads = dual_results["analysis"]
+    analysis_report = json.loads(analysis_payloads[0])
+    if (analysis_report["analysisId"] != "AN-LC-001A" or analysis_report["acceptanceStatus"] != "NOT_ASSESSED"
+            or analysis_report["reviewStatus"] != "UNREVIEWED" or analysis_report["physicalValidationPerformed"]):
+        raise RuntimeError("analysis has an invalid identity/status")
     print("Deterministic AN-LC-001A result JSON: byte-identical; UNREVIEWED; acceptance NOT_ASSESSED")
-    bunker_outputs = []
-    for name in ("bunker-a", "bunker-b"):
-        directory = ROOT / "builds/check" / name
-        result = require(run([sys.executable, "-m", "open_construction_equipment", "bunker",
-                              "--output-dir", str(directory), "--json"], capture=True), f"bunker {name}")
-        report = json.loads(result)
-        if (report["projectId"] != "BUNKER-01" or report["constructionAuthorized"]
-                or report["physicalValidationPerformed"]
-                or report["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
-                or len(report["unresolvedGateIds"]) != 15):
-            raise RuntimeError(f"bunker {name} has an invalid identity/status")
-        energy_path = directory / "construction-energy.json"
-        if not energy_path.is_file():
-            raise RuntimeError(f"bunker {name} did not write construction-energy.json")
-        energy_report = json.loads(energy_path.read_text(encoding="utf-8"))
-        unknown_packages = [row for row in energy_report["workPackages"] if row["estimateStatus"] == "UNKNOWN"]
-        unknown_fleet = [row for row in energy_report["fleet"] if row["estimateStatus"] == "UNKNOWN"]
-        if (energy_report != report["constructionEnergy"]
-                or energy_report["modeledOnlySubtotal_kWh"] != 246
-                or len(energy_report["assumptions"]) != 8 or len(unknown_packages) != 14
-                or len(unknown_fleet) != 1 or unknown_fleet[0]["fleetId"] != "BF-006"
-                or any(row["electricEnergy_kWh"] is not None for row in unknown_packages + unknown_fleet)
-                or energy_report["habitatDailyOperatingDemandIncluded"]):
-            raise RuntimeError(f"bunker {name} has invalid construction-energy coverage or scope")
-        manifest_bytes = (directory / "component-manifest.json").read_bytes()
-        manifest = json.loads(manifest_bytes)
-        unknown_ids = sorted(row["packageId"] for row in unknown_packages) + [
-            row["fleetId"] for row in unknown_fleet
-        ]
-        if (manifest["constructionAuthorized"] or manifest["physicalValidationPerformed"]
-                or manifest["habitatDailyOperatingDemandIncluded"]
-                or manifest["unknownEnergyIds"] != sorted(unknown_ids)):
-            raise RuntimeError(f"bunker {name} has invalid component manifest coverage or scope")
-        resource_path = directory / "construction-resources.json"
-        resource_bytes = resource_path.read_bytes()
-        resources = json.loads(resource_bytes)
-        if (resources["constructionAuthorized"] or resources["physicalValidationPerformed"]
-                or resources["habitatDailyOperatingDemandIncluded"]
-                or resources["status"] != "SYNTHETIC_UNREVIEWED"
-                or resources["resourceScope"] != "ONE_TIME_CONSTRUCTION_ONLY"
-                or resources["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
-                or resources["unresolvedGateIds"] != report["unresolvedGateIds"]
-                or resources["quantities"] != report["quantities"]
-                or resources["constructionEnergy"] != energy_report
-                or resources["constructionEnergy"] != report["constructionEnergy"]
-                or resources["planRevision"] != energy_report["sources"][0]["revision"]):
-            raise RuntimeError(f"bunker {name} has invalid construction-resource reconciliation or scope")
-        bunker_outputs.append((
-            (directory / "result.json").read_bytes(), (directory / "schedule.svg").read_bytes(),
-            energy_path.read_bytes(), manifest_bytes, resource_bytes,
-        ))
-    if bunker_outputs[0] != bunker_outputs[1]:
-        raise RuntimeError("deterministic bunker outputs differ")
+    for label, expected_id in (
+        ("analysis-lc002", "AN-LC-002A"),
+        ("analysis-lc003", "AN-LC-003A"),
+        ("analysis-hydraulic", "AN-HYD-001A"),
+        ("analysis-electrical-thermal", "AN-ELC-001A"),
+    ):
+        ext_bytes = dual_results[label][0]
+        ext_text = ext_bytes.decode("utf-8")
+        ext_report = json.loads(ext_text)
+        if (ext_report["analysisId"] != expected_id
+                or ext_report["acceptanceStatus"] != "NOT_ASSESSED"
+                or ext_report["reviewStatus"] != "UNREVIEWED"
+                or ext_report["physicalValidationPerformed"]
+                or not ext_text.isascii()):
+            raise RuntimeError(f"{label} has an invalid identity/status or non-ASCII payload")
+    print("Deterministic AN-LC-002A/003A/HYD-001A/ELC-001A result JSON: byte-identical; pure ASCII; UNREVIEWED; NOT_ASSESSED")
+    bunker_payloads = dual_results["bunker"]
+    bunker_report = json.loads(bunker_payloads[0])
+    if (bunker_report["projectId"] != "BUNKER-01" or bunker_report["constructionAuthorized"]
+            or bunker_report["physicalValidationPerformed"]
+            or bunker_report["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
+            or len(bunker_report["unresolvedGateIds"]) != 15):
+        raise RuntimeError("bunker has an invalid identity/status")
+    energy_report = json.loads(bunker_payloads[2])
+    unknown_packages = [row for row in energy_report["workPackages"] if row["estimateStatus"] == "UNKNOWN"]
+    unknown_fleet = [row for row in energy_report["fleet"] if row["estimateStatus"] == "UNKNOWN"]
+    if (energy_report != bunker_report["constructionEnergy"]
+            or energy_report["modeledOnlySubtotal_kWh"] != 246
+            or len(energy_report["assumptions"]) != 8 or len(unknown_packages) != 14
+            or len(unknown_fleet) != 1 or unknown_fleet[0]["fleetId"] != "BF-006"
+            or any(row["electricEnergy_kWh"] is not None for row in unknown_packages + unknown_fleet)
+            or energy_report["habitatDailyOperatingDemandIncluded"]):
+        raise RuntimeError("bunker has invalid construction-energy coverage or scope")
+    manifest_bytes = bunker_payloads[3]
+    manifest = json.loads(manifest_bytes)
+    unknown_ids = sorted(row["packageId"] for row in unknown_packages) + [
+        row["fleetId"] for row in unknown_fleet
+    ]
+    if (manifest["constructionAuthorized"] or manifest["physicalValidationPerformed"]
+            or manifest["habitatDailyOperatingDemandIncluded"]
+            or manifest["unknownEnergyIds"] != sorted(unknown_ids)):
+        raise RuntimeError("bunker has invalid component manifest coverage or scope")
+    resources = json.loads(bunker_payloads[4])
+    if (resources["constructionAuthorized"] or resources["physicalValidationPerformed"]
+            or resources["habitatDailyOperatingDemandIncluded"]
+            or resources["status"] != "SYNTHETIC_UNREVIEWED"
+            or resources["resourceScope"] != "ONE_TIME_CONSTRUCTION_ONLY"
+            or resources["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
+            or resources["unresolvedGateIds"] != bunker_report["unresolvedGateIds"]
+            or resources["quantities"] != bunker_report["quantities"]
+            or resources["constructionEnergy"] != energy_report
+            or resources["constructionEnergy"] != bunker_report["constructionEnergy"]
+            or resources["planRevision"] != energy_report["sources"][0]["revision"]):
+        raise RuntimeError("bunker has invalid construction-resource reconciliation or scope")
+    bunker_outputs = [bunker_payloads]
     print("Deterministic BUNKER-01 result, schedule, energy, manifest and resource outputs: byte-identical; "
           "246 kWh modeled subtotal; 14 package and one fleet unknowns; construction BLOCKED")
-    multilevel_outputs = []
-    for name in ("bunker-multilevel-a", "bunker-multilevel-b"):
-        directory = ROOT / "builds/check" / name
-        result = require(run([sys.executable, "-m", "open_construction_equipment", "bunker",
-                              "--multilevel", "--output-dir", str(directory), "--json"], capture=True),
-                         f"bunker multilevel {name}")
-        report = json.loads(result)
-        if (report["constructionAuthorized"] or report["physicalValidationPerformed"]
-                or report["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
-                or len(report["unresolvedGateIds"]) != 15):
-            raise RuntimeError(f"bunker multilevel {name} has an invalid identity/status")
-        multilevel_path = directory / "construction-resources-multilevel.json"
-        if not multilevel_path.is_file():
-            raise RuntimeError(f"bunker multilevel {name} did not write construction-resources-multilevel.json")
-        multilevel = json.loads(multilevel_path.read_text(encoding="utf-8"))
-        if (multilevel["exportId"] != "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL"
-                or multilevel["levelCount"] != 3
-                or len(multilevel["quantities"]["multilevel"]["levels"]) != 3
-                or multilevel["quantities"]["multilevel"]["liftShaft"]["servedLevelCount"] != 3
-                or multilevel["quantities"]["multilevel"]["egressStair"]["flightCount"] != 3
-                or multilevel["verticalTransportEnergy"]["estimateStatus"] != "MODELED_SYNTHETIC"
-                or multilevel["verticalTransportEnergy"]["modeledOnlyTotal_kWh"] != 12
-                or multilevel["constructionEnergy"]["unknownWorkPackageCount"] != 14
-                or multilevel["constructionEnergy"]["unknownFleetIds"] != ["BF-006"]
-                or multilevel["constructionAuthorized"] or multilevel["physicalValidationPerformed"]
-                or multilevel["habitable"] or not multilevel["nonHabitable"]
-                or not multilevel["constructionBlocked"]):
-            raise RuntimeError(f"bunker multilevel {name} has invalid multilevel coverage or scope")
-        multilevel_outputs.append(multilevel_path.read_bytes())
-    if multilevel_outputs[0] != multilevel_outputs[1]:
-        raise RuntimeError("deterministic bunker multilevel outputs differ")
+    multilevel_payloads = dual_results["bunker-multilevel"]
+    multilevel_report = json.loads(multilevel_payloads[0])
+    if (multilevel_report["constructionAuthorized"] or multilevel_report["physicalValidationPerformed"]
+            or multilevel_report["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
+            or len(multilevel_report["unresolvedGateIds"]) != 15):
+        raise RuntimeError("bunker multilevel has an invalid identity/status")
+    multilevel = json.loads(multilevel_payloads[1])
+    if (multilevel["exportId"] != "BUNKER-01-CONSTRUCTION-RESOURCES-MULTILEVEL"
+            or multilevel["levelCount"] != 3
+            or len(multilevel["quantities"]["multilevel"]["levels"]) != 3
+            or multilevel["quantities"]["multilevel"]["liftShaft"]["servedLevelCount"] != 3
+            or multilevel["quantities"]["multilevel"]["egressStair"]["flightCount"] != 3
+            or multilevel["verticalTransportEnergy"]["estimateStatus"] != "MODELED_SYNTHETIC"
+            or multilevel["verticalTransportEnergy"]["modeledOnlyTotal_kWh"] != 12
+            or multilevel["constructionEnergy"]["unknownWorkPackageCount"] != 14
+            or multilevel["constructionEnergy"]["unknownFleetIds"] != ["BF-006"]
+            or multilevel["constructionAuthorized"] or multilevel["physicalValidationPerformed"]
+            or multilevel["habitable"] or not multilevel["nonHabitable"]
+            or not multilevel["constructionBlocked"]):
+        raise RuntimeError("bunker multilevel has invalid multilevel coverage or scope")
     print("Deterministic BUNKER-01 multilevel resource output: byte-identical; 3 levels; "
           "12 kWh separate vertical-transport allowance; construction BLOCKED")
-    gate_ledger_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "bunker", "--gate-evidence-ledger",
-         "--output-dir", "{output}", "--json"],
-        ("result.json", "schedule.svg", "construction-energy.json", "component-manifest.json",
-         "construction-resources.json", "gate-evidence-ledger.json"),
-        "bunker-gate-ledger",
-    )
+    gate_ledger_payloads = dual_results["bunker-gate-ledger"]
     if gate_ledger_payloads[:5] != bunker_outputs[0]:
         raise RuntimeError("bunker --gate-evidence-ledger altered the default five artifacts")
     gate_ledger = json.loads(gate_ledger_payloads[5])
@@ -261,10 +408,7 @@ def main() -> int:
         raise RuntimeError("bunker gate-evidence ledger has invalid rows or a claimed resolution")
     print("Deterministic BUNKER-01 gate-evidence ledger: byte-identical; 15 unresolved BG gates; "
           "acceptance_performed=false; default five artifacts byte-identical")
-    physics_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "physics", "--output-dir", "{output}", "--json"],
-        ("result.json",), "physics",
-    )
+    physics_payloads = dual_results["physics"]
     physics = json.loads(physics_payloads[0])
     if (physics["status"] != "SIMULATED_UNREVIEWED" or physics["physicalValidationPerformed"]
             or physics["constructionAuthorized"] or physics["operationalRelease"]
@@ -274,10 +418,7 @@ def main() -> int:
         "scene.obj", "scene.mtl", "blender_scene.py", "ctl01_bunker_physics.xml",
         "scene.scad", "scene_freecad.py", "result.json",
     )
-    cad_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "export-cad", "--output-dir", "{output}", "--json"],
-        cad_names, "export-cad",
-    )
+    cad_payloads = dual_results["export-cad"]
     cad_manifest = json.loads(cad_payloads[-1])
     if (cad_manifest["status"] != "SIMULATED_UNREVIEWED" or cad_manifest["physicalValidationPerformed"]
             or cad_manifest["fabricationRelease"] or cad_manifest["externalToolExecutionPerformed"]):
@@ -290,23 +431,73 @@ def main() -> int:
             raise RuntimeError(f"CAD manifest hash/size mismatch: {artifact['filename']}")
     from open_construction_equipment.cad_blender import external_tool_report, load_cad_scene
     validate_generated_cad_sources(load_cad_scene(ROOT / "examples/cad/synthetic-scene.json"), cad_dir)
-    powertrain_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "powertrain", "--output-dir", "{output}", "--json"],
-        ("result.json",), "powertrain",
-    )
+    powertrain_payloads = dual_results["powertrain"]
     powertrain = json.loads(powertrain_payloads[0])
     if (powertrain["status"] != "SIMULATED_UNREVIEWED" or powertrain["physicalValidationPerformed"]
             or powertrain["operationalRelease"] or not powertrain["unresolvedHumanGateIds"]):
         raise RuntimeError("powertrain result has invalid simulated/unresolved status")
     for task in powertrain["taskResults"]:
-        if abs(task["servedEnergy_kWh"] + task["unservedEnergy_kWh"] - task["requiredElectricalEnergy_kWh"]) > 1e-9:
-            raise RuntimeError(f"powertrain energy closure failed: {task['taskId']} {task['path']}")
-    for mode in ("screen", "adapt"):
-        payloads = run_twice_and_compare(
-            [sys.executable, "-m", "open_construction_equipment", "site", "--mode", mode,
-             "--output-dir", "{output}", "--json"],
-            ("result.json",), f"geohazard-{mode}",
+        path_name = task["path"]
+        req, served, unserved = (
+            task["requiredElectricalEnergy_kWh"],
+            task["servedEnergy_kWh"],
+            task["unservedEnergy_kWh"],
         )
+        energy_tol = max(1e-9, 1e-12 * max(req, served, unserved))
+        if any(value < 0 for value in (req, served, unserved)) or abs(served + unserved - req) > energy_tol:
+            raise RuntimeError(f"powertrain energy closure failed: {task['taskId']} {path_name}")
+        source_flows = (
+            task["solarDirect_kWh"], task["batteryDischarge_kWh"],
+            task["hydrogenElectricalOutput_kWh"], task["generatorOutput_kWh"],
+        )
+        source_tol = max(1e-9, 1e-12 * max(served, sum(source_flows)))
+        if any(flow < 0 for flow in source_flows) or abs(sum(source_flows) - served) > source_tol:
+            raise RuntimeError(f"powertrain source balance failed: {task['taskId']} {path_name}")
+        stock = task["batteryStorage"]
+        if path_name in {"BATTERY_LFP", "SOLAR_H2_PEMFC", "SOLAR_H2_ICE"}:
+            if not isinstance(stock, dict):
+                raise RuntimeError(f"powertrain missing batteryStorage: {task['taskId']} {path_name}")
+            stock_values = (
+                stock["opening_kWh"], stock["chargingInput_kWh"],
+                stock["conversionLoss_kWh"], stock["closing_kWh"],
+            )
+            scale = max(stock["opening_kWh"], stock["closing_kWh"], stock["chargingInput_kWh"], task["batteryDischarge_kWh"])
+            residual = (stock["opening_kWh"] + stock["chargingInput_kWh"] - task["batteryDischarge_kWh"]
+                        - stock["conversionLoss_kWh"] - stock["closing_kWh"])
+            if any(value < 0 for value in stock_values) or abs(residual) > max(1e-9, 1e-12 * scale):
+                raise RuntimeError(f"powertrain battery storage closure failed: {task['taskId']} {path_name}")
+        elif stock is not None:
+            raise RuntimeError(f"powertrain unexpected batteryStorage: {task['taskId']} {path_name}")
+        h2_stock = task["hydrogenStorage"]
+        if path_name in {"SOLAR_H2_PEMFC", "SOLAR_H2_ICE"}:
+            if not isinstance(h2_stock, dict):
+                raise RuntimeError(f"powertrain missing hydrogenStorage: {task['taskId']} {path_name}")
+            h2_values = (
+                h2_stock["opening_kg"], h2_stock["produced_kg"],
+                h2_stock["consumed_kg"], h2_stock["closing_kg"],
+            )
+            h2_scale = max(*h2_values, task["hydrogenProduced_kg"], task["hydrogenConsumed_kg"])
+            h2_tol = max(1e-9, 1e-12 * h2_scale)
+            h2_residual = h2_stock["opening_kg"] + h2_stock["produced_kg"] - h2_stock["consumed_kg"] - h2_stock["closing_kg"]
+            if (any(value < 0 for value in h2_values)
+                    or abs(h2_stock["produced_kg"] - task["hydrogenProduced_kg"]) > h2_tol
+                    or abs(h2_stock["consumed_kg"] - task["hydrogenConsumed_kg"]) > h2_tol
+                    or abs(h2_residual) > h2_tol):
+                raise RuntimeError(f"powertrain hydrogen storage closure failed: {task['taskId']} {path_name}")
+        elif h2_stock is not None:
+            raise RuntimeError(f"powertrain unexpected hydrogenStorage: {task['taskId']} {path_name}")
+        collected = task["solarCollected_kWh"]
+        solar_uses = (
+            task["solarDirect_kWh"],
+            stock["chargingInput_kWh"] if stock is not None else 0.0,
+            task["hydrogenSolarInput_kWh"],
+            task["solarCurtailed_kWh"],
+        )
+        solar_tol = max(1e-9, 1e-12 * collected)
+        if collected < 0 or any(flow < 0 for flow in solar_uses) or abs(sum(solar_uses) - collected) > solar_tol:
+            raise RuntimeError(f"powertrain solar allocation closure failed: {task['taskId']} {path_name}")
+    for mode in ("screen", "adapt"):
+        payloads = dual_results[f"geohazard-{mode}"]
         report_text = payloads[0].decode("utf-8")
         report = json.loads(report_text)
         if (report["mode"] != mode or report["locationDataRetained"] or report["physicalValidationPerformed"]
@@ -316,10 +507,7 @@ def main() -> int:
             raise RuntimeError("site screen made a purchase recommendation")
         if mode == "adapt" and (report["constructionAuthorized"] or report["siteEngineeringComplete"]):
             raise RuntimeError("site adapt made an authorization/completion claim")
-    economics_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "economics", "--output-dir", "{output}", "--json"],
-        ("result.json",), "economics",
-    )
+    economics_payloads = dual_results["economics"]
     economics = json.loads(economics_payloads[0])
     if (economics["status"] != "SIMULATED_UNREVIEWED" or economics["quotesObtained"]
             or economics["procurementAuthorized"] or economics["physicalValidationPerformed"]):
@@ -328,11 +516,7 @@ def main() -> int:
         line_total = sum(line["fixedCost"] + line["variableCostPer_h"] * cost["operatingHours"] for line in cost["lines"])
         if abs(line_total - cost["totalCost"]) > 1e-6:
             raise RuntimeError(f"economics line-item closure failed: {cost['pathway']} {cost['operatingHours']}")
-    operating_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "operating-handoff",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "operating-handoff",
-    )
+    operating_payloads = dual_results["operating-handoff"]
     operating = json.loads(operating_payloads[0])
     if (operating["schema"] != "open-construction-equipment/operating-handoff/1"
             or operating["platform_id"] != "OCE-CTL-01"
@@ -342,11 +526,7 @@ def main() -> int:
             or operating["one_time_construction_energy_included"]
             or operating["component_manifest_pin"]["sha256"] != hashlib.sha256(bunker_outputs[0][3]).hexdigest()):
         raise RuntimeError("operating-handoff result has invalid schema, pin, or authorization flags")
-    robot_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "robot-interfaces",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "robot-interfaces",
-    )
+    robot_payloads = dual_results["robot-interfaces"]
     robot_interfaces = json.loads(robot_payloads[0])
     if (robot_interfaces["schema"] != "open-construction-equipment/robot-interfaces/1"
             or robot_interfaces["manufacturing_release"]
@@ -355,11 +535,7 @@ def main() -> int:
             or not robot_interfaces["all_human_gates_unresolved"]
             or [row["task_id"] for row in robot_interfaces["humanoid_work_packages"]] != ["RI-015", "RI-019", "RI-020"]):
         raise RuntimeError("robot-interfaces result has invalid schema, humanoid entries, or gate flags")
-    agriculture_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "agriculture-support",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "agriculture-support",
-    )
+    agriculture_payloads = dual_results["agriculture-support"]
     agriculture = json.loads(agriculture_payloads[0])
     if (agriculture["schema"] != "open-construction-equipment/agriculture-support/1"
             or agriculture["platform_id"] != "OCE-CTL-01"
@@ -379,11 +555,7 @@ def main() -> int:
             != ["human", "wheeled-concept", "tracked-concept", "humanoid-concept"]
             or agriculture["task_windows_total"] != 5):
         raise RuntimeError("agriculture-support result has invalid schema, vocabulary, gate, or separation flags")
-    operating_cycles_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "operating-cycles",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "operating-cycles",
-    )
+    operating_cycles_payloads = dual_results["operating-cycles"]
     operating_cycles = json.loads(operating_cycles_payloads[0])
     if (operating_cycles["schema"] != "open-construction-equipment/operating-cycles/1"
             or operating_cycles["platform_id"] != "OCE-CTL-01"
@@ -398,11 +570,7 @@ def main() -> int:
             or not operating_cycles["human_gate_rollup"]["all_human_gates_unresolved"]
             or operating_cycles["component_manifest_pin"]["sha256"] != hashlib.sha256(bunker_outputs[0][3]).hexdigest()):
         raise RuntimeError("operating-cycles result has invalid schema, pin, days, gate rollup, or authorization flags")
-    settlement_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "settlement",
-         "--output-dir", "{output}", "--json"],
-        ("result.json", "contribution.json"), "settlement",
-    )
+    settlement_payloads = dual_results["settlement"]
     settlement_rollup = json.loads(settlement_payloads[0])
     committed_contrib = (ROOT / "examples/settlement-001/contribution.json").read_bytes()
     if (settlement_rollup["schema"] != "open-construction-equipment/fabrication-yard-rollup/1"
@@ -422,11 +590,7 @@ def main() -> int:
             != hashlib.sha256(agriculture_payloads[0]).hexdigest()
             or settlement_payloads[1] != committed_contrib):
         raise RuntimeError("settlement rollup/contribution has invalid schema, gates, pin, or committed-file drift")
-    fab_sched_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "fab-schedule",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "fab-schedule",
-    )
+    fab_sched_payloads = dual_results["fab-schedule"]
     fab_sched_doc = json.loads(fab_sched_payloads[0])
     committed_fab_sched = (ROOT / "examples/settlement-002/fab-schedule.json").read_bytes()
     if (fab_sched_doc["schema"] != "open-construction-equipment/fabrication-bay-schedule/1"
@@ -442,11 +606,7 @@ def main() -> int:
             or len(fab_sched_doc["site_schedules"]) != 7
             or fab_sched_payloads[0] != committed_fab_sched):
         raise RuntimeError("fab-schedule has invalid schema, gates, site count, or committed-file drift")
-    multisite_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "settlement-multisite",
-         "--output-dir", "{output}", "--json"],
-        ("result.json", "fab-schedule.json", "contribution.json"), "settlement-multisite",
-    )
+    multisite_payloads = dual_results["settlement-multisite"]
     multisite_rollup = json.loads(multisite_payloads[0])
     committed_contrib_v2 = (ROOT / "examples/settlement-002/contribution.json").read_bytes()
     if (multisite_rollup["schema"] != "open-construction-equipment/settlement-multisite-rollup/1"
@@ -466,11 +626,7 @@ def main() -> int:
             or multisite_payloads[1] != committed_fab_sched
             or multisite_payloads[2] != committed_contrib_v2):
         raise RuntimeError("settlement-multisite rollup/contribution has invalid schema, gates, pin, or committed-file drift")
-    impl_matrix_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "implement-matrix",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "implement-matrix",
-    )
+    impl_matrix_payloads = dual_results["implement-matrix"]
     impl_matrix_doc = json.loads(impl_matrix_payloads[0])
     committed_impl_matrix = (ROOT / "examples/settlement-003/implement-matrix.json").read_bytes()
     if (impl_matrix_doc["schema"] != "open-construction-equipment/implement-matrix/1"
@@ -486,11 +642,7 @@ def main() -> int:
             or not impl_matrix_doc["bunker_human_gates"]["all_human_gates_unresolved"]
             or impl_matrix_payloads[0] != committed_impl_matrix):
         raise RuntimeError("implement-matrix has invalid schema, gates, readiness, or committed-file drift")
-    s3_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-003",
-         "--output-dir", "{output}", "--json"],
-        ("result.json", "implement-matrix.json"), "emit-settlement-003",
-    )
+    s3_payloads = dual_results["emit-settlement-003"]
     s3_contrib_doc = json.loads(s3_payloads[0])
     committed_s3_contrib = (ROOT / "examples/settlement-003/operations-contribution.json").read_bytes()
     if (s3_contrib_doc["schema"] != "operations-contribution/1"
@@ -502,11 +654,7 @@ def main() -> int:
             or s3_payloads[0] != committed_s3_contrib
             or s3_payloads[1] != committed_impl_matrix):
         raise RuntimeError("emit-settlement-003 has invalid schema, fields, or committed-file drift")
-    cap_inc_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "cap-inc-fab-plan",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "cap-inc-fab-plan",
-    )
+    cap_inc_payloads = dual_results["cap-inc-fab-plan"]
     cap_inc_doc = json.loads(cap_inc_payloads[0])
     committed_cap_inc = (ROOT / "examples/settlement-004/cap-inc-fab-plan.json").read_bytes()
     if (cap_inc_doc["schema"] != "open-construction-equipment/cap-inc-fab-plan/1"
@@ -525,11 +673,7 @@ def main() -> int:
             or not cap_inc_doc["bunker_human_gates"]["all_human_gates_unresolved"]
             or cap_inc_payloads[0] != committed_cap_inc):
         raise RuntimeError("cap-inc-fab-plan has invalid schema, gates, readiness, or committed-file drift")
-    s4_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-004",
-         "--output-dir", "{output}", "--json"],
-        ("result.json", "cap-inc-fab-plan.json"), "emit-settlement-004",
-    )
+    s4_payloads = dual_results["emit-settlement-004"]
     s4_contrib_doc = json.loads(s4_payloads[0])
     committed_s4_contrib = (ROOT / "examples/settlement-004/operations-contribution.json").read_bytes()
     if (s4_contrib_doc["schema"] != "operations-contribution/2"
@@ -541,11 +685,7 @@ def main() -> int:
             or s4_payloads[0] != committed_s4_contrib
             or s4_payloads[1] != committed_cap_inc):
         raise RuntimeError("emit-settlement-004 has invalid schema, fields, or committed-file drift")
-    s5_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-005",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "emit-settlement-005",
-    )
+    s5_payloads = dual_results["emit-settlement-005"]
     s5_contrib_doc = json.loads(s5_payloads[0])
     committed_s5_contrib = (ROOT / "examples/settlement-005/operations-contribution.json").read_bytes()
     if (s5_contrib_doc["schema"] != "operations-contribution/3"
@@ -556,11 +696,7 @@ def main() -> int:
             or not s5_contrib_doc["longevity_note"]
             or s5_payloads[0] != committed_s5_contrib):
         raise RuntimeError("emit-settlement-005 has invalid schema, fields, or committed-file drift")
-    cap_inc_v2_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "cap-inc-fab-plan-v2",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "cap-inc-fab-plan-v2",
-    )
+    cap_inc_v2_payloads = dual_results["cap-inc-fab-plan-v2"]
     cap_inc_v2_doc = json.loads(cap_inc_v2_payloads[0])
     committed_cap_inc_v2 = (ROOT / "examples/settlement-005/cap-inc-fab-plan-v2.json").read_bytes()
     v2_summary = cap_inc_v2_doc["portfolio_summary"]
@@ -587,11 +723,7 @@ def main() -> int:
             or v2_summary["wo_ls_001_restoration_summary"]["restored_wo_ls_001_hours_per_enclosed_site_per_week"] != "5.25"
             or cap_inc_v2_payloads[0] != committed_cap_inc_v2):
         raise RuntimeError("cap-inc-fab-plan-v2 has invalid schema, gates, totals, or committed-file drift")
-    s6_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-006",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "emit-settlement-006",
-    )
+    s6_payloads = dual_results["emit-settlement-006"]
     s6_contrib_doc = json.loads(s6_payloads[0])
     committed_s6_contrib = (ROOT / "examples/settlement-006/operations-contribution.json").read_bytes()
     if (s6_contrib_doc["schema"] != "operations-contribution/4"
@@ -602,11 +734,7 @@ def main() -> int:
             or not s6_contrib_doc["longevity_note"]
             or s6_payloads[0] != committed_s6_contrib):
         raise RuntimeError("emit-settlement-006 has invalid schema, fields, or committed-file drift")
-    wg_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "workshop-gantt-v1",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "workshop-gantt-v1",
-    )
+    wg_payloads = dual_results["workshop-gantt-v1"]
     wg_doc = json.loads(wg_payloads[0])
     committed_wg = (ROOT / "examples/settlement-006/workshop-gantt-and-power-profile.json").read_bytes()
     wg_p3 = wg_doc["phase3_hub_reconciliation"]
@@ -635,11 +763,7 @@ def main() -> int:
             or wg_ctl["rfa_midday_solar_and_overnight_split"]["overnight_split_topup"]["energy_kwh_per_op_day"] != "23.083333"
             or wg_payloads[0] != committed_wg):
         raise RuntimeError("workshop-gantt-v1 has invalid schema, gates, invariants, or committed-file drift")
-    s7_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "emit-settlement-007",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "emit-settlement-007",
-    )
+    s7_payloads = dual_results["emit-settlement-007"]
     s7_contrib_doc = json.loads(s7_payloads[0])
     committed_s7_contrib = (ROOT / "examples/settlement-007/operations-contribution.json").read_bytes()
     if (s7_contrib_doc["schema"] != "operations-contribution/5"
@@ -650,11 +774,7 @@ def main() -> int:
             or not s7_contrib_doc["longevity_note"]
             or s7_payloads[0] != committed_s7_contrib):
         raise RuntimeError("emit-settlement-007 has invalid schema, fields, or committed-file drift")
-    wcb_payloads = run_twice_and_compare(
-        [sys.executable, "-m", "open_construction_equipment", "workshop-campaign-bom-v1",
-         "--output-dir", "{output}", "--json"],
-        ("result.json",), "workshop-campaign-bom-v1",
-    )
+    wcb_payloads = dual_results["workshop-campaign-bom-v1"]
     wcb_doc = json.loads(wcb_payloads[0])
     committed_wcb = (ROOT / "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json").read_bytes()
     wcb_p3 = wcb_doc["phase3_hub_reconciliation"]

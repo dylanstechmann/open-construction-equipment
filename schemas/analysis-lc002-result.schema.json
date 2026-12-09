@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-lc002-result.schema.json",
+  "title": "AN-LC-002A synthetic forward braking and dynamic load-transfer result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case lc002`. Preserves AGENT_AUTHORED_UNREVIEWED, acceptanceStatus=NOT_ASSESSED, reviewStatus=UNREVIEWED, physicalValidationPerformed=false, and separated supplied vs adhesion-limited kinematics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": { "const": "AN-LC-002A" },
+    "analysisType": { "const": "DYNAMIC_FORWARD_BRAKING_LOAD_TRANSFER" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "traceIds": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "LC-002" },
+        { "const": "DI-MASS-001" },
+        { "const": "DI-ROC-001" },
+        { "const": "DI-SPD-001" },
+        { "const": "DI-BRK-001" },
+        { "const": "SR-003" },
+        { "const": "SR-006" },
+        { "const": "HZ-002" },
+        { "const": "HZ-005" },
+        { "const": "IF-MEC-001" },
+        { "const": "IF-MEC-002" },
+        { "const": "IF-MEC-003" },
+        { "const": "IF-MEC-004" },
+        { "const": "IF-HV-002" }
+      ]
+    },
+    "inputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "normalizedInput": { "$ref": "#/$defs/normalizedInput" },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity_mps2",
+        "coordinateConvention",
+        "gradeSignConvention",
+        "kinematicSeparationNote"
+      ],
+      "properties": {
+        "gravity_mps2": { "const": 9.80665 },
+        "coordinateConvention": { "const": "x_forward_z_up_m_front_x_greater_than_rear_x" },
+        "gradeSignConvention": { "const": "positive_rad_nose_uphill_negative_rad_nose_downhill" },
+        "kinematicSeparationNote": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalMass_kg",
+        "combinedCgX_m",
+        "combinedCgZ_m",
+        "supportSpan_m",
+        "totalNormalForce_N",
+        "staticSupportReactions_N",
+        "dynamicLoadTransfer_N",
+        "dynamicSupportReactions_N",
+        "dynamicFrontMomentMargin_Nm",
+        "rearSupportContactRetained",
+        "brakingAndAdhesion",
+        "kinematicsAtSuppliedDeceleration",
+        "kinematicsAtAdhesionBound",
+        "zeroRearReactionDecelerationBound"
+      ],
+      "properties": {
+        "totalMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "combinedCgX_m": { "type": "number" },
+        "combinedCgZ_m": { "type": "number", "exclusiveMinimum": 0 },
+        "supportSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+        "totalNormalForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "staticSupportReactions_N": { "$ref": "#/$defs/frontRearPair" },
+        "dynamicLoadTransfer_N": { "type": "number", "exclusiveMinimum": 0 },
+        "dynamicSupportReactions_N": { "$ref": "#/$defs/frontRearPair" },
+        "dynamicFrontMomentMargin_Nm": { "type": "number" },
+        "rearSupportContactRetained": { "type": "boolean" },
+        "brakingAndAdhesion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requiredGroundBrakingForce_N",
+            "maxAdhesionBrakingForce_N",
+            "adhesionUtilization",
+            "adhesionLimitedDecelerationBound_mps2",
+            "adhesionBoundExceeded"
+          ],
+          "properties": {
+            "requiredGroundBrakingForce_N": { "type": "number" },
+            "maxAdhesionBrakingForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "adhesionUtilization": { "type": "number" },
+            "adhesionLimitedDecelerationBound_mps2": { "type": "number" },
+            "adhesionBoundExceeded": { "type": "boolean" }
+          }
+        },
+        "kinematicsAtSuppliedDeceleration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suppliedDeceleration_mps2",
+            "reactionDistance_m",
+            "brakingDistance_m",
+            "totalStoppingDistance_m",
+            "brakingTime_s",
+            "totalStoppingTime_s"
+          ],
+          "properties": {
+            "suppliedDeceleration_mps2": { "type": "number", "exclusiveMinimum": 0 },
+            "reactionDistance_m": { "type": "number", "minimum": 0 },
+            "brakingDistance_m": { "type": "number", "minimum": 0 },
+            "totalStoppingDistance_m": { "type": "number", "minimum": 0 },
+            "brakingTime_s": { "type": "number", "minimum": 0 },
+            "totalStoppingTime_s": { "type": "number", "minimum": 0 }
+          }
+        },
+        "kinematicsAtAdhesionBound": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adhesionLimitedDecelerationBound_mps2",
+            "brakingDistance_m",
+            "totalStoppingDistance_m",
+            "reason"
+          ],
+          "properties": {
+            "adhesionLimitedDecelerationBound_mps2": { "type": "number" },
+            "brakingDistance_m": { "type": ["number", "null"], "minimum": 0 },
+            "totalStoppingDistance_m": { "type": ["number", "null"], "minimum": 0 },
+            "reason": { "type": ["string", "null"], "minLength": 1, "pattern": "\\S" }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "adhesionLimitedDecelerationBound_mps2": { "type": "number", "exclusiveMinimum": 0 },
+                "brakingDistance_m": { "type": "number", "minimum": 0 },
+                "totalStoppingDistance_m": { "type": "number", "minimum": 0 },
+                "reason": { "type": "null" }
+              }
+            },
+            {
+              "properties": {
+                "adhesionLimitedDecelerationBound_mps2": { "type": "number", "maximum": 0 },
+                "brakingDistance_m": { "type": "null" },
+                "totalStoppingDistance_m": { "type": "null" },
+                "reason": { "$ref": "#/$defs/nonEmptyString" }
+              }
+            }
+          ]
+        },
+        "zeroRearReactionDecelerationBound": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "deceleration_mps2", "reason"],
+          "properties": {
+            "condition": { "const": "DYNAMIC_REAR_SUPPORT_REACTION_EQUALS_ZERO" },
+            "deceleration_mps2": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "reason": { "type": ["string", "null"], "minLength": 1, "pattern": "\\S" }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "deceleration_mps2": { "type": "number", "exclusiveMinimum": 0 },
+                "reason": { "type": "null" }
+              }
+            },
+            {
+              "properties": {
+                "deceleration_mps2": { "type": "null" },
+                "reason": { "$ref": "#/$defs/nonEmptyString" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "$ref": "#/$defs/nonEmptyString" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-002", "DI-MASS-001", "DI-ROC-001", "DI-SPD-001", "DI-BRK-001",
+              "SR-003", "SR-006", "HZ-002", "HZ-005",
+              "IF-MEC-001", "IF-MEC-002", "IF-MEC-003", "IF-MEC-004", "IF-HV-002"
+            ]
+          }
+        }
+      }
+    },
+    "quantityNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "pointMass2D": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "cgX_m", "cgZ_m"],
+      "properties": {
+        "mass_kg": { "$ref": "#/$defs/quantityNumber" },
+        "cgX_m": { "$ref": "#/$defs/quantityNumber" },
+        "cgZ_m": { "$ref": "#/$defs/quantityNumber" }
+      }
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spdxLicenseIdentifier",
+        "schemaVersion",
+        "platform",
+        "analysisId",
+        "analysisType",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "syntheticNotice",
+        "unitSystem",
+        "coordinateConvention",
+        "traceIds",
+        "inputs"
+      ],
+      "properties": {
+        "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+        "schemaVersion": { "const": "1.0.0" },
+        "platform": { "const": "OCE-CTL-01" },
+        "analysisId": { "const": "AN-LC-002A" },
+        "analysisType": { "const": "DYNAMIC_FORWARD_BRAKING_LOAD_TRANSFER" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+        "unitSystem": { "const": "SI" },
+        "coordinateConvention": { "const": "x_forward_z_up_m_front_x_greater_than_rear_x" },
+        "traceIds": {
+          "type": "array",
+          "minItems": 14,
+          "maxItems": 14,
+          "uniqueItems": true,
+          "items": false,
+          "prefixItems": [
+            { "const": "LC-002" },
+            { "const": "DI-MASS-001" },
+            { "const": "DI-ROC-001" },
+            { "const": "DI-SPD-001" },
+            { "const": "DI-BRK-001" },
+            { "const": "SR-003" },
+            { "const": "SR-006" },
+            { "const": "HZ-002" },
+            { "const": "HZ-005" },
+            { "const": "IF-MEC-001" },
+            { "const": "IF-MEC-002" },
+            { "const": "IF-MEC-003" },
+            { "const": "IF-MEC-004" },
+            { "const": "IF-HV-002" }
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["machine", "attachment", "payload", "supports", "braking"],
+          "properties": {
+            "machine": { "$ref": "#/$defs/pointMass2D" },
+            "attachment": { "$ref": "#/$defs/pointMass2D" },
+            "payload": { "$ref": "#/$defs/pointMass2D" },
+            "supports": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rearX_m", "frontX_m"],
+              "properties": {
+                "rearX_m": { "$ref": "#/$defs/quantityNumber" },
+                "frontX_m": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "braking": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "initialSpeed_mps",
+                "suppliedDeceleration_mps2",
+                "reactionTime_s",
+                "adhesionCoefficient",
+                "gradeAngle_rad"
+              ],
+              "properties": {
+                "initialSpeed_mps": { "$ref": "#/$defs/quantityNumber" },
+                "suppliedDeceleration_mps2": { "$ref": "#/$defs/quantityNumber" },
+                "reactionTime_s": { "$ref": "#/$defs/quantityNumber" },
+                "adhesionCoefficient": { "$ref": "#/$defs/quantityNumber" },
+                "gradeAngle_rad": { "$ref": "#/$defs/quantityNumber" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "frontRearPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["front", "rear"],
+      "properties": {
+        "front": { "type": "number" },
+        "rear": { "type": "number" }
+      }
+    }
+  }
+}

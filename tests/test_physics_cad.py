@@ -409,6 +409,49 @@ class PhysicsTests(unittest.TestCase):
         invalid["bearing"]["verticalServiceLoad_N"] = 0
         self.assertFalse(validator.is_valid(invalid))
 
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_physics_result_schema_validates_outputs_and_edge_cases(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/physics-result.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        baseline = json.loads(physics_result_json(evaluate_physics(self.model)))
+        validator.validate(baseline)
+
+        # Edge cases: zero uplift (null factorOfSafety + NOT_APPLICABLE), negative tractive margin,
+        # and negative Nurse-Saul maturity below datum temperature.
+        edge_data = copy.deepcopy(self.data)
+        edge_data["buoyancy"]["displacedWaterVolume_m3"] = 0.0
+        edge_data["terramechanics"]["slopeAngle_rad"] = 1.2
+        edge_data["terramechanics"]["soilCohesion_kPa"] = 0.0
+        edge_data["curing"]["intervals"] = [{"duration_h": 12.0, "meanTemperature_C": -20.0}]
+        edge_output = json.loads(physics_result_json(evaluate_physics(parse_physics_input(edge_data))))
+        self.assertIsNone(edge_output["buoyancy"]["factorOfSafety"])
+        self.assertEqual(edge_output["buoyancy"]["thresholdFlag"], "NOT_APPLICABLE")
+        self.assertLess(edge_output["terramechanics"]["netTractiveMargin_N"], 0.0)
+        self.assertLess(edge_output["curing"]["nurseSaulMaturity_C_h"], 0.0)
+        validator.validate(edge_output)
+
+        # Cryogenic curing temperatures (> -273.15 C) can underflow exp() to exact 0.0 h.
+        cryo_data = copy.deepcopy(self.data)
+        cryo_data["curing"]["intervals"] = [{"duration_h": 1.0, "meanTemperature_C": -270.0}]
+        cryo_output = json.loads(physics_result_json(evaluate_physics(parse_physics_input(cryo_data))))
+        self.assertEqual(cryo_output["curing"]["arrheniusEquivalentAge_h"], 0.0)
+        validator.validate(cryo_output)
+
+        for mutate in (
+            lambda v: v.update(extra=True),
+            lambda v: v.update(constructionAuthorized=True),
+            lambda v: v["terramechanics"].update(gradeResistance_N=-1.0),
+            lambda v: v["buoyancy"].update(factorOfSafety=None),
+            lambda v: v["buoyancy"].update(uplift_N=0.0, factorOfSafety=1.5, thresholdFlag="WITHIN_MODEL_ASSUMPTION"),
+            lambda v: v["buoyancy"].update(uplift_N=10.0, factorOfSafety=None, thresholdFlag="NOT_APPLICABLE"),
+            lambda v: v["buoyancy"].update(uplift_N=0.0, factorOfSafety=None, thresholdFlag="THRESHOLD_EXCEEDED"),
+        ):
+            changed = copy.deepcopy(baseline)
+            mutate(changed)
+            self.assertFalse(validator.is_valid(changed))
+
 
 class CadTests(unittest.TestCase):
     def setUp(self):
@@ -706,6 +749,27 @@ class CadTests(unittest.TestCase):
         invalid = copy.deepcopy(self.data)
         invalid["physics"]["gravity_mps2"]["x_m"] = 1
         self.assertFalse(validator.is_valid(invalid))
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_cad_export_result_schema_validates_output_and_rejects_invalid(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/cad-export-result.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        exported = json.loads(cad_export_result_json(export_scene(self.scene, Path(self.temp.name) / "cad-schema")))
+        validator.validate(exported)
+        for mutate in (
+            lambda v: v.update(extra=1),
+            lambda v: v.update(syntheticNotice="   "),
+            lambda v: v.update(fabricationRelease=True),
+            lambda v: v["artifacts"].__setitem__(0, dict(v["artifacts"][0], mediaType="text/plain")),
+            lambda v: v["artifacts"].__setitem__(0, dict(v["artifacts"][0], sha256="not-a-sha")),
+            lambda v: v["artifacts"].__setitem__(0, dict(v["artifacts"][0], sizeBytes=0)),
+            lambda v: v["artifacts"].reverse(),
+        ):
+            changed = copy.deepcopy(exported)
+            mutate(changed)
+            self.assertFalse(validator.is_valid(changed))
 
     @unittest.skipUnless(
         os.environ.get("OCE_RUN_OPTIONAL_EXTERNAL_TESTS") == "1" and importlib.util.find_spec("mujoco"),

@@ -12,9 +12,11 @@ from open_construction_equipment.config import ConfigError
 from open_construction_equipment.physics import EvidenceStatus
 from open_construction_equipment.powertrain import (
     HYDROGEN_LHV_KWH_PER_KG,
+    BatteryStorageBalance,
     ConstructionTask,
     EnergyFinding,
     FuelKind,
+    HydrogenStorageBalance,
     HydrogenUseCase,
     LfpBatterySystem,
     MicrogridSimulator,
@@ -108,6 +110,207 @@ class PowertrainTests(unittest.TestCase):
         self.assertEqual(result.unserved_energy_kwh, 0)
         self.assertAlmostEqual(result.conversion_loss_heat_kwh, 7 / 0.9 - 7)
         self.assertEqual(result.solar_curtailed_kwh, 0)
+
+    def test_reported_battery_storage_closes_across_surplus_and_deficit(self):
+        battery = self.battery(initial_stored_energy_kwh=10, charge_efficiency=0.5, discharge_efficiency=0.8)
+        work = task(shaft=8, auxiliary=0, efficiency=1, solar_profile=profile((1, 8, 20), (1, 0, 20)))
+        result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, battery=battery))
+        for path in result.task_results:
+            with self.subTest(path=path.path):
+                if path.path in (PowertrainKind.BATTERY_LFP, PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE):
+                    self.assertEqual(path.battery_storage.opening_kwh, 10)
+                    self.assertEqual(path.battery_storage.charging_input_kwh, 4)
+                    self.assertEqual(path.battery_storage.conversion_loss_kwh, 3)
+                    self.assertEqual(path.battery_storage.closing_kwh, 7)
+                else:
+                    self.assertIsNone(path.battery_storage)
+        first = result.task_results[0]
+        broken = replace(first, battery_storage=replace(first.battery_storage, closing_kwh=8))
+        with self.assertRaisesRegex(ConfigError, "battery storage balance"):
+            powertrain_result_json(replace(result, task_results=(broken, *result.task_results[1:])))
+
+    def test_collected_solar_is_accounted_for_across_all_paths(self):
+        work = task(shaft=8, auxiliary=0, efficiency=1, solar_profile=profile((1, 8, 20), (1, 40, 20)))
+        model = replace(self.model, tasks=(work,), pv=replace(self.pv, dc_collection_efficiency=0.5))
+        result = compare_powertrains(model)
+        for row in json.loads(powertrain_result_json(result))["taskResults"]:
+            with self.subTest(path=row["path"]):
+                self.assertEqual(row["solarCollected_kWh"], 24)
+                charging = (row["batteryStorage"] or {}).get("chargingInput_kWh", 0)
+                self.assertAlmostEqual(row["solarDirect_kWh"] + charging + row["hydrogenSolarInput_kWh"]
+                                       + row["solarCurtailed_kWh"], 24)
+        first = result.task_results[0]
+        broken = replace(first, solar_curtailed_kwh=first.solar_curtailed_kwh + 1)
+        with self.assertRaisesRegex(ConfigError, "solar allocation balance"):
+            powertrain_result_json(replace(result, task_results=(broken,)))
+        negative_curtail = replace(first, solar_curtailed_kwh=-1e-12)
+        with self.assertRaisesRegex(ConfigError, "solar allocation energy|must be >= 0"):
+            powertrain_result_json(replace(result, task_results=(negative_curtail,)))
+        missing_collected = replace(first, solar_collected_kwh=None)
+        with self.assertRaisesRegex(ConfigError, "requires solar_collected_kwh"):
+            powertrain_result_json(replace(result, task_results=(missing_collected,)))
+
+    def test_battery_storage_path_consistency_is_enforced(self):
+        result = compare_powertrains(replace(self.model, tasks=(task(),), pv=self.pv))
+        by_path = {item.path: item for item in result.task_results}
+        for path in (PowertrainKind.BATTERY_LFP, PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE):
+            with self.subTest(missing_on=path):
+                broken = replace(by_path[path], battery_storage=None)
+                with self.assertRaisesRegex(ConfigError, "requires battery_storage"):
+                    powertrain_result_json(replace(result, task_results=(broken,)))
+        dummy_stock = BatteryStorageBalance(0.0, 0.0, 0.0, 0.0)
+        for path in (PowertrainKind.DIESEL_ICE, PowertrainKind.GASOLINE_ICE):
+            with self.subTest(unexpected_on=path):
+                broken = replace(by_path[path], battery_storage=dummy_stock)
+                with self.assertRaisesRegex(ConfigError, "must not report battery_storage"):
+                    powertrain_result_json(replace(result, task_results=(broken,)))
+
+    def test_reported_hydrogen_storage_closes_and_enforces_path_consistency(self):
+        specific = HYDROGEN_LHV_KWH_PER_KG / 0.7 + 4
+        ac_per_kg = HYDROGEN_LHV_KWH_PER_KG * 0.5
+        work = task(
+            shaft=2 * ac_per_kg, auxiliary=0, efficiency=1, peak=10,
+            solar_profile=profile((1, 2 * specific + ac_per_kg, 20), (1, 0, 20)),
+        )
+        battery = self.battery(initial_stored_energy_kwh=0, maximum_stored_energy_kwh=1, maximum_charge_power_kw=1e-9)
+        h2 = self.hydrogen(initial_stored_kg=1.5, storage_capacity_kg=10.0)
+        result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, battery=battery, hydrogen=h2))
+        serialized = json.loads(powertrain_result_json(result))
+        for item, row in zip(result.task_results, serialized["taskResults"]):
+            with self.subTest(path=item.path):
+                if item.path in (PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE):
+                    self.assertIsNotNone(item.hydrogen_storage)
+                    self.assertEqual(item.hydrogen_storage.opening_kg, 1.5)
+                    self.assertAlmostEqual(item.hydrogen_storage.produced_kg, item.hydrogen_produced_kg)
+                    self.assertAlmostEqual(item.hydrogen_storage.consumed_kg, item.hydrogen_consumed_kg)
+                    self.assertAlmostEqual(
+                        item.hydrogen_storage.opening_kg + item.hydrogen_storage.produced_kg
+                        - item.hydrogen_storage.consumed_kg,
+                        item.hydrogen_storage.closing_kg,
+                        delta=1e-12,
+                    )
+                    self.assertEqual(row["hydrogenStorage"]["opening_kg"], 1.5)
+                    self.assertAlmostEqual(row["hydrogenStorage"]["closing_kg"], item.hydrogen_storage.closing_kg)
+                else:
+                    self.assertIsNone(item.hydrogen_storage)
+                    self.assertIsNone(row["hydrogenStorage"])
+        by_path = {item.path: item for item in result.task_results}
+        pem = by_path[PowertrainKind.SOLAR_H2_PEMFC]
+        with self.assertRaisesRegex(ConfigError, "hydrogen storage balance"):
+            broken = replace(pem, hydrogen_storage=replace(pem.hydrogen_storage, closing_kg=pem.hydrogen_storage.closing_kg + 0.5))
+            powertrain_result_json(replace(result, task_results=(broken,)))
+        with self.assertRaisesRegex(ConfigError, "hydrogen storage flow consistency"):
+            broken = replace(pem, hydrogen_storage=replace(pem.hydrogen_storage, produced_kg=pem.hydrogen_storage.produced_kg + 0.5))
+            powertrain_result_json(replace(result, task_results=(broken,)))
+        with self.assertRaisesRegex(ConfigError, "requires hydrogen_storage"):
+            powertrain_result_json(replace(result, task_results=(replace(pem, hydrogen_storage=None),)))
+        for path in (PowertrainKind.BATTERY_LFP, PowertrainKind.DIESEL_ICE, PowertrainKind.GASOLINE_ICE):
+            with self.subTest(unexpected_h2_on=path):
+                broken = replace(by_path[path], hydrogen_storage=HydrogenStorageBalance(0.0, 0.0, 0.0, 0.0))
+                with self.assertRaisesRegex(ConfigError, "must not report hydrogen_storage"):
+                    powertrain_result_json(replace(result, task_results=(broken,)))
+
+    def test_zero_minimum_full_discharge_ulp_overshoot_never_negative(self):
+        # Verify IEEE 754 ULP overshoot pairs where (stored * eta) / eta > stored.
+        ulp_cases = [
+            (stored, eta)
+            for stored in (7.0, 29.0, 49.0)
+            for eta in (0.3, 0.7, 0.9, 0.96)
+            if (stored * eta) / eta > stored
+        ]
+        self.assertTrue(ulp_cases, "expected IEEE 754 discharge overshoot pairs")
+        for stored, eta in ulp_cases:
+            with self.subTest(stored=stored, eta=eta):
+                battery = self.battery(
+                    minimum_stored_energy_kwh=0.0,
+                    maximum_stored_energy_kwh=max(stored, 10.0),
+                    initial_stored_energy_kwh=stored,
+                    discharge_efficiency=eta,
+                    charge_efficiency=eta,
+                )
+                work = task(shaft=stored * 2.0, auxiliary=0.0, efficiency=1.0, solar_profile=profile((1.0, 0.0, 20.0)))
+                result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, battery=battery))
+                serialized = powertrain_result_json(result)
+                self.assertIn("batteryStorage", serialized)
+                for item in result.task_results:
+                    if item.battery_storage is not None:
+                        self.assertGreaterEqual(item.battery_storage.closing_kwh, 0.0)
+                        self.assertEqual(item.battery_storage.closing_kwh, 0.0)
+                        self.assertGreaterEqual(item.battery_storage.conversion_loss_kwh, 0.0)
+
+    def test_zero_surplus_hydrogen_ulp_overshoot_never_negative_curtailment(self):
+        specific = HYDROGEN_LHV_KWH_PER_KG / 0.7 + 4.0
+        surplus_cases = [
+            float(value) for value in range(1, 200)
+            if (float(value) / specific) * specific > float(value)
+        ]
+        self.assertTrue(surplus_cases, "expected IEEE 754 hydrogen surplus overshoot cases")
+        battery = self.battery(initial_stored_energy_kwh=20.0, maximum_stored_energy_kwh=20.0)
+        h2 = self.hydrogen(initial_stored_kg=0.0, storage_capacity_kg=100.0)
+        for surplus in surplus_cases[:10]:
+            with self.subTest(surplus=surplus):
+                work = task(shaft=0.0, auxiliary=0.0, efficiency=1.0, peak=0.0,
+                            solar_profile=profile((1.0, surplus, 20.0)))
+                result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, battery=battery, hydrogen=h2))
+                powertrain_result_json(result)
+                for item in result.task_results:
+                    self.assertGreaterEqual(item.solar_curtailed_kwh, 0.0)
+                    if item.path in (PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE):
+                        self.assertEqual(item.solar_curtailed_kwh, 0.0)
+
+    def test_unity_efficiency_fuel_generator_ulp_roundoff_never_negative_loss(self):
+        ulp_pairs = [
+            (lhv, shaft)
+            for lhv in (3.0, 7.0, 10.1, 49.0)
+            for shaft in (1.0, 7.0, 29.0, 49.0)
+            if (shaft / lhv) * lhv < shaft
+        ]
+        self.assertTrue(ulp_pairs, "expected IEEE 754 fuel conversion-loss ULP underflow pairs")
+        for lhv, shaft in ulp_pairs:
+            with self.subTest(lhv=lhv, shaft=shaft):
+                work = task(shaft=shaft, auxiliary=0.0, efficiency=1.0, peak=shaft,
+                            solar_profile=profile((1.0, 0.0, 20.0)))
+                diesel = self.diesel(lower_heating_value_kwh_l=lhv, generator_efficiency=1.0)
+                gasoline = replace(self.model.fuels[1], lower_heating_value_kwh_l=lhv, generator_efficiency=1.0)
+                result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, fuels=(diesel, gasoline)))
+                powertrain_result_json(result)
+                for item in result.task_results:
+                    if item.path in (PowertrainKind.DIESEL_ICE, PowertrainKind.GASOLINE_ICE):
+                        self.assertEqual(item.conversion_loss_heat_kwh, 0.0)
+
+    def test_sub_ulp_hydrogen_storage_accumulation_remains_closed(self):
+        h2 = self.hydrogen(storage_capacity_kg=2e6, initial_stored_kg=1e6,
+                           maximum_electrolyzer_power_kw=1e9, maximum_reconversion_power_kw=1e9)
+        specific = HYDROGEN_LHV_KWH_PER_KG / h2.electrolyzer_lhv_efficiency + h2.compression_energy_kwh_kg
+        # Each interval adds 5e-11 kg (< 0.5 ULP of 1e6); 2500 intervals total 1.25e-7 kg.
+        intervals = tuple(SolarInterval(1.0, 5e-11 * specific, 20.0) for _ in range(2500))
+        work = task(shaft=0.0, auxiliary=0.0, efficiency=1.0, peak=0.0, solar_profile=intervals)
+        result = compare_powertrains(replace(self.model, tasks=(work,), pv=self.pv, battery=self.battery(), hydrogen=h2))
+        powertrain_result_json(result)
+        pem = next(item for item in result.task_results if item.path is PowertrainKind.SOLAR_H2_PEMFC)
+        self.assertAlmostEqual(
+            pem.hydrogen_storage.closing_kg - pem.hydrogen_storage.opening_kg,
+            pem.hydrogen_storage.produced_kg,
+            delta=1e-9,
+        )
+
+    def test_result_validation_rejects_negative_auxiliary_flows_and_bad_refills(self):
+        result = compare_powertrains(replace(self.model, tasks=(task(),), pv=self.pv))
+        first = result.task_results[0]
+        for field_name, bad_value in (
+            ("hydrogen_produced_kg", -1e-12),
+            ("hydrogen_consumed_kg", -1e-12),
+            ("deionized_water_l", -1e-12),
+            ("fuel_consumed_l", -1e-12),
+            ("recovered_heat_kwh", -1e-12),
+            ("unmet_heat_kwh", -1e-12),
+            ("refill_events", -1),
+            ("refill_events", True),
+        ):
+            with self.subTest(field_name=field_name, bad_value=bad_value):
+                broken = replace(first, **{field_name: bad_value})
+                with self.assertRaises(ConfigError):
+                    powertrain_result_json(replace(result, task_results=(broken,)))
 
     def test_duration_proportional_interval_load_and_direct_pv_first(self):
         work = task(solar_profile=profile((1.0, 3.0, 20.0), (3.0, 0.0, 20.0)))
@@ -551,6 +754,47 @@ class PowertrainTests(unittest.TestCase):
             lambda value: value.update(extra=True),
         ):
             changed = copy.deepcopy(self.data)
+            mutate(changed)
+            self.assertFalse(validator.is_valid(changed))
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_powertrain_result_schema_validates_output_and_path_rules(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/powertrain-result.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(schema)
+        validator = jsonschema.Draft202012Validator(schema)
+        output = json.loads(powertrain_result_json(compare_powertrains(self.model)))
+        validator.validate(output)
+
+        # Also accept electric acoustic triple when battery noise inputs are supplied.
+        noisy_data = copy.deepcopy(self.data)
+        noisy_data["battery"]["sourceDbaAtReferenceDistance"] = 62.0
+        noisy_data["battery"]["referenceDistance_m"] = 7.0
+        noisy_data["battery"]["receiverTargetDba"] = 50.0
+        noisy_output = json.loads(powertrain_result_json(compare_powertrains(parse_powertrain_input(noisy_data))))
+        self.assertIsNotNone(noisy_output["taskResults"][0]["noise"])
+        validator.validate(noisy_output)
+
+        for mutate in (
+            lambda v: v.update(extra=True),
+            lambda v: v.update(operationalRelease=True),
+            lambda v: v.update(unresolvedHumanGateIds=v["unresolvedHumanGateIds"][:-1]),
+            lambda v: v["systemCapexByPath"].reverse(),
+            lambda v: v["taskResults"][0].update(batteryStorage=None),
+            lambda v: v["taskResults"][0].update(hydrogenStorage={"opening_kg": 0, "produced_kg": 0, "consumed_kg": 0, "closing_kg": 0}),
+            lambda v: v["taskResults"][1].update(hydrogenStorage=None),
+            lambda v: v["taskResults"][3].update(electricalRoundTripEfficiency=0.3),
+            lambda v: v["taskResults"][3].update(noise=None),
+            lambda v: v["taskResults"][0].update(findings=["UNKNOWN_FINDING"]),
+            lambda v: v["taskResults"][0].update(fuelConsumed_l=5.0),
+            lambda v: v["taskResults"][0].update(hydrogenProduced_kg=1.0),
+            lambda v: v["taskResults"][0].update(generatorOutput_kWh=2.0),
+            lambda v: v["taskResults"][1].update(fuelConsumed_l=1.0),
+            lambda v: v["taskResults"][1].update(findings=["MODELED"]),
+            lambda v: v["taskResults"][3].update(batteryDischarge_kWh=1.0),
+            lambda v: v["taskResults"][3].update(hydrogenConsumed_kg=0.5),
+        ):
+            changed = copy.deepcopy(output)
             mutate(changed)
             self.assertFalse(validator.is_valid(changed))
 

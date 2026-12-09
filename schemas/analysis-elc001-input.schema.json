@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-elc001-input.schema.json",
+  "title": "AN-ELC-001A synthetic 96 V / 30 kWh LFP electrical-thermal screen input",
+  "description": "Strict Draft 2020-12 interchange schema for AN-ELC-001A. Runtime additionally enforces peakLoadPower_W >= continuousLoadPower_W and load power <= V_oc^2 / (4 * R_int). All physical protection settings remain TBD.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-CTL-01" },
+    "analysisId": { "const": "AN-ELC-001A" },
+    "analysisType": { "const": "LFP_PACK_ELECTRICAL_THERMAL_SCREEN" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "syntheticNotice": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "scalar_si_electrical_thermal_rc_network" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "DI-BAT-V001" },
+        { "const": "DI-BAT-E001" },
+        { "const": "DI-BAT-C001" },
+        { "const": "DI-TRAC-P001" },
+        { "const": "DI-HYD-P001" },
+        { "const": "DI-THM-001" },
+        { "const": "SR-010" },
+        { "const": "SR-011" },
+        { "const": "SR-012" },
+        { "const": "SR-013" },
+        { "const": "SR-025" },
+        { "const": "HZ-007" },
+        { "const": "HZ-008" },
+        { "const": "HZ-009" },
+        { "const": "HZ-019" },
+        { "const": "IF-HV-001" },
+        { "const": "IF-HV-002" },
+        { "const": "IF-HV-003" },
+        { "const": "IF-HV-004" },
+        { "const": "IF-THM-001" }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack", "load", "prechargeAndBleed"],
+      "properties": {
+        "pack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "openCircuitVoltage_V",
+            "nominalEnergy_J",
+            "internalResistance_Ohm",
+            "packThermalMass_J_K",
+            "ambientTemperature_C"
+          ],
+          "properties": {
+            "openCircuitVoltage_V": { "$ref": "#/$defs/positiveVolts" },
+            "nominalEnergy_J": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "J" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "internalResistance_Ohm": { "$ref": "#/$defs/positiveOhms" },
+            "packThermalMass_J_K": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "J/K" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "ambientTemperature_C": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": -273.15 },
+                "unit": { "const": "degC" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            }
+          }
+        },
+        "load": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["continuousLoadPower_W", "peakLoadPower_W", "continuousDuration_s"],
+          "properties": {
+            "continuousLoadPower_W": { "$ref": "#/$defs/nonNegativeWatts" },
+            "peakLoadPower_W": { "$ref": "#/$defs/nonNegativeWatts" },
+            "continuousDuration_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "s" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            }
+          }
+        },
+        "prechargeAndBleed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "busCapacitance_F",
+            "prechargeResistance_Ohm",
+            "prechargeTargetFraction",
+            "bleedResistance_Ohm",
+            "initialBusVoltage_V",
+            "safeVoltageThreshold_V"
+          ],
+          "properties": {
+            "busCapacitance_F": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "F" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "prechargeResistance_Ohm": { "$ref": "#/$defs/positiveOhms" },
+            "prechargeTargetFraction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+                "unit": { "const": "1" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "bleedResistance_Ohm": { "$ref": "#/$defs/positiveOhms" },
+            "initialBusVoltage_V": { "$ref": "#/$defs/positiveVolts" },
+            "safeVoltageThreshold_V": { "$ref": "#/$defs/positiveVolts" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "DI-BAT-V001", "DI-BAT-E001", "DI-BAT-C001", "DI-TRAC-P001", "DI-HYD-P001", "DI-THM-001",
+              "SR-010", "SR-011", "SR-012", "SR-013", "SR-025",
+              "HZ-007", "HZ-008", "HZ-009", "HZ-019",
+              "IF-HV-001", "IF-HV-002", "IF-HV-003", "IF-HV-004", "IF-THM-001"
+            ]
+          }
+        }
+      }
+    },
+    "positiveVolts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "V" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "positiveOhms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "Ohm" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "nonNegativeWatts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "const": "W" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    }
+  }
+}

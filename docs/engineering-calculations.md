@@ -3,11 +3,17 @@
 
 ## Current scope and evidence boundary
 
-The repository currently contains one executable engineering-arithmetic slice: **AN-LC-001A**, a static longitudinal load-moment calculation using three synthetic point masses and two ideal level supports. It is partial, agent-authored, and **UNREVIEWED**; acceptance is **NOT_ASSESSED**, no physical validation was performed, and [LC-001](../hardware/ctl01/mechanical/load-case-register.csv) remains **TBD**.
+The repository contains five executable engineering-arithmetic slices under `oce analyze --case`:
 
-This calculation is not a stability rating, rated operating capacity calculation, operational pass/fail decision, structural verification, or fabrication release. It neither closes a hazard nor promotes the project out of Phase 0. Existing numeric design targets remain unvalidated concept inputs.
+- **`lc001` / `AN-LC-001A`** (default): static longitudinal load-moment calculation using three synthetic point masses and two ideal level supports ([AN-LC-001A](../hardware/ctl01/analysis/AN-LC-001A-static-longitudinal.md), partial unreviewed screen linked to `LC-001`).
+- **`lc002` / `AN-LC-002A`**: forward braking and dynamic longitudinal load-transfer screen separating supplied deceleration kinematics from the adhesion-limited deceleration bound ([AN-LC-002A](../hardware/ctl01/analysis/AN-LC-002A-forward-braking.md), partial unreviewed screen linked to `LC-002`).
+- **`lc003` / `AN-LC-003A`**: cross-slope combined tip-margin and single-drive asymmetric traction-fault screen with signed faulted-track force and explicit exclusion of skid-steer scrub resistance ([AN-LC-003A](../hardware/ctl01/analysis/AN-LC-003A-cross-slope-traction-fault.md), partial unreviewed screen linked to `LC-003`).
+- **`hydraulic` / `AN-HYD-001A`**: hydraulic concept power, single-pass volumetric-efficiency flow, cylinder force/speed envelope, and separated electric-motor vs hydraulic-oil thermal screen ([AN-HYD-001A](../hardware/ctl01/analysis/AN-HYD-001A-hydraulic-power-thermal.md), partial unreviewed hydraulic screen linked to `LC-004`, with no lift-arm structural FEA).
+- **`electrical-thermal` / `AN-ELC-001A`**: 96 V / 30 kWh LFP electrical-thermal screen using the lower stable physical quadratic root for pack current, exact finite-fraction precharge resistor energy, guarded bleed discharge time (`V_safe >= V_init -> 0.0 s`), and adiabatic $I^2R$ rise with `protectionSettingsStatus: "TBD"` ([AN-ELC-001A](../hardware/ctl01/analysis/AN-ELC-001A-electrical-thermal.md)).
 
-Read the complete model, hand arithmetic, uncertainties and exclusions in [AN-LC-001A](../hardware/ctl01/analysis/AN-LC-001A-static-longitudinal.md).
+Every slice is partial, agent-authored, and **UNREVIEWED**; acceptance is **NOT_ASSESSED**, no physical validation was performed, and all entries in [load-case-register.csv](../hardware/ctl01/mechanical/load-case-register.csv) remain **TBD**.
+
+These calculations are not stability ratings, rated operating capacity calculations, operational pass/fail decisions, structural verifications, protection settings, or fabrication releases. They neither close a hazard nor promote the project out of Phase 0. Existing numeric design targets remain unvalidated concept inputs.
 
 ## Run and reproduce
 
@@ -19,13 +25,17 @@ PYTHONPATH=src python3 -m open_construction_equipment analyze \
   --output-dir builds/analysis/lc001 --json
 ```
 
-The `--input` and `--output-dir` options have working defaults, so this is equivalent:
+The `--case`, `--input`, and `--output-dir` options have case-specific working defaults (`--case` defaults to `lc001` with unchanged byte-exact output):
 
 ```sh
 PYTHONPATH=src python3 -m open_construction_equipment analyze
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case lc002 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case lc003 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case hydraulic --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case electrical-thermal --json
 ```
 
-After a non-editable wheel installation, `oce analyze` uses the bundled example and also works outside the source checkout. The output is ignored `builds/analysis/lc001/result.json`. It contains total mass, combined CG/resultant location, support reactions, signed moments about both supports, signed static moment margins, resultant interval inclusion, and a carefully conditioned forward zero-static-margin payload boundary. The last item is an algebraic condition only, never an allowable or recommended payload.
+Passing an input file that does not match the selected `--case` fails closed with exit `2`. After a non-editable wheel installation, all five `oce analyze --case` modes use bundled synthetic SI examples and work outside the source checkout. Outputs go under ignored `builds/analysis/<case>/result.json`, and `--json` stdout matches the written `result.json` byte-for-byte.
 
 The result includes the full normalized input and its SHA-256 hash, `acceptanceStatus: NOT_ASSESSED`, `reviewStatus: UNREVIEWED`, `physicalValidationPerformed: false`, exclusions, and limitations. Deterministic JSON is emitted with sorted keys and no timestamps. The unified check runs it twice and compares output bytes.
 
@@ -33,7 +43,7 @@ Malformed input produces a controlled error and no traceback. Inputs use explici
 
 ## Validation and optional schema tooling
 
-[`schemas/engineering-analysis.schema.json`](../schemas/engineering-analysis.schema.json) is JSON Schema Draft 2020-12 for interchange. It describes status fields, exact stable analysis/trace IDs, units, and per-value synthetic provenance. Runtime loading and all calculations use only the Python standard library; **a JSON Schema package is optional and is not a runtime or test dependency**. The loader additionally enforces the cross-field requirement `frontX_m > rearX_m`.
+[`schemas/engineering-analysis.schema.json`](../schemas/engineering-analysis.schema.json) plus the eight strict Draft 2020-12 input/result schemas (`schemas/analysis-{lc002,lc003,hyd001,elc001}-{input,result}.schema.json`) cover interchange for all five `oce analyze` modes. They describe status fields, exact stable analysis/trace IDs, SI units, and per-value synthetic provenance. Runtime loading and all calculations use only the Python standard library; **a JSON Schema package is optional and is not a runtime or test dependency**. The loaders additionally enforce cross-field physical bounds (such as `frontX_m > rearX_m` and resistive power-transfer ceilings).
 
 If `jsonschema` is already available, the example and schema can be checked without changing runtime dependencies:
 
@@ -50,9 +60,9 @@ print('engineering-analysis schema and example: valid')
 PY
 ```
 
-`oce validate` strictly loads the analysis JSON as part of generic JSON counts. In a source checkout it additionally resolves every trace ID against the design-input, load-case, hazard, safety-requirement and interface records and confirms the LC-001 evidence reference remains partial/unreviewed/TBD. Package-resource validation checks the bundled input without claiming those absent source documents were reviewed.
+`oce validate` strictly loads all five synthetic analysis inputs and evaluates the four extended cases as part of generic JSON and semantic counts (`analysisInputsChecked` and `analysisTraceIdsChecked` remain isolated to `AN-LC-001A`; four isolated unit counters and `extendedAnalysisTraceIdsChecked` cover `AN-LC-002A`, `AN-LC-003A`, `AN-HYD-001A`, and `AN-ELC-001A`). In a source checkout it additionally resolves every trace ID against the canonical design-input, load-case, hazard, safety-requirement, and interface records and confirms `LC-001`–`LC-004` evidence references remain partial/unreviewed/`TBD`. Package-resource validation checks the bundled inputs without claiming those absent source documents were reviewed.
 
-For the synthetic example, the main numeric results are:
+For the default `AN-LC-001A` (`--case lc001`) synthetic example, the main numeric results are:
 
 | Quantity | Result |
 |---|---:|
@@ -63,6 +73,6 @@ For the synthetic example, the main numeric results are:
 | Minimum signed static moment margin | 12993.81125 N·m |
 | Forward zero-front-margin payload boundary at x = 1.55 m | 1946.66666666667 kg |
 
-These are outputs of hypothetical input geometry. They are not actual OCE-CTL-01 mass properties or limits, and the boundary is not a capacity result. See the analysis document for equations, support reactions, payload-boundary conditions, and all exclusions.
+These are outputs of hypothetical input geometry. They are not actual OCE-CTL-01 mass properties or limits, and the boundary is not a capacity result. See the five worked analysis documents under `hardware/ctl01/analysis/` (`AN-LC-001A`, `AN-LC-002A`, `AN-LC-003A`, `AN-HYD-001A`, and `AN-ELC-001A`) for full equations, worked numeric results, boundary conditions, and all exclusions.
 
 Software consistency checks do not establish physical correctness. Later calculations need independent hand review, source-controlled inputs with traceable provenance, documented uncertainty and acceptance criteria, and signed responsible engineering review before any physical use.

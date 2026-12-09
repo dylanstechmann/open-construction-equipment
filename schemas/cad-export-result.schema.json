@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/cad-export-result.schema.json",
+  "title": "OCE-CTL-01 / BUNKER-01 synthetic CAD export result",
+  "description": "Strict Draft 2020-12 output schema for `oce export-cad`. Pins the exact six generated synthetic artifact filenames, media types, SHA-256 digests, and non-zero byte sizes without executing external CAD/physics tools or authorizing fabrication.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sceneId",
+    "status",
+    "artifacts",
+    "externalToolExecutionPerformed",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "syntheticNotice"
+  ],
+  "properties": {
+    "sceneId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": false,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "scene.obj"
+                },
+                "mediaType": {
+                  "const": "model/obj"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "scene.mtl"
+                },
+                "mediaType": {
+                  "const": "model/mtl"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "blender_scene.py"
+                },
+                "mediaType": {
+                  "const": "text/x-python"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "ctl01_bunker_physics.xml"
+                },
+                "mediaType": {
+                  "const": "application/xml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "scene.scad"
+                },
+                "mediaType": {
+                  "const": "text/plain"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifact"
+            },
+            {
+              "properties": {
+                "filename": {
+                  "const": "scene_freecad.py"
+                },
+                "mediaType": {
+                  "const": "text/x-python"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "externalToolExecutionPerformed": {
+      "const": false
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "fabricationRelease": {
+      "const": false
+    },
+    "syntheticNotice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "mediaType",
+        "sha256",
+        "sizeBytes"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

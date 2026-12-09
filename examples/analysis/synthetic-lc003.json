@@ -1,0 +1,265 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-LC-003A",
+  "analysisType": "CROSS_SLOPE_AND_SINGLE_DRIVE_ASYMMETRIC_TRACTION_FAULT",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for software demonstration; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "coordinateConvention": "x_forward_y_left_z_up_m_right_handed",
+  "traceIds": [
+    "LC-003",
+    "DI-MASS-001",
+    "DI-ROC-001",
+    "DI-ENV-W001",
+    "DI-TRAC-P001",
+    "DI-DRV-001",
+    "SR-002",
+    "SR-004",
+    "SR-006",
+    "HZ-001",
+    "HZ-002",
+    "HZ-005",
+    "IF-MEC-001",
+    "IF-HV-002",
+    "IF-SAF-002"
+  ],
+  "inputs": {
+    "machine": {
+      "mass_kg": {
+        "value": 1600,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine mass for cross-slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-MASS-001"]
+        }
+      },
+      "cgX_m": {
+        "value": -0.15,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine longitudinal CG for cross-slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "IF-MEC-001"]
+        }
+      },
+      "cgY_m": {
+        "value": 0.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine lateral CG on centerline for screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ENV-W001"]
+        }
+      },
+      "cgZ_m": {
+        "value": 0.65,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored bare-machine CG height for slope tip screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-005"]
+        }
+      }
+    },
+    "attachment": {
+      "mass_kg": {
+        "value": 240,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment mass for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "SR-006"]
+        }
+      },
+      "cgX_m": {
+        "value": 1.05,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment longitudinal CG for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "SR-006"]
+        }
+      },
+      "cgY_m": {
+        "value": 0.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment lateral CG for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ENV-W001"]
+        }
+      },
+      "cgZ_m": {
+        "value": 0.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored attachment CG height for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-005"]
+        }
+      }
+    },
+    "payload": {
+      "mass_kg": {
+        "value": 180,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored payload mass for slope screening only; not a rated capacity claim and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ROC-001", "SR-006", "HZ-005"]
+        }
+      },
+      "cgX_m": {
+        "value": 1.55,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored payload longitudinal load center for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ROC-001"]
+        }
+      },
+      "cgY_m": {
+        "value": -0.05,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored slight lateral payload offset toward downhill side for screening only; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ROC-001", "HZ-005"]
+        }
+      },
+      "cgZ_m": {
+        "value": 1.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored payload CG height for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-005"]
+        }
+      }
+    },
+    "supports": {
+      "rearX_m": {
+        "value": -0.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored rear track support coordinate for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "IF-MEC-001"]
+        }
+      },
+      "frontX_m": {
+        "value": 0.8,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored front track support coordinate for slope screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "IF-MEC-001"]
+        }
+      },
+      "trackSupportHalfSpanY_m": {
+        "value": 0.6,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored track-support lateral half-span lever arm for tip and yaw screening only; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-ENV-W001", "IF-MEC-001"]
+        }
+      }
+    },
+    "slope": {
+      "longitudinalPitchAngle_rad": {
+        "value": 0.08726646259971647,
+        "unit": "rad",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 5 deg nose-uphill pitch expressed in SI radians for screening only; not a site slope and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-002", "HZ-005"]
+        }
+      },
+      "crossSlopeRollAngle_rad": {
+        "value": 0.13962634015954636,
+        "unit": "rad",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 8 deg cross-slope roll expressed in SI radians for screening only; not an operating limit and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-005"]
+        }
+      },
+      "lateralAdhesionCoefficient": {
+        "value": 0.55,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lateral track-ground adhesion coefficient for slide screening only; not terrain test data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "HZ-002", "IF-MEC-001"]
+        }
+      }
+    },
+    "tractionFault": {
+      "activeTrackForce_N": {
+        "value": 4500.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored forward drive force on the active track during single-drive fault screening; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-TRAC-P001", "DI-DRV-001", "SR-004", "IF-HV-002"]
+        }
+      },
+      "faultedTrackForce_N": {
+        "value": -1500.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored negative locked-drag braking force on the faulted track to screen asymmetric yaw moment; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-003", "DI-DRV-001", "SR-002", "SR-004", "HZ-001", "IF-SAF-002"]
+        }
+      }
+    }
+  }
+}

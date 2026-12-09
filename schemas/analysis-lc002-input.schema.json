@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-lc002-input.schema.json",
+  "title": "AN-LC-002A synthetic forward braking and dynamic load-transfer input",
+  "description": "Strict Draft 2020-12 interchange schema for AN-LC-002A. Speed is strictly SI m/s without unit conversion. Runtime additionally requires frontX_m > rearX_m and finite checked arithmetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-CTL-01" },
+    "analysisId": { "const": "AN-LC-002A" },
+    "analysisType": { "const": "DYNAMIC_FORWARD_BRAKING_LOAD_TRANSFER" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "syntheticNotice": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "x_forward_z_up_m_front_x_greater_than_rear_x" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "LC-002" },
+        { "const": "DI-MASS-001" },
+        { "const": "DI-ROC-001" },
+        { "const": "DI-SPD-001" },
+        { "const": "DI-BRK-001" },
+        { "const": "SR-003" },
+        { "const": "SR-006" },
+        { "const": "HZ-002" },
+        { "const": "HZ-005" },
+        { "const": "IF-MEC-001" },
+        { "const": "IF-MEC-002" },
+        { "const": "IF-MEC-003" },
+        { "const": "IF-MEC-004" },
+        { "const": "IF-HV-002" }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["machine", "attachment", "payload", "supports", "braking"],
+      "properties": {
+        "machine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mass_kg", "cgX_m", "cgZ_m"],
+          "properties": {
+            "mass_kg": { "$ref": "#/$defs/positiveMass" },
+            "cgX_m": { "$ref": "#/$defs/length" },
+            "cgZ_m": { "$ref": "#/$defs/positiveLength" }
+          }
+        },
+        "attachment": { "$ref": "#/$defs/pointMass2D" },
+        "payload": { "$ref": "#/$defs/pointMass2D" },
+        "supports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rearX_m", "frontX_m"],
+          "properties": {
+            "rearX_m": { "$ref": "#/$defs/length" },
+            "frontX_m": { "$ref": "#/$defs/length" }
+          }
+        },
+        "braking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initialSpeed_mps",
+            "suppliedDeceleration_mps2",
+            "reactionTime_s",
+            "adhesionCoefficient",
+            "gradeAngle_rad"
+          ],
+          "properties": {
+            "initialSpeed_mps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "minimum": 0 },
+                "unit": { "const": "m/s" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "suppliedDeceleration_mps2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "m/s^2" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "reactionTime_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "minimum": 0 },
+                "unit": { "const": "s" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "adhesionCoefficient": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "1" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            },
+            "gradeAngle_rad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": -1.5707963267948966,
+                  "exclusiveMaximum": 1.5707963267948966
+                },
+                "unit": { "const": "rad" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-002", "DI-MASS-001", "DI-ROC-001", "DI-SPD-001", "DI-BRK-001",
+              "SR-003", "SR-006", "HZ-002", "HZ-005",
+              "IF-MEC-001", "IF-MEC-002", "IF-MEC-003", "IF-MEC-004", "IF-HV-002"
+            ]
+          }
+        }
+      }
+    },
+    "mass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "const": "kg" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "positiveMass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "kg" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "const": "m" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "positiveLength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "m" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "pointMass2D": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "cgX_m", "cgZ_m"],
+      "properties": {
+        "mass_kg": { "$ref": "#/$defs/mass" },
+        "cgX_m": { "$ref": "#/$defs/length" },
+        "cgZ_m": { "$ref": "#/$defs/positiveLength" }
+      }
+    }
+  }
+}

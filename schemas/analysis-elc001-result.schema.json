@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-elc001-result.schema.json",
+  "title": "AN-ELC-001A synthetic 96 V / 30 kWh LFP electrical-thermal screen result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case electrical-thermal`. Enforces lower stable physical quadratic root current, exact finite-fraction precharge resistor energy, guarded bleed discharge time, and protectionSettingsStatus=TBD.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": { "const": "AN-ELC-001A" },
+    "analysisType": { "const": "LFP_PACK_ELECTRICAL_THERMAL_SCREEN" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "traceIds": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "DI-BAT-V001" },
+        { "const": "DI-BAT-E001" },
+        { "const": "DI-BAT-C001" },
+        { "const": "DI-TRAC-P001" },
+        { "const": "DI-HYD-P001" },
+        { "const": "DI-THM-001" },
+        { "const": "SR-010" },
+        { "const": "SR-011" },
+        { "const": "SR-012" },
+        { "const": "SR-013" },
+        { "const": "SR-025" },
+        { "const": "HZ-007" },
+        { "const": "HZ-008" },
+        { "const": "HZ-009" },
+        { "const": "HZ-019" },
+        { "const": "IF-HV-001" },
+        { "const": "IF-HV-002" },
+        { "const": "IF-HV-003" },
+        { "const": "IF-HV-004" },
+        { "const": "IF-THM-001" }
+      ]
+    },
+    "inputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "normalizedInput": { "$ref": "#/$defs/normalizedInput" },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentRootConvention",
+        "prechargeEnergyFormula",
+        "bleedThresholdGuard",
+        "physicalProtectionSettingsStatus"
+      ],
+      "properties": {
+        "currentRootConvention": { "$ref": "#/$defs/nonEmptyString" },
+        "prechargeEnergyFormula": { "$ref": "#/$defs/nonEmptyString" },
+        "bleedThresholdGuard": { "$ref": "#/$defs/nonEmptyString" },
+        "physicalProtectionSettingsStatus": { "const": "TBD" }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packBaseline",
+        "continuousLoad",
+        "peakLoad",
+        "continuousThermalScreen",
+        "precharge",
+        "bleedDischarge",
+        "protectionSettingsStatus"
+      ],
+      "properties": {
+        "packBaseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nominalCapacity_C", "nominalCapacity_Ah", "maximumResistivePowerTransfer_W"],
+          "properties": {
+            "nominalCapacity_C": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalCapacity_Ah": { "type": "number", "exclusiveMinimum": 0 },
+            "maximumResistivePowerTransfer_W": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "continuousLoad": { "$ref": "#/$defs/loadPoint" },
+        "peakLoad": { "$ref": "#/$defs/loadPoint" },
+        "continuousThermalScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "duration_s",
+            "jouleHeatEnergy_J",
+            "adiabaticTemperatureRise_K",
+            "adiabaticFinalTemperature_C",
+            "chemicalEnergyDrawn_J",
+            "nominalEnergyFractionDrawn"
+          ],
+          "properties": {
+            "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+            "jouleHeatEnergy_J": { "type": "number", "minimum": 0 },
+            "adiabaticTemperatureRise_K": { "type": "number", "minimum": 0 },
+            "adiabaticFinalTemperature_C": { "type": "number", "exclusiveMinimum": -273.15 },
+            "chemicalEnergyDrawn_J": { "type": "number", "minimum": 0 },
+            "nominalEnergyFractionDrawn": { "type": "number", "minimum": 0 }
+          }
+        },
+        "precharge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeConstant_s",
+            "targetVoltage_V",
+            "prechargeTime_s",
+            "exactResistorEnergy_J",
+            "capacitorStoredEnergy_J",
+            "sourceDeliveredEnergy_J",
+            "energyClosureResidual_J",
+            "peakInrushCurrent_A",
+            "peakResistorPower_W"
+          ],
+          "properties": {
+            "timeConstant_s": { "type": "number", "exclusiveMinimum": 0 },
+            "targetVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+            "prechargeTime_s": { "type": "number", "exclusiveMinimum": 0 },
+            "exactResistorEnergy_J": { "type": "number", "exclusiveMinimum": 0 },
+            "capacitorStoredEnergy_J": { "type": "number", "exclusiveMinimum": 0 },
+            "sourceDeliveredEnergy_J": { "type": "number", "exclusiveMinimum": 0 },
+            "energyClosureResidual_J": { "type": "number" },
+            "peakInrushCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+            "peakResistorPower_W": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "bleedDischarge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeConstant_s",
+            "alreadyAtOrBelowThreshold",
+            "dischargeTime_s",
+            "resistorEnergyDissipated_J",
+            "initialBleedCurrent_A",
+            "initialBleedPower_W"
+          ],
+          "properties": {
+            "timeConstant_s": { "type": "number", "exclusiveMinimum": 0 },
+            "alreadyAtOrBelowThreshold": { "type": "boolean" },
+            "dischargeTime_s": { "type": "number", "minimum": 0 },
+            "resistorEnergyDissipated_J": { "type": "number", "minimum": 0 },
+            "initialBleedCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+            "initialBleedPower_W": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "alreadyAtOrBelowThreshold": { "const": true },
+                "dischargeTime_s": { "const": 0 },
+                "resistorEnergyDissipated_J": { "const": 0 }
+              }
+            },
+            {
+              "properties": {
+                "alreadyAtOrBelowThreshold": { "const": false },
+                "dischargeTime_s": { "type": "number", "exclusiveMinimum": 0 },
+                "resistorEnergyDissipated_J": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          ]
+        },
+        "protectionSettingsStatus": { "const": "TBD" }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "$ref": "#/$defs/nonEmptyString" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "DI-BAT-V001", "DI-BAT-E001", "DI-BAT-C001", "DI-TRAC-P001", "DI-HYD-P001", "DI-THM-001",
+              "SR-010", "SR-011", "SR-012", "SR-013", "SR-025",
+              "HZ-007", "HZ-008", "HZ-009", "HZ-019",
+              "IF-HV-001", "IF-HV-002", "IF-HV-003", "IF-HV-004", "IF-THM-001"
+            ]
+          }
+        }
+      }
+    },
+    "quantityNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spdxLicenseIdentifier",
+        "schemaVersion",
+        "platform",
+        "analysisId",
+        "analysisType",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "syntheticNotice",
+        "unitSystem",
+        "coordinateConvention",
+        "traceIds",
+        "inputs"
+      ],
+      "properties": {
+        "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+        "schemaVersion": { "const": "1.0.0" },
+        "platform": { "const": "OCE-CTL-01" },
+        "analysisId": { "const": "AN-ELC-001A" },
+        "analysisType": { "const": "LFP_PACK_ELECTRICAL_THERMAL_SCREEN" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+        "unitSystem": { "const": "SI" },
+        "coordinateConvention": { "const": "scalar_si_electrical_thermal_rc_network" },
+        "traceIds": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": false,
+          "prefixItems": [
+            { "const": "DI-BAT-V001" },
+            { "const": "DI-BAT-E001" },
+            { "const": "DI-BAT-C001" },
+            { "const": "DI-TRAC-P001" },
+            { "const": "DI-HYD-P001" },
+            { "const": "DI-THM-001" },
+            { "const": "SR-010" },
+            { "const": "SR-011" },
+            { "const": "SR-012" },
+            { "const": "SR-013" },
+            { "const": "SR-025" },
+            { "const": "HZ-007" },
+            { "const": "HZ-008" },
+            { "const": "HZ-009" },
+            { "const": "HZ-019" },
+            { "const": "IF-HV-001" },
+            { "const": "IF-HV-002" },
+            { "const": "IF-HV-003" },
+            { "const": "IF-HV-004" },
+            { "const": "IF-THM-001" }
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pack", "load", "prechargeAndBleed"],
+          "properties": {
+            "pack": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "openCircuitVoltage_V",
+                "nominalEnergy_J",
+                "internalResistance_Ohm",
+                "packThermalMass_J_K",
+                "ambientTemperature_C"
+              ],
+              "properties": {
+                "openCircuitVoltage_V": { "$ref": "#/$defs/quantityNumber" },
+                "nominalEnergy_J": { "$ref": "#/$defs/quantityNumber" },
+                "internalResistance_Ohm": { "$ref": "#/$defs/quantityNumber" },
+                "packThermalMass_J_K": { "$ref": "#/$defs/quantityNumber" },
+                "ambientTemperature_C": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "load": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["continuousLoadPower_W", "peakLoadPower_W", "continuousDuration_s"],
+              "properties": {
+                "continuousLoadPower_W": { "$ref": "#/$defs/quantityNumber" },
+                "peakLoadPower_W": { "$ref": "#/$defs/quantityNumber" },
+                "continuousDuration_s": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "prechargeAndBleed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "busCapacitance_F",
+                "prechargeResistance_Ohm",
+                "prechargeTargetFraction",
+                "bleedResistance_Ohm",
+                "initialBusVoltage_V",
+                "safeVoltageThreshold_V"
+              ],
+              "properties": {
+                "busCapacitance_F": { "$ref": "#/$defs/quantityNumber" },
+                "prechargeResistance_Ohm": { "$ref": "#/$defs/quantityNumber" },
+                "prechargeTargetFraction": { "$ref": "#/$defs/quantityNumber" },
+                "bleedResistance_Ohm": { "$ref": "#/$defs/quantityNumber" },
+                "initialBusVoltage_V": { "$ref": "#/$defs/quantityNumber" },
+                "safeVoltageThreshold_V": { "$ref": "#/$defs/quantityNumber" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "loadPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loadPower_W",
+        "packCurrent_A",
+        "terminalVoltage_V",
+        "resistiveVoltageDrop_V",
+        "voltageDropFraction",
+        "jouleHeat_W",
+        "cRate_per_h",
+        "dischargeElectricalEfficiency"
+      ],
+      "properties": {
+        "loadPower_W": { "type": "number", "minimum": 0 },
+        "packCurrent_A": { "type": "number", "minimum": 0 },
+        "terminalVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+        "resistiveVoltageDrop_V": { "type": "number", "minimum": 0 },
+        "voltageDropFraction": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "jouleHeat_W": { "type": "number", "minimum": 0 },
+        "cRate_per_h": { "type": "number", "minimum": 0 },
+        "dischargeElectricalEfficiency": { "type": "number", "minimum": 0.5, "maximum": 1 }
+      }
+    }
+  }
+}

@@ -896,7 +896,7 @@ def build_fabrication_readiness(root: Path | str) -> dict[str, Any]:
     """Audit OpenSCAD concept sources, Wavefront OBJ mesh, and BG-001..015 gates purely in stdlib."""
     repo_root = Path(root)
     report = _build_report_core(repo_root)
-    errors = validate_fabrication_readiness(report, repo_root)
+    errors = validate_fabrication_readiness(report, repo_root, _expected=report)
     if errors:
         raise ConfigError("; ".join(errors))
     return report
@@ -1004,7 +1004,12 @@ def _validate_gates(report: dict[str, Any], errors: list[str]) -> None:
             errors.append(f"{expected_id}.construction_authorized must remain false")
 
 
-def validate_fabrication_readiness(report: dict[str, Any], root: Path | str) -> list[str]:
+def validate_fabrication_readiness(
+    report: dict[str, Any],
+    root: Path | str,
+    *,
+    _expected: dict[str, Any] | None = None,
+) -> list[str]:
     """Validate a fabrication-readiness/1 report against R0-R5 ceilings, gates, and source pins."""
     errors: list[str] = []
     if not isinstance(report, dict):
@@ -1042,11 +1047,14 @@ def validate_fabrication_readiness(report: dict[str, Any], root: Path | str) -> 
     _validate_gates(report, errors)
 
     repo_root = Path(root)
-    try:
-        expected = _build_report_core(repo_root)
-    except (ConfigError, OSError, ValueError, OverflowError) as exc:
-        errors.append(f"source checkout audit failed: {exc}")
-        return errors
+    if _expected is None:
+        try:
+            expected = _build_report_core(repo_root)
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"source checkout audit failed: {exc}")
+            return errors
+    else:
+        expected = _expected
 
     # Pin checks for .scad sources, synthetic-scene.json, quality-gates.csv, and scene.obj
     source_pins = report.get("source_pins")

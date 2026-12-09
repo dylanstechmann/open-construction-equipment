@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-lc003-input.schema.json",
+  "title": "AN-LC-003A synthetic cross-slope and single-drive asymmetric traction fault input",
+  "description": "Strict Draft 2020-12 interchange schema for AN-LC-003A. Supports signed faultedTrackForce_N including negative locked-drag braking, explicit trackSupportHalfSpanY_m lever arm, and SI radians/newtons.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-CTL-01" },
+    "analysisId": { "const": "AN-LC-003A" },
+    "analysisType": { "const": "CROSS_SLOPE_AND_SINGLE_DRIVE_ASYMMETRIC_TRACTION_FAULT" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "syntheticNotice": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "x_forward_y_left_z_up_m_right_handed" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "LC-003" },
+        { "const": "DI-MASS-001" },
+        { "const": "DI-ROC-001" },
+        { "const": "DI-ENV-W001" },
+        { "const": "DI-TRAC-P001" },
+        { "const": "DI-DRV-001" },
+        { "const": "SR-002" },
+        { "const": "SR-004" },
+        { "const": "SR-006" },
+        { "const": "HZ-001" },
+        { "const": "HZ-002" },
+        { "const": "HZ-005" },
+        { "const": "IF-MEC-001" },
+        { "const": "IF-HV-002" },
+        { "const": "IF-SAF-002" }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["machine", "attachment", "payload", "supports", "slope", "tractionFault"],
+      "properties": {
+        "machine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mass_kg", "cgX_m", "cgY_m", "cgZ_m"],
+          "properties": {
+            "mass_kg": { "$ref": "#/$defs/positiveMass" },
+            "cgX_m": { "$ref": "#/$defs/length" },
+            "cgY_m": { "$ref": "#/$defs/length" },
+            "cgZ_m": { "$ref": "#/$defs/positiveLength" }
+          }
+        },
+        "attachment": { "$ref": "#/$defs/pointMass3D" },
+        "payload": { "$ref": "#/$defs/pointMass3D" },
+        "supports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rearX_m", "frontX_m", "trackSupportHalfSpanY_m"],
+          "properties": {
+            "rearX_m": { "$ref": "#/$defs/length" },
+            "frontX_m": { "$ref": "#/$defs/length" },
+            "trackSupportHalfSpanY_m": { "$ref": "#/$defs/positiveLength" }
+          }
+        },
+        "slope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["longitudinalPitchAngle_rad", "crossSlopeRollAngle_rad", "lateralAdhesionCoefficient"],
+          "properties": {
+            "longitudinalPitchAngle_rad": { "$ref": "#/$defs/slopeAngle" },
+            "crossSlopeRollAngle_rad": { "$ref": "#/$defs/slopeAngle" },
+            "lateralAdhesionCoefficient": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "unit", "provenance"],
+              "properties": {
+                "value": { "type": "number", "exclusiveMinimum": 0 },
+                "unit": { "const": "1" },
+                "provenance": { "$ref": "#/$defs/provenance" }
+              }
+            }
+          }
+        },
+        "tractionFault": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["activeTrackForce_N", "faultedTrackForce_N"],
+          "properties": {
+            "activeTrackForce_N": { "$ref": "#/$defs/signedForce" },
+            "faultedTrackForce_N": { "$ref": "#/$defs/signedForce" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-003", "DI-MASS-001", "DI-ROC-001", "DI-ENV-W001", "DI-TRAC-P001", "DI-DRV-001",
+              "SR-002", "SR-004", "SR-006", "HZ-001", "HZ-002", "HZ-005",
+              "IF-MEC-001", "IF-HV-002", "IF-SAF-002"
+            ]
+          }
+        }
+      }
+    },
+    "mass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "const": "kg" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "positiveMass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "kg" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "const": "m" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "positiveLength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "const": "m" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "slopeAngle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": -1.5707963267948966,
+          "exclusiveMaximum": 1.5707963267948966
+        },
+        "unit": { "const": "rad" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "signedForce": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "const": "N" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "pointMass3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "cgX_m", "cgY_m", "cgZ_m"],
+      "properties": {
+        "mass_kg": { "$ref": "#/$defs/mass" },
+        "cgX_m": { "$ref": "#/$defs/length" },
+        "cgY_m": { "$ref": "#/$defs/length" },
+        "cgZ_m": { "$ref": "#/$defs/positiveLength" }
+      }
+    }
+  }
+}

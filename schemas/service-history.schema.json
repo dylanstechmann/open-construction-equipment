@@ -1,7 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/service-history.schema.json",
   "title": "Supplied OCE-CTL-01 service history",
+  "description": "Strict Draft 2020-12 interchange schema for OCE-CTL-01 supplied service histories. Runtime additionally enforces UTC-offset ISO-8601 timestamps, unique latest completion per service ID, non-future records, and monotonic operatingHours/useCount chronology.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "recordType",
     "platform",
@@ -12,6 +15,16 @@
     "events"
   ],
   "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "recordType": {
       "const": "OCE-CTL-01-service-history"
     },
@@ -19,11 +32,15 @@
       "const": "OCE-CTL-01"
     },
     "syntheticNotice": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "asOf": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "minLength": 1,
+      "pattern": "\\S"
     },
     "operatingHours": {
       "type": "number",
@@ -53,7 +70,9 @@
           },
           "completedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "operatingHours": {
             "type": "number",
@@ -65,7 +84,8 @@
           },
           "sourceRecordId": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "recordStatus": {
             "enum": [
@@ -87,15 +107,18 @@
           "operatingHours",
           "useCount"
         ],
-        "additionalProperties": true,
+        "additionalProperties": false,
         "properties": {
           "eventType": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "occurredAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "operatingHours": {
             "type": "number",
@@ -111,6 +134,5 @@
         }
       }
     }
-  },
-  "additionalProperties": true
+  }
 }

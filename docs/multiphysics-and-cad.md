@@ -21,10 +21,12 @@ actuator or an external CAD/physics application.
 ## Inputs and deterministic API
 
 - `examples/physics/synthetic-physics.json` conforms to
-  `schemas/physics-input.schema.json`.
+  `schemas/physics-input.schema.json`, and its output conforms to strict
+  `schemas/physics-result.schema.json`.
 - `examples/cad/synthetic-scene.json` conforms to
-  `schemas/cad-scene.schema.json`.
-- Both schemas use JSON Schema Draft 2020-12. The schemas are optional
+  `schemas/cad-scene.schema.json`, and its `result.json` manifest conforms to
+  strict `schemas/cad-export-result.schema.json`.
+- All four schemas use JSON Schema Draft 2020-12. The schemas are optional
   interchange checks; the Python parsers independently enforce exact keys,
   types, ranges, provenance, references, and cross-field rules.
 - `load_physics_input()` / `parse_physics_input()` and `load_cad_scene()` /

@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/portfolio-summary.schema.json",
+  "title": "open-construction-equipment acyclic portfolio summary receipt",
+  "description": "Strict Draft 2020-12 schema for docs/data/portfolio-summary.json. Records deterministic, concept-only repository invariants and acyclic SHA-256 + byte-size pins for offline Hub/portfolio consumption without timestamps, commit SHAs, or host paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "repository",
+    "package_version",
+    "status",
+    "simulation_only",
+    "synthetic",
+    "physical_validation_performed",
+    "construction_authorized",
+    "fabrication_release",
+    "operational_release",
+    "runtime_dependencies_count",
+    "scad_in_src_or_wheel",
+    "tracked_openscad_source_count",
+    "schema_inventory",
+    "analysis_cases",
+    "readiness_summary",
+    "settlement_007_summary",
+    "artifact_pins",
+    "acyclic_pin_policy",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/portfolio-summary/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "repository": {
+      "const": "open-construction-equipment"
+    },
+    "package_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "simulation_only": {
+      "const": true
+    },
+    "synthetic": {
+      "const": true
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "fabrication_release": {
+      "const": false
+    },
+    "operational_release": {
+      "const": false
+    },
+    "runtime_dependencies_count": {
+      "const": 0
+    },
+    "scad_in_src_or_wheel": {
+      "const": 0
+    },
+    "tracked_openscad_source_count": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "schema_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "strict_additional_properties_false"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "strict_additional_properties_false": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "analysis_cases": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/analysisCaseItem",
+          "properties": {
+            "case": {
+              "const": "lc001"
+            },
+            "analysis_id": {
+              "const": "AN-LC-001A"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/analysisCaseItem",
+          "properties": {
+            "case": {
+              "const": "lc002"
+            },
+            "analysis_id": {
+              "const": "AN-LC-002A"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/analysisCaseItem",
+          "properties": {
+            "case": {
+              "const": "lc003"
+            },
+            "analysis_id": {
+              "const": "AN-LC-003A"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/analysisCaseItem",
+          "properties": {
+            "case": {
+              "const": "hydraulic"
+            },
+            "analysis_id": {
+              "const": "AN-HYD-001A"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/analysisCaseItem",
+          "properties": {
+            "case": {
+              "const": "electrical-thermal"
+            },
+            "analysis_id": {
+              "const": "AN-ELC-001A"
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "readiness_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highest_concept_readiness_level",
+        "lifecycle_gates_met",
+        "lifecycle_gates_total",
+        "bunker_human_gates_resolved",
+        "bunker_human_gates_total"
+      ],
+      "properties": {
+        "highest_concept_readiness_level": {
+          "enum": [
+            "R0",
+            "R1"
+          ]
+        },
+        "lifecycle_gates_met": {
+          "const": 0
+        },
+        "lifecycle_gates_total": {
+          "const": 8
+        },
+        "bunker_human_gates_resolved": {
+          "const": 0
+        },
+        "bunker_human_gates_total": {
+          "const": 15
+        }
+      }
+    },
+    "settlement_007_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readiness",
+        "phase3_fab_bay_hours_per_week",
+        "tier_1_r3_printed",
+        "tier_2_total_mass_kg"
+      ],
+      "properties": {
+        "readiness": {
+          "const": "R0"
+        },
+        "phase3_fab_bay_hours_per_week": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "tier_1_r3_printed": {
+          "const": false
+        },
+        "tier_2_total_mass_kg": {
+          "const": null
+        }
+      }
+    },
+    "artifact_pins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs/.nojekyll",
+        "docs/data/explorer-bundle.json",
+        "docs/index.html",
+        "examples/fabrication-readiness/readiness.json",
+        "examples/settlement-001/contribution.json",
+        "examples/settlement-002/contribution.json",
+        "examples/settlement-003/operations-contribution.json",
+        "examples/settlement-004/operations-contribution.json",
+        "examples/settlement-005/operations-contribution.json",
+        "examples/settlement-006/operations-contribution.json",
+        "examples/settlement-007/operations-contribution.json",
+        "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json"
+      ],
+      "properties": {
+        "docs/.nojekyll": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "docs/data/explorer-bundle.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "docs/index.html": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/fabrication-readiness/readiness.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-001/contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-002/contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-003/operations-contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-004/operations-contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-005/operations-contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-006/operations-contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-007/operations-contribution.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json": {
+          "$ref": "#/$defs/artifactPin"
+        }
+      }
+    },
+    "acyclic_pin_policy": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifactPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "size_bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "analysisCaseItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case",
+        "analysis_id",
+        "acceptance_status",
+        "review_status",
+        "trace_id_count",
+        "input_sha256"
+      ],
+      "properties": {
+        "case": {
+          "enum": [
+            "lc001",
+            "lc002",
+            "lc003",
+            "hydraulic",
+            "electrical-thermal"
+          ]
+        },
+        "analysis_id": {
+          "enum": [
+            "AN-LC-001A",
+            "AN-LC-002A",
+            "AN-LC-003A",
+            "AN-HYD-001A",
+            "AN-ELC-001A"
+          ]
+        },
+        "acceptance_status": {
+          "const": "NOT_ASSESSED"
+        },
+        "review_status": {
+          "const": "UNREVIEWED"
+        },
+        "trace_id_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

@@ -13,15 +13,54 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from typing import Any
 import venv
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+PACKAGE_VALIDATION_UNIT_COUNTERS = (
+    "analysisInputsChecked",
+    "analysisLc002InputsChecked",
+    "analysisLc003InputsChecked",
+    "analysisHydraulicInputsChecked",
+    "analysisElectricalThermalInputsChecked",
+    "bunkerInputsChecked",
+    "physicsInputsChecked",
+    "cadScenesChecked",
+    "powertrainInputsChecked",
+    "geohazardScreenInputsChecked",
+    "geohazardAdaptInputsChecked",
+    "economicsInputsChecked",
+    "operatingHandoffInputsChecked",
+    "robotInterfacesChecked",
+    "operatingCyclesChecked",
+    "agricultureSupportChecked",
+    "gateEvidenceLedgerChecked",
+    "settlementContributionChecked",
+    "fabScheduleChecked",
+    "settlementMultisiteChecked",
+    "implementMatrixChecked",
+    "settlementOperationsChecked",
+    "capIncFabPlanChecked",
+    "settlement004Checked",
+    "settlement005Checked",
+    "capIncFabPlanV2Checked",
+    "settlement006Checked",
+    "workshopGanttV1Checked",
+    "settlement007Checked",
+    "workshopCampaignBomV1Checked",
+)
+
+
+def _run_raw(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    print("+", " ".join(map(str, command)), flush=True)
+    return subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False)
+
 
 def _run(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> str:
-    print("+", " ".join(map(str, command)), flush=True)
-    result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False)
+    result = _run_raw(command, cwd=cwd, env=env)
     if result.returncode:
         print(result.stdout, file=sys.stderr)
         print(result.stderr, file=sys.stderr)
@@ -44,10 +83,174 @@ def _build_tools() -> str | None:
     return version
 
 
-def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) -> None:
-    """Exercise all five v0.5.0 commands, including both site modes."""
+def expected_wheel_data_files(repo_root: Path = ROOT) -> list[tuple[str, Path]]:
+    """Expand every [tool.setuptools.data-files] entry declared in pyproject.toml."""
+
+    with (repo_root / "pyproject.toml").open("rb") as handle:
+        project = tomllib.load(handle)
+    entries: list[tuple[str, Path]] = []
+    for destination, patterns in project["tool"]["setuptools"]["data-files"].items():
+        for pattern in patterns:
+            matches = sorted(path for path in repo_root.glob(pattern) if path.is_file())
+            if not matches:
+                raise RuntimeError(f"pyproject.toml data-files pattern matched nothing: {pattern}")
+            for source_path in matches:
+                entries.append((f"{destination}/{source_path.name}", source_path))
+    return entries
+
+
+def check_wheel_archive(wheel: Path, repo_root: Path = ROOT) -> None:
+    """Verify wheel licenses, zero .scad entries, and complete shared data-files."""
+
+    with zipfile.ZipFile(wheel) as archive:
+        names = set(archive.namelist())
+        scad_members = sorted(name for name in names if name.lower().endswith(".scad"))
+        if scad_members:
+            raise RuntimeError(f"wheel must contain 0 .scad entries, found: {', '.join(scad_members)}")
+        docs_members = sorted(name for name in names if "/docs/" in name or name.startswith("docs/"))
+        if docs_members:
+            raise RuntimeError(f"wheel must contain 0 docs/ entries, found: {', '.join(docs_members)}")
+        license_dirs = {
+            name.split(".dist-info/licenses/")[0] + ".dist-info/licenses"
+            for name in names
+            if ".dist-info/licenses/" in name
+        }
+        if len(license_dirs) != 1:
+            raise RuntimeError("wheel lacks one conventional dist-info/licenses directory")
+        license_dir = license_dirs.pop()
+        for relative in (
+            "LICENSE", "NOTICE.md", "LICENSES/Apache-2.0.txt",
+            "LICENSES/CERN-OHL-S-2.0.txt", "LICENSES/CC-BY-SA-4.0.txt",
+        ):
+            member = f"{license_dir}/{relative}"
+            if member not in names or archive.read(member) != (repo_root / relative).read_bytes():
+                raise RuntimeError(f"wheel license payload missing or stale: {relative}")
+        data_dirs = {
+            name.split(".data/data/")[0] + ".data/data"
+            for name in names
+            if ".data/data/" in name
+        }
+        if len(data_dirs) != 1:
+            raise RuntimeError("wheel lacks one conventional .data/data directory")
+        data_prefix = data_dirs.pop()
+        for relative_dest, source_path in expected_wheel_data_files(repo_root):
+            member = f"{data_prefix}/{relative_dest}"
+            if member not in names:
+                raise RuntimeError(f"wheel lacks declared data-file: {relative_dest}")
+            if archive.read(member) != source_path.read_bytes():
+                raise RuntimeError(f"wheel data-file payload differs from source: {relative_dest}")
+
+
+def check_package_validation(validation: dict[str, Any]) -> None:
+    """Verify every package-scoped validation flag and counter."""
+
+    if (validation["status"] != "passed"
+            or validation["validationScope"] != "package-resources"
+            or validation["fullRepositoryValidation"]
+            or validation["bunkerCadGeometryChecked"]
+            or validation["fabricationReadinessChecked"] != 0
+            or validation["explorerArtifactsChecked"] != 0
+            or validation["portfolioSummaryChecked"] != 0
+            or validation.get("jsonFilesChecked", 0) <= 0
+            or validation.get("csvFilesChecked", 0) <= 0
+            or validation["errors"]):
+        raise RuntimeError(f"installed package validation has wrong result/scope: {validation}")
+    missing_or_wrong = [
+        counter for counter in PACKAGE_VALIDATION_UNIT_COUNTERS if validation.get(counter) != 1
+    ]
+    if missing_or_wrong:
+        raise RuntimeError(
+            f"installed package validation did not pass every unit counter: {', '.join(missing_or_wrong)}"
+        )
+    expected_counts = {
+        "serviceIdsChecked": 20,
+        "analysisTraceIdsChecked": 9,
+        "extendedAnalysisTraceIdsChecked": 69,
+        "bunkerWorkPackagesChecked": 22,
+        "bunkerGatesChecked": 15,
+        "bunkerFleetEntriesChecked": 8,
+    }
+    for key, expected in expected_counts.items():
+        if validation.get(key) != expected:
+            raise RuntimeError(f"installed package validation counter {key}={validation.get(key)}, expected {expected}")
+
+
+def _check_powertrain_closures(powertrain: dict[str, Any]) -> None:
+    for task in powertrain["taskResults"]:
+        path_name = task["path"]
+        req, served, unserved = (
+            task["requiredElectricalEnergy_kWh"],
+            task["servedEnergy_kWh"],
+            task["unservedEnergy_kWh"],
+        )
+        energy_tol = max(1e-9, 1e-12 * max(req, served, unserved))
+        if any(value < 0 for value in (req, served, unserved)) or abs(served + unserved - req) > energy_tol:
+            raise RuntimeError(f"installed powertrain energy closure failed: {task['taskId']} {path_name}")
+        source_flows = (
+            task["solarDirect_kWh"],
+            task["batteryDischarge_kWh"],
+            task["hydrogenElectricalOutput_kWh"],
+            task["generatorOutput_kWh"],
+        )
+        source_tol = max(1e-9, 1e-12 * max(served, sum(source_flows)))
+        if any(flow < 0 for flow in source_flows) or abs(sum(source_flows) - served) > source_tol:
+            raise RuntimeError(f"installed powertrain source balance failed: {task['taskId']} {path_name}")
+        stock = task["batteryStorage"]
+        if path_name in {"BATTERY_LFP", "SOLAR_H2_PEMFC", "SOLAR_H2_ICE"}:
+            if not isinstance(stock, dict):
+                raise RuntimeError(f"installed powertrain missing batteryStorage: {task['taskId']} {path_name}")
+            stock_values = (
+                stock["opening_kWh"], stock["chargingInput_kWh"],
+                stock["conversionLoss_kWh"], stock["closing_kWh"],
+            )
+            residual = (
+                stock["opening_kWh"] + stock["chargingInput_kWh"] - task["batteryDischarge_kWh"]
+                - stock["conversionLoss_kWh"] - stock["closing_kWh"]
+            )
+            scale = max(stock["opening_kWh"], stock["closing_kWh"], stock["chargingInput_kWh"], task["batteryDischarge_kWh"])
+            if any(value < 0 for value in stock_values) or abs(residual) > max(1e-9, 1e-12 * scale):
+                raise RuntimeError(f"installed powertrain battery closure failed: {task['taskId']} {path_name}")
+        elif stock is not None:
+            raise RuntimeError(f"installed powertrain unexpected batteryStorage: {task['taskId']} {path_name}")
+        h2_stock = task["hydrogenStorage"]
+        if path_name in {"SOLAR_H2_PEMFC", "SOLAR_H2_ICE"}:
+            if not isinstance(h2_stock, dict):
+                raise RuntimeError(f"installed powertrain missing hydrogenStorage: {task['taskId']} {path_name}")
+            h2_values = (
+                h2_stock["opening_kg"], h2_stock["produced_kg"],
+                h2_stock["consumed_kg"], h2_stock["closing_kg"],
+            )
+            h2_scale = max(*h2_values, task["hydrogenProduced_kg"], task["hydrogenConsumed_kg"])
+            h2_tol = max(1e-9, 1e-12 * h2_scale)
+            h2_residual = h2_stock["opening_kg"] + h2_stock["produced_kg"] - h2_stock["consumed_kg"] - h2_stock["closing_kg"]
+            if (any(value < 0 for value in h2_values)
+                    or abs(h2_stock["produced_kg"] - task["hydrogenProduced_kg"]) > h2_tol
+                    or abs(h2_stock["consumed_kg"] - task["hydrogenConsumed_kg"]) > h2_tol
+                    or abs(h2_residual) > h2_tol):
+                raise RuntimeError(f"installed powertrain hydrogen closure failed: {task['taskId']} {path_name}")
+        elif h2_stock is not None:
+            raise RuntimeError(f"installed powertrain unexpected hydrogenStorage: {task['taskId']} {path_name}")
+        collected = task["solarCollected_kWh"]
+        solar_uses = (
+            task["solarDirect_kWh"],
+            stock["chargingInput_kWh"] if stock is not None else 0.0,
+            task["hydrogenSolarInput_kWh"],
+            task["solarCurtailed_kWh"],
+        )
+        if collected < 0 or any(flow < 0 for flow in solar_uses) or abs(sum(solar_uses) - collected) > max(1e-9, 1e-12 * collected):
+            raise RuntimeError(f"installed powertrain solar balance failed: {task['taskId']} {path_name}")
+
+
+def check_installed_new_commands(
+    run_dir: Path, oce: Path, env: dict[str, str], *, repo_root: Path = ROOT,
+) -> None:
+    """Exercise all v0.5.0, operations, and settlement-001..007 wheel commands."""
 
     commands = (
+        (("analyze", "--case", "lc002"), "builds/analysis/lc002/result.json"),
+        (("analyze", "--case", "lc003"), "builds/analysis/lc003/result.json"),
+        (("analyze", "--case", "hydraulic"), "builds/analysis/hydraulic/result.json"),
+        (("analyze", "--case", "electrical-thermal"), "builds/analysis/electrical-thermal/result.json"),
         (("physics",), "builds/physics/result.json"),
         (("export-cad",), "builds/cad/result.json"),
         (("powertrain",), "builds/powertrain/result.json"),
@@ -57,8 +260,22 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
         (("operating-handoff",), "builds/operating-handoff/result.json"),
         (("robot-interfaces",), "builds/robot-interfaces/result.json"),
         (("operating-cycles",), "builds/operating-cycles/result.json"),
+        (("agriculture-support",), "builds/agriculture-support/result.json"),
+        (("settlement",), "builds/settlement-001/result.json"),
+        (("fab-schedule",), "builds/fab-schedule/result.json"),
+        (("settlement-multisite",), "builds/settlement-002/result.json"),
+        (("implement-matrix",), "builds/implement-matrix/result.json"),
+        (("emit-settlement-003",), "builds/settlement-003/result.json"),
+        (("cap-inc-fab-plan",), "builds/cap-inc-fab-plan/result.json"),
+        (("emit-settlement-004",), "builds/settlement-004/result.json"),
+        (("emit-settlement-005",), "builds/settlement-005/result.json"),
+        (("cap-inc-fab-plan-v2",), "builds/cap-inc-fab-plan-v2/result.json"),
+        (("emit-settlement-006",), "builds/settlement-006/result.json"),
+        (("workshop-gantt-v1",), "builds/workshop-gantt-v1/result.json"),
+        (("emit-settlement-007",), "builds/settlement-007/result.json"),
+        (("workshop-campaign-bom-v1",), "builds/workshop-campaign-bom-v1/result.json"),
     )
-    reports = {}
+    reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:
         report_text = _run([str(oce), *arguments, "--json"], cwd=run_dir, env=env)
         result_path = run_dir / relative_result
@@ -66,6 +283,18 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
             raise RuntimeError(f"installed {arguments[0]} result.json does not match stdout")
         reports[arguments] = json.loads(report_text)
     cad = reports[("export-cad",)]
+    for case_name, expected_id in (
+        ("lc002", "AN-LC-002A"),
+        ("lc003", "AN-LC-003A"),
+        ("hydraulic", "AN-HYD-001A"),
+        ("electrical-thermal", "AN-ELC-001A"),
+    ):
+        report = reports[("analyze", "--case", case_name)]
+        if (report["analysisId"] != expected_id
+                or report["acceptanceStatus"] != "NOT_ASSESSED"
+                or report["reviewStatus"] != "UNREVIEWED"
+                or report["physicalValidationPerformed"]):
+            raise RuntimeError(f"installed analyze --case {case_name} has invalid identity/status")
     cad_dir = run_dir / "builds/cad"
     expected = (
         "scene.obj", "scene.mtl", "blender_scene.py", "ctl01_bunker_physics.xml",
@@ -79,6 +308,7 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
             raise RuntimeError(f"installed CAD artifact hash/size mismatch: {artifact['filename']}")
     if "mtllib scene.mtl\n" not in (cad_dir / "scene.obj").read_text(encoding="utf-8"):
         raise RuntimeError("installed CAD OBJ lacks its scene.mtl reference")
+    _check_powertrain_closures(reports[("powertrain",)])
     screen = reports[("site", "--mode", "screen")]
     adapt = reports[("site", "--mode", "adapt")]
     if screen["purchaseRecommendationMade"] or adapt["constructionAuthorized"]:
@@ -98,8 +328,52 @@ def check_installed_new_commands(run_dir: Path, oce: Path, env: dict[str, str]) 
             or reports[("operating-cycles",)]["one_time_construction_energy_included"]
             or reports[("operating-cycles",)]["human_gate_rollup"]["human_gates_resolved"] != 0):
         raise RuntimeError("installed operating-cycles violated separation, authorization, or gate boundaries")
-    print("Installed v0.5.0 commands: physics, export-cad, powertrain, site screen/adapt, economics, "
-          "operating-handoff, robot-interfaces, operating-cycles passed")
+    agriculture = reports[("agriculture-support",)]
+    if (agriculture["simulation_only"] is not True
+            or agriculture["physical_operation_authorized"]
+            or agriculture["agronomic_claim_allowed"]
+            or agriculture["construction_authorized"]
+            or agriculture["human_gate_rollup"]["human_gates_resolved"] != 0):
+        raise RuntimeError("installed agriculture-support violated simulation, gate, or non-authorization boundaries")
+    committed_matches = (
+        ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
+        ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
+        ("builds/settlement-002/fab-schedule.json", "examples/settlement-002/fab-schedule.json"),
+        ("builds/settlement-002/contribution.json", "examples/settlement-002/contribution.json"),
+        ("builds/implement-matrix/result.json", "examples/settlement-003/implement-matrix.json"),
+        ("builds/settlement-003/result.json", "examples/settlement-003/operations-contribution.json"),
+        ("builds/settlement-003/implement-matrix.json", "examples/settlement-003/implement-matrix.json"),
+        ("builds/cap-inc-fab-plan/result.json", "examples/settlement-004/cap-inc-fab-plan.json"),
+        ("builds/settlement-004/result.json", "examples/settlement-004/operations-contribution.json"),
+        ("builds/settlement-004/cap-inc-fab-plan.json", "examples/settlement-004/cap-inc-fab-plan.json"),
+        ("builds/settlement-005/result.json", "examples/settlement-005/operations-contribution.json"),
+        ("builds/cap-inc-fab-plan-v2/result.json", "examples/settlement-005/cap-inc-fab-plan-v2.json"),
+        ("builds/settlement-006/result.json", "examples/settlement-006/operations-contribution.json"),
+        ("builds/workshop-gantt-v1/result.json", "examples/settlement-006/workshop-gantt-and-power-profile.json"),
+        ("builds/settlement-007/result.json", "examples/settlement-007/operations-contribution.json"),
+        ("builds/workshop-campaign-bom-v1/result.json", "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json"),
+    )
+    for produced_rel, committed_rel in committed_matches:
+        if (run_dir / produced_rel).read_bytes() != (repo_root / committed_rel).read_bytes():
+            raise RuntimeError(f"installed output {produced_rel} drifted from {committed_rel}")
+    for source_only_args in (
+        ("fab-readiness", "--json"),
+        ("fab-readiness", "--check"),
+        ("build-explorer", "--json"),
+        ("build-explorer", "--check"),
+        ("portfolio-summary", "--json"),
+        ("portfolio-summary", "--check"),
+    ):
+        fail_result = _run_raw([str(oce), *source_only_args], cwd=run_dir, env=env)
+        if fail_result.returncode != 2 or "ERROR:" not in fail_result.stderr or "Traceback" in fail_result.stderr:
+            raise RuntimeError(
+                f"installed {' '.join(source_only_args)} did not fail closed with exit 2 outside a source checkout: "
+                f"rc={fail_result.returncode}, stderr={fail_result.stderr!r}"
+            )
+        if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
+            raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
+    print("Installed extended commands: all wheel-runnable commands passed; "
+          "fab-readiness, build-explorer, and portfolio-summary failed closed with exit 2 (0 .scad and 0 docs/ in wheel)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -133,50 +407,7 @@ def main(argv: list[str] | None = None) -> int:
         if len(wheels) != 1:
             raise RuntimeError(f"expected one wheel, found {len(wheels)}")
         wheel = wheels[0]
-        with zipfile.ZipFile(wheel) as archive:
-            names = set(archive.namelist())
-            license_dirs = {name.split(".dist-info/licenses/")[0] + ".dist-info/licenses"
-                            for name in names if ".dist-info/licenses/" in name}
-            if len(license_dirs) != 1:
-                raise RuntimeError("wheel lacks one conventional dist-info/licenses directory")
-            license_dir = license_dirs.pop()
-            for relative in ("LICENSE", "NOTICE.md", "LICENSES/Apache-2.0.txt",
-                             "LICENSES/CERN-OHL-S-2.0.txt", "LICENSES/CC-BY-SA-4.0.txt"):
-                member = f"{license_dir}/{relative}"
-                if member not in names or archive.read(member) != (ROOT / relative).read_bytes():
-                    raise RuntimeError(f"wheel license payload missing or stale: {relative}")
-            if not any(name.endswith(".data/data/share/open-construction-equipment/configs/ctl01.simulation.json")
-                       for name in names):
-                raise RuntimeError("wheel lacks installed shared simulation data")
-            if not any(name.endswith(".data/data/share/open-construction-equipment/examples/analysis/synthetic-lc001.json")
-                       for name in names):
-                raise RuntimeError("wheel lacks installed synthetic analysis input")
-            required_bunker_data = (
-                "examples/bunker/synthetic-bunker01.json",
-                "examples/bunker/synthetic-bunker01-multilevel.json",
-                "projects/bunker01/construction/work-breakdown.csv",
-                "projects/bunker01/construction/quality-gates.csv",
-                "projects/bunker01/construction/fleet-register.csv",
-                "projects/bunker01/construction/robot-interface-register.csv",
-                "projects/bunker01/site-inputs.json",
-            )
-            for relative in required_bunker_data:
-                suffix = f".data/data/share/open-construction-equipment/{relative}"
-                if not any(name.endswith(suffix) for name in names):
-                    raise RuntimeError(f"wheel lacks installed BUNKER-01 resource: {relative}")
-            required_v050_data = (
-                "examples/physics/synthetic-physics.json",
-                "examples/cad/synthetic-scene.json",
-                "examples/powertrain/synthetic-microgrid.json",
-                "examples/geohazard/synthetic-screen.json",
-                "examples/geohazard/synthetic-adapt.json",
-                "examples/economics/synthetic-pathways.json",
-                "examples/operations/synthetic-operating-handoff.json",
-            )
-            for relative in required_v050_data:
-                suffix = f".data/data/share/open-construction-equipment/{relative}"
-                if not any(name.endswith(suffix) for name in names):
-                    raise RuntimeError(f"wheel lacks installed v0.5.0 resource: {relative}")
+        check_wheel_archive(wheel, ROOT)
         target = work / "venv"
         venv.EnvBuilder(with_pip=False, clear=True, symlinks=True).create(target)
         python = target / "bin/python"
@@ -189,14 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         installed_env = env.copy()
         installed_env.pop("PYTHONPATH", None)
         validation = json.loads(_run([str(oce), "validate", "--json"], cwd=run_dir, env=installed_env))
-        if validation["status"] != "passed" or validation["validationScope"] != "package-resources" or validation["fullRepositoryValidation"]:
-            raise RuntimeError(f"installed package validation has wrong result/scope: {validation}")
-        new_counters = (
-            "physicsInputsChecked", "cadScenesChecked", "powertrainInputsChecked",
-            "geohazardScreenInputsChecked", "geohazardAdaptInputsChecked", "economicsInputsChecked",
-        )
-        if any(validation.get(counter) != 1 for counter in new_counters):
-            raise RuntimeError(f"installed package validation did not check every v0.5.0 input: {validation}")
+        check_package_validation(validation)
         simulation = json.loads(_run([str(oce), "simulate", "--json"], cwd=run_dir, env=installed_env))
         if simulation["status"] != "succeeded":
             raise RuntimeError(f"installed default simulation failed: {simulation['finalReasons']}")
@@ -215,13 +439,14 @@ def main(argv: list[str] | None = None) -> int:
                 or bunker["readinessStatus"] != "BLOCKED_UNRESOLVED_HUMAN_GATES"
                 or len(bunker["unresolvedGateIds"]) != 15):
             raise RuntimeError(f"installed bunker plan has wrong identity/status: {bunker}")
-        bunker_json = run_dir / "builds/bunker01/result.json"
-        bunker_svg = run_dir / "builds/bunker01/schedule.svg"
+        bunker_dir = run_dir / "builds/bunker01"
+        bunker_json = bunker_dir / "result.json"
+        bunker_svg = bunker_dir / "schedule.svg"
         if not bunker_json.is_file() or json.loads(bunker_json.read_text(encoding="utf-8")) != bunker:
             raise RuntimeError("installed bunker planner did not write matching deterministic JSON")
         if not bunker_svg.is_file() or "SYNTHETIC PLAN — CONSTRUCTION BLOCKED" not in bunker_svg.read_text(encoding="utf-8"):
             raise RuntimeError("installed bunker planner did not write blocked schedule SVG")
-        bunker_energy_path = run_dir / "builds/bunker01/construction-energy.json"
+        bunker_energy_path = bunker_dir / "construction-energy.json"
         if not bunker_energy_path.is_file():
             raise RuntimeError("installed bunker planner did not write construction-energy JSON")
         bunker_energy = json.loads(bunker_energy_path.read_text(encoding="utf-8"))
@@ -232,7 +457,6 @@ def main(argv: list[str] | None = None) -> int:
                 or any(row["electricEnergy_kWh"] is not None for row in unknown_packages + unknown_fleet)
                 or bunker_energy["habitatDailyOperatingDemandIncluded"]):
             raise RuntimeError("installed bunker construction-energy export has invalid coverage or scope")
-        bunker_dir = run_dir / "builds/bunker01"
         manifest = json.loads((bunker_dir / "component-manifest.json").read_text(encoding="utf-8"))
         unknown_ids = sorted(row["packageId"] for row in unknown_packages) + [
             row["fleetId"] for row in unknown_fleet
@@ -262,13 +486,28 @@ def main(argv: list[str] | None = None) -> int:
                 or multilevel["habitable"] or not multilevel["nonHabitable"]
                 or not multilevel["constructionBlocked"]):
             raise RuntimeError("installed bunker multilevel resources have invalid coverage or scope")
+        _run([str(oce), "bunker", "--gate-evidence-ledger", "--json"], cwd=run_dir, env=installed_env)
+        gate_ledger = json.loads((bunker_dir / "gate-evidence-ledger.json").read_text(encoding="utf-8"))
+        if (gate_ledger["schema"] != "open-construction-equipment/bunker-gate-evidence-ledger/1"
+                or gate_ledger["construction_authorized"]
+                or gate_ledger["physical_validation_performed"]
+                or gate_ledger["acceptance_performed"]
+                or gate_ledger["human_gates_total"] != 15
+                or gate_ledger["human_gates_resolved"] != 0
+                or not gate_ledger["all_human_gates_unresolved"]):
+            raise RuntimeError("installed bunker gate-evidence ledger has invalid coverage or status")
+        compared = json.loads(
+            _run([str(oce), "compare-bunker-schedule", str(bunker_json)], cwd=run_dir, env=installed_env)
+        )
+        if not compared["graphMatches"]:
+            raise RuntimeError("installed compare-bunker-schedule failed on default BUNKER-01 result")
         maintenance = json.loads(_run([str(oce), "maintenance", "--json"], cwd=run_dir, env=installed_env))
         if maintenance["summary"]["total"] != 20:
             raise RuntimeError("installed maintenance data is incomplete")
         bom = json.loads(_run([str(oce), "bom", "--json"], cwd=run_dir, env=installed_env))
         if bom["itemCount"] != 63:
             raise RuntimeError("installed BOM data is incomplete")
-        check_installed_new_commands(run_dir, oce, installed_env)
+        check_installed_new_commands(run_dir, oce, installed_env, repo_root=ROOT)
         _run([str(python), "-c",
               "import importlib.util; assert all(importlib.util.find_spec(name) is None "
               "for name in ('cadquery', 'mujoco', 'jsonschema'))"],
@@ -283,8 +522,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Installed BUNKER-01: {bunker['schedule']['syntheticDurationHours']:g} synthetic h; "
               f"{bunker['energy']['modeledOnlyElectricEnergy_kWh']:g} modeled-only kWh; construction BLOCKED")
         print(f"Installed maintenance/BOM: {maintenance['summary']['total']} service items; {bom['itemCount']} BOM items")
-        print("Wheel licenses/NOTICE: complete and byte-identical to source")
-        print("WHEEL SMOKE PASSED — clean non-editable install, offline commands, simulation only.")
+        print("Wheel licenses/NOTICE/data-files: complete, byte-identical to source, 0 .scad and 0 docs/ entries")
+        print("WHEEL SMOKE PASSED — clean non-editable install, all wheel-runnable commands + source-only commands exit 2, simulation only.")
     return 0
 
 

@@ -1,0 +1,1279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/explorer-bundle.schema.json",
+  "title": "open-construction-equipment offline concept explorer bundle",
+  "description": "Strict Draft 2020-12 schema for docs/data/explorer-bundle.json. Consolidates deterministic, synthetic, unreviewed concept outputs for offline static inspection with zero external CDN dependencies and zero physical validation or release authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "repository",
+    "package_version",
+    "status",
+    "simulation_only",
+    "synthetic",
+    "physical_validation_performed",
+    "construction_authorized",
+    "fabrication_release",
+    "operational_release",
+    "notice",
+    "repository_invariants",
+    "analyses",
+    "physics",
+    "powertrain",
+    "economics",
+    "bunker",
+    "readiness",
+    "campaign_bom_s007",
+    "preview_defaults"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/explorer-bundle/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "repository": {
+      "const": "open-construction-equipment"
+    },
+    "package_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "simulation_only": {
+      "const": true
+    },
+    "synthetic": {
+      "const": true
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "fabrication_release": {
+      "const": false
+    },
+    "operational_release": {
+      "const": false
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "repository_invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime_dependencies_count",
+        "scad_in_src_or_wheel",
+        "tracked_openscad_source_count",
+        "schema_count_total",
+        "schema_count_strict",
+        "external_cdn_dependencies"
+      ],
+      "properties": {
+        "runtime_dependencies_count": {
+          "const": 0
+        },
+        "scad_in_src_or_wheel": {
+          "const": 0
+        },
+        "tracked_openscad_source_count": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "schema_count_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schema_count_strict": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "external_cdn_dependencies": {
+          "const": 0
+        }
+      }
+    },
+    "analyses": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case",
+          "analysis_id",
+          "analysis_type",
+          "title",
+          "acceptance_status",
+          "review_status",
+          "physical_validation_performed",
+          "input_sha256",
+          "trace_ids",
+          "key_metrics",
+          "exclusions"
+        ],
+        "properties": {
+          "case": {
+            "enum": [
+              "lc001",
+              "lc002",
+              "lc003",
+              "hydraulic",
+              "electrical-thermal"
+            ]
+          },
+          "analysis_id": {
+            "enum": [
+              "AN-LC-001A",
+              "AN-LC-002A",
+              "AN-LC-003A",
+              "AN-HYD-001A",
+              "AN-ELC-001A"
+            ]
+          },
+          "analysis_type": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "title": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "acceptance_status": {
+            "const": "NOT_ASSESSED"
+          },
+          "review_status": {
+            "const": "UNREVIEWED"
+          },
+          "physical_validation_performed": {
+            "const": false
+          },
+          "input_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "trace_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "key_metrics": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "exclusions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        }
+      }
+    },
+    "physics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "status",
+        "physical_validation_performed",
+        "construction_authorized",
+        "operational_release",
+        "unresolved_human_gate_ids",
+        "terramechanics",
+        "bearing",
+        "slope",
+        "buoyancy",
+        "curing",
+        "weather"
+      ],
+      "properties": {
+        "analysis_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "const": "SIMULATED_UNREVIEWED"
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "construction_authorized": {
+          "const": false
+        },
+        "operational_release": {
+          "const": false
+        },
+        "unresolved_human_gate_ids": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^PG-[0-9]{3}$"
+          }
+        },
+        "terramechanics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contact_pressure_kPa",
+            "sinkage_m",
+            "net_tractive_margin_N",
+            "sinkage_flag"
+          ],
+          "properties": {
+            "contact_pressure_kPa": {
+              "type": "number",
+              "minimum": 0
+            },
+            "sinkage_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "net_tractive_margin_N": {
+              "type": "number"
+            },
+            "sinkage_flag": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "bearing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "applied_pressure_kPa",
+            "allowable_pressure_kPa",
+            "factor_of_safety",
+            "threshold_flag"
+          ],
+          "properties": {
+            "applied_pressure_kPa": {
+              "type": "number",
+              "minimum": 0
+            },
+            "allowable_pressure_kPa": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "factor_of_safety": {
+              "type": "number",
+              "minimum": 0
+            },
+            "threshold_flag": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "slope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "factor_of_safety",
+            "threshold_flag"
+          ],
+          "properties": {
+            "factor_of_safety": {
+              "type": "number",
+              "minimum": 0
+            },
+            "threshold_flag": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "buoyancy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uplift_N",
+            "resisting_N",
+            "factor_of_safety",
+            "additional_resisting_mass_kg",
+            "threshold_flag"
+          ],
+          "properties": {
+            "uplift_N": {
+              "type": "number",
+              "minimum": 0
+            },
+            "resisting_N": {
+              "type": "number",
+              "minimum": 0
+            },
+            "factor_of_safety": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "additional_resisting_mass_kg": {
+              "type": "number",
+              "minimum": 0
+            },
+            "threshold_flag": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        },
+        "curing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nurse_saul_maturity_C_h",
+            "arrhenius_equivalent_age_h",
+            "target_equivalent_age_h",
+            "target_reached"
+          ],
+          "properties": {
+            "nurse_saul_maturity_C_h": {
+              "type": "number"
+            },
+            "arrhenius_equivalent_age_h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "target_equivalent_age_h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "target_reached": {
+              "type": "boolean"
+            }
+          }
+        },
+        "weather": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "combined_available_fraction",
+            "stop_conditions"
+          ],
+          "properties": {
+            "combined_available_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stop_conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      }
+    },
+    "powertrain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "status",
+        "hydrogen_niche",
+        "daily_battery_preferred",
+        "physical_validation_performed",
+        "operational_release",
+        "unresolved_human_gate_ids",
+        "system_capex_by_path",
+        "task_summaries"
+      ],
+      "properties": {
+        "analysis_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "const": "SIMULATED_UNREVIEWED"
+        },
+        "hydrogen_niche": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "daily_battery_preferred": {
+          "type": "boolean"
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "operational_release": {
+          "const": false
+        },
+        "unresolved_human_gate_ids": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^EN-[A-Z]+-[0-9]{3}$"
+          }
+        },
+        "system_capex_by_path": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "amount",
+              "currency",
+              "component_count"
+            ],
+            "properties": {
+              "path": {
+                "enum": [
+                  "BATTERY_LFP",
+                  "SOLAR_H2_PEMFC",
+                  "SOLAR_H2_ICE",
+                  "DIESEL_ICE",
+                  "GASOLINE_ICE"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "component_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "task_summaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_id",
+              "path",
+              "required_energy_kWh",
+              "served_energy_kWh",
+              "unserved_energy_kWh",
+              "solar_collected_kWh",
+              "solar_curtailed_kWh",
+              "conversion_loss_heat_kWh",
+              "operating_cost",
+              "findings"
+            ],
+            "properties": {
+              "task_id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "path": {
+                "enum": [
+                  "BATTERY_LFP",
+                  "SOLAR_H2_PEMFC",
+                  "SOLAR_H2_ICE",
+                  "DIESEL_ICE",
+                  "GASOLINE_ICE"
+                ]
+              },
+              "required_energy_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "served_energy_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unserved_energy_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "solar_collected_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "solar_curtailed_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "conversion_loss_heat_kWh": {
+                "type": "number",
+                "minimum": 0
+              },
+              "operating_cost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "findings": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "status",
+        "currency",
+        "quotes_obtained",
+        "procurement_authorized",
+        "physical_validation_performed",
+        "pathway_costs",
+        "break_even",
+        "affine_coefficients"
+      ],
+      "properties": {
+        "analysis_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "const": "SIMULATED_UNREVIEWED"
+        },
+        "currency": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "quotes_obtained": {
+          "const": false
+        },
+        "procurement_authorized": {
+          "const": false
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "pathway_costs": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pathway",
+              "operating_hours",
+              "total_cost",
+              "fabrication_cost",
+              "rental_cost",
+              "energy_cost",
+              "wear_maintenance_cost"
+            ],
+            "properties": {
+              "pathway": {
+                "enum": [
+                  "diy",
+                  "rental",
+                  "hybrid"
+                ]
+              },
+              "operating_hours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_cost": {
+                "type": "number"
+              },
+              "fabrication_cost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rental_cost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "energy_cost": {
+                "type": "number",
+                "minimum": 0
+              },
+              "wear_maintenance_cost": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "break_even": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "left_path",
+              "right_path",
+              "operating_hours",
+              "lower_cost_path_below",
+              "lower_cost_path_above",
+              "is_exact_tie_everywhere",
+              "reason"
+            ],
+            "properties": {
+              "left_path": {
+                "enum": [
+                  "diy",
+                  "rental",
+                  "hybrid"
+                ]
+              },
+              "right_path": {
+                "enum": [
+                  "diy",
+                  "rental",
+                  "hybrid"
+                ]
+              },
+              "operating_hours": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
+              },
+              "lower_cost_path_below": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lower_cost_path_above": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "is_exact_tie_everywhere": {
+                "type": "boolean"
+              },
+              "reason": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "affine_coefficients": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "diy",
+            "rental",
+            "hybrid"
+          ],
+          "properties": {
+            "diy": {
+              "$ref": "#/$defs/affinePair"
+            },
+            "rental": {
+              "$ref": "#/$defs/affinePair"
+            },
+            "hybrid": {
+              "$ref": "#/$defs/affinePair"
+            }
+          }
+        }
+      }
+    },
+    "bunker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "readiness_status",
+        "site_known",
+        "construction_authorized",
+        "physical_validation_performed",
+        "quantities",
+        "schedule_summary",
+        "human_gates"
+      ],
+      "properties": {
+        "project_id": {
+          "const": "BUNKER-01"
+        },
+        "readiness_status": {
+          "const": "BLOCKED_UNRESOLVED_HUMAN_GATES"
+        },
+        "site_known": {
+          "const": false
+        },
+        "construction_authorized": {
+          "const": false
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "quantities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "excavation_volume_m3",
+            "gross_concrete_m3",
+            "adjusted_concrete_m3",
+            "backfill_volume_m3",
+            "waterproofing_adjusted_m2"
+          ],
+          "properties": {
+            "excavation_volume_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gross_concrete_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "adjusted_concrete_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "backfill_volume_m3": {
+              "type": "number",
+              "minimum": 0
+            },
+            "waterproofing_adjusted_m2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "schedule_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "work_package_count",
+            "synthetic_duration_h",
+            "critical_path_count",
+            "critical_path_ids",
+            "modeled_construction_energy_kWh",
+            "unknown_work_package_energy_count",
+            "unknown_fleet_energy_count"
+          ],
+          "properties": {
+            "work_package_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "synthetic_duration_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "critical_path_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "critical_path_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^BW-[0-9]{3}$"
+              }
+            },
+            "modeled_construction_energy_kWh": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unknown_work_package_energy_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unknown_fleet_energy_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "human_gates": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate_id",
+              "name",
+              "related_work_packages",
+              "acceptance_authority",
+              "status",
+              "acceptance_performed",
+              "construction_authorized"
+            ],
+            "properties": {
+              "gate_id": {
+                "type": "string",
+                "pattern": "^BG-[0-9]{3}$"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "related_work_packages": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^BW-[0-9]{3}$"
+                }
+              },
+              "acceptance_authority": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "status": {
+                "const": "UNRESOLVED"
+              },
+              "acceptance_performed": {
+                "const": false
+              },
+              "construction_authorized": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "highest_concept_readiness_level",
+        "fabrication_release",
+        "construction_blocked",
+        "non_habitable",
+        "assets",
+        "lifecycle_gates"
+      ],
+      "properties": {
+        "status": {
+          "const": "CONCEPT_ONLY_NOT_FOR_FABRICATION"
+        },
+        "highest_concept_readiness_level": {
+          "enum": [
+            "R0",
+            "R1"
+          ]
+        },
+        "fabrication_release": {
+          "const": false
+        },
+        "construction_blocked": {
+          "const": true
+        },
+        "non_habitable": {
+          "const": true
+        },
+        "assets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "readiness_level",
+              "printability",
+              "slicing_applicable",
+              "mesh_verified"
+            ],
+            "properties": {
+              "asset_id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "readiness_level": {
+                "enum": [
+                  "R0",
+                  "R1"
+                ]
+              },
+              "printability": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "slicing_applicable": {
+                "type": "boolean"
+              },
+              "mesh_verified": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "lifecycle_gates": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate_id",
+              "name",
+              "status",
+              "human_signoff_present",
+              "allowed_next_activity"
+            ],
+            "properties": {
+              "gate_id": {
+                "type": "string",
+                "pattern": "^G[0-7]$"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "status": {
+                "const": "not_met"
+              },
+              "human_signoff_present": {
+                "const": false
+              },
+              "allowed_next_activity": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      }
+    },
+    "campaign_bom_s007": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "readiness",
+        "physical_fabrication_completed",
+        "synthetic_illustrative_only",
+        "bunker_gates_status",
+        "phase3_fab_bay_hours_per_week",
+        "zero_humanoid_displacement",
+        "site_count",
+        "active_fab_bay_site_count",
+        "tier_1_r2_drone_filament",
+        "tier_2_r0_cap_inc_concept"
+      ],
+      "properties": {
+        "scenario_id": {
+          "const": "settlement-007"
+        },
+        "readiness": {
+          "const": "R0"
+        },
+        "physical_fabrication_completed": {
+          "const": false
+        },
+        "synthetic_illustrative_only": {
+          "const": true
+        },
+        "bunker_gates_status": {
+          "const": "BG-001..015 UNRESOLVED"
+        },
+        "phase3_fab_bay_hours_per_week": {
+          "$ref": "#/$defs/decimalString"
+        },
+        "zero_humanoid_displacement": {
+          "const": true
+        },
+        "site_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "active_fab_bay_site_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tier_1_r2_drone_filament": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "r3_printed",
+            "per_atmospheric_site_13wk_gross_grams",
+            "spools_1kg_to_stock_per_site"
+          ],
+          "properties": {
+            "r3_printed": {
+              "const": false
+            },
+            "per_atmospheric_site_13wk_gross_grams": {
+              "$ref": "#/$defs/decimalString"
+            },
+            "spools_1kg_to_stock_per_site": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "tier_2_r0_cap_inc_concept": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "active_part_count",
+            "tier_2_total_mass_kg",
+            "combined_tier1_plus_tier2_mass_kg"
+          ],
+          "properties": {
+            "active_part_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tier_2_total_mass_kg": {
+              "const": null
+            },
+            "combined_tier1_plus_tier2_mass_kg": {
+              "const": null
+            }
+          }
+        }
+      }
+    },
+    "preview_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "lc001",
+        "lc002",
+        "elc001",
+        "economics"
+      ],
+      "properties": {
+        "label": {
+          "const": "CLIENT_PREVIEW_UNREVIEWED"
+        },
+        "lc001": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "machine_mass_kg",
+            "machine_cg_x_m",
+            "attachment_mass_kg",
+            "attachment_cg_x_m",
+            "payload_mass_kg",
+            "payload_cg_x_m",
+            "rear_x_m",
+            "front_x_m"
+          ],
+          "properties": {
+            "machine_mass_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "machine_cg_x_m": {
+              "type": "number"
+            },
+            "attachment_mass_kg": {
+              "type": "number",
+              "minimum": 0
+            },
+            "attachment_cg_x_m": {
+              "type": "number"
+            },
+            "payload_mass_kg": {
+              "type": "number",
+              "minimum": 0
+            },
+            "payload_cg_x_m": {
+              "type": "number"
+            },
+            "rear_x_m": {
+              "type": "number"
+            },
+            "front_x_m": {
+              "type": "number"
+            }
+          }
+        },
+        "lc002": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_mass_kg",
+            "cg_x_m",
+            "cg_z_m",
+            "rear_x_m",
+            "front_x_m",
+            "initial_speed_mps",
+            "supplied_decel_mps2",
+            "reaction_time_s",
+            "adhesion_coefficient",
+            "grade_angle_rad"
+          ],
+          "properties": {
+            "total_mass_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cg_x_m": {
+              "type": "number"
+            },
+            "cg_z_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rear_x_m": {
+              "type": "number"
+            },
+            "front_x_m": {
+              "type": "number"
+            },
+            "initial_speed_mps": {
+              "type": "number",
+              "minimum": 0
+            },
+            "supplied_decel_mps2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reaction_time_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "adhesion_coefficient": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "grade_angle_rad": {
+              "type": "number",
+              "exclusiveMinimum": -1.5707963267948966,
+              "exclusiveMaximum": 1.5707963267948966
+            }
+          }
+        },
+        "elc001": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v_oc_v",
+            "nominal_energy_j",
+            "r_int_ohm",
+            "thermal_mass_j_k",
+            "ambient_c",
+            "continuous_power_w",
+            "duration_s"
+          ],
+          "properties": {
+            "v_oc_v": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "nominal_energy_j": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "r_int_ohm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "thermal_mass_j_k": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "ambient_c": {
+              "type": "number"
+            },
+            "continuous_power_w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "economics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default_hours",
+            "currency",
+            "affine"
+          ],
+          "properties": {
+            "default_hours": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "affine": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "diy",
+                "rental",
+                "hybrid"
+              ],
+              "properties": {
+                "diy": {
+                  "$ref": "#/$defs/affinePair"
+                },
+                "rental": {
+                  "$ref": "#/$defs/affinePair"
+                },
+                "hybrid": {
+                  "$ref": "#/$defs/affinePair"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "decimalString": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "affinePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixed_cost",
+        "variable_cost_per_h"
+      ],
+      "properties": {
+        "fixed_cost": {
+          "type": "number"
+        },
+        "variable_cost_per_h": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

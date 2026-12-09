@@ -603,6 +603,43 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Draft202012Validator(schema).validate(data)
 
+    def test_geohazard_result_schema_validates_screen_and_adapt_outputs(self):
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads((ROOT / "schemas/geohazard-result.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+
+        screen_model = parse_geohazard_input(load_geohazard_document(SCREEN_PATH))
+        screen_out = json.loads(geohazard_result_json(screen_candidate_parcels(screen_model)))
+        validator.validate(screen_out)
+
+        adapt_model = parse_geohazard_input(load_geohazard_document(ADAPT_PATH))
+        adapt_out = json.loads(geohazard_result_json(adapt_to_existing_site(adapt_model)))
+        validator.validate(adapt_out)
+
+        # Empty adaptations list is valid when no adaptation triggers fire.
+        empty_adapt = copy.deepcopy(adapt_out)
+        empty_adapt["adaptations"] = []
+        empty_adapt["totalCostDelta"] = 0.0
+        empty_adapt["totalScheduleDelta_h"] = 0.0
+        validator.validate(empty_adapt)
+
+        for base, mutate in (
+            (screen_out, lambda v: v.update(locationDataRetained=True)),
+            (screen_out, lambda v: v.update(anonymousLabel="EXISTING-SITE")),
+            (screen_out, lambda v: v["parcels"][0].update(anonymousLabel="REAL-PARCEL-1")),
+            (screen_out, lambda v: v["parcels"][0]["risks"][0].update(domain="UNKNOWN_DOMAIN")),
+            (screen_out, lambda v: v["parcels"][0]["permits"][0].update(topic="UNKNOWN_TOPIC")),
+            (adapt_out, lambda v: v.update(anonymousLabel="CANDIDATE-A")),
+            (adapt_out, lambda v: v.update(constructionAuthorized=True)),
+            (adapt_out, lambda v: v.update(parcels=screen_out["parcels"])),
+            (adapt_out, lambda v: v["adaptations"][0].update(adaptationId="BAD-1")),
+        ):
+            changed = copy.deepcopy(base)
+            mutate(changed)
+            self.assertFalse(validator.is_valid(changed))
+
 
 if __name__ == "__main__":
     unittest.main()

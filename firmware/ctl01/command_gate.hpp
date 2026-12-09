@@ -73,23 +73,49 @@ class CommandGate final {
     const bool protective_cause = std::any_of(causes.begin(), causes.end(), [](Reason reason) {
       return reason != Reason::human_pause && reason != Reason::manual_override;
     });
+    std::vector<Reason> reasons;
     if (protective_cause) {
       state_ = State::fault;
       latched_ = causes;
+      reasons = latched_;
+      if (input.reset_request) reasons.push_back(Reason::reset_cause_active);
     } else if (!causes.empty()) {
-      state_ = State::stopped;
-      latched_ = causes;
+      if (state_ == State::fault) {
+        // A non-latching stop (pause/override) must never downgrade a latched fault
+        // or erase its original protective fault cause(s).
+        reasons = latched_;
+        for (const auto reason : causes) {
+          if (std::find(reasons.begin(), reasons.end(), reason) == reasons.end()) {
+            reasons.push_back(reason);
+          }
+        }
+        if (input.reset_request) reasons.push_back(Reason::reset_cause_active);
+      } else {
+        state_ = State::stopped;
+        latched_ = causes;
+        reasons = latched_;
+        if (input.reset_request) reasons.push_back(Reason::reset_cause_active);
+      }
     } else if (input.reset_request) {
       if (state_ == State::stopped || state_ == State::fault) {
         if (!zero(input.requested)) {
-          latched_ = {Reason::reset_requires_zero};
+          // Preserve original latched fault/stop cause(s) alongside reset_requires_zero.
+          reasons = latched_;
+          reasons.push_back(Reason::reset_requires_zero);
         } else {
           state_ = State::disabled;
           latched_ = {Reason::reset_complete};
+          reasons = latched_;
         }
+      } else if (state_ == State::disabled) {
+        latched_ = {Reason::disabled};
+        reasons = latched_;
+      } else {
+        reasons = latched_;
       }
     } else if (state_ == State::stopped || state_ == State::fault) {
       // Clearing an input never resets a latched stop or resumes a command.
+      reasons = latched_;
     } else if (state_ == State::disabled) {
       if (input.arm_request && zero(input.requested)) {
         state_ = State::armed;
@@ -99,8 +125,9 @@ class CommandGate final {
       } else {
         latched_ = {Reason::disabled};
       }
+      reasons = latched_;
     }
-    if (state_ != State::armed) return {state_, {}, latched_};
+    if (state_ != State::armed) return {state_, {}, reasons};
     Command bounded{
         std::clamp(input.requested.speed_mps, -limits_.max_speed_mps, limits_.max_speed_mps),
         std::clamp(input.requested.yaw_rate_rps, -limits_.max_yaw_rate_rps, limits_.max_yaw_rate_rps)};

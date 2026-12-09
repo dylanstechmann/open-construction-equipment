@@ -1,0 +1,1129 @@
+{
+  "analyses": [
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-001A",
+      "analysis_type": "STATIC_LONGITUDINAL_LOAD_MOMENT",
+      "case": "lc001",
+      "exclusions": [
+        "slope and cross-slope",
+        "braking acceleration and turning",
+        "terrain compliance track slip and support-contact variability",
+        "dynamic impact and transient load effects",
+        "structural strength deflection buckling and fatigue",
+        "hydraulic capacity pressure and load-holding behavior",
+        "attachment retention and interface strength",
+        "standards tipping definitions and rated operating capacity determination",
+        "safety factors and protective-structure performance",
+        "physical validation and operational release"
+      ],
+      "input_sha256": "686306ce644ddc5b7cd1fabd8e9976b578b7651203320ecafe7dae193a40b4b7",
+      "key_metrics": {
+        "combined_cg_x_m": 0.144059,
+        "front_reaction_N": 12166.015,
+        "min_static_moment_margin_Nm": 12993.811,
+        "rear_reaction_N": 7643.418,
+        "total_mass_kg": 2020.0,
+        "zero_margin_payload_boundary_kg": 1946.667
+      },
+      "physical_validation_performed": false,
+      "review_status": "UNREVIEWED",
+      "title": "Static longitudinal load-moment equilibrium",
+      "trace_ids": [
+        "LC-001",
+        "DI-MASS-001",
+        "DI-ROC-001",
+        "SR-006",
+        "HZ-005",
+        "IF-MEC-001",
+        "IF-MEC-002",
+        "IF-MEC-003",
+        "IF-MEC-004"
+      ]
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-002A",
+      "analysis_type": "DYNAMIC_FORWARD_BRAKING_LOAD_TRANSFER",
+      "case": "lc002",
+      "exclusions": [
+        "cross-slope lateral load transfer and steering dynamics",
+        "suspension pitch compliance and track-ground pressure distribution",
+        "brake actuation ramp-up hydraulic or electromagnetic lag",
+        "brake pad thermal fade and regenerative power-limit clipping",
+        "dynamic impact bounce and attachment slosh or swing",
+        "structural strength deflection buckling and fatigue",
+        "rated operating capacity and standards braking test compliance",
+        "physical validation and operational release"
+      ],
+      "input_sha256": "207dd6b29b6971cb196d982bb24a36f1761d78f143a70087ea856f0d0eee2989",
+      "key_metrics": {
+        "adhesion_bound_stopping_distance_m": 1.0373,
+        "adhesion_utilization": 0.3708,
+        "dynamic_load_transfer_N": 1710.588,
+        "dynamic_rear_reaction_N": 5932.83,
+        "supplied_stopping_distance_m": 1.44,
+        "zero_rear_decel_bound_mps2": 8.9366
+      },
+      "physical_validation_performed": false,
+      "review_status": "UNREVIEWED",
+      "title": "Forward braking and dynamic longitudinal load transfer",
+      "trace_ids": [
+        "LC-002",
+        "DI-MASS-001",
+        "DI-ROC-001",
+        "DI-SPD-001",
+        "DI-BRK-001",
+        "SR-003",
+        "SR-006",
+        "HZ-002",
+        "HZ-005",
+        "IF-MEC-001",
+        "IF-MEC-002",
+        "IF-MEC-003",
+        "IF-MEC-004",
+        "IF-HV-002"
+      ]
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-LC-003A",
+      "analysis_type": "CROSS_SLOPE_AND_SINGLE_DRIVE_ASYMMETRIC_TRACTION_FAULT",
+      "case": "lc003",
+      "exclusions": [
+        "skid-steer track-ground scrub resistance",
+        "transient yaw inertia roll inertia and coupled multibody steering trajectory",
+        "soil shear deformation sinkage grouser slip and uneven terrain contact",
+        "traction-inverter fault detection latency and protective contactor timing",
+        "structural chassis torsion undercarriage shock and weld fatigue",
+        "ROPS FOPS protective structure evaluation and rollover standards",
+        "physical validation and operational release"
+      ],
+      "input_sha256": "29180cf56b49143fc1fa44e6edb0a45c28b44e2189ac2eadd88920ba5d074f8c",
+      "key_metrics": {
+        "asymmetric_yaw_moment_Nm": -3600.0,
+        "faulted_track_mode": "LOCKED_DRAG_BRAKING",
+        "lateral_sliding_utilization": 0.2555,
+        "lever_arm_y_m": 0.6,
+        "min_combined_tip_margin_Nm": 9661.233,
+        "scrub_resistance_excluded": true
+      },
+      "physical_validation_performed": false,
+      "review_status": "UNREVIEWED",
+      "title": "Cross-slope and single-drive asymmetric traction fault",
+      "trace_ids": [
+        "LC-003",
+        "DI-MASS-001",
+        "DI-ROC-001",
+        "DI-ENV-W001",
+        "DI-TRAC-P001",
+        "DI-DRV-001",
+        "SR-002",
+        "SR-004",
+        "SR-006",
+        "HZ-001",
+        "HZ-002",
+        "HZ-005",
+        "IF-MEC-001",
+        "IF-HV-002",
+        "IF-SAF-002"
+      ]
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-HYD-001A",
+      "analysis_type": "HYDRAULIC_CONCEPT_POWER_FORCE_THERMAL_SCREEN",
+      "case": "hydraulic",
+      "exclusions": [
+        "lift-arm structural FEA pin bearing stress and weld fatigue",
+        "cylinder rod buckling seal friction and cushioning end-stop shocks",
+        "valve spool metering dynamics load-holding check-valve failure and hose burst rating",
+        "suction cavitation NPSH fluid cleanliness and viscosity-temperature variation",
+        "released relief pressure settings proof-test pressures and hose specifications (all TBD)",
+        "physical validation and operational release"
+      ],
+      "input_sha256": "851a5100c61588219cd01358c9b288ee9c2205635cac8299e81bcbb4e8aeea5b",
+      "key_metrics": {
+        "delivered_pump_flow_m3_s": 0.0004048,
+        "electric_motor_heat_peak_W": 1200.0,
+        "hydraulic_oil_heat_peak_W": 2120.8,
+        "operating_extend_force_N": 102869.1,
+        "relief_stall_extend_force_N": 130924.3,
+        "useful_cylinder_power_W": 6679.2
+      },
+      "physical_validation_performed": false,
+      "review_status": "UNREVIEWED",
+      "title": "Hydraulic concept power, cylinder force, and thermal screen",
+      "trace_ids": [
+        "LC-004",
+        "DI-HYD-P001",
+        "DI-HYD-001",
+        "DI-HYD-002",
+        "DI-HYD-003",
+        "DI-THM-001",
+        "SR-005",
+        "SR-006",
+        "SR-014",
+        "SR-015",
+        "SR-025",
+        "HZ-003",
+        "HZ-010",
+        "HZ-011",
+        "HZ-019",
+        "IF-HV-003",
+        "IF-HYD-001",
+        "IF-HYD-002",
+        "IF-HYD-003",
+        "IF-THM-001"
+      ]
+    },
+    {
+      "acceptance_status": "NOT_ASSESSED",
+      "analysis_id": "AN-ELC-001A",
+      "analysis_type": "LFP_PACK_ELECTRICAL_THERMAL_SCREEN",
+      "case": "electrical-thermal",
+      "exclusions": [
+        "cell-to-cell imbalance state-of-charge OCV curves and temperature-dependent impedance",
+        "short-circuit fault current fuse I2t coordination and contactor arc-flash or weld behavior",
+        "insulation resistance creepage clearance HVIL timing and dielectric withstand",
+        "BMS protection thresholds charger handshake and physical protection settings (all TBD)",
+        "thermal runaway propagation venting and fire containment",
+        "physical validation and operational release"
+      ],
+      "input_sha256": "a80cb1c2549662bdc68e4eeea88ecb828e73e0d41026f911232f09feab10b3c8",
+      "key_metrics": {
+        "adiabatic_30min_rise_K": 9.0,
+        "bleed_discharge_time_s": 9.4046,
+        "continuous_c_rate_per_h": 0.64,
+        "continuous_current_A": 200.0,
+        "continuous_joule_heat_W": 1200.0,
+        "exact_precharge_resistor_energy_J": 36.77184,
+        "protection_settings_status": "TBD"
+      },
+      "physical_validation_performed": false,
+      "review_status": "UNREVIEWED",
+      "title": "96 V / 30 kWh LFP electrical-thermal screen",
+      "trace_ids": [
+        "DI-BAT-V001",
+        "DI-BAT-E001",
+        "DI-BAT-C001",
+        "DI-TRAC-P001",
+        "DI-HYD-P001",
+        "DI-THM-001",
+        "SR-010",
+        "SR-011",
+        "SR-012",
+        "SR-013",
+        "SR-025",
+        "HZ-007",
+        "HZ-008",
+        "HZ-009",
+        "HZ-019",
+        "IF-HV-001",
+        "IF-HV-002",
+        "IF-HV-003",
+        "IF-HV-004",
+        "IF-THM-001"
+      ]
+    }
+  ],
+  "bunker": {
+    "construction_authorized": false,
+    "human_gates": [
+      {
+        "acceptance_authority": "Owner with AHJ and responsible design leads as required",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-001",
+        "name": "Requirements and non-habitable use classification",
+        "related_work_packages": [
+          "BW-001"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Owner property authority and applicable AHJs",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-002",
+        "name": "Site legal property and permit pathway",
+        "related_work_packages": [
+          "BW-002"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Competent excavation person utility owners and responsible site authority",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-003",
+        "name": "Official utility locates and conflict clearance",
+        "related_work_packages": [
+          "BW-004"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Qualified geotechnical engineer and competent excavation person within respective scopes",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-004",
+        "name": "Geotechnical groundwater and soil basis",
+        "related_work_packages": [
+          "BW-003"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible structural engineer with geotechnical and materials review as required",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-005",
+        "name": "Structural reinforcement concrete mix and durability release",
+        "related_work_packages": [
+          "BW-006"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Competent excavation person responsible engineers employer and site authority",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-006",
+        "name": "Excavation protective system access and rescue readiness",
+        "related_work_packages": [
+          "BW-006"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible environmental heritage specialists and applicable authorities",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-007",
+        "name": "Environmental archaeological contamination and spoil acceptance",
+        "related_work_packages": [
+          "BW-003"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Qualified lift director or equivalent responsible lifting authority",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-008",
+        "name": "Lifting plan equipment rigging and inspection",
+        "related_work_packages": [
+          "BW-013"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible structural engineer formwork specialist and required inspectors",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-009",
+        "name": "Formwork reinforcement embeds and preplacement inspection",
+        "related_work_packages": [
+          "BW-013"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible structural/materials engineers and required testing/inspection authorities",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-010",
+        "name": "Concrete placement tests cure and structural acceptance",
+        "related_work_packages": [
+          "BW-014"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible civil/waterproofing designers and required inspectors",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-011",
+        "name": "Waterproofing and drainage acceptance",
+        "related_work_packages": [
+          "BW-015"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Responsible geotechnical/structural/civil reviewers and required inspectors",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-012",
+        "name": "Backfill compaction and restoration acceptance",
+        "related_work_packages": [
+          "BW-016"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Qualified electrical mechanical/fire and life-safety reviewers plus AHJs as required",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-013",
+        "name": "Electrical fire ventilation controls and life-safety acceptance",
+        "related_work_packages": [
+          "BW-020"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "Applicable AHJs responsible engineers owner and maintenance receiver",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-014",
+        "name": "Final authority acceptance and maintenance handover",
+        "related_work_packages": [
+          "BW-021"
+        ],
+        "status": "UNRESOLVED"
+      },
+      {
+        "acceptance_authority": "AHJ owner and responsible fire/life-safety authority",
+        "acceptance_performed": false,
+        "construction_authorized": false,
+        "gate_id": "BG-015",
+        "name": "Final occupancy and use classification",
+        "related_work_packages": [
+          "BW-022"
+        ],
+        "status": "UNRESOLVED"
+      }
+    ],
+    "physical_validation_performed": false,
+    "project_id": "BUNKER-01",
+    "quantities": {
+      "adjusted_concrete_m3": 18.545625,
+      "backfill_volume_m3": 57.0375,
+      "excavation_volume_m3": 109.5,
+      "gross_concrete_m3": 17.6625,
+      "waterproofing_adjusted_m2": 69.245
+    },
+    "readiness_status": "BLOCKED_UNRESOLVED_HUMAN_GATES",
+    "schedule_summary": {
+      "critical_path_count": 19,
+      "critical_path_ids": [
+        "BW-001",
+        "BW-002",
+        "BW-003",
+        "BW-005",
+        "BW-006",
+        "BW-007",
+        "BW-008",
+        "BW-010",
+        "BW-011",
+        "BW-012",
+        "BW-013",
+        "BW-014",
+        "BW-015",
+        "BW-016",
+        "BW-018",
+        "BW-019",
+        "BW-020",
+        "BW-021",
+        "BW-022"
+      ],
+      "modeled_construction_energy_kWh": 246.0,
+      "synthetic_duration_h": 472.0,
+      "unknown_fleet_energy_count": 1,
+      "unknown_work_package_energy_count": 14,
+      "work_package_count": 22
+    },
+    "site_known": false
+  },
+  "campaign_bom_s007": {
+    "active_fab_bay_site_count": 8,
+    "bunker_gates_status": "BG-001..015 UNRESOLVED",
+    "phase3_fab_bay_hours_per_week": "80.652354",
+    "physical_fabrication_completed": false,
+    "readiness": "R0",
+    "scenario_id": "settlement-007",
+    "site_count": 9,
+    "synthetic_illustrative_only": true,
+    "tier_1_r2_drone_filament": {
+      "per_atmospheric_site_13wk_gross_grams": "149.1035",
+      "r3_printed": false,
+      "spools_1kg_to_stock_per_site": 2
+    },
+    "tier_2_r0_cap_inc_concept": {
+      "active_part_count": 10,
+      "combined_tier1_plus_tier2_mass_kg": null,
+      "tier_2_total_mass_kg": null
+    },
+    "zero_humanoid_displacement": true
+  },
+  "construction_authorized": false,
+  "economics": {
+    "affine_coefficients": {
+      "diy": {
+        "fixed_cost": 30000.0,
+        "variable_cost_per_h": 19.25
+      },
+      "hybrid": {
+        "fixed_cost": 8500.0,
+        "variable_cost_per_h": 105.25
+      },
+      "rental": {
+        "fixed_cost": 3000.0,
+        "variable_cost_per_h": 199.25
+      }
+    },
+    "analysis_id": "AN-ECON-001",
+    "break_even": [
+      {
+        "is_exact_tie_everywhere": false,
+        "left_path": "diy",
+        "lower_cost_path_above": "diy",
+        "lower_cost_path_below": "rental",
+        "operating_hours": 150.0,
+        "reason": "Positive affine crossing; both pathway totals are nonnegative and equal at the reported hours.",
+        "right_path": "rental"
+      },
+      {
+        "is_exact_tie_everywhere": false,
+        "left_path": "diy",
+        "lower_cost_path_above": "diy",
+        "lower_cost_path_below": "hybrid",
+        "operating_hours": 250.0,
+        "reason": "Positive affine crossing; both pathway totals are nonnegative and equal at the reported hours.",
+        "right_path": "hybrid"
+      },
+      {
+        "is_exact_tie_everywhere": false,
+        "left_path": "rental",
+        "lower_cost_path_above": "hybrid",
+        "lower_cost_path_below": "rental",
+        "operating_hours": 58.511,
+        "reason": "Positive affine crossing; both pathway totals are nonnegative and equal at the reported hours.",
+        "right_path": "hybrid"
+      }
+    ],
+    "currency": "USD",
+    "pathway_costs": [
+      {
+        "energy_cost": 0.0,
+        "fabrication_cost": 16000.0,
+        "operating_hours": 0.0,
+        "pathway": "diy",
+        "rental_cost": 0.0,
+        "total_cost": 30000.0,
+        "wear_maintenance_cost": 0.0
+      },
+      {
+        "energy_cost": 480.0,
+        "fabrication_cost": 16000.0,
+        "operating_hours": 80.0,
+        "pathway": "diy",
+        "rental_cost": 0.0,
+        "total_cost": 31540.0,
+        "wear_maintenance_cost": 1060.0
+      },
+      {
+        "energy_cost": 1500.0,
+        "fabrication_cost": 16000.0,
+        "operating_hours": 250.0,
+        "pathway": "diy",
+        "rental_cost": 0.0,
+        "total_cost": 34812.5,
+        "wear_maintenance_cost": 3312.5
+      },
+      {
+        "energy_cost": 3600.0,
+        "fabrication_cost": 16000.0,
+        "operating_hours": 600.0,
+        "pathway": "diy",
+        "rental_cost": 0.0,
+        "total_cost": 41550.0,
+        "wear_maintenance_cost": 7950.0
+      },
+      {
+        "energy_cost": 7200.0,
+        "fabrication_cost": 16000.0,
+        "operating_hours": 1200.0,
+        "pathway": "diy",
+        "rental_cost": 0.0,
+        "total_cost": 53100.0,
+        "wear_maintenance_cost": 15900.0
+      },
+      {
+        "energy_cost": 0.0,
+        "fabrication_cost": 0.0,
+        "operating_hours": 0.0,
+        "pathway": "rental",
+        "rental_cost": 0.0,
+        "total_cost": 3000.0,
+        "wear_maintenance_cost": 0.0
+      },
+      {
+        "energy_cost": 1360.0,
+        "fabrication_cost": 0.0,
+        "operating_hours": 80.0,
+        "pathway": "rental",
+        "rental_cost": 14540.0,
+        "total_cost": 18940.0,
+        "wear_maintenance_cost": 40.0
+      },
+      {
+        "energy_cost": 4250.0,
+        "fabrication_cost": 0.0,
+        "operating_hours": 250.0,
+        "pathway": "rental",
+        "rental_cost": 45437.5,
+        "total_cost": 52812.5,
+        "wear_maintenance_cost": 125.0
+      },
+      {
+        "energy_cost": 10200.0,
+        "fabrication_cost": 0.0,
+        "operating_hours": 600.0,
+        "pathway": "rental",
+        "rental_cost": 109050.0,
+        "total_cost": 122550.0,
+        "wear_maintenance_cost": 300.0
+      },
+      {
+        "energy_cost": 20400.0,
+        "fabrication_cost": 0.0,
+        "operating_hours": 1200.0,
+        "pathway": "rental",
+        "rental_cost": 218100.0,
+        "total_cost": 242100.0,
+        "wear_maintenance_cost": 600.0
+      },
+      {
+        "energy_cost": 0.0,
+        "fabrication_cost": 4000.0,
+        "operating_hours": 0.0,
+        "pathway": "hybrid",
+        "rental_cost": 0.0,
+        "total_cost": 8500.0,
+        "wear_maintenance_cost": 0.0
+      },
+      {
+        "energy_cost": 1040.0,
+        "fabrication_cost": 4000.0,
+        "operating_hours": 80.0,
+        "pathway": "hybrid",
+        "rental_cost": 6800.0,
+        "total_cost": 16920.0,
+        "wear_maintenance_cost": 580.0
+      },
+      {
+        "energy_cost": 3250.0,
+        "fabrication_cost": 4000.0,
+        "operating_hours": 250.0,
+        "pathway": "hybrid",
+        "rental_cost": 21250.0,
+        "total_cost": 34812.5,
+        "wear_maintenance_cost": 1812.5
+      },
+      {
+        "energy_cost": 7800.0,
+        "fabrication_cost": 4000.0,
+        "operating_hours": 600.0,
+        "pathway": "hybrid",
+        "rental_cost": 51000.0,
+        "total_cost": 71650.0,
+        "wear_maintenance_cost": 4350.0
+      },
+      {
+        "energy_cost": 15600.0,
+        "fabrication_cost": 4000.0,
+        "operating_hours": 1200.0,
+        "pathway": "hybrid",
+        "rental_cost": 102000.0,
+        "total_cost": 134800.0,
+        "wear_maintenance_cost": 8700.0
+      }
+    ],
+    "physical_validation_performed": false,
+    "procurement_authorized": false,
+    "quotes_obtained": false,
+    "status": "SIMULATED_UNREVIEWED"
+  },
+  "fabrication_release": false,
+  "notice": "CONCEPT ONLY (SIMULATED_UNREVIEWED): AI-assisted personal hobby and learning project with synthetic, unreviewed engineering arithmetic. Not measured, not owner-supplied, and not authorized for fabrication, construction, or physical equipment operation.",
+  "operational_release": false,
+  "package_version": "0.5.0",
+  "physical_validation_performed": false,
+  "physics": {
+    "analysis_id": "AN-PHYS-001",
+    "bearing": {
+      "allowable_pressure_kPa": 120.0,
+      "applied_pressure_kPa": 11.4286,
+      "factor_of_safety": 10.5,
+      "threshold_flag": "WITHIN_MODEL_ASSUMPTION"
+    },
+    "buoyancy": {
+      "additional_resisting_mass_kg": 3100.0,
+      "factor_of_safety": 0.8125,
+      "resisting_N": 63743.225,
+      "threshold_flag": "THRESHOLD_EXCEEDED",
+      "uplift_N": 78453.2
+    },
+    "construction_authorized": false,
+    "curing": {
+      "arrhenius_equivalent_age_h": 24.7098,
+      "nurse_saul_maturity_C_h": 488.0,
+      "target_equivalent_age_h": 20.0,
+      "target_reached": true
+    },
+    "operational_release": false,
+    "physical_validation_performed": false,
+    "slope": {
+      "factor_of_safety": 1.313,
+      "threshold_flag": "WITHIN_MODEL_ASSUMPTION"
+    },
+    "status": "SIMULATED_UNREVIEWED",
+    "terramechanics": {
+      "contact_pressure_kPa": 12.1212,
+      "net_tractive_margin_N": 17620.675,
+      "sinkage_flag": "WITHIN_MODEL_ASSUMPTION",
+      "sinkage_m": 0.0101
+    },
+    "unresolved_human_gate_ids": [
+      "PG-001",
+      "PG-002",
+      "PG-003",
+      "PG-004",
+      "PG-005",
+      "PG-006"
+    ],
+    "weather": {
+      "combined_available_fraction": 0.288,
+      "stop_conditions": []
+    }
+  },
+  "powertrain": {
+    "analysis_id": "AN-PWR-001",
+    "daily_battery_preferred": false,
+    "hydrogen_niche": "SEASONAL_CURTAILMENT",
+    "operational_release": false,
+    "physical_validation_performed": false,
+    "status": "SIMULATED_UNREVIEWED",
+    "system_capex_by_path": [
+      {
+        "amount": 42000.0,
+        "component_count": 2,
+        "currency": "USD",
+        "path": "BATTERY_LFP"
+      },
+      {
+        "amount": 93000.0,
+        "component_count": 6,
+        "currency": "USD",
+        "path": "SOLAR_H2_PEMFC"
+      },
+      {
+        "amount": 89000.0,
+        "component_count": 6,
+        "currency": "USD",
+        "path": "SOLAR_H2_ICE"
+      },
+      {
+        "amount": 25000.0,
+        "component_count": 2,
+        "currency": "USD",
+        "path": "DIESEL_ICE"
+      },
+      {
+        "amount": 23000.0,
+        "component_count": 2,
+        "currency": "USD",
+        "path": "GASOLINE_ICE"
+      }
+    ],
+    "task_summaries": [
+      {
+        "conversion_loss_heat_kWh": 0.6352,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 3.2,
+        "path": "BATTERY_LFP",
+        "required_energy_kWh": 40.2941,
+        "served_energy_kWh": 40.2941,
+        "solar_collected_kWh": 30.72,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-DAILY-EXCAVATION",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 0.6352,
+        "findings": [
+          "MODELED",
+          "PEAK_POWER_EXCEEDED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 9.2,
+        "path": "SOLAR_H2_PEMFC",
+        "required_energy_kWh": 40.2941,
+        "served_energy_kWh": 40.2941,
+        "solar_collected_kWh": 30.72,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-DAILY-EXCAVATION",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 0.6352,
+        "findings": [
+          "MODELED",
+          "PEAK_POWER_EXCEEDED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 9.2,
+        "path": "SOLAR_H2_ICE",
+        "required_energy_kWh": 40.2941,
+        "served_energy_kWh": 40.2941,
+        "solar_collected_kWh": 30.72,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-DAILY-EXCAVATION",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 22.1637,
+        "findings": [
+          "MODELED",
+          "CONFINED_EXHAUST_REVIEW"
+        ],
+        "operating_cost": 11.03,
+        "path": "DIESEL_ICE",
+        "required_energy_kWh": 40.2941,
+        "served_energy_kWh": 40.2941,
+        "solar_collected_kWh": 30.72,
+        "solar_curtailed_kWh": 2.8929,
+        "task_id": "TASK-DAILY-EXCAVATION",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 26.4925,
+        "findings": [
+          "MODELED",
+          "CONFINED_EXHAUST_REVIEW"
+        ],
+        "operating_cost": 11.94,
+        "path": "GASOLINE_ICE",
+        "required_energy_kWh": 40.2941,
+        "served_energy_kWh": 40.2941,
+        "solar_collected_kWh": 30.72,
+        "solar_curtailed_kWh": 2.8929,
+        "task_id": "TASK-DAILY-EXCAVATION",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 2.0,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 6.4,
+        "path": "BATTERY_LFP",
+        "required_energy_kWh": 0.0,
+        "served_energy_kWh": 0.0,
+        "solar_collected_kWh": 768.0,
+        "solar_curtailed_kWh": 718.0,
+        "task_id": "TASK-SEASONAL-SURPLUS",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 155.6,
+        "findings": [
+          "MODELED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 21.42,
+        "path": "SOLAR_H2_PEMFC",
+        "required_energy_kWh": 0.0,
+        "served_energy_kWh": 0.0,
+        "solar_collected_kWh": 768.0,
+        "solar_curtailed_kWh": 284.4,
+        "task_id": "TASK-SEASONAL-SURPLUS",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 155.6,
+        "findings": [
+          "MODELED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 21.42,
+        "path": "SOLAR_H2_ICE",
+        "required_energy_kWh": 0.0,
+        "served_energy_kWh": 0.0,
+        "solar_collected_kWh": 768.0,
+        "solar_curtailed_kWh": 284.4,
+        "task_id": "TASK-SEASONAL-SURPLUS",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 0.0,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 9.6,
+        "path": "DIESEL_ICE",
+        "required_energy_kWh": 0.0,
+        "served_energy_kWh": 0.0,
+        "solar_collected_kWh": 768.0,
+        "solar_curtailed_kWh": 768.0,
+        "task_id": "TASK-SEASONAL-SURPLUS",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 0.0,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 9.6,
+        "path": "GASOLINE_ICE",
+        "required_energy_kWh": 0.0,
+        "served_energy_kWh": 0.0,
+        "solar_collected_kWh": 768.0,
+        "solar_curtailed_kWh": 768.0,
+        "task_id": "TASK-SEASONAL-SURPLUS",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 0.768,
+        "findings": [
+          "MODELED",
+          "UNSERVED_ENERGY",
+          "PEAK_POWER_EXCEEDED"
+        ],
+        "operating_cost": 2.4,
+        "path": "BATTERY_LFP",
+        "required_energy_kWh": 30.2222,
+        "served_energy_kWh": 22.272,
+        "solar_collected_kWh": 3.84,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-WINTER-UTILITY",
+        "unserved_energy_kWh": 7.9502
+      },
+      {
+        "conversion_loss_heat_kWh": 10.0074,
+        "findings": [
+          "MODELED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 6.9,
+        "path": "SOLAR_H2_PEMFC",
+        "required_energy_kWh": 30.2222,
+        "served_energy_kWh": 30.2222,
+        "solar_collected_kWh": 3.84,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-WINTER-UTILITY",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 21.4672,
+        "findings": [
+          "MODELED",
+          "HYDROGEN_REVIEW_REQUIRED"
+        ],
+        "operating_cost": 6.9,
+        "path": "SOLAR_H2_ICE",
+        "required_energy_kWh": 30.2222,
+        "served_energy_kWh": 30.2222,
+        "solar_collected_kWh": 3.84,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-WINTER-UTILITY",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 46.9017,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 16.79,
+        "path": "DIESEL_ICE",
+        "required_energy_kWh": 30.2222,
+        "served_energy_kWh": 30.2222,
+        "solar_collected_kWh": 3.84,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-WINTER-UTILITY",
+        "unserved_energy_kWh": 0.0
+      },
+      {
+        "conversion_loss_heat_kWh": 56.0622,
+        "findings": [
+          "MODELED"
+        ],
+        "operating_cost": 18.71,
+        "path": "GASOLINE_ICE",
+        "required_energy_kWh": 30.2222,
+        "served_energy_kWh": 30.2222,
+        "solar_collected_kWh": 3.84,
+        "solar_curtailed_kWh": 0.0,
+        "task_id": "TASK-WINTER-UTILITY",
+        "unserved_energy_kWh": 0.0
+      }
+    ],
+    "unresolved_human_gate_ids": [
+      "EN-ENERGY-001",
+      "EN-ELECTRICAL-001",
+      "EN-HYDROGEN-001",
+      "EN-FIRE-001",
+      "EN-NOISE-001",
+      "EN-AHJ-001"
+    ]
+  },
+  "preview_defaults": {
+    "economics": {
+      "affine": {
+        "diy": {
+          "fixed_cost": 30000.0,
+          "variable_cost_per_h": 19.25
+        },
+        "hybrid": {
+          "fixed_cost": 8500.0,
+          "variable_cost_per_h": 105.25
+        },
+        "rental": {
+          "fixed_cost": 3000.0,
+          "variable_cost_per_h": 199.25
+        }
+      },
+      "currency": "USD",
+      "default_hours": 600.0
+    },
+    "elc001": {
+      "ambient_c": 35.0,
+      "continuous_power_w": 18000.0,
+      "duration_s": 1800.0,
+      "nominal_energy_j": 108000000.0,
+      "r_int_ohm": 0.03,
+      "thermal_mass_j_k": 240000.0,
+      "v_oc_v": 96.0
+    },
+    "label": "CLIENT_PREVIEW_UNREVIEWED",
+    "lc001": {
+      "attachment_cg_x_m": 1.05,
+      "attachment_mass_kg": 240.0,
+      "front_x_m": 0.8,
+      "machine_cg_x_m": -0.15,
+      "machine_mass_kg": 1600.0,
+      "payload_cg_x_m": 1.55,
+      "payload_mass_kg": 180.0,
+      "rear_x_m": -0.9
+    },
+    "lc002": {
+      "adhesion_coefficient": 0.55,
+      "cg_x_m": 0.144059,
+      "cg_z_m": 0.719802,
+      "front_x_m": 0.8,
+      "grade_angle_rad": 0.0,
+      "initial_speed_mps": 1.6,
+      "reaction_time_s": 0.5,
+      "rear_x_m": -0.9,
+      "supplied_decel_mps2": 2.0,
+      "total_mass_kg": 2020.0
+    }
+  },
+  "readiness": {
+    "assets": [
+      {
+        "asset_id": "bunker01_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      },
+      {
+        "asset_id": "cad_scene_obj",
+        "mesh_verified": true,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R1",
+        "slicing_applicable": false
+      },
+      {
+        "asset_id": "ctl01_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      }
+    ],
+    "construction_blocked": true,
+    "fabrication_release": false,
+    "highest_concept_readiness_level": "R1",
+    "lifecycle_gates": [
+      {
+        "allowed_next_activity": "Calculations, requirements and simulation only",
+        "gate_id": "G0",
+        "human_signoff_present": false,
+        "name": "concept baseline",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Procure controlled bench/prototype items; no assembly authorization",
+        "gate_id": "G1",
+        "human_signoff_present": false,
+        "name": "engineering definition",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Controlled component tests by qualified staff",
+        "gate_id": "G2",
+        "human_signoff_present": false,
+        "name": "component/bench",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Build identified unit under released instructions",
+        "gate_id": "G3",
+        "human_signoff_present": false,
+        "name": "prototype manufacture",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Energize/commission per a specific approved sequence",
+        "gate_id": "G4",
+        "human_signoff_present": false,
+        "name": "restricted commissioning",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Approved unoccupied/restricted then occupied manual tests as separately legal and safe",
+        "gate_id": "G5",
+        "human_signoff_present": false,
+        "name": "manual operational validation",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Software-in-loop/hardware-in-loop without hazardous motion",
+        "gate_id": "G6",
+        "human_signoff_present": false,
+        "name": "research autonomy bench/simulation",
+        "status": "not_met"
+      },
+      {
+        "allowed_next_activity": "Only a specifically bounded test configuration",
+        "gate_id": "G7",
+        "human_signoff_present": false,
+        "name": "physical autonomy trial",
+        "status": "not_met"
+      }
+    ],
+    "non_habitable": true,
+    "status": "CONCEPT_ONLY_NOT_FOR_FABRICATION"
+  },
+  "repository": "open-construction-equipment",
+  "repository_invariants": {
+    "external_cdn_dependencies": 0,
+    "runtime_dependencies_count": 0,
+    "scad_in_src_or_wheel": 0,
+    "schema_count_strict": 35,
+    "schema_count_total": 36,
+    "tracked_openscad_source_count": 4
+  },
+  "schema": "open-construction-equipment/explorer-bundle/1",
+  "schema_version": "1.0.0",
+  "simulation_only": true,
+  "status": "SIMULATED_UNREVIEWED",
+  "synthetic": true
+}

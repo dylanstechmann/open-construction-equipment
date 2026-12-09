@@ -213,14 +213,15 @@ class MultilevelBunkerInput:
     multilevel: MultilevelModel
 
 
+_XML_ILLEGAL_RE = re.compile(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")
+
+
 def _xml_string(value: Any, name: str) -> str:
-    result = _string({"value": value}, "value", name)
-    for character in result:
-        codepoint = ord(character)
-        if not (codepoint in (0x09, 0x0A, 0x0D) or 0x20 <= codepoint <= 0xD7FF
-                or 0xE000 <= codepoint <= 0xFFFD or 0x10000 <= codepoint <= 0x10FFFF):
-            raise ConfigError(f"{name} contains an XML-illegal control character or unpaired surrogate")
-    return result
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f"{name}.value must be a non-empty string")
+    if _XML_ILLEGAL_RE.search(value) is not None:
+        raise ConfigError(f"{name} contains an XML-illegal control character or unpaired surrogate")
+    return value
 
 
 def _provenance(value: Any, name: str) -> Provenance:

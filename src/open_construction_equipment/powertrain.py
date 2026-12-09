@@ -180,6 +180,26 @@ class NoiseEstimate:
 
 
 @dataclass(frozen=True)
+class BatteryStorageBalance:
+    opening_kwh: float
+    charging_input_kwh: float
+    conversion_loss_kwh: float
+    closing_kwh: float
+
+
+@dataclass(frozen=True)
+class HydrogenStorageBalance:
+    opening_kg: float
+    produced_kg: float
+    consumed_kg: float
+    closing_kg: float
+
+
+_BATTERY_PATHS = (PowertrainKind.BATTERY_LFP, PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE)
+_HYDROGEN_PATHS = (PowertrainKind.SOLAR_H2_PEMFC, PowertrainKind.SOLAR_H2_ICE)
+
+
+@dataclass(frozen=True)
 class TaskPathResult:
     task_id: str
     path: PowertrainKind
@@ -207,6 +227,9 @@ class TaskPathResult:
     currency: str
     findings: tuple[EnergyFinding, ...]
     generator_output_kwh: float = 0.0
+    battery_storage: BatteryStorageBalance | None = None
+    hydrogen_storage: HydrogenStorageBalance | None = None
+    solar_collected_kwh: float | None = None
 
 
 @dataclass(frozen=True)
@@ -689,17 +712,22 @@ def _interval_load(total: float, interval: SolarInterval, duration_h: float, nam
 def _charge_battery(
     stored_kwh: float, surplus_kwh: float, duration_h: float, temperature_factor: float,
     battery: LfpBatterySystem,
-) -> tuple[float, float, float]:
+) -> tuple[float, float, float, float]:
     room = _product(max(0.0, _sum((battery.maximum_stored_energy_kwh, -stored_kwh),
                                   "battery charge room")), temperature_factor, name="derated battery charge room")
     power_limit = _product(battery.maximum_charge_power_kw, temperature_factor, duration_h,
                            name="battery charge interval limit")
     capacity_input = checked_divide(room, battery.charge_efficiency, "battery charge capacity input")
     charge_input = min(surplus_kwh, power_limit, capacity_input)
-    stored_gain = _product(charge_input, battery.charge_efficiency, name="battery stored charge")
-    new_stored = _sum((stored_kwh, stored_gain), "battery stored energy")
-    loss = _sum((charge_input, -stored_gain), "battery charge loss")
-    return new_stored, _sum((surplus_kwh, -charge_input), "remaining solar surplus"), loss
+    stored_gain = min(
+        room,
+        _product(charge_input, battery.charge_efficiency, name="battery stored charge"),
+    )
+    new_stored = min(battery.maximum_stored_energy_kwh, _sum((stored_kwh, stored_gain), "battery stored energy"))
+    stored_gain = max(0.0, _sum((new_stored, -stored_kwh), "battery stored charge"))
+    loss = max(0.0, _sum((charge_input, -stored_gain), "battery charge loss"))
+    remaining_surplus = max(0.0, _sum((surplus_kwh, -charge_input), "remaining solar surplus"))
+    return new_stored, remaining_surplus, loss, charge_input
 
 
 def _discharge_battery(
@@ -713,9 +741,14 @@ def _discharge_battery(
     power_limit = _product(battery.maximum_discharge_power_kw, temperature_factor, duration_h,
                            name="battery discharge interval limit")
     output = min(deficit_kwh, storage_output, power_limit)
-    withdrawn = checked_divide(output, battery.discharge_efficiency, "battery stored-energy withdrawal")
-    new_stored = _sum((stored_kwh, -withdrawn), "battery stored energy")
-    loss = _sum((withdrawn, -output), "battery discharge loss")
+    withdrawn = min(
+        accessible,
+        checked_divide(output, battery.discharge_efficiency, "battery stored-energy withdrawal"),
+    )
+    new_stored = max(battery.minimum_stored_energy_kwh, _sum((stored_kwh, -withdrawn), "battery stored energy"))
+    withdrawn = max(0.0, _sum((stored_kwh, -new_stored), "battery stored-energy withdrawal"))
+    output = min(output, withdrawn)
+    loss = max(0.0, _sum((withdrawn, -output), "battery discharge loss"))
     return new_stored, output, loss
 
 
@@ -757,21 +790,25 @@ def simulate_battery_path(
     required = _required_electrical_energy(task)
     duration = _task_duration(task)
     stored = battery.initial_stored_energy_kwh
+    charge_inputs = []
     discharge_power_limits = []
+    collected_values = []
     direct_values, discharge_values, curtailed_values, loss_values = [], [], [], []
     for interval in task.solar_profile:
         load = _interval_load(required, interval, duration, "interval electric load")
         collected = _product(interval.available_dc_energy_kwh, pv.dc_collection_efficiency,
                              name="collected solar energy")
+        collected_values.append(collected)
         direct = min(load, collected)
-        deficit = _sum((load, -direct), "interval electric deficit")
-        surplus = _sum((collected, -direct), "interval solar surplus")
+        deficit = max(0.0, _sum((load, -direct), "interval electric deficit"))
+        surplus = max(0.0, _sum((collected, -direct), "interval solar surplus"))
         factor = battery_temperature_factor(interval.ambient_temperature_c, battery)
         discharge_power_limits.append(_product(
             battery.maximum_discharge_power_kw, factor, name="temperature-derated battery discharge power",
         ))
         if surplus > 0:
-            stored, surplus, charge_loss = _charge_battery(stored, surplus, interval.duration_h, factor, battery)
+            stored, surplus, charge_loss, charge_input = _charge_battery(stored, surplus, interval.duration_h, factor, battery)
+            charge_inputs.append(charge_input)
         else:
             charge_loss = 0.0
         if deficit > 0:
@@ -788,6 +825,7 @@ def simulate_battery_path(
     battery_discharge = _sum(discharge_values, "battery_discharge_kwh")
     served = _sum((solar_direct, battery_discharge), "served_energy_kwh")
     unserved = max(0.0, _sum((required, -served), "unserved_energy_kwh"))
+    battery_loss = _sum(loss_values, "battery conversion loss")
     return TaskPathResult(
         task.task_id, PowertrainKind.BATTERY_LFP, required, served, unserved, solar_direct,
         battery_discharge, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -795,10 +833,28 @@ def simulate_battery_path(
         task.recoverable_heat_demand_kwh,
         _product(battery.charge_efficiency, battery.discharge_efficiency, pv.ac_inverter_efficiency,
                  name="battery electrical round-trip efficiency"),
-        _electric_noise(task, battery), _sum(loss_values, "conversion_loss_heat_kwh"),
+        _electric_noise(task, battery), battery_loss,
         0.0, 0.0, 0.0, costs.currency,
         _findings(unserved, task.peak_electric_power_kw > min(discharge_power_limits)),
+        solar_collected_kwh=_sum(collected_values, "collected solar energy"),
+        battery_storage=BatteryStorageBalance(battery.initial_stored_energy_kwh,
+            _sum(charge_inputs, "battery charging input"), battery_loss, stored),
     )
+
+
+def _add_h2_mass(total: float, comp: float, delta: float, capacity: float) -> tuple[float, float]:
+    """Neumaier-compensated hydrogen storage update clamped to [0, capacity]."""
+    new_total = _sum((total, delta), "stored hydrogen mass")
+    if abs(total) >= abs(delta):
+        new_comp = _sum((comp, _sum((total, -new_total), "stored hydrogen comp"), delta), "stored hydrogen comp")
+    else:
+        new_comp = _sum((comp, _sum((delta, -new_total), "stored hydrogen comp"), total), "stored hydrogen comp")
+    combined = _sum((new_total, new_comp), "stored hydrogen mass")
+    if combined >= capacity:
+        return capacity, 0.0
+    if combined <= 0.0:
+        return 0.0, 0.0
+    return new_total, new_comp
 
 
 def simulate_hydrogen_path(
@@ -817,11 +873,14 @@ def simulate_hydrogen_path(
     duration = _task_duration(task)
     stored_kwh = battery.initial_stored_energy_kwh
     stored_kg = hydrogen.initial_stored_kg
+    stored_kg_comp = 0.0
+    charge_inputs, battery_losses = [], []
     specific_solar_input = _sum((checked_divide(
         HYDROGEN_LHV_KWH_PER_KG, hydrogen.electrolyzer_lhv_efficiency, "electrolyzer specific energy",
     ), hydrogen.compression_energy_kwh_kg), "hydrogen specific solar input")
     ac_per_kg = _product(HYDROGEN_LHV_KWH_PER_KG, converter_efficiency, pv.ac_inverter_efficiency,
                          name="hydrogen AC output per kilogram")
+    collected_values = []
     direct_values, battery_values, hydrogen_values, solar_h2_values = [], [], [], []
     produced_values, consumed_values, curtailed_values, loss_values, heat_values = [], [], [], [], []
     for interval in task.solar_profile:
@@ -829,17 +888,20 @@ def simulate_hydrogen_path(
         heat_demand = _interval_load(task.recoverable_heat_demand_kwh, interval, duration, "interval heat demand")
         collected = _product(interval.available_dc_energy_kwh, pv.dc_collection_efficiency,
                              name="collected solar energy")
+        collected_values.append(collected)
         direct = min(load, collected)
-        deficit = _sum((load, -direct), "interval electric deficit")
-        surplus = _sum((collected, -direct), "interval solar surplus")
+        deficit = max(0.0, _sum((load, -direct), "interval electric deficit"))
+        surplus = max(0.0, _sum((collected, -direct), "interval solar surplus"))
         factor = battery_temperature_factor(interval.ambient_temperature_c, battery)
         charge_loss = discharge_loss = 0.0
         battery_output = hydrogen_output = produced = consumed = solar_for_h2 = recovered = 0.0
         if surplus > 0:
-            stored_kwh, surplus, charge_loss = _charge_battery(
+            stored_kwh, surplus, charge_loss, charge_input = _charge_battery(
                 stored_kwh, surplus, interval.duration_h, factor, battery,
             )
-            storage_room = max(0.0, _sum((hydrogen.storage_capacity_kg, -stored_kg), "hydrogen storage room"))
+            charge_inputs.append(charge_input)
+            current_kg = max(0.0, min(hydrogen.storage_capacity_kg, _sum((stored_kg, stored_kg_comp), "stored hydrogen mass")))
+            storage_room = max(0.0, _sum((hydrogen.storage_capacity_kg, -current_kg), "hydrogen storage room"))
             mass_by_surplus = checked_divide(surplus, specific_solar_input, "hydrogen mass from solar surplus")
             electrolyzer_energy_limit = _product(hydrogen.maximum_electrolyzer_power_kw, interval.duration_h,
                                                 name="electrolyzer interval energy limit")
@@ -849,32 +911,33 @@ def simulate_hydrogen_path(
                                                           "electrolyzer specific energy"),
                                            "hydrogen mass from electrolyzer power")
             produced = min(mass_by_surplus, mass_by_power, storage_room)
-            solar_for_h2 = _product(produced, specific_solar_input, name="hydrogen_solar_input_kwh")
-            surplus = _sum((surplus, -solar_for_h2), "residual curtailed solar")
-            stored_kg = _sum((stored_kg, produced), "stored hydrogen mass")
+            solar_for_h2 = min(surplus, _product(produced, specific_solar_input, name="hydrogen_solar_input_kwh"))
+            surplus = max(0.0, _sum((surplus, -solar_for_h2), "residual curtailed solar"))
+            stored_kg, stored_kg_comp = _add_h2_mass(stored_kg, stored_kg_comp, produced, hydrogen.storage_capacity_kg)
             chemical_energy = _product(produced, HYDROGEN_LHV_KWH_PER_KG, name="produced hydrogen LHV energy")
             electrolyzer_input = _product(produced, checked_divide(
                 HYDROGEN_LHV_KWH_PER_KG, hydrogen.electrolyzer_lhv_efficiency, "electrolyzer specific energy",
             ), name="electrolyzer input")
-            loss_values.extend((_sum((electrolyzer_input, -chemical_energy), "electrolyzer conversion loss"),
+            loss_values.extend((max(0.0, _sum((electrolyzer_input, -chemical_energy), "electrolyzer conversion loss")),
                                 _product(produced, hydrogen.compression_energy_kwh_kg,
                                          name="compression energy loss")))
         if deficit > 0:
             stored_kwh, battery_output, discharge_loss = _discharge_battery(
                 stored_kwh, deficit, interval.duration_h, factor, battery,
             )
-            deficit = _sum((deficit, -battery_output), "post-battery electric deficit")
+            deficit = max(0.0, _sum((deficit, -battery_output), "post-battery electric deficit"))
             mass_by_deficit = checked_divide(deficit, ac_per_kg, "hydrogen mass required by deficit")
             mass_by_power = checked_divide(
                 _product(hydrogen.maximum_reconversion_power_kw, interval.duration_h,
                          name="reconversion interval energy limit"),
                 ac_per_kg, "hydrogen mass allowed by reconversion power",
             )
-            consumed = min(stored_kg, mass_by_deficit, mass_by_power)
-            hydrogen_output = _product(consumed, ac_per_kg, name="hydrogen_electrical_output_kwh")
-            stored_kg = _sum((stored_kg, -consumed), "stored hydrogen mass")
+            current_kg = max(0.0, min(hydrogen.storage_capacity_kg, _sum((stored_kg, stored_kg_comp), "stored hydrogen mass")))
+            consumed = min(current_kg, mass_by_deficit, mass_by_power)
+            hydrogen_output = min(deficit, _product(consumed, ac_per_kg, name="hydrogen_electrical_output_kwh"))
+            stored_kg, stored_kg_comp = _add_h2_mass(stored_kg, stored_kg_comp, -consumed, hydrogen.storage_capacity_kg)
             thermal_input = _product(consumed, HYDROGEN_LHV_KWH_PER_KG, name="hydrogen thermal input")
-            loss_values.append(_sum((thermal_input, -hydrogen_output), "hydrogen reconversion loss"))
+            loss_values.append(max(0.0, _sum((thermal_input, -hydrogen_output), "hydrogen reconversion loss")))
             if hydrogen.use_case is HydrogenUseCase.WINTER_CHP:
                 recovered = min(heat_demand, _product(
                     thermal_input, hydrogen.chp_heat_recovery_fraction, name="recoverable CHP heat",
@@ -888,24 +951,31 @@ def simulate_hydrogen_path(
         curtailed_values.append(surplus)
         heat_values.append(recovered)
         loss_values.extend((charge_loss, discharge_loss))
+        battery_losses.extend((charge_loss, discharge_loss))
     solar_direct = _sum(direct_values, "solar_direct_kwh")
     battery_discharge = _sum(battery_values, "battery_discharge_kwh")
     hydrogen_output = _sum(hydrogen_values, "hydrogen_electrical_output_kwh")
     served = _sum((solar_direct, battery_discharge, hydrogen_output), "served_energy_kwh")
     unserved = max(0.0, _sum((required, -served), "unserved_energy_kwh"))
     produced_total = _sum(produced_values, "hydrogen_produced_kg")
+    consumed_total = _sum(consumed_values, "hydrogen_consumed_kg")
     recovered_total = _sum(heat_values, "recovered_heat_kwh")
+    closing_kg = max(0.0, min(hydrogen.storage_capacity_kg, _sum((stored_kg, stored_kg_comp), "stored hydrogen mass")))
     return TaskPathResult(
         task.task_id, converter, required, served, unserved, solar_direct, battery_discharge,
         hydrogen_output, _sum(solar_h2_values, "hydrogen_solar_input_kwh"), produced_total,
-        _sum(consumed_values, "hydrogen_consumed_kg"),
+        consumed_total,
         _product(produced_total, hydrogen.deionized_water_l_per_kg, name="deionized_water_l"),
         _sum(curtailed_values, "solar_curtailed_kwh"), 0.0, 0, recovered_total,
-        _sum((task.recoverable_heat_demand_kwh, -recovered_total), "unmet_heat_kwh"),
+        max(0.0, _sum((task.recoverable_heat_demand_kwh, -recovered_total), "unmet_heat_kwh")),
         hydrogen_round_trip_efficiency(hydrogen, pv.ac_inverter_efficiency, converter),
         _electric_noise(task, battery), _sum(loss_values, "conversion_loss_heat_kwh"),
         0.0, 0.0, 0.0, costs.currency,
         _findings(unserved, task.peak_electric_power_kw > hydrogen.maximum_reconversion_power_kw, hydrogen=True),
+        solar_collected_kwh=_sum(collected_values, "collected solar energy"),
+        battery_storage=BatteryStorageBalance(battery.initial_stored_energy_kwh,
+            _sum(charge_inputs, "battery charging input"), _sum(battery_losses, "battery conversion loss"), stored_kwh),
+        hydrogen_storage=HydrogenStorageBalance(hydrogen.initial_stored_kg, produced_total, consumed_total, closing_kg),
     )
 
 
@@ -925,13 +995,15 @@ def simulate_fuel_path(
         raise ConfigError("fuel kind must match the requested generator path")
     required = _required_electrical_energy(task)
     duration = _task_duration(task)
+    collected_values = []
     direct_values, generated_values, fuel_values, curtailed_values, loss_values = [], [], [], [], []
     for interval in task.solar_profile:
         load = _interval_load(required, interval, duration, "interval electric load")
         collected = _product(interval.available_dc_energy_kwh, pv.dc_collection_efficiency,
                              name="collected solar energy")
+        collected_values.append(collected)
         direct = min(load, collected)
-        deficit = _sum((load, -direct), "interval electric deficit")
+        deficit = max(0.0, _sum((load, -direct), "interval electric deficit"))
         generated = min(deficit, _product(fuel.maximum_electrical_power_kw, interval.duration_h,
                                          name="generator interval energy limit"))
         fuel_used = checked_divide(generated, _product(
@@ -940,9 +1012,10 @@ def simulate_fuel_path(
         direct_values.append(direct)
         generated_values.append(generated)
         fuel_values.append(fuel_used)
-        curtailed_values.append(_sum((collected, -direct), "solar_curtailed_kwh"))
-        loss_values.append(_sum((_product(fuel_used, fuel.lower_heating_value_kwh_l,
-                                          name="fuel chemical input"), -generated), "generator conversion loss"))
+        curtailed_values.append(max(0.0, _sum((collected, -direct), "solar_curtailed_kwh")))
+        loss_values.append(max(0.0, _sum((_product(fuel_used, fuel.lower_heating_value_kwh_l,
+                                                   name="fuel chemical input"), -generated),
+                                         "generator conversion loss")))
     solar_direct = _sum(direct_values, "solar_direct_kwh")
     generated_total = _sum(generated_values, "generator electrical output")
     served = _sum((solar_direct, generated_total), "served_energy_kwh")
@@ -960,6 +1033,7 @@ def simulate_fuel_path(
         _findings(unserved, task.peak_electric_power_kw > fuel.maximum_electrical_power_kw,
                   confined_exhaust=task.confined_excavation),
         generator_output_kwh=generated_total,
+        solar_collected_kwh=_sum(collected_values, "collected solar energy"),
     )
 
 
@@ -1156,11 +1230,14 @@ def _validate_result(result: PowertrainResult) -> None:
     for item in result.task_results:
         if not isinstance(item, TaskPathResult):
             raise ConfigError("task_results must contain TaskPathResult values")
-        required = _finite(item.required_electrical_energy_kwh, "required_electrical_energy_kwh")
-        served = _finite(item.served_energy_kwh, "served_energy_kwh")
-        unserved = _finite(item.unserved_energy_kwh, "unserved_energy_kwh")
+        if not isinstance(item.path, PowertrainKind):
+            raise ConfigError(f"task {item.task_id} path must be PowertrainKind")
+        required = _at_least(item.required_electrical_energy_kwh, 0, "required_electrical_energy_kwh")
+        served = _at_least(item.served_energy_kwh, 0, "served_energy_kwh")
+        unserved = _at_least(item.unserved_energy_kwh, 0, "unserved_energy_kwh")
         closure = abs(_sum((served, unserved, -required), "energy closure residual"))
-        if closure > 1e-9:
+        energy_tolerance = max(1e-9, 1e-12 * max(required, served, unserved))
+        if closure > energy_tolerance:
             raise ConfigError(f"task {item.task_id} path {item.path} violates 1e-9 kWh energy closure")
         source_flows = (
             item.solar_direct_kwh, item.battery_discharge_kwh,
@@ -1169,12 +1246,64 @@ def _validate_result(result: PowertrainResult) -> None:
         for flow in source_flows:
             _at_least(flow, 0, "electrical source delivery")
         total_delivery = _sum(source_flows, "electrical source delivery")
-        if abs(total_delivery - served) > 1e-9:
+        source_tolerance = max(1e-9, 1e-12 * max(served, total_delivery))
+        if abs(total_delivery - served) > source_tolerance:
             raise ConfigError(f"task {item.task_id} path {item.path} violates 1e-9 kWh source balance")
-        _finite(item.conversion_loss_heat_kwh, "conversion_loss_heat_kwh")
-        _finite(item.refill_delivery_km, "refill_delivery_km")
-        _finite(item.allocated_capex, "allocated_capex")
-        _finite(item.operating_cost, "operating_cost")
+        _at_least(item.hydrogen_produced_kg, 0, "hydrogen_produced_kg")
+        _at_least(item.hydrogen_consumed_kg, 0, "hydrogen_consumed_kg")
+        _at_least(item.deionized_water_l, 0, "deionized_water_l")
+        _at_least(item.fuel_consumed_l, 0, "fuel_consumed_l")
+        _at_least(item.recovered_heat_kwh, 0, "recovered_heat_kwh")
+        _at_least(item.unmet_heat_kwh, 0, "unmet_heat_kwh")
+        if isinstance(item.refill_events, bool) or not isinstance(item.refill_events, int) or item.refill_events < 0:
+            raise ConfigError("refill_events must be a non-negative integer")
+        if item.path in _BATTERY_PATHS:
+            if not isinstance(item.battery_storage, BatteryStorageBalance):
+                raise ConfigError(f"task {item.task_id} path {item.path} requires battery_storage balance")
+            stock = item.battery_storage
+            for quantity in (stock.opening_kwh, stock.charging_input_kwh, stock.conversion_loss_kwh, stock.closing_kwh):
+                _at_least(quantity, 0, "battery storage energy")
+            residual = _sum((stock.opening_kwh, stock.charging_input_kwh, -item.battery_discharge_kwh,
+                             -stock.conversion_loss_kwh, -stock.closing_kwh), "battery storage residual")
+            scale = max(stock.opening_kwh, stock.closing_kwh, stock.charging_input_kwh, item.battery_discharge_kwh)
+            if abs(residual) > max(1e-9, 1e-12 * scale):
+                raise ConfigError(f"task {item.task_id} path {item.path} violates battery storage balance")
+        elif item.battery_storage is not None:
+            raise ConfigError(f"task {item.task_id} path {item.path} must not report battery_storage")
+        if item.path in _HYDROGEN_PATHS:
+            if not isinstance(item.hydrogen_storage, HydrogenStorageBalance):
+                raise ConfigError(f"task {item.task_id} path {item.path} requires hydrogen_storage balance")
+            h2 = item.hydrogen_storage
+            for quantity in (h2.opening_kg, h2.produced_kg, h2.consumed_kg, h2.closing_kg,
+                             item.hydrogen_produced_kg, item.hydrogen_consumed_kg):
+                _at_least(quantity, 0, "hydrogen storage mass")
+            h2_scale = max(h2.opening_kg, h2.closing_kg, h2.produced_kg, h2.consumed_kg,
+                           item.hydrogen_produced_kg, item.hydrogen_consumed_kg)
+            h2_tolerance = max(1e-9, 1e-12 * h2_scale)
+            if (abs(_sum((h2.produced_kg, -item.hydrogen_produced_kg), "hydrogen production residual")) > h2_tolerance
+                    or abs(_sum((h2.consumed_kg, -item.hydrogen_consumed_kg), "hydrogen consumption residual")) > h2_tolerance):
+                raise ConfigError(f"task {item.task_id} path {item.path} violates hydrogen storage flow consistency")
+            h2_residual = _sum((h2.opening_kg, h2.produced_kg, -h2.consumed_kg, -h2.closing_kg),
+                               "hydrogen storage residual")
+            if abs(h2_residual) > h2_tolerance:
+                raise ConfigError(f"task {item.task_id} path {item.path} violates hydrogen storage balance")
+        elif item.hydrogen_storage is not None:
+            raise ConfigError(f"task {item.task_id} path {item.path} must not report hydrogen_storage")
+        if item.solar_collected_kwh is None:
+            raise ConfigError(f"task {item.task_id} path {item.path} requires solar_collected_kwh")
+        collected = _at_least(item.solar_collected_kwh, 0, "collected solar energy")
+        solar_uses = (item.solar_direct_kwh, item.hydrogen_solar_input_kwh, item.solar_curtailed_kwh,
+                      item.battery_storage.charging_input_kwh if item.battery_storage is not None else 0.0)
+        for flow in solar_uses:
+            _at_least(flow, 0, "solar allocation energy")
+        tolerance = max(1e-9, 1e-12 * collected)
+        residual = _sum((*solar_uses, -collected), "solar allocation residual")
+        if abs(residual) > tolerance:
+            raise ConfigError(f"task {item.task_id} path {item.path} violates solar allocation balance")
+        _at_least(item.conversion_loss_heat_kwh, 0, "conversion_loss_heat_kwh")
+        _at_least(item.refill_delivery_km, 0, "refill_delivery_km")
+        _at_least(item.allocated_capex, 0, "allocated_capex")
+        _at_least(item.operating_cost, 0, "operating_cost")
     for capex in result.system_capex_by_path:
         _at_least(capex.amount, 0, "system CAPEX amount")
 

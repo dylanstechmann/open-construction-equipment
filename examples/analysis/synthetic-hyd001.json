@@ -1,0 +1,242 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-HYD-001A",
+  "analysisType": "HYDRAULIC_CONCEPT_POWER_FORCE_THERMAL_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept hydraulic screening only; all real pressure, relief, flow, hose, and cooling parameters remain TBD, not extracted from OpenSCAD, not measured, and not owner-supplied.",
+  "unitSystem": "SI",
+  "coordinateConvention": "scalar_si_hydraulic_power_force_thermal",
+  "traceIds": [
+    "LC-004",
+    "DI-HYD-P001",
+    "DI-HYD-001",
+    "DI-HYD-002",
+    "DI-HYD-003",
+    "DI-THM-001",
+    "SR-005",
+    "SR-006",
+    "SR-014",
+    "SR-015",
+    "SR-025",
+    "HZ-003",
+    "HZ-010",
+    "HZ-011",
+    "HZ-019",
+    "IF-HV-003",
+    "IF-HYD-001",
+    "IF-HYD-002",
+    "IF-HYD-003",
+    "IF-THM-001"
+  ],
+  "inputs": {
+    "pumpDrive": {
+      "electricalInputPower_W": {
+        "value": 10000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored hydraulic pump-drive electrical input power in SI watts for concept screening; not a released motor rating and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-P001", "DI-HYD-001", "IF-HV-003"]
+        }
+      },
+      "motorInverterEfficiency": {
+        "value": 0.88,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored combined pump motor and inverter efficiency to separate electric heat from oil heat; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-P001", "DI-THM-001", "IF-HV-003", "IF-THM-001"]
+        }
+      },
+      "pumpVolumetricEfficiency": {
+        "value": 0.92,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored pump volumetric efficiency applied once in delivered-flow screening; not supplier test data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-002", "IF-HYD-001"]
+        }
+      },
+      "pumpMechanicalEfficiency": {
+        "value": 0.9,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored pump mechanical efficiency for concept power and oil-heat screening; not supplier test data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-002", "IF-HYD-001"]
+        }
+      },
+      "operatingPressure_Pa": {
+        "value": 18000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored concept operating pressure in SI pascals; released circuit pressures remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "DI-HYD-002", "SR-006", "SR-014", "HZ-010"]
+        }
+      },
+      "reliefPressure_Pa": {
+        "value": 21000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored concept stall relief pressure screen in SI pascals for partial LC-004 force envelope only; released relief setting remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "DI-HYD-002", "SR-014", "SR-015", "HZ-010", "HZ-011"]
+        }
+      },
+      "circuitPressureDrop_Pa": {
+        "value": 1500000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored valve and hose pressure drop in SI pascals for concept screening; hose and valve sizing remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-003", "IF-HYD-001", "IF-HYD-002", "IF-HYD-003"]
+        }
+      }
+    },
+    "liftCylinder": {
+      "cylinderCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored paired lift-cylinder count for concept envelope screening; not a released drawing and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "IF-HYD-002"]
+        }
+      },
+      "boreDiameter_m": {
+        "value": 0.063,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lift cylinder bore diameter in SI metres for concept screening; actual cylinder geometry remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "SR-005", "SR-006", "HZ-003", "IF-HYD-002"]
+        }
+      },
+      "rodDiameter_m": {
+        "value": 0.035,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lift cylinder rod diameter in SI metres for annular area screening; buckling analysis is excluded and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "IF-HYD-002"]
+        }
+      },
+      "strokeLength_m": {
+        "value": 0.6,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored lift cylinder stroke length in SI metres for concept cycle-time screening; not extracted from OpenSCAD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["LC-004", "IF-HYD-002", "IF-HYD-003"]
+        }
+      }
+    },
+    "thermal": {
+      "hydraulicDutyFactor": {
+        "value": 0.5,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored hydraulic active duty fraction for lumped oil thermal screening; real duty cycles remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "HZ-019"]
+        }
+      },
+      "oilVolume_m3": {
+        "value": 0.045,
+        "unit": "m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored hydraulic reservoir oil volume in SI cubic metres for thermal capacitance screening; reservoir sizing remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-003", "DI-THM-001", "IF-THM-001"]
+        }
+      },
+      "oilDensity_kg_m3": {
+        "value": 860.0,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored mineral hydraulic fluid density for thermal screening; fluid specification remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-003", "DI-THM-001"]
+        }
+      },
+      "oilSpecificHeat_J_kgK": {
+        "value": 2000.0,
+        "unit": "J/(kg*K)",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored hydraulic oil specific heat capacity for lumped thermal screening; fluid specification remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-HYD-003", "DI-THM-001"]
+        }
+      },
+      "ambientTemperature_C": {
+        "value": 35.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored warm ambient temperature assumption for concept oil thermal screen; operating envelope remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "HZ-019"]
+        }
+      },
+      "coolerRejectionCapacity_W": {
+        "value": 2000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored oil cooler heat rejection capacity for concept screening; cooling package remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "IF-THM-001"]
+        }
+      },
+      "continuousDuration_s": {
+        "value": 1800.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical agent-authored 30-minute work interval in SI seconds for lumped thermal rise screening; not a qualified test duration and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-THM-001", "SR-025", "HZ-019"]
+        }
+      }
+    }
+  }
+}

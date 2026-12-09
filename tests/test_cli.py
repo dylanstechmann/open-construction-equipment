@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
+from open_construction_equipment import cli
 from open_construction_equipment.validation import repository_root
 
 ROOT = repository_root()
@@ -24,9 +27,18 @@ class CliTests(unittest.TestCase):
     def test_help_names_host_only_commands(self):
         result = self.run_cli("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
-        for command in ("validate", "simulate", "maintenance", "bom", "analyze", "bunker",
-                        "compare-bunker-schedule", "physics", "export-cad", "powertrain", "site",
-                        "economics", "operating-handoff", "robot-interfaces", "operating-cycles"):
+        expected_commands = (
+            "validate", "simulate", "maintenance", "bom", "analyze", "bunker",
+            "compare-bunker-schedule", "physics", "export-cad", "powertrain", "site",
+            "economics", "operating-handoff", "robot-interfaces", "operating-cycles",
+            "agriculture-support", "settlement", "fab-schedule", "settlement-multisite",
+            "fab-readiness", "implement-matrix", "emit-settlement-003", "cap-inc-fab-plan",
+            "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
+            "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
+            "workshop-campaign-bom-v1",
+        )
+        self.assertEqual(len(expected_commands), 30)
+        for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
 
@@ -301,6 +313,188 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("bom", "--bom", "does-not-exist.csv")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("ERROR:", result.stderr)
+
+    def test_bunker_gate_evidence_ledger_cli(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            result = self.run_cli("bunker", "--gate-evidence-ledger", "--output-dir", output, "--json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            ledger_path = output / "gate-evidence-ledger.json"
+            self.assertTrue(ledger_path.is_file())
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            self.assertEqual(ledger["schema"], "open-construction-equipment/bunker-gate-evidence-ledger/1")
+            self.assertEqual(ledger["human_gates_total"], 15)
+            self.assertEqual(ledger["human_gates_resolved"], 0)
+            self.assertFalse(ledger["construction_authorized"])
+            self.assertFalse(ledger["acceptance_performed"])
+
+    def test_operations_readiness_and_settlement_cli_commands(self):
+        cases = (
+            (("operating-handoff",), "open-construction-equipment/operating-handoff/1", None),
+            (("robot-interfaces",), "open-construction-equipment/robot-interfaces/1", None),
+            (("operating-cycles",), "open-construction-equipment/operating-cycles/1", None),
+            (("agriculture-support",), "open-construction-equipment/agriculture-support/1", None),
+            (("settlement",), "open-construction-equipment/fabrication-yard-rollup/1", None),
+            (("fab-schedule",), "open-construction-equipment/fabrication-bay-schedule/1",
+             "examples/settlement-002/fab-schedule.json"),
+            (("settlement-multisite",), "open-construction-equipment/settlement-multisite-rollup/1", None),
+            (("implement-matrix",), "open-construction-equipment/implement-matrix/1",
+             "examples/settlement-003/implement-matrix.json"),
+            (("emit-settlement-003",), "operations-contribution/1",
+             "examples/settlement-003/operations-contribution.json"),
+            (("cap-inc-fab-plan",), "open-construction-equipment/cap-inc-fab-plan/1",
+             "examples/settlement-004/cap-inc-fab-plan.json"),
+            (("emit-settlement-004",), "operations-contribution/2",
+             "examples/settlement-004/operations-contribution.json"),
+            (("emit-settlement-005",), "operations-contribution/3",
+             "examples/settlement-005/operations-contribution.json"),
+            (("cap-inc-fab-plan-v2",), "open-construction-equipment/cap-inc-fab-plan/2",
+             "examples/settlement-005/cap-inc-fab-plan-v2.json"),
+            (("emit-settlement-006",), "operations-contribution/4",
+             "examples/settlement-006/operations-contribution.json"),
+            (("workshop-gantt-v1",), "open-construction-equipment/workshop-gantt-and-power-profile/1",
+             "examples/settlement-006/workshop-gantt-and-power-profile.json"),
+            (("emit-settlement-007",), "operations-contribution/5",
+             "examples/settlement-007/operations-contribution.json"),
+            (("workshop-campaign-bom-v1",), "open-construction-equipment/workshop-campaign-energy-and-bom-rollup/1",
+             "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json"),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            for command, expected_schema, committed_rel in cases:
+                with self.subTest(command=command):
+                    output = Path(directory) / command[0]
+                    stdout, stderr = io.StringIO(), io.StringIO()
+                    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                        rc = cli.main([*command, "--output-dir", str(output), "--json"])
+                    self.assertEqual(rc, 0, stderr.getvalue())
+                    out_text = stdout.getvalue()
+                    payload = json.loads(out_text)
+                    self.assertEqual(payload["schema"], expected_schema)
+                    self.assertEqual((output / "result.json").read_text(encoding="utf-8"), out_text)
+                    if committed_rel is not None:
+                        self.assertEqual(
+                            (output / "result.json").read_bytes(),
+                            (ROOT / committed_rel).read_bytes(),
+                        )
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = cli.main(["fab-readiness", "--check", "--json"])
+            self.assertEqual(rc, 0, stderr.getvalue())
+            readiness_out = stdout.getvalue()
+            readiness_doc = json.loads(readiness_out)
+            self.assertEqual(readiness_doc["schema"], "open-construction-equipment/fabrication-readiness/1")
+            self.assertEqual(
+                readiness_out.encode("utf-8"),
+                (ROOT / "examples/fabrication-readiness/readiness.json").read_bytes(),
+            )
+
+    def test_analyze_supports_all_five_cases_and_fails_closed_on_case_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            expected_ids = (
+                ("lc001", "AN-LC-001A"),
+                ("lc002", "AN-LC-002A"),
+                ("lc003", "AN-LC-003A"),
+                ("hydraulic", "AN-HYD-001A"),
+                ("electrical-thermal", "AN-ELC-001A"),
+            )
+            default_out = base / "default-lc001"
+            stdout_def, stderr_def = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_def), contextlib.redirect_stderr(stderr_def):
+                rc_def = cli.main(["analyze", "--output-dir", str(default_out), "--json"])
+            self.assertEqual(rc_def, 0, stderr_def.getvalue())
+            self.assertEqual((default_out / "result.json").read_text(encoding="utf-8"), stdout_def.getvalue())
+
+            for case_name, expected_id in expected_ids:
+                with self.subTest(case=case_name):
+                    out_dir = base / case_name
+                    stdout, stderr = io.StringIO(), io.StringIO()
+                    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                        rc = cli.main(["analyze", "--case", case_name, "--output-dir", str(out_dir), "--json"])
+                    self.assertEqual(rc, 0, stderr.getvalue())
+                    text = stdout.getvalue()
+                    self.assertTrue(text.isascii())
+                    self.assertEqual((out_dir / "result.json").read_text(encoding="utf-8"), text)
+                    payload = json.loads(text)
+                    self.assertEqual(payload["analysisId"], expected_id)
+                    self.assertEqual(payload["acceptanceStatus"], "NOT_ASSESSED")
+                    self.assertEqual(payload["reviewStatus"], "UNREVIEWED")
+                    self.assertIs(payload["physicalValidationPerformed"], False)
+                    if case_name == "lc001":
+                        self.assertEqual(text, stdout_def.getvalue())
+
+            # Case/input mismatch must fail closed with exit 2.
+            stdout_bad, stderr_bad = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_bad), contextlib.redirect_stderr(stderr_bad):
+                rc_bad = cli.main([
+                    "analyze", "--case", "lc002",
+                    "--input", str(ROOT / "examples/analysis/synthetic-lc001.json"),
+                    "--output-dir", str(base / "mismatch"),
+                    "--json",
+                ])
+            self.assertEqual(rc_bad, 2)
+            self.assertIn("ERROR:", stderr_bad.getvalue())
+
+            # UTF-8 notice parity between stdout and result.json.
+            utf8_input = json.loads((ROOT / "examples/analysis/synthetic-lc001.json").read_text(encoding="utf-8"))
+            utf8_input["syntheticNotice"] = "Synthetic UTF-8 check — em dash."
+            utf8_path = base / "utf8-lc001.json"
+            utf8_path.write_text(json.dumps(utf8_input, ensure_ascii=False), encoding="utf-8")
+            utf8_out = base / "utf8-out"
+            stdout_u, stderr_u = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_u), contextlib.redirect_stderr(stderr_u):
+                rc_u = cli.main(["analyze", "--case", "lc001", "--input", str(utf8_path), "--output-dir", str(utf8_out), "--json"])
+            self.assertEqual(rc_u, 0, stderr_u.getvalue())
+            self.assertEqual((utf8_out / "result.json").read_bytes(), stdout_u.getvalue().encode("utf-8"))
+
+    def test_build_explorer_and_portfolio_summary_cli_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "docs-out"
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = cli.main(["build-explorer", "--out", str(out_dir), "--json"])
+            self.assertEqual(rc, 0, stderr.getvalue())
+            self.assertEqual(
+                (out_dir / "data/explorer-bundle.json").read_bytes(),
+                (ROOT / "docs/data/explorer-bundle.json").read_bytes(),
+            )
+            self.assertEqual(
+                (out_dir / "index.html").read_bytes(),
+                (ROOT / "docs/index.html").read_bytes(),
+            )
+            self.assertEqual((out_dir / ".nojekyll").read_bytes(), b"")
+            self.assertEqual(
+                (out_dir / "data/portfolio-summary.json").read_bytes(),
+                (ROOT / "docs/data/portfolio-summary.json").read_bytes(),
+            )
+            self.assertEqual(stdout.getvalue().encode("ascii"), (ROOT / "docs/data/explorer-bundle.json").read_bytes())
+
+            stdout_chk, stderr_chk = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_chk), contextlib.redirect_stderr(stderr_chk):
+                rc_chk = cli.main(["build-explorer", "--check", "--json"])
+            self.assertEqual(rc_chk, 0, stderr_chk.getvalue())
+            self.assertEqual(stdout_chk.getvalue().encode("ascii"), (ROOT / "docs/data/explorer-bundle.json").read_bytes())
+
+            receipt_out = Path(directory) / "receipt.json"
+            stdout_ps, stderr_ps = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_ps), contextlib.redirect_stderr(stderr_ps):
+                rc_ps = cli.main(["portfolio-summary", "--out", str(receipt_out), "--json"])
+            self.assertEqual(rc_ps, 0, stderr_ps.getvalue())
+            self.assertEqual(receipt_out.read_bytes(), (ROOT / "docs/data/portfolio-summary.json").read_bytes())
+            self.assertEqual(stdout_ps.getvalue().encode("ascii"), (ROOT / "docs/data/portfolio-summary.json").read_bytes())
+
+            stdout_ps_chk, stderr_ps_chk = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout_ps_chk), contextlib.redirect_stderr(stderr_ps_chk):
+                rc_ps_chk = cli.main(["portfolio-summary", "--check", "--json"])
+            self.assertEqual(rc_ps_chk, 0, stderr_ps_chk.getvalue())
+
+            # --check and --out cannot be combined (exit 2).
+            for cmd in ("build-explorer", "portfolio-summary"):
+                stdout_bad, stderr_bad = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(stdout_bad), contextlib.redirect_stderr(stderr_bad):
+                    rc_bad = cli.main([cmd, "--check", "--out", str(receipt_out)])
+                self.assertEqual(rc_bad, 2)
+                self.assertIn("ERROR:", stderr_bad.getvalue())
 
 
 if __name__ == "__main__":

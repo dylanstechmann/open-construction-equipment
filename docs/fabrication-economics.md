@@ -153,4 +153,4 @@ From the repository root, the module API can be exercised without optional depen
 PYTHONPATH=src python3 -c 'from open_construction_equipment.economics import compare_pathways, economics_result_json, load_economics_input; print(economics_result_json(compare_pathways(load_economics_input("examples/economics/synthetic-pathways.json"))), end="")'
 ```
 
-The accompanying `schemas/economics-input.schema.json` is Draft 2020-12 interchange documentation. Runtime parsing remains hand-written and dependency-free; `jsonschema` is optional for additional tests. No calculation performs physical validation, authorizes fabrication or procurement, releases a site, or approves equipment operation.
+The accompanying `schemas/economics-input.schema.json` and strict `schemas/economics-result.schema.json` provide Draft 2020-12 interchange documentation. Runtime parsing remains hand-written and dependency-free; `jsonschema` is optional for additional tests. No calculation performs physical validation, authorizes fabrication or procurement, releases a site, or approves equipment operation.

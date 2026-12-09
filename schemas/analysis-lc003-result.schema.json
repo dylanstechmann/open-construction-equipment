@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-lc003-result.schema.json",
+  "title": "AN-LC-003A synthetic cross-slope and single-drive asymmetric traction fault result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case lc003`. Preserves AGENT_AUTHORED_UNREVIEWED, acceptanceStatus=NOT_ASSESSED, reviewStatus=UNREVIEWED, physicalValidationPerformed=false, signed faultedTrackForce_N, and explicit exclusion of skid-steer track-ground scrub resistance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": { "const": "AN-LC-003A" },
+    "analysisType": { "const": "CROSS_SLOPE_AND_SINGLE_DRIVE_ASYMMETRIC_TRACTION_FAULT" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "traceIds": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        { "const": "LC-003" },
+        { "const": "DI-MASS-001" },
+        { "const": "DI-ROC-001" },
+        { "const": "DI-ENV-W001" },
+        { "const": "DI-TRAC-P001" },
+        { "const": "DI-DRV-001" },
+        { "const": "SR-002" },
+        { "const": "SR-004" },
+        { "const": "SR-006" },
+        { "const": "HZ-001" },
+        { "const": "HZ-002" },
+        { "const": "HZ-005" },
+        { "const": "IF-MEC-001" },
+        { "const": "IF-HV-002" },
+        { "const": "IF-SAF-002" }
+      ]
+    },
+    "inputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "normalizedInput": { "$ref": "#/$defs/normalizedInput" },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity_mps2",
+        "coordinateConvention",
+        "slopeConvention",
+        "trackForceConvention",
+        "scrubResistanceIncluded"
+      ],
+      "properties": {
+        "gravity_mps2": { "const": 9.80665 },
+        "coordinateConvention": { "const": "x_forward_y_left_z_up_m_right_handed" },
+        "slopeConvention": { "const": "positive_pitch_nose_uphill_positive_roll_left_uphill" },
+        "trackForceConvention": { "$ref": "#/$defs/nonEmptyString" },
+        "scrubResistanceIncluded": { "const": false }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalMass_kg",
+        "combinedCg_m",
+        "supportGeometry_m",
+        "slopeForces_N",
+        "groundResultant_m",
+        "lateralTrackReactions_N",
+        "tipMomentMargins_Nm",
+        "staticLateralZeroMarginRollBound_rad",
+        "asymmetricTractionFault"
+      ],
+      "properties": {
+        "totalMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "combinedCg_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "z"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "z": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "supportGeometry_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["longitudinalSpan", "trackSupportHalfSpanY", "trackSupportSpanY"],
+          "properties": {
+            "longitudinalSpan": { "type": "number", "exclusiveMinimum": 0 },
+            "trackSupportHalfSpanY": { "type": "number", "exclusiveMinimum": 0 },
+            "trackSupportSpanY": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "slopeForces_N": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "normalToGround",
+            "longitudinalAftGravity",
+            "lateralDownhillGravity",
+            "maxLateralAdhesion",
+            "lateralSlidingUtilization"
+          ],
+          "properties": {
+            "normalToGround": { "type": "number", "exclusiveMinimum": 0 },
+            "longitudinalAftGravity": { "type": "number" },
+            "lateralDownhillGravity": { "type": "number" },
+            "maxLateralAdhesion": { "type": "number", "exclusiveMinimum": 0 },
+            "lateralSlidingUtilization": { "type": "number", "minimum": 0 }
+          }
+        },
+        "groundResultant_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "normalizedLongitudinalOffset", "normalizedLateralOffset", "withinSupportRectangle"],
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "normalizedLongitudinalOffset": { "type": "number" },
+            "normalizedLateralOffset": { "type": "number" },
+            "withinSupportRectangle": { "type": "boolean" }
+          }
+        },
+        "lateralTrackReactions_N": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["leftUphillAtPlusY", "rightDownhillAtMinusY"],
+          "properties": {
+            "leftUphillAtPlusY": { "type": "number" },
+            "rightDownhillAtMinusY": { "type": "number" }
+          }
+        },
+        "tipMomentMargins_Nm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["front", "rear", "left", "right", "minimumLongitudinal", "minimumLateral", "minimumCombined"],
+          "properties": {
+            "front": { "type": "number" },
+            "rear": { "type": "number" },
+            "left": { "type": "number" },
+            "right": { "type": "number" },
+            "minimumLongitudinal": { "type": "number" },
+            "minimumLateral": { "type": "number" },
+            "minimumCombined": { "type": "number" }
+          }
+        },
+        "staticLateralZeroMarginRollBound_rad": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["downhillRightEdge", "uphillLeftEdge"],
+          "properties": {
+            "downhillRightEdge": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "uphillLeftEdge": { "type": ["number", "null"], "exclusiveMinimum": 0 }
+          }
+        },
+        "asymmetricTractionFault": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "faultedTrackMode",
+            "leverArmY_m",
+            "activeTrackForce_N",
+            "faultedTrackForce_N",
+            "netLongitudinalTractionForce_N",
+            "trackForceAsymmetry_N",
+            "asymmetricYawMoment_Nm",
+            "asymmetricYawMomentMagnitude_Nm",
+            "scrubResistanceExcluded"
+          ],
+          "properties": {
+            "faultedTrackMode": {
+              "enum": ["LOCKED_DRAG_BRAKING", "FREEWHEEL_ZERO_FORCE", "REDUCED_OR_POSITIVE_DRIVE"]
+            },
+            "leverArmY_m": { "type": "number", "exclusiveMinimum": 0 },
+            "activeTrackForce_N": { "type": "number" },
+            "faultedTrackForce_N": { "type": "number" },
+            "netLongitudinalTractionForce_N": { "type": "number" },
+            "trackForceAsymmetry_N": { "type": "number" },
+            "asymmetricYawMoment_Nm": { "type": "number" },
+            "asymmetricYawMomentMagnitude_Nm": { "type": "number", "minimum": 0 },
+            "scrubResistanceExcluded": { "const": true }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "faultedTrackMode": { "const": "LOCKED_DRAG_BRAKING" },
+                "faultedTrackForce_N": { "type": "number", "exclusiveMaximum": 0 }
+              }
+            },
+            {
+              "properties": {
+                "faultedTrackMode": { "const": "FREEWHEEL_ZERO_FORCE" },
+                "faultedTrackForce_N": { "const": 0 }
+              }
+            },
+            {
+              "properties": {
+                "faultedTrackMode": { "const": "REDUCED_OR_POSITIVE_DRIVE" },
+                "faultedTrackForce_N": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "contains": { "const": "skid-steer track-ground scrub resistance" },
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceType", "statement", "cadDerived", "ownerSupplied", "traceIds"],
+      "properties": {
+        "sourceType": { "const": "SYNTHETIC_AGENT_AUTHORED" },
+        "statement": { "$ref": "#/$defs/nonEmptyString" },
+        "cadDerived": { "const": false },
+        "ownerSupplied": { "const": false },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-003", "DI-MASS-001", "DI-ROC-001", "DI-ENV-W001", "DI-TRAC-P001", "DI-DRV-001",
+              "SR-002", "SR-004", "SR-006", "HZ-001", "HZ-002", "HZ-005",
+              "IF-MEC-001", "IF-HV-002", "IF-SAF-002"
+            ]
+          }
+        }
+      }
+    },
+    "quantityNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "pointMass3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "cgX_m", "cgY_m", "cgZ_m"],
+      "properties": {
+        "mass_kg": { "$ref": "#/$defs/quantityNumber" },
+        "cgX_m": { "$ref": "#/$defs/quantityNumber" },
+        "cgY_m": { "$ref": "#/$defs/quantityNumber" },
+        "cgZ_m": { "$ref": "#/$defs/quantityNumber" }
+      }
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spdxLicenseIdentifier",
+        "schemaVersion",
+        "platform",
+        "analysisId",
+        "analysisType",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "syntheticNotice",
+        "unitSystem",
+        "coordinateConvention",
+        "traceIds",
+        "inputs"
+      ],
+      "properties": {
+        "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+        "schemaVersion": { "const": "1.0.0" },
+        "platform": { "const": "OCE-CTL-01" },
+        "analysisId": { "const": "AN-LC-003A" },
+        "analysisType": { "const": "CROSS_SLOPE_AND_SINGLE_DRIVE_ASYMMETRIC_TRACTION_FAULT" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+        "unitSystem": { "const": "SI" },
+        "coordinateConvention": { "const": "x_forward_y_left_z_up_m_right_handed" },
+        "traceIds": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": false,
+          "prefixItems": [
+            { "const": "LC-003" },
+            { "const": "DI-MASS-001" },
+            { "const": "DI-ROC-001" },
+            { "const": "DI-ENV-W001" },
+            { "const": "DI-TRAC-P001" },
+            { "const": "DI-DRV-001" },
+            { "const": "SR-002" },
+            { "const": "SR-004" },
+            { "const": "SR-006" },
+            { "const": "HZ-001" },
+            { "const": "HZ-002" },
+            { "const": "HZ-005" },
+            { "const": "IF-MEC-001" },
+            { "const": "IF-HV-002" },
+            { "const": "IF-SAF-002" }
+          ]
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["machine", "attachment", "payload", "supports", "slope", "tractionFault"],
+          "properties": {
+            "machine": { "$ref": "#/$defs/pointMass3D" },
+            "attachment": { "$ref": "#/$defs/pointMass3D" },
+            "payload": { "$ref": "#/$defs/pointMass3D" },
+            "supports": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rearX_m", "frontX_m", "trackSupportHalfSpanY_m"],
+              "properties": {
+                "rearX_m": { "$ref": "#/$defs/quantityNumber" },
+                "frontX_m": { "$ref": "#/$defs/quantityNumber" },
+                "trackSupportHalfSpanY_m": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "slope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["longitudinalPitchAngle_rad", "crossSlopeRollAngle_rad", "lateralAdhesionCoefficient"],
+              "properties": {
+                "longitudinalPitchAngle_rad": { "$ref": "#/$defs/quantityNumber" },
+                "crossSlopeRollAngle_rad": { "$ref": "#/$defs/quantityNumber" },
+                "lateralAdhesionCoefficient": { "$ref": "#/$defs/quantityNumber" }
+              }
+            },
+            "tractionFault": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["activeTrackForce_N", "faultedTrackForce_N"],
+              "properties": {
+                "activeTrackForce_N": { "$ref": "#/$defs/quantityNumber" },
+                "faultedTrackForce_N": { "$ref": "#/$defs/quantityNumber" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

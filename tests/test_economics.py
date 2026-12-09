@@ -445,6 +445,59 @@ class OptionalSchemaTests(unittest.TestCase):
         data["policies"][0]["rentalItemIds"] = ["rental-hour"]
         self.assertTrue(list(validator.iter_errors(data)))
 
+    def test_economics_result_schema_validates_output_and_edge_cases(self):
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads((ROOT / "schemas/economics-result.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+
+        model = load_economics_input(EXAMPLE_PATH)
+        output = json.loads(economics_result_json(compare_pathways(model)))
+        validator.validate(output)
+
+        # Edge cases: negative SITE_ADAPTATION fixedCost, equal fixed cost with different variable costs
+        # (lowerCostPathBelow=null, isExactTieEverywhere=false), and exact tie everywhere.
+        edge_equal_fixed = copy.deepcopy(output)
+        edge_equal_fixed["pathwayCosts"][0]["lines"][8]["fixedCost"] = -500.0
+        edge_equal_fixed["pathwayCosts"][0]["siteAdaptationCost"] = -500.0
+        edge_equal_fixed["breakEven"][0] = {
+            "leftPath": "diy",
+            "rightPath": "rental",
+            "lowerCostPathBelow": None,
+            "lowerCostPathAbove": "diy",
+            "operatingHours": None,
+            "isExactTieEverywhere": False,
+            "reason": "Equal fixed cost with different variable rates; no positive crossing.",
+        }
+        edge_equal_fixed["breakEven"][1] = {
+            "leftPath": "diy",
+            "rightPath": "hybrid",
+            "lowerCostPathBelow": None,
+            "lowerCostPathAbove": None,
+            "operatingHours": None,
+            "isExactTieEverywhere": True,
+            "reason": "Fixed and variable costs are identical; the pathways tie everywhere.",
+        }
+        validator.validate(edge_equal_fixed)
+
+        for mutate in (
+            lambda v: v.update(extra=True),
+            lambda v: v.update(procurementAuthorized=True),
+            lambda v: v["pathwayCosts"][0]["lines"][0].update(fixedCost=-1.0),
+            lambda v: v["pathwayCosts"][0]["lines"].reverse(),
+            lambda v: v["breakEven"].reverse(),
+            lambda v: v["breakEven"][0].update(operatingHours=0.0, isExactTieEverywhere=False),
+            lambda v: v["breakEven"][0].update(isExactTieEverywhere=True, operatingHours=10.0),
+            lambda v: v["breakEven"][0].update(lowerCostPathAbove="hybrid"),
+            lambda v: v["breakEven"][0].update(lowerCostPathBelow="diy", lowerCostPathAbove="diy"),
+            lambda v: v["breakEven"][1].update(lowerCostPathBelow="hybrid", lowerCostPathAbove="hybrid"),
+            lambda v: v["breakEven"][2].update(lowerCostPathBelow="rental", lowerCostPathAbove="rental"),
+        ):
+            changed = copy.deepcopy(output)
+            mutate(changed)
+            self.assertFalse(validator.is_valid(changed))
+
 
 if __name__ == "__main__":
     unittest.main()

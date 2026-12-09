@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/physics-result.schema.json",
+  "title": "OCE-CTL-01 / BUNKER-01 synthetic multi-physics screening result",
+  "description": "Strict Draft 2020-12 output schema for `oce physics`. Records simulated, unreviewed concept screening outputs with unresolved PG-* human gates and zero physical validation, construction authorization, or operational release.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "status",
+    "provenance",
+    "terramechanics",
+    "bearing",
+    "slope",
+    "buoyancy",
+    "curing",
+    "weather",
+    "unresolvedHumanGateIds",
+    "physicalValidationPerformed",
+    "constructionAuthorized",
+    "operationalRelease"
+  ],
+  "properties": {
+    "analysisId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "terramechanics": {
+      "$ref": "#/$defs/terramechanicsResult"
+    },
+    "bearing": {
+      "$ref": "#/$defs/bearingResult"
+    },
+    "slope": {
+      "$ref": "#/$defs/slopeResult"
+    },
+    "buoyancy": {
+      "$ref": "#/$defs/buoyancyResult"
+    },
+    "curing": {
+      "$ref": "#/$defs/curingResult"
+    },
+    "weather": {
+      "$ref": "#/$defs/weatherResult"
+    },
+    "unresolvedHumanGateIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^PG-[0-9]{3}$"
+      }
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "constructionAuthorized": {
+      "const": false
+    },
+    "operationalRelease": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "activeScreeningFlag": {
+      "enum": [
+        "WITHIN_MODEL_ASSUMPTION",
+        "THRESHOLD_EXCEEDED"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "aiAuthored",
+        "ownerSupplied",
+        "siteSupplied",
+        "physicalValidationPerformed"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "aiAuthored": {
+          "const": true
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "siteSupplied": {
+          "const": false
+        },
+        "physicalValidationPerformed": {
+          "const": false
+        }
+      }
+    },
+    "terramechanicsResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contactPressure_kPa",
+        "sinkage_m",
+        "maximumShearStress_kPa",
+        "availableThrust_N",
+        "rollingResistance_N",
+        "gradeResistance_N",
+        "netTractiveMargin_N",
+        "sinkageFlag"
+      ],
+      "properties": {
+        "contactPressure_kPa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sinkage_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maximumShearStress_kPa": {
+          "type": "number",
+          "minimum": 0
+        },
+        "availableThrust_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rollingResistance_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gradeResistance_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "netTractiveMargin_N": {
+          "type": "number"
+        },
+        "sinkageFlag": {
+          "$ref": "#/$defs/activeScreeningFlag"
+        }
+      }
+    },
+    "bearingResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "appliedPressure_kPa",
+        "allowablePressure_kPa",
+        "factorOfSafety",
+        "utilization",
+        "thresholdFlag"
+      ],
+      "properties": {
+        "appliedPressure_kPa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "allowablePressure_kPa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "factorOfSafety": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "utilization": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thresholdFlag": {
+          "$ref": "#/$defs/activeScreeningFlag"
+        }
+      }
+    },
+    "slopeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drivingStress_kPa",
+        "resistingStress_kPa",
+        "factorOfSafety",
+        "thresholdFlag"
+      ],
+      "properties": {
+        "drivingStress_kPa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "resistingStress_kPa": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factorOfSafety": {
+          "type": "number",
+          "minimum": 0
+        },
+        "thresholdFlag": {
+          "$ref": "#/$defs/activeScreeningFlag"
+        }
+      }
+    },
+    "buoyancyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uplift_N",
+        "resisting_N",
+        "factorOfSafety",
+        "additionalResistingMass_kg",
+        "thresholdFlag"
+      ],
+      "properties": {
+        "uplift_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resisting_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factorOfSafety": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "additionalResistingMass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "thresholdFlag": {
+          "enum": [
+            "WITHIN_MODEL_ASSUMPTION",
+            "THRESHOLD_EXCEEDED",
+            "NOT_APPLICABLE"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "uplift_N": {
+              "const": 0
+            },
+            "factorOfSafety": {
+              "type": "null"
+            },
+            "additionalResistingMass_kg": {
+              "const": 0
+            },
+            "thresholdFlag": {
+              "const": "NOT_APPLICABLE"
+            }
+          }
+        },
+        {
+          "properties": {
+            "uplift_N": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "factorOfSafety": {
+              "type": "number",
+              "minimum": 0
+            },
+            "thresholdFlag": {
+              "$ref": "#/$defs/activeScreeningFlag"
+            }
+          }
+        }
+      ]
+    },
+    "curingResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nurseSaulMaturity_C_h",
+        "arrheniusEquivalentAge_h",
+        "targetEquivalentAge_h",
+        "targetReached"
+      ],
+      "properties": {
+        "nurseSaulMaturity_C_h": {
+          "type": "number"
+        },
+        "arrheniusEquivalentAge_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "targetEquivalentAge_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "targetReached": {
+          "type": "boolean"
+        }
+      }
+    },
+    "weatherResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temperatureFactor",
+        "precipitationFactor",
+        "windFactor",
+        "combinedAvailableFraction",
+        "stopConditions"
+      ],
+      "properties": {
+        "temperatureFactor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "precipitationFactor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "windFactor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "combinedAvailableFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stopConditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "COLD_THRESHOLD",
+              "HOT_THRESHOLD",
+              "PRECIPITATION_THRESHOLD",
+              "WIND_THRESHOLD"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

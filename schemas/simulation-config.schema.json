@@ -2,7 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/oce-ctl-01/simulation-config.schema.json",
   "title": "OCE-CTL-01 simulation-only configuration",
+  "description": "Strict Draft 2020-12 interchange schema. The dependency-free Python loader adds cross-field checks (footprint enclosure, autonomy <= manual speed, control timeout >= period, and approach speed <= autonomy speed); no external JSON Schema validator is required.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "platform",
     "simulationOnly",
@@ -13,6 +15,26 @@
     "battery"
   ],
   "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "provenance": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "valueStatus": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "platform": {
       "const": "OCE-CTL-01"
     },
@@ -182,7 +204,5 @@
         }
       }
     }
-  },
-  "additionalProperties": true,
-  "description": "Interchange schema only. The dependency-free Python loader adds cross-field checks; no external JSON Schema validator is required."
+  }
 }
