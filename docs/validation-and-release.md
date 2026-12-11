@@ -23,6 +23,8 @@ AI-generated calculations, plans, and test scripts are unreviewed assistance. Th
 | G7 physical autonomy trial | Only a specifically bounded test configuration | New standards/legal assessment, independent safety validation, geofence/ODD/site plan, remote/local protective functions, contingency and human authorization; prior manual release alone is insufficient |
 | Maintenance return | Return only the serviced unit to its previously authorized limited state | Closed work order, zero-energy work completion, guards/interlocks restored, calibrated function checks where required, qualified reviewer sign-off |
 
+**ACMS-01 namespacing:** ACMS-01 programme gates `ACMS-G0`/`ACMS-G0F`-`ACMS-G7` are project gates, not this repository ladder. ACMS-G0 maps to repository G0, ACMS-G1 to G1, ACMS-G2 to G2, ACMS-G3 to G3, ACMS-G4A/ACMS-G4B to G4, ACMS-G4C to G5, and ACMS-G5A to G6/G7. ACMS-G5, ACMS-G6 and ACMS-G7 are project-specific and have no direct repository equivalent. See `projects/acms01/system/architecture-v1.md` section 16.
+
 Passing a gate does not pass later gates or authorize another configuration. A failed test stops progression; disposition and regression scope are reviewed.
 
 ## Verification methods and claims

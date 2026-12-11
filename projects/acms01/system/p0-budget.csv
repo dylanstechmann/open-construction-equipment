@@ -1,0 +1,14 @@
+phase,line,low_usd,high_usd,basis
+p-1,P-1 total incl. 12% contingency,868000,1389000,p0-plan-s3
+p0,Site and foundation,100000,160000,p0-plan-s6
+p0,"Machine rent, 12 months",240000,380000,p0-plan-s6
+p0,"House build, materials and supervised labour",500000,760000,p0-plan-s6
+p0,"V0-U second house, materials, machine time, remote supervision",380000,620000,p0-plan-s6
+p0,Instrumentation,90000,140000,p0-plan-s6
+p0,"Specialist, fire, metrology",110000,170000,p0-plan-s6
+p0,"Permits, insurance, independent review, cost audit",90000,150000,p0-plan-s6
+p0,"Party-wall fire/acoustic and durability lab tests",80000,120000,p0-plan-s6
+p0,P0 direct,1590000,2500000,sum
+p0,Contingency 15 percent,238500,375000,derived
+p0,Total,1828500,2875000,sum
+combined,P-1 plus P0,2696500,4264000,sum

@@ -9,6 +9,8 @@ OCE publishes lifecycle information and host-only learning tools for the **OCE-C
 
 **Second reference concept:** [BUNKER-01](projects/bunker01/README.md) is a civilian, non-habitable cut-and-cover utility-enclosure documentation/design baseline. It is not a habitable bunker, storm safe room, protective structure, excavation plan, or construction release. No occupancy, blast/ballistic/CBRN protection, site safety, physical autonomous construction, or code compliance is claimed.
 
+**Third reference concept:** [ACMS-01](projects/acms01/README.md) is a concept-only system-level research corpus for autonomous construction, systems integration and lifelong machine maintenance of complete buildings. It links the fixed owner brief to OCE machines and BUNKER-01, keeps a `DOES NOT SERVE` compliance verdict, and authorizes no construction, occupancy or physical autonomy.
+
 ## Reference design targets — not released specifications
 
 The numeric targets below were **initially authored by an AI implementation prompt; owner review is pending**. They were not supplied as owner-approved requirements.
@@ -163,6 +165,7 @@ Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `p
 - [`manufacturing/ctl01/`](manufacturing/ctl01/README.md) — **unreleased controlled templates**, not permission to fabricate.
 - [`maintenance/ctl01/`](maintenance/ctl01/README.md) — **proposed** service planning and procedures, not an OEM manual.
 - [`projects/bunker01/`](projects/bunker01/README.md) — **BUNKER-01 concept-only** civilian non-habitable utility enclosure requirements, null site-input register, safety/architecture, human gates, fleet gaps, conceptual BOM and synthetic visualization CAD; host-only synthetic quantity/schedule software is available through `oce bunker`; no construction or entry is authorized.
+- [`projects/acms01/`](projects/acms01/README.md) — **ACMS-01 concept-only** automated construction and maintenance system intent, fixed brief, 49-row interface register, P-1 bench and two-house P0 plan, review record and `DOES NOT SERVE` compliance verdict; no construction, occupancy or physical autonomy is authorized.
 
 ## Lifecycle map
 
