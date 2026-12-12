@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # R2 technical and regulatory feasibility review
 
+> **HISTORICAL ORIGINAL - an AI review of the then-current corpus.** Findings stay as written; current dispositions are owned only by [review-resolution.md](../system/review-resolution.md).
+
 ## Status
 
 AI-authored, concept-only, unreviewed. Read: brief, architecture, gap audit, register, DD01-DD09, bunker01, docs. No other review seen.

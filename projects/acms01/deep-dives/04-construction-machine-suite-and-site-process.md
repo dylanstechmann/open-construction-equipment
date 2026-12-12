@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 04 - Construction machine suite and site process
 
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
 > **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. The house is 132 m2 net/150 m2 gross; the gallery pinch is 1.35 m; the wall is 312 mm; the 206-hour figure governs. See architecture v1 sections 2, 6, 12.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
@@ -17,7 +19,7 @@ Excluded: product architecture (DD02), materials (DD03), services connection des
 
 From BRIEF.md: complete buildings, systems installed during build, machine-accessible non-destructive maintenance, variability handled, scale to apartments, cost as a metric, full autonomy as target.
 
-From OCE-CTL-01: 1.5 m width, 2,200 kg, 500 kg capacity, 96 V 30 kWh, 6 km/h manual, 0.8 m/s simulation-only autonomy, manual-first, independent safety-chain intent (`target`, unvalidated).
+From OCE-CTL-01 (`hardware/ctl01/design-inputs.json` `DI-MASS-001`, `DI-ROC-001`, `DI-BAT-V001`, `DI-BAT-E001`): 1.5 m width, 2,200 kg, 500 kg capacity, 96 V 30 kWh, 6 km/h manual, 0.8 m/s simulation-only autonomy, manual-first, independent safety-chain intent (`target`, unvalidated). Quick attach and service/test-port boundaries are `hardware/ctl01/interface-control.md` `IF-MEC-003`, `IF-MEC-004` and `IF-SRV-001`, and the direction is `docs/decisions/ADR-0001-electric-compact-track-loader.md`; none is a released machine.
 
 Its gaps bind: it is a track loader, not an excavator, crane, printer, or survey instrument; 30 kWh limits a high-draw shift; no load chart, grade control, perception, or released protective structure. It can be the utility base (MC-02), not the fleet.
 
@@ -63,7 +65,7 @@ All `target`. Reach is horizontal at rated payload.
 | ID | Class | Envelope m | Reach m | Payload | Tolerance | Travel | Energy | Autonomy |
 |---|---|---|---|---|---|---|---|---|
 | DD04-MC-01 | Survey drone, 25 kg | 0.9 x 0.9 x 0.35 | - | 3 kg | 5 mm GSD at 25 m | 15 m/s | 0.6 kWh | A3 |
-| DD04-MC-02 | Earthmoving base | 3.4 x 1.9 x 2.6 | 2.6 | 900 kg | +/-20 mm grade | 4 km/h | 45 kWh | A2 |
+| DD04-MC-02 | Earthmoving base | 3.4 x 1.9 x 2.6 | 2.6 | 900 kg | +/-20 mm grade | 4 km/h | 45 kWh | A2 (CTL-01 base: DI-ROC-001 500 kg, DI-BAT-E001 30 kWh) |
 | DD04-MC-03 | Gantry/crawler printer | 24 x 50 x 10 or 6 x 3 x 4 | cell | - | +/-3 mm | 1.2 m/s | 30 kW | A3 |
 | DD04-MC-04 | Rebar/mesh layer | 4.2 x 2.1 x 2.8 | 3.2 | 60 kg | +/-5 mm | 3 km/h | 20 kWh | A2 |
 | DD04-MC-05 | Cassette crane | 12 x 3.0 x 4.0 | 22 | 6.5 t at 14 m | +/-8 mm | 3 km/h | 60 kWh | A2 |
@@ -232,11 +234,7 @@ A fenced build area with one cell per gantry, fixed zones, chain-linked schedule
 
 ## 9. Goal check
 
-1. Complete buildings: **Partly.** Runs from pad to handover including envelope, modules, and commissioning, but depends on the assumed product system and an unproven code path.
-2. Systems integrated during build: **Partly.** Modules and cassette services are placed by machine and tested by MC-09; final hookup is human at first.
-3. Maintenance autonomous and non-destructive: **Not met here.** Access is left for it, but maintenance is DD06 and no autonomous service is demonstrated.
-4. Real-world variability: **Partly.** Weather, maturity, tolerance, and rework are explicit; soil, utilities, and neighbours remain site-specific.
-5. Cheap, mansion-like outcome: **Partly.** Mansion-scale tolerance and systems are targeted and schedule falls 32-60 percent, but no cost is proven and build one is human-supervised.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD04.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

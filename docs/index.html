@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OCE-CTL-01 &amp; BUNKER-01 Offline Concept Explorer (SIMULATED_UNREVIEWED)</title>
+  <title>OCE-CTL-01, BUNKER-01 &amp; ACMS-01 Offline Concept Explorer (SIMULATED_UNREVIEWED)</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -358,7 +358,7 @@
         <div>
           <h1 id="main-heading" tabindex="-1">open-construction-equipment &mdash; Offline Concept Explorer</h1>
           <p class="subtitle">
-            Deterministic zero-CDN static snapshot for OCE-CTL-01 &amp; BUNKER-01
+            Deterministic zero-CDN static snapshot for OCE-CTL-01, BUNKER-01 and the ACMS-01 concept corpus
             (package <span class="mono">v0.5.0</span>, <span class="mono">dependencies=[]</span>,
             <span class="mono">0</span> .scad in src/wheel).
           </p>
@@ -367,6 +367,7 @@
           <span class="badge badge-warn">SIMULATED_UNREVIEWED</span>
           <span class="badge">CONCEPT ONLY (R0/R1 CAP)</span>
           <span class="badge">BG-001..015 UNRESOLVED</span>
+          <span class="badge badge-warn">ACMS-01 DOES NOT SERVE</span>
         </div>
       </div>
       <div class="tablist" role="tablist" aria-label="Explorer sections">
@@ -376,6 +377,7 @@
         <button type="button" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false" tabindex="-1">Economics &amp; Break-Even</button>
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
         <button type="button" role="tab" id="tab-campaign" aria-controls="panel-campaign" aria-selected="false" tabindex="-1">13-Week Campaign BOM</button>
+        <button type="button" role="tab" id="tab-acms" aria-controls="panel-acms" aria-selected="false" tabindex="-1">ACMS-01 Concept Corpus</button>
         <button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Interactive Preview</button>
       </div>
     </div>
@@ -414,6 +416,9 @@
       <div id="panel-campaign" role="tabpanel" aria-labelledby="tab-campaign" hidden>
         <div class="panel-inner" id="content-campaign"></div>
       </div>
+      <div id="panel-acms" role="tabpanel" aria-labelledby="tab-acms" hidden>
+        <div class="panel-inner" id="content-acms"></div>
+      </div>
       <div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
         <div class="panel-inner" id="content-preview"></div>
       </div>
@@ -432,6 +437,51 @@
   <template id="oce-svg-ns"><svg></svg></template>
   <script id="oce-explorer-data" type="application/json">
 {
+  "acms": {
+    "brief_pin_form": "digest  BRIEF.md",
+    "brief_sha256": "19868804df769d9f4131cb53e1397dd1134a961f8c2f3786369a130262cc299e",
+    "bunker_habitable": false,
+    "concept_only": true,
+    "construction_authorized": false,
+    "construction_multiple": "4.02",
+    "gate_count": 12,
+    "gates_passed": 0,
+    "gates_signed": 0,
+    "gates_superseded": 0,
+    "gates_unsigned": 12,
+    "gates_withdrawn": 0,
+    "hard_multiple_over_floor": "3.16",
+    "links": {
+      "architecture": "projects/acms01/system/architecture-v1.md",
+      "brief": "projects/acms01/BRIEF.md",
+      "cost_ledger": "projects/acms01/system/cost-ledger.csv",
+      "crosswalk": "docs/validation-and-release.md",
+      "cyber_matrix": "projects/acms01/system/cyber-acceptance-matrix.md",
+      "data_policy": "projects/acms01/system/data-policy.md",
+      "evidence_schema": "projects/acms01/system/evidence-schema.md",
+      "final": "projects/acms01/goal-checks/FINAL.md",
+      "gates": "projects/acms01/system/gate-decision-register.csv",
+      "matrix": "projects/acms01/system/reference-compliance-matrix.md",
+      "project": "projects/acms01/README.md",
+      "resolution": "projects/acms01/system/review-resolution.md",
+      "safety_case": "projects/acms01/system/safety-case-v0.md"
+    },
+    "m1_miss_points": "38.01",
+    "matrix": {
+      "met": 2,
+      "not_met": 8,
+      "partly": 18
+    },
+    "occupancy_authorized": false,
+    "owner_all_in_30y_usd": 1150920,
+    "owner_multiple_over_floor_30y": "19.21",
+    "owner_percent_of_conventional_30y": "88.01",
+    "physical_autonomy_authorized": false,
+    "project_id": "ACMS-01",
+    "register_fields": 13,
+    "register_rows": 61,
+    "status": "DOES NOT SERVE"
+  },
   "analyses": [
     {
       "acceptance_status": "NOT_ASSESSED",
@@ -1640,13 +1690,17 @@
           row.forEach(function (cell, idx) {
             var cellTag = idx === 0 ? "th" : "td";
             var attrs = idx === 0 ? { scope: "row" } : {};
-            if (typeof cell === "object" && cell !== null && cell.mono) {
+            if (typeof cell === "object" && cell !== null && cell.node) {
+              tr.appendChild(el(cellTag, attrs, [cell.node]));
+            } else if (typeof cell === "object" && cell !== null && cell.mono) {
               attrs.className = "mono";
               attrs.textContent = String(cell.text);
             } else {
               attrs.textContent = String(cell);
             }
-            tr.appendChild(el(cellTag, attrs));
+            if (!(typeof cell === "object" && cell !== null && cell.node)) {
+              tr.appendChild(el(cellTag, attrs));
+            }
           });
           tbody.appendChild(tr);
         });
@@ -1674,6 +1728,7 @@
           "tab-economics": document.getElementById("panel-economics"),
           "tab-bunker": document.getElementById("panel-bunker"),
           "tab-campaign": document.getElementById("panel-campaign"),
+          "tab-acms": document.getElementById("panel-acms"),
           "tab-preview": document.getElementById("panel-preview")
         };
 
@@ -1733,6 +1788,7 @@
           ["OCE-CTL-01 Analyses", String(BUNDLE.analyses.length) + " UNREVIEWED"],
           ["Lifecycle Gates (G0-G7)", "0 / " + BUNDLE.readiness.lifecycle_gates.length + " met"],
           ["BUNKER-01 Gates (BG)", "0 / " + BUNDLE.bunker.human_gates.length + " resolved"],
+          ["ACMS-01 verdict", BUNDLE.acms.status + " (" + BUNDLE.acms.gates_passed + " signed / " + BUNDLE.acms.gate_count + " gates)"],
           ["Runtime Dependencies", String(inv.runtime_dependencies_count) + " (pure stdlib)"],
           [".scad in src/ or wheel", String(inv.scad_in_src_or_wheel) + " (4 tracked CAD)"],
           ["Strict Draft 2020-12 Schemas", inv.schema_count_strict + " / " + inv.schema_count_total]
@@ -2003,6 +2059,46 @@
         ));
       }
 
+      function renderAcms() {
+        var root = document.getElementById("content-acms");
+        var a = BUNDLE.acms;
+        root.appendChild(el("h2", { textContent: "ACMS-01 Concept-Only System Corpus" }));
+        root.appendChild(el("p", {
+          textContent: "Verdict: " + a.status + " | concept-only | constructionAuthorized=" +
+            a.construction_authorized + " | occupancyAuthorized=" + a.occupancy_authorized +
+            " | physicalAutonomyAuthorized=" + a.physical_autonomy_authorized +
+            " | bunkerHabitable=" + a.bunker_habitable + "."
+        }));
+        root.appendChild(makeTable(
+          "Brief Test and Gate State",
+          ["Metric", "Current", "Boundary"],
+          [
+            ["Brief matrix", a.matrix.met + " MET / " + a.matrix.partly + " PARTLY / " + a.matrix.not_met + " NOT MET", a.status],
+            ["ACMS gates", a.gates_passed + " signed / " + a.gates_unsigned + " unsigned / " + a.gates_superseded + " superseded / " + a.gates_withdrawn + " withdrawn of " + a.gate_count, "Only signed is a current pass; project gates, not repository G0-G7"],
+            ["Interface register", a.register_rows + " rows / " + a.register_fields + " fields", "Every row gated with evidence artifact"],
+            ["Owner 30-year all-in", a.owner_percent_of_conventional_30y + " percent; " + a.owner_multiple_over_floor_30y + "x floor", "M1 misses by " + a.m1_miss_points + " points"],
+            ["Construction / hard multiple", a.construction_multiple + "x / " + a.hard_multiple_over_floor + "x floor", "K01 target 4.0x, falling"],
+            ["BRIEF pin", a.brief_pin_form, a.brief_sha256.slice(0, 16) + "..."]
+          ]
+        ));
+        root.appendChild(makeTable(
+          "Corpus entry points (source-checkout paths, not published Pages pages)",
+          ["Artifact", "Repository path"],
+          Object.keys(a.links).sort().map(function (key) {
+            return [key, { mono: true, text: a.links[key] }];
+          })
+        ));
+        root.appendChild(el("p", {
+          textContent: "Paths are relative to the repository source-checkout root. GitHub Pages serves docs/ as the site root, " +
+            "so these paths are copyable source paths, not clickable published pages; open them from a checkout."
+        }));
+        root.appendChild(el("p", {
+          textContent: a.gates_passed + " of " + a.gate_count + " ACMS gates are current signed passes; unsigned, superseded and withdrawn rows " +
+            "are non-current. A superseded gate becomes current only after a fresh signed reacceptance on the same row. " +
+            "V3-V4 remain TBD research scope. Automated document tests are not physical tests; no human has reviewed current v1."
+        }));
+      }
+
       function renderPreview() {
         var root = document.getElementById("content-preview");
         var pd = BUNDLE.preview_defaults;
@@ -2152,6 +2248,7 @@
       renderEconomics();
       renderBunker();
       renderCampaign();
+      renderAcms();
       renderPreview();
     })();
   </script>

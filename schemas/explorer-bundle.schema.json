@@ -26,6 +26,7 @@
     "bunker",
     "readiness",
     "campaign_bom_s007",
+    "acms",
     "preview_defaults"
   ],
   "properties": {
@@ -1044,6 +1045,173 @@
             "combined_tier1_plus_tier2_mass_kg": {
               "const": null
             }
+          }
+        }
+      }
+    },
+    "acms": {
+      "type": "object",
+      "description": "Signed is the only current pass state. gates_signed + gates_unsigned + gates_superseded + gates_withdrawn must equal gate_count; superseded and withdrawn are visible but non-current.",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "status",
+        "concept_only",
+        "construction_authorized",
+        "occupancy_authorized",
+        "physical_autonomy_authorized",
+        "bunker_habitable",
+        "brief_sha256",
+        "brief_pin_form",
+        "gate_count",
+        "gates_signed",
+        "gates_unsigned",
+        "gates_passed",
+        "gates_superseded",
+        "gates_withdrawn",
+        "register_rows",
+        "register_fields",
+        "matrix",
+        "owner_all_in_30y_usd",
+        "owner_percent_of_conventional_30y",
+        "owner_multiple_over_floor_30y",
+        "construction_multiple",
+        "hard_multiple_over_floor",
+        "m1_miss_points",
+        "links"
+      ],
+      "properties": {
+        "project_id": {
+          "const": "ACMS-01"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "concept_only": {
+          "const": true
+        },
+        "construction_authorized": {
+          "const": false
+        },
+        "occupancy_authorized": {
+          "const": false
+        },
+        "physical_autonomy_authorized": {
+          "const": false
+        },
+        "bunker_habitable": {
+          "const": false
+        },
+        "brief_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "brief_pin_form": {
+          "const": "digest  BRIEF.md"
+        },
+        "gate_count": {
+          "const": 12
+        },
+        "gates_signed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Current signed rows; the only current pass state."
+        },
+        "gates_unsigned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Current unsigned (never-signed or reopened) rows."
+        },
+        "gates_passed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Alias of gates_signed; signed is the only current pass."
+        },
+        "gates_superseded": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Visible non-current rows; current again only after a fresh signed reacceptance on the same row."
+        },
+        "gates_withdrawn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Visible non-current withdrawn rows; evidence is retained."
+        },
+        "register_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "register_fields": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "met",
+            "partly",
+            "not_met"
+          ],
+          "properties": {
+            "met": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "partly": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_met": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "owner_all_in_30y_usd": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "owner_percent_of_conventional_30y": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "owner_multiple_over_floor_30y": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "construction_multiple": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "hard_multiple_over_floor": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "m1_miss_points": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "links": {
+          "type": "object",
+          "required": [
+            "brief",
+            "project",
+            "architecture",
+            "final",
+            "gates",
+            "resolution",
+            "matrix",
+            "crosswalk",
+            "safety_case",
+            "cost_ledger",
+            "evidence_schema",
+            "data_policy",
+            "cyber_matrix"
+          ],
+          "additionalProperties": {
+            "type": "string"
           }
         }
       }

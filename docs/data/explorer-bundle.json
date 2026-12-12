@@ -1,4 +1,49 @@
 {
+  "acms": {
+    "brief_pin_form": "digest  BRIEF.md",
+    "brief_sha256": "19868804df769d9f4131cb53e1397dd1134a961f8c2f3786369a130262cc299e",
+    "bunker_habitable": false,
+    "concept_only": true,
+    "construction_authorized": false,
+    "construction_multiple": "4.02",
+    "gate_count": 12,
+    "gates_passed": 0,
+    "gates_signed": 0,
+    "gates_superseded": 0,
+    "gates_unsigned": 12,
+    "gates_withdrawn": 0,
+    "hard_multiple_over_floor": "3.16",
+    "links": {
+      "architecture": "projects/acms01/system/architecture-v1.md",
+      "brief": "projects/acms01/BRIEF.md",
+      "cost_ledger": "projects/acms01/system/cost-ledger.csv",
+      "crosswalk": "docs/validation-and-release.md",
+      "cyber_matrix": "projects/acms01/system/cyber-acceptance-matrix.md",
+      "data_policy": "projects/acms01/system/data-policy.md",
+      "evidence_schema": "projects/acms01/system/evidence-schema.md",
+      "final": "projects/acms01/goal-checks/FINAL.md",
+      "gates": "projects/acms01/system/gate-decision-register.csv",
+      "matrix": "projects/acms01/system/reference-compliance-matrix.md",
+      "project": "projects/acms01/README.md",
+      "resolution": "projects/acms01/system/review-resolution.md",
+      "safety_case": "projects/acms01/system/safety-case-v0.md"
+    },
+    "m1_miss_points": "38.01",
+    "matrix": {
+      "met": 2,
+      "not_met": 8,
+      "partly": 18
+    },
+    "occupancy_authorized": false,
+    "owner_all_in_30y_usd": 1150920,
+    "owner_multiple_over_floor_30y": "19.21",
+    "owner_percent_of_conventional_30y": "88.01",
+    "physical_autonomy_authorized": false,
+    "project_id": "ACMS-01",
+    "register_fields": 13,
+    "register_rows": 61,
+    "status": "DOES NOT SERVE"
+  },
   "analyses": [
     {
       "acceptance_status": "NOT_ASSESSED",

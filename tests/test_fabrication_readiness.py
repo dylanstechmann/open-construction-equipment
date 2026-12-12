@@ -48,6 +48,8 @@ def _copy_package_resources(destination: Path) -> Path:
     for patterns in data_files.values():
         for pattern in patterns:
             for src in REPO_ROOT.glob(pattern):
+                if not src.is_file():
+                    continue
                 rel = src.relative_to(REPO_ROOT)
                 dst = destination / rel
                 dst.parent.mkdir(parents=True, exist_ok=True)

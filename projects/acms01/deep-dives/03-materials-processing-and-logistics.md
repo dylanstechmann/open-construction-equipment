@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 03 - Materials, processing, and logistics
 
-> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. 132 m2 is net; 150 m2 gross remains correct; the wall is 312 mm; the 100-year fabric, 30-year plant and 60-year cost case stand. See architecture v1 sections 2, 5, 6, 12.
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
+> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. 132 m2 is net; 150 m2 gross remains correct; the wall is 312 mm; the 100-year fabric, 30-year plant and 60-year cost case stand. The 70-115 t CO2e range is the 150 m2 gross / 132 m2 net house. K09 uses the upper bound as an arithmetic ceiling, 115/132 = 0.87 t CO2e/net m2, 93 t at 107 m2 V0 and 115 t at 132 m2 V1; the range below is not rewritten. See architecture v1 sections 2, 5, 6, 12, 18.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
@@ -178,11 +180,7 @@ Nearly human-free: drilling, haulage, crushing and screening, bulk storage and r
 
 ## 9. Goal check
 
-1. Complete buildings, not subsystems: **Partly.** The palette covers every function and the chain reaches a staged site, but building design belongs to deep dive 02.
-2. Systems integrated during build: **Partly.** Embedded conduit, pipe, and duct routes are assumed printable and prefab pods carry services, but the geometry contract with deep dive 05 is open.
-3. Maintenance autonomous and non-destructive: **Not met.** Materials are chosen for patchability and demountability, yet no maintenance procedure, access path, or machine is demonstrated here.
-4. Real-world variability: **Partly.** Ore, clay, moisture, and mix variability are handled by blending, buffering, and inline analysis; site geotechnical and code variability are outside this dive.
-5. Cheap, high-quality mansion-like outcome: **Partly.** Material cost per m2 is low and durability targets exceed code, but plant capital, energy, and the capacity ramp are not costed; cheapness is plausible, not shown.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD03.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

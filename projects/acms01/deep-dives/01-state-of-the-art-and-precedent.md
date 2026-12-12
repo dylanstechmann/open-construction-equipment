@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 01 - State of the art and precedent
 
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
 ## 1. Scope and question
@@ -160,13 +162,7 @@ Dependencies on product architecture, structure, MEP, cost and maintenance fleet
 
 ## 9. Goal check
 
-1. Complete buildings: Not met. The best precedent prints walls; every cited program needs conventional trades.
-2. Systems integrated during build: Partly. Factory pods integrate MEP; site MEP, roof and commissioning stay manual.
-3. Maintenance autonomous and non-destructive: Not met. Cleaning and monitoring are automated; diagnosis and repair are human.
-4. Real-world variability: Not met. Every program narrows the site to suit the machine; the Pilbara trial re-sequenced and still reworked.
-5. Cheap, mansion-like outcome: Partly. A roughly 13% asking-price gap is real but not an order of magnitude, and quality complaints exist.
-
-Verdict: the state of the art is strong single-task machines and weak interfaces. ACMS-01 must be judged on the interfaces.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD01.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources (all accessed 2026-12-10)
 

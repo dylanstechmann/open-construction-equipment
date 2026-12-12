@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import contextlib
 import copy
+import csv
 import hashlib
 import io
 import json
@@ -12,11 +13,14 @@ import tempfile
 import unittest
 
 from open_construction_equipment import cli
+from open_construction_equipment.config import ConfigError
 from open_construction_equipment.explorer import (
     EXPLORER_BUNDLE_REL,
     EXPLORER_HTML_REL,
     EXPLORER_NOJEKYLL_REL,
     PORTFOLIO_SUMMARY_REL,
+    _acms_concept_summary,
+    _repo_metadata,
     build_all_explorer_artifacts,
     build_explorer_bundle,
     render_explorer_html,
@@ -30,6 +34,17 @@ from open_construction_equipment.validation import (
 ROOT = repository_root()
 
 
+def _rewrite_csv(path: Path, mutate) -> None:
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+        fieldnames = list(rows[0])
+    mutate(rows)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def _copy_full_checkout(destination: Path) -> Path:
     for name in ("configs", "docs", "examples", "hardware", "maintenance", "manufacturing", "projects", "schemas"):
         shutil.copytree(ROOT / name, destination / name)
@@ -40,6 +55,314 @@ def _copy_full_checkout(destination: Path) -> Path:
 
 
 class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
+    def _metadata_fixture(self, root: Path, data_patterns: list[str], strict_schema: str) -> None:
+        (root / "src").mkdir()
+        (root / "schemas").mkdir()
+        (root / "assets").mkdir()
+        (root / "hardware/ctl01/cad").mkdir(parents=True)
+        (root / "projects/bunker01/cad").mkdir(parents=True)
+        (root / "assets/part.scad").write_text("cube(1);\n", encoding="ascii")
+        lines = [
+            "[project]",
+            'version = "1.2.3"',
+            'dependencies = ["alpha"]',
+            "",
+            "[tool.setuptools.data-files]",
+            '"share/parts" = [' + ", ".join(json.dumps(pattern) for pattern in data_patterns) + "]",
+        ]
+        (root / "pyproject.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (root / "schemas/a.schema.json").write_text(strict_schema, encoding="utf-8")
+        (root / "schemas/b.schema.json").write_text(
+            json.dumps({
+                "type": "object",
+                "properties": {"nested": {"type": "object", "additionalProperties": False}},
+            }),
+            encoding="utf-8",
+        )
+        (root / "schemas/c.schema.json").write_text(
+            '{\n  "type": "object",\n  "additionalProperties" : false\n}\n',
+            encoding="utf-8",
+        )
+
+    def test_repo_metadata_counts_only_root_strict_schemas_and_scans_every_glob(self):
+        with tempfile.TemporaryDirectory(prefix="oce-metadata-") as directory:
+            root = Path(directory)
+            self._metadata_fixture(
+                root,
+                ["assets", "assets/*"],
+                json.dumps({"type": "object", "additionalProperties": False}),
+            )
+            metadata = _repo_metadata(root)
+            self.assertEqual(metadata["schema_count_total"], 3)
+            self.assertEqual(metadata["schema_count_strict"], 2)
+            self.assertEqual(metadata["scad_in_src_or_wheel"], 1)
+            self.assertEqual(metadata["runtime_dependencies_count"], 1)
+
+            # No stale process-wide cache: schema, pyproject and SCAD changes are visible immediately.
+            (root / "schemas/b.schema.json").write_text(
+                '{\n  "type": "object",\n  "additionalProperties" : false\n}\n',
+                encoding="utf-8",
+            )
+            (root / "pyproject.toml").write_text(
+                (root / "pyproject.toml").read_text(encoding="utf-8")
+                .replace('"1.2.3"', '"1.2.4"')
+                .replace("assets/*", "assets/**/*"),
+                encoding="utf-8",
+            )
+            (root / "assets/second.scad").write_text("cube(2);\n", encoding="ascii")
+            refreshed = _repo_metadata(root)
+            self.assertEqual(refreshed["package_version"], "1.2.4")
+            self.assertEqual(refreshed["schema_count_strict"], 3)
+            self.assertEqual(refreshed["scad_in_src_or_wheel"], 2)
+            self.assertEqual(refreshed, _repo_metadata(root))
+
+    def test_repo_metadata_fails_closed_on_invalid_schema_json(self):
+        with tempfile.TemporaryDirectory(prefix="oce-metadata-bad-") as directory:
+            root = Path(directory)
+            self._metadata_fixture(root, ["assets/*"], "{}")
+            (root / "schemas/c.schema.json").write_text("{not json", encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "not valid JSON"):
+                _repo_metadata(root)
+
+    def test_acms_gate_status_and_pin_failures_are_controlled(self):
+        with tempfile.TemporaryDirectory(prefix="oce-acms-beta-") as directory:
+            repo_copy = _copy_full_checkout(Path(directory))
+            gate_register = repo_copy / "projects/acms01/system/gate-decision-register.csv"
+            matrix = repo_copy / "projects/acms01/system/reference-compliance-matrix.md"
+            original_matrix = matrix.read_text(encoding="utf-8")
+            original_gates = gate_register.read_text(encoding="utf-8")
+
+            def unknown_status(rows):
+                rows[0]["status"] = "pending"
+            _rewrite_csv(gate_register, unknown_status)
+            with self.assertRaisesRegex(ConfigError, "unknown status 'pending'"):
+                _acms_concept_summary(repo_copy)
+            gate_register.write_text(original_gates, encoding="utf-8")
+
+            def blank_status(rows):
+                rows[0]["status"] = ""
+            _rewrite_csv(gate_register, blank_status)
+            with self.assertRaisesRegex(ConfigError, "missing status"):
+                _acms_concept_summary(repo_copy)
+            gate_register.write_text(original_gates, encoding="utf-8")
+
+            gate_register.write_text(
+                original_gates.replace("gate,decision,status,", "gate,decision,gate_status,", 1),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "missing required header.*status"):
+                _acms_concept_summary(repo_copy)
+            gate_register.write_text(original_gates, encoding="utf-8")
+
+            gate_register.write_text(
+                original_gates.replace(",unsigned,", ",signed,", 1),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "signed but needs signed_by and signed_date"):
+                _acms_concept_summary(repo_copy)
+            gate_register.write_text(original_gates, encoding="utf-8")
+
+            matrix.write_text(
+                re.sub(r"^\*\*Overall verdict:.*$", "", original_matrix, flags=re.M),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "Overall verdict"):
+                _acms_concept_summary(repo_copy)
+            matrix.write_text(original_matrix, encoding="utf-8")
+
+            # Malformed matrix row and a stale BRIEF pin stay fail-closed.
+            matrix.write_text(
+                original_matrix.replace("| 4, 17 | NOT MET |", "| 4, 17 |"),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "must hold 5 cells"):
+                _acms_concept_summary(repo_copy)
+            matrix.write_text(original_matrix, encoding="utf-8")
+            pin = repo_copy / "projects/acms01/BRIEF.sha256"
+            pin.unlink()
+            with self.assertRaisesRegex(ConfigError, "brief or pin is missing"):
+                _acms_concept_summary(repo_copy)
+            pin.write_text("0" * 64 + "  BRIEF.md\n", encoding="ascii")
+            with self.assertRaisesRegex(ConfigError, "stale"):
+                _acms_concept_summary(repo_copy)
+
+    def _sign_gate(self, repo_copy: Path, index: int = 0, signed_date: str = "2026-12-12") -> dict[str, str]:
+        gate_register = repo_copy / "projects/acms01/system/gate-decision-register.csv"
+        with gate_register.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+            fieldnames = list(rows[0])
+        row = rows[index]
+        gate = row["gate"]
+        gate_slug = gate.removeprefix("ACMS-").lower()
+        rel = f"projects/acms01/system/gate-acceptances/{gate_slug}-{signed_date}-js.md"
+        acceptance = repo_copy / rel
+        acceptance.parent.mkdir(parents=True, exist_ok=True)
+        acceptance.write_text(f"# {gate} acceptance\n", encoding="ascii")
+        digest = hashlib.sha256(acceptance.read_bytes()).hexdigest()
+        row["status"] = "signed"
+        row["signed_by"] = row["required_signers"]
+        row["signed_date"] = signed_date
+        row["evidence"] = row["evidence"] + "; " + rel + " " + digest
+        with gate_register.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+        return row
+
+    def test_acms_signed_gate_counts_as_passed_without_breaking_build(self):
+        with tempfile.TemporaryDirectory(prefix="oce-acms-signed-") as directory:
+            repo_copy = _copy_full_checkout(Path(directory))
+            self._sign_gate(repo_copy)
+            summary = _acms_concept_summary(repo_copy)
+            self.assertEqual((summary["gates_passed"], summary["gates_signed"]), (1, 1))
+            self.assertEqual((summary["gates_unsigned"], summary["gate_count"]), (11, 12))
+            self.assertEqual((summary["gates_superseded"], summary["gates_withdrawn"]), (0, 0))
+            self.assertEqual(summary["status"], "DOES NOT SERVE")
+
+            # The canonical repository-relative path token is the only accepted form.
+            gate_register = repo_copy / "projects/acms01/system/gate-decision-register.csv"
+            _rewrite_csv(
+                gate_register,
+                lambda rows: rows[0].__setitem__(
+                    "evidence",
+                    rows[0]["evidence"].replace(
+                        "projects/acms01/system/gate-acceptances/", "system/gate-acceptances/"
+                    ),
+                ),
+            )
+            with self.assertRaisesRegex(ConfigError, "gate-acceptance path"):
+                _acms_concept_summary(repo_copy)
+            _rewrite_csv(
+                gate_register,
+                lambda rows: rows[0].__setitem__(
+                    "evidence",
+                    rows[0]["evidence"].replace(
+                        "system/gate-acceptances/", "projects/acms01/system/gate-acceptances/"
+                    ),
+                ),
+            )
+            self.assertEqual(_acms_concept_summary(repo_copy)["gates_passed"], 1)
+            bundle = build_explorer_bundle(repo_copy)
+            self.assertEqual(bundle["acms"]["gates_passed"], 1)
+            html = render_explorer_html(bundle)
+            self.assertIn('a.gates_superseded + " superseded / " + a.gates_withdrawn', html)
+            self.assertIn("ACMS gates are current signed passes", html)
+
+    def test_acms_signed_gate_contract_failures_are_controlled(self):
+        with tempfile.TemporaryDirectory(prefix="oce-acms-signature-") as directory:
+            repo_copy = _copy_full_checkout(Path(directory))
+            gate_register = repo_copy / "projects/acms01/system/gate-decision-register.csv"
+            signed_row = self._sign_gate(repo_copy)
+            original = gate_register.read_text(encoding="utf-8")
+            acceptance = repo_copy / "projects/acms01/system/gate-acceptances/g0-2026-12-12-js.md"
+
+            def mutate(name, change, pattern):
+                gate_register.write_text(original, encoding="utf-8")
+                _rewrite_csv(gate_register, change)
+                with self.subTest(case=name):
+                    with self.assertRaisesRegex(ConfigError, pattern):
+                        _acms_concept_summary(repo_copy)
+
+            def set_field(field, value):
+                def change(rows):
+                    rows[0][field] = value
+                return change
+
+            mutate("missing signer", set_field("signed_by", "someone-else"), "missing required signer")
+            mutate("missing acceptance", set_field("evidence", "projects/acms01/system/architecture-v1.md"), "gate-acceptance path")
+            digest = hashlib.sha256(acceptance.read_bytes()).hexdigest()
+            path_token = re.search(
+                r"projects/acms01/system/gate-acceptances/[a-z0-9-]+\.md", signed_row["evidence"]
+            ).group(0)
+            mutate("missing digest", set_field("evidence", path_token), "64-hex SHA-256")
+            # A path token joined directly to the digest still parses as two tokens.
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(
+                gate_register,
+                lambda rows: rows[0].__setitem__("evidence", rows[0]["evidence"].replace(" " + digest, digest)),
+            )
+            self.assertEqual(_acms_concept_summary(repo_copy)["gates_passed"], 1)
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(
+                gate_register,
+                lambda rows: rows[0].__setitem__("evidence", rows[0]["evidence"].replace(hashlib.sha256(acceptance.read_bytes()).hexdigest(), "0" * 64)),
+            )
+            with self.assertRaisesRegex(ConfigError, "SHA-256 mismatch"):
+                _acms_concept_summary(repo_copy)
+
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(gate_register, set_field("signed_date", "2026-13-01"))
+            with self.assertRaisesRegex(ConfigError, "not a valid date"):
+                _acms_concept_summary(repo_copy)
+
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(gate_register, set_field("signed_date", "12/12/2026"))
+            with self.assertRaisesRegex(ConfigError, "not ISO YYYY-MM-DD"):
+                _acms_concept_summary(repo_copy)
+
+            gate_register.write_text(original, encoding="utf-8")
+            acceptance.unlink()
+            with self.assertRaisesRegex(ConfigError, "acceptance file is missing"):
+                _acms_concept_summary(repo_copy)
+            acceptance.write_text("# ACMS-G0 acceptance\n", encoding="ascii")
+
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(gate_register, lambda rows: rows[0].__setitem__("status", "unsigned"))
+            with self.assertRaisesRegex(ConfigError, "unsigned but carries signed_by/signed_date"):
+                _acms_concept_summary(repo_copy)
+
+            gate_register.write_text(original, encoding="utf-8")
+            _rewrite_csv(gate_register, lambda rows: rows[11].__setitem__("gate", "ACMS-G8"))
+            with self.assertRaisesRegex(ConfigError, "gate IDs drifted.*missing ACMS-G7.*unexpected ACMS-G8"):
+                _acms_concept_summary(repo_copy)
+
+            gate_register.write_text(original, encoding="utf-8")
+            gate_register.write_text(
+                original.replace(",evidence,required_signers,", ",proof,required_signers,", 1),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ConfigError, "missing required header.*evidence"):
+                _acms_concept_summary(repo_copy)
+
+    def test_acms_superseded_and_withdrawn_are_visible_non_current(self):
+        with tempfile.TemporaryDirectory(prefix="oce-acms-stale-") as directory:
+            repo_copy = _copy_full_checkout(Path(directory))
+            gate_register = repo_copy / "projects/acms01/system/gate-decision-register.csv"
+            _rewrite_csv(
+                gate_register,
+                lambda rows: (rows[0].__setitem__("status", "superseded"), rows[1].__setitem__("status", "withdrawn")),
+            )
+            summary = _acms_concept_summary(repo_copy)
+            self.assertEqual(
+                (
+                    summary["gates_signed"], summary["gates_unsigned"],
+                    summary["gates_superseded"], summary["gates_withdrawn"],
+                ),
+                (0, 10, 1, 1),
+            )
+            self.assertEqual(summary["gate_count"], 12)
+            self.assertEqual(
+                summary["gates_signed"] + summary["gates_unsigned"]
+                + summary["gates_superseded"] + summary["gates_withdrawn"],
+                summary["gate_count"],
+            )
+            bundle = build_explorer_bundle(repo_copy)
+            html = render_explorer_html(bundle)
+            self.assertIn('a.gates_superseded + " superseded / " + a.gates_withdrawn', html)
+            self.assertIn("superseded gate becomes current only after a fresh signed reacceptance", html)
+
+            self._sign_gate(repo_copy, index=0)
+            reaccepted = _acms_concept_summary(repo_copy)
+            self.assertEqual((reaccepted["gates_signed"], reaccepted["gates_superseded"]), (1, 0))
+            self.assertEqual((reaccepted["gates_unsigned"], reaccepted["gates_withdrawn"]), (10, 1))
+
+    def test_explorer_requires_docs_crosswalk_source_input(self):
+        with tempfile.TemporaryDirectory(prefix="oce-crosswalk-") as directory:
+            repo_copy = _copy_full_checkout(Path(directory))
+            (repo_copy / "docs/validation-and-release.md").unlink()
+            with self.assertRaisesRegex(ConfigError, "docs/validation-and-release.md"):
+                build_explorer_bundle(repo_copy)
+
     def test_committed_artifacts_match_deterministic_generator_byte_for_byte(self):
         run_a = build_all_explorer_artifacts(ROOT)
         run_b = build_all_explorer_artifacts(ROOT)
@@ -143,7 +466,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             r'<button type="button" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" tabindex="([^"]+)">',
             html_text,
         )
-        self.assertEqual(len(tab_specs), 7)
+        self.assertEqual(len(tab_specs), 8)
 
         harness = r"""
 const vm = require("vm");
@@ -251,9 +574,9 @@ tabs[0].dispatchEvent("keydown", { key: "ArrowRight", preventDefault() {} });
 const afterRight = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
 tabs[1].dispatchEvent("keydown", { key: "End", preventDefault() {} });
 const afterEnd = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
-tabs[6].dispatchEvent("keydown", { key: "Home", preventDefault() {} });
+tabs[tabs.length - 1].dispatchEvent("keydown", { key: "Home", preventDefault() {} });
 tabs[0].dispatchEvent("keydown", { key: "ArrowLeft", preventDefault() {} });
-const afterWrapLeft = tabs[6].getAttribute("aria-selected") === "true" && !byId["panel-preview"].hidden;
+const afterWrapLeft = tabs[tabs.length - 1].getAttribute("aria-selected") === "true" && !byId[tabs[tabs.length - 1].getAttribute("aria-controls")].hidden;
 
 // Verify SVG elements and Economics Y-axis non-overlap geometry.
 const svgs = allElements.filter((e) => e.tagName === "svg" && e !== svgChild);
@@ -281,9 +604,15 @@ byId["sl-lc001-payload"].value = "500";
 byId["sl-lc001-payload"].dispatchEvent("input");
 const liveAfterSliderMove = byId["preview-live"].textContent;
 
+const acmsLinks = allElements
+  .filter((e) => e.tagName === "a")
+  .map((e) => ({ href: e.getAttribute("href"), text: e.textContent }));
+
 process.stdout.write(JSON.stringify({
   panelLengths: Object.fromEntries(Object.entries(panelTexts).map(([k, v]) => [k, v.length])),
   anyBadTokens: Object.values(panelTexts).some((t) => /\b(NaN|undefined|Infinity)\b/.test(t)),
+  acmsPanelText: panelTexts["panel-acms"],
+  acmsLinks,
   afterRight,
   afterEnd,
   afterWrapLeft,
@@ -315,8 +644,8 @@ process.stdout.write(JSON.stringify({
             self.assertEqual(proc.returncode, 0, proc.stderr)
             result = json.loads(proc.stdout)
 
-        # All 7 panels populated and free of NaN/undefined/Infinity.
-        self.assertEqual(len(result["panelLengths"]), 7)
+        # All 8 panels populated and free of NaN/undefined/Infinity.
+        self.assertEqual(len(result["panelLengths"]), 8)
         for panel_id, length in result["panelLengths"].items():
             self.assertGreater(length, 100, f"panel {panel_id} rendered too little text")
         self.assertFalse(result["anyBadTokens"])
@@ -343,6 +672,16 @@ process.stdout.write(JSON.stringify({
         self.assertIn("Reset all CLIENT_PREVIEW_UNREVIEWED sliders", result["liveAfterReset"])
         self.assertEqual(result["liveAfterSliderMove"], "")
         self.assertFalse(any(re.search(r"\b(NaN|undefined|Infinity)\b", s) for s in result["maxOutputs"]))
+
+        # ACMS panel derives its verdict and gate accounting, presents the exact M1 miss,
+        # and shows source-checkout paths as text because docs/ is the Pages root.
+        self.assertIn("DOES NOT SERVE", result["acmsPanelText"])
+        self.assertIn("0 signed / 12 unsigned / 0 superseded / 0 withdrawn of 12", result["acmsPanelText"])
+        self.assertIn("M1 misses by 38.01 points", result["acmsPanelText"])
+        self.assertIn("docs/validation-and-release.md", result["acmsPanelText"])
+        self.assertIn("projects/acms01/system/safety-case-v0.md", result["acmsPanelText"])
+        self.assertIn("copyable source paths, not clickable published pages", result["acmsPanelText"])
+        self.assertEqual(result["acmsLinks"], [])
 
     def test_portfolio_summary_acyclic_sha256_and_invariants(self):
         receipt_bytes = (ROOT / PORTFOLIO_SUMMARY_REL).read_bytes()
@@ -446,6 +785,36 @@ process.stdout.write(JSON.stringify({
         bad_cdn["repository_invariants"]["external_cdn_dependencies"] = 1
         with self.assertRaises(jsonschema.ValidationError):
             validator.validate(bad_cdn)
+
+        bad_acms = copy.deepcopy(doc)
+        del bad_acms["acms"]["gates_signed"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms)
+
+        bad_acms_status = copy.deepcopy(doc)
+        bad_acms_status["acms"]["status"] = 5
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_status)
+
+        bad_acms_superseded = copy.deepcopy(doc)
+        del bad_acms_superseded["acms"]["gates_superseded"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_superseded)
+
+        bad_acms_count = copy.deepcopy(doc)
+        bad_acms_count["acms"]["gate_count"] = 13
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_count)
+
+        bad_acms_link = copy.deepcopy(doc)
+        del bad_acms_link["acms"]["links"]["crosswalk"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_link)
+
+        bad_acms_m1 = copy.deepcopy(doc)
+        bad_acms_m1["acms"]["m1_miss_points"] = "38"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_m1)
 
     def test_portfolio_summary_schema_validation_optional_jsonschema(self):
         try:

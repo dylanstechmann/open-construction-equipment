@@ -24,3 +24,9 @@ The civilian non-habitable utility-enclosure concept has a separate [official re
 ## Supplier and standards evidence policy
 
 Final component specifications must cite dated manufacturer datasheets/manuals by exact revision, including safety manuals where relevant. Any openly reused geometry, media, dataset, or software needs its source, author, version, and license recorded here. No supplier part number, attachment standard compatibility, engineering result, or certification is inferred from marketing material. No editorial reference to a standard licenses its reproduction.
+
+## ACMS-01 system-reference notes
+
+The ACMS-01 corpus is a concept-only research reference, not a machine or building standard. Its own source lists are in the dive files; the policy sources it binds are [evidence-schema.md](../projects/acms01/system/evidence-schema.md), [data-policy.md](../projects/acms01/system/data-policy.md), [cyber-acceptance-matrix.md](../projects/acms01/system/cyber-acceptance-matrix.md) and [incident-response-plan.md](../projects/acms01/system/incident-response-plan.md). Inherited OCE machine values are sourced from the relative files [`hardware/ctl01/design-inputs.json`](../hardware/ctl01/design-inputs.json), [`hardware/ctl01/interface-control.md`](../hardware/ctl01/interface-control.md) and [ADR-0001](decisions/ADR-0001-electric-compact-track-loader.md); they remain unvalidated targets pending OCE design review, are not newly pinned here and are not restated as new requirements.
+
+The ACMS-01 current status is **DOES NOT SERVE**, with no gate passed, no construction/occupancy/physical-autonomy authorization and BUNKER-01 still non-habitable. See the [project index](../projects/acms01/README.md) and [final goal check](../projects/acms01/goal-checks/FINAL.md). No ACMS citation is evidence of current-edition review or code compliance.

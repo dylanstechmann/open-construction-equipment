@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # ACMS-01 gap audit v0
 
-> **Errata 2026-12-11:** v0 audit kept as history. Its 54%/59%, 3.5x/11.7x, 120 m2 and 12 m2 values are superseded by architecture v1 (88.4%, 4.02x/19.3x, 107 net/125 gross V0, V3 600 m2).
+> **Errata 2026-12-11:** v0 audit kept as history. Its 54%/59%, 3.5x/11.7x, 120 m2 and 12 m2 values are superseded. Current v1: 1,150,920, 88.01%, 19.21x, construction 4.02x and hard 3.16x, 107 net/125 gross V0, V3 600 m2. The pre-correction v1 values (88.4%, 19.3x, 1,155,843) are historical only. See [cost-baseline-register.csv](cost-baseline-register.csv).
 
 ## 1. Status
 
@@ -158,4 +158,4 @@ The product is a well-considered contemporary house, not a mansion. V0 is 120 m2
 
 ## 11. Verdict
 
-**FAIL.** The corpus is a strong interface-first research pass, but it does not serve the brief as written. Its own cost model lands 3.5x above the materials-plus-energy construction floor and 11.7x over life, and the house misses even the softened 50% target. Maintenance is permanently assigned to four human trades, which the brief says is a miss. Apartments are untested, the bunker legal case is sized to 12 m2 while design and cost use 600 m2, and the flagship build is human-supervised with no autonomy milestone. Quality is asserted by dimensional minimums; no finish, acoustic, fire or durability benchmark exists. Every goal check says PASS WITH DRIFT and several record Not met on core requirements without blocking integration, so drift is normal. It can claim a research agenda, not that the brief is served.
+**FAIL.** The corpus is a strong interface-first research pass, but it does not serve the brief as written. Its own cost model lands 3.5x above the materials-plus-energy construction floor and 11.7x over life, and the house misses even the softened 50% target. Maintenance is permanently assigned to four human trades, which the brief says is a miss. Apartments are untested, the bunker legal case is sized to 12 m2 while design and cost use 600 m2, and the flagship build is human-supervised with no autonomy milestone. Quality is asserted by dimensional minimums; no finish, acoustic, fire or durability benchmark exists. Every goal check says INTEGRATED WITH UNRESOLVED DRIFT and several record Not met on core requirements without blocking integration, so drift is normal. It can claim a research agenda, not that the brief is served.

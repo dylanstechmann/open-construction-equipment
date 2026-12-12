@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 05 - Systems integration and commissioning
 
+> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. 120 m2 is superseded by 107 m2 net / 125 m2 gross (V0) and 132 m2 net / 150 m2 gross (V1); the 1.20 m pinch is superseded by 1.35 m; the 60 A apartment service is superseded by 100-125 A. See architecture v1 sections 6, 11.
+
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
 ## 1. Scope and question
@@ -145,7 +149,7 @@ The candidate is a plenum-and-cartridge system with a fixed commissioning sequen
 3. Robot uncaps, inspects the receiver, confirms keying, lifts.
 4. Insert to the witness line under the force limit; abort on overload.
 5. Latch and torque every captive fastener; record the trace.
-6. Bond and prove continuity at the test port.
+6. Bond and prove continuity at the test port (OCE `IF-SRV-001` pattern).
 7. Dead tests: continuity, 500 V insulation at 1 Mohm target, phase sequence.
 8. Water pressure test at 1.5x working pressure, 60 min target, recorded.
 9. Disinfect, flush, sample.
@@ -218,11 +222,7 @@ A failed rig blocks energization until a calibrated rig or human signs.
 
 ## 9. Goal check
 
-1. **Complete buildings: Partly.** All service families and their commissioning are covered, but structure, envelope, and layout belong to other deep dives.
-2. **Integrated during build: Partly.** Services install and test with the structure, but the cast-in plenum depends on unresolved structural coordination.
-3. **Autonomous, non-destructive maintenance: Partly.** Replacement is non-destructive and scripted testing exists, but diagnosis, sign-off, and wet-lab checks stay human.
-4. **Real-world variability: Not met.** Module families absorb count and rating; site utilities, seismic, climate, and code variance are assumed away.
-5. **Cheap mansion-like outcome: Partly.** Labor and rework should fall, but plenum volume, module count, rig cost, and the human remainder are unquantified.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD05.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

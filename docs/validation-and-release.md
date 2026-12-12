@@ -23,7 +23,23 @@ AI-generated calculations, plans, and test scripts are unreviewed assistance. Th
 | G7 physical autonomy trial | Only a specifically bounded test configuration | New standards/legal assessment, independent safety validation, geofence/ODD/site plan, remote/local protective functions, contingency and human authorization; prior manual release alone is insufficient |
 | Maintenance return | Return only the serviced unit to its previously authorized limited state | Closed work order, zero-energy work completion, guards/interlocks restored, calibrated function checks where required, qualified reviewer sign-off |
 
-**ACMS-01 namespacing:** ACMS-01 programme gates `ACMS-G0`/`ACMS-G0F`-`ACMS-G7` are project gates, not this repository ladder. ACMS-G0 maps to repository G0, ACMS-G1 to G1, ACMS-G2 to G2, ACMS-G3 to G3, ACMS-G4A/ACMS-G4B to G4, ACMS-G4C to G5, and ACMS-G5A to G6/G7. ACMS-G5, ACMS-G6 and ACMS-G7 are project-specific and have no direct repository equivalent. See `projects/acms01/system/architecture-v1.md` section 16.
+**ACMS-01 status:** all 12 ACMS gates are `unsigned`; no ACMS gate is passed; the 61-row interface register is fully gated but unevidenced. Only `signed` is a current pass; `superseded` and `withdrawn` stay visible but non-current, and a superseded gate needs a fresh signed reacceptance on the same row before it is current again. ACMS-G3 closes at the P0-S0 exit (week 17) before the first release-zone entry; the ACMS-G5A audits start during P0-S8 and complete after its shakedown. V3-V4 acceptance is TBD research scope, not released scope. See [the gate register](../projects/acms01/system/gate-decision-register.csv) and the unsigned [safety case v0](../projects/acms01/system/safety-case-v0.md).
+
+**ACMS-01 gate crosswalk (sole mapping owner).** This table is the only ACMS-to-repository gate map; architecture v1 section 16 carries only the namespace warning and a link here. ACMS-01 programme gates are project gates, not this repository ladder.
+
+| ACMS gate | Repository gate | Meaning of the correspondence |
+|---|---|---|
+| ACMS-G0 | G0 | Concept baseline only; no bench or build authority |
+| ACMS-G1 | G1 | Material-chain engineering definition |
+| ACMS-G2 | G2 | Controlled bench, mock-up and proxy component tests |
+| ACMS-G3 | G3 | Prototype manufacture and first site fabrications under released instructions |
+| ACMS-G4A, ACMS-G4B | G4 | Restricted commissioning: envelope, systems, energization |
+| ACMS-G4C | G5 | Manual operational validation through occupancy and handover |
+| ACMS-G5A | G5 | Occupied/manual release boundary only, not autonomy authority |
+| ACMS-G5 autonomy | G6, G7 | Research autonomy bench/simulation, then a bounded physical autonomy trial |
+| ACMS-G0F, ACMS-G6, ACMS-G7 | no direct equivalent | Finance/offtake, regulatory evidence and maintenance release are project-specific |
+
+The correspondence is semantic, not an equivalence. Passing a repository gate does not pass the mapped ACMS gate, and passing an ACMS gate does not pass the repository gate: each ladder has its own signers, artifacts and acceptance.
 
 Passing a gate does not pass later gates or authorize another configuration. A failed test stops progression; disposition and regression scope are reviewed.
 

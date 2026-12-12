@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 06 - Autonomous maintenance and repair
 
-> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. ACC-001 900 mm is a robot-only terminal, not the pinch; primary is 1.80 m and pinch 1.35 m. Conventional upkeep is 44.8 USD/m2-year at 132 m2 net; 8-15 USD/m2-year remains the service line only, not the full reserve. See architecture v1 sections 6, 12.
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
+> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. ACC-001 900 mm is a robot-only terminal, not the pinch; primary is 1.80 m and pinch 1.35 m. Conventional upkeep is 44.8 USD/m2-year at 132 m2 net; 8-15 USD/m2-year remains the service line only, not the full reserve. See architecture v1 sections 6, 12. ACC-011..015 (cluster store, waste dock, refurb dock, rail anchors, facade anchors) are v1 additions in section 9; ACC-001..010 here stay historical.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
@@ -218,11 +220,7 @@ A CTL-01-derived base is plausible for floor work, but not yet a maintenance mac
 
 ## 9. Goal check
 
-1. Complete buildings, not subsystems? **Partly.** It covers fabric, envelope, drains, HVAC, and electrical wear, but depends on DD02/DD05 for the anatomy.
-2. Systems integrated during the build? **Partly.** DD06 imposes ports and routes, but integration is DD05, not demonstrated here.
-3. Maintenance autonomous and non-destructive? **Partly.** All 16 families are robot-assigned without wall opening, but refrigerant, gas, major electrical, and structural repair stay human.
-4. Real-world variability handled? **Partly.** Sensing, baselines, degraded modes, and fallback address wear and weather; unusual defects and legacy buildings remain weak.
-5. Cheap, high-quality, mansion-like outcome? **Partly.** It targets 8-15 USD/m2-year and mansion-grade fabric, but fleet capex may dominate small houses; DD08 has not tested it.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD06.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

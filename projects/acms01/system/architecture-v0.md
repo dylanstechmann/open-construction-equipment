@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # ACMS-01 integrated reference architecture v0
 
+> **SUPERSEDED - historical original; see [architecture-v1.md](architecture-v1.md).** This file is kept as written for provenance. Do not treat its IDs, gates, 20-row register, or cost values as current.
+
 ## 1. Status and evidence
 
 **Status:** AI-authored integration, concept-only, unreleased, unvalidated. One agent wrote this on 2026-12-10 from nine inputs, without building or testing anything. Source intent: [BRIEF.md](../BRIEF.md), transcribed verbatim and not edited to fit conclusions.
@@ -8,6 +10,8 @@
 **Independence:** DD01-DD09 were each written by one independent agent that did not see the other dives. Their conflicts are real and are resolved here with reasons, not averaged. DD01 is survey evidence, not a design; DD02-DD09 supply the architecture. Every number is `target`, `assumption`, or `TBD`; none is `measured`, `reviewed`, or `released`. A citation in an input dive is a starting point, not a compliance claim. BUNKER-01 remains non-habitable and every `BG-*` gate stays open.
 
 This document proves no buildability, cost, code acceptance, or autonomy; it names evidence each claim needs.
+
+**Errata 2026-12-11:** the current register is 61 rows and 13 fields, not the v0 seven-field/20-row header below; v0 gate names are historical and current gates are `ACMS-G0`/`ACMS-G0F`-`ACMS-G7`, all unsigned; the current geometry is V0 107 m2 net / 125 m2 gross and V1 132 m2 net / 150 m2 gross, 1.35 m pinch and 100-125 A per apartment unit, superseding v0 120 m2, 1.20 m pinch and the 60 A compromise. Current values live in architecture-v1.md; v0 content below is not silently updated.
 
 ## 2. Purpose and system boundary
 

@@ -11,7 +11,7 @@
 
 ## Drift findings
 
-Where the deep dive quietly narrows or replaces the brief.
+Where the deep dive quietly narrows or replaces the brief. Every `Not met` or `Not met here` row gets a stable drift ID in [drift-register.csv](../goal-checks/drift-register.csv).
 
 ## Corrections required
 
@@ -20,3 +20,7 @@ Concrete edits, with deep-dive IDs.
 ## Who must act
 
 Deep-dive author, integrator, reviewer, or owner.
+
+## Verdict
+
+`INTEGRATED WITH UNRESOLVED DRIFT` once every `Not met` row is registered. This is not owner acceptance and does not promote evidence or status.

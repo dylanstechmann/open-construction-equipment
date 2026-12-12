@@ -18,11 +18,11 @@ ROOT = repository_root()
 
 
 class CliTests(unittest.TestCase):
-    def run_cli(self, *args):
+    def run_cli(self, *args, timeout=30):
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT / "src")
         return subprocess.run([sys.executable, "-m", "open_construction_equipment", *map(str, args)],
-                              cwd=ROOT, env=env, text=True, capture_output=True, timeout=30, check=False)
+                              cwd=ROOT, env=env, text=True, capture_output=True, timeout=timeout, check=False)
 
     def test_help_names_host_only_commands(self):
         result = self.run_cli("--help")
@@ -77,7 +77,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(self.run_cli("compare-bunker-schedule", path).returncode, 2)
 
     def test_validate_json_success(self):
-        result = self.run_cli("validate", "--json")
+        # Full-source validation rebuilds the ACMS-bearing explorer artifacts; allow 90 s.
+        result = self.run_cli("validate", "--json", timeout=90)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["status"], "passed")
 

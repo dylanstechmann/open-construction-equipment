@@ -9,7 +9,7 @@ State the one core question. Say what is in scope and what is explicitly exclude
 
 ## 2. Inherited constraints
 
-List constraints carried from BRIEF.md, OCE-CTL-01, and BUNKER-01. Label each `target`, `assumption`, or `TBD`; delete inherited items that do not bind.
+List constraints carried from BRIEF.md, OCE-CTL-01, and BUNKER-01. Label each `target`, `assumption`, or `TBD`; delete inherited items that do not bind. Every inherited machine value copied into a dive (mass, capacity, voltage, energy, speed, quick-attach and test-port geometry) cites its canonical OCE source ID: `hardware/ctl01/design-inputs.json` (`DI-*`), `hardware/ctl01/interface-control.md` (`IF-*`), or an ADR ID.
 
 ## 3. Labeled assumptions
 
@@ -37,13 +37,15 @@ Numbered `OQ-01` onward with the evidence that would close each one.
 
 ## 9. Goal check
 
-Answer all five explicitly as Met / Partly / Not met with evidence:
+Do not duplicate the five-question table here. Write `goal-checks/DDnn.md` from [goal-check.md](goal-check.md) as the single full record, link it from this section, and repeat only the current verdict. The short form is:
 
-1. Does the candidate deliver complete buildings, not subsystems?
-2. Are electrical, plumbing, HVAC, and other systems integrated during the build?
-3. Is maintenance autonomous and non-destructive?
-4. Does it handle real-world variability, or assume it away?
-5. Is cheap, high-quality, mansion-like housing the outcome rather than crude shelter?
+```md
+## 9. Goal check
+
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DDnn.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
+```
+
+The goal check answers, as Met / Partly / Not met with evidence, whether the candidate delivers complete buildings; integrates services during the build; keeps maintenance autonomous and non-destructive; handles variability; and preserves cheap, high-quality, mansion-like housing.
 
 ## 10. Sources
 

@@ -24,6 +24,10 @@ Every reviewer prompt carries the same rules:
 | Maintainability | Can machines reach, diagnose, replace, and verify? |
 | Regulation | What evidence and code pathway would be needed? |
 
+## Human independent review
+
+An AI review is not a human review. Before P-1 spend, one eligible human who did not write v1, the cost model or the P-1 plan completes [templates/human-independent-review.md](../templates/human-independent-review.md) with hashed current inputs and a signed disposition for every finding. Its output is a written findings list and a TBD budget line, not gate acceptance.
+
 ## Output
 
 Each review is `reviews/NN-<dimension>.md` and states context, findings by severity, and a clean/not-clean verdict.
@@ -32,9 +36,9 @@ Each review is `reviews/NN-<dimension>.md` and states context, findings by sever
 
 | File | Dimension | Findings | Blockers | Verdict | Status |
 |---|---|---:|---:|---|---|
-| [R1-intent-and-autonomy.md](R1-intent-and-autonomy.md) | Intent fidelity and autonomy realism | 12 | 4 | REVISE | complete |
-| [R2-technical-feasibility.md](R2-technical-feasibility.md) | Technical and regulatory feasibility | 17 | 6 | REVISE | complete |
-| [R3-integration-and-operability.md](R3-integration-and-operability.md) | Integration, economics, operability | 16 | 5 | REVISE | complete |
-| [R4-post-v1-readiness-review.md](R4-post-v1-readiness-review.md) | Post-v1 readiness, read-only | 22 | 6 critical | REVISE | fixed |
+| [R1-intent-and-autonomy.md](R1-intent-and-autonomy.md) | Intent fidelity and autonomy realism | 12 | 4 | REVISE | historical original |
+| [R2-technical-feasibility.md](R2-technical-feasibility.md) | Technical and regulatory feasibility | 17 | 6 | REVISE | historical original |
+| [R3-integration-and-operability.md](R3-integration-and-operability.md) | Integration, economics, operability | 16 | 5 | REVISE | historical original |
+| [R4-post-v1-readiness-review.md](R4-post-v1-readiness-review.md) | Post-v1 readiness, read-only | 22 | 6 critical | REVISE | dispositions applied (AI) - superseded by R5 follow-up |
 
-All 62 distinct findings are dispositioned in [review-resolution.md](../system/review-resolution.md). R4 has seen v1; no human has.
+R1-R4 are historical originals. All 67 raw finding IDs (62 distinct after five named duplicate pairs) are dispositioned only in [review-resolution.md](../system/review-resolution.md). R4 has seen v1; no human has reviewed current v1, and every disposition, including the R5 follow-up, is AI self-assessed. Pre-P-1 human independence is defined in [human-independent-review.md](../templates/human-independent-review.md).

@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 09 - Fleet autonomy, digital twin, and coordination
 
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
 ## 1. Scope and question
@@ -210,11 +212,7 @@ Dependencies: OCE S0 boundary (TBD); deep dives 02, 04, 05, 06, 07; survey and m
 
 ## 9. Goal check
 
-1. Complete buildings: **Partly.** The stack covers a whole site through handover; completeness needs dives 02, 04, 05.
-2. Electrical, plumbing, HVAC integrated: **Partly.** Tolerance closure, blind-mate insertion, and electrical continuity testing are defined; systems design is deep dive 05.
-3. Maintenance autonomous and non-destructive: **Partly.** Asset records, service interfaces, and fleet failures are covered; access and repair are dives 06/02.
-4. Real-world variability: **Partly.** Comms loss, drift, stale maps, breakdown, weather, and vendor entry each have detection and mitigation, but none is field-proven and AS-01 to AS-11 are strong.
-5. Cheap, mansion-like outcome: **Partly.** Utilization, rework, and intervention are cost levers, but metrology and compute add capital cost; no cost model exists here.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD09.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

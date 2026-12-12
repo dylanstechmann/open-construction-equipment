@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 07 - Regulation, inspection, and liability
 
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
 > **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. The 12 m2 legal basis is void for V3; a 600 m2 rerun is required before P4 under ACMS-G6. BUNKER-01 stays non-habitable. See architecture v1 sections 14.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
@@ -186,11 +188,7 @@ Each stage is a distinct permit posture needing a fresh determination; none impl
 
 ## 9. Goal check
 
-1. Complete buildings -- **Partly**. Covers permitting through occupancy and repair, but only one- and two-family dwellings plus an accessory enclosure; apartments untested.
-2. Integrated systems -- **Partly**. Commissioning, interconnection, and energy testing yield evidence, but every signer stays human, so integration is proven, not achieved.
-3. Autonomous, non-destructive maintenance -- **Partly**. Stage 4 gives a legal route and NDT a method, yet ACI 562-25 still needs a licensed professional and no insurer product exists.
-4. Real-world variability -- **Partly**. The ladder absorbs AHJ variation by making each stage local, but no national rule exists, so variation is managed, not solved, and Florida may not transplant.
-5. Cheap, mansion-like housing -- **Not met**. Shows the compliance path, not its price; evidence automation plausibly cuts inspection labour, but nothing shows the saving survives metrology, logging, and insurance load.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD07.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 

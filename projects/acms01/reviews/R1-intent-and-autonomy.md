@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # R1 - Intent fidelity and autonomy realism
 
+> **HISTORICAL ORIGINAL - an AI review of the then-current corpus.** Findings stay as written; current dispositions are owned only by [review-resolution.md](../system/review-resolution.md).
+
 **Status:** AI-authored adversarial review, concept-only, unreviewed, 2026-12-10. Branch `agy/acms01-wave1`, tree `1c019a5`.
 **Independence:** written without seeing other reviewers or their findings; no author or integrator consulted.
 **Inputs read:** `BRIEF.md`; `system/architecture-v0.md`; `system/gap-audit-v0.md`; all nine `deep-dives/*.md`; all nine `goal-checks/DD*.md`; `README.md`; `reviews/README.md`; `system/interface-register.csv`.

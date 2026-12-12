@@ -11,6 +11,20 @@ OCE publishes lifecycle information and host-only learning tools for the **OCE-C
 
 **Third reference concept:** [ACMS-01](projects/acms01/README.md) is a concept-only system-level research corpus for autonomous construction, systems integration and lifelong machine maintenance of complete buildings. It links the fixed owner brief to OCE machines and BUNKER-01, keeps a `DOES NOT SERVE` compliance verdict, and authorizes no construction, occupancy or physical autonomy.
 
+**ACMS-01 goal and current state:** extremely inexpensive mansion-like housing approaching the cost of bulk materials plus energy. Milestone M1 is 50% of conventional and the construction KPI K01 target is 4.0x the floor and falling. Nothing is built, measured or gate-passed; the corpus is AI-authored on `agy/acms01-wave1`, unreleased, and its R5 follow-up is AI self-assessed. Publication does not authorize construction, sign gates, or update the default branch.
+
+| ACMS metric | Target | Result |
+|---|---:|---:|
+| Owner 30-year all-in | M1 50% | 88.01% (missed by 38.01 points) |
+| Construction multiple K01 | 4.0x, falling | 4.02x |
+| Hard multiple | Below K01 | 3.16x |
+| Owner 60-year all-in | M1 50% | 101.88% (missed by 51.88 points) |
+| Utility 30-year all-in | M1 50% | 77.26% (missed by 27.26 points) |
+| Utility 60-year all-in | M1 50% | 90.89% (missed by 40.89 points) |
+| Compliance | Serve the brief | DOES NOT SERVE (2 MET / 18 PARTLY / 8 NOT MET) |
+
+No ACMS gate is passed and all 12 ACMS gates are `unsigned`; ACMS-G3 closes at the P0-S0 exit (week 17) before release-zone entry and the ACMS-G5A audits complete after the P0-S8 shakedown. No construction, occupancy or physical autonomy authorization exists, and BUNKER-01 stays non-habitable.
+
 ## Reference design targets — not released specifications
 
 The numeric targets below were **initially authored by an AI implementation prompt; owner review is pending**. They were not supplied as owner-approved requirements.
@@ -126,7 +140,7 @@ The JSON contains structured termination/event data, paths and metrics; the SVG 
 
 `oce analyze` runs five deterministic, unreviewed OCE-CTL-01 concept calculations on explicitly synthetic SI inputs (`--case lc001` default `AN-LC-001A`, plus `lc002`/`AN-LC-002A`, `lc003`/`AN-LC-003A`, `hydraulic`/`AN-HYD-001A`, and `electrical-thermal`/`AN-ELC-001A`). Default `oce analyze` writes deterministic `builds/analysis/lc001/result.json` (total mass 2020 kg, resultant x 0.144059405940594 m). Acceptance remains `NOT_ASSESSED` and all load cases remain `TBD`: these are neither stability ratings nor capacity or protection specifications. See [engineering calculations](docs/engineering-calculations.md).
 
-**Offline Concept Explorer & Portfolio Summary Receipt:** [`docs/index.html`](docs/index.html) is a deterministic, zero-CDN, pure-ASCII offline static explorer generated from [`docs/data/explorer-bundle.json`](docs/data/explorer-bundle.json) (with accessible keyboard-navigable tabs, persistent `SIMULATED_UNREVIEWED` / `CONCEPT ONLY` banners, and browser-local `CLIENT_PREVIEW_UNREVIEWED` sensitivity sliders). [`docs/data/portfolio-summary.json`](docs/data/portfolio-summary.json) is a compact, acyclic SHA-256 receipt summarizing repository invariants (`dependencies=[]`, `0` `.scad` in `src/` or wheel, unresolved `G0`–`G7` and `BG-001`–`BG-015` gates) and pinning committed source/explorer artifacts. Both `oce build-explorer` and `oce portfolio-summary` require a full source checkout and fail closed with exit `2` in a wheel install.
+**Offline Concept Explorer & Portfolio Summary Receipt:** [`docs/index.html`](docs/index.html) is a deterministic, zero-CDN, pure-ASCII offline static explorer generated from [`docs/data/explorer-bundle.json`](docs/data/explorer-bundle.json) (with accessible keyboard-navigable tabs (including the ACMS-01 concept-corpus tab), persistent `SIMULATED_UNREVIEWED` / `CONCEPT ONLY` banners, and browser-local `CLIENT_PREVIEW_UNREVIEWED` sensitivity sliders). [`docs/data/portfolio-summary.json`](docs/data/portfolio-summary.json) is a compact, acyclic SHA-256 receipt summarizing repository invariants (`dependencies=[]`, `0` `.scad` in `src/` or wheel, unresolved `G0`–`G7` and `BG-001`–`BG-015` gates) and pinning committed source/explorer artifacts. Both `oce build-explorer` and `oce portfolio-summary` require a full source checkout and fail closed with exit `2` in a wheel install.
 
 `oce bunker` runs blocked BUNKER-01 synthetic quantity/dependency/energy arithmetic and writes deterministic `builds/bunker01/result.json`, `construction-energy.json`, `component-manifest.json`, `construction-resources.json` plus `schedule.svg`. The default geometric excavation is 109.5 m³, gross concrete is 17.6625 m³, relative duration is 472 h, and the eight-assumption energy subtotal is 246 kWh. The [component-manifest schema](schemas/bunker-component-manifest.schema.json) describes the fourth output: 30 component identities (22 work packages and eight fleet entries), with 15 null unknown-energy IDs and no failure rates, repair times or spares quantities. The [construction-resource schema](schemas/bunker-construction-resource.schema.json) describes the fifth output: exact quantity and construction-energy payloads, existing synthetic geometry/soil/waste inputs, and their shared parsed-plan revision fingerprint. Its one-time construction scope excludes habitat operating demand, site/location, water, prices and maintenance inputs. An opt-in `bunker --gate-evidence-ledger` flag additionally writes a read-only `gate-evidence-ledger.json` projecting all 15 unresolved BG gates with `acceptance_performed: false` and `construction_authorized: false`. An opt-in `bunker --multilevel` variant writes a separate synthetic stacked-level resource export with per-level, lift-shaft, egress-stair and vertical-transport quantities; it is Silo-inspired fiction, not a habitable design or construction release. These are not order quantities, total project energy, an excavation/structural design, or an executable construction schedule. All 15 human gates remain unresolved. See [BUNKER-01 planning](docs/bunker-planning.md).
 
@@ -165,7 +179,7 @@ Core runtime remains `dependencies = []`. Optional extras `cad` (`cadquery`), `p
 - [`manufacturing/ctl01/`](manufacturing/ctl01/README.md) — **unreleased controlled templates**, not permission to fabricate.
 - [`maintenance/ctl01/`](maintenance/ctl01/README.md) — **proposed** service planning and procedures, not an OEM manual.
 - [`projects/bunker01/`](projects/bunker01/README.md) — **BUNKER-01 concept-only** civilian non-habitable utility enclosure requirements, null site-input register, safety/architecture, human gates, fleet gaps, conceptual BOM and synthetic visualization CAD; host-only synthetic quantity/schedule software is available through `oce bunker`; no construction or entry is authorized.
-- [`projects/acms01/`](projects/acms01/README.md) — **ACMS-01 concept-only** automated construction and maintenance system intent, fixed brief, 49-row interface register, P-1 bench and two-house P0 plan, review record and `DOES NOT SERVE` compliance verdict; no construction, occupancy or physical autonomy is authorized.
+- [`projects/acms01/`](projects/acms01/README.md) — **ACMS-01 concept-only** automated construction and maintenance system intent, fixed brief, 61-row interface register, 26-row cyber acceptance matrix, evidence/data/incident designs, P-1 bench and two-house P0 plan, review record and `DOES NOT SERVE` compliance verdict; no construction, occupancy or physical autonomy is authorized.
 
 ## Lifecycle map
 

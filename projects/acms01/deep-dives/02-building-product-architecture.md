@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 02 - Building product architecture
 
-> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. V0 is 107 net/125 gross; V1 is 132 net/150 gross; pinch is 1.35 m, terminal 1.00 m; parked-M2 clear width 1.10 m; planks are 0.85 t on a 1.25 t hoist; the 32 dB Rw line is withdrawn. See architecture v1 sections 2, 6.
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
+> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. 120 m2 is superseded by 107 m2 net / 125 m2 gross (V0) and 132 m2 net / 150 m2 gross (V1); the 1.20 m pinch is superseded by 1.35 m and the terminal is 900 mm; the 60 A apartment service is superseded by 100-125 A; parked-M2 clear width 1.10 m; planks are 0.85 t on a 1.25 t hoist; the 32 dB Rw line is withdrawn. See architecture v1 sections 2, 6.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
@@ -83,7 +85,7 @@ All plant becomes a **cartridge** (DD02-ITEM-003): a sealed, labelled, mass-limi
 | DD02-CT-06 | Battery buffer | 900 x 2100 | 220 kg |
 | DD02-CT-07 | Dehumidifier (bunker) | 600 x 1800 | 70 kg |
 
-Each cartridge meets its bay at one **coupler plate** (DD02-ITEM-004), 300 x 400 mm, with four keyed ports: power, data, supply, return, plus condensate. Keying makes misconnection impossible. One quarter-turn lever clamps and seals; the robot reaches it with one tool. Every bay has isolation, a test port, and a drip cup. Wet services are N+1 and battery/AHU cells are twin, so a swap never drops load. Spent cartridges leave in sealed shells for refurbishment. Bay openings are cell size plus 25 mm; plant and roof hatches are 1.20 x 2.20 m.
+Each cartridge meets its bay at one **coupler plate** (DD02-ITEM-004), 300 x 400 mm, with four keyed ports: power, data, supply, return, plus condensate. Keying makes misconnection impossible. One quarter-turn lever clamps and seals; the robot reaches it with one tool. Every bay has isolation, a test port (OCE `IF-SRV-001` pattern), and a drip cup. Wet services are N+1 and battery/AHU cells are twin, so a swap never drops load. Spent cartridges leave in sealed shells for refurbishment. Bay openings are cell size plus 25 mm; plant and roof hatches are 1.20 x 2.20 m.
 
 ### 4.5 Replaceable cassettes
 
@@ -154,7 +156,7 @@ Candidate: **Platform P2, Served Shell**. It replaces wet-trade fix, chasing, bu
 6. Hand over with fiducial map, cartridge register, and tolerance record.
 7. Operate by scheduled swaps, condition monitoring, cassette replacement.
 
-Detailing rules make it checkable: no service in a cavity; every penetration in a cell; every replaceable item within M2 reach; no adhesive in removable joints; fasteners from the service side; nothing over 250 kg above 2.10 m without a hoist; independent cassette removal; isolation and test port per bay; fiducials on every docking face; no wet screed.
+Detailing rules make it checkable: no service in a cavity; every penetration in a cell; every replaceable item within M2 reach; no adhesive in removable joints; fasteners from the service side; nothing over 250 kg above 2.10 m without a hoist; independent cassette removal; isolation and test port per bay (OCE `IF-SRV-001` pattern); fiducials on every docking face; no wet screed.
 
 ## 6. Interfaces and dependencies
 
@@ -202,11 +204,7 @@ Dependencies run through DD03, DD04, DD07, and DD08.
 
 ## 9. Goal check
 
-1. **Complete buildings, not subsystems: Partly.** The platform covers envelope through plant, but delivery needs DD04 and DD05 and nothing is built.
-2. **Systems integrated during build: Met at architecture level.** Bays, spines, and couplers are built in and populated in sequence, not retrofitted; proof awaits a mock-up.
-3. **Maintenance autonomous and non-destructive: Partly.** Reachability, SAC classes, and cassette swaps are designed in, but SAC-3, the fleet, and fault autonomy stay open.
-4. **Real-world variability: Not met.** Only assembly tolerance is addressed; slope, climate, retrofit, code variation, and unforeseen failure are assumed away.
-5. **Cheap mansion-like housing: Partly.** Space, daylight, and upgradeability are designed in, but no cost model exists and the layer adds area.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD02.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 
@@ -216,5 +214,5 @@ Titles from general knowledge; contents not re-verified for this dive.
 - ISO 15686-1:2011, Buildings and constructed assets - service life planning, Part 1.
 - BS 8313:1997, Code of practice for accommodation of building services in ducts.
 - Brand, S., *How Buildings Learn*, 1994; Habraken, N.J., *Supports: An Alternative to Mass Housing*, 1972.
-- Read 2026-12-10: [BRIEF.md](../BRIEF.md), [BUNKER-01 requirements](../../bunker01/requirements.md), [architecture](../../bunker01/architecture.md), [safety](../../bunker01/safety.md), [maintenance](../../bunker01/maintenance.md), [handover](../../bunker01/handover-requirements.md), [system architecture](../../../docs/system-architecture.md), [validation and release](../../../docs/validation-and-release.md), [terminology](../../../docs/terminology.md).
+- Read 2026-12-10: [BRIEF.md](../BRIEF.md), [BUNKER-01 requirements](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/projects/bunker01/requirements.md), [architecture](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/projects/bunker01/architecture.md), [safety](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/projects/bunker01/safety.md), [maintenance](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/projects/bunker01/maintenance.md), [handover](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/projects/bunker01/handover-requirements.md), [system architecture](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/docs/system-architecture.md), [validation and release](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/docs/validation-and-release.md), [terminology](https://github.com/dylanstechmann/open-construction-equipment/blob/c23d1b6/docs/terminology.md).
 - All dimensions and masses are AI-authored targets or assumptions, not released values.

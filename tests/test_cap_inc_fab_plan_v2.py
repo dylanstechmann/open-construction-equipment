@@ -462,6 +462,8 @@ class CapIncFabPlanV2Tests(unittest.TestCase):
                     matched = sorted(REPO_ROOT.glob(pattern))
                     self.assertTrue(matched, f"no files matched data-files pattern {pattern}")
                     for src_file in matched:
+                        if not src_file.is_file():
+                            continue
                         self.assertFalse(src_file.name.endswith(".scad"))
                         shutil.copy2(src_file, dest_dir / src_file.name)
 

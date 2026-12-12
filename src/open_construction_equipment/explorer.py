@@ -15,7 +15,9 @@ closed with exit 2 outside a full source checkout.
 
 from __future__ import annotations
 
-import hashlib
+import csv as _csv
+import datetime as _datetime
+import hashlib as _hashlib
 import json
 from pathlib import Path
 import re
@@ -28,7 +30,7 @@ from .bunker import (
     load_bunker_site,
     plan_bunker,
 )
-from .config import ConfigError, load_json
+from .config import ConfigError
 from .economics import compare_pathways, economics_result_json, load_economics_input
 from .engineering import calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
@@ -73,6 +75,7 @@ _REQUIRED_SOURCE_FILES = (
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
     "examples/fabrication-readiness/readiness.json",
+    "docs/validation-and-release.md",
 )
 _PINNED_REPO_ARTIFACTS = (
     "examples/fabrication-readiness/readiness.json",
@@ -118,7 +121,7 @@ def canonical_ascii_json(document: dict[str, Any]) -> str:
 
 
 def _sha256_bytes(payload: bytes) -> str:
-    return hashlib.sha256(payload).hexdigest()
+    return _hashlib.sha256(payload).hexdigest()
 
 
 def _assert_clean_text(text: str, label: str, *, forbid_external_urls: bool = False) -> None:
@@ -218,8 +221,11 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
     strict_schemas = 0
     for sp in schema_files:
-        doc = load_json(sp)
-        if doc.get("additionalProperties") is False:
+        try:
+            schema = json.loads(sp.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ConfigError(f"schema {sp.relative_to(root)} is not valid JSON: {exc}") from exc
+        if isinstance(schema, dict) and schema.get("additionalProperties") is False:
             strict_schemas += 1
     return {
         "package_version": version,
@@ -370,6 +376,319 @@ def _analysis_summary_rows(analyses: dict[str, dict[str, Any]]) -> list[dict[str
             "exclusions": list(elc["exclusions"]),
         },
     ]
+
+
+_ACMS_GATE_STATUSES = frozenset({"unsigned", "signed", "superseded", "withdrawn"})
+_ACMS_GATE_IDS = (
+    "ACMS-G0", "ACMS-G0F", "ACMS-G1", "ACMS-G2", "ACMS-G3", "ACMS-G4A",
+    "ACMS-G4B", "ACMS-G4C", "ACMS-G5A", "ACMS-G5", "ACMS-G6", "ACMS-G7",
+)
+_ACMS_GATE_ID_SET = frozenset(_ACMS_GATE_IDS)
+_ACMS_ACCEPTANCE_PREFIX = "projects/acms01/system/gate-acceptances/"
+_ACMS_ACCEPTANCE_PATH_RE = re.compile(
+    r"projects/acms01/system/gate-acceptances/[a-z0-9-]+\.md"
+)
+_ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_ACMS_MATRIX_STATUSES = {"MET": "met", "PARTLY": "partly", "NOT MET": "not_met"}
+_ACMS_MATRIX_EXPECTED = {"met": 2, "partly": 18, "not_met": 8}
+
+
+def _acms_csv(
+    root: Path,
+    rel: str,
+    required_headers: tuple[str, ...],
+    required_cells: tuple[str, ...] | None = None,
+) -> tuple[list[dict[str, str]], list[str]]:
+    """Load an ACMS CSV and fail closed on missing headers or blank required cells."""
+
+    path = root / rel
+    if not path.is_file():
+        raise ConfigError(f"ACMS-01 required file is missing: {rel}")
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = _csv.DictReader(handle)
+        headers = list(reader.fieldnames or [])
+        missing = [name for name in required_headers if name not in headers]
+        if missing:
+            raise ConfigError(f"{rel} is missing required header(s): {', '.join(missing)}")
+        rows: list[dict[str, str]] = []
+        for line_number, row in enumerate(reader, start=2):
+            if None in row:
+                raise ConfigError(f"{rel} row {line_number} has more fields than the header")
+            for name in required_cells or required_headers:
+                if row.get(name) is None or row[name].strip() == "":
+                    raise ConfigError(f"{rel} row {line_number} is missing {name}")
+            rows.append(row)
+    return rows, headers
+
+
+def _acms_acceptance_path(
+    root: Path,
+    gate_id: str,
+    signed_date: str,
+    evidence: str,
+    line_number: int,
+) -> tuple[Path, str]:
+    """Resolve the completed gate-acceptance path and declared SHA-256 for a signed gate."""
+
+    paths = _ACMS_ACCEPTANCE_PATH_RE.findall(evidence)
+    scrubbed = _ACMS_ACCEPTANCE_PATH_RE.sub(" ", evidence)
+    digests = [
+        token
+        for token in re.split(r"[;\s]+", scrubbed)
+        if _SHA256_HEX_RE.fullmatch(token) is not None
+    ]
+    if len(paths) != 1:
+        raise ConfigError(
+            f"ACMS-01 gate register row {line_number} must name exactly one completed "
+            f"gate-acceptance path for signed gate {gate_id}"
+        )
+    if len(digests) != 1:
+        raise ConfigError(
+            f"ACMS-01 gate register row {line_number} must name exactly one 64-hex SHA-256 "
+            f"for signed gate {gate_id}"
+        )
+    rel = paths[0]
+    candidate = (root / rel).resolve()
+    if not candidate.is_relative_to((root / _ACMS_ACCEPTANCE_PREFIX).resolve()):
+        raise ConfigError(f"ACMS-01 gate {gate_id} acceptance path escapes its root: {rel}")
+    gate_slug = gate_id.removeprefix("ACMS-").lower()
+    name = rel[len(_ACMS_ACCEPTANCE_PREFIX):]
+    expected_name = re.compile(
+        rf"{re.escape(gate_slug)}-{re.escape(signed_date)}-[a-z0-9]{{2,4}}\.md"
+    )
+    if expected_name.fullmatch(name) is None:
+        raise ConfigError(
+            f"ACMS-01 gate {gate_id} acceptance path must be "
+            f"{_ACMS_ACCEPTANCE_PREFIX}{gate_slug}-{signed_date}-<initials>.md: {rel}"
+        )
+    if not candidate.is_file():
+        raise ConfigError(f"ACMS-01 gate {gate_id} acceptance file is missing: {rel}")
+    return candidate, digests[0]
+
+
+def _acms_validate_signed_gate(root: Path, row: dict[str, str], line_number: int) -> None:
+    """Enforce the documented signature, date, acceptance-path and digest contract."""
+
+    gate_id = row["gate"].strip()
+    signed_by = [name.strip() for name in row["signed_by"].split(";") if name.strip()]
+    signed_date = row["signed_date"].strip()
+    if not signed_by or not signed_date:
+        raise ConfigError(f"ACMS-01 gate {gate_id} is signed but needs signed_by and signed_date")
+    required = [name.strip() for name in row["required_signers"].split(";") if name.strip()]
+    if not required:
+        raise ConfigError(f"ACMS-01 gate {gate_id} is signed but names no required_signers")
+    missing = [name for name in required if name not in signed_by]
+    if missing:
+        raise ConfigError(
+            f"ACMS-01 gate {gate_id} is signed but missing required signer(s): "
+            + ", ".join(missing)
+        )
+    if _ISO_DATE_RE.fullmatch(signed_date) is None:
+        raise ConfigError(
+            f"ACMS-01 gate {gate_id} signed_date is not ISO YYYY-MM-DD: {signed_date!r}"
+        )
+    try:
+        _datetime.date.fromisoformat(signed_date)
+    except ValueError as exc:
+        raise ConfigError(
+            f"ACMS-01 gate {gate_id} signed_date is not a valid date: {signed_date!r}"
+        ) from exc
+    acceptance, declared = _acms_acceptance_path(
+        root, gate_id, signed_date, row["evidence"], line_number
+    )
+    actual = _hashlib.sha256(acceptance.read_bytes()).hexdigest()
+    if actual != declared:
+        raise ConfigError(
+            f"ACMS-01 gate {gate_id} acceptance SHA-256 mismatch: declared {declared}, actual {actual}"
+        )
+
+
+def _acms_concept_summary(root: Path) -> dict[str, Any]:
+    """Read the concept-only ACMS-01 corpus into a compact, host-path-free summary."""
+
+    acms = root / "projects/acms01"
+    brief = acms / "BRIEF.md"
+    pin = acms / "BRIEF.sha256"
+    if not brief.is_file() or not pin.is_file():
+        raise ConfigError("ACMS-01 brief or pin is missing")
+    digest = _hashlib.sha256(brief.read_bytes()).hexdigest()
+    try:
+        fields = pin.read_text(encoding="ascii").split()
+    except UnicodeDecodeError as exc:
+        raise ConfigError("ACMS-01 BRIEF.sha256 is not ASCII") from exc
+    if fields != [digest, "BRIEF.md"]:
+        raise ConfigError("ACMS-01 BRIEF.sha256 is not in digest  BRIEF.md form or is stale")
+
+    gates, _ = _acms_csv(
+        acms,
+        "system/gate-decision-register.csv",
+        ("gate", "decision", "status", "evidence", "required_signers", "signed_by", "signed_date"),
+        ("gate", "decision", "status", "evidence", "required_signers"),
+    )
+    if len(gates) != len(_ACMS_GATE_IDS):
+        raise ConfigError(f"ACMS-01 gate register must hold 12 gates, found {len(gates)}")
+    gate_counts = dict.fromkeys(_ACMS_GATE_STATUSES, 0)
+    seen_gates: set[str] = set()
+    for line_number, row in enumerate(gates, start=2):
+        gate_id = row["gate"].strip()
+        status = row["status"].strip()
+        if gate_id in seen_gates:
+            raise ConfigError(f"ACMS-01 gate register row {line_number} repeats gate {gate_id}")
+        seen_gates.add(gate_id)
+        if status not in _ACMS_GATE_STATUSES:
+            raise ConfigError(
+                f"ACMS-01 gate {gate_id} has unknown status {status!r}; "
+                f"expected one of {', '.join(sorted(_ACMS_GATE_STATUSES))}"
+            )
+        if status == "signed":
+            _acms_validate_signed_gate(root, row, line_number)
+        elif status == "unsigned" and (row["signed_by"].strip() or row["signed_date"].strip()):
+            raise ConfigError(
+                f"ACMS-01 gate {gate_id} is unsigned but carries signed_by/signed_date"
+            )
+        gate_counts[status] += 1
+    missing_gates = sorted(_ACMS_GATE_ID_SET - seen_gates)
+    unexpected_gates = sorted(seen_gates - _ACMS_GATE_ID_SET)
+    if missing_gates or unexpected_gates:
+        detail: list[str] = []
+        if missing_gates:
+            detail.append("missing " + ", ".join(missing_gates))
+        if unexpected_gates:
+            detail.append("unexpected " + ", ".join(unexpected_gates))
+        raise ConfigError("ACMS-01 gate register gate IDs drifted: " + "; ".join(detail))
+    if sum(gate_counts.values()) != len(gates):
+        raise ConfigError("ACMS-01 gate register status accounting does not sum to gate_count")
+
+    register, register_headers = _acms_csv(
+        acms,
+        "system/interface-register.csv",
+        ("interface_id", "verification_gate"),
+    )
+    if len(register) != 61:
+        raise ConfigError(f"ACMS-01 interface register must hold 61 gated rows, found {len(register)}")
+
+    matrix_path = acms / "system/reference-compliance-matrix.md"
+    if not matrix_path.is_file():
+        raise ConfigError("ACMS-01 reference compliance matrix is missing")
+    matrix = matrix_path.read_text(encoding="utf-8")
+    verdicts = re.findall(r"^\*\*Overall verdict: (.+?)\.\*\*", matrix, re.M)
+    if len(verdicts) != 1:
+        raise ConfigError("ACMS-01 matrix must hold exactly one '**Overall verdict: ...**' line")
+    verdict = verdicts[0].strip()
+    if not verdict or re.fullmatch(r"[A-Z0-9 ,./&()+-]+", verdict) is None:
+        raise ConfigError(f"ACMS-01 matrix overall verdict is malformed: {verdict!r}")
+
+    counts = dict.fromkeys(_ACMS_MATRIX_STATUSES.values(), 0)
+    matrix_rows = 0
+    saw_header = False
+    for line_number, line in enumerate(matrix.splitlines(), start=1):
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells and cells[0].startswith("Brief requirement"):
+            saw_header = True
+            continue
+        if cells and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+            continue
+        if len(cells) != 5:
+            raise ConfigError(f"ACMS-01 matrix row {line_number} must hold 5 cells, found {len(cells)}")
+        status = cells[2]
+        count_key = _ACMS_MATRIX_STATUSES.get(status)
+        if count_key is None:
+            raise ConfigError(f"ACMS-01 matrix row {line_number} has unknown status {status!r}")
+        counts[count_key] += 1
+        matrix_rows += 1
+    if not saw_header:
+        raise ConfigError("ACMS-01 matrix header row is missing or renamed")
+    if counts != _ACMS_MATRIX_EXPECTED or matrix_rows != sum(counts.values()):
+        raise ConfigError(f"ACMS-01 matrix counts drifted: {counts} across {matrix_rows} rows")
+    summaries = re.findall(
+        r"^\*\*Summary:\*\* (\d+) MET, (\d+) PARTLY, (\d+) NOT MET of (\d+) rows\.",
+        matrix,
+        re.M,
+    )
+    if len(summaries) != 1:
+        raise ConfigError("ACMS-01 matrix summary line is missing or renamed")
+    summary = tuple(int(value) for value in summaries[0])
+    if summary != (counts["met"], counts["partly"], counts["not_met"], matrix_rows):
+        raise ConfigError(f"ACMS-01 matrix summary disagrees with its rows: {summary}")
+
+    ledger_rows, _ = _acms_csv(
+        acms,
+        "system/cost-ledger.csv",
+        ("column", "line", "amount_30y"),
+    )
+    ledger = {(row["column"], row["line"]): row for row in ledger_rows}
+    expected_ledger = {
+        ("owner", "total"),
+        ("owner", "phase"),
+        ("owner", "floor"),
+        ("owner", "percent_of_conventional"),
+        ("owner", "multiple_over_floor"),
+        ("owner", "hard_multiple_over_floor_memo"),
+        ("owner", "m1_miss_points"),
+    }
+    missing_ledger = sorted(expected_ledger - set(ledger))
+    if missing_ledger:
+        raise ConfigError(
+            "ACMS-01 cost ledger is missing owner cells: "
+            + ", ".join(f"{column}.{line}" for column, line in missing_ledger)
+        )
+
+    def ledger_amount(column: str, line: str) -> str:
+        return ledger[(column, line)]["amount_30y"].strip()
+
+    try:
+        owner_total = int(ledger_amount("owner", "total"))
+        phase_amount = int(ledger_amount("owner", "phase"))
+        floor_amount = int(ledger_amount("owner", "floor"))
+    except ValueError as exc:
+        raise ConfigError("ACMS-01 cost ledger total/phase/floor cells must be integers") from exc
+    if floor_amount == 0:
+        raise ConfigError("ACMS-01 cost ledger floor cell must be non-zero")
+
+    return {
+        "project_id": "ACMS-01",
+        "status": verdict,
+        "concept_only": True,
+        "construction_authorized": False,
+        "occupancy_authorized": False,
+        "physical_autonomy_authorized": False,
+        "bunker_habitable": False,
+        "brief_sha256": digest,
+        "brief_pin_form": "digest  BRIEF.md",
+        "gate_count": len(gates),
+        "gates_signed": gate_counts["signed"],
+        "gates_unsigned": gate_counts["unsigned"],
+        "gates_passed": gate_counts["signed"],
+        "gates_superseded": gate_counts["superseded"],
+        "gates_withdrawn": gate_counts["withdrawn"],
+        "register_rows": len(register),
+        "register_fields": len(register_headers),
+        "matrix": counts,
+        "owner_all_in_30y_usd": owner_total,
+        "owner_percent_of_conventional_30y": ledger_amount("owner", "percent_of_conventional"),
+        "owner_multiple_over_floor_30y": ledger_amount("owner", "multiple_over_floor"),
+        "construction_multiple": f"{phase_amount / floor_amount:.2f}",
+        "hard_multiple_over_floor": ledger_amount("owner", "hard_multiple_over_floor_memo"),
+        "m1_miss_points": ledger_amount("owner", "m1_miss_points"),
+        "links": {
+            "brief": "projects/acms01/BRIEF.md",
+            "project": "projects/acms01/README.md",
+            "architecture": "projects/acms01/system/architecture-v1.md",
+            "final": "projects/acms01/goal-checks/FINAL.md",
+            "gates": "projects/acms01/system/gate-decision-register.csv",
+            "resolution": "projects/acms01/system/review-resolution.md",
+            "matrix": "projects/acms01/system/reference-compliance-matrix.md",
+            "crosswalk": "docs/validation-and-release.md",
+            "safety_case": "projects/acms01/system/safety-case-v0.md",
+            "cost_ledger": "projects/acms01/system/cost-ledger.csv",
+            "evidence_schema": "projects/acms01/system/evidence-schema.md",
+            "data_policy": "projects/acms01/system/data-policy.md",
+            "cyber_matrix": "projects/acms01/system/cyber-acceptance-matrix.md",
+        },
+    }
 
 
 def build_explorer_bundle(
@@ -574,6 +893,7 @@ def build_explorer_bundle(
             },
             "human_gates": _curated_bunker_gates(data["bunker_registers"]),
         },
+        "acms": _acms_concept_summary(repo_root),
         "readiness": {
             "status": readiness["status"],
             "highest_concept_readiness_level": readiness["highest_concept_readiness_level"],
@@ -694,7 +1014,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OCE-CTL-01 &amp; BUNKER-01 Offline Concept Explorer (SIMULATED_UNREVIEWED)</title>
+  <title>OCE-CTL-01, BUNKER-01 &amp; ACMS-01 Offline Concept Explorer (SIMULATED_UNREVIEWED)</title>
   <style>
     :root {{
       --bg: #f6f7f9;
@@ -1048,7 +1368,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <div>
           <h1 id="main-heading" tabindex="-1">open-construction-equipment &mdash; Offline Concept Explorer</h1>
           <p class="subtitle">
-            Deterministic zero-CDN static snapshot for OCE-CTL-01 &amp; BUNKER-01
+            Deterministic zero-CDN static snapshot for OCE-CTL-01, BUNKER-01 and the ACMS-01 concept corpus
             (package <span class="mono">v{pkg_ver}</span>, <span class="mono">dependencies=[]</span>,
             <span class="mono">{inv["scad_in_src_or_wheel"]}</span> .scad in src/wheel).
           </p>
@@ -1057,6 +1377,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           <span class="badge badge-warn">SIMULATED_UNREVIEWED</span>
           <span class="badge">CONCEPT ONLY (R0/R1 CAP)</span>
           <span class="badge">BG-001..015 UNRESOLVED</span>
+          <span class="badge badge-warn">ACMS-01 {bundle["acms"]["status"]}</span>
         </div>
       </div>
       <div class="tablist" role="tablist" aria-label="Explorer sections">
@@ -1066,6 +1387,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <button type="button" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false" tabindex="-1">Economics &amp; Break-Even</button>
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
         <button type="button" role="tab" id="tab-campaign" aria-controls="panel-campaign" aria-selected="false" tabindex="-1">13-Week Campaign BOM</button>
+        <button type="button" role="tab" id="tab-acms" aria-controls="panel-acms" aria-selected="false" tabindex="-1">ACMS-01 Concept Corpus</button>
         <button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Interactive Preview</button>
       </div>
     </div>
@@ -1103,6 +1425,9 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       </div>
       <div id="panel-campaign" role="tabpanel" aria-labelledby="tab-campaign" hidden>
         <div class="panel-inner" id="content-campaign"></div>
+      </div>
+      <div id="panel-acms" role="tabpanel" aria-labelledby="tab-acms" hidden>
+        <div class="panel-inner" id="content-acms"></div>
       </div>
       <div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
         <div class="panel-inner" id="content-preview"></div>
@@ -1202,13 +1527,17 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           row.forEach(function (cell, idx) {{
             var cellTag = idx === 0 ? "th" : "td";
             var attrs = idx === 0 ? {{ scope: "row" }} : {{}};
-            if (typeof cell === "object" && cell !== null && cell.mono) {{
+            if (typeof cell === "object" && cell !== null && cell.node) {{
+              tr.appendChild(el(cellTag, attrs, [cell.node]));
+            }} else if (typeof cell === "object" && cell !== null && cell.mono) {{
               attrs.className = "mono";
               attrs.textContent = String(cell.text);
             }} else {{
               attrs.textContent = String(cell);
             }}
-            tr.appendChild(el(cellTag, attrs));
+            if (!(typeof cell === "object" && cell !== null && cell.node)) {{
+              tr.appendChild(el(cellTag, attrs));
+            }}
           }});
           tbody.appendChild(tr);
         }});
@@ -1236,6 +1565,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           "tab-economics": document.getElementById("panel-economics"),
           "tab-bunker": document.getElementById("panel-bunker"),
           "tab-campaign": document.getElementById("panel-campaign"),
+          "tab-acms": document.getElementById("panel-acms"),
           "tab-preview": document.getElementById("panel-preview")
         }};
 
@@ -1295,6 +1625,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           ["OCE-CTL-01 Analyses", String(BUNDLE.analyses.length) + " UNREVIEWED"],
           ["Lifecycle Gates (G0-G7)", "0 / " + BUNDLE.readiness.lifecycle_gates.length + " met"],
           ["BUNKER-01 Gates (BG)", "0 / " + BUNDLE.bunker.human_gates.length + " resolved"],
+          ["ACMS-01 verdict", BUNDLE.acms.status + " (" + BUNDLE.acms.gates_passed + " signed / " + BUNDLE.acms.gate_count + " gates)"],
           ["Runtime Dependencies", String(inv.runtime_dependencies_count) + " (pure stdlib)"],
           [".scad in src/ or wheel", String(inv.scad_in_src_or_wheel) + " (4 tracked CAD)"],
           ["Strict Draft 2020-12 Schemas", inv.schema_count_strict + " / " + inv.schema_count_total]
@@ -1565,6 +1896,46 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         ));
       }}
 
+      function renderAcms() {{
+        var root = document.getElementById("content-acms");
+        var a = BUNDLE.acms;
+        root.appendChild(el("h2", {{ textContent: "ACMS-01 Concept-Only System Corpus" }}));
+        root.appendChild(el("p", {{
+          textContent: "Verdict: " + a.status + " | concept-only | constructionAuthorized=" +
+            a.construction_authorized + " | occupancyAuthorized=" + a.occupancy_authorized +
+            " | physicalAutonomyAuthorized=" + a.physical_autonomy_authorized +
+            " | bunkerHabitable=" + a.bunker_habitable + "."
+        }}));
+        root.appendChild(makeTable(
+          "Brief Test and Gate State",
+          ["Metric", "Current", "Boundary"],
+          [
+            ["Brief matrix", a.matrix.met + " MET / " + a.matrix.partly + " PARTLY / " + a.matrix.not_met + " NOT MET", a.status],
+            ["ACMS gates", a.gates_passed + " signed / " + a.gates_unsigned + " unsigned / " + a.gates_superseded + " superseded / " + a.gates_withdrawn + " withdrawn of " + a.gate_count, "Only signed is a current pass; project gates, not repository G0-G7"],
+            ["Interface register", a.register_rows + " rows / " + a.register_fields + " fields", "Every row gated with evidence artifact"],
+            ["Owner 30-year all-in", a.owner_percent_of_conventional_30y + " percent; " + a.owner_multiple_over_floor_30y + "x floor", "M1 misses by " + a.m1_miss_points + " points"],
+            ["Construction / hard multiple", a.construction_multiple + "x / " + a.hard_multiple_over_floor + "x floor", "K01 target 4.0x, falling"],
+            ["BRIEF pin", a.brief_pin_form, a.brief_sha256.slice(0, 16) + "..."]
+          ]
+        ));
+        root.appendChild(makeTable(
+          "Corpus entry points (source-checkout paths, not published Pages pages)",
+          ["Artifact", "Repository path"],
+          Object.keys(a.links).sort().map(function (key) {{
+            return [key, {{ mono: true, text: a.links[key] }}];
+          }})
+        ));
+        root.appendChild(el("p", {{
+          textContent: "Paths are relative to the repository source-checkout root. GitHub Pages serves docs/ as the site root, " +
+            "so these paths are copyable source paths, not clickable published pages; open them from a checkout."
+        }}));
+        root.appendChild(el("p", {{
+          textContent: a.gates_passed + " of " + a.gate_count + " ACMS gates are current signed passes; unsigned, superseded and withdrawn rows " +
+            "are non-current. A superseded gate becomes current only after a fresh signed reacceptance on the same row. " +
+            "V3-V4 remain TBD research scope. Automated document tests are not physical tests; no human has reviewed current v1."
+        }}));
+      }}
+
       function renderPreview() {{
         var root = document.getElementById("content-preview");
         var pd = BUNDLE.preview_defaults;
@@ -1714,6 +2085,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       renderEconomics();
       renderBunker();
       renderCampaign();
+      renderAcms();
       renderPreview();
     }})();
   </script>

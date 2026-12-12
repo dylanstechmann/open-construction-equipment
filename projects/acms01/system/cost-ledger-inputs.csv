@@ -1,0 +1,107 @@
+model,line,unit,value,basis
+shared,hard.materials,usd,143000,assumption dd08-4.4
+shared,hard.msl_premium,usd,17160,calculated 12% x 143000
+shared,hard.process_energy,usd,527,assumption dd08-4.4
+shared,hard.machine_capital,usd,14131,calculated 1.5M set; 206 h; 4200 h/yr; 8%/7y recovery
+shared,hard.factory_capital,usd,4836,assumption dd08-4.4 factory and fixed plant share
+shared,hard.fleet_capital_service,usd,4322,calculated 0.75M per 5000 m2 cluster; 7y; 8% recovery
+shared,hard.transport,usd,3003,assumption dd08-4.4
+shared,hard.carry,usd,2038,assumption dd08-4.4
+shared,hard.local_metrology,usd,540,calculated 3 h x 180 USD
+shared,hard.sum,usd,189557,calculated sum of hard components
+shared,overhead.base,usd,189017,calculated hard.sum minus local_metrology
+shared,overhead.rate,fraction,0.08,assumption dd08-AS-14
+shared,overhead.amount,usd,15121,calculated 8% x 189017 = 15121.36 rounded to 15121
+shared,permits,usd,15000,assumption dd08-AS-11
+shared,land,usd,21105,assumption dd08-AS-10
+shared,phase,usd,240783,calculated hard.sum + overhead.amount + permits + land
+owner,operating.energy,usd/yr,1206,assumption dd08-4.4
+owner,operating.maintenance_reserve_residual,usd/yr,5563,assumption dd08-4.4
+owner,operating.insurance,usd/yr,1920,assumption ai planning; supersedes dd08 733; not a quote
+owner,operating.property_tax,usd/yr,1781,assumption 0.85% of value
+owner,operating.software_monitoring,usd/yr,600,assumption dd08-4.4
+owner,operating.base_year,usd/yr,11070,calculated sum of owner annual components
+owner,operating.base_30y,usd,332100,calculated 30 x 11070
+owner,operating.base_60y,usd,664200,calculated 60 x 11070
+utility,operating.energy,usd/yr,1206,assumption dd08-4.4
+utility,operating.maintenance_reserve_residual,usd/yr,5563,assumption dd08-4.4
+utility,operating.insurance,usd/yr,1920,assumption ai planning; supersedes dd08 733; not a quote
+utility,operating.property_tax,usd/yr,0,assumption; utility column excludes property tax
+utility,operating.software_monitoring,usd/yr,600,assumption dd08-4.4
+utility,operating.base_year,usd/yr,9289,calculated sum of utility annual components
+utility,operating.base_30y,usd,278670,calculated 30 x 9289
+utility,operating.base_60y,usd,557340,calculated 60 x 9289
+owner,finance.ltv,fraction,0.90,assumption
+owner,finance.down,fraction,0.10,assumption
+owner,finance.nominal_rate,fraction,0.0721,source dd08-AS-07; nominal annual compounded monthly
+owner,finance.term_months,months,360,assumption
+owner,finance.principal,usd,216704.70,calculated 240783 x 0.90
+owner,finance.payment_unrounded,usd,1472.433230152202309331006652592462485281,calculated principal*r/(1-(1+r)^-360)
+owner,finance.payment,usd,1472.43,calculated rounded payment
+owner,finance.interest_unrounded,usd,313371.2628547928313591623949332864947012,calculated payment x 360 - principal
+owner,finance.interest,usd,313371,calculated rounded nearest whole USD
+utility,finance.ltv,fraction,0.90,assumption
+utility,finance.down,fraction,0.10,assumption
+utility,finance.nominal_rate,fraction,0.055,source dd08-AS-07; nominal annual compounded monthly
+utility,finance.term_months,months,360,assumption
+utility,finance.principal,usd,216704.70,calculated 240783 x 0.90
+utility,finance.payment_unrounded,usd,1230.425452002018671094808146619553432453,calculated principal*r/(1-(1+r)^-360)
+utility,finance.payment,usd,1230.43,calculated rounded payment
+utility,finance.interest_unrounded,usd,226248.4627207267215941309327830392356831,calculated payment x 360 - principal
+utility,finance.interest,usd,226248,calculated rounded nearest whole USD
+shared,conventional.principal,usd,394354,assumption dd08
+shared,conventional.interest,usd,456213,assumption dd08
+shared,conventional.maintenance,usd,177450,assumption dd08
+shared,conventional.energy,usd,54900,assumption dd08
+shared,conventional.insurance,usd,65070,assumption dd08
+shared,conventional.property_tax,usd,100560,assumption dd08
+shared,refit.amount_per_event,usd,46000,assumption; refit events at years 15/30/35/45/50
+shared,major_repairs.rate,fraction,0.80,assumption of conventional major repairs
+shared,conventional.major_repairs,usd,59160,assumption dd08
+shared,conventional.operating_year,usd/yr,457140,calculated maintenance + energy + insurance + property_tax + major_repairs
+shared,conventional_hard_memo,usd,270000,assumption dd08 conventional hard denominator; not a quote
+shared,conventional.30y,usd,1307707,calculated principal + interest + operating_year
+shared,conventional.60y,usd,1764847,calculated principal + interest + 2 x operating_year
+shared,floor.materials,usd,53700,assumption dd08-4.5
+shared,floor.energy,usd,6205,assumption dd08-4.5
+shared,floor.total,usd,59905,calculated floor.materials + floor.energy
+shared,premium.rate,fraction,0.12,assumption
+shared,premium.amount,usd,6444,calculated 12% x floor.materials
+shared,premium_floor,usd,66349,calculated floor.total + premium.amount
+shared,fuller.land,usd,21105,assumption dd08-4.5
+shared,fuller.capital,usd,6800,assumption dd08-4.5
+shared,fuller_floor,usd,94254,calculated premium_floor + fuller.land + fuller.capital
+shared,phase_multiple_floor,multiple,4.02,calculated 240783 / 59905
+shared,phase_multiple_premium_floor,multiple,3.63,calculated 240783 / 66349
+owner,hard.per_net_m2,usd,1436,calculated 189557 / 132
+owner,phase.per_net_m2,usd,1824,calculated 240783 / 132
+owner,total_30y,usd,1150920,calculated sum of ledger 30y components
+owner,total_60y,usd,1798010,calculated sum of ledger 60y components
+utility,total_30y,usd,1010367,calculated sum of ledger 30y components
+utility,total_60y,usd,1604027,calculated sum of ledger 60y components
+owner,percent_conventional_30y,percent,88.01,calculated total_30y / 1307707
+owner,percent_conventional_60y,percent,101.88,calculated total_60y / 1764847
+utility,percent_conventional_30y,percent,77.26,calculated total_30y / 1307707
+utility,percent_conventional_60y,percent,90.89,calculated total_60y / 1764847
+owner,multiple_floor_30y,multiple,19.21,calculated total_30y / 59905
+owner,multiple_floor_60y,multiple,30.01,calculated total_60y / 59905
+utility,multiple_floor_30y,multiple,16.87,calculated total_30y / 59905
+utility,multiple_floor_60y,multiple,26.78,calculated total_60y / 59905
+owner,gap_floor_30y,usd,1091015,calculated total_30y - 59905
+owner,gap_floor_60y,usd,1738105,calculated total_60y - 59905
+utility,gap_floor_30y,usd,950462,calculated total_30y - 59905
+utility,gap_floor_60y,usd,1544122,calculated total_60y - 59905
+owner,per_net_m2_30y,usd,8719,calculated total_30y / 132
+owner,per_net_m2_60y,usd,13621,calculated total_60y / 132
+utility,per_net_m2_30y,usd,7654,calculated total_30y / 132
+utility,per_net_m2_60y,usd,12152,calculated total_60y / 132
+owner,m1_miss_points,percent,38.01,calculated percent_conventional_30y - 50
+owner,m1_miss_points_60y,percent,51.88,calculated percent_conventional_60y - 50
+utility,m1_miss_points,percent,27.26,calculated percent_conventional_30y - 50
+utility,m1_miss_points_60y,percent,40.89,calculated percent_conventional_60y - 50
+shared,energy.kwh_per_net_m2,kwh/m2,47,calculated 6200 / 132 rounded
+shared,energy.v0_mwh,mwh,5.0,calculated 47 x 107 rounded to 5.0
+shared,energy.v1_mwh,mwh,6.2,source dd08; 132 net / 150 gross case
+shared,carbon.t_per_net_m2,t/m2,0.87,calculated 115 / 132 rounded
+shared,carbon.v0_t,t,93,calculated 0.87 x 107 rounded
+shared,carbon.v1_t,t,115,source dd03 upper bound; 132 net / 150 gross case

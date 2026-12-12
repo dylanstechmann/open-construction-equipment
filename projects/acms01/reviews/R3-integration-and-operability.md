@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # R3 - Integration, economics, and operability review
 
+> **HISTORICAL ORIGINAL - an AI review of the then-current corpus.** Findings stay as written; current dispositions are owned only by [review-resolution.md](../system/review-resolution.md).
+
 ## Status
 
 AI-authored review, concept-only, unvalidated. Role: integration, economics, operability. Branch `agy/acms01-wave1`, commit `1c019a5`, 2026-12-10. Read: `BRIEF.md`, `system/*`, nine deep dives, nine goal checks. Independence: no sight of other reviewers or findings. Question: do the five stages connect into one operable system at the stated cost, throughput, and closure, and does the ownership model work? No other edits.

@@ -5,6 +5,12 @@ All notable changes are recorded here. Dates document repository activity, not p
 
 ## [Unreleased]
 
+### Added & Fixed — 2026-12-11 (ACMS-01 corpus and R5 documentation follow-up)
+
+- Added the concept-only ACMS-01 corpus under `projects/acms01/`: fixed owner brief with SHA-256 pin, architecture v1, 61-row/13-field interface register and dictionary, safety-case v0, evidence/data/cyber/incident designs, cost ledger/inputs/baseline register, P-1/P0 plan and budget, goal checks, reviews, matrix and resolution record. Every ACMS gate is `unsigned`; nothing is built, measured or released, and BUNKER-01 stays non-habitable.
+- Corrected the cost model to 206 hours, owner 30-year 1,150,920 (88.01%), 19.21x the floor, construction 4.02x and hard 3.16x; M1 at 50% is missed by 38.01 points. Added P-1 T10 two-machine coordination and recovery. Result remains unmeasured and **DOES NOT SERVE**.
+- R5 follow-up: made `docs/validation-and-release.md` the sole ACMS gate-crosswalk owner; made v1 self-contained from v0; replaced duplicated dive goal-check tables with linked goal checks; declared single cost and P0-budget owners; pinned inherited OCE values to canonical source IDs; added glossary, interface dictionary, human independent review template, reading order and change workflow; marked historical files; standardised the BRIEF pin form; added ACMS to the offline explorer, status, references and changelog; resolved packaged-document dead links and added semantic drift tests.
+
 ### Added — 2026-12-09 (Wave 2: Schema Strictness, OCE-CTL-01 Analyses, Offline Explorer & Portfolio Receipt)
 
 - **Strict Draft 2020-12 schema coverage (Phase 4):** Added five strict `additionalProperties: false` output schemas for the v0.5.0 command payloads (`schemas/physics-result.schema.json`, `schemas/cad-export-result.schema.json`, `schemas/powertrain-result.schema.json`, `schemas/geohazard-result.schema.json`, and `schemas/economics-result.schema.json`), tightened four legacy input schemas (`schemas/simulation-config.schema.json`, `schemas/mission.schema.json`, `schemas/service-interval-plan.schema.json`, and `schemas/service-history.schema.json`) with matching runtime unknown-key checks in `maintenance.py` (leaving `service-record.schema.json` as an open interchange subset), wired stdlib envelope checks into `validation.py`, and added positive/negative Draft 2020-12 `jsonschema` unit tests.

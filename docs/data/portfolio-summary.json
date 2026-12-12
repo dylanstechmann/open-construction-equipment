@@ -48,12 +48,12 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "cb36d3afcb9f3d26f9e50c2cb5147a1549c1dad07630c234b0cba83005669295",
-      "size_bytes": 35380
+      "sha256": "b5ca95f80d01277d721d0221c245a1190adda81e3347775a5f493040bff1fcac",
+      "size_bytes": 37106
     },
     "docs/index.html": {
-      "sha256": "07607eb0cec478121b00450388cbe686e03f51f91ebf80a002772461f796f5da",
-      "size_bytes": 79762
+      "sha256": "ce33b64c08af409f72c003516095bacb64edaecdfeb71f8b8a034f897510f534",
+      "size_bytes": 85095
     },
     "examples/fabrication-readiness/readiness.json": {
       "sha256": "5818596c6b334182900958b884e44b8eeb58112777cc59a50837d4c249e928c1",

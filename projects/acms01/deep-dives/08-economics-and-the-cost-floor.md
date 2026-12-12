@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Deep dive 08 -- Economics and the cost floor
 
-> **Errata 2026-12-11:** Kept as the independent original. Architecture v1 and cost-ledger.csv supersede the values below. The 54%/59% result, 100 machine-hours, 6,860 machine capital, 261 fleet capital, 702,776 all-in, 4,685 USD/m2 and 2.5x/8x are superseded. Current: 206 hours, 14,131 machine capital, 4,322/year fleet service, owner 30-year 1,155,843, 88.4%, 19.3x, 8,756 USD/net m2, construction 4.02x, hard 3.16x. The 150 m2 case is 132 m2 net/150 m2 gross. See architecture v1 sections 6, 12.
+> **HISTORICAL ORIGINAL - the current integrated reference is [architecture-v1.md](../system/architecture-v1.md).** This deep dive keeps its original analysis and verdict; current changes and errata are in v1 and [review-resolution.md](../system/review-resolution.md).
+
+> **Errata 2026-12-11:** Kept as the independent original. Architecture v1, cost-ledger-inputs.csv and cost-baseline-register.csv supersede the values below. The 54%/59% result, 100 machine-hours, 6,860 machine capital, 261 fleet capital, 702,776 all-in, 4,685 USD/m2 and 2.5x/8x are superseded. Current: 206 hours, 14,131 machine capital, 4,322/year fleet service, owner 30-year 1,150,920, 88.01%, 19.21x, 8,719 USD/net m2, construction 4.02x, hard 3.16x. Interest is recomputed at 90% LTV, 7.21% nominal compounded monthly over 360 months. The old annual insurance 733 is superseded for v1 by the labelled 1,920 planning assumption, so the old 9,883 annual base becomes 11,070. The 150 m2 case is 132 m2 net/150 m2 gross. See architecture v1 sections 6, 12.
 
 > Status block: AI-authored, concept-only. Source brief: [BRIEF.md](../BRIEF.md), revision 2026-12-10, unedited. Written by one independent agent that did not consult other deep dives. No claim below is validated or released.
 
@@ -57,7 +59,7 @@ Table DD08-ITEM-001 gives ranges. Hard cost is structure, envelope, MEP, finishe
 | Soft costs and fees | 14,400 | 17,280 | 20,160 | 158,400 | 194,400 | 244,800 |
 | Completed price | 317,647 | 394,354 | 480,384 | 1,813,653 | 2,274,036 | 2,930,299 |
 | Annual operating total | 9,002 | 15,238 | 24,510 | 45,849 | 74,527 | 126,690 |
-| 30-year all-in | 955,178 | 1,307,708 | 1,771,416 | 5,287,271 | 7,140,590 | 10,120,936 |
+| 30-year all-in | 955,178 | 1,307,707 | 1,771,416 | 5,287,271 | 7,140,590 | 10,120,936 |
 | 30-year $/m2 | 6,368 | 8,718 | 11,809 | 8,812 | 11,901 | 16,868 |
 
 The house mid is $2,629/m2 to build and $8,718/m2 over 30 years; the bunker is $3,790/m2 and $11,901/m2. Construction is under a third of ownership cost.
@@ -87,7 +89,7 @@ DD08-ITEM-003 shows the mid totals. Principal is equity, not consumption. Financ
 | Insurance | 65,070 | 5.0% | 477,540 | 6.7% |
 | Property tax | 100,560 | 7.7% | 579,870 | 8.1% |
 | Major repairs | 59,160 | 4.5% | 341,100 | 4.8% |
-| Total | 1,307,708 | 100% | 7,140,590 | 100% |
+| Total | 1,307,707 | 100% | 7,140,590 | 100% |
 
 The conventional house carries $15,200/yr of non-mortgage cost, $1,270/month, on top of a $2,144 payment. A cheaper shell alone does not make housing cheap.
 
@@ -175,7 +177,7 @@ All cases assume 70% utilization; at 50% the fleet grows 40% and capital service
 | Developer lease | Developer | Developer and tenant | 6-7% | Vacancy, management, residual |
 | Regulated utility | Utility / rate base | All ratepayers via tariff | 4.5-5.5% | Gold-plating, slow procurement |
 
-The owner model captures most per household but needs $188,500 of borrowing, $20,900 down, and 30 years of waiting. Lease and utility models socialize capital and can pass a lower charge immediately. A utility service is the only model that turns a 47% construction saving into a 46% lifecycle saving without requiring poor households to borrow. Fixed land supply lets landowners bid the saving into lot prices; the household captures it only by buying before capitalization. Lenders need certification, a bond, a maintenance covenant, replacement-cost insurance, and a residual guarantee.
+The owner model captures most per household but needs $216,705 of borrowing, $24,078 down, and 30 years of waiting (the v1 phase; DD08's original 209,471 phase gave $188,500 and $20,900). Lease and utility models socialize capital and can pass a lower charge immediately. A utility service is the only model that turns a 47% construction saving into a 46% lifecycle saving without requiring poor households to borrow. Fixed land supply lets landowners bid the saving into lot prices; the household captures it only by buying before capitalization. Lenders need certification, a bond, a maintenance covenant, replacement-cost insurance, and a residual guarantee.
 
 ### 4.9 What automation cannot remove
 
@@ -246,11 +248,7 @@ Sequence: demand aggregation, site and permit package, factory batch, transport,
 
 ## 9. Goal check
 
-1. Complete buildings: **Partly**. It prices a whole building and lifecycle; technical design is other dives.
-2. Systems integrated: **Partly**. MEP is a $48,500 material and energy line, not an integration design.
-3. Autonomous maintenance: **Partly**. It assumes 85% autonomy and prices the residual; no task proof.
-4. Real-world variability: **Partly**. Seven sensitivities and nine failure modes cover price, volume, finance, autonomy; regional code and sites remain.
-5. Cheap, mansion-like outcome: **Partly**. Mansion and bunker meet 50% all-in; the house misses at 54% and 59% hard.
+The full five-question record, evidence and drift findings live in the paired [goal check](../goal-checks/DD08.md). Verdict: `INTEGRATED WITH UNRESOLVED DRIFT`. This section is a pointer only; the goal check is the single maintained five-question record.
 
 ## 10. Sources
 
