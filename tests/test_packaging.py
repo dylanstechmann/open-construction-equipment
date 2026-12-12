@@ -65,6 +65,7 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/projects/bunker01",
             "share/open-construction-equipment/projects/acms01",
             "share/open-construction-equipment/projects/acms01/system",
+            "share/open-construction-equipment/projects/acms01/system/gate-acceptances",
             "share/open-construction-equipment/projects/acms01/deep-dives",
             "share/open-construction-equipment/projects/acms01/goal-checks",
             "share/open-construction-equipment/projects/acms01/reviews",

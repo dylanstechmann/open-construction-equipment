@@ -114,7 +114,31 @@ include = ["open_construction_equipment*"]
 ]
 "share/open-construction-equipment/maintenance/ctl01/procedures" = ["maintenance/ctl01/procedures/*.md"]
 "share/open-construction-equipment/projects/acms01" = ["projects/acms01/*.md", "projects/acms01/BRIEF.sha256"]
-"share/open-construction-equipment/projects/acms01/system" = ["projects/acms01/system/*"]
+"share/open-construction-equipment/projects/acms01/system" = [
+  "projects/acms01/system/README.md",
+  "projects/acms01/system/architecture-v0.md",
+  "projects/acms01/system/architecture-v1.md",
+  "projects/acms01/system/cost-baseline-register.csv",
+  "projects/acms01/system/cost-ledger-inputs.csv",
+  "projects/acms01/system/cost-ledger.csv",
+  "projects/acms01/system/cyber-acceptance-matrix.md",
+  "projects/acms01/system/data-policy.md",
+  "projects/acms01/system/evidence-schema.md",
+  "projects/acms01/system/gap-audit-v0.md",
+  "projects/acms01/system/gate-decision-register.csv",
+  "projects/acms01/system/glossary.md",
+  "projects/acms01/system/incident-response-plan.md",
+  "projects/acms01/system/interface-register.csv",
+  "projects/acms01/system/interface-register.md",
+  "projects/acms01/system/kpi-protocol.md",
+  "projects/acms01/system/p0-budget.csv",
+  "projects/acms01/system/p0-demonstration-plan.md",
+  "projects/acms01/system/reference-compliance-matrix.md",
+  "projects/acms01/system/review-resolution.md",
+  "projects/acms01/system/safety-case-v0.md",
+  "projects/acms01/system/synthesis-log.md",
+]
+"share/open-construction-equipment/projects/acms01/system/gate-acceptances" = ["projects/acms01/system/gate-acceptances/*.md"]
 "share/open-construction-equipment/projects/acms01/deep-dives" = ["projects/acms01/deep-dives/*"]
 "share/open-construction-equipment/projects/acms01/goal-checks" = ["projects/acms01/goal-checks/*"]
 "share/open-construction-equipment/projects/acms01/reviews" = ["projects/acms01/reviews/*"]
