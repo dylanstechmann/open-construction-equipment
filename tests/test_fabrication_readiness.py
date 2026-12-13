@@ -18,6 +18,7 @@ from open_construction_equipment import cli
 from open_construction_equipment.config import ConfigError
 from open_construction_equipment.fabrication_readiness import (
     FABRICATION_READINESS_SCHEMA,
+    _parse_scad_parameters,
     build_fabrication_readiness,
     canonical_readiness_json,
     validate_fabrication_readiness,
@@ -56,7 +57,7 @@ def _copy_package_resources(destination: Path) -> Path:
 
 
 class FabricationReadinessTests(unittest.TestCase):
-    def test_build_fabrication_readiness_audits_all_three_concept_assets(self):
+    def test_build_fabrication_readiness_audits_all_five_concept_assets(self):
         report = build_fabrication_readiness(REPO_ROOT)
         self.assertEqual(report["schema"], FABRICATION_READINESS_SCHEMA)
         self.assertEqual(FABRICATION_READINESS_SCHEMA, "open-construction-equipment/fabrication-readiness/1")
@@ -72,7 +73,10 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertEqual(report["highest_concept_readiness_level"], "R1")
 
         assets = report["assets"]
-        self.assertEqual(set(assets), {"ctl01_concept", "bunker01_concept", "cad_scene_obj"})
+        self.assertEqual(
+            set(assets),
+            {"ctl01_concept", "bunker01_concept", "mpg01_concept", "cad_scene_obj", "showroom_obj"},
+        )
 
         ctl01 = assets["ctl01_concept"]
         self.assertEqual(ctl01["readiness_level"], "R0")
@@ -118,6 +122,33 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertGreater(metrics["bbox_mm"]["width_mm"], 220.0)
         self.assertGreater(metrics["bbox_mm"]["height_mm"], 250.0)
         self.assertIs(metrics["exceeds_reference_bed_mm"], True)
+
+        mpg01 = assets["mpg01_concept"]
+        self.assertEqual(mpg01["readiness_level"], "R0")
+        self.assertEqual(mpg01["printability"], "non_printable_full_scale_concept")
+        self.assertIs(mpg01["slicing_applicable"], False)
+        self.assertIs(mpg01["static_checks"]["delimiters_balanced"], True)
+        self.assertIs(mpg01["static_checks"]["spdx_cern_ohl_s_2_0"], True)
+        self.assertAlmostEqual(mpg01["envelope_mm"]["length_mm"], 8930.0, places=3)
+        self.assertAlmostEqual(mpg01["envelope_mm"]["width_mm"], 5500.0, places=3)
+        self.assertAlmostEqual(mpg01["envelope_mm"]["height_mm"], 4400.0, places=3)
+        self.assertIs(mpg01["envelope_mm"]["exceeds_reference_bed_mm"], True)
+
+        showroom = assets["showroom_obj"]
+        self.assertEqual(showroom["readiness_level"], "R1")
+        self.assertEqual(showroom["printability"], "non_printable_full_scale_concept")
+        self.assertIs(showroom["slicing_applicable"], False)
+        self.assertIs(showroom["mesh_verified"], True)
+        smetrics = showroom["mesh_metrics"]
+        self.assertIs(smetrics["watertight"], True)
+        self.assertIs(smetrics["manifold"], True)
+        self.assertIs(smetrics["outward_wound"], True)
+        self.assertEqual(smetrics["boundary_edge_count"], 0)
+        self.assertEqual(smetrics["non_manifold_edge_count"], 0)
+        self.assertEqual(smetrics["degenerate_face_count"], 0)
+        self.assertEqual(smetrics["body_count"], 14)
+        self.assertGreater(smetrics["signed_volume_m3"], 50.0)
+        self.assertIs(smetrics["exceeds_reference_bed_mm"], True)
 
         lifecycle_gates = report["lifecycle_gates"]
         self.assertEqual(list(lifecycle_gates.keys()), [f"G{n}" for n in range(8)])
@@ -178,6 +209,27 @@ class FabricationReadinessTests(unittest.TestCase):
         mutated_sha["assets"]["cad_scene_obj"]["generated_artifact"]["sha256"] = "0" * 64
         sha_errors = validate_fabrication_readiness(mutated_sha, REPO_ROOT)
         self.assertTrue(any("sha256" in err.lower() for err in sha_errors), sha_errors)
+
+        mutated_sr_r2 = copy.deepcopy(baseline)
+        mutated_sr_r2["assets"]["showroom_obj"]["readiness_level"] = "R2"
+        self.assertTrue(validate_fabrication_readiness(mutated_sr_r2, REPO_ROOT))
+
+        mutated_mpg_r1 = copy.deepcopy(baseline)
+        mutated_mpg_r1["assets"]["mpg01_concept"]["readiness_level"] = "R1"
+        self.assertTrue(validate_fabrication_readiness(mutated_mpg_r1, REPO_ROOT))
+
+    def test_scad_parser_supports_booleans_and_rejects_boolean_arithmetic(self):
+        parsed = _parse_scad_parameters(
+            "show_vehicle = true;\nuse_chain = false;\nbay_pitch = 2600;\n",
+            "boolean_test.scad",
+        )
+        self.assertIs(parsed["show_vehicle"], True)
+        self.assertIs(parsed["use_chain"], False)
+        self.assertEqual(parsed["bay_pitch"], 2600.0)
+        with self.assertRaises(ConfigError):
+            _parse_scad_parameters("bad = true + 1;", "bad_bool_arith.scad")
+        with self.assertRaises(ConfigError):
+            _parse_scad_parameters("bad = -false;", "bad_bool_unary.scad")
 
     def test_fab_readiness_fails_closed_without_source_checkout(self):
         with tempfile.TemporaryDirectory() as empty_dir, tempfile.TemporaryDirectory() as pkg_dir:

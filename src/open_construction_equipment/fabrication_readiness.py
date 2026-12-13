@@ -21,6 +21,7 @@ from typing import Any
 from .bunker import load_bunker_registers
 from .cad_blender import export_wavefront, load_cad_scene
 from .config import ConfigError
+from .equipment_catalog import CATALOG_DATABASE_REL, export_showroom_wavefront, load_equipment_database
 
 FABRICATION_READINESS_SCHEMA = "open-construction-equipment/fabrication-readiness/1"
 SCHEMA_VERSION = "1.0.0"
@@ -41,23 +42,30 @@ CTL01_CONCEPT_SCAD = "hardware/ctl01/cad/ctl01_concept.scad"
 CTL01_PARAMETERS_SCAD = "hardware/ctl01/cad/parameters.scad"
 BUNKER01_CONCEPT_SCAD = "projects/bunker01/cad/bunker01_concept.scad"
 BUNKER01_PARAMETERS_SCAD = "projects/bunker01/cad/parameters.scad"
+MPG01_CONCEPT_SCAD = "hardware/mpg01/cad/mpg01_concept.scad"
+MPG01_PARAMETERS_SCAD = "hardware/mpg01/cad/parameters.scad"
 REQUIRED_SCAD_FILES = (
     CTL01_CONCEPT_SCAD,
     CTL01_PARAMETERS_SCAD,
     BUNKER01_CONCEPT_SCAD,
     BUNKER01_PARAMETERS_SCAD,
+    MPG01_CONCEPT_SCAD,
+    MPG01_PARAMETERS_SCAD,
 )
 
 CAD_SCENE_PATH = "examples/cad/synthetic-scene.json"
+EQUIPMENT_DB_PATH = CATALOG_DATABASE_REL
 WORK_BREAKDOWN_PATH = "projects/bunker01/construction/work-breakdown.csv"
 QUALITY_GATES_PATH = "projects/bunker01/construction/quality-gates.csv"
 FLEET_REGISTER_PATH = "projects/bunker01/construction/fleet-register.csv"
 
-EXPECTED_ASSET_IDS = ("ctl01_concept", "bunker01_concept", "cad_scene_obj")
+EXPECTED_ASSET_IDS = ("ctl01_concept", "bunker01_concept", "mpg01_concept", "cad_scene_obj", "showroom_obj")
 EXPECTED_ASSET_MAX_LEVELS = {
     "ctl01_concept": "R0",
     "bunker01_concept": "R0",
+    "mpg01_concept": "R0",
     "cad_scene_obj": "R1",
+    "showroom_obj": "R1",
 }
 
 LIFECYCLE_GATES: tuple[tuple[str, str, str], ...] = (
@@ -163,17 +171,23 @@ def _strip_scad_comments(text: str) -> str:
     return text
 
 
-def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | list[float]:
+def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | bool | list[float]:
     if isinstance(node, ast.Expression):
         return _eval_scad_ast(node.body, env, label)
     if isinstance(node, ast.Constant):
-        if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+        if isinstance(node.value, bool):
+            return node.value
+        if not isinstance(node.value, (int, float)):
             raise ConfigError(f"{label}: unsupported non-numeric constant in OpenSCAD parameters")
         value = float(node.value)
         if not math.isfinite(value):
             raise ConfigError(f"{label}: non-finite constant in OpenSCAD parameters")
         return value
     if isinstance(node, ast.Name):
+        if node.id == "true":
+            return True
+        if node.id == "false":
+            return False
         if node.id not in env:
             raise ConfigError(f"{label}: undefined OpenSCAD parameter {node.id!r}")
         return env[node.id]
@@ -181,14 +195,14 @@ def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | li
         items: list[float] = []
         for elem in node.elts:
             evaluated = _eval_scad_ast(elem, env, label)
-            if isinstance(evaluated, list):
-                raise ConfigError(f"{label}: nested lists are unsupported in OpenSCAD parameters")
+            if isinstance(evaluated, (list, bool)):
+                raise ConfigError(f"{label}: nested lists or booleans in lists are unsupported in OpenSCAD parameters")
             items.append(evaluated)
         return items
     if isinstance(node, ast.UnaryOp):
         operand = _eval_scad_ast(node.operand, env, label)
-        if isinstance(operand, list):
-            raise ConfigError(f"{label}: unary operator on list is unsupported")
+        if isinstance(operand, (list, bool)):
+            raise ConfigError(f"{label}: unary operator on list or boolean is unsupported")
         if isinstance(node.op, ast.UAdd):
             return operand
         if isinstance(node.op, ast.USub):
@@ -197,8 +211,8 @@ def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | li
     if isinstance(node, ast.BinOp):
         left = _eval_scad_ast(node.left, env, label)
         right = _eval_scad_ast(node.right, env, label)
-        if isinstance(left, list) or isinstance(right, list):
-            raise ConfigError(f"{label}: arithmetic on lists is unsupported")
+        if isinstance(left, (list, bool)) or isinstance(right, (list, bool)):
+            raise ConfigError(f"{label}: arithmetic on lists or booleans is unsupported")
         if isinstance(node.op, ast.Add):
             result = left + right
         elif isinstance(node.op, ast.Sub):
@@ -217,9 +231,9 @@ def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | li
     raise ConfigError(f"{label}: unsupported OpenSCAD expression syntax")
 
 
-def _parse_scad_parameters(text: str, label: str) -> dict[str, float | list[float]]:
+def _parse_scad_parameters(text: str, label: str) -> dict[str, float | bool | list[float]]:
     cleaned = _strip_scad_comments(text)
-    env: dict[str, float | list[float]] = {}
+    env: dict[str, float | bool | list[float]] = {}
     for statement in cleaned.split(";"):
         stmt = statement.strip()
         if not stmt:
@@ -273,7 +287,7 @@ def _audit_scad_asset(
     params = _parse_scad_parameters(params_text, params_rel)
     for key in required_scalars:
         value = params.get(key)
-        if not isinstance(value, float) or value <= 0.0:
+        if isinstance(value, bool) or not isinstance(value, float) or value <= 0.0:
             raise ConfigError(f"{params_rel}: {key} must be a positive number")
     return concept_sha, concept_size, params_sha, params_size, params
 
@@ -499,6 +513,137 @@ def _build_bunker01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[st
     pins = {
         BUNKER01_CONCEPT_SCAD: {"sha256": concept_sha, "size_bytes": concept_size, "license": "CERN-OHL-S-2.0"},
         BUNKER01_PARAMETERS_SCAD: {"sha256": params_sha, "size_bytes": params_size, "license": "CERN-OHL-S-2.0"},
+    }
+    return asset, pins
+
+
+def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    required_scalars = (
+        "bay_count",
+        "level_count",
+        "bay_pitch",
+        "frame_depth",
+        "column_y_half",
+        "total_height",
+        "tier_height",
+        "overhead_beam_height",
+        "column_size",
+        "baseplate_size",
+        "baseplate_thick",
+        "pallet_width",
+        "pallet_length",
+        "pallet_thick",
+        "cylinder_outer_d",
+        "cylinder_rod_d",
+        "cylinder_barrel_h",
+        "hpu_width",
+        "hpu_depth",
+        "hpu_height",
+        "hpu_gap_mm",
+        "guide_rail_width",
+        "guide_rail_height",
+        "chain_housing_width",
+        "chain_housing_height",
+        "latch_block_w",
+        "latch_block_d",
+        "latch_block_h",
+        "visual_detail",
+    )
+    concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
+        root,
+        MPG01_CONCEPT_SCAD,
+        MPG01_PARAMETERS_SCAD,
+        ("NOT fabrication CAD",),
+        ("NOT fabrication dimensions",),
+        required_scalars,
+    )
+    show_vehicles = params.get("show_reference_vehicles")
+    if not isinstance(show_vehicles, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_reference_vehicles must be an OpenSCAD boolean")
+
+    structural_span_x_mm = float(params["bay_count"]) * float(params["bay_pitch"])
+    overall_length_mm = round(
+        structural_span_x_mm
+        + float(params["baseplate_size"]) * 0.5
+        + float(params["hpu_width"])
+        + float(params["hpu_gap_mm"]),
+        6,
+    )
+    overall_depth_mm = round(float(params["frame_depth"]), 6)
+    nominal_height_mm = round(
+        float(params["total_height"]) + (float(params["level_count"]) - 2.0) * float(params["tier_height"]),
+        6,
+    )
+    exceeds_bed = _exceeds_reference_bed((overall_length_mm, overall_depth_mm, nominal_height_mm))
+    if not exceeds_bed:
+        raise ConfigError("MPG-01 concept envelope unexpectedly fits reference print bed")
+
+    asset = {
+        "asset_id": "mpg01_concept",
+        "title": "OCE-MPG-01 concept OpenSCAD miniature parking garage envelope",
+        "readiness_level": "R0",
+        "max_allowed_readiness_level": "R0",
+        "printability": NON_PRINTABLE_PRINTABILITY,
+        "slicing_applicable": False,
+        "license": "CERN-OHL-S-2.0",
+        "source_files": [MPG01_CONCEPT_SCAD, MPG01_PARAMETERS_SCAD],
+        "source_sha256": {
+            MPG01_CONCEPT_SCAD: concept_sha,
+            MPG01_PARAMETERS_SCAD: params_sha,
+        },
+        "static_checks": {
+            "spdx_cern_ohl_s_2_0": True,
+            "concept_disclaimer_present": True,
+            "delimiters_balanced": True,
+            "includes_parameters_scad": True,
+            "external_openscad_executed": False,
+        },
+        "units": "mm",
+        "parameters_mm": {
+            key: round(float(params[key]), 6)
+            for key in (
+                "bay_count",
+                "level_count",
+                "bay_pitch",
+                "frame_depth",
+                "total_height",
+                "tier_height",
+                "overhead_beam_height",
+                "column_size",
+                "pallet_width",
+                "pallet_length",
+                "pallet_thick",
+                "cylinder_outer_d",
+                "cylinder_rod_d",
+                "cylinder_barrel_h",
+                "guide_rail_height",
+                "chain_housing_height",
+                "visual_detail",
+            )
+        },
+        "envelope_mm": {
+            "length_mm": overall_length_mm,
+            "width_mm": overall_depth_mm,
+            "height_mm": nominal_height_mm,
+            "exceeds_reference_bed_mm": exceeds_bed,
+            "reference_bed_mm": {
+                "x_mm": REFERENCE_PRINT_BED_MM[0],
+                "y_mm": REFERENCE_PRINT_BED_MM[1],
+                "z_mm": REFERENCE_PRINT_BED_MM[2],
+            },
+        },
+        "mesh_verified": False,
+        "blocked_by_gates": [gate_id for gate_id, _, _ in LIFECYCLE_GATES],
+        "notes": (
+            "OpenSCAD concept garage envelope only (external OpenSCAD binary not invoked); "
+            f"full-scale {overall_length_mm:g}x{overall_depth_mm:g}x{nominal_height_mm:g} mm 2-level x 3-bay "
+            "outer envelope (including side HPU and anchor baseplates) exceeds 220x220x250 mm desktop bed "
+            "and is non-printable."
+        ),
+    }
+    pins = {
+        MPG01_CONCEPT_SCAD: {"sha256": concept_sha, "size_bytes": concept_size, "license": "CERN-OHL-S-2.0"},
+        MPG01_PARAMETERS_SCAD: {"sha256": params_sha, "size_bytes": params_size, "license": "CERN-OHL-S-2.0"},
     }
     return asset, pins
 
@@ -779,6 +924,57 @@ def _build_cad_scene_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[s
     return asset, pins
 
 
+def _build_showroom_obj_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    db_path = root / EQUIPMENT_DB_PATH
+    _, db_sha, db_size = _read_text_and_pin(db_path, EQUIPMENT_DB_PATH)
+    database = load_equipment_database(db_path)
+    obj_text, mtl_text = export_showroom_wavefront(database)
+    obj_bytes = obj_text.encode("utf-8")
+    mtl_bytes = mtl_text.encode("utf-8")
+    obj_sha = _sha256_bytes(obj_bytes)
+    mtl_sha = _sha256_bytes(mtl_bytes)
+    metrics = _analyze_wavefront_obj(obj_text)
+    if not (metrics["watertight"] and metrics["manifold"] and metrics["outward_wound"] and metrics["signed_volume_m3"] > 0):
+        raise ConfigError("generated showroom_obj failed watertight/manifold/positive-volume checks")
+    if not metrics["exceeds_reference_bed_mm"]:
+        raise ConfigError("showroom_obj unexpectedly fits reference print bed")
+
+    asset = {
+        "asset_id": "showroom_obj",
+        "title": "Collective 14-item Open Equipment Showroom Wavefront OBJ mesh",
+        "readiness_level": "R1",
+        "max_allowed_readiness_level": "R1",
+        "printability": NON_PRINTABLE_PRINTABILITY,
+        "slicing_applicable": False,
+        "license": "CC-BY-SA-4.0",
+        "source_files": [EQUIPMENT_DB_PATH],
+        "source_sha256": {EQUIPMENT_DB_PATH: db_sha},
+        "generated_artifact": {
+            "filename": "showroom.obj",
+            "media_type": "model/obj",
+            "sha256": obj_sha,
+            "size_bytes": len(obj_bytes),
+            "mtl_filename": "showroom.mtl",
+            "mtl_sha256": mtl_sha,
+        },
+        "mesh_verified": True,
+        "mesh_metrics": metrics,
+        "blocked_by_gates": [gate_id for gate_id, _, _ in LIFECYCLE_GATES],
+        "notes": (
+            "Deterministic collective 3D showroom Wavefront OBJ generated in memory via "
+            "equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume "
+            f"({metrics['signed_volume_m3']:g} m^3 across {metrics['body_count']} equipment groups) at R1, "
+            "capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale "
+            f"{metrics['bbox_mm']['length_mm']:g}x{metrics['bbox_mm']['width_mm']:g}x{metrics['bbox_mm']['height_mm']:g} mm "
+            "showroom and all bodies exceed the 220x220x250 mm reference print bed."
+        ),
+    }
+    pins = {
+        EQUIPMENT_DB_PATH: {"sha256": db_sha, "size_bytes": db_size, "license": "CC-BY-SA-4.0"},
+    }
+    return asset, pins
+
+
 def _build_bunker_human_gates(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     registers = load_bunker_registers(
         root / WORK_BREAKDOWN_PATH,
@@ -823,13 +1019,17 @@ def _build_report_core(root: Path) -> dict[str, Any]:
     _require_source_checkout(root)
     ctl01_asset, ctl01_pins = _build_ctl01_asset(root)
     bunker01_asset, bunker01_pins = _build_bunker01_asset(root)
+    mpg01_asset, mpg01_pins = _build_mpg01_asset(root)
     cad_scene_asset, cad_scene_pins = _build_cad_scene_asset(root)
+    showroom_asset, showroom_pins = _build_showroom_obj_asset(root)
     bunker_gates, gate_pins = _build_bunker_human_gates(root)
 
     source_pins: dict[str, dict[str, Any]] = {}
     source_pins.update(ctl01_pins)
     source_pins.update(bunker01_pins)
+    source_pins.update(mpg01_pins)
     source_pins.update(cad_scene_pins)
+    source_pins.update(showroom_pins)
     source_pins.update(gate_pins)
 
     lifecycle_gates = {
@@ -878,7 +1078,9 @@ def _build_report_core(root: Path) -> dict[str, Any]:
         "assets": {
             "ctl01_concept": ctl01_asset,
             "bunker01_concept": bunker01_asset,
+            "mpg01_concept": mpg01_asset,
             "cad_scene_obj": cad_scene_asset,
+            "showroom_obj": showroom_asset,
         },
         "lifecycle_gates": lifecycle_gates,
         "bunker_human_gates": bunker_gates,
@@ -1071,25 +1273,26 @@ def validate_fabrication_readiness(
 
     assets = report.get("assets")
     if isinstance(assets, dict):
-        for scad_asset_id in ("ctl01_concept", "bunker01_concept"):
+        for scad_asset_id in ("ctl01_concept", "bunker01_concept", "mpg01_concept"):
             actual_asset = assets.get(scad_asset_id)
             expected_asset = expected["assets"][scad_asset_id]
             if isinstance(actual_asset, dict):
                 if actual_asset.get("source_sha256") != expected_asset["source_sha256"]:
                     errors.append(f"assets.{scad_asset_id}.source_sha256 mismatch")
-        actual_obj = assets.get("cad_scene_obj")
-        expected_obj = expected["assets"]["cad_scene_obj"]
-        if isinstance(actual_obj, dict):
-            if actual_obj.get("source_sha256") != expected_obj["source_sha256"]:
-                errors.append("assets.cad_scene_obj.source_sha256 mismatch")
-            actual_art = actual_obj.get("generated_artifact")
-            expected_art = expected_obj["generated_artifact"]
-            if not isinstance(actual_art, dict) or actual_art.get("sha256") != expected_art["sha256"]:
-                errors.append("assets.cad_scene_obj.generated_artifact.sha256 mismatch")
-            elif actual_art.get("mtl_sha256") != expected_art["mtl_sha256"]:
-                errors.append("assets.cad_scene_obj.generated_artifact.mtl_sha256 mismatch")
-            elif actual_art.get("size_bytes") != expected_art["size_bytes"]:
-                errors.append("assets.cad_scene_obj.generated_artifact.size_bytes mismatch")
+        for obj_asset_id in ("cad_scene_obj", "showroom_obj"):
+            actual_obj = assets.get(obj_asset_id)
+            expected_obj = expected["assets"][obj_asset_id]
+            if isinstance(actual_obj, dict):
+                if actual_obj.get("source_sha256") != expected_obj["source_sha256"]:
+                    errors.append(f"assets.{obj_asset_id}.source_sha256 mismatch")
+                actual_art = actual_obj.get("generated_artifact")
+                expected_art = expected_obj["generated_artifact"]
+                if not isinstance(actual_art, dict) or actual_art.get("sha256") != expected_art["sha256"]:
+                    errors.append(f"assets.{obj_asset_id}.generated_artifact.sha256 mismatch")
+                elif actual_art.get("mtl_sha256") != expected_art["mtl_sha256"]:
+                    errors.append(f"assets.{obj_asset_id}.generated_artifact.mtl_sha256 mismatch")
+                elif actual_art.get("size_bytes") != expected_art["size_bytes"]:
+                    errors.append(f"assets.{obj_asset_id}.generated_artifact.size_bytes mismatch")
 
     if not errors and report != expected:
         errors.append("readiness report content differs from deterministic generator output")
@@ -1105,9 +1308,12 @@ __all__ = [
     "CONCEPT_CAP_CEILING",
     "CTL01_CONCEPT_SCAD",
     "CTL01_PARAMETERS_SCAD",
+    "EQUIPMENT_DB_PATH",
     "FABRICATION_READINESS_SCHEMA",
     "GENERATED_BY_COMMAND",
     "LIFECYCLE_GATES",
+    "MPG01_CONCEPT_SCAD",
+    "MPG01_PARAMETERS_SCAD",
     "NON_PRINTABLE_PRINTABILITY",
     "OWNER_RELEASE_LEVEL",
     "READINESS_SCALE",

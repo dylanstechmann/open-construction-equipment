@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 from typing import Any, Sequence
 
 from .config import ConfigError
@@ -21,8 +23,71 @@ def _emit(data: Any, as_json: bool) -> None:
         print(json.dumps(data, indent=2, sort_keys=True, allow_nan=False))
 
 
+def _atomic_write_text(target: Path, content: str, *, encoding: str = "ascii") -> Path:
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise OSError(f"refusing to write through symlink or non-file: {target}")
+    for parent in target.parents:
+        if parent.is_symlink():
+            raise OSError(f"refusing to write under symlink parent: {parent}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    raw = content.encode(encoding)
+    fd, tmp_name = tempfile.mkstemp(prefix=".oce-cli-", suffix=".tmp", dir=target.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, target)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return target
+
+
+def _run_mpg_analyze_cli(input_path: Path, output_dir: Path, as_json: bool) -> int:
+    from .mpg_mechanics import (
+        calculate_mpg_mechanics,
+        load_mpg_mechanics_input,
+        mpg_mechanics_result_json,
+    )
+
+    model = load_mpg_mechanics_input(input_path)
+    result = calculate_mpg_mechanics(model)
+    payload = mpg_mechanics_result_json(result)
+    result_path = _atomic_write_text(output_dir / "result.json", payload, encoding="ascii")
+    if as_json:
+        sys.stdout.write(payload)
+    else:
+        r = result["results"]
+        col = r["gantryColumnScreen"]
+        hyd = r["hydraulicLift"]
+        chn = r["chainHoistComparison"]
+        wrw = r["wireRopeWinchComparison"]
+        scr = r["trapezoidalScrewJackComparison"]
+        latch = r["dropLatchArrestScreen"]
+        fnd = r["foundationAndOverturningScreen"]
+        print(
+            f"AN-MPG-001A ({result['acceptanceStatus']} / {result['reviewStatus']}): "
+            f"F_lift={r['liftLoad']['designLiftForce_N']} N; "
+            f"AISC col SF={col['aiscBucklingScreenRatio']} (interior={col['interiorTwoBayColumnScreen']['aiscBucklingScreenRatio']}); "
+            f"2:1 hyd={hyd['requiredOperatingPressure_MPa']} MPa / rodSF={hyd['rodEulerBucklingRatio']} / "
+            f"{hyd['motorElectricalInputPower_W']} W vs chain={chn['motorElectricalInputPower_W']} W / "
+            f"winch={wrw['motorElectricalInputPower_W']} W / screw={scr['motorElectricalInputPower_W']} W (0 L fluid); "
+            f"oilHeatFullCycle={hyd['oilHeatRejectedFullCycle_kJ']} kJ, lowerPE={hyd['loweringPotentialEnergy_kJ']} kJ; "
+            f"LC-MPG-007 latchSF={latch['pawlShearSafetyRatio']}, LC-MPG-008 bearingSF={fnd['twoLevelBearingSafetyRatio']}; "
+            f"UHMWPE shuttle friction cut {r['horizontalShuttle']['frictionForceReduction_pct']}%"
+        )
+        print(f"Report: {result_path}")
+        print("CONCEPT ONLY — synthetic SI screening arithmetic; no physical validation or fabrication release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="oce", description="OCE-CTL-01 SIMULATION-ONLY host tools; never hardware control.")
+    parser = argparse.ArgumentParser(
+        prog="oce",
+        description="open-construction-equipment SIMULATION-ONLY host tools (OCE-CTL-01, OCE-MPG-01, BUNKER-01, Catalog & 3D Showroom/CAM); never hardware control.",
+    )
     parser.add_argument("--version", action="version", version="oce 0.5.0 (simulation/calculation-only)")
     subcommands = parser.add_subparsers(dest="command", required=True)
     data_root = default_data_root()
@@ -41,12 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
     bom = subcommands.add_parser("bom", help="summarize the concept BOM by subsystem and safety criticality")
     bom.add_argument("--bom", type=Path, default=data_root / "hardware/ctl01/bom/ctl01-bom.csv")
     bom.add_argument("--json", action="store_true", help="emit the full BOM summary as JSON")
-    analyze = subcommands.add_parser("analyze", help="run unreviewed synthetic OCE-CTL-01 engineering calculations")
+    analyze = subcommands.add_parser("analyze", help="run unreviewed synthetic OCE-CTL-01 or OCE-MPG-01 engineering calculations")
     analyze.add_argument(
         "--case",
-        choices=("lc001", "lc002", "lc003", "hydraulic", "electrical-thermal"),
+        choices=("lc001", "lc002", "lc003", "hydraulic", "electrical-thermal", "mpg001"),
         default="lc001",
-        help="synthetic analysis case (default: lc001)",
+        help="synthetic analysis case (default: lc001; mpg001 aliases oce mpg-analyze)",
     )
     analyze.add_argument(
         "--input",
@@ -686,6 +751,60 @@ def build_parser() -> argparse.ArgumentParser:
         "build-explorer",
         help="build or verify offline zero-CDN docs/ static concept explorer and portfolio receipt (source checkout required)",
     )
+    catalog_cmd = subcommands.add_parser(
+        "catalog",
+        help="compute unified equipment catalog, interchangeable parts/materials DB, and space/time application rollups",
+    )
+    catalog_cmd.add_argument(
+        "--input", type=Path, default=data_root / "hardware/catalog/equipment-database.json",
+        help="canonical equipment database JSON",
+    )
+    catalog_cmd.add_argument(
+        "--output-dir", type=Path, default=Path.cwd() / "builds/catalog",
+        help="report directory for result.json (default: builds/catalog)",
+    )
+    catalog_cmd.add_argument(
+        "--kit",
+        nargs="+",
+        default=None,
+        metavar="SPEC",
+        help="optional multi-equipment kit consolidation specs (EQUIPMENT_ID[:APPLICATION_ID][*QTY])",
+    )
+    catalog_cmd.add_argument("--json", action="store_true", help="emit the complete equipment catalog JSON to stdout")
+    showroom_cmd = subcommands.add_parser(
+        "showroom-export",
+        help="export collective or individual 3D showroom artifacts (OBJ/MTL, STL, glTF 2.0, Kiri:Moto, OpenSCAD, Blender, FreeCAD, Godot 4)",
+    )
+    showroom_cmd.add_argument(
+        "--input", type=Path, default=data_root / "hardware/catalog/equipment-database.json",
+        help="canonical equipment database JSON",
+    )
+    showroom_cmd.add_argument(
+        "--equipment", type=str, default=None,
+        help="optional equipment_id (e.g. OCE-MPG-01) for individual showroom export; omit for collective showroom",
+    )
+    showroom_cmd.add_argument(
+        "--application", type=str, default=None,
+        help="optional application_id variant when exporting an individual equipment item",
+    )
+    showroom_cmd.add_argument(
+        "--output-dir", type=Path, default=Path.cwd() / "builds/showroom",
+        help="output directory for 3D showroom artifacts and result.json (default: builds/showroom)",
+    )
+    showroom_cmd.add_argument("--json", action="store_true", help="emit showroom export manifest JSON to stdout")
+    mpg_analyze = subcommands.add_parser(
+        "mpg-analyze",
+        help="run unreviewed synthetic OCE-MPG-01 structural, hydraulic vs chain, shuttle, space-time, and batch-fab analysis (AN-MPG-001A)",
+    )
+    mpg_analyze.add_argument(
+        "--input", type=Path, default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_analyze.add_argument(
+        "--output-dir", type=Path, default=Path.cwd() / "builds/analysis/mpg001",
+        help="report directory for result.json (default: builds/analysis/mpg001)",
+    )
+    mpg_analyze.add_argument("--json", action="store_true", help="emit complete AN-MPG-001A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -768,6 +887,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("Intervals are proposed, not an OEM schedule; no service completion was invented.")
             return 0
         if args.command == "analyze":
+            if args.case == "mpg001":
+                input_path = args.input if args.input is not None else data_root / "examples/analysis/synthetic-mpg001.json"
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/mpg001"
+                return _run_mpg_analyze_cli(input_path, output_dir, args.json)
             from .engineering_cases import (
                 ANALYSIS_CASE_SPECS,
                 analysis_result_json,
@@ -1294,7 +1417,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"Fabrication readiness ({report['status']}): "
                     f"ctl01_concept={assets['ctl01_concept']['readiness_level']}, "
                     f"bunker01_concept={assets['bunker01_concept']['readiness_level']}, "
-                    f"cad_scene_obj={assets['cad_scene_obj']['readiness_level']}; "
+                    f"mpg01_concept={assets['mpg01_concept']['readiness_level']}, "
+                    f"cad_scene_obj={assets['cad_scene_obj']['readiness_level']}, "
+                    f"showroom_obj={assets['showroom_obj']['readiness_level']}; "
                     f"G0-G7 not_met; {report['bunker_human_gates']['human_gates_total']} BG gates UNRESOLVED"
                 )
                 if checked_path is not None:
@@ -1752,6 +1877,66 @@ def main(argv: Sequence[str] | None = None) -> int:
                       "synthetic_illustrative_only=true, G0-G7 not_met, BG-001..015 UNRESOLVED, "
                       "sustainability=not_assessed, physical_flight_ready=false, habitability_assessed=false.")
             return 0
+        if args.command == "catalog":
+            from .equipment_catalog import (
+                build_equipment_catalog_report,
+                catalog_report_json,
+                load_equipment_database,
+                parse_kit_spec,
+                plan_equipment_kit,
+            )
+
+            db = load_equipment_database(args.input)
+            report = build_equipment_catalog_report(db)
+            if args.kit:
+                selections = [parse_kit_spec(spec) for spec in args.kit]
+                report["kit_consolidation_plan"] = plan_equipment_kit(db, selections)
+            payload = catalog_report_json(report)
+            result_path = _atomic_write_text(args.output_dir / "result.json", payload, encoding="ascii")
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                c = report["counts"]
+                print(
+                    f"Equipment catalog ({report['status']}): {c['equipment_total']} equipment entries "
+                    f"({c['modeled_concepts']} modeled, {c['attachment_concepts']} attachments, "
+                    f"{c['fleet_placeholders']} placeholders), {c['materials_total']} materials, "
+                    f"{c['shared_parts_total']} parts ({c['interchangeable_parts_used_by_multiple_equipment']} multi-equipment shared), "
+                    f"{c['tooling_total']} tooling items, {c['applications_total']} application profiles"
+                )
+                if "kit_consolidation_plan" in report:
+                    ks = report["kit_consolidation_plan"]["summary"]
+                    print(
+                        f"Kit consolidation ({ks['selected_equipment_entries']} entries / {ks['total_units']} units): "
+                        f"{ks['consolidated_unique_part_skus']} unique SKUs (saved {ks['sku_reuse_reduction_count']} / {ks['sku_consolidation_pct']}%), "
+                        f"{ks['total_mass_kg']} kg, ${ks['total_synthetic_cost_usd']} synthetic, {ks['total_shop_hours']} shop h"
+                    )
+                print(f"Report: {result_path}")
+                print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — synthetic unquoted engineering data; no release authority.")
+            return 0
+        if args.command == "showroom-export":
+            from .equipment_catalog import export_showroom_bundle, load_equipment_database
+
+            db = load_equipment_database(args.input)
+            manifest = export_showroom_bundle(
+                db,
+                args.output_dir,
+                equipment_id=args.equipment,
+                application_id=args.application,
+            )
+            payload = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n"
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                print(
+                    f"3D Showroom export ({manifest['mode']}, {len(manifest['included_equipment_ids'])} equipment, "
+                    f"{manifest['primitive_count']} primitives): {', '.join(a['filename'] for a in manifest['artifacts'])}"
+                )
+                print(f"Output directory: {args.output_dir}")
+                print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — visualization envelopes only; not manufacturing CAD.")
+            return 0
+        if args.command == "mpg-analyze":
+            return _run_mpg_analyze_cli(args.input, args.output_dir, args.json)
         if args.command == "build-explorer":
             from .explorer import (
                 EXPLORER_BUNDLE_REL,
@@ -1825,9 +2010,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             receipt_bytes = artifacts[PORTFOLIO_SUMMARY_REL]
             out_path = None
             if args.out is not None:
-                args.out.parent.mkdir(parents=True, exist_ok=True)
-                args.out.write_bytes(receipt_bytes)
-                out_path = args.out
+                out_path = _atomic_write_text(args.out, receipt_bytes.decode("ascii"), encoding="ascii")
             if args.json:
                 sys.stdout.write(receipt_bytes.decode("ascii"))
             else:

@@ -995,8 +995,8 @@ class BunkerTests(unittest.TestCase):
         self.assertGreater(float(root.attrib["height"]), float(ET.fromstring(schedule_svg(self.result())).attrib["height"]))
         self.assertEqual(svg, schedule_svg(plan_bunker(self.model, self.registers_with_work(work), self.site)))
 
-    def test_static_openscad_scan_covers_all_four_sources(self):
-        self.assertIn("4 sources passed static delimiter checks", static_openscad_check())
+    def test_static_openscad_scan_covers_all_six_sources(self):
+        self.assertIn("6 sources passed static delimiter checks", static_openscad_check())
 
     def run_cli(self, *args):
         env = os.environ.copy()
@@ -1096,6 +1096,17 @@ class BunkerTests(unittest.TestCase):
         ])
         self.assertEqual(data_files[prefix + "projects/bunker01"], ["projects/bunker01/site-inputs.json"])
         self.assertEqual(len(data_files[prefix + "projects/bunker01/construction"]), 4)
+
+    def test_equipment_catalog_bunker01_dimensions_match_canonical_bunker_model(self):
+        from open_construction_equipment.equipment_catalog import CATALOG_DATABASE_REL, load_equipment_database
+
+        db = load_equipment_database(ROOT / CATALOG_DATABASE_REL)
+        bunker_entry = next(e for e in db["equipment"] if e["equipment_id"] == "BUNKER-01")
+        q = calculate_quantities(self.model)
+        self.assertAlmostEqual(bunker_entry["dimensions_m"]["length_m"], q["geometry"]["externalLength_m"], places=6)
+        self.assertAlmostEqual(bunker_entry["dimensions_m"]["width_m"], q["geometry"]["externalWidth_m"], places=6)
+        self.assertAlmostEqual(bunker_entry["dimensions_m"]["height_m"], q["geometry"]["totalStructureHeight_m"], places=6)
+        self.assertAlmostEqual(q["concrete"]["grossVolume_m3"], 17.6625, places=6)
 
 
 if __name__ == "__main__":

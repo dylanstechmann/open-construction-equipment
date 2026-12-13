@@ -1,0 +1,1451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/equipment-catalog-report.schema.json",
+  "title": "open-construction-equipment catalog report and optional kit consolidation plan",
+  "description": "Strict Draft 2020-12 schema for oce catalog result.json including optional --kit multi-equipment consolidation plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "status",
+    "unit_system",
+    "currency",
+    "simulation_only",
+    "synthetic",
+    "physical_validation_performed",
+    "fabrication_release",
+    "construction_authorized",
+    "quotes_obtained",
+    "commercial_distribution_in_scope",
+    "research_scope_boundary",
+    "counts",
+    "tooling_catalog",
+    "equipment_summaries",
+    "interchangeability_matrix",
+    "engineering_planners",
+    "showroom_layout",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/equipment-catalog-report/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "unit_system": {
+      "const": "SI"
+    },
+    "currency": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "simulation_only": {
+      "const": true
+    },
+    "synthetic": {
+      "const": true
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "fabrication_release": {
+      "const": false
+    },
+    "construction_authorized": {
+      "const": false
+    },
+    "quotes_obtained": {
+      "const": false
+    },
+    "commercial_distribution_in_scope": {
+      "const": false
+    },
+    "research_scope_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "focus",
+        "excludedScope",
+        "commercial_distribution_in_scope"
+      ],
+      "properties": {
+        "focus": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "excludedScope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "commercial_distribution_in_scope": {
+          "const": false
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment_total",
+        "modeled_concepts",
+        "attachment_concepts",
+        "fleet_placeholders",
+        "materials_total",
+        "tooling_total",
+        "shared_parts_total",
+        "interchangeable_parts_used_by_multiple_equipment",
+        "applications_total"
+      ],
+      "properties": {
+        "equipment_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "modeled_concepts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachment_concepts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fleet_placeholders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "materials_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tooling_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shared_parts_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "interchangeable_parts_used_by_multiple_equipment": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "applications_total": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tooling_catalog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tooling_id",
+          "name",
+          "category",
+          "footprint_m2",
+          "power_kw",
+          "notes",
+          "used_by_equipment_count",
+          "used_by_equipment"
+        ],
+        "properties": {
+          "tooling_id": {
+            "$ref": "#/$defs/idToken"
+          },
+          "name": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "category": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "footprint_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "power_kw": {
+            "type": "number",
+            "minimum": 0
+          },
+          "notes": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "used_by_equipment_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "used_by_equipment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/idToken"
+            }
+          }
+        }
+      }
+    },
+    "equipment_summaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "equipment_id",
+          "name",
+          "category",
+          "modeling_status",
+          "readiness",
+          "actuation_family",
+          "source_refs",
+          "cad_workflow",
+          "summary",
+          "engineering_notes",
+          "footprint_m2",
+          "volume_m3",
+          "clearance_area_m2",
+          "dimensions_m",
+          "total_part_mass_kg",
+          "total_synthetic_part_cost_usd",
+          "total_fab_hours",
+          "total_assembly_hours",
+          "min_shop_area_m2",
+          "recommended_crew",
+          "shop_tooling",
+          "assembly_steps",
+          "shared_part_count",
+          "unique_part_count",
+          "interchangeability_ratio",
+          "material_breakdown_kg",
+          "parts",
+          "application_evaluations",
+          "fabrication_cut_list",
+          "assembly_schedule_dag",
+          "preventive_wear_schedule"
+        ],
+        "properties": {
+          "equipment_id": {
+            "$ref": "#/$defs/idToken"
+          },
+          "name": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "category": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "modeling_status": {
+            "enum": [
+              "modeled_concept",
+              "attachment_concept",
+              "fleet_placeholder"
+            ]
+          },
+          "readiness": {
+            "enum": [
+              "R0",
+              "R1"
+            ]
+          },
+          "actuation_family": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "cad_workflow": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "summary": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "engineering_notes": {
+            "$ref": "#/$defs/nonEmptyString"
+          },
+          "footprint_m2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "volume_m3": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "clearance_area_m2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "dimensions_m": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "length_m",
+              "width_m",
+              "height_m",
+              "clearance_area_m2"
+            ],
+            "properties": {
+              "length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "width_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "height_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "clearance_area_m2": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "total_part_mass_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "total_synthetic_part_cost_usd": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "total_fab_hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "total_assembly_hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "min_shop_area_m2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "recommended_crew": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "shop_tooling": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idToken"
+            }
+          },
+          "assembly_steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          },
+          "shared_part_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unique_part_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interchangeability_ratio": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "material_breakdown_kg": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "part_id",
+                "name",
+                "material_id",
+                "subsystem",
+                "role",
+                "quantity",
+                "make_buy",
+                "supply_chain_tier",
+                "lead_time_days",
+                "substitutability",
+                "service_interval_cycles",
+                "line_mass_kg",
+                "line_synthetic_cost_usd",
+                "line_fab_hours",
+                "line_assembly_hours",
+                "shared_across_equipment_count",
+                "shared_with_equipment_ids"
+              ],
+              "properties": {
+                "part_id": {
+                  "$ref": "#/$defs/idToken"
+                },
+                "name": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "material_id": {
+                  "$ref": "#/$defs/idToken"
+                },
+                "subsystem": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "role": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "make_buy": {
+                  "enum": [
+                    "make",
+                    "buy",
+                    "make_or_buy",
+                    "buy_or_make",
+                    "buy_or_integrate"
+                  ]
+                },
+                "supply_chain_tier": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "lead_time_days": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "substitutability": {
+                  "enum": [
+                    "drop_in_standard",
+                    "adaptable_with_fab",
+                    "architecture_specific"
+                  ]
+                },
+                "service_interval_cycles": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "line_mass_kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "line_synthetic_cost_usd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "line_fab_hours": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "line_assembly_hours": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "shared_across_equipment_count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "shared_with_equipment_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/idToken"
+                  }
+                }
+              }
+            }
+          },
+          "application_evaluations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "application_id",
+                "name",
+                "context_summary",
+                "drive_variant",
+                "capacity_label",
+                "footprint_m2",
+                "height_m",
+                "cycle_time_s",
+                "throughput_note",
+                "scaled_mass_kg",
+                "scaled_synthetic_cost_usd",
+                "scaled_fab_hours",
+                "scaled_assembly_hours",
+                "hydraulic_part_count",
+                "shuttle_part_count",
+                "resolved_part_quantities",
+                "space_time_notes",
+                "geometry_variant_id",
+                "material_breakdown_kg"
+              ],
+              "properties": {
+                "application_id": {
+                  "$ref": "#/$defs/idToken"
+                },
+                "name": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "context_summary": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "drive_variant": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "capacity_label": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "footprint_m2": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "height_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "cycle_time_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "throughput_note": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "scaled_mass_kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "scaled_synthetic_cost_usd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "scaled_fab_hours": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "scaled_assembly_hours": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "hydraulic_part_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "shuttle_part_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resolved_part_quantities": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "space_time_notes": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "geometry_variant_id": {
+                  "$ref": "#/$defs/nonEmptyString"
+                },
+                "material_breakdown_kg": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "resolved_parts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "part_id",
+                      "name",
+                      "subsystem",
+                      "role",
+                      "quantity",
+                      "line_mass_kg",
+                      "line_synthetic_cost_usd",
+                      "lead_time_days",
+                      "substitutability"
+                    ],
+                    "properties": {
+                      "part_id": { "$ref": "#/$defs/idToken" },
+                      "name": { "$ref": "#/$defs/nonEmptyString" },
+                      "subsystem": { "$ref": "#/$defs/nonEmptyString" },
+                      "role": { "$ref": "#/$defs/nonEmptyString" },
+                      "quantity": { "type": "integer", "minimum": 1 },
+                      "line_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                      "line_synthetic_cost_usd": { "type": "number", "exclusiveMinimum": 0 },
+                      "lead_time_days": { "type": "integer", "minimum": 1 },
+                      "substitutability": {
+                        "enum": [
+                          "drop_in_standard",
+                          "adaptable_with_fab",
+                          "architecture_specific"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "fabrication_cut_list": { "$ref": "#/$defs/fabricationCutList" },
+          "assembly_schedule_dag": { "$ref": "#/$defs/assemblyScheduleDag" },
+          "preventive_wear_schedule": { "$ref": "#/$defs/preventiveWearSchedule" }
+        }
+      }
+    },
+    "interchangeability_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shared_parts_index",
+        "material_rollup",
+        "equipment_overlap_pairs"
+      ],
+      "properties": {
+        "shared_parts_index": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "part_id",
+              "name",
+              "subsystem_family",
+              "material_id",
+              "make_buy",
+              "supply_chain_tier",
+              "lead_time_days",
+              "substitutability",
+              "service_interval_cycles",
+              "unit_mass_kg",
+              "synthetic_unit_cost_usd",
+              "used_by_equipment",
+              "equipment_count",
+              "total_catalog_quantity",
+              "combined_synthetic_cost_usd",
+              "wear_and_maintenance_notes"
+            ],
+            "properties": {
+              "part_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "subsystem_family": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "material_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "make_buy": {
+                "enum": [
+                  "make",
+                  "buy",
+                  "make_or_buy",
+                  "buy_or_make",
+                  "buy_or_integrate"
+                ]
+              },
+              "supply_chain_tier": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "lead_time_days": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "substitutability": {
+                "enum": [
+                  "drop_in_standard",
+                  "adaptable_with_fab",
+                  "architecture_specific"
+                ]
+              },
+              "service_interval_cycles": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "unit_mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "synthetic_unit_cost_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "used_by_equipment": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              },
+              "equipment_count": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "total_catalog_quantity": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "combined_synthetic_cost_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "wear_and_maintenance_notes": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "material_rollup": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "material_id",
+              "name",
+              "category",
+              "density_kg_m3",
+              "synthetic_cost_usd_per_kg",
+              "supply_chain_tier",
+              "fabrication_processes",
+              "total_catalog_mass_kg",
+              "synthetic_raw_material_value_usd",
+              "used_by_equipment_count",
+              "used_by_equipment",
+              "interchangeability_notes"
+            ],
+            "properties": {
+              "material_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "category": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "density_kg_m3": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "synthetic_cost_usd_per_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "supply_chain_tier": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "fabrication_processes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "total_catalog_mass_kg": {
+                "type": "number",
+                "minimum": 0
+              },
+              "synthetic_raw_material_value_usd": {
+                "type": "number",
+                "minimum": 0
+              },
+              "used_by_equipment_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "used_by_equipment": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              },
+              "interchangeability_notes": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "equipment_overlap_pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "left_equipment_id",
+              "right_equipment_id",
+              "shared_part_count",
+              "shared_part_ids",
+              "jaccard_similarity"
+            ],
+            "properties": {
+              "left_equipment_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "right_equipment_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "shared_part_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "shared_part_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              },
+              "jaccard_similarity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "engineering_planners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog_fabrication_cut_list",
+        "mpg01_assembly_schedule_dag",
+        "mpg01_preventive_wear_schedule"
+      ],
+      "properties": {
+        "catalog_fabrication_cut_list": { "$ref": "#/$defs/fabricationCutList" },
+        "mpg01_assembly_schedule_dag": { "$ref": "#/$defs/assemblyScheduleDag" },
+        "mpg01_preventive_wear_schedule": { "$ref": "#/$defs/preventiveWearSchedule" }
+      }
+    },
+    "showroom_layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinate_convention",
+        "aisle_gap_x_m",
+        "aisle_gap_y_m",
+        "floor_span_x_m",
+        "floor_span_y_m",
+        "placements"
+      ],
+      "properties": {
+        "coordinate_convention": {
+          "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP"
+        },
+        "aisle_gap_x_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aisle_gap_y_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "floor_span_x_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "floor_span_y_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "placements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipment_id",
+              "name",
+              "category",
+              "modeling_status",
+              "zone",
+              "placement_m",
+              "pad_center_m",
+              "yaw_rad",
+              "footprint_x_m",
+              "footprint_y_m",
+              "height_z_m"
+            ],
+            "properties": {
+              "equipment_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "category": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "modeling_status": {
+                "enum": [
+                  "modeled_concept",
+                  "attachment_concept",
+                  "fleet_placeholder"
+                ]
+              },
+              "zone": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "placement_m": {
+                "$ref": "#/$defs/vec3"
+              },
+              "pad_center_m": {
+                "$ref": "#/$defs/vec3"
+              },
+              "yaw_rad": {
+                "type": "number"
+              },
+              "footprint_x_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "footprint_y_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "height_z_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "kit_consolidation_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selections",
+        "summary",
+        "consolidated_bom",
+        "material_tonnage",
+        "unified_shop_tooling",
+        "fabrication_cut_list",
+        "assembly_schedule_dag",
+        "preventive_wear_schedule"
+      ],
+      "properties": {
+        "selections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipment_id",
+              "application_id",
+              "application_name",
+              "quantity",
+              "unit_mass_kg",
+              "unit_synthetic_cost_usd",
+              "unit_fab_hours",
+              "unit_assembly_hours",
+              "unit_footprint_m2"
+            ],
+            "properties": {
+              "equipment_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "application_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "application_name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit_mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit_synthetic_cost_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit_fab_hours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit_assembly_hours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit_footprint_m2": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selected_equipment_entries",
+            "total_units",
+            "sum_individual_part_skus",
+            "consolidated_unique_part_skus",
+            "shared_part_skus_within_kit",
+            "sku_reuse_reduction_count",
+            "sku_consolidation_pct",
+            "total_mass_kg",
+            "total_mass_metric_tons",
+            "total_synthetic_cost_usd",
+            "total_fab_hours",
+            "total_assembly_hours",
+            "total_shop_hours",
+            "combined_footprint_m2",
+            "min_shop_area_m2",
+            "recommended_crew",
+            "unified_tooling_count",
+            "peak_tooling_power_kw",
+            "connected_tooling_power_kw",
+            "peak_concurrent_tooling_power_kw",
+            "max_part_lead_time_days"
+          ],
+          "properties": {
+            "selected_equipment_entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "total_units": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sum_individual_part_skus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "consolidated_unique_part_skus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "shared_part_skus_within_kit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sku_reuse_reduction_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sku_consolidation_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "total_mass_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "total_mass_metric_tons": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "total_synthetic_cost_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "total_fab_hours": {
+              "type": "number",
+              "minimum": 0
+            },
+            "total_assembly_hours": {
+              "type": "number",
+              "minimum": 0
+            },
+            "total_shop_hours": {
+              "type": "number",
+              "minimum": 0
+            },
+            "combined_footprint_m2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "min_shop_area_m2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "recommended_crew": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unified_tooling_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "peak_tooling_power_kw": {
+              "type": "number",
+              "minimum": 0
+            },
+            "connected_tooling_power_kw": {
+              "type": "number",
+              "minimum": 0
+            },
+            "peak_concurrent_tooling_power_kw": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max_part_lead_time_days": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "consolidated_bom": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "part_id",
+              "name",
+              "subsystem_family",
+              "total_quantity",
+              "used_by_selected_equipment",
+              "shared_within_kit",
+              "lead_time_days",
+              "substitutability",
+              "line_mass_kg",
+              "line_synthetic_cost_usd"
+            ],
+            "properties": {
+              "part_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "subsystem_family": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "total_quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "used_by_selected_equipment": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              },
+              "shared_within_kit": {
+                "type": "boolean"
+              },
+              "lead_time_days": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "substitutability": {
+                "enum": [
+                  "drop_in_standard",
+                  "adaptable_with_fab",
+                  "architecture_specific"
+                ]
+              },
+              "line_mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "line_synthetic_cost_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "material_tonnage": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "material_id",
+              "name",
+              "mass_kg",
+              "mass_metric_tons",
+              "synthetic_raw_value_usd"
+            ],
+            "properties": {
+              "material_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "mass_metric_tons": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "synthetic_raw_value_usd": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "unified_shop_tooling": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tooling_id",
+              "name",
+              "category",
+              "power_kw",
+              "footprint_m2"
+            ],
+            "properties": {
+              "tooling_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "category": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "power_kw": {
+                "type": "number",
+                "minimum": 0
+              },
+              "footprint_m2": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "fabrication_cut_list": { "$ref": "#/$defs/fabricationCutList" },
+        "assembly_schedule_dag": { "$ref": "#/$defs/assemblyScheduleDag" },
+        "preventive_wear_schedule": { "$ref": "#/$defs/preventiveWearSchedule" }
+      }
+    },
+    "notice": {
+      "$ref": "#/$defs/nonEmptyString"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "idToken": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "fabricationCutList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_net_fabricatable_mass_kg",
+        "total_gross_stock_mass_kg",
+        "overall_scrap_pct",
+        "stock_items"
+      ],
+      "properties": {
+        "total_net_fabricatable_mass_kg": { "type": "number", "minimum": 0 },
+        "total_gross_stock_mass_kg": { "type": "number", "minimum": 0 },
+        "overall_scrap_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "stock_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "material_id",
+              "stock_format",
+              "unit_stock_mass_kg",
+              "net_part_mass_kg",
+              "scrap_allowance_pct",
+              "gross_stock_mass_kg",
+              "stock_units_required"
+            ],
+            "properties": {
+              "material_id": { "$ref": "#/$defs/idToken" },
+              "stock_format": { "$ref": "#/$defs/nonEmptyString" },
+              "unit_stock_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "net_part_mass_kg": { "type": "number", "minimum": 0 },
+              "scrap_allowance_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "gross_stock_mass_kg": { "type": "number", "minimum": 0 },
+              "stock_units_required": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "assemblyScheduleDag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_effort_hours",
+        "critical_path_hours_1_crew",
+        "stages",
+        "crew_calendar_days"
+      ],
+      "properties": {
+        "total_effort_hours": { "type": "number", "minimum": 0 },
+        "critical_path_hours_1_crew": { "type": "number", "minimum": 0 },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage_id",
+              "name",
+              "effort_hours",
+              "parallel_efficiency",
+              "depends_on"
+            ],
+            "properties": {
+              "stage_id": { "$ref": "#/$defs/idToken" },
+              "name": { "$ref": "#/$defs/nonEmptyString" },
+              "effort_hours": { "type": "number", "minimum": 0 },
+              "parallel_efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "depends_on": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/idToken" }
+              }
+            }
+          }
+        },
+        "crew_calendar_days": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["crew_size", "critical_path_hours", "calendar_days_8h"],
+            "properties": {
+              "crew_size": { "type": "integer", "minimum": 1 },
+              "critical_path_hours": { "type": "number", "minimum": 0 },
+              "calendar_days_8h": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "preventiveWearSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assumed_annual_cycles",
+        "horizons",
+        "wear_items"
+      ],
+      "properties": {
+        "assumed_annual_cycles": { "type": "integer", "minimum": 1 },
+        "horizons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["1_yr", "5_yr", "10_yr"],
+          "properties": {
+            "1_yr": { "$ref": "#/$defs/wearHorizon" },
+            "5_yr": { "$ref": "#/$defs/wearHorizon" },
+            "10_yr": { "$ref": "#/$defs/wearHorizon" }
+          }
+        },
+        "wear_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "part_id",
+              "name",
+              "installed_quantity",
+              "service_interval_cycles",
+              "effective_interval_years",
+              "replacements_1yr",
+              "replacements_5yr",
+              "replacements_10yr",
+              "synthetic_10yr_cost_usd"
+            ],
+            "properties": {
+              "part_id": { "$ref": "#/$defs/idToken" },
+              "name": { "$ref": "#/$defs/nonEmptyString" },
+              "installed_quantity": { "type": "integer", "minimum": 1 },
+              "service_interval_cycles": { "type": "integer", "minimum": 1 },
+              "effective_interval_years": { "type": "number", "exclusiveMinimum": 0 },
+              "replacements_1yr": { "type": "integer", "minimum": 0 },
+              "replacements_5yr": { "type": "integer", "minimum": 0 },
+              "replacements_10yr": { "type": "integer", "minimum": 0 },
+              "synthetic_10yr_cost_usd": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "wearHorizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replacement_units", "replacement_mass_kg", "synthetic_replacement_cost_usd"],
+      "properties": {
+        "replacement_units": { "type": "integer", "minimum": 0 },
+        "replacement_mass_kg": { "type": "number", "minimum": 0 },
+        "synthetic_replacement_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

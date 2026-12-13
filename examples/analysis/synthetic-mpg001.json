@@ -1,0 +1,1008 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-MPG-01",
+  "analysisId": "AN-MPG-001A",
+  "analysisType": "MPG_STRUCTURAL_HYDRAULIC_CHAIN_SHUTTLE_SPACETIME_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "fabricationRelease": false,
+  "commercialDistributionInScope": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening of OCE-MPG-01 structural buckling, 2:1 chain-over-sheave hydraulic lift vs upsized direct-acting hydraulic vs roller-chain hoist, separated motor/oil thermal loads including lowering potential energy, UHMWPE shuttle kinematics/wear, space-time retrieval, and shop-floor batch jig amortization; not measured, not extracted from OpenSCAD, and not owner-supplied.",
+  "unitSystem": "SI",
+  "coordinateConvention": "scalar_si_vertical_z_up_and_lateral_x",
+  "traceIds": [
+    "DI-MPG-ENV-L001",
+    "DI-MPG-ENV-D001",
+    "DI-MPG-ENV-H001",
+    "DI-MPG-CAP-001",
+    "DI-MPG-PAY-001",
+    "DI-MPG-HYD-P001",
+    "DI-MPG-SHUT-P001",
+    "DI-MPG-CYC-001",
+    "DI-MPG-ACT-001",
+    "DI-MPG-SAF-001",
+    "DI-MPG-STR-001",
+    "DI-MPG-HYD-002",
+    "DI-MPG-CHN-001",
+    "LC-MPG-007",
+    "LC-MPG-008"
+  ],
+  "inputs": {
+    "vehicle": {
+      "maxVehicleMass_kg": {
+        "value": 2200.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical passenger vehicle payload target per pallet; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-PAY-001"]
+        }
+      },
+      "palletSteelMass_kg": {
+        "value": 380.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical welded steel wheel-tray pallet mass matching catalog PART-STEEL-CHASSIS-DECK; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-PAY-001", "DI-MPG-STR-001"]
+        }
+      },
+      "dynamicLiftFactor": {
+        "value": 1.25,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical dynamic acceleration/impact multiplier for vertical lift screening; not a standards factor and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-PAY-001", "DI-MPG-SAF-001"]
+        }
+      },
+      "eccentricLoadFactor": {
+        "value": 1.15,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical asymmetric axle-weight distribution multiplier applied to loaded columns, lift cylinders, and hoist chains; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001", "DI-MPG-HYD-002", "DI-MPG-CHN-001"]
+        }
+      }
+    },
+    "gantryColumn": {
+      "outerWidth_m": {
+        "value": 0.18,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2-level square HSS steel column outer dimension for Euler screening only; not released structural sizing and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "wallThickness_m": {
+        "value": 0.0095,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2-level square HSS wall thickness for concept buckling arithmetic; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "unbracedHeight_m": {
+        "value": 4.4,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2-level gantry column height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-H001", "DI-MPG-STR-001"]
+        }
+      },
+      "effectiveLengthFactorK": {
+        "value": 1.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical pinned-pinned effective length factor K for diagonally braced portal screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "swayEffectiveLengthFactorK": {
+        "value": 2.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical unbraced sway effective length factor K=2.0 sensitivity check showing bracing necessity; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "steelElasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Textbook nominal carbon-steel elastic modulus 200 GPa for concept Euler screening; not mill-cert data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "steelYieldStrength_Pa": {
+        "value": 317000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal A500-class structural tubing yield reference 317 MPa for unreviewed concept stress ratio; not mill-cert data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "steelDensity_kg_m3": {
+        "value": 7850.0,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal carbon steel density 7850 kg/m^3 for column self-weight inclusion; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "supportingColumnsPerBay": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four corner columns supporting an upper bay carriage; interior columns in multi-bay frames share two adjacent bays; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "towerOuterWidth_m": {
+        "value": 0.22,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4-level tower square HSS column outer dimension matching APP-MPG-TOWER-4L2B geometry; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "towerWallThickness_m": {
+        "value": 0.0127,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4-level tower HSS wall thickness (12.7 mm) for multi-tier column buckling screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "towerHeight_m": {
+        "value": 8.4,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4-level tower overall column height matching APP-MPG-TOWER-4L2B; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-H001", "DI-MPG-STR-001"]
+        }
+      },
+      "towerLevels": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four vertical parking tiers (3 upper loaded tiers above ground) for tower interior column screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CAP-001", "DI-MPG-STR-001"]
+        }
+      }
+    },
+    "hydraulicLift": {
+      "cylinderCountPerBay": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Two synchronized hydraulic cylinders per lifting bay; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "reevingRatio": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Canonical 2:1 chain-over-sheave reeved hydraulic lift ratio halving cylinder stroke and extended buckling length; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-002"]
+        }
+      },
+      "reevingSheaveEfficiency": {
+        "value": 0.97,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical chain-over-sheave bearing and articulation efficiency for 2:1 reeving baseline; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-002"]
+        }
+      },
+      "cylinderBore_m": {
+        "value": 0.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 100 mm hydraulic cylinder bore for 2:1 reeved baseline pressure/flow screening; not released sizing and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "cylinderRodDiameter_m": {
+        "value": 0.055,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 55 mm chrome rod diameter for 2:1 reeved extended-length rod buckling screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "directActingBore_m": {
+        "value": 0.09,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 90 mm bore for side-by-side upsized direct-acting cylinder comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "directActingRodDiameter_m": {
+        "value": 0.065,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical upsized 65 mm rod diameter for 4.40 m extended direct-acting buckling comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "cylinderDeadLength_m": {
+        "value": 0.3,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical clevis, gland, and piston dead length added to 2x cylinder stroke for extended pin-to-pin buckling length; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      },
+      "liftStroke_m": {
+        "value": 2.05,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical vertical pallet travel between ground and upper parking tier; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-H001", "DI-MPG-HYD-002"]
+        }
+      },
+      "liftVelocity_mps": {
+        "value": 0.085,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 0.085 m/s vertical pallet lift speed (~24.1 s per tier); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CYC-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "electricMotorEfficiency": {
+        "value": 0.88,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical electric motor and inverter efficiency separating air-rejected motor heat from hydraulic oil heat (aligned with AN-HYD-001A); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-P001"]
+        }
+      },
+      "hydraulicCircuitEfficiency": {
+        "value": 0.84,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical pump, manifold, and hose hydraulic circuit efficiency determining oil-side lift heat; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-P001", "DI-MPG-HYD-002"]
+        }
+      },
+      "reservoirFluidVolume_L": {
+        "value": 55.0,
+        "unit": "L",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical shared 10 kW HPU oil volume for thermal rise and maintenance contrast against all-chain drive; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-P001", "DI-MPG-ACT-001"]
+        }
+      },
+      "sealReplacementStroke_km": {
+        "value": 150.0,
+        "unit": "km",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical cumulative cylinder rod travel before preventive wiper/piston seal replacement; not manufacturer data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-002"]
+        }
+      },
+      "fluidChangeInterval_h": {
+        "value": 1500.0,
+        "unit": "h",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical HPU running-hour interval for ISO 46 oil and return-filter service; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "cyclesPerDay": {
+        "value": 20,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical daily lift/lower retrieval cycles per lifting bay for quantitative wear-life projection; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CYC-001", "DI-MPG-ACT-001"]
+        }
+      },
+      "activeLiftingBaysSharingHpu": {
+        "value": 3,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Three upper lifting bays sharing one 10 kW HPU in the 2-level x 3-bay baseline for multi-bay duty and demand screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CAP-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "tierClearHeight_m": {
+        "value": 2.08,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical single-tier clear height under upper pallet for cylinder retracted-length packaging check; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-H001", "DI-MPG-HYD-002"]
+        }
+      },
+      "fluidCalendarOxidationCap_yr": {
+        "value": 3.0,
+        "unit": "yr",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical calendar-age oxidation/moisture cap for ISO 46 mineral hydraulic oil service independent of low annual run hours; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "hpuNominalRating_W": {
+        "value": 10000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Shared 10 kW HPU electric motor rating checked against simultaneous multi-bay lift demand; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-P001"]
+        }
+      },
+      "sheavePinDiameter_m": {
+        "value": 0.035,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 35 mm alloy-steel clevis pin diameter in double shear for 2:1 chain-over-sheave head; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001", "DI-MPG-HYD-002"]
+        }
+      },
+      "sheavePinYieldStrength_Pa": {
+        "value": 415000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal 4140-class alloy pin tensile yield reference (415 MPa) for double-shear screening; not mill-cert data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-002"]
+        }
+      }
+    },
+    "chainHoistComparison": {
+      "hoistChainsPerBay": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Paired vertical ANSI-80-class hoisting chains per bay for all-chain mechanical comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001", "DI-MPG-ACT-001"]
+        }
+      },
+      "chainUltimateTensileStrength_N": {
+        "value": 85000.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical ANSI-80-class single-strand ultimate tensile strength screen value; not certified catalog data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001"]
+        }
+      },
+      "sprocketPitchRadius_m": {
+        "value": 0.082,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical hoist drive sprocket pitch radius; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001"]
+        }
+      },
+      "sprocketAndGuideEfficiency": {
+        "value": 0.94,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical roller-chain and sprocket mechanical efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001"]
+        }
+      },
+      "gearMotorEfficiency": {
+        "value": 0.82,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical electric gearmotor + VFD efficiency for mechanical vertical hoist; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001", "DI-MPG-ACT-001"]
+        }
+      },
+      "chainElongationLimit_pct": {
+        "value": 2.0,
+        "unit": "%",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical ANSI roller-chain pitch elongation replacement threshold (2.0%); not certified service criteria and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001"]
+        }
+      },
+      "chainElongationPer10kCycles_pct": {
+        "value": 0.35,
+        "unit": "%",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical loaded pitch-wear elongation rate per 10,000 lift cycles for maintenance interval comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CHN-001", "DI-MPG-ACT-001"]
+        }
+      }
+    },
+    "horizontalShuttle": {
+      "bayShiftDistance_m": {
+        "value": 2.6,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical center-to-center bay pitch for one lateral pallet translation; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-L001", "DI-MPG-CYC-001"]
+        }
+      },
+      "shuttleVelocity_mps": {
+        "value": 0.16,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical smooth lateral shuttle speed (~16.89 s trapezoidal shift per bay); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CYC-001", "DI-MPG-SHUT-P001"]
+        }
+      },
+      "shuttleAcceleration_mps2": {
+        "value": 0.25,
+        "unit": "m/s^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical VFD soft-start lateral acceleration ramp; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "uhmwpeFrictionCoeff": {
+        "value": 0.12,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical dry UHMWPE-on-steel kinetic friction screen assumption; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "bareSteelFrictionCoeff": {
+        "value": 0.25,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical bare-steel-on-steel comparison friction coefficient; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "shuttleDriveEfficiency": {
+        "value": 0.78,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical chain-and-gearmotor horizontal shuttle drive efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001", "DI-MPG-CHN-001"]
+        }
+      },
+      "uhmwpeWearAllowance_mm": {
+        "value": 4.0,
+        "unit": "mm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical sacrificial UHMWPE slide-strip wear thickness allowance before bolt-on pad swap; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "uhmwpeWearRate_mm_per_10km": {
+        "value": 0.8,
+        "unit": "mm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical UHMWPE thickness loss per 10 km sliding travel for quantitative maintenance interval estimation; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "groundShuttlePalletsSharingBays": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Two ground sliding shuttle pallets serving three upper lifting bays in the 2-level x 3-bay puzzle layout; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CAP-001", "DI-MPG-SHUT-P001"]
+        }
+      },
+      "uhmwpePadAreaPerPallet_m2": {
+        "value": 0.06,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical total UHMWPE wear-pad contact area (4 pads x 0.015 m^2) per pallet for contact-pressure and PV screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      },
+      "uhmwpeAllowableDryPv_MPa_mps": {
+        "value": 0.1,
+        "unit": "MPa*m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative synthetic unlubricated UHMWPE-on-steel PV screening limit (0.10 MPa*m/s); not manufacturer data and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001"]
+        }
+      }
+    },
+    "structuralAndSafetyScreens": {
+      "palletSpan_m": {
+        "value": 4.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical steel wheel-tray pallet clear longitudinal span between lift supports; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-D001", "DI-MPG-STR-001"]
+        }
+      },
+      "palletWheelbase_m": {
+        "value": 2.7,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical passenger vehicle axle wheelbase for symmetric two-point pallet beam bending screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-PAY-001", "DI-MPG-STR-001"]
+        }
+      },
+      "palletStringerMomentOfInertia_m4": {
+        "value": 1.6e-05,
+        "unit": "m^4",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined second moment of area for paired curb-integrated pallet side beams (2 x 180x80x8 mm box) for L/360 deflection screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "palletStringerSectionModulus_m3": {
+        "value": 0.000178,
+        "unit": "m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined elastic section modulus for paired curb-integrated pallet side beams; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "headerBeamSpan_m": {
+        "value": 2.6,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical overhead gantry longitudinal bay span between columns for HSS 180x180x9.5 mm beam screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-L001", "DI-MPG-STR-001"]
+        }
+      },
+      "latchFreeDropHeight_m": {
+        "value": 0.015,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 15 mm pawl tooth free-drop clearance before arrest on mechanical parking dog (LC-MPG-007); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SAF-001", "LC-MPG-007"]
+        }
+      },
+      "latchStopStiffness_N_m": {
+        "value": 12000000.0,
+        "unit": "N/m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined elastomeric/steel stop axial stiffness for drop-arrest peak force screening (LC-MPG-007); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SAF-001", "LC-MPG-007"]
+        }
+      },
+      "latchPawlShearAreaEach_m2": {
+        "value": 0.001,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25 x 40 mm alloy/AR400 drop-latch pawl shear cross-section (LC-MPG-007); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SAF-001", "LC-MPG-007"]
+        }
+      },
+      "latchPawlYieldStrength_Pa": {
+        "value": 450000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal hardened alloy-steel latch pawl yield reference (450 MPa) for fault-arrest shear screen (LC-MPG-007); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SAF-001", "LC-MPG-007"]
+        }
+      },
+      "activeArrestPawlsPerPallet": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative eccentric engagement assumption (only 2 of 4 corner drop latches absorbing impact, LC-MPG-007); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SAF-001", "LC-MPG-007"]
+        }
+      },
+      "baseplateWidth_m": {
+        "value": 0.3,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Square steel column baseplate width (300 x 300 mm) matching OpenSCAD for slab bearing screen (LC-MPG-008); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001", "LC-MPG-008"]
+        }
+      },
+      "concreteAllowableBearing_MPa": {
+        "value": 12.0,
+        "unit": "MPa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative synthetic concrete slab bearing stress screen limit (12 MPa, LC-MPG-008); not geotechnical/PE design and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001", "LC-MPG-008"]
+        }
+      },
+      "lateralSeismicCoeffG": {
+        "value": 0.25,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 0.25g equivalent static lateral base-shear screening coefficient for overturning and anchor tension (LC-MPG-008); not site-specific seismic design.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001", "LC-MPG-008"]
+        }
+      },
+      "windPressure_Pa": {
+        "value": 1200.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.2 kPa unclad/semi-clad lateral wind pressure screening value for empty-frame tower uplift check (LC-MPG-008); not site wind code.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001", "LC-MPG-008"]
+        }
+      }
+    },
+    "alternativeActuation": {
+      "wireRopesPerBay": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Paired grooved-drum wire-rope hoist strands per bay for dry actuation trade study; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "wireRopeBreakingLoad_N": {
+        "value": 93000.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 12 mm 6x19 IWRC steel wire-rope minimum breaking force (93 kN) for concept trade study; not catalog certified.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "winchDrumPitchDiameter_m": {
+        "value": 0.24,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 240 mm grooved winch drum pitch diameter (D/d = 20 for 12 mm rope) for torque and bend-fatigue comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "winchDrumEfficiency": {
+        "value": 0.94,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical wire-rope drum and guide-sheave mechanical efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "winchGearMotorEfficiency": {
+        "value": 0.86,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical helical gearmotor + VFD efficiency for wire-rope winch comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwJacksPerBay": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Paired synchronized vertical trapezoidal leadscrews per bay for self-locking mechanical lift trade study; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwMeanDiameter_m": {
+        "value": 0.046,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical Tr50x8 trapezoidal screw pitch/mean diameter (46 mm) for lead-angle and thread-efficiency screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwLead_m": {
+        "value": 0.008,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical single-start 8 mm trapezoidal thread lead for self-locking verification; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwThreadFrictionCoeff": {
+        "value": 0.14,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical greased steel-on-bronze trapezoidal thread friction coefficient (0.14); not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwMinorDiameter_m": {
+        "value": 0.041,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical Tr50x8 root/minor diameter (41 mm) for extended leadscrew column Euler buckling check; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      },
+      "screwGearMotorEfficiency": {
+        "value": 0.85,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical bevel/worm gearbox + VFD drive efficiency ahead of trapezoidal leadscrew; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ACT-001"]
+        }
+      }
+    },
+    "spaceTimeAndBatch": {
+      "interlockAndLatchOverhead_s": {
+        "value": 12.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined photo-eye check, mechanical drop-latch release, and lock-confirmation overhead per retrieval; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-CYC-001", "DI-MPG-SAF-001"]
+        }
+      },
+      "referenceSurfaceStallPlusAisle_m2": {
+        "value": 28.0,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical conventional surface parking stall plus shared drive-aisle land allocation (28 m^2/vehicle) for geometric density comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-L001", "DI-MPG-ENV-D001", "DI-MPG-CAP-001"]
+        }
+      },
+      "baseSingleUnitShopHours_h": {
+        "value": 372.0,
+        "unit": "h",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical baseline fabrication (195.0 h) + assembly (177.0 h) shop-floor labor hours synced with OCE-MPG-01 in hardware/catalog/equipment-database.json; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "oneTimeJigAndFixtureHours_h": {
+        "value": 140.0,
+        "unit": "h",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical one-time weld-jig, drill-template, and CNC fixture engineering/build hours amortized over standardized batches; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      },
+      "learningCurveFloorFactor": {
+        "value": 0.72,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical asymptotic batch repeatability floor on per-unit cut/weld/assembly cycle time (engineering shop-floor only, zero commercial pricing); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-STR-001"]
+        }
+      }
+    }
+  }
+}

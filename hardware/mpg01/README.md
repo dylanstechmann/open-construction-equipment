@@ -1,0 +1,37 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# OCE-MPG-01 miniature automated parking garage concept
+
+**CONCEPT ONLY -- NOT READY TO BUILD OR OPERATE.** This directory defines an AI-assisted personal hobby and engineering research concept for **OCE-MPG-01**, an open-source modular miniature automated parking garage. Nothing here is a validated structural design, fabrication release, certified lifting device, or code-compliant building structure. All dimensions, payload targets, cycle times, motor powers, and mechanical trade-offs are unvalidated synthetic assumptions with owner review pending.
+
+## Scope and engineering focus
+
+This concept focuses exclusively on **mechanical engineering, structural framing, actuation trade-offs, programmatic open-source CAD, shared-part interchangeability, and space/time physics** for theoretical creation and research. Commercial distribution, insurance, municipal permitting politics, and vendor sales models are intentionally out of scope.
+
+## Contents
+
+- `design-inputs.json`: machine-readable conceptual targets, actuation assumptions, and unresolved `TBD` engineering decisions (`DI-MPG-*`).
+- `system-breakdown.csv`: functional product structure for gantry, vertical lift, horizontal shuttle, pallets, power unit, controls, and independent safety interlocks.
+- `interface-control.md`: preliminary interface control register defining all nine `IF-MPG-*` mechanical, hydraulic, electrical, data, and independent safety boundaries.
+- `safety/hazard-register.csv` and `safety/safety-requirements.csv`: concept-only seed hazard register (`HZ-MPG-001`..`HZ-MPG-012`) and proposed safety requirements (`SR-MPG-001`..`SR-MPG-014`), all open/unassessed.
+- `mechanical/load-case-register.csv`: preliminary structural, actuation, thermal, and foundation load cases (`LC-MPG-001`..`LC-MPG-008`) linked to `AN-MPG-001A`.
+- `analysis/AN-MPG-001A-mechanics-hydraulics-chain.md`: deterministic SI equations for `oce mpg-analyze` / `oce analyze --case mpg001`.
+- `bom/mpg01-bom.csv`: generic make/buy concept BOM (compatible with `oce bom --bom hardware/mpg01/bom/mpg01-bom.csv`) with zero vendor part numbers or commercial quotes.
+- `cad/`: parametric CERN-OHL-S-2.0 OpenSCAD envelope visualization (`parameters.scad`, `mpg01_concept.scad`) compatible with programmatic OpenSCAD, FreeCAD Python, and open CAM pipelines (e.g., Kiri:Moto).
+
+## Baseline mechanical architecture (2-level x 3-bay puzzle grid)
+
+The reference concept packs **5 vehicle pallets** into a **2-level x 3-bay** bolted/welded steel portal grid (leaving 1 ground-level bay open as a vertical transfer lane so upper pallets can lower without clearing other vehicles):
+
+1. **Structural gantry (`SYS-MPG-STR`)**: modular HSS structural steel columns, top tie beams, cross-bracing, and bolted baseplates sized conceptually around a 7.8 m x 6.0 m x 4.4 m 3-bay structural grid (8.9 m total showroom envelope including the side HPU/safety utility pad).
+2. **Vertical lift actuation (`SYS-MPG-LIFT`)**: canonical baseline pairs **2:1 chain-over-sheave reeved hydraulic cylinders** (halving extended rod buckling length from 4.40 m to 2.35 m and doubling rod seal stroke life) driven by a compact **10 kW electric-hydraulic power unit** (sharing pump/valve/hose concepts with `OCE-CTL-01`) with load-holding counterbalance valves and **positive mechanical drop-latch safety dogs** at each parked elevation. Side-by-side comparisons against **upsized 1:1 direct-acting cylinders (`>= 65 mm` rod)** and **all-chain mechanical hoists** are computed in `AN-MPG-001A`.
+3. **Horizontal shuttle (`SYS-MPG-SHUT`)**: **ANSI #80-class roller-chain and sprocket linear drive** guided by **UHMWPE polymer wear rails** to translate lower-level pallets laterally into the open transfer bay before upper pallets descend.
+4. **Actuation trade-off study (2:1 reeved hydraulics vs. upsized direct-acting vs. all-chain)**:
+   - *2:1 reeved hydraulics* provide high force density, smooth overload relief, short `2.35 m` extended rod buckling length, and ~10-year synthetic seal stroke life, at the cost of `55 L` pressurized ISO 46 oil management and lowering potential-energy heat (`~51.87 kJ/cycle`) across metering valves.
+   - *All-chain roller-chain hoists* eliminate pressurized hydraulic seals and oil leaks (`0.0 L` fluid) and offer direct mechanical synchronization, at the cost of periodic chain pitch-elongation gauging (`2.0%` limit), tensioning, and overhead gearmotor envelopes.
+   - Alternative configurations (2-car single-bay hydraulic stacker, 4-level x 2-bay chain/counterweight tower, and all-chain 2-level puzzle grid) are captured in `hardware/catalog/equipment-database.json` with exact variant-specific BOM deltas (zero hydraulic parts in `APP-MPG-ALL-CHAIN-2L3B`, zero shuttle parts in `APP-MPG-STACKER-2CAR`).
+5. **Independent safety boundary (`SYS-MPG-SAF`)**: mechanical anti-drop latches, hardwired emergency stops, vehicle envelope/presence interlocks, and limit switches remain functionally independent from any open-source supervisory controller or computer-vision occupancy experiment.
+
+## Research workflow notes
+
+- Programmatic geometry lives in OpenSCAD (`cad/parameters.scad`, `cad/mpg01_concept.scad`) and in the canonical `hardware/catalog/equipment-database.json` showroom geometry, which exports natively to Wavefront OBJ/MTL, ASCII STL, glTF 2.0 (`.gltf`), Kiri:Moto CAM manifest, OpenSCAD, Blender Python, FreeCAD Python, and Godot 4 `.tscn` via `oce showroom-export`.
+- No dimensional datum, weld size, fastener torque, hydraulic relief pressure, or anchor-bolt rating is released in this Phase 0 concept baseline.

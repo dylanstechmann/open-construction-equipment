@@ -26,6 +26,9 @@
     "bunker",
     "readiness",
     "campaign_bom_s007",
+    "equipment_catalog",
+    "showroom_geometries",
+    "mpg_mechanics",
     "preview_defaults"
   ],
   "properties": {
@@ -1056,7 +1059,8 @@
         "lc001",
         "lc002",
         "elc001",
-        "economics"
+        "economics",
+        "mpg001"
       ],
       "properties": {
         "label": {
@@ -1240,6 +1244,1825 @@
               }
             }
           }
+        },
+        "mpg001": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vehicle_mass_kg",
+            "pallet_mass_kg",
+            "dynamic_factor",
+            "eccentric_factor",
+            "lift_speed_mps",
+            "lift_stroke_m",
+            "reeving_ratio",
+            "reeving_sheave_eff",
+            "cylinder_bore_mm",
+            "cylinder_rod_mm",
+            "cylinder_dead_length_m",
+            "cylinder_count",
+            "motor_eff",
+            "hyd_circuit_eff",
+            "chain_eff",
+            "chain_gearmotor_eff",
+            "chain_strand_count",
+            "steel_modulus_pa",
+            "uhmwpe_mu",
+            "shuttle_pitch_m",
+            "shuttle_speed_mps",
+            "shuttle_accel_mps2",
+            "shuttle_eff",
+            "column_outer_mm",
+            "column_wall_mm",
+            "column_height_m",
+            "tower_outer_mm",
+            "tower_wall_mm",
+            "tower_height_m",
+            "base_shop_hours_h",
+            "daily_cycles_per_bay",
+            "shared_hpu_bay_count",
+            "hpu_motor_ceiling_w",
+            "column_yield_pa",
+            "wire_rope_eff",
+            "wire_rope_gear_eff",
+            "wire_rope_count",
+            "screw_lead_m",
+            "screw_mean_d_m",
+            "screw_mu",
+            "screw_gear_eff",
+            "screw_count",
+            "seal_life_km",
+            "fluid_life_h",
+            "fluid_calendar_cap_yr"
+          ],
+          "properties": {
+            "vehicle_mass_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pallet_mass_kg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "dynamic_factor": {
+              "type": "number",
+              "minimum": 1
+            },
+            "eccentric_factor": {
+              "type": "number",
+              "minimum": 1
+            },
+            "lift_speed_mps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lift_stroke_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reeving_ratio": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reeving_sheave_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "cylinder_bore_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cylinder_rod_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cylinder_dead_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cylinder_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "motor_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "hyd_circuit_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "chain_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "chain_gearmotor_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "chain_strand_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "steel_modulus_pa": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "uhmwpe_mu": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shuttle_pitch_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shuttle_speed_mps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shuttle_accel_mps2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shuttle_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "column_outer_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "column_wall_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "column_height_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tower_outer_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tower_wall_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tower_height_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "base_shop_hours_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "daily_cycles_per_bay": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "shared_hpu_bay_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hpu_motor_ceiling_w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "column_yield_pa": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "wire_rope_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "wire_rope_gear_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "wire_rope_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "screw_lead_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "screw_mean_d_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "screw_mu": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "screw_gear_eff": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "screw_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seal_life_km": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fluid_life_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fluid_calendar_cap_yr": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "equipment_catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "currency",
+        "quotes_obtained",
+        "commercial_distribution_in_scope",
+        "research_scope_boundary",
+        "counts",
+        "tooling_catalog",
+        "equipment_summaries",
+        "interchangeability_matrix",
+        "engineering_planners",
+        "showroom_layout"
+      ],
+      "properties": {
+        "status": {
+          "const": "SIMULATED_UNREVIEWED"
+        },
+        "currency": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "quotes_obtained": {
+          "const": false
+        },
+        "commercial_distribution_in_scope": {
+          "const": false
+        },
+        "research_scope_boundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "focus",
+            "excludedScope",
+            "commercial_distribution_in_scope"
+          ],
+          "properties": {
+            "focus": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "excludedScope": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            },
+            "commercial_distribution_in_scope": {
+              "const": false
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "equipment_total",
+            "modeled_concepts",
+            "attachment_concepts",
+            "fleet_placeholders",
+            "materials_total",
+            "tooling_total",
+            "shared_parts_total",
+            "interchangeable_parts_used_by_multiple_equipment",
+            "applications_total"
+          ],
+          "properties": {
+            "equipment_total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "modeled_concepts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attachment_concepts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fleet_placeholders": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "materials_total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tooling_total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "shared_parts_total": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "interchangeable_parts_used_by_multiple_equipment": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "applications_total": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "tooling_catalog": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tooling_id",
+              "name",
+              "category",
+              "footprint_m2",
+              "power_kw",
+              "notes",
+              "used_by_equipment_count",
+              "used_by_equipment"
+            ],
+            "properties": {
+              "tooling_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "category": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "footprint_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "power_kw": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "used_by_equipment_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "used_by_equipment": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              }
+            }
+          }
+        },
+        "equipment_summaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipment_id",
+              "name",
+              "category",
+              "modeling_status",
+              "readiness",
+              "actuation_family",
+              "source_refs",
+              "cad_workflow",
+              "summary",
+              "engineering_notes",
+              "footprint_m2",
+              "volume_m3",
+              "clearance_area_m2",
+              "dimensions_m",
+              "total_part_mass_kg",
+              "total_synthetic_part_cost_usd",
+              "total_fab_hours",
+              "total_assembly_hours",
+              "min_shop_area_m2",
+              "recommended_crew",
+              "shop_tooling",
+              "assembly_steps",
+              "shared_part_count",
+              "unique_part_count",
+              "interchangeability_ratio",
+              "material_breakdown_kg",
+              "parts",
+              "application_evaluations",
+              "fabrication_cut_list",
+              "assembly_schedule_dag",
+              "preventive_wear_schedule"
+            ],
+            "properties": {
+              "equipment_id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "name": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "category": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "modeling_status": {
+                "enum": [
+                  "modeled_concept",
+                  "attachment_concept",
+                  "fleet_placeholder"
+                ]
+              },
+              "readiness": {
+                "enum": [
+                  "R0",
+                  "R1"
+                ]
+              },
+              "actuation_family": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "source_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "cad_workflow": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "summary": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "engineering_notes": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "footprint_m2": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "volume_m3": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "clearance_area_m2": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "dimensions_m": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "length_m",
+                  "width_m",
+                  "height_m",
+                  "clearance_area_m2"
+                ],
+                "properties": {
+                  "length_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "width_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "clearance_area_m2": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "total_part_mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "total_synthetic_part_cost_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "total_fab_hours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_assembly_hours": {
+                "type": "number",
+                "minimum": 0
+              },
+              "min_shop_area_m2": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "recommended_crew": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "shop_tooling": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/idToken"
+                }
+              },
+              "assembly_steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              },
+              "shared_part_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unique_part_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "interchangeability_ratio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "material_breakdown_kg": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "parts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "part_id",
+                    "name",
+                    "material_id",
+                    "subsystem",
+                    "role",
+                    "quantity",
+                    "make_buy",
+                    "supply_chain_tier",
+                    "lead_time_days",
+                    "substitutability",
+                    "service_interval_cycles",
+                    "line_mass_kg",
+                    "line_synthetic_cost_usd",
+                    "line_fab_hours",
+                    "line_assembly_hours",
+                    "shared_across_equipment_count",
+                    "shared_with_equipment_ids"
+                  ],
+                  "properties": {
+                    "part_id": {
+                      "$ref": "#/$defs/idToken"
+                    },
+                    "name": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "material_id": {
+                      "$ref": "#/$defs/idToken"
+                    },
+                    "subsystem": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "role": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "make_buy": {
+                      "enum": [
+                        "make",
+                        "buy",
+                        "make_or_buy",
+                        "buy_or_make",
+                        "buy_or_integrate"
+                      ]
+                    },
+                    "supply_chain_tier": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "lead_time_days": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "substitutability": {
+                      "enum": [
+                        "drop_in_standard",
+                        "adaptable_with_fab",
+                        "architecture_specific"
+                      ]
+                    },
+                    "service_interval_cycles": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    },
+                    "line_mass_kg": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "line_synthetic_cost_usd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "line_fab_hours": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "line_assembly_hours": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "shared_across_equipment_count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "shared_with_equipment_ids": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/idToken"
+                      }
+                    }
+                  }
+                }
+              },
+              "application_evaluations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "application_id",
+                    "name",
+                    "context_summary",
+                    "drive_variant",
+                    "capacity_label",
+                    "footprint_m2",
+                    "height_m",
+                    "cycle_time_s",
+                    "throughput_note",
+                    "scaled_mass_kg",
+                    "scaled_synthetic_cost_usd",
+                    "scaled_fab_hours",
+                    "scaled_assembly_hours",
+                    "hydraulic_part_count",
+                    "shuttle_part_count",
+                    "resolved_part_quantities",
+                    "space_time_notes",
+                    "geometry_variant_id",
+                    "material_breakdown_kg"
+                  ],
+                  "properties": {
+                    "application_id": {
+                      "$ref": "#/$defs/idToken"
+                    },
+                    "name": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "context_summary": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "drive_variant": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "capacity_label": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "footprint_m2": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "height_m": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "cycle_time_s": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "throughput_note": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "scaled_mass_kg": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "scaled_synthetic_cost_usd": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "scaled_fab_hours": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "scaled_assembly_hours": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "hydraulic_part_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "shuttle_part_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "resolved_part_quantities": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "space_time_notes": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "geometry_variant_id": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    },
+                    "material_breakdown_kg": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "resolved_parts": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "part_id",
+                          "name",
+                          "subsystem",
+                          "role",
+                          "quantity",
+                          "line_mass_kg",
+                          "line_synthetic_cost_usd",
+                          "lead_time_days",
+                          "substitutability"
+                        ],
+                        "properties": {
+                          "part_id": { "$ref": "#/$defs/idToken" },
+                          "name": { "$ref": "#/$defs/nonEmptyString" },
+                          "subsystem": { "$ref": "#/$defs/nonEmptyString" },
+                          "role": { "$ref": "#/$defs/nonEmptyString" },
+                          "quantity": { "type": "integer", "minimum": 1 },
+                          "line_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                          "line_synthetic_cost_usd": { "type": "number", "exclusiveMinimum": 0 },
+                          "lead_time_days": { "type": "integer", "minimum": 1 },
+                          "substitutability": {
+                            "enum": [
+                              "drop_in_standard",
+                              "adaptable_with_fab",
+                              "architecture_specific"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "fabrication_cut_list": { "$ref": "#/$defs/fabricationCutList" },
+              "assembly_schedule_dag": { "$ref": "#/$defs/assemblyScheduleDag" },
+              "preventive_wear_schedule": { "$ref": "#/$defs/preventiveWearSchedule" }
+            }
+          }
+        },
+        "interchangeability_matrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shared_parts_index",
+            "material_rollup",
+            "equipment_overlap_pairs"
+          ],
+          "properties": {
+            "shared_parts_index": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "part_id",
+                  "name",
+                  "subsystem_family",
+                  "material_id",
+                  "make_buy",
+                  "supply_chain_tier",
+                  "lead_time_days",
+                  "substitutability",
+                  "service_interval_cycles",
+                  "unit_mass_kg",
+                  "synthetic_unit_cost_usd",
+                  "used_by_equipment",
+                  "equipment_count",
+                  "total_catalog_quantity",
+                  "combined_synthetic_cost_usd",
+                  "wear_and_maintenance_notes"
+                ],
+                "properties": {
+                  "part_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "subsystem_family": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "material_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "make_buy": {
+                    "enum": [
+                      "make",
+                      "buy",
+                      "make_or_buy",
+                      "buy_or_make",
+                      "buy_or_integrate"
+                    ]
+                  },
+                  "supply_chain_tier": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "lead_time_days": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "substitutability": {
+                    "enum": [
+                      "drop_in_standard",
+                      "adaptable_with_fab",
+                      "architecture_specific"
+                    ]
+                  },
+                  "service_interval_cycles": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  },
+                  "unit_mass_kg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "synthetic_unit_cost_usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "used_by_equipment": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "$ref": "#/$defs/idToken"
+                    }
+                  },
+                  "equipment_count": {
+                    "type": "integer",
+                    "minimum": 2
+                  },
+                  "total_catalog_quantity": {
+                    "type": "integer",
+                    "minimum": 2
+                  },
+                  "combined_synthetic_cost_usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "wear_and_maintenance_notes": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            },
+            "material_rollup": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "material_id",
+                  "name",
+                  "category",
+                  "density_kg_m3",
+                  "synthetic_cost_usd_per_kg",
+                  "supply_chain_tier",
+                  "fabrication_processes",
+                  "total_catalog_mass_kg",
+                  "synthetic_raw_material_value_usd",
+                  "used_by_equipment_count",
+                  "used_by_equipment",
+                  "interchangeability_notes"
+                ],
+                "properties": {
+                  "material_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "category": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "density_kg_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "synthetic_cost_usd_per_kg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "supply_chain_tier": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "fabrication_processes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/nonEmptyString"
+                    }
+                  },
+                  "total_catalog_mass_kg": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "synthetic_raw_material_value_usd": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "used_by_equipment_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "used_by_equipment": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/idToken"
+                    }
+                  },
+                  "interchangeability_notes": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  }
+                }
+              }
+            },
+            "equipment_overlap_pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "left_equipment_id",
+                  "right_equipment_id",
+                  "shared_part_count",
+                  "shared_part_ids",
+                  "jaccard_similarity"
+                ],
+                "properties": {
+                  "left_equipment_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "right_equipment_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "shared_part_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "shared_part_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/idToken"
+                    }
+                  },
+                  "jaccard_similarity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "engineering_planners": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog_fabrication_cut_list",
+            "mpg01_assembly_schedule_dag",
+            "mpg01_preventive_wear_schedule"
+          ],
+          "properties": {
+            "catalog_fabrication_cut_list": { "$ref": "#/$defs/fabricationCutList" },
+            "mpg01_assembly_schedule_dag": { "$ref": "#/$defs/assemblyScheduleDag" },
+            "mpg01_preventive_wear_schedule": { "$ref": "#/$defs/preventiveWearSchedule" }
+          }
+        },
+        "showroom_layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coordinate_convention",
+            "aisle_gap_x_m",
+            "aisle_gap_y_m",
+            "floor_span_x_m",
+            "floor_span_y_m",
+            "placements"
+          ],
+          "properties": {
+            "coordinate_convention": {
+              "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP"
+            },
+            "aisle_gap_x_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "aisle_gap_y_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "floor_span_x_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "floor_span_y_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "placements": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "equipment_id",
+                  "name",
+                  "category",
+                  "modeling_status",
+                  "zone",
+                  "placement_m",
+                  "pad_center_m",
+                  "yaw_rad",
+                  "footprint_x_m",
+                  "footprint_y_m",
+                  "height_z_m"
+                ],
+                "properties": {
+                  "equipment_id": {
+                    "$ref": "#/$defs/idToken"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "category": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "modeling_status": {
+                    "enum": [
+                      "modeled_concept",
+                      "attachment_concept",
+                      "fleet_placeholder"
+                    ]
+                  },
+                  "zone": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "placement_m": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "pad_center_m": {
+                    "$ref": "#/$defs/vec3"
+                  },
+                  "yaw_rad": {
+                    "type": "number"
+                  },
+                  "footprint_x_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "footprint_y_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height_z_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "showroom_geometries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "default",
+          "variants"
+        ],
+        "properties": {
+          "default": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/primitive"
+            }
+          },
+          "variants": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/primitive"
+              }
+            }
+          }
+        }
+      }
+    },
+    "mpg_mechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "platform",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "commercial_distribution_in_scope",
+        "input_sha256",
+        "results"
+      ],
+      "properties": {
+        "analysis_id": {
+          "const": "AN-MPG-001A"
+        },
+        "platform": {
+          "const": "OCE-MPG-01"
+        },
+        "acceptance_status": {
+          "const": "NOT_ASSESSED"
+        },
+        "review_status": {
+          "const": "UNREVIEWED"
+        },
+        "physical_validation_performed": {
+          "const": false
+        },
+        "commercial_distribution_in_scope": {
+          "const": false
+        },
+        "input_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "liftLoad",
+            "gantryColumnScreen",
+            "hydraulicLift",
+            "directActingHydraulicComparison",
+            "chainHoistComparison",
+            "wireRopeWinchComparison",
+            "trapezoidalScrewJackComparison",
+            "beamAndDeckScreen",
+            "uhmwpeTribologyScreen",
+            "dropLatchArrestScreen",
+            "foundationAndOverturningScreen",
+            "horizontalShuttle",
+            "configurationSpaceTime",
+            "batchFabricationAmortization"
+          ],
+          "properties": {
+            "liftLoad": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "totalLiftedMass_kg",
+                "staticWeight_N",
+                "designLiftForce_N",
+                "eccentricDesignLiftForce_N"
+              ],
+              "properties": {
+                "totalLiftedMass_kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "staticWeight_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "designLiftForce_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "eccentricDesignLiftForce_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            },
+            "gantryColumnScreen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sectionArea_m2",
+                "secondMomentOfArea_m4",
+                "radiusOfGyration_m",
+                "effectiveLengthFactorK",
+                "effectiveLength_m",
+                "slendernessRatio",
+                "selfWeightPerColumn_N",
+                "designAxialLoad_N",
+                "axialStress_Pa",
+                "eulerCriticalLoad_N",
+                "eulerBucklingScreenRatio",
+                "aiscTransitionSlenderness",
+                "aiscCriticalStress_Pa",
+                "aiscCriticalLoad_N",
+                "aiscBucklingScreenRatio",
+                "grossYieldScreenRatio",
+                "interiorTwoBayColumnScreen",
+                "swayK2Sensitivity",
+                "tower4LevelColumnScreen"
+              ],
+              "properties": {
+                "sectionArea_m2": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "secondMomentOfArea_m4": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "radiusOfGyration_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effectiveLengthFactorK": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "effectiveLength_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "slendernessRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "selfWeightPerColumn_N": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "designAxialLoad_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "axialStress_Pa": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "eulerCriticalLoad_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "eulerBucklingScreenRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aiscTransitionSlenderness": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aiscCriticalStress_Pa": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aiscCriticalLoad_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aiscBucklingScreenRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "grossYieldScreenRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "interiorTwoBayColumnScreen": {
+                  "$ref": "#/$defs/columnCase"
+                },
+                "swayK2Sensitivity": {
+                  "$ref": "#/$defs/columnCase"
+                },
+                "tower4LevelColumnScreen": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "upperLoadedTiers",
+                    "bracedK1",
+                    "unbracedSwayK2"
+                  ],
+                  "properties": {
+                    "upperLoadedTiers": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "bracedK1": {
+                      "$ref": "#/$defs/columnCase"
+                    },
+                    "unbracedSwayK2": {
+                      "$ref": "#/$defs/columnCase"
+                    }
+                  }
+                }
+              }
+            },
+            "hydraulicLift": {
+              "$ref": "#/$defs/hydraulicTopology"
+            },
+            "directActingHydraulicComparison": {
+              "$ref": "#/$defs/hydraulicTopology"
+            },
+            "chainHoistComparison": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "perChainSymmetricTension_N",
+                "perChainDynamicTension_N",
+                "ultimateTensileSafetyRatio",
+                "sprocketTorquePerChain_Nm",
+                "motorElectricalInputPower_W",
+                "electricalEnergyPerLift_Wh",
+                "electricMotorAndGearboxHeatLift_kJ",
+                "loweringBrakeHeatOrRegenPotential_kJ",
+                "hydraulicToChainPowerRatio",
+                "pressurizedHydraulicFluid_L",
+                "wearAndMaintenanceModel",
+                "maintenanceFocus"
+              ],
+              "properties": {
+                "perChainSymmetricTension_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "perChainDynamicTension_N": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "ultimateTensileSafetyRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "sprocketTorquePerChain_Nm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "motorElectricalInputPower_W": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "electricalEnergyPerLift_Wh": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "electricMotorAndGearboxHeatLift_kJ": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "loweringBrakeHeatOrRegenPotential_kJ": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "hydraulicToChainPowerRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "pressurizedHydraulicFluid_L": {
+                  "const": 0.0
+                },
+                "wearAndMaintenanceModel": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "elongationLimit_pct",
+                    "elongationPer10kCycles_pct",
+                    "estimatedChainLifeCycles",
+                    "estimatedChainReplacementInterval_yr"
+                  ],
+                  "properties": {
+                    "elongationLimit_pct": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "elongationPer10kCycles_pct": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "estimatedChainLifeCycles": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "estimatedChainReplacementInterval_yr": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                },
+                "maintenanceFocus": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              }
+            },
+            "wireRopeWinchComparison": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "perRopeSymmetricTension_N",
+                "perRopeEccentricTension_N",
+                "ropeUtsSafetyRatio",
+                "drumPitchDiameter_m",
+                "drumToRopeDiameterRatio",
+                "drumTorquePerRope_Nm",
+                "motorElectricalInputPower_W",
+                "electricalEnergyPerLift_Wh",
+                "driveHeatRejectedLift_kJ",
+                "pressurizedHydraulicFluid_L",
+                "estimatedBendFatigueCycles",
+                "estimatedRopeReplacementInterval_yr",
+                "maintenanceFocus"
+              ],
+              "properties": {
+                "perRopeSymmetricTension_N": { "type": "number", "exclusiveMinimum": 0 },
+                "perRopeEccentricTension_N": { "type": "number", "exclusiveMinimum": 0 },
+                "ropeUtsSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "drumPitchDiameter_m": { "type": "number", "exclusiveMinimum": 0 },
+                "drumToRopeDiameterRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "drumTorquePerRope_Nm": { "type": "number", "exclusiveMinimum": 0 },
+                "motorElectricalInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+                "electricalEnergyPerLift_Wh": { "type": "number", "exclusiveMinimum": 0 },
+                "driveHeatRejectedLift_kJ": { "type": "number", "minimum": 0 },
+                "pressurizedHydraulicFluid_L": { "const": 0.0 },
+                "estimatedBendFatigueCycles": { "type": "number", "exclusiveMinimum": 0 },
+                "estimatedRopeReplacementInterval_yr": { "type": "number", "exclusiveMinimum": 0 },
+                "maintenanceFocus": { "$ref": "#/$defs/nonEmptyString" }
+              }
+            },
+            "trapezoidalScrewJackComparison": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "leadAngle_deg",
+                "effectiveFrictionAngle_deg",
+                "selfLocking",
+                "threadEfficiency",
+                "perScrewEccentricLoad_N",
+                "torquePerScrew_Nm",
+                "motorElectricalInputPower_W",
+                "electricalEnergyPerLift_Wh",
+                "threadFrictionHeatLift_kJ",
+                "screwEulerCriticalLoad_N",
+                "screwEulerBucklingRatio",
+                "pressurizedHydraulicFluid_L",
+                "maintenanceFocus"
+              ],
+              "properties": {
+                "leadAngle_deg": { "type": "number", "exclusiveMinimum": 0 },
+                "effectiveFrictionAngle_deg": { "type": "number", "exclusiveMinimum": 0 },
+                "selfLocking": { "type": "boolean" },
+                "threadEfficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "perScrewEccentricLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+                "torquePerScrew_Nm": { "type": "number", "exclusiveMinimum": 0 },
+                "motorElectricalInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+                "electricalEnergyPerLift_Wh": { "type": "number", "exclusiveMinimum": 0 },
+                "threadFrictionHeatLift_kJ": { "type": "number", "minimum": 0 },
+                "screwEulerCriticalLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+                "screwEulerBucklingRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "pressurizedHydraulicFluid_L": { "const": 0.0 },
+                "maintenanceFocus": { "$ref": "#/$defs/nonEmptyString" }
+              }
+            },
+            "beamAndDeckScreen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["palletDeckStringers", "overheadHeaderBeam"],
+              "properties": {
+                "palletDeckStringers": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "span_m",
+                    "wheelbase_m",
+                    "maxBendingMoment_Nm",
+                    "bendingStress_MPa",
+                    "bendingYieldSafetyRatio",
+                    "midspanDeflection_mm",
+                    "lOver360Limit_mm",
+                    "deflectionSpanRatio",
+                    "meetsLOver360Screen"
+                  ],
+                  "properties": {
+                    "span_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "wheelbase_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "maxBendingMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+                    "bendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                    "bendingYieldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                    "midspanDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+                    "lOver360Limit_mm": { "type": "number", "exclusiveMinimum": 0 },
+                    "deflectionSpanRatio": { "type": "number", "exclusiveMinimum": 0 },
+                    "meetsLOver360Screen": { "type": "boolean" }
+                  }
+                },
+                "overheadHeaderBeam": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "span_m",
+                    "governingMidspanLoad_N",
+                    "maxBendingMoment_Nm",
+                    "bendingStress_MPa",
+                    "bendingYieldSafetyRatio",
+                    "midspanDeflection_mm",
+                    "lOver360Limit_mm",
+                    "deflectionSpanRatio",
+                    "meetsLOver360Screen"
+                  ],
+                  "properties": {
+                    "span_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "governingMidspanLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+                    "maxBendingMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+                    "bendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                    "bendingYieldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                    "midspanDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+                    "lOver360Limit_mm": { "type": "number", "exclusiveMinimum": 0 },
+                    "deflectionSpanRatio": { "type": "number", "exclusiveMinimum": 0 },
+                    "meetsLOver360Screen": { "type": "boolean" }
+                  }
+                }
+              }
+            },
+            "uhmwpeTribologyScreen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "totalPadContactArea_m2",
+                "padContactPressure_MPa",
+                "pvProduct_MPa_mps",
+                "allowableDryPv_MPa_mps",
+                "pvSafetyMarginRatio"
+              ],
+              "properties": {
+                "totalPadContactArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+                "padContactPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "pvProduct_MPa_mps": { "type": "number", "exclusiveMinimum": 0 },
+                "allowableDryPv_MPa_mps": { "type": "number", "exclusiveMinimum": 0 },
+                "pvSafetyMarginRatio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "dropLatchArrestScreen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "loadCaseId",
+                "freeDropHeight_m",
+                "dropPotentialEnergy_J",
+                "dynamicImpactFactor",
+                "peakDynamicArrestForce_N",
+                "eccentricArrestLoad_N",
+                "activeArrestPawls",
+                "pawlShearStress_MPa",
+                "pawlShearYield_MPa",
+                "pawlShearSafetyRatio"
+              ],
+              "properties": {
+                "loadCaseId": { "const": "LC-MPG-007" },
+                "freeDropHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                "dropPotentialEnergy_J": { "type": "number", "exclusiveMinimum": 0 },
+                "dynamicImpactFactor": { "type": "number", "exclusiveMinimum": 1 },
+                "peakDynamicArrestForce_N": { "type": "number", "exclusiveMinimum": 0 },
+                "eccentricArrestLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+                "activeArrestPawls": { "type": "integer", "minimum": 1 },
+                "pawlShearStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "pawlShearYield_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "pawlShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "foundationAndOverturningScreen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "loadCaseId",
+                "baseplateArea_m2",
+                "concreteAllowableBearing_MPa",
+                "twoLevelInteriorBearingPressure_MPa",
+                "twoLevelBearingSafetyRatio",
+                "fourLevelTowerInteriorBearingPressure_MPa",
+                "fourLevelTowerBearingSafetyRatio",
+                "twoLevelOverturning",
+                "fourLevelTowerOverturning"
+              ],
+              "properties": {
+                "loadCaseId": { "const": "LC-MPG-008" },
+                "baseplateArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+                "concreteAllowableBearing_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelInteriorBearingPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelBearingSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelTowerInteriorBearingPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelTowerBearingSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelOverturning": { "$ref": "#/$defs/overturningCase" },
+                "fourLevelTowerOverturning": { "$ref": "#/$defs/overturningCase" }
+              }
+            },
+            "horizontalShuttle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "uhmwpePolymerGuides",
+                "bareSteelComparison",
+                "frictionForceReduction_pct"
+              ],
+              "properties": {
+                "uhmwpePolymerGuides": {
+                  "$ref": "#/$defs/shuttleCase"
+                },
+                "bareSteelComparison": {
+                  "$ref": "#/$defs/shuttleCase"
+                },
+                "frictionForceReduction_pct": {
+                  "type": "number"
+                }
+              }
+            },
+            "configurationSpaceTime": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "applicationId",
+                  "name",
+                  "stallCount",
+                  "footprint_m2",
+                  "height_m",
+                  "footprintPerVehicle_m2",
+                  "landDensityMultiplier",
+                  "shuttleTravel_s",
+                  "verticalTravel_s",
+                  "interlockAndLatch_s",
+                  "totalRetrievalCycle_s"
+                ],
+                "properties": {
+                  "applicationId": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                  },
+                  "stallCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "footprint_m2": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "footprintPerVehicle_m2": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "landDensityMultiplier": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "shuttleTravel_s": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "verticalTravel_s": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "interlockAndLatch_s": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "totalRetrievalCycle_s": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            "batchFabricationAmortization": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "batchUnits",
+                  "amortizedJigSetupPerUnit_h",
+                  "repeatabilityFactor",
+                  "shopFabAndAssemblyPerUnit_h",
+                  "totalShopHoursPerUnit_h",
+                  "hoursReductionVsPrototype_pct"
+                ],
+                "properties": {
+                  "batchUnits": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amortizedJigSetupPerUnit_h": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "repeatabilityFactor": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "shopFabAndAssemblyPerUnit_h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "totalShopHoursPerUnit_h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "hoursReductionVsPrototype_pct": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -1273,6 +3096,566 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "idToken": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "posVec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    },
+    "primitive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "shape",
+        "center_m",
+        "size_m",
+        "color_hex",
+        "part_id",
+        "subsystem",
+        "motion_role"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "shape": {
+          "enum": [
+            "box",
+            "cylinder"
+          ]
+        },
+        "center_m": {
+          "$ref": "#/$defs/vec3"
+        },
+        "size_m": {
+          "$ref": "#/$defs/posVec3"
+        },
+        "color_hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "part_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "subsystem": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "motion_role": {
+          "enum": [
+            "static",
+            "lift",
+            "shuttle",
+            "arm",
+            "wheel",
+            "vehicle_ref"
+          ]
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        "rot_deg": {
+          "$ref": "#/$defs/vec3"
+        },
+        "motion_delta_m": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "columnCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionArea_m2",
+        "secondMomentOfArea_m4",
+        "radiusOfGyration_m",
+        "effectiveLengthFactorK",
+        "effectiveLength_m",
+        "slendernessRatio",
+        "selfWeightPerColumn_N",
+        "designAxialLoad_N",
+        "axialStress_Pa",
+        "eulerCriticalLoad_N",
+        "eulerBucklingScreenRatio",
+        "aiscTransitionSlenderness",
+        "aiscCriticalStress_Pa",
+        "aiscCriticalLoad_N",
+        "aiscBucklingScreenRatio",
+        "grossYieldScreenRatio"
+      ],
+      "properties": {
+        "sectionArea_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "secondMomentOfArea_m4": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radiusOfGyration_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "effectiveLengthFactorK": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "effectiveLength_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "slendernessRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "selfWeightPerColumn_N": {
+          "type": "number",
+          "minimum": 0
+        },
+        "designAxialLoad_N": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "axialStress_Pa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "eulerCriticalLoad_N": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "eulerBucklingScreenRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aiscTransitionSlenderness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aiscCriticalStress_Pa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aiscCriticalLoad_N": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "aiscBucklingScreenRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grossYieldScreenRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "overturningCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configurationLabel",
+        "loadedSeismicBaseShear_N",
+        "lateralWindForce_N",
+        "loadedOverturningMoment_Nm",
+        "loadedStabilizingMoment_Nm",
+        "loadedOverturningSafetyRatio",
+        "emptyFrameWindOverturningSafetyRatio",
+        "emptyWindNetAnchorTensionPerWindwardColumn_N",
+        "requiresTensionAnchorsForEmptyWind"
+      ],
+      "properties": {
+        "configurationLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "loadedSeismicBaseShear_N": { "type": "number", "exclusiveMinimum": 0 },
+        "lateralWindForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "loadedOverturningMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+        "loadedStabilizingMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+        "loadedOverturningSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "emptyFrameWindOverturningSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "emptyWindNetAnchorTensionPerWindwardColumn_N": { "type": "number", "minimum": 0 },
+        "requiresTensionAnchorsForEmptyWind": { "type": "boolean" }
+      }
+    },
+    "hydraulicTopology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topologyLabel",
+        "reevingRatio",
+        "cylinderStroke_m",
+        "retractedPinToPinLength_m",
+        "fitsSingleTierWithoutPit",
+        "extendedPinToPinLength_m",
+        "cylinderBore_m",
+        "cylinderRodDiameter_m",
+        "totalPistonArea_m2",
+        "perCylinderSymmetricForce_N",
+        "perCylinderEccentricForce_N",
+        "requiredOperatingPressure_Pa",
+        "requiredOperatingPressure_MPa",
+        "eccentricPeakPressure_MPa",
+        "requiredFlow_m3_s",
+        "requiredFlow_L_min",
+        "usefulLiftPower_W",
+        "hydraulicShaftInputPower_W",
+        "motorElectricalInputPower_W",
+        "singleTierLiftTime_s",
+        "electricalEnergyPerLift_Wh",
+        "electricMotorHeatRejectedLift_kJ",
+        "sheaveBearingHeatLift_kJ",
+        "sheaveBearingHeatLowering_kJ",
+        "oilHeatRejectedLift_kJ",
+        "loweringPotentialEnergy_kJ",
+        "oilHeatRejectedLowering_kJ",
+        "oilHeatRejectedPerLift_kJ",
+        "oilHeatRejectedFullCycle_kJ",
+        "oilAdiabaticTempRisePerCycle_K",
+        "rodEulerCriticalLoad_N",
+        "rodEulerBucklingRatio",
+        "pressurizedHydraulicFluid_L",
+        "sharedHpuMultiBayScreen",
+        "wearAndMaintenanceModel",
+        "maintenanceFocus"
+      ],
+      "properties": {
+        "topologyLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "reevingRatio": { "type": "integer", "minimum": 1 },
+        "cylinderStroke_m": { "type": "number", "exclusiveMinimum": 0 },
+        "retractedPinToPinLength_m": { "type": "number", "exclusiveMinimum": 0 },
+        "fitsSingleTierWithoutPit": { "type": "boolean" },
+        "extendedPinToPinLength_m": { "type": "number", "exclusiveMinimum": 0 },
+        "cylinderBore_m": { "type": "number", "exclusiveMinimum": 0 },
+        "cylinderRodDiameter_m": { "type": "number", "exclusiveMinimum": 0 },
+        "totalPistonArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "perCylinderSymmetricForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "perCylinderEccentricForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "requiredOperatingPressure_Pa": { "type": "number", "exclusiveMinimum": 0 },
+        "requiredOperatingPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "eccentricPeakPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "requiredFlow_m3_s": { "type": "number", "exclusiveMinimum": 0 },
+        "requiredFlow_L_min": { "type": "number", "exclusiveMinimum": 0 },
+        "usefulLiftPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "hydraulicShaftInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "motorElectricalInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "singleTierLiftTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "electricalEnergyPerLift_Wh": { "type": "number", "exclusiveMinimum": 0 },
+        "electricMotorHeatRejectedLift_kJ": { "type": "number", "minimum": 0 },
+        "sheaveBearingHeatLift_kJ": { "type": "number", "minimum": 0 },
+        "sheaveBearingHeatLowering_kJ": { "type": "number", "minimum": 0 },
+        "oilHeatRejectedLift_kJ": { "type": "number", "minimum": 0 },
+        "loweringPotentialEnergy_kJ": { "type": "number", "minimum": 0 },
+        "oilHeatRejectedLowering_kJ": { "type": "number", "minimum": 0 },
+        "oilHeatRejectedPerLift_kJ": { "type": "number", "minimum": 0 },
+        "oilHeatRejectedFullCycle_kJ": { "type": "number", "minimum": 0 },
+        "oilAdiabaticTempRisePerCycle_K": { "type": "number", "minimum": 0 },
+        "rodEulerCriticalLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "rodEulerBucklingRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "pressurizedHydraulicFluid_L": { "type": "number", "exclusiveMinimum": 0 },
+        "sharedHpuMultiBayScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "activeLiftingBaysSharingHpu",
+            "hpuNominalRating_W",
+            "simultaneousAllBaysElectricalPower_W",
+            "simultaneousAllBaysFlow_L_min",
+            "requiresSequentialBayInterlock",
+            "peakHourOilHeatLoad_W",
+            "reservoirSteadyStateTempRise_K"
+          ],
+          "properties": {
+            "activeLiftingBaysSharingHpu": { "type": "integer", "minimum": 1 },
+            "hpuNominalRating_W": { "type": "number", "exclusiveMinimum": 0 },
+            "simultaneousAllBaysElectricalPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "simultaneousAllBaysFlow_L_min": { "type": "number", "exclusiveMinimum": 0 },
+            "requiresSequentialBayInterlock": { "type": "boolean" },
+            "peakHourOilHeatLoad_W": { "type": "number", "minimum": 0 },
+            "reservoirSteadyStateTempRise_K": { "type": "number", "minimum": 0 }
+          }
+        },
+        "wearAndMaintenanceModel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rodTravelPerCycle_m",
+            "estimatedSealLifeCycles",
+            "estimatedSealInterval_yr",
+            "estimatedHpuRunHoursPerYear_h",
+            "hoursBasedFluidServiceInterval_yr",
+            "calendarFluidOxidationCap_yr",
+            "estimatedFluidServiceInterval_yr"
+          ],
+          "properties": {
+            "rodTravelPerCycle_m": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedSealLifeCycles": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedSealInterval_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedHpuRunHoursPerYear_h": { "type": "number", "exclusiveMinimum": 0 },
+            "hoursBasedFluidServiceInterval_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "calendarFluidOxidationCap_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedFluidServiceInterval_yr": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "reevingChainAndSheaveScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "perStrandSymmetricTension_N",
+            "perStrandEccentricTension_N",
+            "chainUtsSafetyRatio",
+            "sheavePinDiameter_m",
+            "sheavePinDoubleShearLoad_N",
+            "sheavePinShearStress_MPa",
+            "sheavePinShearSafetyRatio",
+            "estimatedLiftChainLifeCycles",
+            "estimatedLiftChainInterval_yr"
+          ],
+          "properties": {
+            "perStrandSymmetricTension_N": { "type": "number", "exclusiveMinimum": 0 },
+            "perStrandEccentricTension_N": { "type": "number", "exclusiveMinimum": 0 },
+            "chainUtsSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "sheavePinDiameter_m": { "type": "number", "exclusiveMinimum": 0 },
+            "sheavePinDoubleShearLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+            "sheavePinShearStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "sheavePinShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedLiftChainLifeCycles": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedLiftChainInterval_yr": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "maintenanceFocus": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "shuttleCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kinematicProfile",
+        "peakAchievedVelocity_mps",
+        "frictionCoefficient",
+        "slidingFrictionForce_N",
+        "accelerationForce_N",
+        "peakDriveForce_N",
+        "steadyMotorElectricalPower_W",
+        "peakMotorElectricalPower_W",
+        "singleBayShiftTime_s",
+        "positiveMechanicalWork_J",
+        "energyPerBayShift_Wh"
+      ],
+      "properties": {
+        "kinematicProfile": { "enum": ["trapezoidal", "triangular"] },
+        "peakAchievedVelocity_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "frictionCoefficient": { "type": "number", "exclusiveMinimum": 0 },
+        "slidingFrictionForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "accelerationForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "peakDriveForce_N": { "type": "number", "exclusiveMinimum": 0 },
+        "steadyMotorElectricalPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "peakMotorElectricalPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "singleBayShiftTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "positiveMechanicalWork_J": { "type": "number", "exclusiveMinimum": 0 },
+        "energyPerBayShift_Wh": { "type": "number", "exclusiveMinimum": 0 },
+        "wearPadReplacementModel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wearThicknessAllowance_mm",
+            "estimatedSlidingDistanceLife_km",
+            "estimatedBayShiftsToReplace",
+            "estimatedWearPadInterval_yr",
+            "centerBaySharedDutyMultiplier",
+            "centerBayGoverningInterval_yr"
+          ],
+          "properties": {
+            "wearThicknessAllowance_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedSlidingDistanceLife_km": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedBayShiftsToReplace": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedWearPadInterval_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "centerBaySharedDutyMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+            "centerBayGoverningInterval_yr": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "fabricationCutList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_net_fabricatable_mass_kg",
+        "total_gross_stock_mass_kg",
+        "overall_scrap_pct",
+        "stock_items"
+      ],
+      "properties": {
+        "total_net_fabricatable_mass_kg": { "type": "number", "minimum": 0 },
+        "total_gross_stock_mass_kg": { "type": "number", "minimum": 0 },
+        "overall_scrap_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "stock_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "material_id",
+              "stock_format",
+              "unit_stock_mass_kg",
+              "net_part_mass_kg",
+              "scrap_allowance_pct",
+              "gross_stock_mass_kg",
+              "stock_units_required"
+            ],
+            "properties": {
+              "material_id": { "$ref": "#/$defs/idToken" },
+              "stock_format": { "$ref": "#/$defs/nonEmptyString" },
+              "unit_stock_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "net_part_mass_kg": { "type": "number", "minimum": 0 },
+              "scrap_allowance_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "gross_stock_mass_kg": { "type": "number", "minimum": 0 },
+              "stock_units_required": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "assemblyScheduleDag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_effort_hours",
+        "critical_path_hours_1_crew",
+        "stages",
+        "crew_calendar_days"
+      ],
+      "properties": {
+        "total_effort_hours": { "type": "number", "minimum": 0 },
+        "critical_path_hours_1_crew": { "type": "number", "minimum": 0 },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage_id",
+              "name",
+              "effort_hours",
+              "parallel_efficiency",
+              "depends_on"
+            ],
+            "properties": {
+              "stage_id": { "$ref": "#/$defs/idToken" },
+              "name": { "$ref": "#/$defs/nonEmptyString" },
+              "effort_hours": { "type": "number", "minimum": 0 },
+              "parallel_efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "depends_on": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/idToken" }
+              }
+            }
+          }
+        },
+        "crew_calendar_days": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["crew_size", "critical_path_hours", "calendar_days_8h"],
+            "properties": {
+              "crew_size": { "type": "integer", "minimum": 1 },
+              "critical_path_hours": { "type": "number", "minimum": 0 },
+              "calendar_days_8h": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "preventiveWearSchedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assumed_annual_cycles",
+        "horizons",
+        "wear_items"
+      ],
+      "properties": {
+        "assumed_annual_cycles": { "type": "integer", "minimum": 1 },
+        "horizons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["1_yr", "5_yr", "10_yr"],
+          "properties": {
+            "1_yr": { "$ref": "#/$defs/wearHorizon" },
+            "5_yr": { "$ref": "#/$defs/wearHorizon" },
+            "10_yr": { "$ref": "#/$defs/wearHorizon" }
+          }
+        },
+        "wear_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "part_id",
+              "name",
+              "installed_quantity",
+              "service_interval_cycles",
+              "effective_interval_years",
+              "replacements_1yr",
+              "replacements_5yr",
+              "replacements_10yr",
+              "synthetic_10yr_cost_usd"
+            ],
+            "properties": {
+              "part_id": { "$ref": "#/$defs/idToken" },
+              "name": { "$ref": "#/$defs/nonEmptyString" },
+              "installed_quantity": { "type": "integer", "minimum": 1 },
+              "service_interval_cycles": { "type": "integer", "minimum": 1 },
+              "effective_interval_years": { "type": "number", "exclusiveMinimum": 0 },
+              "replacements_1yr": { "type": "integer", "minimum": 0 },
+              "replacements_5yr": { "type": "integer", "minimum": 0 },
+              "replacements_10yr": { "type": "integer", "minimum": 0 },
+              "synthetic_10yr_cost_usd": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "wearHorizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replacement_units", "replacement_mass_kg", "synthetic_replacement_cost_usd"],
+      "properties": {
+        "replacement_units": { "type": "integer", "minimum": 0 },
+        "replacement_mass_kg": { "type": "number", "minimum": 0 },
+        "synthetic_replacement_cost_usd": { "type": "number", "minimum": 0 }
       }
     }
   }

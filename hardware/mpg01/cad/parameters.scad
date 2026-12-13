@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+// OCE-MPG-01 CONCEPT VISUALIZATION PARAMETERS ONLY.
+// NOT fabrication dimensions, NOT structural sizing, NOT a lifting specification.
+// Units: mm. All values are initial AI-authored display assumptions; owner review pending.
+
+bay_count = 3;                 // 3 horizontal bays (2 lower occupied + 1 open vertical transfer lane)
+level_count = 2;               // 2 vertical parking tiers (5 total stalls; scales height & upper tiers)
+
+bay_pitch = 2600;              // Center-to-center bay width (mm)
+frame_depth = 5500;            // Overall gantry depth across outer baseplates (mm; matches 5.5 m database)
+baseplate_size = 300;          // Visual column baseplate footprint (mm)
+baseplate_thick = 25;          // Visual baseplate thickness (mm)
+column_y_half = (frame_depth - baseplate_size) / 2; // Front/rear column centerline half-spacing (2600 mm)
+total_height = 4400;           // Baseline 2-level gantry height matching DI-MPG-ENV-H001 (4.4 m)
+tier_height = 2110;            // Upper-pallet rest height (mm; 2110 - 60 = 2050 mm = 2.05 m lift stroke)
+overhead_beam_height = 220;    // Visual header/tie beam height (mm)
+column_size = 180;             // Visual HSS column section (mm)
+
+pallet_width = 2200;           // Wheel-tray steel deck width (mm; clears 2420 mm clear bay width)
+pallet_length = 4900;          // Wheel-tray steel deck length (mm; clears front/rear columns at +-2510 mm)
+pallet_thick = 120;            // Visual deck depth (mm)
+wheel_guard_height = 90;       // Side curb visual height (mm)
+wheel_guard_thick = 55;        // Side curb visual width (mm)
+
+cylinder_outer_d = 140;        // Visual 2:1 reeved hydraulic cylinder barrel diameter (mm)
+cylinder_rod_d = 55;           // Visual 2:1 reeved hydraulic rod diameter (mm)
+cylinder_barrel_h = 1325;      // Visual 2:1 reeved cylinder barrel height (mm; stroke = 1025 mm)
+hpu_width = 720;               // Electro-hydraulic power pack envelope width (mm)
+hpu_depth = 960;               // Electro-hydraulic power pack envelope depth (mm)
+hpu_height = 1100;             // Electro-hydraulic power pack envelope height (mm)
+hpu_gap_mm = 260;              // Side clearance from Bay 0 column line to HPU enclosure (mm)
+
+guide_rail_width = 100;        // UHMWPE/steel floor shuttle guide rail width (mm)
+guide_rail_height = 60;        // Floor shuttle rail height (mm; ground pallets rest cleanly at z = 60 mm)
+chain_housing_width = 140;     // Roller-chain horizontal shuttle channel width (mm)
+chain_housing_height = 55;     // Roller-chain channel height (mm; 5 mm clear below ground pallets)
+latch_block_w = 120;           // Mechanical drop-latch visual width (mm)
+latch_block_d = 140;           // Mechanical drop-latch visual depth (mm)
+latch_block_h = 200;           // Mechanical drop-latch visual height (mm)
+
+// Kinematic preview parameters (0.0 = home parked, 1.0 = full transfer travel).
+// Puzzle sequence: first set shuttle_shift_frac = 1.0 (Ground Bay 1 shifts left into open Bay 0),
+// then set lift_elevation_frac = 1.0 (Upper Bay 1 lowers cleanly into vacated Ground Bay 1).
+shuttle_shift_frac = 0.0;      // Ground Bay 1 lateral shift into Bay 0 (0 = home Bay 1, 1 = shifted to Bay 0)
+lift_elevation_frac = 0.0;     // Upper Bay 1 vertical descent preview (0 = raised, 1 = lowered into vacated Bay 1)
+show_reference_vehicles = true;
+visual_detail = 24;

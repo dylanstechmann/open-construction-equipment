@@ -66,6 +66,8 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/maintenance/ctl01",
             "share/open-construction-equipment/maintenance/ctl01/procedures",
             "share/open-construction-equipment/hardware/ctl01/bom",
+            "share/open-construction-equipment/hardware/mpg01/bom",
+            "share/open-construction-equipment/hardware/catalog",
         )
         self.assertEqual(set(data_files), set(expected_sections))
         resolved_count = 0
@@ -125,7 +127,7 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, r"0 docs/"):
                 smoke.check_wheel_archive(poisoned_docs, ROOT)
 
-    def test_simulated_wheel_package_runs_all_29_commands_and_fails_closed_on_fab_readiness(self):
+    def test_simulated_wheel_package_runs_all_32_commands_and_fails_closed_on_fab_readiness(self):
         smoke = _load_wheel_smoke()
         with tempfile.TemporaryDirectory(prefix="oce-sim-wheel-") as directory:
             base = Path(directory)
@@ -157,6 +159,7 @@ class PackagingTests(unittest.TestCase):
                     ["analyze", "--case", "lc003", "--json"],
                     ["analyze", "--case", "hydraulic", "--json"],
                     ["analyze", "--case", "electrical-thermal", "--json"],
+                    ["analyze", "--case", "mpg001", "--json"],
                     ["bunker", "--json"],
                     ["bunker", "--multilevel", "--json"],
                     ["bunker", "--gate-evidence-ledger", "--json"],
@@ -184,6 +187,10 @@ class PackagingTests(unittest.TestCase):
                     ["workshop-gantt-v1", "--json"],
                     ["emit-settlement-007", "--json"],
                     ["workshop-campaign-bom-v1", "--json"],
+                    ["catalog", "--json"],
+                    ["catalog", "--kit", "OCE-CTL-01*1", "OCE-MPG-01:APP-MPG-COMPACT-2L3B*2", "--json"],
+                    ["showroom-export", "--json"],
+                    ["mpg-analyze", "--json"],
                 )
                 for args in wheel_commands:
                     with self.subTest(command=args):

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 import csv
 import hashlib
 import io
@@ -40,6 +41,25 @@ from .cap_inc_fab_plan_v2 import (
 )
 from .config import ConfigError, load_json, load_mission_config, load_simulation_config, parse_json_text
 from .economics import compare_pathways, economics_result_json, load_economics_input
+from .equipment_catalog import (
+    CATALOG_DATABASE_REL,
+    SHOWROOM_ARTIFACT_SPECS,
+    _build_all_showroom_payloads,
+    _collect_showroom_instances,
+    _primitive_aabb,
+    build_equipment_catalog_report,
+    catalog_report_json,
+    load_equipment_database,
+    parse_kit_spec,
+    plan_equipment_kit,
+    resolve_application_part_usages,
+)
+from .mpg_mechanics import (
+    MPG_INPUT_REL,
+    calculate_mpg_mechanics,
+    load_mpg_mechanics_input,
+    mpg_mechanics_result_json,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -433,6 +453,8 @@ def _validate_new_schema_envelopes(
         ("analysis-elc001-input.schema.json", "examples/analysis/synthetic-elc001.json"),
         ("explorer-bundle.schema.json", "docs/data/explorer-bundle.json"),
         ("portfolio-summary.schema.json", "docs/data/portfolio-summary.json"),
+        ("equipment-database.schema.json", CATALOG_DATABASE_REL),
+        ("mpg-mechanics-input.schema.json", MPG_INPUT_REL),
     )
     for schema_name, example_name in pairs:
         schema = read_cached_json(root / "schemas" / schema_name)
@@ -472,6 +494,9 @@ def _validate_new_schema_envelopes(
         ("analysis-lc003-result.schema.json", "analysis-lc003"),
         ("analysis-hyd001-result.schema.json", "analysis-hydraulic"),
         ("analysis-elc001-result.schema.json", "analysis-electrical-thermal"),
+        ("mpg-mechanics-result.schema.json", "mpg-mechanics"),
+        ("showroom-export-result.schema.json", "showroom-export"),
+        ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
     for schema_name, output_key in exact_output_schemas:
         out_schema = read_cached_json(root / "schemas" / schema_name)
@@ -483,6 +508,16 @@ def _validate_new_schema_envelopes(
             or set(out_schema.get("properties", ())) != set(payload)
         ):
             raise ConfigError(f"{schema_name} top-level envelope does not match {output_key} output")
+    cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
+    if cat_out_schema.get("additionalProperties") is not False:
+        raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
+    for output_key in ("equipment-catalog", "equipment-catalog-kit"):
+        payload = outputs.get(output_key)
+        if payload is not None and (
+            not set(payload).issubset(cat_out_schema.get("properties", {}))
+            or not set(cat_out_schema.get("required", ())).issubset(payload)
+        ):
+            raise ConfigError(f"equipment-catalog-report.schema.json top-level envelope does not match {output_key} output")
     geo_out_schema = read_cached_json(root / "schemas/geohazard-result.schema.json")
     if geo_out_schema.get("additionalProperties") is not False:
         raise ConfigError("geohazard-result.schema.json must reject additional properties")
@@ -495,12 +530,263 @@ def _validate_new_schema_envelopes(
             raise ConfigError(f"geohazard-result.schema.json top-level envelope does not match {output_key} output")
 
 
-def _validate_tracked_openscad(root: Path) -> None:
-    sources = sorted((root / "hardware/ctl01/cad").glob("*.scad")) + sorted(
-        (root / "projects/bunker01/cad").glob("*.scad")
+def _validate_mpg01_registers(root: Path, mpg_model: Any) -> None:
+    """Source-only check: verify hardware/mpg01/ registers, IF-MPG-* definitions, cross-links, and AN-MPG-001A traces."""
+    design_inputs = load_json(root / "hardware/mpg01/design-inputs.json")
+    _validate_design_inputs(design_inputs)
+    design_ids = {item["id"] for item in design_inputs["parameters"]}
+    ic_text = (root / "hardware/mpg01/interface-control.md").read_text(encoding="utf-8")
+    defined_if_ids = set(re.findall(r"\|\s*(IF-MPG-[A-Z]+-\d{3})\s*\|", ic_text))
+    if len(defined_if_ids) < 9:
+        raise ConfigError(
+            f"hardware/mpg01/interface-control.md expected at least 9 IF-MPG-* definitions, found {len(defined_if_ids)}"
+        )
+
+    with (root / "hardware/mpg01/system-breakdown.csv").open(newline="", encoding="utf-8") as handle:
+        sb_rows = list(csv.DictReader(handle, strict=True))
+    referenced_if_ids: set[str] = set()
+    for row in sb_rows:
+        if "key_interfaces" not in row:
+            raise ConfigError("hardware/mpg01/system-breakdown.csv missing key_interfaces column")
+        referenced_if_ids.update(re.findall(r"IF-MPG-[A-Z]+-\d{3}", row["key_interfaces"]))
+    if not referenced_if_ids:
+        raise ConfigError("hardware/mpg01/system-breakdown.csv references zero IF-MPG-* IDs")
+    missing_if = referenced_if_ids - defined_if_ids
+    if missing_if:
+        raise ConfigError(f"hardware/mpg01/interface-control.md missing IF-MPG IDs: {', '.join(sorted(missing_if))}")
+
+    def read_csv_rows(rel: str) -> list[dict[str, str]]:
+        with (root / rel).open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle, strict=True))
+        if not rows:
+            raise ConfigError(f"{rel} must contain at least one row")
+        return rows
+
+    hazard_rows = read_csv_rows("hardware/mpg01/safety/hazard-register.csv")
+    safety_rows = read_csv_rows("hardware/mpg01/safety/safety-requirements.csv")
+    lc_rows = read_csv_rows("hardware/mpg01/mechanical/load-case-register.csv")
+
+    hazard_ids = {r["hazard_id"] for r in hazard_rows}
+    safety_ids = {r["requirement_id"] for r in safety_rows}
+    lc_ids = {r["load_case_id"] for r in lc_rows}
+
+    for hrow in hazard_rows:
+        for req_id in re.findall(r"SR-MPG-\d{3}", hrow.get("linked_requirements", "")):
+            if req_id not in safety_ids:
+                raise ConfigError(f"hazard-register.csv {hrow['hazard_id']} references unknown requirement: {req_id}")
+    for srow in safety_rows:
+        for hz_id in re.findall(r"HZ-MPG-\d{3}", srow.get("linked_hazards", "")):
+            if hz_id not in hazard_ids:
+                raise ConfigError(f"safety-requirements.csv {srow['requirement_id']} references unknown hazard: {hz_id}")
+
+    available = design_ids | defined_if_ids | hazard_ids | safety_ids | lc_ids
+    missing_traces = set(mpg_model.trace_ids) - available
+    if missing_traces:
+        raise ConfigError(f"AN-MPG-001A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_traces))}")
+
+
+def _aabb_overlap_3d(a: tuple[float, float, float, float, float, float], b: tuple[float, float, float, float, float, float], eps: float = 1e-4) -> bool:
+    return (
+        min(a[1], b[1]) - max(a[0], b[0]) > eps
+        and min(a[3], b[3]) - max(a[2], b[2]) > eps
+        and min(a[5], b[5]) - max(a[4], b[4]) > eps
     )
-    if len(sources) != 4:
-        raise ConfigError(f"expected four tracked OpenSCAD sources, found {len(sources)}")
+
+
+def _aabb_gap_3d(a: tuple[float, float, float, float, float, float], b: tuple[float, float, float, float, float, float]) -> float:
+    dx = max(0.0, a[0] - b[1], b[0] - a[1])
+    dy = max(0.0, a[2] - b[3], b[2] - a[3])
+    dz = max(0.0, a[4] - b[5], b[4] - a[5])
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+
+def _check_ground_rooted_bfs(
+    prims: list[dict[str, Any]],
+    aabbs: list[tuple[float, float, float, float, float, float]],
+    *,
+    tol_m: float,
+    label: str,
+) -> None:
+    roots = [idx for idx, box in enumerate(aabbs) if box[4] <= tol_m]
+    if not roots:
+        raise ConfigError(f"showroom geometry {label} has no grounded root primitive within {tol_m:.3f} m")
+    visited: set[int] = set(roots)
+    queue: deque[int] = deque(roots)
+    while queue:
+        cur = queue.popleft()
+        cur_box = aabbs[cur]
+        for nxt in range(len(prims)):
+            if nxt not in visited and _aabb_gap_3d(cur_box, aabbs[nxt]) <= tol_m:
+                visited.add(nxt)
+                queue.append(nxt)
+    if len(visited) != len(prims):
+        disconnected = sorted(prims[idx]["id"] for idx in range(len(prims)) if idx not in visited)
+        raise ConfigError(
+            f"disconnected 3D subassembly in {label} (tol={tol_m:.3f} m): {', '.join(disconnected)}"
+        )
+
+
+def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Verify ground-rooted 3D connectivity, zero static/animated overlaps, 100% variant BOM coverage, and export syntax."""
+    parts_by_id = {p["part_id"]: p for p in db["shared_parts"]}
+    prim_parts_by_eq: dict[str, set[str]] = {}
+    anim_samples = (0.0, 0.1, 0.225, 0.25, 0.4, 0.45, 0.5, 0.725, 0.75, 0.9, 1.0)
+    for eq in db["equipment"]:
+        eid = eq["equipment_id"]
+        prim_parts_by_eq[eid] = {p["part_id"] for p in eq["showroom_primitives"] if p.get("part_id")}
+        base_usages = {u["part_id"] for u in eq["part_usages"] if u["quantity"] > 0}
+        missing_base = sorted(base_usages - prim_parts_by_eq[eid])
+        if missing_base:
+            raise ConfigError(f"{eid}/default 3D geometry missing BOM part_ids: {', '.join(missing_base)}")
+
+        variants: list[tuple[str, list[dict[str, Any]]]] = [("default", eq["showroom_primitives"])]
+        for vname, vprims in eq.get("variant_overrides", {}).items():
+            variants.append((vname, vprims))
+        for vname, prims in variants:
+            aabbs = [_primitive_aabb(pr, 0.0) for pr in prims]
+            min_z = min(b[4] for b in aabbs)
+            if abs(min_z) > 1e-4:
+                raise ConfigError(f"showroom geometry {eid}/{vname} not grounded (min_z={min_z:.4f})")
+            for idx in range(len(prims)):
+                for jdx in range(idx + 1, len(prims)):
+                    if _aabb_overlap_3d(aabbs[idx], aabbs[jdx]):
+                        raise ConfigError(
+                            f"static 3D overlap in {eid}/{vname}: {prims[idx]['id']} vs {prims[jdx]['id']}"
+                        )
+            _check_ground_rooted_bfs(prims, aabbs, tol_m=0.003, label=f"{eid}/{vname} (static)")
+            if vname == "default":
+                dx = max(b[1] for b in aabbs) - min(b[0] for b in aabbs)
+                dy = max(b[3] for b in aabbs) - min(b[2] for b in aabbs)
+                dz = max(b[5] for b in aabbs)
+                dims = eq["dimensions_m"]
+                if (
+                    abs(dx - dims["length_m"]) > 0.55
+                    or abs(dy - dims["width_m"]) > 0.55
+                    or abs(dz - dims["height_m"]) > 0.55
+                ):
+                    raise ConfigError(
+                        f"3D envelope mismatch on {eid}: 3D=({dx:.2f},{dy:.2f},{dz:.2f}) "
+                        f"vs declared=({dims['length_m']:.2f},{dims['width_m']:.2f},{dims['height_m']:.2f})"
+                    )
+            has_motion = any(pr["motion_role"] != "static" for pr in prims)
+            if has_motion:
+                for cyc in anim_samples:
+                    anim_aabbs = [_primitive_aabb(pr, cyc) for pr in prims]
+                    for idx in range(len(prims)):
+                        for jdx in range(idx + 1, len(prims)):
+                            if _aabb_overlap_3d(anim_aabbs[idx], anim_aabbs[jdx]):
+                                raise ConfigError(
+                                    f"animated 3D overlap in {eid}/{vname} at cyc={cyc:.3f}: "
+                                    f"{prims[idx]['id']} vs {prims[jdx]['id']}"
+                                )
+                    _check_ground_rooted_bfs(
+                        prims, anim_aabbs, tol_m=0.008, label=f"{eid}/{vname} (cyc={cyc:.3f})"
+                    )
+
+        for app in eq["applications"]:
+            gv = app.get("geometry_variant_id")
+            vprims = eq["variant_overrides"][gv] if (gv and gv != "default") else eq["showroom_primitives"]
+            vpart_ids = {p["part_id"] for p in vprims if p.get("part_id")}
+            resolved = resolve_application_part_usages(eq, app["application_id"], parts_by_id)
+            req_pids = {u["part_id"] for u in resolved if u["quantity"] > 0}
+            missing_var = sorted(req_pids - vpart_ids)
+            if missing_var:
+                raise ConfigError(
+                    f"{eid}/{app['application_id']} ({gv or 'default'}) 3D geometry missing resolved BOM part_ids: "
+                    f"{', '.join(missing_var)}"
+                )
+            vz_max = max(_primitive_aabb(p, 0.0)[5] for p in vprims)
+            if abs(vz_max - app["height_m"]) > 0.35:
+                raise ConfigError(
+                    f"{eid}/{app['application_id']} height_m={app['height_m']:.2f} disagrees with 3D z_max={vz_max:.2f}"
+                )
+
+    for sp in report["interchangeability_matrix"]["shared_parts_index"]:
+        pid = sp["part_id"]
+        for user_eid in sp["used_by_equipment"]:
+            if pid not in prim_parts_by_eq.get(user_eid, set()):
+                raise ConfigError(
+                    f"multi-equipment shared part {pid} missing 3D visual coverage on {user_eid}"
+                )
+
+    mode, instances, layout = _collect_showroom_instances(db)
+    payloads = _build_all_showroom_payloads(instances, layout, mode, None, None)
+    obj_text = payloads["showroom.obj"]
+    stl_text = payloads["showroom.stl"]
+    gltf_text = payloads["showroom.gltf"]
+    kirimoto_text = payloads["kirimoto_cam_manifest.json"]
+    scad_text = payloads["showroom.scad"]
+    blender_text = payloads["showroom_blender.py"]
+    freecad_text = payloads["showroom_freecad.py"]
+    godot_tscn = payloads["showroom_godot.tscn"]
+    mockup_stl = payloads["cam_scale_mockup_mm.stl"]
+    uhmwpe_stl = payloads["cam_uhmwpe_guide_rail_mm.stl"]
+    plates_svg = payloads["cam_plate_flat_patterns.svg"]
+    plates_dxf = payloads["cam_plate_flat_patterns.dxf"]
+
+    if "mtllib showroom.mtl\n" not in obj_text:
+        raise ConfigError("showroom OBJ must reference showroom.mtl")
+    if not (stl_text.startswith("solid OCE_3D_Showroom\n") and stl_text.rstrip().endswith("endsolid OCE_3D_Showroom")):
+        raise ConfigError("showroom STL envelope markers missing")
+    if not (mockup_stl.startswith("solid OCE_CAM_Scale_Mockup_mm\n") and mockup_stl.rstrip().endswith("endsolid OCE_CAM_Scale_Mockup_mm")):
+        raise ConfigError("CAM scale mockup STL envelope markers missing")
+    if not (uhmwpe_stl.startswith("solid OCE_CAM_UHMWPE_Guide_Rail_mm\n") and uhmwpe_stl.rstrip().endswith("endsolid OCE_CAM_UHMWPE_Guide_Rail_mm")):
+        raise ConfigError("CAM UHMWPE guide rail STL envelope markers missing")
+    ET.fromstring(plates_svg)
+    if "http://" in plates_svg or "https://" in plates_svg:
+        raise ConfigError("CAM plate flat patterns SVG must contain zero external URLs")
+    if not (plates_dxf.startswith("999\n") and plates_dxf.rstrip().endswith("EOF") and "ENTITIES" in plates_dxf):
+        raise ConfigError("CAM plate flat patterns DXF envelope markers missing")
+    gltf_doc = parse_json_text(gltf_text, "showroom.gltf")
+    if gltf_doc.get("asset", {}).get("version") != "2.0" or not gltf_doc.get("animations"):
+        raise ConfigError("showroom glTF 2.0 asset version or animation missing")
+    kirimoto_doc = parse_json_text(kirimoto_text, "kirimoto_cam_manifest.json")
+    compile(blender_text, "showroom_blender.py", "exec")
+    compile(freecad_text, "showroom_freecad.py", "exec")
+    for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
+        if scad_text.count(opening) != scad_text.count(closing):
+            raise ConfigError("showroom OpenSCAD delimiters unbalanced")
+    if "WorldEnvironment" not in godot_tscn or "ProceduralSkyMaterial" not in godot_tscn:
+        raise ConfigError("showroom Godot 4 scene missing WorldEnvironment/ProceduralSkyMaterial")
+
+    artifacts = [
+        {
+            "filename": fname,
+            "media_type": mtype,
+            "size_bytes": len(raw := payloads[fname].encode("ascii")),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        for fname, mtype in SHOWROOM_ARTIFACT_SPECS
+    ]
+    return (
+        {
+            "schema": "open-construction-equipment/showroom-export/1",
+            "schema_version": "1.0.0",
+            "status": "SIMULATED_UNREVIEWED",
+            "mode": mode,
+            "equipment_id": None,
+            "application_id": None,
+            "included_equipment_ids": [inst["equipment_id"] for inst in instances],
+            "primitive_count": sum(len(inst["primitives"]) for inst in instances),
+            "external_tool_execution_performed": False,
+            "simulation_only": True,
+            "physical_validation_performed": False,
+            "fabrication_release": False,
+            "artifacts": artifacts,
+            "notice": "CONCEPT ONLY (SIMULATED_UNREVIEWED): In-memory validation envelope.",
+        },
+        kirimoto_doc,
+    )
+
+
+def _validate_tracked_openscad(root: Path) -> None:
+    sources = (
+        sorted((root / "hardware/ctl01/cad").glob("*.scad"))
+        + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
+        + sorted((root / "projects/bunker01/cad").glob("*.scad"))
+    )
+    if len(sources) != 6:
+        raise ConfigError(f"expected six tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -529,7 +815,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 provenance_attribution[path] = _false_owner_attribution(raw_text)
             value = parse_json_text(raw_text, path)
             parsed_json[path] = value
-            if path == root / "hardware/ctl01/design-inputs.json":
+            if path in (root / "hardware/ctl01/design-inputs.json", root / "hardware/mpg01/design-inputs.json"):
                 _validate_design_inputs(value)
         except (ConfigError, OSError, ValueError) as exc:
             errors.append(f"{path.relative_to(root)}: {exc}")
@@ -1181,6 +1467,51 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         workshop_campaign_bom_v1_checked = 1
     except (ConfigError, OperationsV7Error, OSError, ValueError, OverflowError) as exc:
         errors.append(f"settlement-007 workshop-campaign-bom-v1: {exc}")
+    equipment_catalog_checked = 0
+    equipment_catalog_db = None
+    equipment_catalog_report = None
+    try:
+        equipment_catalog_db = load_equipment_database(root / CATALOG_DATABASE_REL)
+        equipment_catalog_report = build_equipment_catalog_report(equipment_catalog_db)
+        cat_text = catalog_report_json(equipment_catalog_report)
+        if full_repository and cat_text != catalog_report_json(build_equipment_catalog_report(equipment_catalog_db)):
+            raise ConfigError("equipment catalog report generation is not deterministic")
+        if full_repository:
+            for eq in equipment_catalog_db["equipment"]:
+                for ref in eq["source_refs"]:
+                    if not (root / ref).is_file():
+                        raise ConfigError(f"equipment catalog {eq['equipment_id']} references missing file: {ref}")
+            v050_outputs["equipment-catalog"] = parse_json_text(cat_text, "equipment-catalog-report")
+            kit_report = dict(equipment_catalog_report)
+            kit_report["kit_consolidation_plan"] = plan_equipment_kit(
+                equipment_catalog_db,
+                [parse_kit_spec("OCE-MPG-01:APP-MPG-COMPACT-2L3B"), parse_kit_spec("OCE-CTL-01")],
+            )
+            v050_outputs["equipment-catalog-kit"] = parse_json_text(
+                catalog_report_json(kit_report), "equipment-catalog-kit-report"
+            )
+            sr_envelope, km_manifest = _validate_showroom_in_memory(
+                equipment_catalog_db, equipment_catalog_report
+            )
+            v050_outputs["showroom-export"] = sr_envelope
+            v050_outputs["kirimoto-cam-manifest"] = km_manifest
+        equipment_catalog_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"equipment catalog: {exc}")
+    mpg_mechanics_checked = 0
+    mpg_mechanics_result = None
+    try:
+        mpg_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_mechanics_result = calculate_mpg_mechanics(mpg_model)
+        mpg_text = mpg_mechanics_result_json(mpg_mechanics_result)
+        if full_repository and mpg_text != mpg_mechanics_result_json(calculate_mpg_mechanics(mpg_model)):
+            raise ConfigError("AN-MPG-001A calculation is not deterministic")
+        if full_repository:
+            _validate_mpg01_registers(root, mpg_model)
+            v050_outputs["mpg-mechanics"] = parse_json_text(mpg_text, "mpg-mechanics-result")
+        mpg_mechanics_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"MPG-01 mechanics analysis: {exc}")
     fabrication_readiness_checked = 0
     explorer_artifacts_checked = 0
     portfolio_summary_checked = 0
@@ -1230,6 +1561,9 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 "bunker_registers": bunker_registers,
                 "readiness": expected_readiness,
                 "workshop_campaign_bom": wcb_v1_doc,
+                "equipment_database": equipment_catalog_db,
+                "equipment_catalog_report": equipment_catalog_report,
+                "mpg_mechanics": mpg_mechanics_result,
             }
             _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
             explorer_only_mismatches = [
@@ -1249,6 +1583,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             errors.append(f"offline explorer/portfolio summary: {exc}")
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
+        read_bom(root / "hardware/mpg01/bom/mpg01-bom.csv")
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
@@ -1305,6 +1640,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "workshopGanttV1Checked": workshop_gantt_v1_checked,
         "settlement007Checked": settlement_007_checked,
         "workshopCampaignBomV1Checked": workshop_campaign_bom_v1_checked,
+        "equipmentCatalogChecked": equipment_catalog_checked,
+        "mpgMechanicsChecked": mpg_mechanics_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
         "portfolioSummaryChecked": portfolio_summary_checked,

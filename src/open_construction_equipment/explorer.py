@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import tempfile
 import tomllib
 from typing import Any
 
@@ -30,6 +32,17 @@ from .bunker import (
 )
 from .config import ConfigError, load_json
 from .economics import compare_pathways, economics_result_json, load_economics_input
+from .equipment_catalog import (
+    CATALOG_DATABASE_REL,
+    SHOWROOM_ARTIFACT_FILENAMES,
+    build_equipment_catalog_report,
+    load_equipment_database,
+)
+from .mpg_mechanics import (
+    MPG_INPUT_REL,
+    calculate_mpg_mechanics,
+    load_mpg_mechanics_input,
+)
 from .engineering import calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     ANALYSIS_CASE_SPECS,
@@ -70,11 +83,17 @@ _REQUIRED_SOURCE_FILES = (
     "pyproject.toml",
     "hardware/ctl01/cad/ctl01_concept.scad",
     "hardware/ctl01/cad/parameters.scad",
+    "hardware/mpg01/cad/mpg01_concept.scad",
+    "hardware/mpg01/cad/parameters.scad",
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
+    "hardware/catalog/equipment-database.json",
+    "examples/analysis/synthetic-mpg001.json",
     "examples/fabrication-readiness/readiness.json",
 )
 _PINNED_REPO_ARTIFACTS = (
+    "hardware/catalog/equipment-database.json",
+    "examples/analysis/synthetic-mpg001.json",
     "examples/fabrication-readiness/readiness.json",
     "examples/settlement-001/contribution.json",
     "examples/settlement-002/contribution.json",
@@ -187,6 +206,16 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             energy_thermal_overlay_path=root / "examples/settlement-007/hub/energy-thermal-overlay.csv",
         )
 
+    eq_db = cache.get("equipment_database")
+    if eq_db is None:
+        eq_db = load_equipment_database(root / CATALOG_DATABASE_REL)
+    eq_report = cache.get("equipment_catalog_report")
+    if eq_report is None:
+        eq_report = build_equipment_catalog_report(eq_db)
+    mpg_mech = cache.get("mpg_mechanics")
+    if mpg_mech is None:
+        mpg_mech = calculate_mpg_mechanics(load_mpg_mechanics_input(root / MPG_INPUT_REL))
+
     return {
         "analyses": analyses,
         "physics": physics,
@@ -196,6 +225,9 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "bunker_registers": bunker_registers,
         "readiness": readiness,
         "workshop_campaign_bom": wcb,
+        "equipment_database": eq_db,
+        "equipment_catalog_report": eq_report,
+        "mpg_mechanics": mpg_mech,
     }
 
 
@@ -212,8 +244,10 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
             for matched in root.glob(pattern):
                 if matched.is_file() and matched.suffix.lower() == ".scad":
                     scad_in_wheel += 1
-    tracked_scad = sorted((root / "hardware/ctl01/cad").glob("*.scad")) + sorted(
-        (root / "projects/bunker01/cad").glob("*.scad")
+    tracked_scad = (
+        sorted((root / "hardware/ctl01/cad").glob("*.scad"))
+        + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
+        + sorted((root / "projects/bunker01/cad").glob("*.scad"))
     )
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
     strict_schemas = 0
@@ -391,6 +425,17 @@ def build_explorer_bundle(
     bunker = data["bunker_result"]
     readiness = data["readiness"]
     wcb = data["workshop_campaign_bom"]
+    eq_db = data["equipment_database"]
+    eq_report = data["equipment_catalog_report"]
+    mpg_mech = data["mpg_mechanics"]
+
+    showroom_geometries = {
+        eq["equipment_id"]: {
+            "default": eq["showroom_primitives"],
+            "variants": eq.get("variant_overrides", {}),
+        }
+        for eq in eq_db["equipment"]
+    }
 
     # Extract affine cost coefficients per pathway from zero-hour / evaluated lines for
     # clearly labeled CLIENT_PREVIEW_UNREVIEWED interactive slider previews.
@@ -405,6 +450,7 @@ def build_explorer_bundle(
     lc1_in = analyses["lc001"]["normalizedInput"]["inputs"]
     lc2_in = analyses["lc002"]["normalizedInput"]["inputs"]
     elc_in = analyses["electrical-thermal"]["normalizedInput"]["inputs"]
+    mpg_in = mpg_mech["normalizedInput"]
 
     bunker_energy = bunker["constructionEnergy"]
     unknown_pkg_count = sum(1 for row in bunker_energy["workPackages"] if row["estimateStatus"] == "UNKNOWN")
@@ -632,6 +678,30 @@ def build_explorer_bundle(
                 ],
             },
         },
+        "equipment_catalog": {
+            "status": eq_report["status"],
+            "currency": eq_report["currency"],
+            "quotes_obtained": eq_report["quotes_obtained"],
+            "commercial_distribution_in_scope": eq_report["commercial_distribution_in_scope"],
+            "research_scope_boundary": eq_report["research_scope_boundary"],
+            "counts": eq_report["counts"],
+            "tooling_catalog": eq_report["tooling_catalog"],
+            "equipment_summaries": eq_report["equipment_summaries"],
+            "interchangeability_matrix": eq_report["interchangeability_matrix"],
+            "engineering_planners": eq_report["engineering_planners"],
+            "showroom_layout": eq_report["showroom_layout"],
+        },
+        "showroom_geometries": showroom_geometries,
+        "mpg_mechanics": {
+            "analysis_id": mpg_mech["analysisId"],
+            "platform": mpg_mech["platform"],
+            "acceptance_status": mpg_mech["acceptanceStatus"],
+            "review_status": mpg_mech["reviewStatus"],
+            "physical_validation_performed": mpg_mech["physicalValidationPerformed"],
+            "commercial_distribution_in_scope": mpg_mech["commercialDistributionInScope"],
+            "input_sha256": mpg_mech["inputSha256"],
+            "results": mpg_mech["results"],
+        },
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -670,6 +740,53 @@ def build_explorer_bundle(
                 "currency": economics["currency"],
                 "affine": econ_affine,
             },
+            "mpg001": {
+                "vehicle_mass_kg": mpg_in["maxVehicleMass_kg"],
+                "pallet_mass_kg": mpg_in["palletSteelMass_kg"],
+                "dynamic_factor": mpg_in["dynamicLiftFactor"],
+                "eccentric_factor": mpg_in["eccentricLoadFactor"],
+                "lift_speed_mps": mpg_in["liftVelocity_mps"],
+                "lift_stroke_m": mpg_in["liftStroke_m"],
+                "reeving_ratio": mpg_in["reevingRatio"],
+                "reeving_sheave_eff": mpg_in["reevingSheaveEfficiency"],
+                "cylinder_bore_mm": round(mpg_in["cylinderBore_m"] * 1000.0, 3),
+                "cylinder_rod_mm": round(mpg_in["cylinderRodDiameter_m"] * 1000.0, 3),
+                "cylinder_dead_length_m": mpg_in["cylinderDeadLength_m"],
+                "cylinder_count": mpg_in["cylinderCountPerBay"],
+                "motor_eff": mpg_in["electricMotorEfficiency"],
+                "hyd_circuit_eff": mpg_in["hydraulicCircuitEfficiency"],
+                "chain_eff": mpg_in["sprocketAndGuideEfficiency"],
+                "chain_gearmotor_eff": mpg_in["gearMotorEfficiency"],
+                "chain_strand_count": mpg_in["hoistChainsPerBay"],
+                "steel_modulus_pa": mpg_in["steelYoungsModulus_Pa"],
+                "uhmwpe_mu": mpg_in["uhmwpeFrictionCoeff"],
+                "shuttle_pitch_m": mpg_in["bayShiftDistance_m"],
+                "shuttle_speed_mps": mpg_in["shuttleVelocity_mps"],
+                "shuttle_accel_mps2": mpg_in["shuttleAcceleration_mps2"],
+                "shuttle_eff": mpg_in["shuttleDriveEfficiency"],
+                "column_outer_mm": round(mpg_in["columnOuterWidth_m"] * 1000.0, 2),
+                "column_wall_mm": round(mpg_in["columnWallThickness_m"] * 1000.0, 2),
+                "column_height_m": mpg_in["columnUnbracedHeight_m"],
+                "tower_outer_mm": round(mpg_in["towerOuterWidth_m"] * 1000.0, 2),
+                "tower_wall_mm": round(mpg_in["towerWallThickness_m"] * 1000.0, 2),
+                "tower_height_m": mpg_in["towerHeight_m"],
+                "base_shop_hours_h": mpg_in["baseSingleUnitShopHours_h"],
+                "daily_cycles_per_bay": mpg_in["cyclesPerDay"],
+                "shared_hpu_bay_count": mpg_in["activeLiftingBaysSharingHpu"],
+                "hpu_motor_ceiling_w": mpg_in["hpuNominalRating_W"],
+                "column_yield_pa": mpg_in["steelYieldStrength_Pa"],
+                "wire_rope_eff": mpg_in["winchDrumEfficiency"],
+                "wire_rope_gear_eff": mpg_in["winchGearMotorEfficiency"],
+                "wire_rope_count": mpg_in["wireRopesPerBay"],
+                "screw_lead_m": mpg_in["screwLead_m"],
+                "screw_mean_d_m": mpg_in["screwMeanDiameter_m"],
+                "screw_mu": mpg_in["screwThreadFrictionCoeff"],
+                "screw_gear_eff": mpg_in["screwGearMotorEfficiency"],
+                "screw_count": mpg_in["screwJacksPerBay"],
+                "seal_life_km": mpg_in["sealReplacementStroke_km"],
+                "fluid_life_h": mpg_in["fluidChangeInterval_h"],
+                "fluid_calendar_cap_yr": mpg_in["fluidCalendarOxidationCap_yr"],
+            },
         },
     }
     text = canonical_ascii_json(bundle)
@@ -677,16 +794,3622 @@ def build_explorer_bundle(
     return bundle
 
 
+def _showroom_css() -> str:
+    return """    .sr-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: end;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .sr-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-inline-size: min(165px, 100%);
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 180px;
+    }
+    .sr-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .sr-select, .sr-qty {
+      min-block-size: 38px;
+      padding: 0.35rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .sr-qty {
+      width: 4.5rem;
+      min-inline-size: 68px;
+      font-family: var(--mono);
+    }
+    .sr-mode-group, .sr-cam-bar, .sr-chip-bar, .sr-export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .sr-btn-sec {
+      appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-block-size: 36px;
+      padding: 0.35rem 0.7rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .sr-btn-sec:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .sr-btn-sec[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .sr-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+      gap: 0.95rem;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    .sr-stage-grid > * {
+      min-width: 0;
+    }
+    @media (max-width: 920px) {
+      .sr-stage-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .sr-figure {
+      margin: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.65rem;
+    }
+    .sr-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d1520;
+    }
+    .sr-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    .sr-canvas:active {
+      cursor: grabbing;
+    }
+    .sr-canvas-hud {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .sr-figcaption {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .sr-inspector {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 0.95rem;
+      font-size: 0.88rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      container-type: inline-size;
+    }
+    .sr-inspector h3 {
+      margin-top: 0;
+    }
+    .sr-inspector .card,
+    .sr-inspector .table-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .sr-inspector .table-wrap {
+      overflow-x: auto;
+      max-block-size: none;
+      container-type: inline-size;
+    }
+    .sr-inspector pre,
+    .sr-inspector code,
+    .sr-inspector .sr-code,
+    .sr-inspector table {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sr-inspector .table-wrap table {
+      font-size: 0.78rem;
+      overflow-wrap: normal;
+    }
+    .sr-inspector .table-wrap caption {
+      padding: 0.4rem 0.5rem 0.25rem;
+      margin-bottom: 0;
+    }
+    .sr-inspector .table-wrap th,
+    .sr-inspector .table-wrap td {
+      padding: 0.35rem 0.45rem;
+    }
+    .sr-inspector .table-wrap thead th,
+    .sr-inspector .table-wrap td {
+      white-space: nowrap;
+    }
+    .sr-inspector .table-wrap tbody th {
+      min-inline-size: 135px;
+      overflow-wrap: break-word;
+    }
+    @container (max-width: 540px) {
+      .sr-inspector .table-wrap table,
+      .sr-inspector .table-wrap tbody,
+      .sr-inspector .table-wrap tr,
+      .sr-inspector .table-wrap th,
+      .sr-inspector .table-wrap td {
+        display: block;
+        width: 100%;
+        min-inline-size: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .sr-inspector .table-wrap caption {
+        display: block;
+      }
+      .sr-inspector .table-wrap thead {
+        display: none;
+      }
+      .sr-inspector .table-wrap tbody tr {
+        border-top: 1px solid var(--border);
+        padding: 0.35rem 0.5rem;
+      }
+      .sr-inspector .table-wrap tbody th {
+        border: 0;
+        padding: 0.1rem 0 0.25rem;
+        background: transparent;
+        font-family: var(--sans);
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+      .sr-inspector .table-wrap tbody td {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.15rem 0.5rem;
+        border: 0;
+        padding: 0.12rem 0;
+      }
+      .sr-inspector .table-wrap tbody td::before {
+        content: attr(data-label);
+        font-family: var(--sans);
+        font-weight: 600;
+        color: var(--muted);
+        flex: 0 0 auto;
+      }
+    }
+    .sr-kv {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      gap: 0.25rem 0.65rem;
+      margin: 0.5rem 0 0.75rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    @container (max-width: 270px) {
+      .sr-kv {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sr-kv dt {
+        margin-top: 0.2rem;
+      }
+    }
+    .sr-kv dt {
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sr-kv dd {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sr-code {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .sr-kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: 0.5rem;
+      margin: 0.65rem 0 0.85rem;
+    }
+    .sr-kit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: start;
+      gap: 0.4rem;
+      padding: 0.45rem 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      min-width: 0;
+    }
+    .sr-kit-name {
+      flex: 1 1 100%;
+      min-width: 0;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .sr-kit-variant {
+      flex: 1 1 100%;
+      min-block-size: 32px;
+      font-size: 0.78rem;
+    }
+    .table-wrap {
+      overflow: auto;
+      max-block-size: min(520px, 75vh);
+      margin: 0.75rem 0 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-wrap: normal;
+    }
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+"""
+
+
+def _showroom_and_catalog_js() -> str:
+    return r"""      var SHOWROOM_STATE = {
+        mode: "collective",
+        equipmentId: "OCE-MPG-01",
+        applicationId: "APP-MPG-COMPACT-2L3B",
+        highlightPartId: "",
+        explodeFrac: 0.0,
+        cycleFrac: 0.0,
+        showWireframe: false,
+        showClearance: false,
+        showVehicles: true,
+        showDimensions: false,
+        animating: false,
+        animHandle: null,
+        animLastTs: null,
+        selectedHit: null,
+        rendererBackend: "2D-Fallback",
+        cam: { yaw: 0.68, pitch: 0.46, dist: 27.0, target: [0, 0, 1.5] }
+      };
+      var SHOWROOM_API = null;
+      var TAB_ACTIVATOR = null;
+
+      function srgbToLinear(c) {
+        return c <= 0.04045 ? (c / 12.92) : Math.pow((c + 0.055) / 1.055, 2.4);
+      }
+
+      function bytesToBase64(u8) {
+        var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        var out = "";
+        var i = 0;
+        var len = u8.length;
+        while (i < len) {
+          var b0 = u8[i++];
+          var has1 = i < len;
+          var b1 = has1 ? u8[i++] : 0;
+          var has2 = i < len;
+          var b2 = has2 ? u8[i++] : 0;
+          var triple = (b0 << 16) | (b1 << 8) | b2;
+          out += chars[(triple >> 18) & 63];
+          out += chars[(triple >> 12) & 63];
+          out += has1 ? chars[(triple >> 6) & 63] : "=";
+          out += has2 ? chars[triple & 63] : "=";
+        }
+        return out;
+      }
+
+      function hexToRgb(hex) {
+        var clean = String(hex || "#64748b").replace("#", "");
+        if (clean.length === 3) {
+          clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        }
+        var r = parseInt(clean.slice(0, 2), 16);
+        var g = parseInt(clean.slice(2, 4), 16);
+        var b = parseInt(clean.slice(4, 6), 16);
+        return [
+          Number.isNaN(r) ? 100 : r,
+          Number.isNaN(g) ? 116 : g,
+          Number.isNaN(b) ? 139 : b
+        ];
+      }
+
+      function shadeColor(rgb, factor, alpha) {
+        var r = Math.max(0, Math.min(255, Math.round(rgb[0] * factor)));
+        var g = Math.max(0, Math.min(255, Math.round(rgb[1] * factor)));
+        var b = Math.max(0, Math.min(255, Math.round(rgb[2] * factor)));
+        return alpha !== undefined && alpha < 0.999
+          ? "rgba(" + r + "," + g + "," + b + "," + alpha.toFixed(2) + ")"
+          : "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function mat3Mul(a, b) {
+        var out = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (var i = 0; i < 3; i++) {
+          for (var j = 0; j < 3; j++) {
+            out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+          }
+        }
+        return out;
+      }
+
+      function mat3Vec(m, v) {
+        return [
+          m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+          m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+          m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
+        ];
+      }
+
+      function mat3TransposeVec(m, v) {
+        return [
+          m[0][0] * v[0] + m[1][0] * v[1] + m[2][0] * v[2],
+          m[0][1] * v[0] + m[1][1] * v[1] + m[2][1] * v[2],
+          m[0][2] * v[0] + m[1][2] * v[1] + m[2][2] * v[2]
+        ];
+      }
+
+      function orientationMatrixZUp(axis, rotDeg) {
+        var r = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        if (axis === "x") {
+          r = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
+        } else if (axis === "y") {
+          r = [[1, 0, 0], [0, 0, -1], [0, 1, 0]];
+        }
+        var d = rotDeg || [0, 0, 0];
+        var rx = (d[0] || 0) * Math.PI / 180.0;
+        var ry = (d[1] || 0) * Math.PI / 180.0;
+        var rz = (d[2] || 0) * Math.PI / 180.0;
+        if (Math.abs(rx) > 1e-9 || Math.abs(ry) > 1e-9 || Math.abs(rz) > 1e-9) {
+          var cx = Math.cos(rx), sx = Math.sin(rx);
+          var cy = Math.cos(ry), sy = Math.sin(ry);
+          var cz = Math.cos(rz), sz = Math.sin(rz);
+          var mx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]];
+          var my = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]];
+          var mz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]];
+          r = mat3Mul(mat3Mul(mz, mat3Mul(my, mx)), r);
+        }
+        return r;
+      }
+
+      function defaultMotionDeltaZUp(pr) {
+        if (pr.motion_delta_m) { return pr.motion_delta_m; }
+        if (pr.motion_role === "shuttle") { return [-2.6, 0, 0]; }
+        if (pr.motion_role === "lift") { return [0, 0, -2.05]; }
+        if (pr.motion_role === "arm") { return [0, 0, 0.25]; }
+        return [0, 0, 0];
+      }
+
+      function motionPhaseJs(role, cyc) {
+        var c = Math.max(0.0, Math.min(1.0, cyc || 0.0));
+        if (role === "shuttle") {
+          if (c <= 0.25) { return c / 0.25; }
+          if (c <= 0.75) { return 1.0; }
+          return (1.0 - c) / 0.25;
+        }
+        if (role === "lift") {
+          if (c <= 0.25) { return 0.0; }
+          if (c <= 0.50) { return (c - 0.25) / 0.25; }
+          if (c <= 0.75) { return (0.75 - c) / 0.25; }
+          return 0.0;
+        }
+        if (role === "arm") {
+          return Math.sin(c * Math.PI);
+        }
+        return 0.0;
+      }
+
+      function computePrimitiveWorld(inst, pr, explode, meanZ, cyc) {
+        var lx = pr.center_m[0], ly = pr.center_m[1], lz = pr.center_m[2];
+        var md = defaultMotionDeltaZUp(pr);
+        var role = pr.motion_role || "static";
+        if (role === "shuttle" || role === "lift" || role === "arm") {
+          var ph = motionPhaseJs(role, cyc);
+          lx += ph * md[0];
+          ly += ph * md[1];
+          lz += ph * md[2];
+        }
+        if (explode > 0.001) {
+          lx += lx * explode * 0.42;
+          ly += ly * explode * 0.42;
+          lz += (lz - meanZ) * explode * 0.52 + explode * 0.35;
+        }
+        var rot = orientationMatrixZUp(pr.axis || "z", pr.rot_deg || [0, 0, 0]);
+        if (role === "wheel" && cyc > 1e-6) {
+          var ang = cyc * 2.0 * Math.PI;
+          var ca = Math.cos(ang), sa = Math.sin(ang);
+          rot = mat3Mul(rot, [[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]);
+        }
+        var s = pr.size_m;
+        return {
+          center: [inst.origin[0] + lx, inst.origin[1] + ly, inst.origin[2] + lz],
+          rot: rot,
+          dims: [s[0], s[1], s[2]]
+        };
+      }
+
+      function clipPolyNear(camPts, zNear) {
+        if (!camPts || camPts.length < 3) { return []; }
+        var out = [];
+        var prev = camPts[camPts.length - 1];
+        var prevIn = prev[2] >= zNear;
+        for (var i = 0; i < camPts.length; i++) {
+          var curr = camPts[i];
+          var currIn = curr[2] >= zNear;
+          if (currIn !== prevIn) {
+            var denom = curr[2] - prev[2];
+            var t = Math.abs(denom) > 1e-9 ? (zNear - prev[2]) / denom : 0.5;
+            out.push([
+              prev[0] + t * (curr[0] - prev[0]),
+              prev[1] + t * (curr[1] - prev[1]),
+              zNear
+            ]);
+          }
+          if (currIn) { out.push(curr); }
+          prev = curr;
+          prevIn = currIn;
+        }
+        return out;
+      }
+
+      function rayObbIntersect(rayOrig, rayDir, center, rot, dims) {
+        var rel = [rayOrig[0] - center[0], rayOrig[1] - center[1], rayOrig[2] - center[2]];
+        var lo = mat3TransposeVec(rot, rel);
+        var ld = mat3TransposeVec(rot, rayDir);
+        var tMin = 0.05;
+        var tMax = 1e9;
+        for (var k = 0; k < 3; k++) {
+          var h = dims[k] * 0.5;
+          if (Math.abs(ld[k]) < 1e-8) {
+            if (lo[k] < -h || lo[k] > h) { return null; }
+          } else {
+            var invD = 1.0 / ld[k];
+            var t1 = (-h - lo[k]) * invD;
+            var t2 = (h - lo[k]) * invD;
+            if (t1 > t2) { var tmp = t1; t1 = t2; t2 = tmp; }
+            if (t1 > tMin) { tMin = t1; }
+            if (t2 < tMax) { tMax = t2; }
+            if (tMin > tMax) { return null; }
+          }
+        }
+        return tMin > 0.05 ? tMin : null;
+      }
+
+      function buildUnitBoxMeshData() {
+        var faces = [
+          { n: [0, 0, 1], v: [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]] },
+          { n: [0, 0, -1], v: [[-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5], [0.5, -0.5, -0.5]] },
+          { n: [0, -1, 0], v: [[-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5]] },
+          { n: [0, 1, 0], v: [[0.5, 0.5, -0.5], [-0.5, 0.5, -0.5], [-0.5, 0.5, 0.5], [0.5, 0.5, 0.5]] },
+          { n: [1, 0, 0], v: [[0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5], [0.5, -0.5, 0.5]] },
+          { n: [-1, 0, 0], v: [[-0.5, 0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5], [-0.5, 0.5, 0.5]] }
+        ];
+        var arr = [];
+        faces.forEach(function (f) {
+          [0, 1, 2, 0, 2, 3].forEach(function (k) {
+            arr.push(f.v[k][0], f.v[k][1], f.v[k][2], f.n[0], f.n[1], f.n[2]);
+          });
+        });
+        return new Float32Array(arr);
+      }
+
+      function buildUnitCylinderMeshData(seg) {
+        var arr = [];
+        for (var i = 0; i < seg; i++) {
+          var a0 = (2.0 * Math.PI * i) / seg;
+          var a1 = (2.0 * Math.PI * ((i + 1) % seg)) / seg;
+          var c0 = Math.cos(a0), s0 = Math.sin(a0);
+          var c1 = Math.cos(a1), s1 = Math.sin(a1);
+          arr.push(0, 0, 0.5, 0, 0, 1, 0.5 * c0, 0.5 * s0, 0.5, 0, 0, 1, 0.5 * c1, 0.5 * s1, 0.5, 0, 0, 1);
+          arr.push(0, 0, -0.5, 0, 0, -1, 0.5 * c1, 0.5 * s1, -0.5, 0, 0, -1, 0.5 * c0, 0.5 * s0, -0.5, 0, 0, -1);
+          arr.push(0.5 * c0, 0.5 * s0, -0.5, c0, s0, 0, 0.5 * c1, 0.5 * s1, -0.5, c1, s1, 0, 0.5 * c1, 0.5 * s1, 0.5, c1, s1, 0);
+          arr.push(0.5 * c0, 0.5 * s0, -0.5, c0, s0, 0, 0.5 * c1, 0.5 * s1, 0.5, c1, s1, 0, 0.5 * c0, 0.5 * s0, 0.5, c0, s0, 0);
+        }
+        return new Float32Array(arr);
+      }
+
+      function buildUnitWireBoxData() {
+        var p = [
+          [-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5],
+          [-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]
+        ];
+        var edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7]
+        ];
+        var arr = [];
+        edges.forEach(function (e) {
+          arr.push(p[e[0]][0], p[e[0]][1], p[e[0]][2], 0, 0, 1);
+          arr.push(p[e[1]][0], p[e[1]][1], p[e[1]][2], 0, 0, 1);
+        });
+        return new Float32Array(arr);
+      }
+
+      function createWebGLRenderer(canvas) {
+        if (!canvas || !canvas.getContext || typeof Float32Array === "undefined") {
+          return null;
+        }
+        var gl = null;
+        var backend = "";
+        try {
+          gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+          if (gl) { backend = "WebGL2"; }
+        } catch (_e1) { gl = null; }
+        if (!gl) {
+          try {
+            gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+            if (gl) { backend = "WebGL"; }
+          } catch (_e2) { gl = null; }
+        }
+        if (!gl || !gl.createShader || !gl.createProgram) {
+          return null;
+        }
+        var vsSrc = [
+          "attribute vec3 aPos;",
+          "attribute vec3 aNorm;",
+          "uniform mat4 uVP;",
+          "uniform mat4 uModel;",
+          "uniform mat3 uNormMat;",
+          "varying vec3 vNorm;",
+          "varying vec3 vWorldPos;",
+          "void main() {",
+          "  vec4 wp = uModel * vec4(aPos, 1.0);",
+          "  vWorldPos = wp.xyz;",
+          "  gl_Position = uVP * wp;",
+          "  vNorm = normalize(uNormMat * aNorm);",
+          "}"
+        ].join("\n");
+        var fsSrc = [
+          "precision mediump float;",
+          "uniform vec4 uColor;",
+          "uniform float uUnlit;",
+          "uniform vec3 uEye;",
+          "uniform float uSpec;",
+          "varying vec3 vNorm;",
+          "varying vec3 vWorldPos;",
+          "void main() {",
+          "  if (uUnlit > 0.5) {",
+          "    gl_FragColor = uColor;",
+          "    return;",
+          "  }",
+          "  vec3 n = normalize(vNorm);",
+          "  vec3 keyDir = normalize(vec3(0.52, -0.44, 0.73));",
+          "  vec3 fillDir = normalize(vec3(-0.60, 0.50, 0.45));",
+          "  vec3 viewDir = normalize(uEye - vWorldPos);",
+          "  vec3 halfVec = normalize(keyDir + viewDir);",
+          "  float ndl = max(dot(n, keyDir), 0.0);",
+          "  float fill = max(dot(n, fillDir), 0.0);",
+          "  float spec = pow(max(dot(n, halfVec), 0.0), 28.0) * uSpec;",
+          "  float hemi = 0.40 + 0.14 * (n.z * 0.5 + 0.5) + 0.48 * ndl + 0.16 * fill;",
+          "  vec3 lit = uColor.rgb * hemi + vec3(spec);",
+          "  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), uColor.a);",
+          "}"
+        ].join("\n");
+
+        function compile(type, src) {
+          var sh = gl.createShader(type);
+          if (!sh) { return null; }
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { return null; }
+          return sh;
+        }
+        var vs = compile(gl.VERTEX_SHADER, vsSrc);
+        var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) { return null; }
+        var prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { return null; }
+
+        function makeVbo(data) {
+          var buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+          return { buf: buf, count: Math.floor(data.length / 6) };
+        }
+        var boxVbo = makeVbo(buildUnitBoxMeshData());
+        var cylVbo = makeVbo(buildUnitCylinderMeshData(20));
+        var wireVbo = makeVbo(buildUnitWireBoxData());
+        var dynBuf = gl.createBuffer();
+
+        var aPos = gl.getAttribLocation(prog, "aPos");
+        var aNorm = gl.getAttribLocation(prog, "aNorm");
+        var uVP = gl.getUniformLocation(prog, "uVP");
+        var uModel = gl.getUniformLocation(prog, "uModel");
+        var uNormMat = gl.getUniformLocation(prog, "uNormMat");
+        var uColor = gl.getUniformLocation(prog, "uColor");
+        var uUnlit = gl.getUniformLocation(prog, "uUnlit");
+        var uEye = gl.getUniformLocation(prog, "uEye");
+        var uSpec = gl.getUniformLocation(prog, "uSpec");
+
+        function buildVPMatrix(eye, rgt, cup, fwd, cssW, cssH, fovScale) {
+          var zNear = 0.25, zFar = 320.0;
+          var sx = (2.0 * fovScale) / cssW;
+          var sy = (2.0 * fovScale) / cssH;
+          var cyOff = -0.08;
+          var a = (zFar + zNear) / (zFar - zNear);
+          var b = (-2.0 * zFar * zNear) / (zFar - zNear);
+          var ex = -(rgt[0] * eye[0] + rgt[1] * eye[1] + rgt[2] * eye[2]);
+          var ey = -(cup[0] * eye[0] + cup[1] * eye[1] + cup[2] * eye[2]);
+          var ez = -(fwd[0] * eye[0] + fwd[1] * eye[1] + fwd[2] * eye[2]);
+          return new Float32Array([
+            sx * rgt[0], sy * cup[0] + cyOff * fwd[0], a * fwd[0], fwd[0],
+            sx * rgt[1], sy * cup[1] + cyOff * fwd[1], a * fwd[1], fwd[1],
+            sx * rgt[2], sy * cup[2] + cyOff * fwd[2], a * fwd[2], fwd[2],
+            sx * ex, sy * ey + cyOff * ez, a * ez + b, ez
+          ]);
+        }
+
+        function bindVbo(vbo) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo.buf);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+          gl.enableVertexAttribArray(aNorm);
+          gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
+        }
+
+        function setModelTransform(center, rot, dims) {
+          var sx = dims[0], sy = dims[1], sz = dims[2];
+          var isx = sx > 1e-6 ? 1.0 / sx : 1.0;
+          var isy = sy > 1e-6 ? 1.0 / sy : 1.0;
+          var isz = sz > 1e-6 ? 1.0 / sz : 1.0;
+          var m = new Float32Array([
+            rot[0][0] * sx, rot[1][0] * sx, rot[2][0] * sx, 0,
+            rot[0][1] * sy, rot[1][1] * sy, rot[2][1] * sy, 0,
+            rot[0][2] * sz, rot[1][2] * sz, rot[2][2] * sz, 0,
+            center[0], center[1], center[2], 1
+          ]);
+          var nm = new Float32Array([
+            rot[0][0] * isx, rot[1][0] * isx, rot[2][0] * isx,
+            rot[0][1] * isy, rot[1][1] * isy, rot[2][1] * isy,
+            rot[0][2] * isz, rot[1][2] * isz, rot[2][2] * isz
+          ]);
+          gl.uniformMatrix4fv(uModel, false, m);
+          gl.uniformMatrix3fv(uNormMat, false, nm);
+        }
+
+        return {
+          backend: backend,
+          render: function (scene) {
+            var cssW = scene.cssW, cssH = scene.cssH, dpr = scene.dpr;
+            var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+            if (canvas.width !== pxW || canvas.height !== pxH) {
+              canvas.width = pxW;
+              canvas.height = pxH;
+            }
+            gl.viewport(0, 0, pxW, pxH);
+            gl.clearColor(0.055, 0.086, 0.135, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.useProgram(prog);
+            gl.enable(gl.DEPTH_TEST);
+            gl.depthFunc(gl.LEQUAL);
+            var vp = buildVPMatrix(scene.eye, scene.rgt, scene.cup, scene.fwd, cssW, cssH, scene.fovScale);
+            gl.uniformMatrix4fv(uVP, false, vp);
+            if (gl.uniform3f && uEye) {
+              gl.uniform3f(uEye, scene.eye[0], scene.eye[1], scene.eye[2]);
+            }
+            if (uSpec) { gl.uniform1f(uSpec, 0.18); }
+
+            var idModel = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+            var idNorm = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+            gl.uniformMatrix4fv(uModel, false, idModel);
+            gl.uniformMatrix3fv(uNormMat, false, idNorm);
+            gl.uniform1f(uUnlit, 1.0);
+            var gridVerts = [];
+            var gh = scene.gridHalf, gs = scene.gridStep;
+            for (var g = -gh; g <= gh; g += gs) {
+              gridVerts.push(g, -gh, -0.001, 0, 0, 1, g, gh, -0.001, 0, 0, 1);
+              gridVerts.push(-gh, g, -0.001, 0, 0, 1, gh, g, -0.001, 0, 0, 1);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gridVerts), gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(aPos);
+            gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+            gl.enableVertexAttribArray(aNorm);
+            gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 24, 12);
+            gl.uniform4f(uColor, 0.58, 0.64, 0.72, 0.25);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+            gl.drawArrays(gl.LINES, 0, Math.floor(gridVerts.length / 6));
+
+            bindVbo(boxVbo);
+            scene.pads.forEach(function (pad) {
+              setModelTransform([pad.cx, pad.cy, -0.010], [[1,0,0],[0,1,0],[0,0,1]], [pad.fx, pad.fy, 0.014]);
+              gl.uniform1f(uUnlit, 1.0);
+              if (pad.partGlow) {
+                gl.uniform4f(uColor, 0.98, 0.80, 0.08, 0.34);
+              } else if (pad.isMpg) {
+                gl.uniform4f(uColor, 0.22, 0.74, 0.97, 0.18);
+              } else {
+                gl.uniform4f(uColor, 0.58, 0.64, 0.72, 0.10);
+              }
+              gl.drawArrays(gl.TRIANGLES, 0, boxVbo.count);
+            });
+
+            gl.disable(gl.BLEND);
+            gl.depthMask(true);
+            gl.uniform1f(uUnlit, 0.0);
+            if (gl.CULL_FACE && gl.cullFace) {
+              gl.enable(gl.CULL_FACE);
+              gl.cullFace(gl.BACK);
+            }
+            var translucent = [];
+            scene.drawList.forEach(function (item) {
+              if (item.alpha < 0.95) {
+                translucent.push(item);
+                return;
+              }
+              var vbo = item.shape === "cylinder" ? cylVbo : boxVbo;
+              bindVbo(vbo);
+              setModelTransform(item.center, item.rot, item.dims);
+              if (uSpec) { gl.uniform1f(uSpec, item.spec || 0.22); }
+              gl.uniform4f(uColor, item.rgb[0] / 255.0, item.rgb[1] / 255.0, item.rgb[2] / 255.0, 1.0);
+              gl.drawArrays(gl.TRIANGLES, 0, vbo.count);
+            });
+            if (gl.CULL_FACE) { gl.disable(gl.CULL_FACE); }
+
+            if (scene.showWireframe || scene.selectedDraw || scene.clearanceBoxes.length > 0 || (scene.dimensionBoxes && scene.dimensionBoxes.length > 0)) {
+              bindVbo(wireVbo);
+              gl.uniform1f(uUnlit, 1.0);
+              if (scene.showWireframe) {
+                gl.uniform4f(uColor, 0.85, 0.92, 1.0, 0.48);
+                gl.enable(gl.BLEND);
+                scene.drawList.forEach(function (item) {
+                  setModelTransform(item.center, item.rot, [item.dims[0] + 0.008, item.dims[1] + 0.008, item.dims[2] + 0.008]);
+                  gl.drawArrays(gl.LINES, 0, wireVbo.count);
+                });
+                gl.disable(gl.BLEND);
+              }
+              if (scene.clearanceBoxes.length > 0) {
+                gl.enable(gl.BLEND);
+                gl.uniform4f(uColor, 0.22, 0.86, 0.65, 0.75);
+                scene.clearanceBoxes.forEach(function (cb) {
+                  setModelTransform(cb.center, [[1,0,0],[0,1,0],[0,0,1]], cb.dims);
+                  gl.drawArrays(gl.LINES, 0, wireVbo.count);
+                });
+                gl.disable(gl.BLEND);
+              }
+              if (scene.dimensionBoxes && scene.dimensionBoxes.length > 0) {
+                gl.enable(gl.BLEND);
+                gl.uniform4f(uColor, 0.96, 0.62, 0.04, 0.88);
+                scene.dimensionBoxes.forEach(function (db) {
+                  setModelTransform(db.center, [[1,0,0],[0,1,0],[0,0,1]], db.dims);
+                  gl.drawArrays(gl.LINES, 0, wireVbo.count);
+                });
+                gl.disable(gl.BLEND);
+              }
+              if (scene.selectedDraw) {
+                var sd = scene.selectedDraw;
+                gl.uniform4f(uColor, 0.22, 0.95, 1.0, 1.0);
+                setModelTransform(sd.center, sd.rot, [sd.dims[0] + 0.04, sd.dims[1] + 0.04, sd.dims[2] + 0.04]);
+                gl.drawArrays(gl.LINES, 0, wireVbo.count);
+              }
+            }
+
+            if (translucent.length > 0) {
+              translucent.sort(function (a, b) { return b.camDepth - a.camDepth; });
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+              gl.depthMask(false);
+              gl.uniform1f(uUnlit, 0.0);
+              translucent.forEach(function (item) {
+                var vbo = item.shape === "cylinder" ? cylVbo : boxVbo;
+                bindVbo(vbo);
+                setModelTransform(item.center, item.rot, item.dims);
+                if (uSpec) { gl.uniform1f(uSpec, 0.35); }
+                gl.uniform4f(uColor, item.rgb[0] / 255.0, item.rgb[1] / 255.0, item.rgb[2] / 255.0, item.alpha);
+                gl.drawArrays(gl.TRIANGLES, 0, vbo.count);
+              });
+              gl.depthMask(true);
+              gl.disable(gl.BLEND);
+            }
+          }
+        };
+      }
+
+      function buildOrientedBoxFaces(center, rot, dims) {
+        var hx = dims[0] * 0.5, hy = dims[1] * 0.5, hz = dims[2] * 0.5;
+        var localV = [
+          [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+          [-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]
+        ];
+        var v = localV.map(function (lv) {
+          var rv = mat3Vec(rot, lv);
+          return [center[0] + rv[0], center[1] + rv[1], center[2] + rv[2]];
+        });
+        var defs = [
+          { idx: [4, 5, 6, 7], n: [0, 0, 1] },
+          { idx: [0, 3, 2, 1], n: [0, 0, -1] },
+          { idx: [0, 1, 5, 4], n: [0, -1, 0] },
+          { idx: [2, 3, 7, 6], n: [0, 1, 0] },
+          { idx: [1, 2, 6, 5], n: [1, 0, 0] },
+          { idx: [3, 0, 4, 7], n: [-1, 0, 0] }
+        ];
+        return defs.map(function (d) {
+          return {
+            pts: d.idx.map(function (k) { return v[k]; }),
+            n: mat3Vec(rot, d.n)
+          };
+        });
+      }
+
+      function buildOrientedCylinderFaces(center, rot, dims, segOpt) {
+        var seg = segOpt || 12;
+        var rx = dims[0] * 0.5, ry = dims[1] * 0.5, hz = dims[2] * 0.5;
+        var topRing = [], botRing = [];
+        for (var i = 0; i < seg; i++) {
+          var a = (2 * Math.PI * i) / seg;
+          var lx = rx * Math.cos(a), ly = ry * Math.sin(a);
+          var rb = mat3Vec(rot, [lx, ly, -hz]);
+          var rt = mat3Vec(rot, [lx, ly, hz]);
+          botRing.push([center[0] + rb[0], center[1] + rb[1], center[2] + rb[2]]);
+          topRing.push([center[0] + rt[0], center[1] + rt[1], center[2] + rt[2]]);
+        }
+        var faces = [
+          { pts: topRing, n: mat3Vec(rot, [0, 0, 1]) },
+          { pts: botRing.slice().reverse(), n: mat3Vec(rot, [0, 0, -1]) }
+        ];
+        for (var k = 0; k < seg; k++) {
+          var nk = (k + 1) % seg;
+          var midA = (2 * Math.PI * (k + 0.5)) / seg;
+          faces.push({
+            pts: [botRing[k], botRing[nk], topRing[nk], topRing[k]],
+            n: mat3Vec(rot, [Math.cos(midA), Math.sin(midA), 0])
+          });
+        }
+        return faces;
+      }
+
+      function generateClientObj(drawList) {
+        var lines = ["# CONCEPT ONLY (SIMULATED_UNREVIEWED): Client-generated Wavefront OBJ (Z-up metres)"];
+        var vOffset = 1;
+        drawList.forEach(function (item) {
+          lines.push("o " + item.meta.equipmentId + "_" + item.meta.id);
+          var faces = item.shape === "cylinder"
+            ? buildOrientedCylinderFaces(item.center, item.rot, item.dims)
+            : buildOrientedBoxFaces(item.center, item.rot, item.dims);
+          faces.forEach(function (f) {
+            var base = vOffset;
+            for (var i = 0; i < f.pts.length; i++) {
+              var p = f.pts[i];
+              lines.push("v " + p[0].toFixed(4) + " " + p[1].toFixed(4) + " " + p[2].toFixed(4));
+              vOffset += 1;
+            }
+            for (var t = 1; t < f.pts.length - 1; t++) {
+              lines.push("f " + base + " " + (base + t) + " " + (base + t + 1));
+            }
+          });
+        });
+        return lines.join("\n") + "\n";
+      }
+
+      function generateClientStl(drawList) {
+        // Car-free millimetre-scale 20-segment ASCII STL ready for Kiri:Moto / slicers.
+        var lines = ["solid oce_showroom_concept_only_mm"];
+        drawList.forEach(function (item) {
+          if (item.meta && item.meta.subsystem === "ReferenceEnvelope") { return; }
+          var faces = item.shape === "cylinder"
+            ? buildOrientedCylinderFaces(item.center, item.rot, item.dims, 20)
+            : buildOrientedBoxFaces(item.center, item.rot, item.dims);
+          faces.forEach(function (f) {
+            for (var t = 1; t < f.pts.length - 1; t++) {
+              var a = f.pts[0], b = f.pts[t], c = f.pts[t + 1];
+              var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+              var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+              var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+              var nlen = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1.0;
+              nx /= nlen; ny /= nlen; nz /= nlen;
+              lines.push("  facet normal " + nx.toFixed(6) + " " + ny.toFixed(6) + " " + nz.toFixed(6));
+              lines.push("    outer loop");
+              lines.push("      vertex " + (a[0] * 1000).toFixed(3) + " " + (a[1] * 1000).toFixed(3) + " " + (a[2] * 1000).toFixed(3));
+              lines.push("      vertex " + (b[0] * 1000).toFixed(3) + " " + (b[1] * 1000).toFixed(3) + " " + (b[2] * 1000).toFixed(3));
+              lines.push("      vertex " + (c[0] * 1000).toFixed(3) + " " + (c[1] * 1000).toFixed(3) + " " + (c[2] * 1000).toFixed(3));
+              lines.push("    endloop");
+              lines.push("  endfacet");
+            }
+          });
+        });
+        lines.push("endsolid oce_showroom_concept_only_mm");
+        return lines.join("\n") + "\n";
+      }
+
+      function generateClientScad(drawList) {
+        var lines = [
+          "// CONCEPT ONLY (SIMULATED_UNREVIEWED): Client-generated OpenSCAD visualization envelope (mm)",
+          "module oce_showroom_view() {"
+        ];
+        drawList.forEach(function (item) {
+          var c = item.center, d = item.dims, r = item.rot;
+          var cx = (c[0] * 1000).toFixed(1), cy = (c[1] * 1000).toFixed(1), cz = (c[2] * 1000).toFixed(1);
+          var sx = (d[0] * 1000).toFixed(1), sy = (d[1] * 1000).toFixed(1), sz = (d[2] * 1000).toFixed(1);
+          var m = "[[" + r[0][0].toFixed(5) + "," + r[0][1].toFixed(5) + "," + r[0][2].toFixed(5) + "," + cx + "]," +
+                  "[" + r[1][0].toFixed(5) + "," + r[1][1].toFixed(5) + "," + r[1][2].toFixed(5) + "," + cy + "]," +
+                  "[" + r[2][0].toFixed(5) + "," + r[2][1].toFixed(5) + "," + r[2][2].toFixed(5) + "," + cz + "]," +
+                  "[0,0,0,1]]";
+          var rgb = hexToRgb(item.colorHex);
+          var colStr = "[" + (rgb[0] / 255).toFixed(4) + "," + (rgb[1] / 255).toFixed(4) + "," + (rgb[2] / 255).toFixed(4) + "," + (item.alpha || 1.0).toFixed(2) + "]";
+          var prim;
+          if (item.shape === "cylinder") {
+            var cyl = "cylinder(h=" + sz + ", r=" + (d[0] * 500).toFixed(1) + ", center=true, $fn=20);";
+            prim = (Math.abs(d[0] - d[1]) > 1e-4 && d[0] > 1e-6)
+              ? "scale([1.0," + (d[1] / d[0]).toFixed(4) + ",1.0]) " + cyl
+              : cyl;
+          } else {
+            prim = "cube([" + sx + "," + sy + "," + sz + "], center=true);";
+          }
+          lines.push("  color(" + colStr + ") multmatrix(" + m + ") " + prim);
+        });
+        lines.push("}");
+        lines.push("oce_showroom_view();");
+        return lines.join("\n") + "\n";
+      }
+
+      function generateClientGltf(drawList) {
+        // Multi-material hierarchical linear-PBR glTF 2.0 (clean natural colors, pure-JS base64).
+        var materials = [];
+        var matKeyToIdx = Object.create(null);
+        function getMatIdx(colorHex, translucent) {
+          var key = String(colorHex || "#64748b") + "|" + (translucent ? "tr" : "op");
+          if (matKeyToIdx[key] === undefined) {
+            var rgb = hexToRgb(colorHex);
+            var mat = {
+              name: "mat_" + String(colorHex || "#64748b").replace("#", "") + (translucent ? "_tr" : "_op"),
+              pbrMetallicRoughness: {
+                baseColorFactor: [
+                  Number(srgbToLinear(rgb[0] / 255.0).toFixed(5)),
+                  Number(srgbToLinear(rgb[1] / 255.0).toFixed(5)),
+                  Number(srgbToLinear(rgb[2] / 255.0).toFixed(5)),
+                  translucent ? 0.45 : 1.0
+                ],
+                metallicFactor: translucent ? 0.15 : 0.25,
+                roughnessFactor: translucent ? 0.35 : 0.60
+              }
+            };
+            if (translucent) {
+              mat.alphaMode = "BLEND";
+              mat.doubleSided = true;
+            }
+            matKeyToIdx[key] = materials.length;
+            materials.push(mat);
+          }
+          return matKeyToIdx[key];
+        }
+
+        // Group primitives by (equipmentId, materialIdx) for clean hierarchical equipment nodes & colored meshes.
+        var eqGroups = Object.create(null);
+        var eqOrder = [];
+        drawList.forEach(function (item) {
+          var eid = (item.meta && item.meta.equipmentId) ? item.meta.equipmentId : "OCE_SHOWROOM";
+          if (!eqGroups[eid]) { eqGroups[eid] = Object.create(null); eqOrder.push(eid); }
+          var translucent = !!(item.meta && item.meta.subsystem === "ReferenceEnvelope");
+          var mIdx = getMatIdx(item.colorHex, translucent);
+          if (!eqGroups[eid][mIdx]) { eqGroups[eid][mIdx] = { pos: [], norm: [] }; }
+          var bucket = eqGroups[eid][mIdx];
+          var faces = item.shape === "cylinder"
+            ? buildOrientedCylinderFaces(item.center, item.rot, item.dims, 20)
+            : buildOrientedBoxFaces(item.center, item.rot, item.dims);
+          faces.forEach(function (f) {
+            for (var t = 1; t < f.pts.length - 1; t++) {
+              var a = f.pts[0], b = f.pts[t], c = f.pts[t + 1];
+              var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+              var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+              var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+              var nlen = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1.0;
+              var gnx = nx / nlen, gny = nz / nlen, gnz = -ny / nlen;
+              [a, b, c].forEach(function (p) {
+                bucket.pos.push(p[0], p[2], -p[1]);
+                bucket.norm.push(gnx, gny, gnz);
+              });
+            }
+          });
+        });
+
+        var floatChunks = [];
+        var totalFloats = 0;
+        var bufferViews = [];
+        var accessors = [];
+        var meshes = [];
+        var nodes = [{ name: "OCE_Showroom_Active_View", children: [] }];
+
+        function pushVec3Accessor(arr, withBounds) {
+          var byteOffset = totalFloats * 4;
+          var byteLength = arr.length * 4;
+          var bvIdx = bufferViews.length;
+          bufferViews.push({ buffer: 0, byteOffset: byteOffset, byteLength: byteLength, target: 34962 });
+          var count = Math.floor(arr.length / 3);
+          var acc = { bufferView: bvIdx, componentType: 5126, count: count, type: "VEC3" };
+          if (withBounds) {
+            if (count > 0) {
+              var f32 = Math.fround || function (x) { return x; };
+              var minP = [f32(arr[0]), f32(arr[1]), f32(arr[2])];
+              var maxP = [minP[0], minP[1], minP[2]];
+              for (var vi = 1; vi < count; vi++) {
+                for (var cIdx = 0; cIdx < 3; cIdx++) {
+                  var val = f32(arr[vi * 3 + cIdx]);
+                  if (val < minP[cIdx]) { minP[cIdx] = val; }
+                  if (val > maxP[cIdx]) { maxP[cIdx] = val; }
+                }
+              }
+              acc.min = minP;
+              acc.max = maxP;
+            } else {
+              acc.min = [0, 0, 0];
+              acc.max = [0, 0, 0];
+            }
+          }
+          var accIdx = accessors.length;
+          accessors.push(acc);
+          floatChunks.push(arr);
+          totalFloats += arr.length;
+          return accIdx;
+        }
+
+        eqOrder.forEach(function (eid) {
+          var eqChildren = [];
+          var eqNodeIdx = nodes.length;
+          nodes.push({ name: eid, children: eqChildren, extras: { equipment_id: eid } });
+          nodes[0].children.push(eqNodeIdx);
+          Object.keys(eqGroups[eid]).forEach(function (mKey) {
+            var mIdx = Number(mKey);
+            var bucket = eqGroups[eid][mKey];
+            if (bucket.pos.length === 0) { return; }
+            var pAcc = pushVec3Accessor(bucket.pos, true);
+            var nAcc = pushVec3Accessor(bucket.norm, false);
+            var meshIdx = meshes.length;
+            meshes.push({
+              name: eid + "_mat" + mIdx,
+              primitives: [{ attributes: { POSITION: pAcc, NORMAL: nAcc }, material: mIdx, mode: 4 }]
+            });
+            var childIdx = nodes.length;
+            nodes.push({ name: eid + "_mesh_" + mIdx, mesh: meshIdx });
+            eqChildren.push(childIdx);
+          });
+        });
+
+        var totalBytes = totalFloats * 4;
+        var b64 = "";
+        if (typeof Float32Array !== "undefined" && typeof Uint8Array !== "undefined") {
+          var combined = new Float32Array(totalFloats);
+          var cursor = 0;
+          floatChunks.forEach(function (chunk) {
+            for (var i = 0; i < chunk.length; i++) { combined[cursor++] = chunk[i]; }
+          });
+          b64 = bytesToBase64(new Uint8Array(combined.buffer));
+        }
+        var doc = {
+          asset: { version: "2.0", generator: "open-construction-equipment offline browser preview (SIMULATED_UNREVIEWED)" },
+          scene: 0,
+          scenes: [{ nodes: [0] }],
+          nodes: nodes,
+          meshes: meshes,
+          materials: materials,
+          buffers: [{ byteLength: totalBytes, uri: "data:application/octet-stream;base64," + b64 }],
+          bufferViews: bufferViews,
+          accessors: accessors
+        };
+        return JSON.stringify(doc, null, 2) + "\n";
+      }
+
+      function triggerLocalDownload(filename, text, mime) {
+        if (typeof Blob === "undefined" || typeof URL === "undefined" || !URL.createObjectURL) {
+          return false;
+        }
+        var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = el("a", { href: url, download: filename });
+        if (document.body && document.body.appendChild) {
+          document.body.appendChild(a);
+          if (a.click) { a.click(); }
+          if (document.body.removeChild) { document.body.removeChild(a); }
+        }
+        if (URL.revokeObjectURL) { URL.revokeObjectURL(url); }
+        return true;
+      }
+
+      function renderShowroom() {
+        var root = document.getElementById("content-showroom");
+        var cat = BUNDLE.equipment_catalog;
+        var geoms = BUNDLE.showroom_geometries;
+        if (!root || !cat || !geoms) {
+          return;
+        }
+        var eqById = Object.create(null);
+        var eqPartSet = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) {
+          eqById[eq.equipment_id] = eq;
+          var pset = Object.create(null);
+          eq.parts.forEach(function (pt) { pset[pt.part_id] = true; });
+          eqPartSet[eq.equipment_id] = pset;
+        });
+        var placementById = Object.create(null);
+        cat.showroom_layout.placements.forEach(function (p) {
+          placementById[p.equipment_id] = p;
+        });
+        var sharedPartById = Object.create(null);
+        cat.interchangeability_matrix.shared_parts_index.forEach(function (p) {
+          sharedPartById[p.part_id] = p;
+        });
+        var allPartById = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) {
+          eq.parts.forEach(function (pt) {
+            if (!allPartById[pt.part_id]) { allPartById[pt.part_id] = pt; }
+          });
+        });
+
+        root.appendChild(el("h2", { textContent: "Interactive 3D Equipment Showroom (Zero-CDN WebGL + 2D Fallback)" }));
+        root.appendChild(el("p", {
+          textContent: "Explore all " + cat.counts.equipment_total + " open-source equipment entries to true metric scale (Z-up metres), " +
+            "switch OCE-MPG-01, OCE-CTL-01 & BUNKER-01 architectural/drive variants live, highlight interchangeable parts shared across machines, download clean rest-pose OBJ/mm-STL/linear-PBR glTF/SCAD " +
+            "directly in-browser, or export the full 15-artifact Godot 4 / glTF 2.0 / Blender 4.x / FreeCAD / Kiri:Moto CAM+SVG+DXF bundle via oce showroom-export."
+        }));
+
+        var toolbar = el("div", { className: "sr-toolbar" });
+        var modeWrap = el("div", { className: "sr-field" });
+        modeWrap.appendChild(el("label", { textContent: "Showroom View Mode" }));
+        var modeGrp = el("div", { className: "sr-mode-group" });
+        var btnCollective = el("button", {
+          type: "button", id: "sr-mode-collective", className: "sr-btn-sec",
+          "aria-pressed": "true", textContent: "Collective (" + cat.counts.equipment_total + ")"
+        });
+        var btnIndiv = el("button", {
+          type: "button", id: "sr-mode-individual", className: "sr-btn-sec",
+          "aria-pressed": "false", textContent: "Individual"
+        });
+        modeGrp.appendChild(btnCollective);
+        modeGrp.appendChild(btnIndiv);
+        modeWrap.appendChild(modeGrp);
+        toolbar.appendChild(modeWrap);
+
+        var eqField = el("div", { className: "sr-field" });
+        eqField.appendChild(el("label", { "for": "sr-equipment", textContent: "Equipment Focus" }));
+        var eqSelect = el("select", { id: "sr-equipment", className: "sr-select" });
+        cat.equipment_summaries.forEach(function (eq) {
+          var opt = el("option", { value: eq.equipment_id, textContent: eq.equipment_id + " -- " + eq.name });
+          if (eq.equipment_id === SHOWROOM_STATE.equipmentId) {
+            opt.setAttribute("selected", "selected");
+          }
+          eqSelect.appendChild(opt);
+        });
+        eqSelect.value = SHOWROOM_STATE.equipmentId;
+        eqField.appendChild(eqSelect);
+        toolbar.appendChild(eqField);
+
+        var appField = el("div", { className: "sr-field" });
+        appField.appendChild(el("label", { "for": "sr-application", textContent: "Application / Drive Variant" }));
+        var appSelect = el("select", { id: "sr-application", className: "sr-select" });
+        appField.appendChild(appSelect);
+        toolbar.appendChild(appField);
+
+        var partField = el("div", { className: "sr-field" });
+        partField.appendChild(el("label", { "for": "sr-shared-part", textContent: "Highlight Shared Part Across Fleet" }));
+        var partSelect = el("select", { id: "sr-shared-part", className: "sr-select" });
+        partSelect.appendChild(el("option", { value: "", textContent: "None (show natural colors)" }));
+        cat.interchangeability_matrix.shared_parts_index.forEach(function (sp) {
+          partSelect.appendChild(el("option", {
+            value: sp.part_id,
+            textContent: sp.part_id + " (" + sp.equipment_count + " eq) -- " + sp.name
+          }));
+        });
+        partField.appendChild(partSelect);
+        toolbar.appendChild(partField);
+        root.appendChild(toolbar);
+
+        var chipBar = el("div", { className: "sr-chip-bar", style: "margin-bottom: 0.75rem;" });
+        chipBar.appendChild(el("span", { className: "mono", textContent: "Quick focus: " }));
+        ["OCE-MPG-01", "OCE-CTL-01", "BUNKER-01", "OCE-ATT-BUCKET", "OCE-ATT-TRENCHER", "OCE-COMP-01", "OCE-ROVER-01"].forEach(function (qid) {
+          if (!eqById[qid]) { return; }
+          var b = el("button", { type: "button", className: "sr-btn-sec", textContent: qid });
+          b.addEventListener("click", function () { focusEquipment(qid); });
+          chipBar.appendChild(b);
+        });
+        root.appendChild(chipBar);
+
+        var stage = el("div", { className: "sr-stage-grid" });
+        var fig = el("figure", { className: "sr-figure" });
+        var viewport = el("div", { className: "sr-viewport" });
+        var canvas = el("canvas", {
+          id: "showroom-canvas",
+          className: "sr-canvas",
+          width: "960",
+          height: "540",
+          tabindex: "0",
+          role: "img",
+          "aria-label": "Interactive 3D open-source equipment showroom. Drag to orbit, Shift-drag or right-drag to pan, wheel or +/- to zoom, click to pick part."
+        });
+        var hudCanvas = el("canvas", {
+          id: "showroom-hud",
+          className: "sr-canvas-hud",
+          width: "960",
+          height: "540",
+          "aria-hidden": "true"
+        });
+        viewport.appendChild(canvas);
+        viewport.appendChild(hudCanvas);
+        fig.appendChild(viewport);
+
+        var webglRenderer = createWebGLRenderer(canvas);
+        SHOWROOM_STATE.rendererBackend = webglRenderer ? webglRenderer.backend : "2D-Fallback";
+
+        var camBar = el("div", { className: "sr-cam-bar", style: "margin-top: 0.6rem;" });
+        function addCamBtn(label, fn, idOpt) {
+          var attrs = { type: "button", className: "sr-btn-sec", textContent: label };
+          if (idOpt) { attrs.id = idOpt; }
+          var b = el("button", attrs);
+          b.addEventListener("click", fn);
+          camBar.appendChild(b);
+          return b;
+        }
+        addCamBtn("Isometric", function () { setCameraPreset("iso"); });
+        addCamBtn("Front", function () { setCameraPreset("front"); });
+        addCamBtn("Side", function () { setCameraPreset("side"); });
+        addCamBtn("Top", function () { setCameraPreset("top"); });
+        addCamBtn("Zoom +", function () { zoomBy(0.82); });
+        addCamBtn("Zoom -", function () { zoomBy(1.22); });
+        addCamBtn("Reset View", function () { fitCamera(); drawScene(); });
+        var wireBtn = addCamBtn("Wireframe", function () {
+          SHOWROOM_STATE.showWireframe = !SHOWROOM_STATE.showWireframe;
+          wireBtn.setAttribute("aria-pressed", SHOWROOM_STATE.showWireframe ? "true" : "false");
+          drawScene();
+        }, "sr-toggle-wireframe");
+        wireBtn.setAttribute("aria-pressed", "false");
+        var clrBtn = addCamBtn("Clearance Cages", function () {
+          SHOWROOM_STATE.showClearance = !SHOWROOM_STATE.showClearance;
+          clrBtn.setAttribute("aria-pressed", SHOWROOM_STATE.showClearance ? "true" : "false");
+          drawScene();
+        }, "sr-toggle-clearance");
+        clrBtn.setAttribute("aria-pressed", "false");
+        var vehBtn = addCamBtn("Vehicles", function () {
+          SHOWROOM_STATE.showVehicles = !SHOWROOM_STATE.showVehicles;
+          vehBtn.setAttribute("aria-pressed", SHOWROOM_STATE.showVehicles ? "true" : "false");
+          drawScene();
+        }, "sr-toggle-vehicles");
+        vehBtn.setAttribute("aria-pressed", "true");
+        var dimBtn = addCamBtn("Dimensions", function () {
+          SHOWROOM_STATE.showDimensions = !SHOWROOM_STATE.showDimensions;
+          dimBtn.setAttribute("aria-pressed", SHOWROOM_STATE.showDimensions ? "true" : "false");
+          drawScene();
+        }, "sr-toggle-dimensions");
+        dimBtn.setAttribute("aria-pressed", "false");
+        var animBtn = addCamBtn("Play Lift/Shuttle Cycle", function () { toggleAnimation(); }, "sr-anim-btn");
+        fig.appendChild(camBar);
+
+        var slExplode = el("input", { id: "sr-explode", type: "range", min: "0", max: "100", step: "5", value: "0" });
+        var slExplodeOut = el("span", { className: "mono", textContent: "0%" });
+        var slCycle = el("input", { id: "sr-cycle", type: "range", min: "0", max: "100", step: "2", value: "0" });
+        var slCycleOut = el("span", { className: "mono", textContent: "0%" });
+        fig.appendChild(el("div", { className: "slider-row" }, [
+          el("label", { "for": "sr-explode", textContent: "Exploded View Separation" }),
+          slExplode,
+          slExplodeOut
+        ]));
+        fig.appendChild(el("div", { className: "slider-row" }, [
+          el("label", { "for": "sr-cycle", textContent: "Kinematic Cycle (MPG-01 Shuttle/Lift & Arms)" }),
+          slCycle,
+          slCycleOut
+        ]));
+
+        var caption = el("figcaption", { className: "sr-figcaption" });
+        var liveHint = el("span", { id: "sr-live-status", "aria-live": "polite" });
+        caption.appendChild(liveHint);
+        caption.appendChild(el("span", { className: "mono", textContent: "Drag: orbit | Shift/Right-drag: pan | Wheel/+/-: zoom | Click: pick/clear" }));
+        fig.appendChild(caption);
+        stage.appendChild(fig);
+
+        var inspector = el("aside", { id: "sr-inspector", className: "sr-inspector", "aria-label": "Selected equipment engineering details" });
+        stage.appendChild(inspector);
+        root.appendChild(stage);
+
+        var lastDrawList = [];
+        var lastCamBasis = null;
+
+        function populateApplications(eqId) {
+          var eq = eqById[eqId];
+          appSelect.innerHTML = "";
+          if (!eq) { return; }
+          var foundCurrent = false;
+          eq.application_evaluations.forEach(function (app) {
+            var opt = el("option", { value: app.application_id, textContent: app.name });
+            if (app.application_id === SHOWROOM_STATE.applicationId) {
+              opt.setAttribute("selected", "selected");
+              foundCurrent = true;
+            }
+            appSelect.appendChild(opt);
+          });
+          if (!foundCurrent && eq.application_evaluations.length > 0) {
+            SHOWROOM_STATE.applicationId = eq.application_evaluations[0].application_id;
+          }
+          appSelect.value = SHOWROOM_STATE.applicationId;
+        }
+
+        function currentApplication(eq) {
+          if (!eq) { return null; }
+          for (var i = 0; i < eq.application_evaluations.length; i++) {
+            if (eq.application_evaluations[i].application_id === SHOWROOM_STATE.applicationId) {
+              return eq.application_evaluations[i];
+            }
+          }
+          return eq.application_evaluations[0] || null;
+        }
+
+        function getActivePrimitives(eqId, appObj) {
+          var g = geoms[eqId];
+          if (!g) { return []; }
+          if (appObj && appObj.geometry_variant_id && appObj.geometry_variant_id !== "default" && g.variants && g.variants[appObj.geometry_variant_id]) {
+            return g.variants[appObj.geometry_variant_id];
+          }
+          return g.default || [];
+        }
+
+        function primitiveRotatedHalfExtents(pr) {
+          var r = orientationMatrixZUp(pr.axis || "z", pr.rot_deg || [0, 0, 0]);
+          var hx = pr.size_m[0] * 0.5, hy = pr.size_m[1] * 0.5, hz = pr.size_m[2] * 0.5;
+          return [
+            Math.abs(r[0][0]) * hx + Math.abs(r[0][1]) * hy + Math.abs(r[0][2]) * hz,
+            Math.abs(r[1][0]) * hx + Math.abs(r[1][1]) * hy + Math.abs(r[1][2]) * hz,
+            Math.abs(r[2][0]) * hx + Math.abs(r[2][1]) * hy + Math.abs(r[2][2]) * hz
+          ];
+        }
+
+        function buildSceneItems() {
+          var items = [];
+          if (SHOWROOM_STATE.mode === "collective") {
+            cat.equipment_summaries.forEach(function (eq) {
+              var p = placementById[eq.equipment_id];
+              var origin = p ? p.placement_m : [0, 0, 0];
+              var padCenter = (p && p.pad_center_m) ? p.pad_center_m : origin;
+              var app = (eq.equipment_id === SHOWROOM_STATE.equipmentId)
+                ? currentApplication(eq)
+                : (eq.application_evaluations[0] || null);
+              var activeParts = Object.create(null);
+              if (app && app.resolved_part_quantities) {
+                Object.keys(app.resolved_part_quantities).forEach(function (k) {
+                  if (app.resolved_part_quantities[k] > 0) { activeParts[k] = true; }
+                });
+              } else if (eqPartSet[eq.equipment_id]) {
+                activeParts = eqPartSet[eq.equipment_id];
+              }
+              items.push({
+                equipmentId: eq.equipment_id,
+                name: eq.name,
+                origin: origin,
+                padCenter: padCenter,
+                footprintX: p ? p.footprint_x_m : eq.dimensions_m.length_m,
+                footprintY: p ? p.footprint_y_m : eq.dimensions_m.width_m,
+                heightZ: p ? p.height_z_m : eq.dimensions_m.height_m,
+                clearanceM: eq.clearance_area_m2 || (eq.dimensions_m.length_m * eq.dimensions_m.width_m),
+                activePartSet: activeParts,
+                primitives: getActivePrimitives(eq.equipment_id, app)
+              });
+            });
+          } else {
+            var eq = eqById[SHOWROOM_STATE.equipmentId];
+            var app = currentApplication(eq);
+            if (eq) {
+              var prims = getActivePrimitives(eq.equipment_id, app);
+              var px0 = 1e9, px1 = -1e9, py0 = 1e9, py1 = -1e9, pz1 = 0.5;
+              prims.forEach(function (pr) {
+                var ex = primitiveRotatedHalfExtents(pr);
+                if (pr.center_m[0] - ex[0] < px0) { px0 = pr.center_m[0] - ex[0]; }
+                if (pr.center_m[0] + ex[0] > px1) { px1 = pr.center_m[0] + ex[0]; }
+                if (pr.center_m[1] - ex[1] < py0) { py0 = pr.center_m[1] - ex[1]; }
+                if (pr.center_m[1] + ex[1] > py1) { py1 = pr.center_m[1] + ex[1]; }
+                if (pr.center_m[2] + ex[2] > pz1) { pz1 = pr.center_m[2] + ex[2]; }
+              });
+              if (px0 > px1) { px0 = -1; px1 = 1; py0 = -1; py1 = 1; }
+              var isDefaultVar = !app || app.geometry_variant_id === "default";
+              var fx = isDefaultVar ? Math.max(px1 - px0, eq.dimensions_m.length_m) : Math.max(px1 - px0, 1.0);
+              var fy = isDefaultVar ? Math.max(py1 - py0, eq.dimensions_m.width_m) : Math.max(py1 - py0, 1.0);
+              var activeParts = Object.create(null);
+              if (app && app.resolved_part_quantities) {
+                Object.keys(app.resolved_part_quantities).forEach(function (k) {
+                  if (app.resolved_part_quantities[k] > 0) { activeParts[k] = true; }
+                });
+              } else if (eqPartSet[eq.equipment_id]) {
+                activeParts = eqPartSet[eq.equipment_id];
+              }
+              items.push({
+                equipmentId: eq.equipment_id,
+                name: eq.name,
+                origin: [0, 0, 0],
+                padCenter: [(px0 + px1) * 0.5, (py0 + py1) * 0.5, 0],
+                footprintX: fx,
+                footprintY: fy,
+                heightZ: app ? Math.max(pz1, app.height_m) : Math.max(pz1, eq.dimensions_m.height_m),
+                clearanceM: app ? Math.max(fx * fy, app.footprint_m2 * 1.2) : (eq.clearance_area_m2 || (fx * fy)),
+                activePartSet: activeParts,
+                primitives: prims
+              });
+            }
+          }
+          return items;
+        }
+
+        function getActiveBounds() {
+          var items = buildSceneItems();
+          var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 0.0, maxZ = 0.5;
+          items.forEach(function (inst) {
+            inst.primitives.forEach(function (pr) {
+              var wx = inst.origin[0] + pr.center_m[0];
+              var wy = inst.origin[1] + pr.center_m[1];
+              var wz = inst.origin[2] + pr.center_m[2];
+              var ex = primitiveRotatedHalfExtents(pr);
+              if (wx - ex[0] < minX) { minX = wx - ex[0]; }
+              if (wx + ex[0] > maxX) { maxX = wx + ex[0]; }
+              if (wy - ex[1] < minY) { minY = wy - ex[1]; }
+              if (wy + ex[1] > maxY) { maxY = wy + ex[1]; }
+              if (wz + ex[2] > maxZ) { maxZ = wz + ex[2]; }
+            });
+          });
+          if (minX > maxX) { minX = -2; maxX = 2; minY = -2; maxY = 2; }
+          var cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = (minZ + maxZ) * 0.5;
+          var dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
+          var radius = Math.max(0.8, 0.5 * Math.sqrt(dx * dx + dy * dy + dz * dz));
+          return { cx: cx, cy: cy, cz: cz, dx: dx, dy: dy, dz: dz, radius: radius };
+        }
+
+        function clampDist(d) {
+          var b = getActiveBounds();
+          var minD = Math.max(1.2, b.radius * 0.55);
+          var maxD = Math.max(40.0, b.radius * 6.5);
+          return Math.max(minD, Math.min(maxD, d));
+        }
+
+        function zoomBy(factor) {
+          SHOWROOM_STATE.cam.dist = clampDist(SHOWROOM_STATE.cam.dist * factor);
+          drawScene();
+        }
+
+        function fitCamera() {
+          var b = getActiveBounds();
+          if (SHOWROOM_STATE.mode === "collective") {
+            SHOWROOM_STATE.cam = {
+              yaw: 0.65,
+              pitch: 0.50,
+              dist: clampDist(b.radius * 1.95),
+              target: [b.cx, b.cy, Math.max(1.1, b.cz * 0.7)]
+            };
+          } else {
+            SHOWROOM_STATE.cam = {
+              yaw: 0.72,
+              pitch: 0.36,
+              dist: clampDist(Math.max(b.radius * 2.25, b.dz * 2.1)),
+              target: [b.cx, b.cy, b.cz]
+            };
+          }
+        }
+
+        function setCameraPreset(name) {
+          var b = getActiveBounds();
+          var d = clampDist(SHOWROOM_STATE.cam.dist);
+          var t = SHOWROOM_STATE.cam.target;
+          if (name === "iso") {
+            SHOWROOM_STATE.cam = { yaw: 0.72, pitch: 0.44, dist: d, target: t };
+          } else if (name === "front") {
+            SHOWROOM_STATE.cam = { yaw: 0.0, pitch: 0.14, dist: d, target: t };
+          } else if (name === "side") {
+            SHOWROOM_STATE.cam = { yaw: 1.57, pitch: 0.16, dist: d, target: t };
+          } else if (name === "top") {
+            SHOWROOM_STATE.cam = { yaw: 0.0, pitch: 1.46, dist: clampDist(Math.max(b.radius * 2.2, d)), target: [b.cx, b.cy, b.cz] };
+          }
+          drawScene();
+        }
+
+        function updateInspector() {
+          inspector.innerHTML = "";
+          var eq = eqById[SHOWROOM_STATE.equipmentId];
+          var app = currentApplication(eq);
+          var hl = SHOWROOM_STATE.highlightPartId;
+          if (SHOWROOM_STATE.mode === "collective") {
+            inspector.appendChild(el("h3", { textContent: "Collective Showroom (" + cat.counts.equipment_total + " Equipment)" }));
+            inspector.appendChild(el("p", {
+              textContent: "All open-source equipment arranged on a calibrated metric yard (" +
+                fmt(cat.showroom_layout.floor_span_x_m, 1) + " m x " + fmt(cat.showroom_layout.floor_span_y_m, 1) +
+                " m, renderer=" + SHOWROOM_STATE.rendererBackend + "). Click any unit in the 3D scene or pick an equipment entry above to inspect individually."
+            }));
+            var dlC = el("dl", { className: "sr-kv" });
+            [
+              ["Renderer Backend", SHOWROOM_STATE.rendererBackend + " (zero-CDN)"],
+              ["Modeled concepts", String(cat.counts.modeled_concepts) + " (OCE-MPG-01, OCE-CTL-01, BUNKER-01)"],
+              ["CTL-01 attachments", String(cat.counts.attachment_concepts) + " implements"],
+              ["Fleet placeholders", String(cat.counts.fleet_placeholders) + " slots (BF-002/003/004/006)"],
+              ["Shared parts (>=2 eq)", String(cat.counts.interchangeable_parts_used_by_multiple_equipment) + " / " + cat.counts.shared_parts_total],
+              ["Materials / Tooling", String(cat.counts.materials_total) + " classes / " + String(cat.counts.tooling_total || 0) + " tools"],
+              ["Commercial scope", "Excluded (research & theoretical creation)"]
+            ].forEach(function (pair) {
+              dlC.appendChild(el("dt", { textContent: pair[0] }));
+              dlC.appendChild(el("dd", { textContent: pair[1] }));
+            });
+            inspector.appendChild(dlC);
+          } else if (eq && app) {
+            inspector.appendChild(el("h3", { textContent: eq.equipment_id + ": " + eq.name }));
+            inspector.appendChild(el("p", { textContent: eq.summary }));
+            var dlI = el("dl", { className: "sr-kv" });
+            [
+              ["Readiness / Status", eq.readiness + " / " + eq.modeling_status],
+              ["Active Application", app.name],
+              ["Drive Variant", app.drive_variant],
+              ["Capacity", app.capacity_label],
+              ["Footprint / Height", fmt(app.footprint_m2, 2) + " m2 | H=" + fmt(app.height_m, 2) + " m"],
+              ["Cycle Time", fmt(app.cycle_time_s, 2) + " s (" + app.throughput_note + ")"],
+              ["Variant BOM Split", "Hyd parts=" + String(app.hydraulic_part_count) + " | Shuttle parts=" + String(app.shuttle_part_count)],
+              ["Synthetic Mass", fmt(app.scaled_mass_kg, 0) + " kg (unvalidated)"],
+              ["Synthetic Cost", fmt(app.scaled_synthetic_cost_usd, 0) + " " + cat.currency],
+              ["Fab / Assembly", fmt(app.scaled_fab_hours, 1) + " h fab | " + fmt(app.scaled_assembly_hours, 1) + " h asm"],
+              ["Shop / Crew", fmt(eq.min_shop_area_m2, 0) + " m2 min | crew=" + eq.recommended_crew],
+              ["Shared Part Ratio", fmt(eq.interchangeability_ratio * 100, 1) + "% (" + eq.shared_part_count + " shared / " + (eq.shared_part_count + eq.unique_part_count) + " parts)"]
+            ].forEach(function (pair) {
+              dlI.appendChild(el("dt", { textContent: pair[0] }));
+              dlI.appendChild(el("dd", { textContent: pair[1] }));
+            });
+            inspector.appendChild(dlI);
+            inspector.appendChild(el("p", { textContent: "Space/time note: " + app.space_time_notes }));
+
+            if (eq.application_evaluations.length > 1) {
+              var cmpBox = el("div", { className: "card", style: "margin: 0.6rem 0;" });
+              cmpBox.appendChild(el("strong", { textContent: "Live Variant Comparison (" + eq.equipment_id + ")" }));
+              var cmpRows = eq.application_evaluations.map(function (v) {
+                var activeMark = v.application_id === app.application_id ? " [ACTIVE]" : "";
+                return [
+                  { mono: true, text: v.name + activeMark },
+                  { mono: true, text: fmt(v.footprint_m2, 1) + " m2 / H=" + fmt(v.height_m, 1) + " m" },
+                  { mono: true, text: fmt(v.cycle_time_s, 2) + " s" },
+                  { mono: true, text: "Hyd:" + v.hydraulic_part_count + " Sht:" + v.shuttle_part_count },
+                  { mono: true, text: fmt(v.scaled_synthetic_cost_usd, 0) }
+                ];
+              });
+              cmpBox.appendChild(makeTable(
+                eq.equipment_id + " Side-by-Side Variants",
+                ["Variant", "Footprint / H", "Cycle", "Drive Parts", "Cost"],
+                cmpRows
+              ));
+              var swBar = el("div", { className: "sr-chip-bar" });
+              eq.application_evaluations.forEach(function (v) {
+                var swBtn = el("button", {
+                  type: "button",
+                  className: "sr-btn-sec",
+                  "aria-pressed": v.application_id === app.application_id ? "true" : "false",
+                  textContent: v.application_id.replace(/^APP-[A-Z0-9]+-/, "")
+                });
+                swBtn.addEventListener("click", function () {
+                  SHOWROOM_STATE.applicationId = v.application_id;
+                  appSelect.value = v.application_id;
+                  fitCamera();
+                  updateInspector();
+                  drawScene();
+                });
+                swBar.appendChild(swBtn);
+              });
+              cmpBox.appendChild(swBar);
+              inspector.appendChild(cmpBox);
+            }
+          }
+
+          if (hl && sharedPartById[hl]) {
+            var sp = sharedPartById[hl];
+            var boxHl = el("div", { className: "card", style: "margin: 0.65rem 0;" });
+            boxHl.appendChild(el("strong", { textContent: "Highlighted Shared Part: " + sp.part_id }));
+            boxHl.appendChild(el("p", {
+              style: "margin: 0.3rem 0;",
+              textContent: sp.name + " | Material: " + sp.material_id + " | Used by (" + sp.equipment_count + "): " + sp.used_by_equipment.join(", ")
+            }));
+            boxHl.appendChild(el("p", { style: "margin: 0;", textContent: "Wear/maintenance: " + sp.wear_and_maintenance_notes }));
+            inspector.appendChild(boxHl);
+          } else if (hl && allPartById[hl]) {
+            var up = allPartById[hl];
+            var boxUp = el("div", { className: "card", style: "margin: 0.65rem 0;" });
+            boxUp.appendChild(el("strong", { textContent: "Highlighted Catalog Part: " + up.part_id }));
+            boxUp.appendChild(el("p", {
+              style: "margin: 0.3rem 0;",
+              textContent: up.name + " | Material: " + up.material_id + " | Subsystem: " + up.subsystem + " | Equipment-specific part"
+            }));
+            var clrUp = el("button", { type: "button", className: "sr-btn-sec", textContent: "Clear Highlight" });
+            clrUp.addEventListener("click", function () {
+              SHOWROOM_STATE.highlightPartId = "";
+              partSelect.value = "";
+              updateInspector();
+              drawScene();
+            });
+            boxUp.appendChild(clrUp);
+            inspector.appendChild(boxUp);
+          }
+
+          if (SHOWROOM_STATE.selectedHit) {
+            var hit = SHOWROOM_STATE.selectedHit;
+            var hitBox = el("div", { className: "card", style: "margin: 0.65rem 0;" });
+            hitBox.appendChild(el("strong", { textContent: "Picked 3D Part: " + hit.equipmentId + " / " + hit.label }));
+            var detailLine = "Subsystem: " + hit.subsystem + (hit.partId ? (" | Part: " + hit.partId) : " | Reference envelope");
+            if (hit.partId && sharedPartById[hit.partId]) {
+              detailLine += " | Shared across: " + sharedPartById[hit.partId].used_by_equipment.join(", ");
+            }
+            hitBox.appendChild(el("p", { style: "margin: 0.3rem 0;", textContent: detailLine }));
+            var actRow = el("div", { className: "sr-mode-group" });
+            if (SHOWROOM_STATE.mode === "collective") {
+              var inspectBtn = el("button", { type: "button", className: "sr-btn-sec", textContent: "Zoom into " + hit.equipmentId });
+              inspectBtn.addEventListener("click", function () { focusEquipment(hit.equipmentId); });
+              actRow.appendChild(inspectBtn);
+            }
+            if (hit.partId && sharedPartById[hit.partId]) {
+              var hlBtn = el("button", { type: "button", className: "sr-btn-sec", textContent: "Highlight " + hit.partId });
+              hlBtn.addEventListener("click", function () {
+                SHOWROOM_STATE.highlightPartId = hit.partId;
+                partSelect.value = hit.partId;
+                updateInspector();
+                drawScene();
+              });
+              actRow.appendChild(hlBtn);
+            }
+            var clrHit = el("button", { type: "button", className: "sr-btn-sec", textContent: "Clear Selection" });
+            clrHit.addEventListener("click", function () {
+              SHOWROOM_STATE.selectedHit = null;
+              updateInspector();
+              drawScene();
+            });
+            actRow.appendChild(clrHit);
+            hitBox.appendChild(actRow);
+            inspector.appendChild(hitBox);
+          }
+
+          inspector.appendChild(el("p", { style: "margin: 0.6rem 0 0.3rem; font-weight: 700;", textContent: "In-Browser Local Download (Active View):" }));
+          var dlBar = el("div", { className: "sr-export-bar", style: "margin-bottom: 0.6rem;" });
+          var baseSlug = SHOWROOM_STATE.mode === "collective"
+            ? "oce_showroom_collective"
+            : ("oce_" + SHOWROOM_STATE.equipmentId.toLowerCase());
+          [
+            ["OBJ", baseSlug + ".obj", "model/obj", "obj"],
+            ["STL", baseSlug + ".stl", "model/stl", "stl"],
+            ["glTF", baseSlug + ".gltf", "model/gltf+json", "gltf"],
+            ["SCAD", baseSlug + ".scad", "text/plain", "scad"]
+          ].forEach(function (spec) {
+            var b = el("button", { type: "button", className: "sr-btn-sec", id: "sr-dl-" + spec[3], textContent: "Download " + spec[0] });
+            b.addEventListener("click", function () {
+              var txt = exportActiveViewText(spec[3]);
+              triggerLocalDownload(spec[1], txt, spec[2]);
+            });
+            dlBar.appendChild(b);
+          });
+          inspector.appendChild(dlBar);
+
+          var exportCmd = SHOWROOM_STATE.mode === "collective"
+            ? "PYTHONPATH=src python3 -m open_construction_equipment showroom-export --output-dir builds/showroom"
+            : "PYTHONPATH=src python3 -m open_construction_equipment showroom-export --equipment " +
+              SHOWROOM_STATE.equipmentId + " --application " + SHOWROOM_STATE.applicationId + " --output-dir builds/showroom";
+          inspector.appendChild(el("p", { style: "margin: 0.5rem 0 0.25rem; font-weight: 700;", textContent: "Full 15-Artifact CLI Bundle (glTF 2.0, car-free STL + Kiri:Moto CAM/SVG/DXF, Godot 4, OBJ, SCAD, Blender, FreeCAD):" }));
+          inspector.appendChild(el("div", { className: "sr-code", textContent: exportCmd }));
+
+          liveHint.textContent = SHOWROOM_STATE.mode === "collective"
+            ? "Collective showroom (" + SHOWROOM_STATE.rendererBackend + "): " + cat.counts.equipment_total + " open-source equipment units."
+            : "Individual view (" + SHOWROOM_STATE.rendererBackend + "): " + (eq ? eq.equipment_id : "") + (app ? (" -- " + app.name) : "") + ".";
+        }
+
+        function buildDrawListAndScene(cssW, cssH) {
+          var cam = SHOWROOM_STATE.cam;
+          var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+          var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+          var tx = cam.target[0], ty = cam.target[1], tz = cam.target[2];
+          var eye = [tx + cam.dist * cp * sy, ty - cam.dist * cp * cy, tz + cam.dist * sp];
+          var fwd = [tx - eye[0], ty - eye[1], tz - eye[2]];
+          var flen = Math.sqrt(fwd[0] * fwd[0] + fwd[1] * fwd[1] + fwd[2] * fwd[2]) || 1;
+          fwd = [fwd[0] / flen, fwd[1] / flen, fwd[2] / flen];
+          var rgt = [fwd[1], -fwd[0], 0];
+          var rlen = Math.sqrt(rgt[0] * rgt[0] + rgt[1] * rgt[1]) || 1;
+          rgt = [rgt[0] / rlen, rgt[1] / rlen, 0];
+          var cup = [
+            rgt[1] * fwd[2] - rgt[2] * fwd[1],
+            rgt[2] * fwd[0] - rgt[0] * fwd[2],
+            rgt[0] * fwd[1] - rgt[1] * fwd[0]
+          ];
+          var fovScale = cssH * 1.15;
+          lastCamBasis = { eye: eye, fwd: fwd, rgt: rgt, cup: cup, fovScale: fovScale, cssW: cssW, cssH: cssH };
+
+          function project(pt) {
+            var vx = pt[0] - eye[0], vy = pt[1] - eye[1], vz = pt[2] - eye[2];
+            var cz = vx * fwd[0] + vy * fwd[1] + vz * fwd[2];
+            if (cz < 0.25) { return null; }
+            var cx2 = vx * rgt[0] + vy * rgt[1] + vz * rgt[2];
+            var cy2 = vx * cup[0] + vy * cup[1] + vz * cup[2];
+            return { x: cssW * 0.5 + (cx2 / cz) * fovScale, y: cssH * 0.54 - (cy2 / cz) * fovScale, z: cz };
+          }
+
+          var items = buildSceneItems();
+          var hlPart = SHOWROOM_STATE.highlightPartId;
+          var explode = SHOWROOM_STATE.explodeFrac;
+          var cyc = SHOWROOM_STATE.cycleFrac;
+          var drawList = [];
+          var pads = [];
+          var clearanceBoxes = [];
+          var dimensionBoxes = [];
+          var labelAnchors = [];
+          var selectedDraw = null;
+
+          function specForSubsystem(sub, shape) {
+            if (shape === "cylinder") { return 0.36; }
+            if (sub === "Hydraulics" || sub === "LiftActuation" || sub === "Safety" || sub === "VerticalHoist") { return 0.34; }
+            if (sub === "Structure" || sub === "Pallets" || sub === "Frame" || sub === "Chassis") { return 0.24; }
+            return 0.12;
+          }
+
+          items.forEach(function (inst) {
+            var usesHl = !!(hlPart && inst.activePartSet && inst.activePartSet[hlPart]);
+            pads.push({
+              equipmentId: inst.equipmentId,
+              cx: inst.padCenter[0],
+              cy: inst.padCenter[1],
+              fx: inst.footprintX,
+              fy: inst.footprintY,
+              isMpg: inst.equipmentId === "OCE-MPG-01",
+              partGlow: usesHl
+            });
+            if (SHOWROOM_STATE.showClearance) {
+              var extraScale = Math.sqrt(Math.max(1.0, inst.clearanceM / Math.max(0.1, inst.footprintX * inst.footprintY)));
+              var czH = Math.max(inst.heightZ + 0.35, 1.5);
+              clearanceBoxes.push({
+                center: [inst.padCenter[0], inst.padCenter[1], czH * 0.5],
+                dims: [inst.footprintX * extraScale, inst.footprintY * extraScale, czH]
+              });
+            }
+
+            var meanZ = 1.0;
+            if (inst.primitives.length > 0) {
+              var sz = 0;
+              inst.primitives.forEach(function (pr) { sz += pr.center_m[2]; });
+              meanZ = sz / inst.primitives.length;
+            }
+            var maxZ = 1.2;
+            var dMinX = 1e9, dMaxX = -1e9, dMinY = 1e9, dMaxY = -1e9, dMinZ = 0.0, dMaxZ = 0.2;
+            inst.primitives.forEach(function (pr) {
+              if (!SHOWROOM_STATE.showVehicles && pr.subsystem === "ReferenceEnvelope") {
+                return;
+              }
+              var tr = computePrimitiveWorld(inst, pr, explode, meanZ, cyc);
+              var ex = primitiveRotatedHalfExtents(pr);
+              if (tr.center[0] - ex[0] < dMinX) { dMinX = tr.center[0] - ex[0]; }
+              if (tr.center[0] + ex[0] > dMaxX) { dMaxX = tr.center[0] + ex[0]; }
+              if (tr.center[1] - ex[1] < dMinY) { dMinY = tr.center[1] - ex[1]; }
+              if (tr.center[1] + ex[1] > dMaxY) { dMaxY = tr.center[1] + ex[1]; }
+              if (tr.center[2] + ex[2] > dMaxZ) { dMaxZ = tr.center[2] + ex[2]; }
+              var topZ = tr.center[2] + ex[2];
+              if (topZ > maxZ) { maxZ = topZ; }
+
+              var rgb = hexToRgb(pr.color_hex);
+              var alpha = pr.subsystem === "ReferenceEnvelope" ? 0.55 : 1.0;
+              var isMatch = !!(hlPart && pr.part_id === hlPart);
+              var isDim = !!(hlPart && !isMatch);
+              if (isMatch) {
+                rgb = [250, 204, 21];
+                alpha = 1.0;
+              } else if (isDim) {
+                rgb = usesHl ? [100, 116, 139] : [58, 72, 92];
+                alpha = usesHl ? 0.48 : 0.25;
+              }
+              var vx = tr.center[0] - eye[0], vy = tr.center[1] - eye[1], vz = tr.center[2] - eye[2];
+              var camDepth = vx * fwd[0] + vy * fwd[1] + vz * fwd[2];
+              var entry = {
+                shape: pr.shape,
+                center: tr.center,
+                rot: tr.rot,
+                dims: tr.dims,
+                rgb: rgb,
+                colorHex: pr.color_hex || "#64748b",
+                alpha: alpha,
+                spec: specForSubsystem(pr.subsystem, pr.shape),
+                isMatch: isMatch,
+                isDim: isDim,
+                camDepth: camDepth,
+                meta: { equipmentId: inst.equipmentId, id: pr.id, label: pr.label, partId: pr.part_id, subsystem: pr.subsystem }
+              };
+              if (SHOWROOM_STATE.selectedHit &&
+                  SHOWROOM_STATE.selectedHit.equipmentId === inst.equipmentId &&
+                  SHOWROOM_STATE.selectedHit.id === pr.id) {
+                selectedDraw = entry;
+              }
+              drawList.push(entry);
+            });
+            if (SHOWROOM_STATE.showDimensions && dMaxX > dMinX) {
+              var bx = dMaxX - dMinX, by = dMaxY - dMinY, bz = dMaxZ - dMinZ;
+              var dimProj = project([(dMinX + dMaxX) * 0.5, (dMinY + dMaxY) * 0.5, dMaxZ + 0.22]);
+              dimensionBoxes.push({
+                equipmentId: inst.equipmentId,
+                center: [(dMinX + dMaxX) * 0.5, (dMinY + dMaxY) * 0.5, (dMinZ + dMaxZ) * 0.5],
+                dims: [bx + 0.04, by + 0.04, bz + 0.04],
+                dx: bx, dy: by, dz: bz,
+                anchor: dimProj
+              });
+            }
+
+            var topAnchor = project([inst.padCenter[0], inst.padCenter[1], maxZ + 0.45]);
+            if (topAnchor) {
+              labelAnchors.push({ x: topAnchor.x, y: topAnchor.y, id: inst.equipmentId, partGlow: usesHl });
+            }
+          });
+
+          lastDrawList = drawList;
+          return {
+            cssW: cssW, cssH: cssH, eye: eye, fwd: fwd, rgt: rgt, cup: cup, fovScale: fovScale, project: project,
+            gridHalf: SHOWROOM_STATE.mode === "collective" ? 16 : 6,
+            gridStep: SHOWROOM_STATE.mode === "collective" ? 2 : 1,
+            pads: pads, drawList: drawList, clearanceBoxes: clearanceBoxes, dimensionBoxes: dimensionBoxes,
+            selectedDraw: selectedDraw, labelAnchors: labelAnchors, showWireframe: SHOWROOM_STATE.showWireframe
+          };
+        }
+
+        function buildCleanExportDrawList() {
+          // Always export clean rest pose (explode=0, cyc=0) with natural un-dimmed colors.
+          var items = buildSceneItems();
+          var cleanList = [];
+          items.forEach(function (inst) {
+            inst.primitives.forEach(function (pr) {
+              if (!SHOWROOM_STATE.showVehicles && pr.subsystem === "ReferenceEnvelope") { return; }
+              var tr = computePrimitiveWorld(inst, pr, 0.0, 1.0, 0.0);
+              var natAlpha = pr.subsystem === "ReferenceEnvelope" ? 0.45 : 1.0;
+              cleanList.push({
+                shape: pr.shape,
+                center: tr.center,
+                rot: tr.rot,
+                dims: tr.dims,
+                rgb: hexToRgb(pr.color_hex),
+                colorHex: pr.color_hex || "#64748b",
+                alpha: natAlpha,
+                meta: { equipmentId: inst.equipmentId, id: pr.id, label: pr.label, partId: pr.part_id, subsystem: pr.subsystem }
+              });
+            });
+          });
+          return cleanList;
+        }
+
+        function exportActiveViewText(format) {
+          var cleanList = buildCleanExportDrawList();
+          if (format === "obj") { return generateClientObj(cleanList); }
+          if (format === "stl") { return generateClientStl(cleanList); }
+          if (format === "gltf") { return generateClientGltf(cleanList); }
+          return generateClientScad(cleanList);
+        }
+
+        function drawHudOverlay(hudCtx, scene, clearFirst) {
+          if (!hudCtx) { return; }
+          var cssW = scene.cssW, cssH = scene.cssH, dpr = scene.dpr;
+          if (clearFirst) {
+            var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+            if (hudCanvas.width !== pxW || hudCanvas.height !== pxH) {
+              hudCanvas.width = pxW;
+              hudCanvas.height = pxH;
+            }
+            hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            hudCtx.clearRect(0, 0, cssW, cssH);
+          }
+          var compactHud = cssW < 520;
+          var ultraCompact = cssW < 360;
+          var gx = compactHud ? 32 : 46, gy = cssH - (compactHud ? 30 : 42), glen = compactHud ? 18 : 26;
+          var safeRectTop = compactHud ? 24 : 30;
+          var obstacles = [
+            { x0: 0, y0: gy - glen - 16, x1: gx + glen + 16, y1: cssH }
+          ];
+          var labelDraws = [];
+          var dimDraws = [];
+
+          function pillRectAt(cx, cy, w, h) {
+            return { x0: cx - w * 0.5, y0: cy - h * 0.72, x1: cx + w * 0.5, y1: cy + h * 0.28 };
+          }
+          function overlapPenalty(cx, cy, w, h) {
+            var x0 = cx - w * 0.5 - 2, x1 = cx + w * 0.5 + 2;
+            var y0 = cy - h * 0.72 - 1.5, y1 = cy + h * 0.28 + 1.5;
+            var pen = 0;
+            for (var oi = 0; oi < obstacles.length; oi++) {
+              var ob = obstacles[oi];
+              var ox = Math.min(x1, ob.x1) - Math.max(x0, ob.x0);
+              if (ox > 0) {
+                var oy = Math.min(y1, ob.y1) - Math.max(y0, ob.y0);
+                if (oy > 0) { pen += ox * oy; }
+              }
+            }
+            return pen;
+          }
+          function placeHudPill(ax, ay, w, h, preferDy) {
+            var minX = w * 0.5 + 4;
+            var maxX = Math.max(minX, cssW - w * 0.5 - 4);
+            var minY = safeRectTop + h * 0.72;
+            var maxY = Math.max(minY, cssH - 4 - h * 0.28);
+            var tx = Math.max(minX, Math.min(maxX, ax));
+            var ty = Math.max(minY, Math.min(maxY, ay + preferDy));
+            if (overlapPenalty(tx, ty, w, h) === 0) {
+              obstacles.push(pillRectAt(tx, ty, w, h));
+              return { x: tx, y: ty };
+            }
+            var bestFree = null;
+            var bestFreeD2 = Infinity;
+            var bestAny = { x: tx, y: ty };
+            var bestAnyPen = overlapPenalty(tx, ty, w, h);
+            var bestAnyD2 = 0;
+            function evalCand(cx, cy) {
+              var qx = Math.max(minX, Math.min(maxX, cx));
+              var qy = Math.max(minY, Math.min(maxY, cy));
+              var dx = qx - tx, dy = qy - ty;
+              var d2 = dx * dx + dy * dy;
+              var pen = overlapPenalty(qx, qy, w, h);
+              if (pen === 0) {
+                if (d2 < bestFreeD2) {
+                  bestFreeD2 = d2;
+                  bestFree = { x: qx, y: qy };
+                }
+              } else if (pen < bestAnyPen - 1e-3 || (Math.abs(pen - bestAnyPen) <= 1e-3 && d2 < bestAnyD2)) {
+                bestAnyPen = pen;
+                bestAnyD2 = d2;
+                bestAny = { x: qx, y: qy };
+              }
+            }
+            var dyStep = h + 3;
+            var dxFracs = [0, -0.35, 0.35, -0.7, 0.7, -1.05, 1.05, -1.45, 1.45, -1.9, 1.9, -2.4, 2.4];
+            for (var sy = 0; sy <= 7; sy++) {
+              var yDirs = sy === 0 ? [0] : [-1, 1];
+              for (var di = 0; di < yDirs.length; di++) {
+                var candY = ty + yDirs[di] * sy * dyStep;
+                if (candY < minY - dyStep || candY > maxY + dyStep) { continue; }
+                for (var xi = 0; xi < dxFracs.length; xi++) {
+                  evalCand(tx + dxFracs[xi] * w, candY);
+                }
+              }
+            }
+            if (!bestFree) {
+              var scanYStep = Math.max(8, Math.floor(dyStep * 0.5));
+              var scanXStep = Math.max(14, Math.floor(w * 0.35));
+              for (var gy2 = minY; gy2 <= maxY + 0.5; gy2 += scanYStep) {
+                var cy2 = Math.min(maxY, gy2);
+                for (var gx2 = minX; gx2 <= maxX + 0.5; gx2 += scanXStep) {
+                  evalCand(Math.min(maxX, gx2), cy2);
+                }
+              }
+            }
+            var chosen = bestFree || bestAny;
+            obstacles.push(pillRectAt(chosen.x, chosen.y, w, h));
+            return chosen;
+          }
+
+          var focusedDimId = (SHOWROOM_STATE.selectedHit && SHOWROOM_STATE.selectedHit.equipmentId) || SHOWROOM_STATE.equipmentId;
+          var lblFontPx = ultraCompact ? 9 : (compactHud ? 10 : 11);
+          var pillH = ultraCompact ? 13 : (compactHud ? 15 : 16);
+          var dimFontPx = ultraCompact ? 9 : (compactHud ? 10 : 11);
+          var dimPillH = ultraCompact ? 13 : (compactHud ? 15 : 16);
+
+          if (SHOWROOM_STATE.mode === "collective") {
+            hudCtx.font = "600 " + lblFontPx + "px ui-monospace, Menlo, Consolas, monospace";
+            hudCtx.textAlign = "center";
+            var sortedLbls = scene.labelAnchors.slice().sort(function (a, b) {
+              if (compactHud) {
+                var af = a.id === focusedDimId ? 0 : 1;
+                var bf = b.id === focusedDimId ? 0 : 1;
+                if (af !== bf) { return af - bf; }
+              }
+              return (a.y - b.y) || (a.x - b.x);
+            });
+            sortedLbls.forEach(function (lbl) {
+              var shortId = compactHud ? lbl.id.replace("OCE-ATT-", "ATT-").replace("OCE-", "") : lbl.id;
+              var text = lbl.partGlow ? (shortId + (compactHud ? "*" : " [MATCH]")) : shortId;
+              var w = hudCtx.measureText(text).width + (ultraCompact ? 6 : (compactHud ? 8 : 10));
+              var pos = placeHudPill(lbl.x, lbl.y, w, pillH, 0);
+              labelDraws.push({
+                ax: lbl.x, ay: lbl.y, px: pos.x, py: pos.y, w: w, h: pillH,
+                text: text, partGlow: lbl.partGlow, id: lbl.id
+              });
+            });
+          }
+          if (SHOWROOM_STATE.showDimensions && scene.dimensionBoxes && scene.dimensionBoxes.length > 0) {
+            hudCtx.font = "700 " + dimFontPx + "px ui-monospace, Menlo, Consolas, monospace";
+            hudCtx.textAlign = "center";
+            var dimItems = scene.dimensionBoxes.filter(function (db) {
+              if (!db.anchor) { return false; }
+              if (compactHud && SHOWROOM_STATE.mode === "collective") {
+                return db.equipmentId === focusedDimId;
+              }
+              return true;
+            });
+            dimItems.sort(function (a, b) { return (a.anchor.y - b.anchor.y) || (a.anchor.x - b.anchor.x); });
+            dimItems.forEach(function (db) {
+              var txt = fmt(db.dx, 2) + "x" + fmt(db.dy, 2) + "x" + fmt(db.dz, 2) + " m";
+              var w = hudCtx.measureText(txt).width + (ultraCompact ? 6 : (compactHud ? 8 : 10));
+              var pos = placeHudPill(db.anchor.x, db.anchor.y, w, dimPillH, -14);
+              dimDraws.push({
+                ax: db.anchor.x, ay: db.anchor.y, px: pos.x, py: pos.y, w: w, h: dimPillH,
+                text: txt
+              });
+            });
+          }
+
+          // Pass 1: draw all leader lines underneath pills so lines never cut across pill text.
+          labelDraws.forEach(function (d) {
+            if (Math.abs(d.py - d.ay) > 4 || Math.abs(d.px - d.ax) > 4) {
+              hudCtx.strokeStyle = d.partGlow ? "rgba(250,204,21,0.85)" : "rgba(148,163,184,0.58)";
+              hudCtx.lineWidth = 1;
+              hudCtx.beginPath();
+              hudCtx.moveTo(d.ax, d.ay);
+              hudCtx.lineTo(d.px, d.py - d.h * 0.22);
+              hudCtx.stroke();
+            }
+          });
+          dimDraws.forEach(function (d) {
+            if (Math.abs(d.py - d.ay) > 4 || Math.abs(d.px - d.ax) > 4) {
+              hudCtx.strokeStyle = "rgba(245,158,11,0.72)";
+              hudCtx.lineWidth = 1;
+              hudCtx.beginPath();
+              hudCtx.moveTo(d.ax, d.ay);
+              hudCtx.lineTo(d.px, d.py - d.h * 0.22);
+              hudCtx.stroke();
+            }
+          });
+
+          // Pass 2: draw all pill backgrounds and text cleanly on top of leader lines.
+          if (labelDraws.length > 0) {
+            hudCtx.font = "600 " + lblFontPx + "px ui-monospace, Menlo, Consolas, monospace";
+            hudCtx.textAlign = "center";
+            labelDraws.forEach(function (d) {
+              hudCtx.fillStyle = d.partGlow
+                ? "rgba(202,138,4,0.95)"
+                : (d.id === "OCE-MPG-01" ? "rgba(15,93,168,0.92)" : "rgba(15,23,42,0.82)");
+              hudCtx.fillRect(d.px - d.w * 0.5, d.py - d.h * 0.72, d.w, d.h);
+              hudCtx.fillStyle = "#f8fafc";
+              hudCtx.fillText(d.text, d.px, d.py + (ultraCompact ? 1 : 2));
+            });
+          }
+          if (dimDraws.length > 0) {
+            hudCtx.font = "700 " + dimFontPx + "px ui-monospace, Menlo, Consolas, monospace";
+            hudCtx.textAlign = "center";
+            dimDraws.forEach(function (d) {
+              hudCtx.fillStyle = "rgba(180,83,9,0.92)";
+              hudCtx.fillRect(d.px - d.w * 0.5, d.py - d.h * 0.72, d.w, d.h);
+              hudCtx.fillStyle = "#fef3c7";
+              hudCtx.fillText(d.text, d.px, d.py + 1);
+            });
+          }
+          [
+            { v: [1, 0, 0], c: "#ef4444", t: "X" },
+            { v: [0, 1, 0], c: "#22c55e", t: "Y" },
+            { v: [0, 0, 1], c: "#38bdf8", t: "Z" }
+          ].forEach(function (ax) {
+            var sx = ax.v[0] * scene.rgt[0] + ax.v[1] * scene.rgt[1] + ax.v[2] * scene.rgt[2];
+            var sy2 = ax.v[0] * scene.cup[0] + ax.v[1] * scene.cup[1] + ax.v[2] * scene.cup[2];
+            hudCtx.strokeStyle = ax.c;
+            hudCtx.lineWidth = 2;
+            hudCtx.beginPath();
+            hudCtx.moveTo(gx, gy);
+            hudCtx.lineTo(gx + sx * glen, gy - sy2 * glen);
+            hudCtx.stroke();
+            hudCtx.fillStyle = ax.c;
+            hudCtx.font = "700 " + (compactHud ? 10 : 11) + "px ui-monospace, Menlo, Consolas, monospace";
+            hudCtx.textAlign = "center";
+            hudCtx.fillText(ax.t, gx + sx * (glen + 9), gy - sy2 * (glen + 9) + 3);
+          });
+          hudCtx.fillStyle = "rgba(226,232,240,0.92)";
+          hudCtx.font = "600 " + (compactHud ? 11 : 12) + "px ui-monospace, Menlo, Consolas, monospace";
+          hudCtx.textAlign = "left";
+          var hdrText = compactHud
+            ? (SHOWROOM_STATE.mode === "collective"
+                ? ("SHOWROOM (" + cat.counts.equipment_total + " EQ) | " + SHOWROOM_STATE.rendererBackend)
+                : (SHOWROOM_STATE.equipmentId + " | " + SHOWROOM_STATE.rendererBackend))
+            : ((SHOWROOM_STATE.mode === "collective"
+                ? ("COLLECTIVE SHOWROOM (" + cat.counts.equipment_total + " EQ)")
+                : (SHOWROOM_STATE.equipmentId + " / " + SHOWROOM_STATE.applicationId)) +
+              " | " + SHOWROOM_STATE.rendererBackend + " | Z-UP METRES | SIMULATED_UNREVIEWED");
+          hudCtx.fillText(hdrText, compactHud ? 8 : 14, compactHud ? 17 : 22);
+        }
+
+        function drawScene2DFallback(ctx, scene) {
+          var cssW = scene.cssW, cssH = scene.cssH, dpr = scene.dpr;
+          var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+          if (canvas.width !== pxW || canvas.height !== pxH) {
+            canvas.width = pxW;
+            canvas.height = pxH;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var bgGrad = ctx.createLinearGradient(0, 0, 0, cssH);
+          bgGrad.addColorStop(0, "#0b1320");
+          bgGrad.addColorStop(1, "#162234");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          function toCam(pt) {
+            var vx = pt[0] - scene.eye[0], vy = pt[1] - scene.eye[1], vz = pt[2] - scene.eye[2];
+            return [
+              vx * scene.rgt[0] + vy * scene.rgt[1] + vz * scene.rgt[2],
+              vx * scene.cup[0] + vy * scene.cup[1] + vz * scene.cup[2],
+              vx * scene.fwd[0] + vy * scene.fwd[1] + vz * scene.fwd[2]
+            ];
+          }
+          function projCam(cp) {
+            return { x: cssW * 0.5 + (cp[0] / cp[2]) * scene.fovScale, y: cssH * 0.54 - (cp[1] / cp[2]) * scene.fovScale, z: cp[2] };
+          }
+          function drawClippedLine(p0, p1) {
+            var c0 = toCam(p0), c1 = toCam(p1), zN = 0.25;
+            if (c0[2] < zN && c1[2] < zN) { return; }
+            if (c0[2] < zN) {
+              var t0 = (zN - c0[2]) / (c1[2] - c0[2]);
+              c0 = [c0[0] + t0 * (c1[0] - c0[0]), c0[1] + t0 * (c1[1] - c0[1]), zN];
+            } else if (c1[2] < zN) {
+              var t1 = (zN - c1[2]) / (c0[2] - c1[2]);
+              c1 = [c1[0] + t1 * (c0[0] - c1[0]), c1[1] + t1 * (c0[1] - c1[1]), zN];
+            }
+            var s0 = projCam(c0), s1 = projCam(c1);
+            ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+          }
+
+          ctx.lineWidth = 1;
+          for (var g = -scene.gridHalf; g <= scene.gridHalf; g += scene.gridStep) {
+            var major = (g % (scene.gridStep * 2) === 0);
+            ctx.strokeStyle = major ? "rgba(148,163,184,0.28)" : "rgba(148,163,184,0.12)";
+            drawClippedLine([g, -scene.gridHalf, 0], [g, scene.gridHalf, 0]);
+            drawClippedLine([-scene.gridHalf, g, 0], [scene.gridHalf, g, 0]);
+          }
+
+          scene.pads.forEach(function (pad) {
+            var fx = pad.fx * 0.5, fy = pad.fy * 0.5;
+            var worldQuad = [
+              [pad.cx - fx, pad.cy - fy, 0.01], [pad.cx + fx, pad.cy - fy, 0.01],
+              [pad.cx + fx, pad.cy + fy, 0.01], [pad.cx - fx, pad.cy + fy, 0.01]
+            ];
+            var clipped = clipPolyNear(worldQuad.map(toCam), 0.25);
+            if (clipped.length < 3) { return; }
+            ctx.fillStyle = pad.partGlow ? "rgba(250,204,21,0.28)" : (pad.isMpg ? "rgba(56,189,248,0.14)" : "rgba(148,163,184,0.08)");
+            ctx.strokeStyle = pad.partGlow ? "rgba(250,204,21,0.92)" : (pad.isMpg ? "rgba(56,189,248,0.55)" : "rgba(148,163,184,0.28)");
+            ctx.lineWidth = pad.partGlow ? 2.0 : 1.0;
+            ctx.beginPath();
+            clipped.forEach(function (cp, idx) {
+              var sp = projCam(cp);
+              if (idx === 0) { ctx.moveTo(sp.x, sp.y); } else { ctx.lineTo(sp.x, sp.y); }
+            });
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+
+          var lightDir = [0.52, -0.44, 0.73];
+          var polys = [];
+          scene.drawList.forEach(function (item) {
+            var isSelected = (scene.selectedDraw === item);
+            var faces = item.shape === "cylinder"
+              ? buildOrientedCylinderFaces(item.center, item.rot, item.dims)
+              : buildOrientedBoxFaces(item.center, item.rot, item.dims);
+            faces.forEach(function (f) {
+              var fc = [0, 0, 0];
+              for (var i = 0; i < f.pts.length; i++) {
+                fc[0] += f.pts[i][0]; fc[1] += f.pts[i][1]; fc[2] += f.pts[i][2];
+              }
+              fc[0] /= f.pts.length; fc[1] /= f.pts.length; fc[2] /= f.pts.length;
+              var toEye = [scene.eye[0] - fc[0], scene.eye[1] - fc[1], scene.eye[2] - fc[2]];
+              if (toEye[0] * f.n[0] + toEye[1] * f.n[1] + toEye[2] * f.n[2] <= 0) { return; }
+              var clipped = clipPolyNear(f.pts.map(toCam), 0.25);
+              if (clipped.length < 3) { return; }
+              var projPts = [], depthSum = 0;
+              for (var j = 0; j < clipped.length; j++) {
+                var pp = projCam(clipped[j]);
+                projPts.push(pp);
+                depthSum += pp.z;
+              }
+              var ndl = Math.max(0, f.n[0] * lightDir[0] + f.n[1] * lightDir[1] + f.n[2] * lightDir[2]);
+              var hemi = 0.44 + 0.14 * (f.n[2] * 0.5 + 0.5) + 0.52 * ndl;
+              polys.push({
+                pts: projPts,
+                depth: depthSum / projPts.length,
+                fill: shadeColor(item.rgb, hemi, item.alpha),
+                stroke: isSelected
+                  ? "#38f2ff"
+                  : (item.isMatch ? "#fef08a" : (scene.showWireframe ? "rgba(226,232,240,0.72)" : (item.isDim ? "rgba(148,163,184,0.16)" : "rgba(15,23,42,0.52)"))),
+                lineWidth: isSelected ? 2.4 : (item.isMatch ? 1.8 : 0.9)
+              });
+            });
+          });
+
+          polys.sort(function (a, b) { return b.depth - a.depth; });
+          polys.forEach(function (poly) {
+            ctx.fillStyle = poly.fill;
+            ctx.strokeStyle = poly.stroke;
+            ctx.lineWidth = poly.lineWidth;
+            ctx.beginPath();
+            poly.pts.forEach(function (pt, idx) {
+              if (idx === 0) { ctx.moveTo(pt.x, pt.y); } else { ctx.lineTo(pt.x, pt.y); }
+            });
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+
+          if (scene.clearanceBoxes.length > 0) {
+            ctx.strokeStyle = "rgba(56,220,165,0.75)";
+            ctx.lineWidth = 1.2;
+            scene.clearanceBoxes.forEach(function (cb) {
+              var hx = cb.dims[0] * 0.5, hy = cb.dims[1] * 0.5, hz = cb.dims[2] * 0.5;
+              var cx = cb.center[0], cy = cb.center[1], cz = cb.center[2];
+              var p = [
+                [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz], [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],
+                [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz], [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]
+              ];
+              [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function (e) {
+                drawClippedLine(p[e[0]], p[e[1]]);
+              });
+            });
+          }
+
+          drawHudOverlay(ctx, scene, false);
+        }
+
+        function getViewportCssSize() {
+          var w = 0;
+          if (viewport && viewport.clientWidth && viewport.clientWidth > 60) { w = viewport.clientWidth; }
+          else if (canvas && canvas.getBoundingClientRect) {
+            var r = canvas.getBoundingClientRect();
+            if (r && r.width && r.width > 60) { w = r.width; }
+          }
+          if (!w || !Number.isFinite(w)) { w = 960; }
+          var cssW = Math.max(320, Math.min(1920, Math.round(w)));
+          var cssH = Math.max(200, Math.round((cssW * 9) / 16));
+          return { cssW: cssW, cssH: cssH };
+        }
+
+        function drawScene() {
+          var dpr = (typeof window !== "undefined" && window.devicePixelRatio) ? Math.min(2, window.devicePixelRatio) : 1;
+          var sz = getViewportCssSize();
+          var scene = buildDrawListAndScene(sz.cssW, sz.cssH);
+          scene.dpr = dpr;
+          if (webglRenderer) {
+            webglRenderer.render(scene);
+            var hudCtx = hudCanvas.getContext ? hudCanvas.getContext("2d") : null;
+            drawHudOverlay(hudCtx, scene, true);
+          } else {
+            var ctx2d = canvas.getContext ? canvas.getContext("2d") : null;
+            if (ctx2d) { drawScene2DFallback(ctx2d, scene); }
+          }
+        }
+
+        function pickAtCanvasXY(px, py, allowCarPriority) {
+          if (!lastCamBasis) {
+            var sz0 = getViewportCssSize();
+            buildDrawListAndScene(sz0.cssW, sz0.cssH);
+          }
+          if (!lastCamBasis) { return null; }
+          var b = lastCamBasis;
+          var nx = (px - b.cssW * 0.5) / b.fovScale;
+          var ny = (b.cssH * 0.54 - py) / b.fovScale;
+          var dir = [
+            b.fwd[0] + nx * b.rgt[0] + ny * b.cup[0],
+            b.fwd[1] + nx * b.rgt[1] + ny * b.cup[1],
+            b.fwd[2] + nx * b.rgt[2] + ny * b.cup[2]
+          ];
+          var dlen = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]) || 1;
+          dir = [dir[0] / dlen, dir[1] / dlen, dir[2] / dlen];
+          // Car-bypass picking: prioritize solid engineering parts over translucent ReferenceEnvelope cars.
+          var bestSolidT = 1e9, bestSolidMeta = null;
+          var bestCarT = 1e9, bestCarMeta = null;
+          for (var i = 0; i < lastDrawList.length; i++) {
+            var item = lastDrawList[i];
+            var t = rayObbIntersect(b.eye, dir, item.center, item.rot, item.dims);
+            if (t !== null) {
+              var isCar = item.meta && item.meta.subsystem === "ReferenceEnvelope";
+              if (isCar) {
+                if (t < bestCarT) { bestCarT = t; bestCarMeta = item.meta; }
+              } else {
+                if (t < bestSolidT) { bestSolidT = t; bestSolidMeta = item.meta; }
+              }
+            }
+          }
+          if (allowCarPriority && bestCarMeta && bestCarT < bestSolidT) {
+            return bestCarMeta;
+          }
+          return bestSolidMeta || bestCarMeta;
+        }
+
+        function setMode(nextMode) {
+          SHOWROOM_STATE.mode = nextMode;
+          btnCollective.setAttribute("aria-pressed", nextMode === "collective" ? "true" : "false");
+          btnIndiv.setAttribute("aria-pressed", nextMode === "individual" ? "true" : "false");
+          SHOWROOM_STATE.selectedHit = null;
+          fitCamera();
+          updateInspector();
+          drawScene();
+        }
+
+        function focusEquipment(eqId, appIdOpt) {
+          if (!eqById[eqId]) { return; }
+          SHOWROOM_STATE.equipmentId = eqId;
+          eqSelect.value = eqId;
+          if (appIdOpt) { SHOWROOM_STATE.applicationId = appIdOpt; }
+          populateApplications(eqId);
+          setMode("individual");
+        }
+
+        function stopAnimation() {
+          SHOWROOM_STATE.animating = false;
+          SHOWROOM_STATE.animLastTs = null;
+          if (SHOWROOM_STATE.animHandle !== null && typeof window !== "undefined" && window.cancelAnimationFrame) {
+            window.cancelAnimationFrame(SHOWROOM_STATE.animHandle);
+          }
+          SHOWROOM_STATE.animHandle = null;
+          animBtn.textContent = "Play Lift/Shuttle Cycle";
+        }
+
+        function toggleAnimation() {
+          if (SHOWROOM_STATE.animating) { stopAnimation(); return; }
+          var reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduce) {
+            SHOWROOM_STATE.cycleFrac = SHOWROOM_STATE.cycleFrac > 0.25 ? 0.0 : 0.5;
+            slCycle.value = String(Math.round(SHOWROOM_STATE.cycleFrac * 100));
+            slCycleOut.textContent = slCycle.value + "%";
+            drawScene();
+            return;
+          }
+          SHOWROOM_STATE.animating = true;
+          SHOWROOM_STATE.animLastTs = (typeof performance !== "undefined" && performance.now) ? performance.now() : null;
+          animBtn.textContent = "Pause Cycle";
+          function step(ts) {
+            if (!SHOWROOM_STATE.animating) { return; }
+            var now = (typeof ts === "number" && Number.isFinite(ts)) ? ts : ((typeof performance !== "undefined" && performance.now) ? performance.now() : null);
+            var deltaFrac = 0.008;
+            if (now !== null && SHOWROOM_STATE.animLastTs !== null) {
+              var dtS = Math.max(0.0, Math.min(0.1, (now - SHOWROOM_STATE.animLastTs) / 1000.0));
+              deltaFrac = dtS / 10.0;
+            }
+            SHOWROOM_STATE.animLastTs = now;
+            SHOWROOM_STATE.cycleFrac = (SHOWROOM_STATE.cycleFrac + deltaFrac) % 1.0;
+            var pct = Math.round(SHOWROOM_STATE.cycleFrac * 100);
+            slCycle.value = String(pct);
+            slCycleOut.textContent = pct + "%";
+            drawScene();
+            if (typeof window !== "undefined" && window.requestAnimationFrame) {
+              SHOWROOM_STATE.animHandle = window.requestAnimationFrame(step);
+            }
+          }
+          step(SHOWROOM_STATE.animLastTs);
+        }
+
+        if (typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", function () {
+            if (document.hidden) { stopAnimation(); }
+          });
+        }
+        if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+          window.addEventListener("resize", function () { drawScene(); });
+        }
+        canvas.addEventListener("webglcontextlost", function (ev) {
+          if (ev && ev.preventDefault) { ev.preventDefault(); }
+          stopAnimation();
+          webglRenderer = null;
+          SHOWROOM_STATE.rendererBackend = "2D-Fallback";
+        });
+        canvas.addEventListener("webglcontextrestored", function () {
+          webglRenderer = createWebGLRenderer(canvas);
+          SHOWROOM_STATE.rendererBackend = webglRenderer ? webglRenderer.backend : "2D-Fallback";
+          drawScene();
+        });
+
+        btnCollective.addEventListener("click", function () { setMode("collective"); });
+        btnIndiv.addEventListener("click", function () { setMode("individual"); });
+        eqSelect.addEventListener("change", function () {
+          SHOWROOM_STATE.equipmentId = eqSelect.value;
+          populateApplications(eqSelect.value);
+          if (SHOWROOM_STATE.mode !== "individual") { setMode("individual"); }
+          else { fitCamera(); updateInspector(); drawScene(); }
+        });
+        appSelect.addEventListener("change", function () {
+          SHOWROOM_STATE.applicationId = appSelect.value;
+          if (SHOWROOM_STATE.mode !== "individual") { setMode("individual"); }
+          else { fitCamera(); updateInspector(); drawScene(); }
+        });
+        partSelect.addEventListener("change", function () {
+          SHOWROOM_STATE.highlightPartId = partSelect.value;
+          updateInspector();
+          drawScene();
+        });
+        slExplode.addEventListener("input", function () {
+          SHOWROOM_STATE.explodeFrac = Number(slExplode.value) / 100.0;
+          slExplodeOut.textContent = slExplode.value + "%";
+          drawScene();
+        });
+        slCycle.addEventListener("input", function () {
+          stopAnimation();
+          SHOWROOM_STATE.cycleFrac = Number(slCycle.value) / 100.0;
+          slCycleOut.textContent = slCycle.value + "%";
+          drawScene();
+        });
+
+        var dragging = false, panning = false, moved = false, wasMultiTouch = false, lastX = 0, lastY = 0;
+        var activePointers = Object.create(null);
+        var lastPinchDist = 0, lastPinchMidX = 0, lastPinchMidY = 0;
+        function activePointerIds() { return Object.keys(activePointers); }
+        canvas.addEventListener("contextmenu", function (ev) { if (ev.preventDefault) { ev.preventDefault(); } });
+        canvas.addEventListener("pointerdown", function (ev) {
+          var pid = ev.pointerId !== undefined ? String(ev.pointerId) : "mouse";
+          activePointers[pid] = { x: ev.clientX || 0, y: ev.clientY || 0 };
+          var ids = activePointerIds();
+          if (ids.length >= 2) {
+            wasMultiTouch = true;
+            moved = true;
+            var p0 = activePointers[ids[0]], p1 = activePointers[ids[1]];
+            lastPinchDist = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+            lastPinchMidX = (p0.x + p1.x) * 0.5;
+            lastPinchMidY = (p0.y + p1.y) * 0.5;
+          } else {
+            wasMultiTouch = false;
+            dragging = true;
+            panning = !!(ev.shiftKey || ev.button === 2 || ((ev.buttons || 0) & 2));
+            moved = false;
+            lastX = ev.clientX || 0;
+            lastY = ev.clientY || 0;
+          }
+          if (canvas.setPointerCapture && ev.pointerId !== undefined) {
+            canvas.setPointerCapture(ev.pointerId);
+          }
+        });
+        canvas.addEventListener("pointermove", function (ev) {
+          var pid = ev.pointerId !== undefined ? String(ev.pointerId) : "mouse";
+          if (activePointers[pid]) {
+            activePointers[pid] = { x: ev.clientX || 0, y: ev.clientY || 0 };
+          }
+          var ids = activePointerIds();
+          if (ids.length >= 2) {
+            var p0 = activePointers[ids[0]], p1 = activePointers[ids[1]];
+            var curDist = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+            var midX = (p0.x + p1.x) * 0.5, midY = (p0.y + p1.y) * 0.5;
+            if (lastPinchDist > 1) {
+              SHOWROOM_STATE.cam.dist = clampDist(SHOWROOM_STATE.cam.dist * (lastPinchDist / curDist));
+            }
+            if (lastCamBasis) {
+              var pdx = midX - lastPinchMidX, pdy = midY - lastPinchMidY;
+              var ps = SHOWROOM_STATE.cam.dist * 0.0018;
+              SHOWROOM_STATE.cam.target = [
+                SHOWROOM_STATE.cam.target[0] - pdx * ps * lastCamBasis.rgt[0] + pdy * ps * lastCamBasis.cup[0],
+                SHOWROOM_STATE.cam.target[1] - pdx * ps * lastCamBasis.rgt[1] + pdy * ps * lastCamBasis.cup[1],
+                Math.max(0.0, SHOWROOM_STATE.cam.target[2] - pdx * ps * lastCamBasis.rgt[2] + pdy * ps * lastCamBasis.cup[2])
+              ];
+            }
+            lastPinchDist = curDist;
+            lastPinchMidX = midX;
+            lastPinchMidY = midY;
+            drawScene();
+            return;
+          }
+          if (!dragging) { return; }
+          var dx = (ev.clientX || 0) - lastX, dy = (ev.clientY || 0) - lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; }
+          lastX = ev.clientX || 0;
+          lastY = ev.clientY || 0;
+          if (panning && lastCamBasis) {
+            var pScale = SHOWROOM_STATE.cam.dist * 0.0018;
+            SHOWROOM_STATE.cam.target = [
+              SHOWROOM_STATE.cam.target[0] - dx * pScale * lastCamBasis.rgt[0] + dy * pScale * lastCamBasis.cup[0],
+              SHOWROOM_STATE.cam.target[1] - dx * pScale * lastCamBasis.rgt[1] + dy * pScale * lastCamBasis.cup[1],
+              Math.max(0.0, SHOWROOM_STATE.cam.target[2] - dx * pScale * lastCamBasis.rgt[2] + dy * pScale * lastCamBasis.cup[2])
+            ];
+          } else {
+            SHOWROOM_STATE.cam.yaw -= dx * 0.008;
+            SHOWROOM_STATE.cam.pitch = Math.max(0.06, Math.min(1.50, SHOWROOM_STATE.cam.pitch + dy * 0.008));
+          }
+          drawScene();
+        });
+        function clearPointerState(ev) {
+          var pid = ev && ev.pointerId !== undefined ? String(ev.pointerId) : "mouse";
+          delete activePointers[pid];
+          if (activePointerIds().length < 2) { lastPinchDist = 0; }
+          if (activePointerIds().length === 0) {
+            dragging = false;
+            panning = false;
+          }
+        }
+        canvas.addEventListener("pointercancel", function (ev) {
+          clearPointerState(ev);
+          wasMultiTouch = false;
+          moved = true;
+        });
+        canvas.addEventListener("pointerup", function (ev) {
+          var wasDragging = dragging;
+          var wasPan = panning;
+          var isPrimary = (ev.button === undefined || ev.button === 0);
+          clearPointerState(ev);
+          if (!wasDragging) { return; }
+          if (!moved && !wasPan && !wasMultiTouch && isPrimary && canvas.getBoundingClientRect) {
+            var rect = canvas.getBoundingClientRect();
+            var szP = lastCamBasis ? { cssW: lastCamBasis.cssW, cssH: lastCamBasis.cssH } : getViewportCssSize();
+            var px = ((ev.clientX || 0) - rect.left) * (szP.cssW / (rect.width || szP.cssW));
+            var py = ((ev.clientY || 0) - rect.top) * (szP.cssH / (rect.height || szP.cssH));
+            SHOWROOM_STATE.selectedHit = pickAtCanvasXY(px, py, !!ev.altKey);
+            updateInspector();
+            drawScene();
+          }
+        });
+        canvas.addEventListener("wheel", function (ev) {
+          if (ev.preventDefault) { ev.preventDefault(); }
+          zoomBy((ev.deltaY || 0) > 0 ? 1.12 : 0.89);
+        }, { passive: false });
+        canvas.addEventListener("keydown", function (ev) {
+          if (ev.key === "ArrowLeft" || ev.key === "a") { SHOWROOM_STATE.cam.yaw += 0.14; }
+          else if (ev.key === "ArrowRight" || ev.key === "d") { SHOWROOM_STATE.cam.yaw -= 0.14; }
+          else if (ev.key === "ArrowUp" || ev.key === "w") { SHOWROOM_STATE.cam.pitch = Math.min(1.50, SHOWROOM_STATE.cam.pitch + 0.1); }
+          else if (ev.key === "ArrowDown" || ev.key === "s") { SHOWROOM_STATE.cam.pitch = Math.max(0.06, SHOWROOM_STATE.cam.pitch - 0.1); }
+          else if (ev.key === "+" || ev.key === "=") { SHOWROOM_STATE.cam.dist = clampDist(SHOWROOM_STATE.cam.dist * 0.86); }
+          else if (ev.key === "-" || ev.key === "_") { SHOWROOM_STATE.cam.dist = clampDist(SHOWROOM_STATE.cam.dist * 1.15); }
+          else { return; }
+          if (ev.preventDefault) { ev.preventDefault(); }
+          drawScene();
+        });
+
+        SHOWROOM_API = {
+          focusEquipment: focusEquipment,
+          focusEquipmentVariant: function (eqId, appId) { focusEquipment(eqId, appId); },
+          highlightPart: function (partId) {
+            SHOWROOM_STATE.highlightPartId = partId;
+            partSelect.value = sharedPartById[partId] ? partId : "";
+            setMode("collective");
+          },
+          stopAnimation: stopAnimation,
+          redraw: drawScene,
+          exportText: exportActiveViewText,
+          getState: function () { return SHOWROOM_STATE; }
+        };
+
+        populateApplications(SHOWROOM_STATE.equipmentId);
+        fitCamera();
+        updateInspector();
+        drawScene();
+      }
+
+      function renderCatalog() {
+        var root = document.getElementById("content-catalog");
+        var cat = BUNDLE.equipment_catalog;
+        if (!root || !cat) {
+          return;
+        }
+        var eqById = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) { eqById[eq.equipment_id] = eq; });
+        var toolsById = Object.create(null);
+        (cat.tooling_catalog || []).forEach(function (t) { toolsById[t.tooling_id] = t; });
+        var matsById = Object.create(null);
+        (cat.interchangeability_matrix.material_rollup || []).forEach(function (m) { matsById[m.material_id] = m; });
+        var partById = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) {
+          eq.parts.forEach(function (pt) {
+            if (!partById[pt.part_id]) { partById[pt.part_id] = pt; }
+          });
+        });
+
+        root.appendChild(el("h2", { textContent: "Equipment Catalog, Interchangeable Parts, Materials, Fleet Kit Planner & Space/Time DB" }));
+        root.appendChild(el("p", {
+          textContent: "Engineering & theoretical-creation focus: " + cat.research_scope_boundary.focus +
+            " Currency=" + cat.currency + " (quotes_obtained=" + cat.quotes_obtained +
+            ", commercial_distribution_in_scope=" + cat.commercial_distribution_in_scope + ")."
+        }));
+
+        var c = cat.counts;
+        var grid = el("div", { className: "kpi-grid" });
+        [
+          ["Catalog Equipment", String(c.equipment_total) + " total"],
+          ["Modeled Concepts", String(c.modeled_concepts) + " (MPG-01, CTL-01, BUNKER-01)"],
+          ["CTL-01 Attachments", String(c.attachment_concepts) + " implements"],
+          ["Fleet Placeholders", String(c.fleet_placeholders) + " R0 slots"],
+          ["Shared Materials", String(c.materials_total) + " classes"],
+          ["Multi-Equipment Parts", String(c.interchangeable_parts_used_by_multiple_equipment) + " / " + c.shared_parts_total],
+          ["Canonical Tooling", String(c.tooling_total || (cat.tooling_catalog || []).length) + " shop tools"],
+          ["Application Profiles", String(c.applications_total) + " configs"]
+        ].forEach(function (pair) {
+          grid.appendChild(el("div", { className: "kpi" }, [
+            el("div", { className: "kpi-label", textContent: pair[0] }),
+            el("div", { className: "kpi-value", textContent: pair[1] })
+          ]));
+        });
+        root.appendChild(grid);
+
+        // Comparative SVG Chart 1: OCE-MPG-01 Architectural Variants Space/Time & Cost
+        var mpgEq = eqById["OCE-MPG-01"];
+        if (mpgEq && mpgEq.application_evaluations.length > 0) {
+          var vApps = mpgEq.application_evaluations;
+          var maxFp = vApps.reduce(function (m, a) { return Math.max(m, a.footprint_m2); }, 1);
+          var maxCyc = vApps.reduce(function (m, a) { return Math.max(m, a.cycle_time_s); }, 1);
+          var vSvg = svgEl("svg", {
+            id: "oce-mpg-variants-svg",
+            role: "img",
+            "aria-label": "OCE-MPG-01 variant comparison of footprint area and retrieval cycle time",
+            viewBox: "0 0 680 185",
+            width: "100%",
+            style: "max-width: 680px; display: block;"
+          }, [
+            svgEl("title", {}, ["OCE-MPG-01 Variant Comparison: Footprint (m2) and Retrieval Cycle Time (s)"])
+          ]);
+          vApps.forEach(function (app, idx) {
+            var y = 16 + idx * 40;
+            var wFp = Math.max(6, Math.round((app.footprint_m2 / maxFp) * 190));
+            var wCyc = Math.max(6, Math.round((app.cycle_time_s / maxCyc) * 190));
+            vSvg.appendChild(svgEl("text", { x: 6, y: y + 14, fill: "currentColor", "font-size": 11, "font-family": "monospace" }, [app.application_id.replace("APP-MPG-", "")]));
+            vSvg.appendChild(svgEl("rect", { x: 155, y: y + 2, width: wFp, height: 11, rx: 2, fill: "var(--chart-diy)" }));
+            vSvg.appendChild(svgEl("text", { x: 161 + wFp, y: y + 11, fill: "currentColor", "font-size": 10, "font-family": "monospace" }, [fmt(app.footprint_m2, 1) + " m2 | H=" + fmt(app.height_m, 1) + " m"]));
+            vSvg.appendChild(svgEl("rect", { x: 155, y: y + 16, width: wCyc, height: 11, rx: 2, fill: "var(--chart-hybrid)" }));
+            vSvg.appendChild(svgEl("text", { x: 161 + wCyc, y: y + 25, fill: "currentColor", "font-size": 10, "font-family": "monospace" }, [fmt(app.cycle_time_s, 1) + " s | $" + fmt(app.scaled_synthetic_cost_usd, 0)]));
+          });
+          root.appendChild(el("div", { className: "chart-box" }, [
+            el("p", { className: "mono", style: "margin: 0 0 0.35rem;", textContent: "OCE-MPG-01 Variants: Footprint & Height (blue) vs. Retrieval Cycle Time & Synthetic Cost (green)" }),
+            vSvg
+          ]));
+        }
+
+        // Comparative SVG Chart 2: Modeled Concepts & Fleet Equipment Mass & Shared-Part Ratio
+        var topMassEqs = cat.equipment_summaries.filter(function (eq) {
+          return eq.modeling_status !== "attachment_concept";
+        });
+        var maxMass = topMassEqs.reduce(function (m, eq) { return Math.max(m, eq.total_part_mass_kg); }, 1);
+        var mSvgH = 24 + topMassEqs.length * 28;
+        var mSvg = svgEl("svg", {
+          id: "oce-fleet-mass-svg",
+          role: "img",
+          "aria-label": "Modeled concepts and fleet equipment synthetic mass and shared part interchangeability",
+          viewBox: "0 0 680 " + mSvgH,
+          width: "100%",
+          style: "max-width: 680px; display: block;"
+        }, [
+          svgEl("title", {}, ["Modeled and Fleet Equipment Mass (kg) and Shared-Part Ratio (%)"])
+        ]);
+        topMassEqs.forEach(function (eq, idx) {
+          var y = 14 + idx * 28;
+          var wM = Math.max(4, Math.round((eq.total_part_mass_kg / maxMass) * 320));
+          mSvg.appendChild(svgEl("text", { x: 6, y: y + 14, fill: "currentColor", "font-size": 11, "font-family": "monospace" }, [eq.equipment_id]));
+          mSvg.appendChild(svgEl("rect", { x: 135, y: y + 3, width: wM, height: 15, rx: 3, fill: eq.equipment_id === "OCE-MPG-01" ? "var(--chart-hybrid)" : "var(--chart-diy)" }));
+          mSvg.appendChild(svgEl("text", { x: 143 + wM, y: y + 14, fill: "currentColor", "font-size": 11, "font-family": "monospace" }, [
+            fmt(eq.total_part_mass_kg, 0) + " kg | " + fmt(eq.interchangeability_ratio * 100, 0) + "% shared"
+          ]));
+        });
+        root.appendChild(el("div", { className: "chart-box" }, [
+          el("p", { className: "mono", style: "margin: 0 0 0.35rem;", textContent: "Modeled Concepts & Fleet Equipment: Synthetic Mass (kg) & Multi-Equipment Shared-Part Ratio" }),
+          mSvg
+        ]));
+
+        // Interactive Multi-Equipment Fleet / Kit Consolidation Planner
+        var kitCard = el("div", { id: "cat-kit-planner", className: "card", style: "margin-bottom: 1.15rem;" });
+        kitCard.appendChild(el("h3", { style: "margin-top: 0;", textContent: "Multi-Equipment Fleet / Kit Consolidation Planner (Interchangeable BOM Rollup)" }));
+        kitCard.appendChild(el("p", {
+          textContent: "Select multiple equipment entries and quantities to compute consolidated shared-part SKU savings, unified shop tooling, multi-material tonnage, and combined fabrication hours."
+        }));
+        var kitPresets = el("div", { className: "sr-chip-bar", style: "margin-bottom: 0.65rem;" });
+        var kitState = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) {
+          kitState[eq.equipment_id] = {
+            qty: (eq.equipment_id === "OCE-MPG-01" || eq.equipment_id === "OCE-CTL-01") ? 1 : 0,
+            appId: eq.application_evaluations[0] ? eq.application_evaluations[0].application_id : ""
+          };
+        });
+        var extraKitRows = [];
+        var kitControlsHost = el("div", { className: "sr-kit-grid" });
+        var kitExtraHost = el("div", { id: "cat-kit-extra-bar", className: "sr-toolbar", style: "margin-bottom: 0.65rem;" });
+        var kitExtraListHost = el("div", { id: "cat-kit-extra-list", style: "margin-bottom: 0.65rem;" });
+        var kitResultsHost = el("div", { id: "cat-kit-results" });
+
+        function applyKitPreset(presetMap, extrasOpt) {
+          cat.equipment_summaries.forEach(function (eq) {
+            var spec = presetMap[eq.equipment_id];
+            kitState[eq.equipment_id].qty = spec ? spec.qty : 0;
+            if (spec && spec.appId) { kitState[eq.equipment_id].appId = spec.appId; }
+          });
+          extraKitRows = extrasOpt ? extrasOpt.slice() : [];
+          syncKitInputs();
+          renderExtraKitRows();
+          renderKitResults();
+        }
+        [
+          ["Garage + Loader Yard", { "OCE-MPG-01": { qty: 1, appId: "APP-MPG-COMPACT-2L3B" }, "OCE-CTL-01": { qty: 1 }, "OCE-ATT-BUCKET": { qty: 1 }, "OCE-ATT-FORKS": { qty: 1 } }],
+          ["All-Chain Garage + Fleet", { "OCE-MPG-01": { qty: 1, appId: "APP-MPG-ALL-CHAIN-2L3B" }, "OCE-CTL-01": { qty: 1 }, "OCE-ROVER-01": { qty: 2 } }],
+          ["Dual-Variant MPG Site", { "OCE-MPG-01": { qty: 1, appId: "APP-MPG-COMPACT-2L3B" }, "OCE-CTL-01": { qty: 1 } }, [{ eqId: "OCE-MPG-01", appId: "APP-MPG-STACKER-2CAR", qty: 1 }]],
+          ["Full 3-Concept Pack", { "OCE-MPG-01": { qty: 1, appId: "APP-MPG-COMPACT-2L3B" }, "OCE-CTL-01": { qty: 1 }, "BUNKER-01": { qty: 1 } }],
+          ["Clear Kit", {}]
+        ].forEach(function (pDef) {
+          var pb = el("button", { type: "button", className: "sr-btn-sec", textContent: pDef[0] });
+          pb.addEventListener("click", function () { applyKitPreset(pDef[1], pDef[2]); });
+          kitPresets.appendChild(pb);
+        });
+        kitCard.appendChild(kitPresets);
+
+        // Multi-variant extra row builder (allows adding a second variant of the same equipment in one kit)
+        var multiVarEqs = cat.equipment_summaries.filter(function (eq) { return eq.application_evaluations.length > 1; });
+        var extraEqSel = el("select", { id: "kit-extra-eq", className: "sr-select", "aria-label": "Equipment for additional variant row" });
+        var extraAppSel = el("select", { id: "kit-extra-app", className: "sr-select", "aria-label": "Application variant for additional row" });
+        var extraQtyIn = el("input", { id: "kit-extra-qty", type: "number", min: "1", max: "20", value: "1", className: "sr-qty", "aria-label": "Quantity for additional variant row" });
+        var extraAddBtn = el("button", { id: "kit-extra-add", type: "button", className: "sr-btn-sec", textContent: "+ Add Variant Row" });
+        function populateExtraApps() {
+          extraAppSel.innerHTML = "";
+          var eq = eqById[extraEqSel.value];
+          if (!eq) { return; }
+          eq.application_evaluations.forEach(function (a) {
+            extraAppSel.appendChild(el("option", { value: a.application_id, textContent: a.application_id.replace(/^APP-[A-Z0-9]+-/, "") }));
+          });
+          if (eq.application_evaluations.length > 1) {
+            extraAppSel.value = eq.application_evaluations[1].application_id;
+          }
+        }
+        multiVarEqs.forEach(function (eq) {
+          extraEqSel.appendChild(el("option", { value: eq.equipment_id, textContent: eq.equipment_id }));
+        });
+        extraEqSel.addEventListener("change", populateExtraApps);
+        populateExtraApps();
+        extraAddBtn.addEventListener("click", function () {
+          var eid = extraEqSel.value, aid = extraAppSel.value;
+          var q = Math.max(1, Math.min(20, parseInt(extraQtyIn.value, 10) || 1));
+          if (!eid || !aid) { return; }
+          extraKitRows.push({ eqId: eid, appId: aid, qty: q });
+          renderExtraKitRows();
+          renderKitResults();
+        });
+        kitExtraHost.appendChild(el("div", { className: "sr-field" }, [el("label", { "for": "kit-extra-eq", textContent: "Add Second Variant (Equipment)" }), extraEqSel]));
+        kitExtraHost.appendChild(el("div", { className: "sr-field" }, [el("label", { "for": "kit-extra-app", textContent: "Second Variant Profile" }), extraAppSel]));
+        kitExtraHost.appendChild(el("div", { className: "sr-field" }, [el("label", { "for": "kit-extra-qty", textContent: "Qty" }), extraQtyIn]));
+        kitExtraHost.appendChild(extraAddBtn);
+
+        function renderExtraKitRows() {
+          kitExtraListHost.innerHTML = "";
+          if (extraKitRows.length === 0) { return; }
+          var bar = el("div", { className: "sr-chip-bar" });
+          bar.appendChild(el("span", { className: "mono", textContent: "Extra variant rows: " }));
+          extraKitRows.forEach(function (er, idx) {
+            var rm = el("button", {
+              type: "button",
+              className: "sr-btn-sec",
+              textContent: er.eqId + ":" + er.appId.replace(/^APP-[A-Z0-9]+-/, "") + "*" + er.qty + " [x]"
+            });
+            rm.addEventListener("click", function () {
+              extraKitRows.splice(idx, 1);
+              renderExtraKitRows();
+              renderKitResults();
+            });
+            bar.appendChild(rm);
+          });
+          kitExtraListHost.appendChild(bar);
+        }
+
+        var kitInputRefs = Object.create(null);
+        cat.equipment_summaries.forEach(function (eq) {
+          var row = el("div", { className: "sr-kit-row" });
+          var qtyIn = el("input", {
+            id: "kit-qty-" + eq.equipment_id,
+            type: "number",
+            min: "0",
+            max: "20",
+            value: String(kitState[eq.equipment_id].qty),
+            className: "sr-qty",
+            "aria-label": "Quantity for " + eq.equipment_id
+          });
+          qtyIn.addEventListener("input", function () {
+            var v = Math.max(0, Math.min(20, parseInt(qtyIn.value, 10) || 0));
+            kitState[eq.equipment_id].qty = v;
+            renderKitResults();
+          });
+          row.appendChild(qtyIn);
+          row.appendChild(el("span", { className: "mono", style: "font-weight:700;", textContent: eq.equipment_id }));
+          row.appendChild(el("span", { className: "sr-kit-name", textContent: eq.name }));
+          var appSel = null;
+          if (eq.application_evaluations.length > 1) {
+            appSel = el("select", { className: "sr-select sr-kit-variant", "aria-label": "Variant for " + eq.equipment_id });
+            eq.application_evaluations.forEach(function (a) {
+              appSel.appendChild(el("option", { value: a.application_id, textContent: a.application_id.replace(/^APP-[A-Z0-9]+-/, "") }));
+            });
+            appSel.value = kitState[eq.equipment_id].appId;
+            appSel.addEventListener("change", function () {
+              kitState[eq.equipment_id].appId = appSel.value;
+              renderKitResults();
+            });
+            row.appendChild(appSel);
+          }
+          kitInputRefs[eq.equipment_id] = { qtyIn: qtyIn, appSel: appSel };
+          kitControlsHost.appendChild(row);
+        });
+        kitCard.appendChild(kitControlsHost);
+        kitCard.appendChild(kitExtraHost);
+        kitCard.appendChild(kitExtraListHost);
+        kitCard.appendChild(kitResultsHost);
+        root.appendChild(kitCard);
+
+        function syncKitInputs() {
+          Object.keys(kitInputRefs).forEach(function (eid) {
+            kitInputRefs[eid].qtyIn.value = String(kitState[eid].qty);
+            if (kitInputRefs[eid].appSel) { kitInputRefs[eid].appSel.value = kitState[eid].appId; }
+          });
+        }
+
+        function computeJsCutList(matTotals) {
+          var specs = [
+            ["MAT-STEEL-HSS-A500", "6.0 m HSS structural tube stick (8% offcut/kerf)", 305.16, 8.0],
+            ["MAT-STEEL-A36", "1.5 x 3.0 m x 10 mm A36 plate sheet (12% skeleton)", 353.25, 12.0],
+            ["MAT-STEEL-AR400", "1.5 x 3.0 m x 10 mm AR400 wear sheet (12% skeleton)", 353.25, 12.0],
+            ["MAT-UHMWPE-GUIDE", "1.2 x 2.4 m x 25 mm UHMWPE polymer sheet (10% scrap)", 67.32, 10.0]
+          ];
+          var items = [];
+          specs.forEach(function (sp) {
+            var net = matTotals[sp[0]] || 0;
+            if (net <= 1e-4) { return; }
+            var gross = net / (1.0 - sp[3] / 100.0);
+            var units = Math.max(1, Math.ceil(gross / sp[2]));
+            items.push({ id: sp[0], fmt: sp[1], net: net, scrap: sp[3], gross: gross, units: units });
+          });
+          return items;
+        }
+
+        function computeJsAssemblyDag(fabH, asmH) {
+          var st = [
+            ["DAG-S1-FAB", "Shop cut, weld & subassembly fabrication", fabH, 0.85],
+            ["DAG-S2-FRAME", "Base anchoring & primary structural framing", asmH * 0.30, 0.70],
+            ["DAG-S3-MECH", "Wear guides, tracks & mechanical actuation", asmH * 0.35, 0.75],
+            ["DAG-S4-PWR", "Hydraulics/powertrain, controls & safety interlocks", asmH * 0.20, 0.65],
+            ["DAG-S5-COMM", "Integration, load-path check & cold commissioning", asmH * 0.15, 0.45]
+          ];
+          function sd(eff, pEff, n) { return n <= 1 ? eff : eff / (1.0 + (n - 1) * pEff); }
+          var crews = [1, 2, 3, 4].map(function (n) {
+            var s1 = sd(st[0][2], st[0][3], n);
+            var s2 = sd(st[1][2], st[1][3], n);
+            var s34 = n === 1
+              ? (st[2][2] + st[3][2])
+              : Math.max(sd(st[2][2], st[2][3], Math.max(1, Math.floor((n + 1) / 2))), sd(st[3][2], st[3][3], Math.max(1, n - Math.floor((n + 1) / 2))));
+            var s5 = sd(st[4][2], st[4][3], n);
+            var cp = s1 + s2 + s34 + s5;
+            return { crew: n, cpH: cp, days: cp / 8.0 };
+          });
+          return { stages: st, crews: crews };
+        }
+
+        function renderKitResults() {
+          kitResultsHost.innerHTML = "";
+          // Coalesce duplicate (equipment_id, application_id) selections cleanly.
+          var mergedMap = Object.create(null);
+          var mergedKeys = [];
+          function addSelection(eq, appId, q) {
+            if (!eq || q <= 0) { return; }
+            var app = eq.application_evaluations[0] || null;
+            for (var i = 0; i < eq.application_evaluations.length; i++) {
+              if (eq.application_evaluations[i].application_id === appId) { app = eq.application_evaluations[i]; break; }
+            }
+            var aid = app ? app.application_id : "";
+            var key = eq.equipment_id + "::" + aid;
+            if (!mergedMap[key]) {
+              mergedMap[key] = { eq: eq, app: app, qty: 0 };
+              mergedKeys.push(key);
+            }
+            mergedMap[key].qty += q;
+          }
+          cat.equipment_summaries.forEach(function (eq) {
+            var st = kitState[eq.equipment_id];
+            if (st && st.qty > 0) { addSelection(eq, st.appId, st.qty); }
+          });
+          extraKitRows.forEach(function (er) {
+            addSelection(eqById[er.eqId], er.appId, er.qty);
+          });
+          var selected = mergedKeys.map(function (k) { return mergedMap[k]; });
+          if (selected.length === 0) {
+            kitResultsHost.appendChild(el("p", { className: "mono", textContent: "Select at least one equipment unit above to compute consolidated kit metrics." }));
+            return;
+          }
+          var totalUnits = 0, sumSkus = 0, totalMass = 0, totalCost = 0, totalFab = 0, totalAsm = 0, totalFp = 0, maxShop = 0, maxCrew = 0;
+          var partTotals = Object.create(null);
+          var partSources = Object.create(null);
+          var partMeta = Object.create(null);
+          var matTotals = Object.create(null);
+          var toolSet = Object.create(null);
+          var cliSpecs = [];
+
+          // Populate base part metadata (unit mass, unit cost, lead time, substitutability, service_interval_cycles)
+          cat.equipment_summaries.forEach(function (eq) {
+            eq.parts.forEach(function (pt) {
+              if (!partMeta[pt.part_id]) {
+                partMeta[pt.part_id] = {
+                  name: pt.name,
+                  unitMass: pt.quantity > 0 ? (pt.line_mass_kg / pt.quantity) : 0,
+                  unitCost: pt.quantity > 0 ? (pt.line_synthetic_cost_usd / pt.quantity) : 0,
+                  leadDays: pt.lead_time_days || 7,
+                  subst: pt.substitutability || "adaptable_with_fab",
+                  svcCyc: pt.service_interval_cycles
+                };
+              }
+            });
+            eq.application_evaluations.forEach(function (a) {
+              (a.resolved_parts || []).forEach(function (rp) {
+                if (!partMeta[rp.part_id]) {
+                  partMeta[rp.part_id] = {
+                    name: rp.name,
+                    unitMass: rp.quantity > 0 ? (rp.line_mass_kg / rp.quantity) : 0,
+                    unitCost: rp.quantity > 0 ? (rp.line_synthetic_cost_usd / rp.quantity) : 0,
+                    leadDays: rp.lead_time_days || 7,
+                    subst: rp.substitutability || "adaptable_with_fab",
+                    svcCyc: null
+                  };
+                }
+              });
+            });
+          });
+          (cat.interchangeability_matrix.shared_parts_index || []).forEach(function (sp) {
+            partMeta[sp.part_id] = {
+              name: sp.name,
+              unitMass: sp.unit_mass_kg,
+              unitCost: sp.synthetic_unit_cost_usd,
+              leadDays: sp.lead_time_days,
+              subst: sp.substitutability,
+              svcCyc: sp.service_interval_cycles
+            };
+          });
+
+          selected.forEach(function (sel) {
+            var eq = sel.eq, app = sel.app, q = sel.qty;
+            var srcLabel = eq.equipment_id + (app && eq.application_evaluations.length > 1 ? (":" + app.application_id.replace(/^APP-[A-Z0-9]+-/, "")) : "");
+            totalUnits += q;
+            totalMass += (app ? app.scaled_mass_kg : eq.total_part_mass_kg) * q;
+            totalCost += (app ? app.scaled_synthetic_cost_usd : eq.total_synthetic_part_cost_usd) * q;
+            totalFab += (app ? app.scaled_fab_hours : eq.total_fab_hours) * q;
+            totalAsm += (app ? app.scaled_assembly_hours : eq.total_assembly_hours) * q;
+            totalFp += (app ? app.footprint_m2 : eq.footprint_m2) * q;
+            if (eq.min_shop_area_m2 > maxShop) { maxShop = eq.min_shop_area_m2; }
+            if (eq.recommended_crew > maxCrew) { maxCrew = eq.recommended_crew; }
+            eq.shop_tooling.forEach(function (t) { toolSet[t] = true; });
+            var matMap = (app && app.material_breakdown_kg) ? app.material_breakdown_kg : (eq.material_breakdown_kg || {});
+            Object.keys(matMap).forEach(function (mid) {
+              matTotals[mid] = (matTotals[mid] || 0) + matMap[mid] * q;
+            });
+            var resolved = (app && app.resolved_part_quantities) ? app.resolved_part_quantities : null;
+            if (resolved) {
+              var pKeys = Object.keys(resolved);
+              sumSkus += pKeys.length;
+              pKeys.forEach(function (pid) {
+                partTotals[pid] = (partTotals[pid] || 0) + resolved[pid] * q;
+                if (!partSources[pid]) { partSources[pid] = []; }
+                if (partSources[pid].indexOf(srcLabel) === -1) { partSources[pid].push(srcLabel); }
+              });
+            } else {
+              sumSkus += eq.parts.length;
+              eq.parts.forEach(function (pt) {
+                partTotals[pt.part_id] = (partTotals[pt.part_id] || 0) + pt.quantity * q;
+                if (!partSources[pt.part_id]) { partSources[pt.part_id] = []; }
+                if (partSources[pt.part_id].indexOf(srcLabel) === -1) { partSources[pt.part_id].push(srcLabel); }
+              });
+            }
+            var spec = eq.equipment_id + (eq.application_evaluations.length > 1 && app ? (":" + app.application_id) : "") + (q > 1 ? ("*" + q) : "");
+            cliSpecs.push(spec);
+          });
+
+          var uniquePids = Object.keys(partTotals).sort(function (a, b) {
+            return (partSources[b].length - partSources[a].length) || (partTotals[b] - partTotals[a]) || (a < b ? -1 : 1);
+          });
+          var savedSkus = Math.max(0, sumSkus - uniquePids.length);
+          var savingsPct = sumSkus > 0 ? (savedSkus / sumSkus) * 100.0 : 0.0;
+          var toolIds = Object.keys(toolSet).sort();
+          var toolPowers = toolIds.map(function (tid) { return toolsById[tid] ? toolsById[tid].power_kw : 0; }).sort(function (a, b) { return b - a; });
+          var connectedKw = toolPowers.reduce(function (acc, kw) { return acc + kw; }, 0);
+          var peakConcurrentKw = toolPowers.slice(0, 3).reduce(function (acc, kw) { return acc + kw; }, 0);
+          var maxLeadDays = uniquePids.reduce(function (m, pid) {
+            var ld = partMeta[pid] ? partMeta[pid].leadDays : 0;
+            return Math.max(m, ld);
+          }, 0);
+
+          var kGrid = el("div", { className: "kpi-grid" });
+          [
+            ["Selected Units", String(selected.length) + " configs / " + totalUnits + " units"],
+            ["SKU Reuse Reduction", "-" + fmt(savingsPct, 1) + "% (" + uniquePids.length + " vs " + sumSkus + " SKUs)"],
+            ["Consolidated Mass", fmt(totalMass, 0) + " kg (" + fmt(totalMass / 1000, 2) + " t)"],
+            ["Synthetic Kit Cost", fmt(totalCost, 0), cat.currency],
+            ["Combined Shop Hours", fmt(totalFab + totalAsm, 1) + " h (" + fmt(totalFab, 0) + " fab + " + fmt(totalAsm, 0) + " asm)"],
+            ["Footprint / Shop", fmt(totalFp, 1) + " m2 | min " + fmt(maxShop, 0) + " m2 (crew " + maxCrew + ")"],
+            ["Max Part Lead Time", String(maxLeadDays) + " days"],
+            ["Shop Power (Peak / Conn.)", fmt(peakConcurrentKw, 1) + " / " + fmt(connectedKw, 1) + " kW (" + toolIds.length + " tools)"]
+          ].forEach(function (entry) {
+            var valNode = entry[2]
+              ? el("div", { className: "kpi-value" }, [
+                  entry[1],
+                  " ",
+                  el("span", { className: "kpi-unit", textContent: entry[2] })
+                ])
+              : el("div", { className: "kpi-value", textContent: entry[1] });
+            kGrid.appendChild(el("div", { className: "kpi" }, [
+              el("div", { className: "kpi-label", textContent: entry[0] }),
+              valNode
+            ]));
+          });
+          kitResultsHost.appendChild(kGrid);
+
+          // Full untruncated Consolidated Kit BOM (all unique SKUs)
+          var bomWrap = el("div", { className: "table-wrap", tabindex: "0", role: "region", "aria-labelledby": "cap-kit-bom" });
+          var bomTbl = el("table");
+          bomTbl.appendChild(el("caption", { id: "cap-kit-bom", textContent: "Consolidated Multi-Equipment Kit BOM (All " + uniquePids.length + " SKUs, Shared Parts First)" }));
+          var thead = el("thead");
+          var htr = el("tr");
+          ["Part ID", "Part Name", "Qty", "Lead (d)", "Substitutability", "Line Mass (kg)", "Synthetic Cost", "Shared In Kit By", "3D Highlight"].forEach(function (h) {
+            htr.appendChild(el("th", { scope: "col", textContent: h }));
+          });
+          thead.appendChild(htr);
+          bomTbl.appendChild(thead);
+          var tbody = el("tbody");
+          uniquePids.forEach(function (pid) {
+            var tr = el("tr");
+            var pm = partMeta[pid] || { name: pid, unitMass: 0, unitCost: 0, leadDays: 0, subst: "" };
+            var qty = partTotals[pid];
+            tr.appendChild(el("th", { scope: "row", className: "mono", textContent: pid }));
+            tr.appendChild(el("td", { textContent: pm.name }));
+            tr.appendChild(el("td", { className: "mono", textContent: String(qty) }));
+            tr.appendChild(el("td", { className: "mono", textContent: String(pm.leadDays) }));
+            tr.appendChild(el("td", { className: "mono", textContent: pm.subst }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(pm.unitMass * qty, 1) }));
+            tr.appendChild(el("td", { className: "mono", textContent: "$" + fmt(pm.unitCost * qty, 0) }));
+            tr.appendChild(el("td", { className: "mono", textContent: partSources[pid].join(", ") }));
+            var tdBtn = el("td");
+            var bHl = el("button", { type: "button", className: "sr-btn-sec", textContent: "Highlight in 3D" });
+            bHl.addEventListener("click", function () {
+              if (TAB_ACTIVATOR) { TAB_ACTIVATOR("tab-showroom"); }
+              if (SHOWROOM_API) { SHOWROOM_API.highlightPart(pid); }
+            });
+            tdBtn.appendChild(bHl);
+            tr.appendChild(tdBtn);
+            tbody.appendChild(tr);
+          });
+          bomTbl.appendChild(tbody);
+          bomWrap.appendChild(bomTbl);
+          kitResultsHost.appendChild(bomWrap);
+
+          var matIds = Object.keys(matTotals).sort(function (a, b) { return matTotals[b] - matTotals[a]; });
+          if (matIds.length > 0) {
+            kitResultsHost.appendChild(makeTable(
+              "Consolidated Multi-Material Raw Tonnage (Selected Kit)",
+              ["Material ID", "Material Class", "Mass (kg)", "Mass (t)", "Synthetic Raw Value"],
+              matIds.map(function (mid) {
+                var mInfo = matsById[mid];
+                var kg = matTotals[mid];
+                var val = mInfo ? (kg * mInfo.synthetic_cost_usd_per_kg) : 0;
+                return [
+                  { mono: true, text: mid },
+                  mInfo ? mInfo.name : mid,
+                  { mono: true, text: fmt(kg, 1) },
+                  { mono: true, text: fmt(kg / 1000.0, 3) },
+                  { mono: true, text: "$" + fmt(val, 0) }
+                ];
+              })
+            ));
+          }
+
+          // Engineering Planner 1: Fabrication Cut-List & Raw Stock Nesting
+          var cutItems = computeJsCutList(matTotals);
+          if (cutItems.length > 0) {
+            kitResultsHost.appendChild(makeTable(
+              "Fabrication Cut-List & Raw Stock Nesting Estimator (Standard Sticks & Plate Sheets)",
+              ["Material ID", "Standard Raw Stock Format", "Net Mass (kg)", "Scrap / Kerf", "Gross Stock (kg)", "Stock Units Required"],
+              cutItems.map(function (ci) {
+                return [
+                  { mono: true, text: ci.id },
+                  ci.fmt,
+                  { mono: true, text: fmt(ci.net, 1) },
+                  { mono: true, text: fmt(ci.scrap, 0) + "%" },
+                  { mono: true, text: fmt(ci.gross, 1) },
+                  { mono: true, text: String(ci.units) + " sticks/sheets" }
+                ];
+              })
+            ));
+          }
+
+          // Engineering Planner 2: 5-Stage Assembly Precedence DAG & Crew-Parallel Critical Path
+          var dag = computeJsAssemblyDag(totalFab, totalAsm);
+          kitResultsHost.appendChild(makeTable(
+            "Assembly Dependency DAG & Crew-Parallel Critical Path (8 h/day Shop Schedule)",
+            ["Crew Size", "Critical Path (h)", "Calendar Duration (8h days)", "Parallel Stage Split (S3 Mech || S4 Power/Hyd)"],
+            dag.crews.map(function (cr) {
+              return [
+                { mono: true, text: String(cr.crew) + " crew" },
+                { mono: true, text: fmt(cr.cpH, 1) + " h" },
+                { mono: true, text: fmt(cr.days, 2) + " days" },
+                cr.crew === 1 ? "Sequential (1 person)" : "Parallel S3 + S4 branches"
+              ];
+            })
+          ));
+
+          // Engineering Planner 3: 1/5/10-Year Preventive Wear-Part Replacement Schedule
+          var wearRows = [];
+          uniquePids.forEach(function (pid) {
+            var pm = partMeta[pid];
+            if (!pm || !pm.svcCyc) { return; }
+            var instQ = partTotals[pid];
+            var cycYr = pm.svcCyc / 7300.0;
+            var effYr = pid === "PART-HYD-HOSE-KIT" ? Math.min(cycYr, 3.0) : cycYr;
+            var r1 = Math.floor(1.0 / effYr) * instQ;
+            var r5 = Math.floor(5.0 / effYr) * instQ;
+            var r10 = Math.floor(10.0 / effYr) * instQ;
+            wearRows.push({
+              effYr: effYr,
+              row: [
+                { mono: true, text: pid },
+                pm.name,
+                { mono: true, text: String(instQ) },
+                { mono: true, text: fmt(effYr, 2) + " yr" + (pid === "PART-HYD-HOSE-KIT" ? " (3y cap)" : "") },
+                { mono: true, text: String(r1) + " / " + String(r5) + " / " + String(r10) },
+                { mono: true, text: "$" + fmt(r10 * pm.unitCost, 0) }
+              ]
+            });
+          });
+          wearRows.sort(function (a, b) { return a.effYr - b.effYr; });
+          if (wearRows.length > 0) {
+            kitResultsHost.appendChild(makeTable(
+              "1 / 5 / 10-Year Preventive Wear-Part Replacement Schedule (20 cyc/day = 7,300 cyc/yr)",
+              ["Part ID", "Wear Component", "Installed Qty", "Effective Interval", "1y / 5y / 10y Units", "10-Yr Synthetic Cost"],
+              wearRows.map(function (w) { return w.row; })
+            ));
+          }
+
+          if (toolIds.length > 0) {
+            kitResultsHost.appendChild(makeTable(
+              "Unified Shop Tooling Requirements (Selected Kit)",
+              ["Tooling ID", "Tool Name", "Category", "Footprint (m2)", "Power (kW)"],
+              toolIds.map(function (tid) {
+                var tInfo = toolsById[tid];
+                return [
+                  { mono: true, text: tid },
+                  tInfo ? tInfo.name : tid,
+                  tInfo ? tInfo.category : "",
+                  { mono: true, text: tInfo ? fmt(tInfo.footprint_m2, 1) : "0.0" },
+                  { mono: true, text: tInfo ? fmt(tInfo.power_kw, 1) : "0.0" }
+                ];
+              })
+            ));
+          }
+
+          kitResultsHost.appendChild(el("div", {
+            className: "sr-code",
+            textContent: "PYTHONPATH=src python3 -m open_construction_equipment catalog --kit " + cliSpecs.join(" ") + " --output-dir builds/kit"
+          }));
+        }
+        renderKitResults();
+
+        // Equipment catalog filter + table with 3D jump action
+        var filterWrap = el("div", { className: "sr-toolbar" });
+        var statusField = el("div", { className: "sr-field" });
+        statusField.appendChild(el("label", { "for": "cat-status-filter", textContent: "Filter Equipment Group" }));
+        var statusSel = el("select", { id: "cat-status-filter", className: "sr-select" }, [
+          el("option", { value: "all", textContent: "All equipment (" + c.equipment_total + ")" }),
+          el("option", { value: "modeled_concept", textContent: "Modeled concepts (" + c.modeled_concepts + ")" }),
+          el("option", { value: "attachment_concept", textContent: "CTL-01 attachments (" + c.attachment_concepts + ")" }),
+          el("option", { value: "fleet_placeholder", textContent: "Fleet placeholders (" + c.fleet_placeholders + ")" })
+        ]);
+        statusField.appendChild(statusSel);
+        filterWrap.appendChild(statusField);
+        root.appendChild(filterWrap);
+
+        var eqTableHost = el("div", { id: "cat-eq-table-host" });
+        root.appendChild(eqTableHost);
+
+        // Per-equipment & per-variant BOM, shop tooling & fabrication/assembly drilldown
+        var drillBar = el("div", { className: "sr-toolbar" });
+        var drillField = el("div", { className: "sr-field" });
+        drillField.appendChild(el("label", { "for": "cat-drilldown-eq", textContent: "Inspect Equipment BOM, Tooling & Assembly Sequence" }));
+        var drillSel = el("select", { id: "cat-drilldown-eq", className: "sr-select" });
+        cat.equipment_summaries.forEach(function (eq) {
+          var o = el("option", { value: eq.equipment_id, textContent: eq.equipment_id + " -- " + eq.name });
+          if (eq.equipment_id === "OCE-MPG-01") { o.setAttribute("selected", "selected"); }
+          drillSel.appendChild(o);
+        });
+        drillSel.value = "OCE-MPG-01";
+        drillField.appendChild(drillSel);
+        drillBar.appendChild(drillField);
+
+        var drillAppField = el("div", { className: "sr-field" });
+        drillAppField.appendChild(el("label", { "for": "cat-drilldown-app", textContent: "Application Variant BOM" }));
+        var drillAppSel = el("select", { id: "cat-drilldown-app", className: "sr-select" });
+        drillAppField.appendChild(drillAppSel);
+        drillBar.appendChild(drillAppField);
+        root.appendChild(drillBar);
+
+        var drillHost = el("div", { id: "cat-drilldown-panel", className: "card", style: "margin-bottom: 1.15rem;" });
+        root.appendChild(drillHost);
+
+        function populateDrillApps() {
+          var eq = eqById[drillSel.value || "OCE-MPG-01"];
+          drillAppSel.innerHTML = "";
+          if (!eq) { return; }
+          eq.application_evaluations.forEach(function (a, idx) {
+            var opt = el("option", { value: a.application_id, textContent: a.name });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            drillAppSel.appendChild(opt);
+          });
+          if (eq.application_evaluations.length > 0) {
+            drillAppSel.value = eq.application_evaluations[0].application_id;
+          }
+        }
+
+        function renderDrilldown() {
+          drillHost.innerHTML = "";
+          var targetId = drillSel.value || "OCE-MPG-01";
+          var eq = eqById[targetId];
+          if (!eq) { return; }
+          var selApp = eq.application_evaluations[0] || null;
+          for (var ai = 0; ai < eq.application_evaluations.length; ai++) {
+            if (eq.application_evaluations[ai].application_id === drillAppSel.value) {
+              selApp = eq.application_evaluations[ai];
+              break;
+            }
+          }
+          var baseByPid = Object.create(null);
+          eq.parts.forEach(function (pt) { baseByPid[pt.part_id] = pt; });
+          drillHost.appendChild(el("h3", {
+            textContent: eq.equipment_id + (selApp ? (" [" + selApp.application_id.replace(/^APP-[A-Z0-9]+-/, "") + "]") : "") + " -- Line-Item BOM, Tooling & Assembly Sequence"
+          }));
+          var toolLabels = eq.shop_tooling.map(function (tid) {
+            return toolsById[tid] ? (tid + " (" + toolsById[tid].name + ")") : tid;
+          });
+          drillHost.appendChild(el("p", {
+            textContent: "CAD workflow: " + eq.cad_workflow + " | Min shop area: " + fmt(eq.min_shop_area_m2, 0) +
+              " m2 | Recommended crew: " + eq.recommended_crew + " | Shop tooling: " + toolLabels.join(", ")
+          }));
+          var resolvedList = (selApp && selApp.resolved_parts && selApp.resolved_parts.length > 0) ? selApp.resolved_parts : null;
+          var partRows = resolvedList
+            ? resolvedList.map(function (rp) {
+                var bp = baseByPid[rp.part_id];
+                var sharedTxt = bp
+                  ? (bp.shared_with_equipment_ids.length > 0 ? bp.shared_with_equipment_ids.join(", ") : "Unique to " + eq.equipment_id)
+                  : "Variant catalog part";
+                return [
+                  { mono: true, text: rp.part_id },
+                  rp.name + " [" + rp.subsystem + "] (" + rp.role + ")",
+                  { mono: true, text: String(rp.quantity) },
+                  { mono: true, text: fmt(rp.line_mass_kg, 1) + " kg" },
+                  { mono: true, text: "$" + fmt(rp.line_synthetic_cost_usd, 0) },
+                  { mono: true, text: String(rp.lead_time_days) + " d / " + rp.substitutability },
+                  sharedTxt
+                ];
+              })
+            : eq.parts.map(function (pt) {
+                return [
+                  { mono: true, text: pt.part_id },
+                  pt.name + " [" + pt.subsystem + "] (" + pt.role + ")",
+                  { mono: true, text: String(pt.quantity) },
+                  { mono: true, text: fmt(pt.line_mass_kg, 1) + " kg" },
+                  { mono: true, text: "$" + fmt(pt.line_synthetic_cost_usd, 0) },
+                  { mono: true, text: String(pt.lead_time_days) + " d / " + pt.substitutability },
+                  pt.shared_with_equipment_ids.length > 0 ? pt.shared_with_equipment_ids.join(", ") : "Unique to " + eq.equipment_id
+                ];
+              });
+          drillHost.appendChild(makeTable(
+            eq.equipment_id + " Variant-Resolved Parts & Shared-Part Cross-Links",
+            ["Part ID", "Part, Subsystem & Role", "Qty", "Mass", "Synthetic Cost", "Lead / Substitutability", "Also Used By"],
+            partRows
+          ));
+          drillHost.appendChild(el("h4", { style: "margin: 0.5rem 0 0.35rem;", textContent: "Fabrication & Assembly Sequence" }));
+          var ol = el("ol");
+          eq.assembly_steps.forEach(function (step) { ol.appendChild(el("li", { textContent: step })); });
+          drillHost.appendChild(ol);
+        }
+        drillSel.addEventListener("change", function () { populateDrillApps(); renderDrilldown(); });
+        drillAppSel.addEventListener("change", renderDrilldown);
+        populateDrillApps();
+
+        function renderEquipmentTable() {
+          eqTableHost.innerHTML = "";
+          var filterVal = statusSel.value || "all";
+          var rows = cat.equipment_summaries.filter(function (eq) {
+            return filterVal === "all" || eq.modeling_status === filterVal;
+          });
+          var wrap = el("div", { className: "table-wrap", tabindex: "0", role: "region", "aria-labelledby": "cap-eq-master" });
+          var tbl = el("table");
+          tbl.appendChild(el("caption", { id: "cap-eq-master", textContent: "Specific Open-Source Equipment Registry (SI Units, Unquoted Synthetic Estimates)" }));
+          var thead = el("thead");
+          var hr = el("tr");
+          ["ID", "Equipment & Actuation", "Status", "Envelope LxWxH (m)", "Footprint (m2)", "Mass (kg)", "Synthetic Cost", "Fab + Asm (h)", "Shared Parts", "3D Action"].forEach(function (h) {
+            hr.appendChild(el("th", { scope: "col", textContent: h }));
+          });
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+          var tbody = el("tbody");
+          rows.forEach(function (eq) {
+            var tr = el("tr");
+            tr.appendChild(el("th", { scope: "row", className: "mono", textContent: eq.equipment_id }));
+            tr.appendChild(el("td", { textContent: eq.name + " [" + eq.actuation_family + "]" }));
+            tr.appendChild(el("td", { className: "mono", textContent: eq.readiness + " / " + eq.modeling_status }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.dimensions_m.length_m, 2) + "x" + fmt(eq.dimensions_m.width_m, 2) + "x" + fmt(eq.dimensions_m.height_m, 2) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.footprint_m2, 2) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.total_part_mass_kg, 0) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.total_synthetic_part_cost_usd, 0) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.total_fab_hours, 1) + " + " + fmt(eq.total_assembly_hours, 1) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(eq.interchangeability_ratio * 100, 0) + "% (" + eq.shared_part_count + ")" }));
+            var tdAct = el("td");
+            var btnWrap = el("div", { className: "sr-mode-group" });
+            var btn3d = el("button", { type: "button", className: "sr-btn-sec", textContent: "Inspect 3D" });
+            btn3d.addEventListener("click", function () {
+              if (TAB_ACTIVATOR) { TAB_ACTIVATOR("tab-showroom"); }
+              if (SHOWROOM_API) { SHOWROOM_API.focusEquipment(eq.equipment_id); }
+            });
+            var btnBom = el("button", { type: "button", className: "sr-btn-sec", textContent: "BOM & Steps" });
+            btnBom.addEventListener("click", function () {
+              drillSel.value = eq.equipment_id;
+              populateDrillApps();
+              renderDrilldown();
+            });
+            btnWrap.appendChild(btn3d);
+            btnWrap.appendChild(btnBom);
+            tdAct.appendChild(btnWrap);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          wrap.appendChild(tbl);
+          eqTableHost.appendChild(wrap);
+        }
+        statusSel.addEventListener("change", renderEquipmentTable);
+        renderEquipmentTable();
+        renderDrilldown();
+
+        // Application & Space/Time Matrix with direct "Inspect Variant in 3D" button per row
+        var appWrap = el("div", { className: "table-wrap", tabindex: "0", role: "region", "aria-labelledby": "cap-app-matrix" });
+        var appTbl = el("table");
+        appTbl.appendChild(el("caption", { id: "cap-app-matrix", textContent: "Application Profiles: Space, Cycle Time, Variant Drive BOM, Mass, Cost & 3D Variant Launch" }));
+        var appThead = el("thead");
+        var appHr = el("tr");
+        ["Equipment", "Application & Drive", "Space", "Cycle Time", "Hyd / Sht Parts", "Mass / Cost", "Fab + Asm", "3D Variant"].forEach(function (h) {
+          appHr.appendChild(el("th", { scope: "col", textContent: h }));
+        });
+        appThead.appendChild(appHr);
+        appTbl.appendChild(appThead);
+        var appTbody = el("tbody");
+        cat.equipment_summaries.forEach(function (eq) {
+          eq.application_evaluations.forEach(function (app) {
+            var tr = el("tr");
+            tr.appendChild(el("th", { scope: "row", className: "mono", textContent: eq.equipment_id }));
+            tr.appendChild(el("td", { textContent: app.name + " (" + app.drive_variant + ")" }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(app.footprint_m2, 2) + " m2 | H=" + fmt(app.height_m, 2) + " m" }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(app.cycle_time_s, 2) + " s" }));
+            tr.appendChild(el("td", { className: "mono", textContent: "Hyd:" + app.hydraulic_part_count + " / Sht:" + app.shuttle_part_count }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(app.scaled_mass_kg, 0) + " kg | $" + fmt(app.scaled_synthetic_cost_usd, 0) }));
+            tr.appendChild(el("td", { className: "mono", textContent: fmt(app.scaled_fab_hours, 1) + " + " + fmt(app.scaled_assembly_hours, 1) + " h" }));
+            var tdBtn = el("td");
+            var bVar = el("button", { type: "button", className: "sr-btn-sec", textContent: "Inspect Variant in 3D" });
+            bVar.addEventListener("click", function () {
+              if (TAB_ACTIVATOR) { TAB_ACTIVATOR("tab-showroom"); }
+              if (SHOWROOM_API) { SHOWROOM_API.focusEquipmentVariant(eq.equipment_id, app.application_id); }
+            });
+            tdBtn.appendChild(bVar);
+            tr.appendChild(tdBtn);
+            appTbody.appendChild(tr);
+          });
+        });
+        appTbl.appendChild(appTbody);
+        appWrap.appendChild(appTbl);
+        root.appendChild(appWrap);
+
+        // Interchangeable Shared Parts Matrix with direct "Highlight in 3D" button per row
+        var spWrap = el("div", { className: "table-wrap", tabindex: "0", role: "region", "aria-labelledby": "cap-shared-parts" });
+        var spTbl = el("table");
+        spTbl.appendChild(el("caption", { id: "cap-shared-parts", textContent: "Interchangeable Parts & Supply-Chain Index (Parts Shared by >= 2 Equipment Entries)" }));
+        var spThead = el("thead");
+        var spHr = el("tr");
+        ["Part ID", "Part / Subassembly", "Material", "Supply Chain & Lead", "Shared Across Equipment", "Unit Mass / Cost", "3D Action"].forEach(function (h) {
+          spHr.appendChild(el("th", { scope: "col", textContent: h }));
+        });
+        spThead.appendChild(spHr);
+        spTbl.appendChild(spThead);
+        var spTbody = el("tbody");
+        cat.interchangeability_matrix.shared_parts_index.forEach(function (sp) {
+          var tr = el("tr");
+          tr.appendChild(el("th", { scope: "row", className: "mono", textContent: sp.part_id }));
+          tr.appendChild(el("td", { textContent: sp.name }));
+          tr.appendChild(el("td", { className: "mono", textContent: sp.material_id }));
+          tr.appendChild(el("td", { className: "mono", textContent: sp.supply_chain_tier + " (" + sp.make_buy + ", " + sp.lead_time_days + "d, " + sp.substitutability + ")" }));
+          tr.appendChild(el("td", { className: "mono", textContent: String(sp.equipment_count) + " eq: " + sp.used_by_equipment.join(", ") }));
+          tr.appendChild(el("td", { className: "mono", textContent: fmt(sp.unit_mass_kg, 1) + " kg | $" + fmt(sp.synthetic_unit_cost_usd, 0) }));
+          var tdBtn = el("td");
+          var bHl = el("button", { type: "button", className: "sr-btn-sec", textContent: "Highlight in 3D" });
+          bHl.addEventListener("click", function () {
+            if (TAB_ACTIVATOR) { TAB_ACTIVATOR("tab-showroom"); }
+            if (SHOWROOM_API) { SHOWROOM_API.highlightPart(sp.part_id); }
+          });
+          tdBtn.appendChild(bHl);
+          tr.appendChild(tdBtn);
+          spTbody.appendChild(tr);
+        });
+        spTbl.appendChild(spTbody);
+        spWrap.appendChild(spTbl);
+        root.appendChild(spWrap);
+
+        // Pairwise Equipment Overlap
+        var ovRows = cat.interchangeability_matrix.equipment_overlap_pairs.slice(0, 18).map(function (pair) {
+          return [
+            { mono: true, text: pair.left_equipment_id + " <-> " + pair.right_equipment_id },
+            { mono: true, text: String(pair.shared_part_count) },
+            { mono: true, text: fmt(pair.jaccard_similarity * 100, 1) + "%" },
+            { mono: true, text: pair.shared_part_ids.join(", ") }
+          ];
+        });
+        root.appendChild(makeTable(
+          "Top Equipment-Pair Shared-Part Overlap (Interchangeability Matrix)",
+          ["Equipment Pair", "Shared Count", "Jaccard Overlap", "Interchangeable Part IDs"],
+          ovRows
+        ));
+
+        // Materials & Fabrication Library (Multi-material mass-fraction rollup)
+        var matRows = cat.interchangeability_matrix.material_rollup.map(function (m) {
+          return [
+            { mono: true, text: m.material_id },
+            m.name,
+            { mono: true, text: fmt(m.density_kg_m3, 0) + " kg/m3" },
+            { mono: true, text: "$" + fmt(m.synthetic_cost_usd_per_kg, 2) + " /kg" },
+            { mono: true, text: fmt(m.total_catalog_mass_kg, 1) + " kg (" + m.used_by_equipment_count + " eq)" },
+            m.fabrication_processes.join(", "),
+            m.interchangeability_notes
+          ];
+        });
+        root.appendChild(makeTable(
+          "Shared Materials, Fabrication Processes & Multi-Material Raw Mass Rollup",
+          ["Material ID", "Material Class", "Density", "Synthetic Rate", "Catalog Mass", "Fabrication Processes", "Interchangeability Notes"],
+          matRows
+        ));
+
+        // AN-MPG-001A v2 Engineering Closure Screen (5-Way Lift Actuation, AISC Columns, LC-MPG-007/008 & HPU/UHMWPE)
+        var mpg = BUNDLE.mpg_mechanics;
+        var mp = BUNDLE.preview_defaults && BUNDLE.preview_defaults.mpg001 ? BUNDLE.preview_defaults.mpg001 : null;
+        if (mpg && mpg.results) {
+          var mr = mpg.results;
+          var h21 = mr.hydraulicLift;
+          var h11 = mr.directActingHydraulicComparison;
+          var chn = mr.chainHoistComparison;
+          var wnc = mr.wireRopeWinchComparison;
+          var scr = mr.trapezoidalScrewJackComparison;
+          var dynLbl = mp ? fmt(mp.dynamic_factor, 2) : "1.25";
+          var eccLbl = mp ? fmt(mp.eccentric_factor, 2) : "1.15";
+          var cylN = mp ? String(mp.cylinder_count) : "2";
+          var chnN = mp ? String(mp.chain_strand_count) : "2";
+          var baseShopLbl = mp && mp.base_shop_hours_h ? fmt(mp.base_shop_hours_h, 0) : "372";
+          var h21Sz = cylN + "x " + fmt(h21.cylinderBore_m * 1000, 0) + "/" + fmt(h21.cylinderRodDiameter_m * 1000, 0) + " mm (L_ret=" + fmt(h21.retractedPinToPinLength_m, 2) + " m, no pit)";
+          var h11Sz = cylN + "x " + fmt(h11.cylinderBore_m * 1000, 0) + "/" + fmt(h11.cylinderRodDiameter_m * 1000, 0) + " mm (L_ret=" + fmt(h11.retractedPinToPinLength_m, 2) + " m, " + (h11.fitsSingleTierWithoutPit ? "no pit" : "NEEDS PIT") + ")";
+          root.appendChild(el("h3", { textContent: "AN-MPG-001A v2: OCE-MPG-01 5-Way Actuation, AISC Column Buckling, LC-MPG-007/008 & HPU Screen (" + mpg.acceptance_status + ")" }));
+          root.appendChild(makeTable(
+            "OCE-MPG-01 5-Way Vertical Lift Actuation Trade-Off (Dynamic " + dynLbl + "x, Eccentric " + eccLbl + "x)",
+            ["Subsystem / Metric", "2:1 Reeved Hydraulic", "1:1 Direct-Acting Hyd", "All-Chain ANSI-80", "Wire-Rope Winch", "Trapezoidal Screw-Jack"],
+            [
+              ["Sizing & Pit Fit", { mono: true, text: h21Sz }, { mono: true, text: h11Sz }, { mono: true, text: chnN + "x ANSI-80 strands (dry)" }, { mono: true, text: "2x 12 mm 6x19 IWRC (D/d=" + fmt(wnc.drumToRopeDiameterRatio, 0) + ")" }, { mono: true, text: "2x Tr50x8 (self-lock=" + scr.selfLocking + ")" }],
+              ["Operating / Eccentric Stress", { mono: true, text: fmt(h21.requiredOperatingPressure_MPa, 2) + " / " + fmt(h21.eccentricPeakPressure_MPa, 2) + " MPa" }, { mono: true, text: fmt(h11.requiredOperatingPressure_MPa, 2) + " / " + fmt(h11.eccentricPeakPressure_MPa, 2) + " MPa" }, { mono: true, text: "T_ecc=" + fmt(chn.perChainDynamicTension_N / 1000, 2) + " kN" }, { mono: true, text: "T_ecc=" + fmt(wnc.perRopeEccentricTension_N / 1000, 2) + " kN" }, { mono: true, text: "T_scw=" + fmt(scr.torquePerScrew_Nm, 1) + " Nm" }],
+              ["Buckling / Tensile SF", { mono: true, text: "Rod=" + fmt(h21.rodEulerBucklingRatio, 2) + "x | Chain=" + fmt(h21.reevingChainAndSheaveScreen.chainUtsSafetyRatio, 2) + "x" }, { mono: true, text: "Rod=" + fmt(h11.rodEulerBucklingRatio, 2) + "x" }, { mono: true, text: "Chain UTS=" + fmt(chn.ultimateTensileSafetyRatio, 2) + "x" }, { mono: true, text: "Rope UTS=" + fmt(wnc.ropeUtsSafetyRatio, 2) + "x" }, { mono: true, text: "Screw Euler=" + fmt(scr.screwEulerBucklingRatio, 2) + "x" }],
+              ["Electric Motor Power", { mono: true, text: fmt(h21.motorElectricalInputPower_W, 1) + " W" }, { mono: true, text: fmt(h11.motorElectricalInputPower_W, 1) + " W" }, { mono: true, text: fmt(chn.motorElectricalInputPower_W, 1) + " W" }, { mono: true, text: fmt(wnc.motorElectricalInputPower_W, 1) + " W" }, { mono: true, text: fmt(scr.motorElectricalInputPower_W, 1) + " W" }],
+              ["Fluid & Thermal Cycle", { mono: true, text: fmt(h21.pressurizedHydraulicFluid_L, 1) + " L | Oil=" + fmt(h21.oilHeatRejectedFullCycle_kJ, 1) + " kJ" }, { mono: true, text: fmt(h11.pressurizedHydraulicFluid_L, 1) + " L | Oil=" + fmt(h11.oilHeatRejectedFullCycle_kJ, 1) + " kJ" }, { mono: true, text: "0.0 L | Mot=" + fmt(chn.electricMotorAndGearboxHeatLift_kJ, 1) + " kJ" }, { mono: true, text: "0.0 L | Drv=" + fmt(wnc.driveHeatRejectedLift_kJ, 1) + " kJ" }, { mono: true, text: "0.0 L | Thd=" + fmt(scr.threadFrictionHeatLift_kJ, 1) + " kJ" }],
+              ["Wear / Service Interval", { mono: true, text: "Seals ~" + fmt(h21.wearAndMaintenanceModel.estimatedSealInterval_yr, 1) + " y | Fluid=" + fmt(h21.wearAndMaintenanceModel.estimatedFluidServiceInterval_yr, 1) + " y" }, { mono: true, text: "Seals ~" + fmt(h11.wearAndMaintenanceModel.estimatedSealInterval_yr, 1) + " y" }, { mono: true, text: "Chain ~" + fmt(chn.wearAndMaintenanceModel.estimatedChainReplacementInterval_yr, 1) + " y" }, { mono: true, text: "Rope ~" + fmt(wnc.estimatedRopeReplacementInterval_yr, 1) + " y" }, { mono: true, text: "Bronze nut wear gauging" }]
+            ]
+          ));
+
+          var colG = mr.gantryColumnScreen;
+          if (colG && colG.interiorTwoBayColumnScreen && colG.tower4LevelColumnScreen) {
+            var baseColSpec = mp
+              ? (fmt(mp.column_outer_mm, 0) + "x" + fmt(mp.column_wall_mm, 1) + " mm | H=" + fmt(mp.column_height_m, 2) + " m")
+              : "180x9.5 mm | H=4.40 m";
+            var twrColSpec = mp
+              ? (fmt(mp.tower_outer_mm, 0) + "x" + fmt(mp.tower_wall_mm, 1) + " mm | H=" + fmt(mp.tower_height_m, 2) + " m")
+              : "220x12.7 mm | H=8.40 m";
+            var colCases = [
+              ["2-Level Exterior Single-Bay Column (Braced)", baseColSpec, colG],
+              ["2-Level Interior 2-Bay Shared Column (Braced)", baseColSpec, colG.interiorTwoBayColumnScreen],
+              ["2-Level Interior 2-Bay Column (Unbraced Sway)", baseColSpec, colG.swayK2Sensitivity],
+              ["4-Level Tower Interior Column (Braced)", twrColSpec, colG.tower4LevelColumnScreen.bracedK1],
+              ["4-Level Tower Interior Column (Unbraced Sway)", twrColSpec, colG.tower4LevelColumnScreen.unbracedSwayK2]
+            ];
+            root.appendChild(makeTable(
+              "Multi-Variant HSS Column Buckling Screen (AISC E3 Inelastic vs. Elastic Euler & Yield)",
+              ["Variant / Column Role", "HSS Section & Height", "Effective K", "Axial Load (N)", "Slenderness KL/r", "AISC E3 Ratio", "Euler Ratio", "Yield Ratio"],
+              colCases.map(function (entry) {
+                var col = entry[2];
+                return [
+                  entry[0],
+                  { mono: true, text: entry[1] },
+                  { mono: true, text: "K=" + fmt(col.effectiveLengthFactorK, 1) },
+                  { mono: true, text: fmt(col.designAxialLoad_N, 1) },
+                  { mono: true, text: fmt(col.slendernessRatio, 1) },
+                  { mono: true, text: fmt(col.aiscBucklingScreenRatio, 2) + "x" },
+                  { mono: true, text: fmt(col.eulerBucklingScreenRatio, 2) + "x" },
+                  { mono: true, text: fmt(col.grossYieldScreenRatio, 2) + "x" }
+                ];
+              })
+            ));
+          }
+
+          // Structural, Safety & Thermal Closure Table (LC-MPG-007, LC-MPG-008, L/360 Beams, 3-Bay HPU, UHMWPE PV)
+          var ltc = mr.dropLatchArrestScreen;
+          var fnd = mr.foundationAndOverturningScreen;
+          var bm = mr.beamAndDeckScreen;
+          var uhm = mr.uhmwpeTribologyScreen;
+          var shpu = h21.sharedHpuMultiBayScreen;
+          var rcs = h21.reevingChainAndSheaveScreen;
+          root.appendChild(makeTable(
+            "AN-MPG-001A v2 Structural, Safety (LC-MPG-007/008), Beam L/360, 3-Bay HPU & UHMWPE PV Closure",
+            ["Check / Load Case", "Governing Load / Demand", "Capacity / Limit", "Screen Ratio / Flag"],
+            [
+              ["LC-MPG-007 Drop-Latch Arrest (15 mm drop)", { mono: true, text: fmt(ltc.eccentricArrestLoad_N / 1000, 1) + " kN (IF=" + fmt(ltc.dynamicImpactFactor, 2) + "x, 2 pawls)" }, { mono: true, text: fmt(ltc.pawlShearStress_MPa, 1) + " vs " + fmt(ltc.pawlShearYield_MPa, 1) + " MPa shear" }, { mono: true, text: "SF=" + fmt(ltc.pawlShearSafetyRatio, 2) + "x" }],
+              ["LC-MPG-008 Slab Bearing (2L / 4L Tower)", { mono: true, text: fmt(fnd.twoLevelInteriorBearingPressure_MPa, 3) + " / " + fmt(fnd.fourLevelTowerInteriorBearingPressure_MPa, 3) + " MPa" }, { mono: true, text: fmt(fnd.concreteAllowableBearing_MPa, 1) + " MPa concrete" }, { mono: true, text: "SF=" + fmt(fnd.twoLevelBearingSafetyRatio, 1) + "x / " + fmt(fnd.fourLevelTowerBearingSafetyRatio, 1) + "x" }],
+              ["LC-MPG-008 Empty-Frame Wind Anchors (4L)", { mono: true, text: "M_ot=" + fmt(fnd.fourLevelTowerOverturning.loadedOverturningMoment_Nm / 1000, 1) + " kNm | T_anc=" + fmt(fnd.fourLevelTowerOverturning.emptyWindNetAnchorTensionPerWindwardColumn_N, 1) + " N/col" }, { mono: true, text: "Empty wind OTM SF=" + fmt(fnd.fourLevelTowerOverturning.emptyFrameWindOverturningSafetyRatio, 2) + "x" }, { mono: true, text: fnd.fourLevelTowerOverturning.requiresTensionAnchorsForEmptyWind ? "TENSION ANCHORS REQ" : "GRAVITY STABLE" }],
+              ["Pallet Deck Stringers (4.9 m span)", { mono: true, text: fmt(bm.palletDeckStringers.bendingStress_MPa, 1) + " MPa | d=" + fmt(bm.palletDeckStringers.midspanDeflection_mm, 2) + " mm" }, { mono: true, text: "L/360=" + fmt(bm.palletDeckStringers.lOver360Limit_mm, 2) + " mm" }, { mono: true, text: "SF=" + fmt(bm.palletDeckStringers.bendingYieldSafetyRatio, 2) + "x | L/" + fmt(bm.palletDeckStringers.deflectionSpanRatio, 0) + (bm.palletDeckStringers.meetsLOver360Screen ? " PASS" : " STIFFEN") }],
+              ["Overhead Header Beam (2.6 m span)", { mono: true, text: fmt(bm.overheadHeaderBeam.bendingStress_MPa, 1) + " MPa | d=" + fmt(bm.overheadHeaderBeam.midspanDeflection_mm, 2) + " mm" }, { mono: true, text: "L/360=" + fmt(bm.overheadHeaderBeam.lOver360Limit_mm, 2) + " mm" }, { mono: true, text: "SF=" + fmt(bm.overheadHeaderBeam.bendingYieldSafetyRatio, 2) + "x | PASS" }],
+              ["2:1 Sheave Pin Double Shear & Lift Chain", { mono: true, text: "Pin=" + fmt(rcs.sheavePinShearStress_MPa, 1) + " MPa | Chain=" + fmt(rcs.perStrandEccentricTension_N / 1000, 2) + " kN" }, { mono: true, text: "Life ~" + fmt(rcs.estimatedLiftChainInterval_yr, 2) + " yr" }, { mono: true, text: "Pin SF=" + fmt(rcs.sheavePinShearSafetyRatio, 1) + "x | UTS=" + fmt(rcs.chainUtsSafetyRatio, 2) + "x" }],
+              ["Shared 3-Bay HPU Power & 55 L Thermal", { mono: true, text: "3-bay sim=" + fmt(shpu.simultaneousAllBaysElectricalPower_W / 1000, 2) + " kW | Q=" + fmt(shpu.simultaneousAllBaysFlow_L_min, 1) + " L/min" }, { mono: true, text: "10 kW cap | dT_ss=" + fmt(shpu.reservoirSteadyStateTempRise_K, 1) + " K" }, { mono: true, text: shpu.requiresSequentialBayInterlock ? "SEQ-INTERLOCK REQ" : "OK" }],
+              ["UHMWPE Guide Pad Contact & Dry PV", { mono: true, text: "p=" + fmt(uhm.padContactPressure_MPa, 3) + " MPa | PV=" + fmt(uhm.pvProduct_MPa_mps, 4) + " MPa*m/s" }, { mono: true, text: "Allowable=" + fmt(uhm.allowableDryPv_MPa_mps, 2) + " MPa*m/s" }, { mono: true, text: "PV Margin=" + fmt(uhm.pvSafetyMarginRatio, 2) + "x" }]
+            ]
+          ));
+
+          root.appendChild(makeTable(
+            "Horizontal Shuttle Friction & Non-Regenerative Energy Screen (UHMWPE Guides vs. Bare Steel)",
+            ["Guide Interface", "Friction Coeff", "Motion Profile", "Sliding Force (N)", "Peak Motor Power (W)", "Shift Time (s)", "Non-Regen Energy (Wh)"],
+            [
+              ["UHMWPE Polymer Guides", { mono: true, text: fmt(mr.horizontalShuttle.uhmwpePolymerGuides.frictionCoefficient, 2) }, { mono: true, text: mr.horizontalShuttle.uhmwpePolymerGuides.kinematicProfile }, { mono: true, text: fmt(mr.horizontalShuttle.uhmwpePolymerGuides.slidingFrictionForce_N, 1) }, { mono: true, text: fmt(mr.horizontalShuttle.uhmwpePolymerGuides.peakMotorElectricalPower_W, 1) }, { mono: true, text: fmt(mr.horizontalShuttle.uhmwpePolymerGuides.singleBayShiftTime_s, 2) }, { mono: true, text: fmt(mr.horizontalShuttle.uhmwpePolymerGuides.energyPerBayShift_Wh, 3) }],
+              ["Bare Steel Comparison", { mono: true, text: fmt(mr.horizontalShuttle.bareSteelComparison.frictionCoefficient, 2) }, { mono: true, text: mr.horizontalShuttle.bareSteelComparison.kinematicProfile }, { mono: true, text: fmt(mr.horizontalShuttle.bareSteelComparison.slidingFrictionForce_N, 1) }, { mono: true, text: fmt(mr.horizontalShuttle.bareSteelComparison.peakMotorElectricalPower_W, 1) }, { mono: true, text: fmt(mr.horizontalShuttle.bareSteelComparison.singleBayShiftTime_s, 2) }, { mono: true, text: fmt(mr.horizontalShuttle.bareSteelComparison.energyPerBayShift_Wh, 3) }]
+            ]
+          ));
+          root.appendChild(makeTable(
+            "Shop-Floor Batch Fabrication Jig Amortization (Synced to " + baseShopLbl + " h Catalog Baseline; Pure Engineering Hours)",
+            ["Batch Size", "Amortized Jig Setup / Unit (h)", "Repeatability Factor", "Fab + Assembly / Unit (h)", "Total Shop Hours / Unit (h)", "Reduction vs 1-Unit Prototype"],
+            mr.batchFabricationAmortization.map(function (b) {
+              return [
+                { mono: true, text: String(b.batchUnits) + " units" },
+                { mono: true, text: fmt(b.amortizedJigSetupPerUnit_h, 2) },
+                { mono: true, text: fmt(b.repeatabilityFactor, 4) },
+                { mono: true, text: fmt(b.shopFabAndAssemblyPerUnit_h, 2) },
+                { mono: true, text: fmt(b.totalShopHoursPerUnit_h, 2) },
+                { mono: true, text: "-" + fmt(b.hoursReductionVsPrototype_pct, 1) + "%" }
+              ];
+            })
+          ));
+        }
+      }
+"""
+
+
 def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = None) -> str:
     """Render deterministic, zero-CDN offline HTML with accessible WAI-ARIA tabs."""
 
-    json_text = bundle_json_text if bundle_json_text is not None else canonical_ascii_json(bundle)
-    _assert_clean_text(json_text, EXPLORER_BUNDLE_REL)
+    if bundle_json_text is not None:
+        _assert_clean_text(bundle_json_text, EXPLORER_BUNDLE_REL)
+    # Compact canonical inline JSON reduces HTML size substantially while parsing identically to explorer-bundle.json.
+    compact_json = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+    _assert_clean_text(compact_json, EXPLORER_BUNDLE_REL)
     # Defense-in-depth against </script> and HTML comment-open breakout while preserving exact JSON semantics.
-    safe_embedded_json = json_text.rstrip("\n").replace("</", "<\\/").replace("<!--", "\\u003c!--")
+    safe_embedded_json = compact_json.replace("</", "<\\/").replace("<!--", "\\u003c!--")
 
     inv = bundle["repository_invariants"]
     pkg_ver = bundle["package_version"]
+    showroom_css = _showroom_css()
+    showroom_js = _showroom_and_catalog_js()
 
     html = f"""<!DOCTYPE html>
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
@@ -694,9 +4417,11 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OCE-CTL-01 &amp; BUNKER-01 Offline Concept Explorer (SIMULATED_UNREVIEWED)</title>
+  <meta name="color-scheme" content="light dark">
+  <title>OCE 3D Showroom, Equipment DB, CTL-01, MPG-01 &amp; BUNKER-01 Explorer (SIMULATED_UNREVIEWED)</title>
   <style>
     :root {{
+      color-scheme: light dark;
       --bg: #f6f7f9;
       --surface: #ffffff;
       --surface-alt: #eef1f5;
@@ -704,6 +4429,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       --muted: #4b5866;
       --border: #cfd7e0;
       --accent: #0f5da8;
+      --accent-contrast: #ffffff;
       --accent-soft: #e6f0fa;
       --warn-bg: #fff3cd;
       --warn-border: #b8860b;
@@ -730,6 +4456,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         --muted: #a6b4c3;
         --border: #314050;
         --accent: #68b0ff;
+        --accent-contrast: #0b141e;
         --accent-soft: #1a2d42;
         --warn-bg: #352908;
         --warn-border: #d9a01b;
@@ -758,7 +4485,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       left: -9999px;
       top: 0;
       background: var(--accent);
-      color: #ffffff;
+      color: var(--accent-contrast);
       padding: 0.6rem 1rem;
       z-index: 1000;
       font-weight: 600;
@@ -768,7 +4495,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       left: 0.75rem;
       top: 0.75rem;
     }}
-    :where(a, button, input, [tabindex="0"]):focus-visible {{
+    :where(a, button, input, select, [tabindex="0"]):focus-visible {{
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }}
@@ -789,6 +4516,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       padding: 0.75rem 1rem;
       margin-bottom: 1rem;
       font-size: 0.94rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .banner strong {{ font-weight: 700; }}
     .title-row {{
@@ -888,13 +4617,15 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.25rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .panel-inner:empty {{
       display: none;
     }}
     .kpi-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
       gap: 0.75rem;
       margin-bottom: 1.25rem;
     }}
@@ -903,22 +4634,39 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.75rem 0.9rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .kpi-label {{
       font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .kpi-value {{
       font-family: var(--mono);
       font-size: 1.15rem;
       font-weight: 700;
       margin-top: 0.2rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }}
+    .kpi-unit {{
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 0.15rem;
+      line-height: 1.25;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .cards-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
       gap: 0.9rem;
       margin-bottom: 1rem;
     }}
@@ -927,6 +4675,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0.9rem 1rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .table-wrap {{
       overflow-x: auto;
@@ -971,6 +4721,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       border-radius: var(--radius);
       padding: 0.9rem 1rem;
       margin-bottom: 0.85rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }}
     .slider-row {{
       display: grid;
@@ -978,19 +4730,24 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       gap: 0.75rem;
       align-items: center;
       margin: 0.5rem 0;
+      min-width: 0;
+    }}
+    .slider-row > * {{
+      min-width: 0;
     }}
     @media (max-width: 720px) {{
-      .slider-row {{ grid-template-columns: 1fr; }}
+      .slider-row {{ grid-template-columns: minmax(0, 1fr); }}
     }}
     input[type="range"] {{
       width: 100%;
+      margin: 0;
       min-block-size: 32px;
       accent-color: var(--accent);
     }}
     .btn {{
       appearance: none;
       background: var(--accent);
-      color: #ffffff;
+      color: var(--accent-contrast);
       border: 1px solid var(--accent);
       border-radius: 6px;
       min-block-size: 40px;
@@ -1024,10 +4781,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       padding: 0 1.25rem;
       color: var(--muted);
       font-size: 0.84rem;
+      overflow-wrap: anywhere;
     }}
     @media (prefers-reduced-motion: reduce) {{
       * {{ scroll-behavior: auto !important; transition: none !important; }}
     }}
+{showroom_css}
   </style>
 </head>
 <body>
@@ -1048,9 +4807,10 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <div>
           <h1 id="main-heading" tabindex="-1">open-construction-equipment &mdash; Offline Concept Explorer</h1>
           <p class="subtitle">
-            Deterministic zero-CDN static snapshot for OCE-CTL-01 &amp; BUNKER-01
+            Deterministic zero-CDN 3D Showroom, Shared Parts/Materials DB &amp; Concept Explorer for OCE-MPG-01, OCE-CTL-01 &amp; BUNKER-01
             (package <span class="mono">v{pkg_ver}</span>, <span class="mono">dependencies=[]</span>,
-            <span class="mono">{inv["scad_in_src_or_wheel"]}</span> .scad in src/wheel).
+            <span class="mono">{inv["scad_in_src_or_wheel"]}</span> .scad in src/wheel,
+            <span class="mono">{inv["tracked_openscad_source_count"]}</span> tracked CAD).
           </p>
         </div>
         <div class="badges" aria-label="Status badges">
@@ -1061,6 +4821,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       </div>
       <div class="tablist" role="tablist" aria-label="Explorer sections">
         <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview &amp; Readiness</button>
+        <button type="button" role="tab" id="tab-showroom" aria-controls="panel-showroom" aria-selected="false" tabindex="-1">3D Showroom</button>
+        <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">Equipment &amp; Parts DB</button>
         <button type="button" role="tab" id="tab-analyses" aria-controls="panel-analyses" aria-selected="false" tabindex="-1">OCE-CTL-01 Analyses (5)</button>
         <button type="button" role="tab" id="tab-physics-powertrain" aria-controls="panel-physics-powertrain" aria-selected="false" tabindex="-1">Physics &amp; Powertrain</button>
         <button type="button" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false" tabindex="-1">Economics &amp; Break-Even</button>
@@ -1088,6 +4850,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
 
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
         <div class="panel-inner" id="content-overview"></div>
+      </div>
+      <div id="panel-showroom" role="tabpanel" aria-labelledby="tab-showroom" hidden>
+        <div class="panel-inner" id="content-showroom"></div>
+      </div>
+      <div id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+        <div class="panel-inner" id="content-catalog"></div>
       </div>
       <div id="panel-analyses" role="tabpanel" aria-labelledby="tab-analyses" hidden>
         <div class="panel-inner" id="content-analyses"></div>
@@ -1185,10 +4953,13 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         return node;
       }}
 
+      var TABLE_CAP_SEQ = 0;
       function makeTable(captionText, headers, rows) {{
-        var wrap = el("div", {{ className: "table-wrap" }});
+        TABLE_CAP_SEQ += 1;
+        var capId = "oce-tbl-cap-" + TABLE_CAP_SEQ;
+        var wrap = el("div", {{ className: "table-wrap", tabindex: "0", role: "region", "aria-labelledby": capId }});
         var table = el("table");
-        table.appendChild(el("caption", {{ textContent: captionText }}));
+        table.appendChild(el("caption", {{ id: capId, textContent: captionText }}));
         var thead = el("thead");
         var headTr = el("tr");
         headers.forEach(function (h) {{
@@ -1201,7 +4972,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           var tr = el("tr");
           row.forEach(function (cell, idx) {{
             var cellTag = idx === 0 ? "th" : "td";
-            var attrs = idx === 0 ? {{ scope: "row" }} : {{}};
+            var attrs = idx === 0 ? {{ scope: "row" }} : {{ "data-label": headers[idx] || "" }};
             if (typeof cell === "object" && cell !== null && cell.mono) {{
               attrs.className = "mono";
               attrs.textContent = String(cell.text);
@@ -1231,6 +5002,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
         var panelMap = {{
           "tab-overview": document.getElementById("panel-overview"),
+          "tab-showroom": document.getElementById("panel-showroom"),
+          "tab-catalog": document.getElementById("panel-catalog"),
           "tab-analyses": document.getElementById("panel-analyses"),
           "tab-physics-powertrain": document.getElementById("panel-physics-powertrain"),
           "tab-economics": document.getElementById("panel-economics"),
@@ -1254,6 +5027,13 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
               }}
             }}
           }});
+          if (SHOWROOM_API) {{
+            if (selectedTab.id === "tab-showroom") {{
+              SHOWROOM_API.redraw();
+            }} else if (SHOWROOM_API.stopAnimation) {{
+              SHOWROOM_API.stopAnimation();
+            }}
+          }}
           if (selectedTab.scrollIntoView) {{
             selectedTab.scrollIntoView({{ block: "nearest", inline: "nearest" }});
           }}
@@ -1261,6 +5041,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             selectedTab.focus();
           }}
         }}
+        TAB_ACTIVATOR = function (tabId) {{
+          var target = document.getElementById(tabId);
+          if (target) {{
+            activateTab(target, false);
+          }}
+        }};
 
         tabs.forEach(function (tab, idx) {{
           tab.addEventListener("click", function () {{
@@ -1292,11 +5078,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         var inv = BUNDLE.repository_invariants;
         var kpis = [
           ["Concept Readiness Cap", BUNDLE.readiness.highest_concept_readiness_level + " (R0/R1 only)"],
-          ["OCE-CTL-01 Analyses", String(BUNDLE.analyses.length) + " UNREVIEWED"],
+          ["Synthetic Analyses", String(BUNDLE.analyses.length + 1) + " UNREVIEWED (5 CTL + MPG)"],
           ["Lifecycle Gates (G0-G7)", "0 / " + BUNDLE.readiness.lifecycle_gates.length + " met"],
           ["BUNKER-01 Gates (BG)", "0 / " + BUNDLE.bunker.human_gates.length + " resolved"],
           ["Runtime Dependencies", String(inv.runtime_dependencies_count) + " (pure stdlib)"],
-          [".scad in src/ or wheel", String(inv.scad_in_src_or_wheel) + " (4 tracked CAD)"],
+          [".scad in src/ or wheel", String(inv.scad_in_src_or_wheel) + " (" + inv.tracked_openscad_source_count + " tracked CAD)"],
+          ["Catalog Equipment", String(BUNDLE.equipment_catalog.counts.equipment_total) + " (incl. OCE-MPG-01)"],
           ["Strict Draft 2020-12 Schemas", inv.schema_count_strict + " / " + inv.schema_count_total]
         ];
         var grid = el("div", {{ className: "kpi-grid" }});
@@ -1397,6 +5184,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         var svgW = 680;
         var svgH = 210;
         var chart = svgEl("svg", {{
+          id: "oce-powertrain-svg",
           role: "img",
           "aria-label": "Synthetic system CAPEX comparison across five powertrain pathways",
           viewBox: "0 0 " + svgW + " " + svgH,
@@ -1441,6 +5229,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         var maxCost = ec.pathway_costs.reduce(function (m, r) {{ return Math.max(m, r.total_cost); }}, 1);
 
         var svg = svgEl("svg", {{
+          id: "oce-economics-svg",
           role: "img",
           "aria-label": "Synthetic total cost vs operating hours for DIY, rental, and hybrid pathways",
           viewBox: "0 0 680 240",
@@ -1630,6 +5419,40 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           outEcon
         ]));
 
+        // 5. AN-MPG-001A Miniature Parking Garage 5-way actuation, AISC column & HPU duty preview
+        var m0 = pd.mpg001;
+        var sMpgArch = el("select", {{ id: "sl-mpg-arch", className: "sr-select" }}, [
+          el("option", {{ value: "hyd_2to1", textContent: "2:1 Reeved Hydraulic (Baseline)" }}),
+          el("option", {{ value: "hyd_1to1", textContent: "1:1 Direct-Acting Hydraulic (Pit Check)" }}),
+          el("option", {{ value: "chain", textContent: "All-Chain ANSI-80 Hoist (Dry)" }}),
+          el("option", {{ value: "winch", textContent: "Wire-Rope Drum Winch (Dry)" }}),
+          el("option", {{ value: "screw", textContent: "Trapezoidal Screw-Jack (Self-Locking)" }})
+        ]);
+        sMpgArch.value = "hyd_2to1";
+        var sMpgArchRow = el("div", {{ className: "slider-row" }}, [
+          el("label", {{ "for": "sl-mpg-arch", textContent: "AN-MPG-001A vertical lift architecture" }}),
+          sMpgArch,
+          el("span", {{ className: "mono", textContent: "5-way trade" }})
+        ]);
+        var sMpgMass = makeSlider("sl-mpg-mass", "AN-MPG-001A vehicle payload mass (kg)", 800, 3200, 50, m0.vehicle_mass_kg, "kg");
+        var sMpgSpeed = makeSlider("sl-mpg-speed", "AN-MPG-001A vertical lift speed (m/s)", 0.04, 0.20, 0.005, m0.lift_speed_mps, "m/s");
+        var sMpgBore = makeSlider("sl-mpg-bore", "AN-MPG-001A cylinder bore diameter (mm)", 60, 140, 2, m0.cylinder_bore_mm, "mm");
+        var sMpgRod = makeSlider("sl-mpg-rod", "AN-MPG-001A cylinder rod diameter (mm, <= bore-15)", 35, 95, 1, m0.cylinder_rod_mm, "mm");
+        var sMpgCycles = makeSlider("sl-mpg-cycles", "AN-MPG-001A daily lift cycles per bay", 5, 60, 1, m0.daily_cycles_per_bay || 20, "cyc/d");
+        var sMpgMu = makeSlider("sl-mpg-mu", "AN-MPG-001A horizontal guide friction coeff", 0.06, 0.30, 0.01, m0.uhmwpe_mu, "mu");
+        var outMpg = el("p", {{ className: "mono" }});
+        root.appendChild(el("div", {{ className: "slider-group" }}, [
+          el("h3", {{ textContent: "AN-MPG-001A 5-Way Actuation, AISC Column & 3-Bay HPU Preview [CLIENT_PREVIEW_UNREVIEWED]" }}),
+          sMpgArchRow,
+          sMpgMass.row,
+          sMpgSpeed.row,
+          sMpgBore.row,
+          sMpgRod.row,
+          sMpgCycles.row,
+          sMpgMu.row,
+          outMpg
+        ]));
+
         function updatePreview() {{
           var mp = Number(sPayload.input.value);
           sPayload.valOut.textContent = mp.toFixed(0) + " " + sPayload.unit;
@@ -1689,16 +5512,131 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           var cHyb = aff.hybrid.fixed_cost + aff.hybrid.variable_cost_per_h * hrs;
           outEcon.textContent = "[CLIENT_PREVIEW_UNREVIEWED] " + cur + " at " + hrs.toFixed(0) + " h: DIY=" +
             cDiy.toFixed(0) + " | RENTAL=" + cRent.toFixed(0) + " | HYBRID=" + cHyb.toFixed(0);
+
+          var arch = sMpgArch.value || "hyd_2to1";
+          var vm = Number(sMpgMass.input.value);
+          var vl = Number(sMpgSpeed.input.value);
+          var bdMm = Number(sMpgBore.input.value);
+          var rawRodMm = Number(sMpgRod.input.value);
+          var maxRodMm = Math.max(35, bdMm - 15);
+          var rodMm = Math.min(rawRodMm, maxRodMm);
+          if (rodMm !== rawRodMm) {{ sMpgRod.input.value = String(rodMm); }}
+          var cycDay = Number(sMpgCycles.input.value);
+          var muVal = Number(sMpgMu.input.value);
+          sMpgMass.valOut.textContent = vm.toFixed(0) + " " + sMpgMass.unit;
+          sMpgSpeed.valOut.textContent = vl.toFixed(3) + " " + sMpgSpeed.unit;
+          sMpgBore.valOut.textContent = bdMm.toFixed(0) + " " + sMpgBore.unit;
+          sMpgRod.valOut.textContent = rodMm.toFixed(0) + " " + sMpgRod.unit + (rodMm < rawRodMm ? " (clamped)" : "");
+          sMpgCycles.valOut.textContent = cycDay.toFixed(0) + " " + sMpgCycles.unit;
+          sMpgMu.valOut.textContent = muVal.toFixed(2) + " " + sMpgMu.unit;
+
+          var totM = vm + m0.pallet_mass_kg;
+          var fLift = totM * GRAVITY * m0.dynamic_factor;
+          var eccF = m0.eccentric_factor || 1.15;
+          var reev = arch === "hyd_1to1" ? 1.0 : (m0.reeving_ratio || 2.0);
+          var sheaveEff = arch === "hyd_1to1" ? 1.0 : (m0.reeving_sheave_eff || 0.97);
+          var bdM = bdMm / 1000.0;
+          var rodM = rodMm / 1000.0;
+          var aCap = m0.cylinder_count * Math.PI * bdM * bdM * 0.25;
+          var cylForceTot = (fLift * reev) / sheaveEff;
+          var pSymMpa = (cylForceTot / aCap) / 1e6;
+          var pEccMpa = pSymMpa * eccF;
+          var cylSpeed = vl / reev;
+          var qLpm = aCap * cylSpeed * 60000.0;
+          var iRod = (Math.PI * Math.pow(rodM, 4)) / 64.0;
+          var cylStroke = m0.lift_stroke_m / reev;
+          var lRet = cylStroke + (m0.cylinder_dead_length_m || 0.30);
+          var lExt = 2.0 * cylStroke + (m0.cylinder_dead_length_m || 0.30);
+          var eSteel = m0.steel_modulus_pa || 2.0e11;
+          var pCr = (Math.PI * Math.PI * eSteel * iRod) / (lExt * lExt);
+          var fCylEcc = (cylForceTot / m0.cylinder_count) * eccF;
+          var rodSf = pCr / fCylEcc;
+          var hydOutW = cylForceTot * cylSpeed;
+          var hydShaftW = hydOutW / (m0.hyd_circuit_eff || 0.84);
+          var pHydKw = hydShaftW / ((m0.motor_eff || 0.88) * 1000.0);
+          var baysShared = m0.shared_hpu_bay_count || 3;
+          var hpuCeilKw = (m0.hpu_motor_ceiling_w || 10000.0) / 1000.0;
+          var sim3BayKw = pHydKw * baysShared;
+          var interlockTxt = sim3BayKw > hpuCeilKw ? "SEQ-INTERLOCK REQ" : "OK";
+          var tLiftS = m0.lift_stroke_m / vl;
+          var oilHeatLiftKj = (hydShaftW - hydOutW) * tLiftS / 1000.0;
+          var lowerPeKj = (totM * GRAVITY * m0.lift_stroke_m) / 1000.0;
+          var oilHeatLowerKj = lowerPeKj * sheaveEff;
+          var oilHeatTotKj = oilHeatLiftKj + oilHeatLowerKj;
+          var sealYr = ((m0.seal_life_km || 150.0) * 1000.0 / (2.0 * cylStroke)) / Math.max(1.0, cycDay * 365.0);
+          var hpuHrYr = (tLiftS * cycDay * 365.0 * baysShared) / 3600.0;
+          var fluidYr = Math.min(m0.fluid_calendar_cap_yr || 3.0, (m0.fluid_life_h || 1500.0) / Math.max(1e-6, hpuHrYr));
+
+          // AISC E3 inelastic column screen (2-level exterior column)
+          var bOut = (m0.column_outer_mm || 180.0) / 1000.0;
+          var tWall = (m0.column_wall_mm || 9.5) / 1000.0;
+          var bIn = Math.max(0.01, bOut - 2.0 * tWall);
+          var aCol = bOut * bOut - bIn * bIn;
+          var iCol = (Math.pow(bOut, 4) - Math.pow(bIn, 4)) / 12.0;
+          var rGyr = Math.sqrt(iCol / aCol);
+          var klr = (m0.column_height_m || 4.4) / rGyr;
+          var fyCol = m0.column_yield_pa || 3.17e8;
+          var feCol = (Math.PI * Math.PI * eSteel) / (klr * klr);
+          var fcrCol = (klr <= 4.71 * Math.sqrt(eSteel / fyCol)) ? (Math.pow(0.658, fyCol / feCol) * fyCol) : (0.877 * feCol);
+          var aiscSf = (fcrCol * aCol) / ((fLift * eccF) / 4.0 + aCol * (m0.column_height_m || 4.4) * 7850.0 * GRAVITY);
+
+          // Alternative lift architectures
+          var pChnKw = (fLift * vl) / (m0.chain_eff * m0.chain_gearmotor_eff * 1000.0);
+          var tChnKn = ((fLift / (m0.chain_strand_count || 2.0)) * eccF / m0.chain_eff) / 1000.0;
+          var pWinchKw = (fLift * vl) / ((m0.wire_rope_eff || 0.94) * (m0.wire_rope_gear_eff || 0.86) * 1000.0);
+          var leadM = m0.screw_lead_m || 0.008;
+          var dmM = m0.screw_mean_d_m || 0.046;
+          var lam = Math.atan(leadM / (Math.PI * dmM));
+          var phiEff = Math.atan((m0.screw_mu || 0.14) / Math.cos(14.5 * Math.PI / 180.0));
+          var screwEff = Math.tan(lam) / Math.tan(lam + phiEff);
+          var pScrewKw = (fLift * vl) / (screwEff * (m0.screw_gear_eff || 0.85) * 1000.0);
+
+          var fFric = muVal * totM * GRAVITY;
+          var vS = m0.shuttle_speed_mps, aS = m0.shuttle_accel_mps2, dBay = m0.shuttle_pitch_m || 2.60;
+          var vPeak = Math.min(vS, Math.sqrt(dBay * aS));
+          var dAcc = (vPeak * vPeak) / (2.0 * aS);
+          var dCruise = Math.max(0.0, dBay - 2.0 * dAcc);
+          var wPos = (fFric + totM * aS) * dAcc + fFric * dCruise + Math.max(0.0, fFric - totM * aS) * dAcc;
+          var pShtW = ((fFric + totM * aS) * vPeak) / m0.shuttle_eff;
+
+          if (arch === "hyd_2to1" || arch === "hyd_1to1") {{
+            var tag = arch === "hyd_1to1"
+              ? ("1:1 Direct (L_ret=" + lRet.toFixed(2) + " m " + (lRet <= 2.08 ? "FITS" : "NEEDS PIT") + ")")
+              : "2:1 Reeved";
+            outMpg.textContent = "[CLIENT_PREVIEW_UNREVIEWED] " + tag + " P_sym=" + pSymMpa.toFixed(2) + " / P_ecc=" + pEccMpa.toFixed(2) +
+              " MPa (rodSF=" + rodSf.toFixed(2) + "x, AISC_col=" + aiscSf.toFixed(1) + "x) | Q=" + qLpm.toFixed(1) +
+              " L/min | Hyd=" + pHydKw.toFixed(2) + " kW (3-bay=" + sim3BayKw.toFixed(1) + " kW " + interlockTxt + ") vs Chain=" + pChnKw.toFixed(2) +
+              " kW | OilHeat=" + oilHeatTotKj.toFixed(1) + " kJ | Seal=" + sealYr.toFixed(1) + "y Fluid=" + fluidYr.toFixed(1) +
+              "y | Shuttle=" + pShtW.toFixed(0) + " W (" + ((wPos / m0.shuttle_eff) / 3600.0).toFixed(2) + " Wh)";
+          }} else if (arch === "chain") {{
+            outMpg.textContent = "[CLIENT_PREVIEW_UNREVIEWED] All-Chain ANSI-80 (0 L fluid): Motor=" + pChnKw.toFixed(2) +
+              " kW (T_ecc=" + tChnKn.toFixed(1) + " kN) vs 2:1 Hyd=" + pHydKw.toFixed(2) + " kW | AISC_col=" + aiscSf.toFixed(1) +
+              "x | LowerPE=" + lowerPeKj.toFixed(1) + " kJ | Shuttle=" + pShtW.toFixed(0) + " W (" + ((wPos / m0.shuttle_eff) / 3600.0).toFixed(2) + " Wh)";
+          }} else if (arch === "winch") {{
+            var tRopeKn = ((fLift / (m0.wire_rope_count || 2.0)) * eccF / (m0.wire_rope_eff || 0.94)) / 1000.0;
+            outMpg.textContent = "[CLIENT_PREVIEW_UNREVIEWED] Wire-Rope Winch (0 L fluid): Motor=" + pWinchKw.toFixed(2) +
+              " kW (T_ecc=" + tRopeKn.toFixed(1) + " kN) vs 2:1 Hyd=" + pHydKw.toFixed(2) + " kW | AISC_col=" + aiscSf.toFixed(1) +
+              "x | LowerPE=" + lowerPeKj.toFixed(1) + " kJ | Shuttle=" + pShtW.toFixed(0) + " W";
+          }} else {{
+            outMpg.textContent = "[CLIENT_PREVIEW_UNREVIEWED] Trapezoidal Screw-Jack (self-locking=" + (phiEff > lam) +
+              ", eta=" + (screwEff * 100).toFixed(1) + "%): Motor=" + pScrewKw.toFixed(2) + " kW vs 2:1 Hyd=" + pHydKw.toFixed(2) +
+              " kW | AISC_col=" + aiscSf.toFixed(1) + "x | ThreadHeat=" + ((fLift * m0.lift_stroke_m * (1.0 / screwEff - 1.0)) / 1000.0).toFixed(1) + " kJ";
+          }}
         }}
 
-        [sPayload, sSpeed, sDecel, sPower, sHours].forEach(function (s) {{
+        [sPayload, sSpeed, sDecel, sPower, sHours, sMpgMass, sMpgSpeed, sMpgBore, sMpgRod, sMpgCycles, sMpgMu].forEach(function (s) {{
           s.input.addEventListener("input", function () {{
             liveStatus.textContent = "";
             updatePreview();
           }});
         }});
+        sMpgArch.addEventListener("change", function () {{
+          liveStatus.textContent = "";
+          updatePreview();
+        }});
         resetBtn.addEventListener("click", function () {{
-          [sPayload, sSpeed, sDecel, sPower, sHours].forEach(function (s) {{
+          sMpgArch.value = "hyd_2to1";
+          [sPayload, sSpeed, sDecel, sPower, sHours, sMpgMass, sMpgSpeed, sMpgBore, sMpgRod, sMpgCycles, sMpgMu].forEach(function (s) {{
             s.input.value = String(s.baseline);
           }});
           updatePreview();
@@ -1707,8 +5645,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         updatePreview();
       }}
 
+{showroom_js}
+
       setupTabs();
       renderOverview();
+      renderShowroom();
+      renderCatalog();
       renderAnalyses();
       renderPhysicsPowertrain();
       renderEconomics();
@@ -1751,6 +5693,8 @@ def build_portfolio_summary(
     analyses = data["analyses"]
     readiness = data["readiness"]
     wcb = data["workshop_campaign_bom"]
+    eq_report = data["equipment_catalog_report"]
+    mpg_mech = data["mpg_mechanics"]
 
     artifact_pins: dict[str, dict[str, Any]] = {
         EXPLORER_BUNDLE_REL: {
@@ -1825,6 +5769,17 @@ def build_portfolio_summary(
                 "tier_2_total_mass_kg"
             ],
         },
+        "mpg01_and_catalog_summary": {
+            "mpg_analysis_id": mpg_mech["analysisId"],
+            "acceptance_status": mpg_mech["acceptanceStatus"],
+            "review_status": mpg_mech["reviewStatus"],
+            "input_sha256": mpg_mech["inputSha256"],
+            "trace_id_count": len(mpg_mech["traceIds"]),
+            "equipment_total": eq_report["counts"]["equipment_total"],
+            "shared_parts_total": eq_report["counts"]["shared_parts_total"],
+            "applications_total": eq_report["counts"]["applications_total"],
+            "showroom_export_artifact_count": len(SHOWROOM_ARTIFACT_FILENAMES),
+        },
         "artifact_pins": artifact_pins,
         "acyclic_pin_policy": (
             "Strictly acyclic DAG: portfolio-summary.json pins explorer-bundle.json, index.html, .nojekyll, "
@@ -1875,13 +5830,22 @@ def build_all_explorer_artifacts(
     }
 
 
+def _guard_no_symlinks(path: Path) -> None:
+    if path.is_symlink():
+        raise OSError(f"refusing to write through symlink: {path}")
+    for parent in path.parents:
+        if parent.is_symlink():
+            raise OSError(f"refusing to write under symlink parent: {parent}")
+
+
 def write_explorer_artifacts(
     artifacts: dict[str, bytes],
     output_root: str | Path,
 ) -> list[Path]:
-    """Write all explorer artifacts beneath `output_root` (defaulting to `docs/`)."""
+    """Write all explorer artifacts atomically beneath `output_root` (defaulting to `docs/`)."""
 
     base = Path(output_root)
+    _guard_no_symlinks(base)
     written: list[Path] = []
     rel_map = {
         EXPLORER_BUNDLE_REL: Path("data/explorer-bundle.json"),
@@ -1893,8 +5857,19 @@ def write_explorer_artifacts(
         if key not in artifacts:
             continue
         target = base / sub_rel
+        _guard_no_symlinks(target)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(artifacts[key])
+        fd, tmp_name = tempfile.mkstemp(prefix=".oce-exp-", suffix=".tmp", dir=target.parent)
+        tmp_path = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(artifacts[key])
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_path, target)
+        except BaseException:
+            tmp_path.unlink(missing_ok=True)
+            raise
         written.append(target)
     return written
 

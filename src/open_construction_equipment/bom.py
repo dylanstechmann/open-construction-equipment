@@ -52,6 +52,16 @@ def read_bom(path: str | Path) -> list[dict[str, str]]:
     return rows
 
 
+def _detect_bom_platform(path: str | Path, rows: list[dict[str, str]]) -> str:
+    lower_path = str(path).lower()
+    item_ids = [r["item_id"].strip().upper() for r in rows]
+    if "mpg01" in lower_path or (item_ids and all("-MPG-" in iid or iid.startswith("MPG-") for iid in item_ids)):
+        return "OCE-MPG-01"
+    if "bunker01" in lower_path or (item_ids and all("-BNK-" in iid or iid.startswith("BNK-") for iid in item_ids)):
+        return "BUNKER-01"
+    return "OCE-CTL-01"
+
+
 def summarize_bom(path: str | Path) -> dict[str, Any]:
     rows = read_bom(path)
     subsystems: dict[str, dict[str, Any]] = {}
@@ -68,7 +78,7 @@ def summarize_bom(path: str | Path) -> dict[str, Any]:
         criticality[row["safety_critical"]]["items"] += 1
         criticality[row["safety_critical"]]["quantity"] += quantity
     return {
-        "platform": "OCE-CTL-01",
+        "platform": _detect_bom_platform(path, rows),
         "source": str(path),
         "status": "CONCEPT_UNRELEASED_NOT_PROCUREMENT_AUTHORITY",
         "itemCount": len(rows),

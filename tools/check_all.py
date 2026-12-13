@@ -58,7 +58,11 @@ def require(result: subprocess.CompletedProcess[str], label: str) -> str:
 
 
 def static_openscad_check() -> str:
-    sources = sorted((ROOT / "hardware/ctl01/cad").glob("*.scad")) + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
+    sources = (
+        sorted((ROOT / "hardware/ctl01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/mpg01/cad").glob("*.scad"))
+        + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
+    )
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -252,6 +256,20 @@ def main() -> int:
         "emit-settlement-007": ([*cli_base, "emit-settlement-007", "--output-dir", "{output}", "--json"], ("result.json",)),
         "workshop-campaign-bom-v1": (
             [*cli_base, "workshop-campaign-bom-v1", "--output-dir", "{output}", "--json"], ("result.json",),
+        ),
+        "catalog": ([*cli_base, "catalog", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "catalog-kit": (
+            [*cli_base, "catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "OCE-ROVER-01*2", "--output-dir", "{output}", "--json"],
+            ("result.json",),
+        ),
+        "mpg-analyze": ([*cli_base, "mpg-analyze", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "showroom-export": (
+            [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
+            ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
+             "showroom.scad", "showroom_blender.py", "showroom_freecad.py", "showroom_godot.tscn",
+             "project.godot", "showroom_camera.gd", "cam_scale_mockup_mm.stl", "cam_uhmwpe_guide_rail_mm.stl",
+             "cam_plate_flat_patterns.svg", "cam_plate_flat_patterns.dxf", "result.json"),
         ),
     }
     with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as executor:
@@ -814,6 +832,54 @@ def main() -> int:
             )
             or wcb_payloads[0] != committed_wcb):
         raise RuntimeError("workshop-campaign-bom-v1 has invalid schema, gates, 2-tier BOM, Hub pins, or committed-file drift")
+    cat_report = json.loads(dual_results["catalog"][0])
+    kit_report = json.loads(dual_results["catalog-kit"][0])
+    if (cat_report["schema"] != "open-construction-equipment/equipment-catalog-report/1"
+            or cat_report["status"] != "SIMULATED_UNREVIEWED"
+            or cat_report["commercial_distribution_in_scope"] is not False
+            or cat_report["counts"]["equipment_total"] != 14
+            or cat_report["counts"]["tooling_total"] < 10
+            or "kit_consolidation_plan" not in kit_report
+            or kit_report["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):
+        raise RuntimeError("catalog or catalog --kit report failed invariant checks")
+    mpg_bytes = dual_results["mpg-analyze"][0]
+    if mpg_bytes != dual_results["analysis-mpg001"][0]:
+        raise RuntimeError("analyze --case mpg001 output differs from mpg-analyze output")
+    mpg_doc = json.loads(mpg_bytes)
+    if (mpg_doc["analysisId"] != "AN-MPG-001A"
+            or mpg_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_doc["reviewStatus"] != "UNREVIEWED"
+            or mpg_doc["results"]["hydraulicLift"]["reevingRatio"] != 2
+            or mpg_doc["results"]["hydraulicLift"]["rodEulerBucklingRatio"] <= 4.0
+            or mpg_doc["results"]["hydraulicLift"]["loweringPotentialEnergy_kJ"] <= 50.0):
+        raise RuntimeError("AN-MPG-001A physics or epistemic invariants failed")
+    sr_payloads = dual_results["showroom-export"]
+    sr_manifest = json.loads(sr_payloads[-1])
+    if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"
+            or sr_manifest["status"] != "SIMULATED_UNREVIEWED"
+            or sr_manifest["external_tool_execution_performed"] is not False
+            or len(sr_manifest["artifacts"]) != 15):
+        raise RuntimeError("showroom-export manifest failed invariant checks")
+    for idx, art in enumerate(sr_manifest["artifacts"]):
+        raw = sr_payloads[idx]
+        if len(raw) != art["size_bytes"] or hashlib.sha256(raw).hexdigest() != art["sha256"] or not art.get("media_type"):
+            raise RuntimeError(f"showroom-export artifact hash/size/media_type mismatch: {art['filename']}")
+    from open_construction_equipment.fabrication_readiness import _analyze_wavefront_obj
+    sr_obj_metrics = _analyze_wavefront_obj(sr_payloads[0].decode("ascii"))
+    if not (sr_obj_metrics["watertight"] and sr_obj_metrics["manifold"] and sr_obj_metrics["outward_wound"] and sr_obj_metrics["signed_volume_m3"] > 0):
+        raise RuntimeError("showroom.obj failed watertight/manifold/positive-volume check")
+    sr_gltf = json.loads(sr_payloads[3].decode("ascii"))
+    if sr_gltf.get("asset", {}).get("version") != "2.0" or not sr_gltf.get("animations"):
+        raise RuntimeError("showroom.gltf missing glTF 2.0 version or animation tracks")
+    km_doc = json.loads(sr_payloads[4].decode("ascii"))
+    if km_doc.get("schema") != "open-construction-equipment/kirimoto-cam-manifest/1" or len(km_doc.get("cam_artifacts", [])) != 4:
+        raise RuntimeError("kirimoto_cam_manifest.json missing schema or 4 real CAM artifacts")
+    ET.fromstring(sr_payloads[13].decode("ascii"))
+    if not sr_payloads[14].decode("ascii").rstrip().endswith("EOF"):
+        raise RuntimeError("cam_plate_flat_patterns.dxf missing EOF marker")
+    compile(sr_payloads[6].decode("ascii"), "showroom_blender.py", "exec")
+    compile(sr_payloads[7].decode("ascii"), "showroom_freecad.py", "exec")
+    _log("Deterministic catalog, catalog --kit, AN-MPG-001A (+ alias), and 15-artifact showroom/CAM export: byte-identical & verified")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")

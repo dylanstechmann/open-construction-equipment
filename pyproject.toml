@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "open-construction-equipment"
 version = "0.5.0"
-description = "Simulation-only host reference tools for the OCE-CTL-01 concept"
+description = "Simulation-only host reference tools for OCE-CTL-01, OCE-MPG-01, BUNKER-01, unified equipment catalog, and 3D showroom/CAM concepts"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -39,6 +39,7 @@ include = ["open_construction_equipment*"]
   "examples/analysis/synthetic-lc003.json",
   "examples/analysis/synthetic-hyd001.json",
   "examples/analysis/synthetic-elc001.json",
+  "examples/analysis/synthetic-mpg001.json",
 ]
 "share/open-construction-equipment/examples/bunker" = [
   "examples/bunker/synthetic-bunker01.json",
@@ -114,3 +115,5 @@ include = ["open_construction_equipment*"]
 ]
 "share/open-construction-equipment/maintenance/ctl01/procedures" = ["maintenance/ctl01/procedures/*.md"]
 "share/open-construction-equipment/hardware/ctl01/bom" = ["hardware/ctl01/bom/ctl01-bom.csv"]
+"share/open-construction-equipment/hardware/mpg01/bom" = ["hardware/mpg01/bom/mpg01-bom.csv"]
+"share/open-construction-equipment/hardware/catalog" = ["hardware/catalog/equipment-database.json"]

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import base64
 import contextlib
 import copy
 import hashlib
@@ -7,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -69,7 +71,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
                 re.search(r"/home/|/workspace/|/Users/|[A-Za-z]:\\Users\\|file://", text, re.I)
             )
 
-        # Embedded JSON parses identically to docs/data/explorer-bundle.json.
+        # Embedded JSON is compact single-line (no pretty-print bloat) and parses identically to docs/data/explorer-bundle.json.
         data_match = re.search(
             r'<script id="oce-explorer-data" type="application/json">\n(.*?)\n  </script>',
             html_text,
@@ -77,14 +79,18 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         )
         self.assertIsNotNone(data_match)
         assert data_match is not None
+        self.assertNotIn("\n", data_match.group(1))
         self.assertEqual(json.loads(data_match.group(1)), bundle)
 
         # Accessible WAI-ARIA tab structure & prominent safety/preview boundaries.
         for token in (
+            'name="color-scheme" content="light dark"',
             'class="skip-link"',
             'role="tablist"',
             'role="tab"',
             'aria-controls="panel-overview"',
+            'aria-controls="panel-showroom"',
+            'aria-controls="panel-catalog"',
             'aria-controls="panel-preview"',
             'role="tabpanel"',
             ".panel-inner:empty",
@@ -92,6 +98,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             "SIMULATED_UNREVIEWED",
             "CONCEPT ONLY",
             "CLIENT_PREVIEW_UNREVIEWED",
+            "OCE-MPG-01",
             "Reset all sliders to pinned baseline",
             "BG-001",
         ):
@@ -111,6 +118,59 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertIsNotNone(escaped_match)
         assert escaped_match is not None
         self.assertEqual(json.loads(escaped_match.group(1))["notice"], mutated["notice"])
+
+        # Verify CSS layout/overflow guards for Showroom inspector, KPI cards, and Kit Consolidation Planner.
+        style_match = re.search(r"<style>(.*?)</style>", html_text, re.S)
+        self.assertIsNotNone(style_match)
+        assert style_match is not None
+        css_text = style_match.group(1)
+
+        def _css_blocks(selector: str) -> str:
+            matches = re.findall(
+                r"(?:^|\n|,)\s*" + re.escape(selector) + r"\s*\{([^}]*)\}",
+                css_text,
+                re.S,
+            )
+            self.assertTrue(matches, f"missing CSS rule for {selector}")
+            return "\n".join(matches)
+
+        self.assertIn("min-width: 0;", _css_blocks(".sr-stage-grid > *"))
+        for sel in (
+            ".sr-inspector",
+            ".sr-kv",
+            ".sr-kv dd",
+            ".kpi",
+            ".kpi-value",
+            ".sr-kit-name",
+            ".card",
+            ".panel-inner",
+            ".banner",
+            ".slider-group",
+        ):
+            block = _css_blocks(sel)
+            self.assertIn("min-width: 0;", block, f"{sel} missing min-width: 0")
+            self.assertIn("overflow-wrap: anywhere;", block, f"{sel} missing overflow-wrap: anywhere")
+        self.assertIn("container-type: inline-size;", _css_blocks(".sr-inspector"))
+        self.assertIn("minmax(0, auto) minmax(0, 1fr)", _css_blocks(".sr-kv"))
+        table_wrap_css = _css_blocks(".sr-inspector .table-wrap")
+        self.assertIn("min-width: 0;", table_wrap_css)
+        self.assertIn("max-width: 100%;", table_wrap_css)
+        self.assertIn("overflow-x: auto;", table_wrap_css)
+        self.assertIn("container-type: inline-size;", table_wrap_css)
+        self.assertIn("max-block-size: none;", table_wrap_css)
+        self.assertIn("overflow-wrap: normal;", _css_blocks(".table-wrap"))
+        self.assertIn("@container (max-width: 540px)", css_text)
+        self.assertIn("content: attr(data-label);", css_text)
+        self.assertIn("minmax(min(195px, 100%), 1fr)", _css_blocks(".kpi-grid"))
+        self.assertIn("display: block;", _css_blocks(".kpi-unit"))
+        self.assertIn("overflow-wrap: anywhere;", _css_blocks(".kpi-unit"))
+        self.assertIn("margin: 0;", _css_blocks('input[type="range"]'))
+        self.assertIn("--accent-contrast:", css_text)
+        self.assertRegex(
+            css_text,
+            r"\.sr-inspector pre,\s*\.sr-inspector code,\s*\.sr-inspector \.sr-code,\s*\.sr-inspector table\s*\{[^}]*min-width:\s*0;[^}]*overflow-wrap:\s*anywhere;",
+        )
+        self.assertNotIn("eq.name.slice(", html_text)
 
     def test_explorer_inline_javascript_passes_node_check(self):
         if shutil.which("node") is None:
@@ -143,15 +203,138 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             r'<button type="button" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" tabindex="([^"]+)">',
             html_text,
         )
-        self.assertEqual(len(tab_specs), 7)
+        self.assertEqual(len(tab_specs), 9)
 
         harness = r"""
 const vm = require("vm");
 const fs = require("fs");
 const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const renderMode = process.argv[3] || "webgl2";
 
 const byId = Object.create(null);
 const allElements = [];
+const downloaded = Object.create(null);
+const glStats = {
+  shadersCompiled: 0,
+  programsLinked: 0,
+  drawCalls: 0,
+  trianglesDrawn: 0,
+  linesDrawn: 0,
+  uniformColors: [],
+  bufferUploads: 0,
+};
+const ctx2dStats = { fillCalls: 0, strokeCalls: 0, fillTextCalls: 0, hudTextCalls: 0 };
+let mockViewportWidth = 960;
+let lastFrameDimTexts = [];
+let lastFrameHudRects = [];
+let rafCounter = 0;
+const activeRafs = new Set();
+let cancelRafCount = 0;
+
+function make2dContext(isHud) {
+  return {
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    font: "",
+    textAlign: "left",
+    setTransform() { lastFrameDimTexts = []; lastFrameHudRects = []; },
+    clearRect() { if (isHud) { lastFrameDimTexts = []; lastFrameHudRects = []; } },
+    fillRect(x, y, w, h) {
+      if (!isHud) ctx2dStats.fillCalls++;
+      if (isHud || (h <= 24 && w > 16)) {
+        lastFrameHudRects.push({ x, y, w, h });
+      }
+    },
+    createLinearGradient() { return { addColorStop() {} }; },
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    closePath() {},
+    fill() { if (!isHud) ctx2dStats.fillCalls++; },
+    stroke() { if (!isHud) ctx2dStats.strokeCalls++; },
+    measureText(s) {
+      const m = /(\d+(?:\.\d+)?)px/.exec(String(this.font));
+      const px = m ? Number(m[1]) : 11;
+      return { width: String(s).length * px * 0.61 };
+    },
+    fillText(txt) {
+      if (/^\d+\.\d{2}x\d+\.\d{2}x\d+\.\d{2} m$/.test(String(txt))) {
+        lastFrameDimTexts.push(String(txt));
+      }
+      if (isHud) ctx2dStats.hudTextCalls++;
+      else ctx2dStats.fillTextCalls++;
+    },
+  };
+}
+
+function makeWebGLContext() {
+  return {
+    ARRAY_BUFFER: 34962,
+    STATIC_DRAW: 35044,
+    DYNAMIC_DRAW: 35048,
+    FLOAT: 5126,
+    TRIANGLES: 4,
+    LINES: 1,
+    VERTEX_SHADER: 35633,
+    FRAGMENT_SHADER: 35632,
+    COMPILE_STATUS: 35713,
+    LINK_STATUS: 35714,
+    DEPTH_TEST: 2929,
+    LEQUAL: 515,
+    CULL_FACE: 2884,
+    BACK: 1029,
+    BLEND: 3042,
+    SRC_ALPHA: 770,
+    ONE_MINUS_SRC_ALPHA: 771,
+    COLOR_BUFFER_BIT: 16384,
+    DEPTH_BUFFER_BIT: 256,
+    createShader(t) { return { t }; },
+    shaderSource() {},
+    compileShader() { glStats.shadersCompiled++; },
+    getShaderParameter() { return true; },
+    createProgram() { return {}; },
+    attachShader() {},
+    linkProgram() { glStats.programsLinked++; },
+    getProgramParameter() { return true; },
+    useProgram() {},
+    createBuffer() { return {}; },
+    bindBuffer() {},
+    bufferData(target, data) { glStats.bufferUploads++; },
+    getAttribLocation(p, name) { return name === "aPos" ? 0 : 1; },
+    getUniformLocation(p, name) { return { name }; },
+    enableVertexAttribArray() {},
+    vertexAttribPointer() {},
+    uniformMatrix4fv() {},
+    uniformMatrix3fv() {},
+    uniform1f() {},
+    uniform3f(loc, x, y, z) {
+      if (![x, y, z].every(Number.isFinite)) {
+        throw new Error("non-finite WebGL uniform3f: " + [x, y, z].join(","));
+      }
+    },
+    uniform4f(loc, r, g, b, a) {
+      if (![r, g, b, a].every(Number.isFinite)) {
+        throw new Error("non-finite WebGL uniform4f: " + [r, g, b, a].join(","));
+      }
+      glStats.uniformColors.push([r, g, b, a]);
+    },
+    viewport() {},
+    clearColor() {},
+    clear() {},
+    enable() {},
+    disable() {},
+    cullFace() {},
+    depthFunc() {},
+    depthMask() {},
+    blendFunc() {},
+    drawArrays(mode, first, count) {
+      glStats.drawCalls++;
+      if (mode === 4) glStats.trianglesDrawn += count / 3;
+      else if (mode === 1) glStats.linesDrawn += count / 2;
+    },
+  };
+}
 
 class FakeNode {
   constructor(tag, ns) {
@@ -165,11 +348,45 @@ class FakeNode {
     this.hidden = false;
     this.tabIndex = 0;
     this.value = "";
+    this.checked = false;
     this.focused = false;
+    this.width = 960;
+    this.height = 540;
+    this.style = Object.create(null);
+    this._gl = null;
+    this._ctx2d = null;
     allElements.push(this);
   }
   get id() { return this.attrs.id || ""; }
   set id(v) { this.attrs.id = String(v); byId[this.attrs.id] = this; }
+  get innerHTML() { return ""; }
+  set innerHTML(v) { this._text = String(v); this.children = []; }
+  getContext(kind) {
+    if (this.id === "showroom-hud" && kind === "2d") {
+      if (!this._ctx2d) this._ctx2d = make2dContext(true);
+      return this._ctx2d;
+    }
+    if (kind === "webgl2" || kind === "webgl") {
+      if (renderMode === "webgl2") {
+        if (!this._gl) this._gl = makeWebGLContext();
+        return this._gl;
+      }
+      return null;
+    }
+    if (kind === "2d") {
+      if (!this._ctx2d) this._ctx2d = make2dContext(false);
+      return this._ctx2d;
+    }
+    return null;
+  }
+  getBoundingClientRect() { return { left: 0, top: 0, width: mockViewportWidth, height: Math.round(mockViewportWidth * 9 / 16) }; }
+  setPointerCapture() {}
+  releasePointerCapture() {}
+  click() {
+    if (this.tagName === "a" && this.attrs.download && this.attrs.href) {
+      downloaded[this.attrs.download] = blobStore[this.attrs.href] || "";
+    }
+  }
   get textContent() {
     if (this.children.length === 0) return this._text;
     return this._text + this.children.map((c) => c.textContent).join("");
@@ -181,10 +398,16 @@ class FakeNode {
     if (k === "id") byId[s] = this;
     if (k === "value") this.value = s;
     if (k === "tabindex") this.tabIndex = Number(s);
+    if (k === "type" && s === "checkbox") this.type = "checkbox";
   }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
   removeAttribute(k) { delete this.attrs[k]; }
   appendChild(child) { this.children.push(child); return child; }
+  removeChild(child) {
+    const idx = this.children.indexOf(child);
+    if (idx >= 0) this.children.splice(idx, 1);
+    return child;
+  }
   addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
   dispatchEvent(type, ev) {
     const fns = this.listeners[type] || [];
@@ -192,6 +415,20 @@ class FakeNode {
   }
   focus() { this.focused = true; }
 }
+
+const blobStore = Object.create(null);
+let blobSeq = 0;
+class FakeBlob {
+  constructor(parts) { this.text = (parts || []).join(""); }
+}
+const fakeURL = {
+  createObjectURL(blob) {
+    const u = "blob:fake-" + (++blobSeq);
+    blobStore[u] = blob.text;
+    return u;
+  },
+  revokeObjectURL() {},
+};
 
 const tabs = payload.tabSpecs.map(([id, controls, selected, tabindex]) => {
   const btn = new FakeNode("button");
@@ -223,12 +460,17 @@ svgTmpl.setAttribute("id", "oce-svg-ns");
 const svgChild = new FakeNode("svg", "http://www.w3.org/2000/svg");
 svgTmpl.content = { firstElementChild: svgChild };
 
+const bodyNode = new FakeNode("body");
+const docListeners = Object.create(null);
 const documentObj = {
+  body: bodyNode,
+  hidden: false,
   getElementById(id) { return byId[id] || null; },
   querySelectorAll(sel) {
     if (sel === '[role="tab"]') return tabs.slice();
     return [];
   },
+  addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
   createElement(tag) { return new FakeNode(tag); },
   createElementNS(ns, tag) { return new FakeNode(tag, ns); },
   createTextNode(text) {
@@ -238,7 +480,32 @@ const documentObj = {
   },
 };
 
-vm.runInNewContext(payload.jsText, { document: documentObj, Number, Math, String, Object, Array, JSON });
+const winObj = {
+  devicePixelRatio: 1,
+  matchMedia() { return { matches: false, addEventListener() {} }; },
+  addEventListener() {},
+  requestAnimationFrame(cb) {
+    const id = ++rafCounter;
+    activeRafs.add(id);
+    return id;
+  },
+  cancelAnimationFrame(id) {
+    if (activeRafs.delete(id)) cancelRafCount++;
+  },
+};
+
+vm.runInNewContext(payload.jsText, {
+  document: documentObj,
+  window: winObj,
+  requestAnimationFrame: winObj.requestAnimationFrame,
+  cancelAnimationFrame: winObj.cancelAnimationFrame,
+  Blob: FakeBlob,
+  URL: fakeURL,
+  Float32Array,
+  Uint8Array,
+  Number, Math, String, Object, Array, JSON, Date, parseInt, parseFloat, btoa,
+  performance: { now() { return 0; } },
+});
 
 const panelTexts = {};
 for (const [, panelId] of payload.tabSpecs) {
@@ -246,26 +513,243 @@ for (const [, panelId] of payload.tabSpecs) {
   panelTexts[panelId] = inner.textContent;
 }
 
-// Verify keyboard tab navigation: ArrowRight -> analyses, End -> preview, Home -> overview, ArrowLeft -> preview.
+// Verify keyboard tab navigation: ArrowRight -> showroom, End -> preview, Home -> overview, ArrowLeft -> preview.
+const lastIdx = tabs.length - 1;
 tabs[0].dispatchEvent("keydown", { key: "ArrowRight", preventDefault() {} });
 const afterRight = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
 tabs[1].dispatchEvent("keydown", { key: "End", preventDefault() {} });
 const afterEnd = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
-tabs[6].dispatchEvent("keydown", { key: "Home", preventDefault() {} });
+tabs[lastIdx].dispatchEvent("keydown", { key: "Home", preventDefault() {} });
 tabs[0].dispatchEvent("keydown", { key: "ArrowLeft", preventDefault() {} });
-const afterWrapLeft = tabs[6].getAttribute("aria-selected") === "true" && !byId["panel-preview"].hidden;
+const afterWrapLeft = tabs[lastIdx].getAttribute("aria-selected") === "true" && !byId["panel-preview"].hidden;
 
-// Verify SVG elements and Economics Y-axis non-overlap geometry.
+// Switch back to Showroom tab and exercise full 3D controls, toggles, animation teardown, picking, & downloads.
+tabs[1].dispatchEvent("click");
+const srModeIndiv = byId["sr-mode-individual"];
+const srEquip = byId["sr-equipment"];
+const srApp = byId["sr-application"];
+const srPart = byId["sr-shared-part"];
+let showroomInspectorText = "";
+if (srModeIndiv && srEquip && srApp && srPart) {
+  srModeIndiv.dispatchEvent("click");
+  srEquip.value = "OCE-MPG-01";
+  srEquip.dispatchEvent("change");
+  srApp.value = "APP-MPG-TOWER-4L2B";
+  srApp.dispatchEvent("change");
+  srPart.value = "PART-HYD-PUMP-10KW";
+  srPart.dispatchEvent("change");
+  showroomInspectorText = byId["sr-inspector"] ? byId["sr-inspector"].textContent : "";
+}
+
+// Toggle Wireframe, Clearance, Top camera preset, orbit drag, empty click clear, and animation teardown on tab switch.
+const wfBtn = byId["sr-toggle-wireframe"];
+let linesBeforeWire = glStats.linesDrawn;
+if (wfBtn) { wfBtn.dispatchEvent("click"); }
+let linesAfterWire = glStats.linesDrawn;
+const clBtn = byId["sr-toggle-clearance"];
+if (clBtn) { clBtn.dispatchEvent("click"); }
+let linesAfterClearance = glStats.linesDrawn;
+const vehBtn = byId["sr-toggle-vehicles"];
+const vehPressedInit = vehBtn ? vehBtn.getAttribute("aria-pressed") : null;
+if (vehBtn) { vehBtn.dispatchEvent("click"); }
+const vehPressedAfterToggle = vehBtn ? vehBtn.getAttribute("aria-pressed") : null;
+if (vehBtn) { vehBtn.dispatchEvent("click"); }
+const dimBtn = byId["sr-toggle-dimensions"];
+const dimPressedInit = dimBtn ? dimBtn.getAttribute("aria-pressed") : null;
+if (dimBtn) { dimBtn.dispatchEvent("click"); }
+const dimPressedAfterToggle = dimBtn ? dimBtn.getAttribute("aria-pressed") : null;
+const topBtn = allElements.find((e) => e.tagName === "button" && e.textContent.trim() === "Top");
+if (topBtn) topBtn.dispatchEvent("click");
+
+// Verify horizontal cylinder orientation in client STL/OBJ download for OCE-COMP-01 (no double-swap below z=0!).
+srEquip.value = "OCE-COMP-01";
+srEquip.dispatchEvent("change");
+if (byId["sr-dl-obj"]) byId["sr-dl-obj"].dispatchEvent("click");
+const compObjText = downloaded["oce_oce-comp-01.obj"] || "";
+srEquip.value = "OCE-ROVER-01";
+srEquip.dispatchEvent("change");
+if (byId["sr-dl-obj"]) byId["sr-dl-obj"].dispatchEvent("click");
+const roverObjText = downloaded["oce_oce-rover-01.obj"] || "";
+// Restore OCE-MPG-01 TOWER for remaining checks
+srEquip.value = "OCE-MPG-01";
+srEquip.dispatchEvent("change");
+srApp.value = "APP-MPG-TOWER-4L2B";
+srApp.dispatchEvent("change");
+
+const canvas = byId["showroom-canvas"];
+if (canvas) {
+  canvas.dispatchEvent("pointerdown", { button: 0, pointerId: 1, clientX: 480, clientY: 260, shiftKey: false, preventDefault() {} });
+  canvas.dispatchEvent("pointermove", { button: 0, pointerId: 1, clientX: 520, clientY: 240, shiftKey: false, preventDefault() {} });
+  canvas.dispatchEvent("pointerup", { button: 0, pointerId: 1, clientX: 520, clientY: 240, preventDefault() {} });
+  // Right-click (button 2) must not trigger pick or clear active selection.
+  canvas.dispatchEvent("pointerdown", { button: 2, pointerId: 3, clientX: 5, clientY: 5, shiftKey: false, preventDefault() {} });
+  canvas.dispatchEvent("pointerup", { button: 2, pointerId: 3, clientX: 5, clientY: 5, preventDefault() {} });
+  // Empty primary click should clear selection without throwing.
+  canvas.dispatchEvent("pointerdown", { button: 0, pointerId: 2, clientX: 5, clientY: 5, shiftKey: false, preventDefault() {} });
+  canvas.dispatchEvent("pointerup", { button: 0, pointerId: 2, clientX: 5, clientY: 5, preventDefault() {} });
+  canvas.dispatchEvent("wheel", { deltaY: -120, preventDefault() {} });
+}
+
+// Start animation, then switch tab away from Showroom to verify cancelAnimationFrame teardown!
+const animBtn = byId["sr-anim-btn"];
+let rafBeforeTabSwitch = 0;
+let rafAfterTabSwitch = 0;
+if (animBtn) {
+  animBtn.dispatchEvent("click");
+  rafBeforeTabSwitch = activeRafs.size;
+  tabs[0].dispatchEvent("click");
+  rafAfterTabSwitch = activeRafs.size;
+}
+tabs[1].dispatchEvent("click");
+
+// Trigger in-browser OBJ, STL, glTF 2.0, and OpenSCAD downloads (individual + collective glTF).
+for (const dlId of ["sr-dl-obj", "sr-dl-stl", "sr-dl-gltf", "sr-dl-scad"]) {
+  const b = byId[dlId];
+  if (b) b.dispatchEvent("click");
+}
+const indivGltfText = Object.entries(downloaded).find(([k]) => k.endsWith(".gltf"))?.[1] || "";
+
+// Verify collective mode dimension callout filtering and zero HUD pill overlaps across desktop (960px),
+// narrow desktop (577px), and mobile (320px), plus collective client glTF export for bit-exact float32 bounds.
+function auditHudRects(rects, cssW) {
+  const cssH = Math.max(200, Math.round((cssW * 9) / 16));
+  const hdrBottom = cssW < 520 ? 22 : 27;
+  let overlaps = 0;
+  let hdrHits = 0;
+  let clipped = 0;
+  for (let i = 0; i < rects.length; i++) {
+    const a = rects[i];
+    if (a.y < hdrBottom) hdrHits++;
+    if (a.x < 0 || a.y < 0 || a.x + a.w > cssW + 0.5 || a.y + a.h > cssH + 0.5) clipped++;
+    for (let j = i + 1; j < rects.length; j++) {
+      const b = rects[j];
+      if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) overlaps++;
+    }
+  }
+  return { count: rects.length, overlaps, hdrHits, clipped };
+}
+let collectiveDimCountDesktop = 0;
+let collectiveDimCountNarrow = 0;
+let collectiveDimCountMobile = 0;
+let hudAuditDesktop = null;
+let hudAuditNarrow = null;
+let hudAuditMobile = null;
+let collectiveGltfText = "";
+const srModeCol = byId["sr-mode-collective"];
+if (srModeCol) {
+  mockViewportWidth = 960;
+  srModeCol.dispatchEvent("click");
+  collectiveDimCountDesktop = lastFrameDimTexts.length;
+  hudAuditDesktop = auditHudRects(lastFrameHudRects, 960);
+  if (byId["sr-dl-gltf"]) byId["sr-dl-gltf"].dispatchEvent("click");
+  collectiveGltfText = downloaded["oce_showroom_collective.gltf"] || "";
+  mockViewportWidth = 577;
+  srModeCol.dispatchEvent("click");
+  collectiveDimCountNarrow = lastFrameDimTexts.length;
+  hudAuditNarrow = auditHudRects(lastFrameHudRects, 577);
+  mockViewportWidth = 320;
+  srModeCol.dispatchEvent("click");
+  collectiveDimCountMobile = lastFrameDimTexts.length;
+  hudAuditMobile = auditHudRects(lastFrameHudRects, 320);
+  mockViewportWidth = 960;
+  if (srModeIndiv) srModeIndiv.dispatchEvent("click");
+}
+
+// Exercise Interactive Multi-Equipment Kit Consolidation Planner in Catalog tab.
+const kitQtyCtl = byId["kit-qty-OCE-CTL-01"];
+const kitQtyMpg = byId["kit-qty-OCE-MPG-01"];
+let kitResultsText = "";
+let kitCostKpiValue = "";
+let kitCostUnitTexts = [];
+const kitRenderedNames = allElements
+  .filter((e) => e.tagName === "span" && e.className === "sr-kit-name")
+  .map((e) => e.textContent);
+const kitVariantOptionLabels = allElements
+  .filter((e) => e.tagName === "select" && e.className.includes("sr-kit-variant"))
+  .flatMap((s) => s.children.map((o) => o.textContent));
+const inspectorTableDataLabels = [];
+if (byId["sr-inspector"]) {
+  const walkInsp = (n) => {
+    if (n.tagName === "td" && n.getAttribute("data-label")) {
+      inspectorTableDataLabels.push(n.getAttribute("data-label"));
+    }
+    for (const ch of n.children || []) walkInsp(ch);
+  };
+  walkInsp(byId["sr-inspector"]);
+}
+let kitBomRowCount = 0;
+let kitExtraAddedText = "";
+if (kitQtyCtl && kitQtyMpg) {
+  kitQtyCtl.value = "1";
+  kitQtyCtl.dispatchEvent("input");
+  kitQtyMpg.value = "2";
+  kitQtyMpg.dispatchEvent("input");
+  // Add a second variant row (OCE-MPG-01 Chain Hoist) via the multi-variant builder.
+  const extraEq = byId["kit-extra-eq"];
+  const extraApp = byId["kit-extra-app"];
+  const extraQty = byId["kit-extra-qty"];
+  const extraAdd = byId["kit-extra-add"];
+  if (extraEq && extraApp && extraQty && extraAdd) {
+    extraEq.value = "OCE-MPG-01";
+    extraEq.dispatchEvent("change");
+    extraApp.value = "APP-MPG-ALL-CHAIN-2L3B";
+    extraQty.value = "1";
+    extraAdd.dispatchEvent("click");
+    kitExtraAddedText = byId["cat-kit-extra-list"] ? byId["cat-kit-extra-list"].textContent : "";
+  }
+  const kitResultsNode = byId["cat-kit-results"];
+  kitResultsText = kitResultsNode ? kitResultsNode.textContent : "";
+  const collect = (node, acc) => {
+    acc.push(node);
+    for (const ch of node.children || []) collect(ch, acc);
+  };
+  const kitNodes = [];
+  if (kitResultsNode) collect(kitResultsNode, kitNodes);
+  const bomTable = kitNodes.find((n) => n.tagName === "table");
+  if (bomTable) {
+    const tbody = bomTable.children.find((c) => c.tagName === "tbody");
+    kitBomRowCount = tbody ? tbody.children.length : 0;
+  }
+  const costKpi = kitNodes.find(
+    (n) => n.className === "kpi" && n.children.some((c) => c.className === "kpi-label" && c.textContent === "Synthetic Kit Cost")
+  );
+  if (costKpi) {
+    const valEl = costKpi.children.find((c) => c.className === "kpi-value");
+    kitCostKpiValue = valEl ? valEl.textContent : "";
+  }
+  kitCostUnitTexts = kitNodes.filter((n) => n.className === "kpi-unit").map((n) => n.textContent);
+}
+
+// Verify all 4 SVG charts and Economics Y-axis non-overlap geometry using stable IDs.
 const svgs = allElements.filter((e) => e.tagName === "svg" && e !== svgChild);
-const econSvg = svgs[1];
+const econSvg = byId["oce-economics-svg"];
 const yAxisLine = econSvg.children.find((c) => c.tagName === "line" && c.getAttribute("x1") === c.getAttribute("x2"));
 const yAxisLabels = econSvg.children.filter((c) => c.tagName === "text" && Number(c.getAttribute("x")) < Number(yAxisLine.getAttribute("x1")));
 
-// Exercise all 5 sliders at baseline, min, max, reset, and post-reset move.
-const sliderIds = ["sl-lc001-payload", "sl-lc002-speed", "sl-lc002-decel", "sl-elc-power", "sl-econ-hours"];
+// Exercise all 11 sliders (5 existing + 6 AN-MPG-001A) plus 5-way lift architecture selector & rod clamp.
+const sliderIds = [
+  "sl-lc001-payload", "sl-lc002-speed", "sl-lc002-decel", "sl-elc-power", "sl-econ-hours",
+  "sl-mpg-mass", "sl-mpg-speed", "sl-mpg-bore", "sl-mpg-rod", "sl-mpg-mu", "sl-mpg-cycles"
+];
 const baselineOutputs = allElements.filter((e) => e.tagName === "p" && e.textContent.startsWith("[CLIENT_PREVIEW_UNREVIEWED]")).map((e) => e.textContent);
+const mpgArchSel = byId["sl-mpg-arch"];
+let mpgScrewOutput = "";
+let mpgRodClampedVal = "";
+if (mpgArchSel) {
+  mpgArchSel.value = "screw_jack";
+  mpgArchSel.dispatchEvent("change");
+  mpgScrewOutput = allElements.filter((e) => e.tagName === "p" && e.textContent.startsWith("[CLIENT_PREVIEW_UNREVIEWED]")).slice(-1)[0].textContent;
+}
+if (byId["sl-mpg-bore"] && byId["sl-mpg-rod"]) {
+  byId["sl-mpg-bore"].value = "60";
+  byId["sl-mpg-bore"].dispatchEvent("input");
+  byId["sl-mpg-rod"].value = "90";
+  byId["sl-mpg-rod"].dispatchEvent("input");
+  mpgRodClampedVal = String(byId["sl-mpg-rod"].value);
+}
 for (const id of sliderIds) {
   const s = byId[id];
+  if (!s) throw new Error("missing slider " + id);
   s.value = s.getAttribute("min");
   s.dispatchEvent("input");
   s.value = s.getAttribute("max");
@@ -277,17 +761,37 @@ resetBtn.dispatchEvent("click");
 const liveAfterReset = byId["preview-live"].textContent;
 const resetOutputs = allElements.filter((e) => e.tagName === "p" && e.textContent.startsWith("[CLIENT_PREVIEW_UNREVIEWED]")).map((e) => e.textContent);
 
+// Verify Equipment & Parts DB BOM/assembly drilldown switches cleanly to OCE-CTL-01 and OCE-MPG-01 Chain Hoist variant.
+const drillSel = byId["cat-drilldown-eq"];
+const drillAppSel = byId["cat-drilldown-app"];
+let drillText = "";
+let drillMpgChainText = "";
+if (drillSel) {
+  drillSel.value = "OCE-CTL-01";
+  drillSel.dispatchEvent("change");
+  drillText = byId["cat-drilldown-panel"] ? byId["cat-drilldown-panel"].textContent : "";
+  if (drillAppSel) {
+    drillSel.value = "OCE-MPG-01";
+    drillSel.dispatchEvent("change");
+    drillAppSel.value = "APP-MPG-ALL-CHAIN-2L3B";
+    drillAppSel.dispatchEvent("change");
+    drillMpgChainText = byId["cat-drilldown-panel"] ? byId["cat-drilldown-panel"].textContent : "";
+  }
+}
+
 byId["sl-lc001-payload"].value = "500";
 byId["sl-lc001-payload"].dispatchEvent("input");
 const liveAfterSliderMove = byId["preview-live"].textContent;
 
 process.stdout.write(JSON.stringify({
+  renderMode,
   panelLengths: Object.fromEntries(Object.entries(panelTexts).map(([k, v]) => [k, v.length])),
   anyBadTokens: Object.values(panelTexts).some((t) => /\b(NaN|undefined|Infinity)\b/.test(t)),
   afterRight,
   afterEnd,
   afterWrapLeft,
   svgCount: svgs.length,
+  svgIds: svgs.map((s) => s.id),
   svgNamespaces: svgs.map((s) => s.namespaceURI),
   econYAxisX: Number(yAxisLine.getAttribute("x1")),
   econYLabels: yAxisLabels.map((l) => ({ x: Number(l.getAttribute("x")), anchor: l.getAttribute("text-anchor"), text: l.textContent })),
@@ -296,6 +800,54 @@ process.stdout.write(JSON.stringify({
   resetOutputs,
   liveAfterReset,
   liveAfterSliderMove,
+  showroomInspectorText,
+  catalogPanelText: panelTexts["panel-catalog"],
+  drillText,
+  drillMpgChainText,
+  kitResultsText,
+  kitBomRowCount,
+  kitExtraAddedText,
+  kitRenderedNames,
+  kitVariantOptionLabels,
+  inspectorTableDataLabels,
+  kitCostKpiValue,
+  kitCostUnitTexts,
+  mpgScrewOutput,
+  mpgRodClampedVal,
+  wirePressed: wfBtn ? wfBtn.getAttribute("aria-pressed") : null,
+  clearancePressed: clBtn ? clBtn.getAttribute("aria-pressed") : null,
+  vehPressedInit,
+  vehPressedAfterToggle,
+  dimPressedInit,
+  dimPressedAfterToggle,
+  linesBeforeWire,
+  linesAfterWire,
+  linesAfterClearance,
+  compObjText,
+  roverObjText,
+  glStats: {
+    shadersCompiled: glStats.shadersCompiled,
+    programsLinked: glStats.programsLinked,
+    drawCalls: glStats.drawCalls,
+    trianglesDrawn: glStats.trianglesDrawn,
+    linesDrawn: glStats.linesDrawn,
+    bufferUploads: glStats.bufferUploads,
+  },
+  ctx2dStats,
+  rafBeforeTabSwitch,
+  rafAfterTabSwitch,
+  cancelRafCount,
+  downloadedFiles: Object.fromEntries(Object.entries(downloaded).map(([k, v]) => [k, v.slice(0, 200)])),
+  downloadedLengths: Object.fromEntries(Object.entries(downloaded).map(([k, v]) => [k, v.length])),
+  downloadedStlText: Object.entries(downloaded).find(([k]) => k.endsWith(".stl"))?.[1] || "",
+  downloadedGltfText: indivGltfText,
+  collectiveGltfText,
+  collectiveDimCountDesktop,
+  collectiveDimCountNarrow,
+  collectiveDimCountMobile,
+  hudAuditDesktop,
+  hudAuditNarrow,
+  hudAuditMobile,
 }));
 """
         with tempfile.TemporaryDirectory(prefix="oce-dom-harness-") as temp_dir:
@@ -306,30 +858,180 @@ process.stdout.write(JSON.stringify({
                 encoding="utf-8",
             )
             harness_path.write_text(harness, encoding="utf-8")
-            proc = subprocess.run(
-                ["node", str(harness_path), str(payload_path)],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            result = json.loads(proc.stdout)
 
-        # All 7 panels populated and free of NaN/undefined/Infinity.
-        self.assertEqual(len(result["panelLengths"]), 7)
+            # Run BOTH native WebGL2 backend AND automatic 2D-canvas fallback end-to-end!
+            results_by_mode = {}
+            for mode in ("webgl2", "2d-fallback"):
+                proc = subprocess.run(
+                    ["node", str(harness_path), str(payload_path), mode],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, f"[{mode}] {proc.stderr}")
+                results_by_mode[mode] = json.loads(proc.stdout)
+
+        result = results_by_mode["webgl2"]
+        fallback = results_by_mode["2d-fallback"]
+
+        # Verify WebGL2 backend compiled shaders, linked program, executed Wireframe & Clearance toggles, and drew without NaN uniforms.
+        self.assertGreaterEqual(result["glStats"]["shadersCompiled"], 2)
+        self.assertGreaterEqual(result["glStats"]["programsLinked"], 1)
+        self.assertGreater(result["glStats"]["drawCalls"], 20)
+        self.assertGreater(result["glStats"]["trianglesDrawn"], 500)
+        self.assertGreater(result["glStats"]["linesDrawn"], 0)
+        self.assertEqual(result["wirePressed"], "true")
+        self.assertEqual(result["clearancePressed"], "true")
+        self.assertEqual(result["vehPressedInit"], "true")
+        self.assertEqual(result["vehPressedAfterToggle"], "false")
+        self.assertEqual(result["dimPressedInit"], "false")
+        self.assertEqual(result["dimPressedAfterToggle"], "true")
+        self.assertGreater(result["linesAfterWire"], result["linesBeforeWire"])
+        self.assertGreater(result["linesAfterClearance"], result["linesAfterWire"])
+        self.assertGreater(result["ctx2dStats"]["hudTextCalls"], 0)
+
+        # Verify horizontal cylinder orientation in JS matches Python (no double-swap clipping below z=0 or floating wheels!).
+        def _obj_z_bounds(obj_txt: str) -> tuple[float, float]:
+            zs = [float(line.split()[3]) for line in obj_txt.splitlines() if line.startswith("v ")]
+            return min(zs), max(zs)
+
+        comp_z0, comp_z1 = _obj_z_bounds(result["compObjText"])
+        self.assertAlmostEqual(comp_z0, 0.0, places=3)
+        self.assertAlmostEqual(comp_z1, 1.34, places=2)
+        rover_z0, rover_z1 = _obj_z_bounds(result["roverObjText"])
+        self.assertAlmostEqual(rover_z0, 0.0, places=3)
+        self.assertAlmostEqual(rover_z1, 1.44, places=2)
+
+        # Verify automatic 2D-canvas fallback rendered polygons cleanly when WebGL is unavailable.
+        self.assertEqual(fallback["glStats"]["drawCalls"], 0)
+        self.assertGreater(fallback["ctx2dStats"]["fillCalls"], 50)
+        self.assertGreater(fallback["ctx2dStats"]["fillTextCalls"], 0)
+
+        # Verify requestAnimationFrame teardown on tab switch (zero rAF leak!).
+        self.assertEqual(result["rafBeforeTabSwitch"], 1)
+        self.assertEqual(result["rafAfterTabSwitch"], 0)
+        self.assertGreaterEqual(result["cancelRafCount"], 1)
+
+        # Verify in-browser OBJ, car-free mm STL, multi-material linear-PBR glTF 2.0, and OpenSCAD downloads.
+        dl_files = result["downloadedFiles"]
+        self.assertGreaterEqual(len(dl_files), 4, f"expected >=4 downloaded files, got {list(dl_files)}")
+        self.assertTrue(any(k.endswith(".obj") and "v " in v for k, v in dl_files.items()))
+        self.assertTrue(result["downloadedStlText"].startswith("solid oce_showroom_concept_only_mm"))
+        # Verify millimetre coordinates in client STL (tower height is ~9200 mm, well above 1000).
+        stl_zs = [
+            float(line.split()[3])
+            for line in result["downloadedStlText"].splitlines()
+            if line.strip().startswith("vertex ")
+        ]
+        self.assertGreater(max(stl_zs), 5000.0)
+        self.assertTrue(any(k.endswith(".scad") and "CONCEPT ONLY" in v for k, v in dl_files.items()))
+        gltf_doc = json.loads(result["downloadedGltfText"])
+        self.assertEqual(gltf_doc["asset"]["version"], "2.0")
+        self.assertGreaterEqual(len(gltf_doc["meshes"]), 2)
+        self.assertGreaterEqual(len(gltf_doc["materials"]), 2)
+        self.assertIn("NORMAL", gltf_doc["meshes"][0]["primitives"][0]["attributes"])
+        total_verts = sum(acc["count"] for acc in gltf_doc["accessors"] if acc.get("type") == "VEC3") // 2
+        self.assertGreater(total_verts, 300)
+        uri = gltf_doc["buffers"][0]["uri"]
+        self.assertTrue(uri.startswith("data:application/octet-stream;base64,"))
+        self.assertEqual(len(base64.b64decode(uri.split(",", 1)[1])), gltf_doc["buffers"][0]["byteLength"])
+
+        # Verify bit-exact IEEE-754 float32 accessor min/max bounds on both individual and collective client glTF exports.
+        for label, gltf_raw in (
+            ("individual", result["downloadedGltfText"]),
+            ("collective", result["collectiveGltfText"]),
+        ):
+            gdoc = json.loads(gltf_raw)
+            buf = base64.b64decode(gdoc["buffers"][0]["uri"].split(",", 1)[1])
+            checked_accs = 0
+            for acc in gdoc["accessors"]:
+                if "min" in acc and "max" in acc and acc.get("type") == "VEC3":
+                    bv = gdoc["bufferViews"][acc["bufferView"]]
+                    off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+                    count = acc["count"]
+                    vals = [struct.unpack_from("<fff", buf, off + i * 12) for i in range(count)]
+                    exp_min = [min(v[c] for v in vals) for c in range(3)]
+                    exp_max = [max(v[c] for v in vals) for c in range(3)]
+                    self.assertEqual(acc["min"], exp_min, f"{label} glTF min mismatch")
+                    self.assertEqual(acc["max"], exp_max, f"{label} glTF max mismatch")
+                    checked_accs += 1
+            self.assertGreater(checked_accs, 0, f"no bounded VEC3 accessors in {label} glTF")
+
+        # Verify dimension callout density guard and zero HUD pill overlaps/header hits across desktop, narrow laptop, and mobile.
+        for mode_label, mode_res in (("webgl2", result), ("2d-fallback", fallback)):
+            self.assertEqual(mode_res["collectiveDimCountDesktop"], 14, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountNarrow"], 14, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountMobile"], 1, mode_label)
+            for key, expected_pills in (
+                ("hudAuditDesktop", 28),
+                ("hudAuditNarrow", 28),
+                ("hudAuditMobile", 15),
+            ):
+                audit = mode_res[key]
+                self.assertEqual(audit["count"], expected_pills, f"{mode_label} {key}: {audit}")
+                self.assertEqual(audit["overlaps"], 0, f"{mode_label} {key}: {audit}")
+                self.assertEqual(audit["hdrHits"], 0, f"{mode_label} {key}: {audit}")
+                self.assertEqual(audit["clipped"], 0, f"{mode_label} {key}: {audit}")
+
+        # Verify Interactive Fleet/Kit Consolidation Planner updates live with untruncated BOM, second-variant row,
+        # Peak Concurrent kW, Multi-Material Tonnage, Unified Tooling, and 3 engineering planners.
+        self.assertIn("OCE-MPG-01", result["kitResultsText"])
+        self.assertIn("OCE-CTL-01", result["kitResultsText"])
+        self.assertIn("OCE-MPG-01:ALL-CHAIN-2L3B*1", result["kitExtraAddedText"])
+        self.assertGreaterEqual(result["kitBomRowCount"], 15)
+        self.assertIn("Shop Power (Peak / Conn.)", result["kitResultsText"])
+        self.assertIn("Max Part Lead Time", result["kitResultsText"])
+        self.assertIn("Fabrication Cut-List & Raw Stock Nesting Estimator", result["kitResultsText"])
+        self.assertIn("Assembly Dependency DAG & Crew-Parallel Critical Path", result["kitResultsText"])
+        self.assertIn("1 / 5 / 10-Year Preventive Wear-Part Replacement Schedule", result["kitResultsText"])
+        self.assertIn("USD_SYNTHETIC_UNQUOTED", result["kitResultsText"])
+        self.assertIn("USD_SYNTHETIC_UNQUOTED", result["kitCostKpiValue"])
+        self.assertEqual(result["kitCostUnitTexts"], ["USD_SYNTHETIC_UNQUOTED"])
+        self.assertIn("Consolidated Multi-Material Raw Tonnage", result["kitResultsText"])
+        self.assertIn("Unified Shop Tooling Requirements", result["kitResultsText"])
+        self.assertNotRegex(result["kitResultsText"], r"\b(NaN|undefined|Infinity)\b")
+
+        # Verify EVERY equipment entry (all 14, including multi-variant concepts) in Kit Consolidation Planner renders its full untruncated name.
+        bundle_doc = json.loads(data_match.group(1))
+        expected_kit_names = [
+            eq["name"]
+            for eq in bundle_doc["equipment_catalog"]["equipment_summaries"]
+        ]
+        self.assertEqual(result["kitRenderedNames"], expected_kit_names)
+        self.assertTrue(result["kitVariantOptionLabels"])
+        self.assertFalse(any(lbl.startswith("APP-") for lbl in result["kitVariantOptionLabels"]))
+        self.assertEqual(
+            result["inspectorTableDataLabels"][:4],
+            ["Footprint / H", "Cycle", "Drive Parts", "Cost"],
+        )
+
+        # Verify zero hardcoded drift in Catalog AN-MPG-001A table (180x9.5 mm, never 180x8.0 mm) and Preview OilHeat (63.0 kJ).
+        self.assertIn("180x9.5 mm", result["catalogPanelText"])
+        self.assertNotIn("180x8.0 mm", result["catalogPanelText"])
+        mpg_baseline_out = result["baselineOutputs"][-1]
+        self.assertIn("OilHeat=63.0 kJ", mpg_baseline_out)
+
+        # All 9 panels populated and free of NaN/undefined/Infinity.
+        self.assertEqual(len(result["panelLengths"]), 9)
         for panel_id, length in result["panelLengths"].items():
             self.assertGreater(length, 100, f"panel {panel_id} rendered too little text")
         self.assertFalse(result["anyBadTokens"])
+        self.assertIn("OCE-MPG-01", result["showroomInspectorText"])
+        self.assertIn("4-Level", result["showroomInspectorText"])
 
         # Keyboard navigation transitions.
-        self.assertEqual([row[0] for row in result["afterRight"] if row[1] == "true"], ["tab-analyses"])
-        self.assertEqual([row[0] for row in result["afterRight"] if row[2] is False], ["tab-analyses"])
+        self.assertEqual([row[0] for row in result["afterRight"] if row[1] == "true"], ["tab-showroom"])
+        self.assertEqual([row[0] for row in result["afterRight"] if row[2] is False], ["tab-showroom"])
         self.assertEqual([row[0] for row in result["afterEnd"] if row[1] == "true"], ["tab-preview"])
         self.assertTrue(result["afterWrapLeft"])
 
-        # Both SVG charts created in SVG namespace; Economics Y-axis labels right-aligned left of axis.
-        self.assertEqual(result["svgCount"], 2)
-        self.assertEqual(result["svgNamespaces"], ["http://www.w3.org/2000/svg", "http://www.w3.org/2000/svg"])
+        # All 4 SVG charts created in SVG namespace; Economics Y-axis labels right-aligned left of axis.
+        self.assertEqual(result["svgCount"], 4)
+        self.assertEqual(
+            set(result["svgIds"]),
+            {"oce-powertrain-svg", "oce-economics-svg", "oce-mpg-variants-svg", "oce-fleet-mass-svg"},
+        )
+        self.assertEqual(result["svgNamespaces"], ["http://www.w3.org/2000/svg"] * 4)
         self.assertGreaterEqual(result["econYAxisX"], 84)
         self.assertEqual(len(result["econYLabels"]), 2)
         for label in result["econYLabels"]:
@@ -337,12 +1039,20 @@ process.stdout.write(JSON.stringify({
             self.assertLessEqual(label["x"], result["econYAxisX"] - 4)
 
         # Sliders update outputs, Reset restores baseline identically, and subsequent move clears live status.
-        self.assertEqual(len(result["baselineOutputs"]), 4)
+        self.assertEqual(len(result["baselineOutputs"]), 5)
         self.assertNotEqual(result["baselineOutputs"], result["maxOutputs"])
         self.assertEqual(result["baselineOutputs"], result["resetOutputs"])
         self.assertIn("Reset all CLIENT_PREVIEW_UNREVIEWED sliders", result["liveAfterReset"])
         self.assertEqual(result["liveAfterSliderMove"], "")
         self.assertFalse(any(re.search(r"\b(NaN|undefined|Infinity)\b", s) for s in result["maxOutputs"]))
+        # Verify 5-way AN-MPG-001A preview, rod<=bore-15 clamp, and variant-aware BOM drilldown.
+        self.assertIn("Trapezoidal Screw-Jack", result["mpgScrewOutput"])
+        self.assertIn("self-locking=true", result["mpgScrewOutput"])
+        self.assertLessEqual(float(result["mpgRodClampedVal"]), 45.0)
+        self.assertIn("PART-BAT-LFP-PACK", result["drillText"])
+        self.assertIn("Assembly Sequence", result["drillText"])
+        self.assertIn("PART-CHAIN-80-DRIVE", result["drillMpgChainText"])
+        self.assertNotIn("PART-HYD-PUMP-10KW", result["drillMpgChainText"])
 
     def test_portfolio_summary_acyclic_sha256_and_invariants(self):
         receipt_bytes = (ROOT / PORTFOLIO_SUMMARY_REL).read_bytes()
@@ -381,6 +1091,14 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["readiness_summary"]["bunker_human_gates_resolved"], 0)
         self.assertEqual(receipt["readiness_summary"]["bunker_human_gates_total"], 15)
         self.assertIsNone(receipt["settlement_007_summary"]["tier_2_total_mass_kg"])
+        mpg_sum = receipt["mpg01_and_catalog_summary"]
+        self.assertEqual(mpg_sum["mpg_analysis_id"], "AN-MPG-001A")
+        self.assertEqual(mpg_sum["acceptance_status"], "NOT_ASSESSED")
+        self.assertEqual(mpg_sum["review_status"], "UNREVIEWED")
+        self.assertEqual(mpg_sum["equipment_total"], 14)
+        self.assertEqual(mpg_sum["shared_parts_total"], 26)
+        self.assertEqual(mpg_sum["applications_total"], 20)
+        self.assertEqual(mpg_sum["showroom_export_artifact_count"], 15)
 
     def test_drift_detection_fails_closed_in_cli_and_validation(self):
         with tempfile.TemporaryDirectory(prefix="oce-explorer-drift-") as directory:

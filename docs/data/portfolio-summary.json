@@ -48,16 +48,20 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "cb36d3afcb9f3d26f9e50c2cb5147a1549c1dad07630c234b0cba83005669295",
-      "size_bytes": 35380
+      "sha256": "729b4255ad6e0b6373b0249c1639e3163432ab067c2b4e3432356d8d940e9fd1",
+      "size_bytes": 747291
     },
     "docs/index.html": {
-      "sha256": "07607eb0cec478121b00450388cbe686e03f51f91ebf80a002772461f796f5da",
-      "size_bytes": 79762
+      "sha256": "7d0861e3eb0a0a69040e21b36e38a8ee3207b1fac68609f95c3067b2d3bc4ac5",
+      "size_bytes": 666459
+    },
+    "examples/analysis/synthetic-mpg001.json": {
+      "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
+      "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "5818596c6b334182900958b884e44b8eeb58112777cc59a50837d4c249e928c1",
-      "size_bytes": 17498
+      "sha256": "8af1bcce5afebe0d7dfc3f7deeed150c544d889c658f508978ee73616cf505af",
+      "size_bytes": 23719
     },
     "examples/settlement-001/contribution.json": {
       "sha256": "12ecab632b3105eb03a3e8ae3d1952c0a1f88811522ba7bb356bd9d53c7c939d",
@@ -90,10 +94,25 @@
     "examples/settlement-007/workshop-campaign-energy-and-bom-rollup.json": {
       "sha256": "4b2221b61e673bebd2f29013f2be60845dbfebfa30656db1bb9b64c164360832",
       "size_bytes": 353870
+    },
+    "hardware/catalog/equipment-database.json": {
+      "sha256": "71d61166dac60c88bd79667ea36d4388ba8d37b44264a38d94021fa6671cad23",
+      "size_bytes": 327956
     }
   },
   "construction_authorized": false,
   "fabrication_release": false,
+  "mpg01_and_catalog_summary": {
+    "acceptance_status": "NOT_ASSESSED",
+    "applications_total": 20,
+    "equipment_total": 14,
+    "input_sha256": "7b7c39f0c3d60a53ecab6d416e6fe7c54837049a3d8be9328080ba039e7e26c8",
+    "mpg_analysis_id": "AN-MPG-001A",
+    "review_status": "UNREVIEWED",
+    "shared_parts_total": 26,
+    "showroom_export_artifact_count": 15,
+    "trace_id_count": 15
+  },
   "notice": "SIMULATED_UNREVIEWED concept-only portfolio summary receipt for a personal AI-assisted hobby/learning project; zero wall-clock timestamps, zero commit SHAs, zero host paths, and zero release authority.",
   "operational_release": false,
   "package_version": "0.5.0",
@@ -110,8 +129,8 @@
   "scad_in_src_or_wheel": 0,
   "schema": "open-construction-equipment/portfolio-summary/1",
   "schema_inventory": {
-    "strict_additional_properties_false": 35,
-    "total": 36
+    "strict_additional_properties_false": 41,
+    "total": 42
   },
   "schema_version": "1.0.0",
   "settlement_007_summary": {
@@ -123,5 +142,5 @@
   "simulation_only": true,
   "status": "SIMULATED_UNREVIEWED",
   "synthetic": true,
-  "tracked_openscad_source_count": 4
+  "tracked_openscad_source_count": 6
 }

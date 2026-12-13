@@ -24,6 +24,7 @@
     "analysis_cases",
     "readiness_summary",
     "settlement_007_summary",
+    "mpg01_and_catalog_summary",
     "artifact_pins",
     "acyclic_pin_policy",
     "notice"
@@ -210,6 +211,55 @@
         }
       }
     },
+    "mpg01_and_catalog_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mpg_analysis_id",
+        "acceptance_status",
+        "review_status",
+        "input_sha256",
+        "trace_id_count",
+        "equipment_total",
+        "shared_parts_total",
+        "applications_total",
+        "showroom_export_artifact_count"
+      ],
+      "properties": {
+        "mpg_analysis_id": {
+          "const": "AN-MPG-001A"
+        },
+        "acceptance_status": {
+          "const": "NOT_ASSESSED"
+        },
+        "review_status": {
+          "const": "UNREVIEWED"
+        },
+        "input_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "trace_id_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "equipment_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shared_parts_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "applications_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "showroom_export_artifact_count": {
+          "type": "integer",
+          "minimum": 15
+        }
+      }
+    },
     "artifact_pins": {
       "type": "object",
       "additionalProperties": false,
@@ -217,6 +267,8 @@
         "docs/.nojekyll",
         "docs/data/explorer-bundle.json",
         "docs/index.html",
+        "hardware/catalog/equipment-database.json",
+        "examples/analysis/synthetic-mpg001.json",
         "examples/fabrication-readiness/readiness.json",
         "examples/settlement-001/contribution.json",
         "examples/settlement-002/contribution.json",
@@ -235,6 +287,12 @@
           "$ref": "#/$defs/artifactPin"
         },
         "docs/index.html": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "hardware/catalog/equipment-database.json": {
+          "$ref": "#/$defs/artifactPin"
+        },
+        "examples/analysis/synthetic-mpg001.json": {
           "$ref": "#/$defs/artifactPin"
         },
         "examples/fabrication-readiness/readiness.json": {

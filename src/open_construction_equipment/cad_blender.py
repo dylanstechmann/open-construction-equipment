@@ -711,7 +711,7 @@ def generate_freecad_python(scene: CadScene) -> str:
         for body in scene.bodies
     )
     materials = tuple(
-        (item.material_id, (item.diffuse.red, item.diffuse.green, item.diffuse.blue), item.diffuse.alpha)
+        (item.material_id, ((item.diffuse.red, item.diffuse.green, item.diffuse.blue), item.diffuse.alpha))
         for item in scene.materials
     )
     framework_import = "import " + "FreeCAD as App"
@@ -740,8 +740,9 @@ for body_id, kind, mode, center_mm, size_mm, yaw_deg, mass_kg, material_id in BO
     obj.addProperty("App::PropertyFloat", "OCEMass_kg", "Synthetic metadata")
     obj.OCEMass_kg = mass_kg
     rgb, alpha = MATERIALS[material_id]
-    obj.ViewObject.ShapeColor = rgb
-    obj.ViewObject.Transparency = int(round((1.0 - alpha) * 100))
+    if getattr(App, "GuiUp", False) and getattr(obj, "ViewObject", None) is not None:
+        obj.ViewObject.ShapeColor = rgb
+        obj.ViewObject.Transparency = int(round((1.0 - alpha) * 100))
 doc.recompute()
 """
 

@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/kirimoto-cam-manifest.schema.json",
+  "title": "open-construction-equipment Kiri:Moto CAM manifest",
+  "description": "Strict Draft 2020-12 schema for kirimoto_cam_manifest.json pinning car-free showroom STL, desktop FDM scale mockup STL, CNC UHMWPE guide rail STL, and 2D SVG/DXF plate flat patterns (CONCEPT ONLY / SIMULATED_UNREVIEWED).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "status",
+    "mode",
+    "equipment_id",
+    "application_id",
+    "stl_filename",
+    "stl_units",
+    "stl_excludes_reference_vehicles",
+    "kirimoto_import_scale_to_mm",
+    "fabrication_release",
+    "physical_validation_performed",
+    "cam_artifacts",
+    "equipment_cam_profiles",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/kirimoto-cam-manifest/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "mode": {
+      "enum": [
+        "collective",
+        "individual"
+      ]
+    },
+    "equipment_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "application_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "stl_filename": {
+      "const": "showroom.stl"
+    },
+    "stl_units": {
+      "const": "m"
+    },
+    "stl_excludes_reference_vehicles": {
+      "const": true
+    },
+    "kirimoto_import_scale_to_mm": {
+      "const": 1000.0
+    },
+    "fabrication_release": {
+      "const": false
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "cam_artifacts": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filename",
+          "media_type",
+          "kirimoto_mode",
+          "units",
+          "size_bytes",
+          "sha256",
+          "details"
+        ],
+        "properties": {
+          "filename": {
+            "enum": [
+              "cam_scale_mockup_mm.stl",
+              "cam_uhmwpe_guide_rail_mm.stl",
+              "cam_plate_flat_patterns.svg",
+              "cam_plate_flat_patterns.dxf"
+            ]
+          },
+          "media_type": {
+            "enum": [
+              "model/stl",
+              "image/svg+xml",
+              "application/dxf"
+            ]
+          },
+          "kirimoto_mode": {
+            "enum": [
+              "FDM",
+              "CAM",
+              "LASER"
+            ]
+          },
+          "units": {
+            "const": "mm"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scale_ratio",
+                  "units",
+                  "solid_primitive_count",
+                  "excludes_reference_vehicles",
+                  "bbox_mm"
+                ],
+                "properties": {
+                  "scale_ratio": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "units": {
+                    "const": "mm"
+                  },
+                  "solid_primitive_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "excludes_reference_vehicles": {
+                    "const": true
+                  },
+                  "bbox_mm": {
+                    "$ref": "#/$defs/bbox3dMm"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "part_id",
+                  "material_id",
+                  "units",
+                  "bbox_mm",
+                  "triangle_count"
+                ],
+                "properties": {
+                  "part_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "material_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "units": {
+                    "const": "mm"
+                  },
+                  "bbox_mm": {
+                    "$ref": "#/$defs/bbox3dMm"
+                  },
+                  "triangle_count": {
+                    "type": "integer",
+                    "minimum": 4
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "units",
+                  "sheet_mm",
+                  "plate_count",
+                  "dxf_entity_count",
+                  "plates"
+                ],
+                "properties": {
+                  "units": {
+                    "const": "mm"
+                  },
+                  "sheet_mm": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "length_mm",
+                      "width_mm"
+                    ],
+                    "properties": {
+                      "length_mm": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "width_mm": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    }
+                  },
+                  "plate_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "dxf_entity_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "plates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "plate_id",
+                        "label",
+                        "material_id",
+                        "thickness_mm",
+                        "hole_count"
+                      ],
+                      "properties": {
+                        "plate_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "material_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "thickness_mm": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "hole_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "equipment_cam_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "equipment_id",
+          "name",
+          "full_scale_envelope_mm",
+          "recommended_scale_mockup_ratio_for_220mm_fdm",
+          "kirimoto_modes",
+          "primitive_count"
+        ],
+        "properties": {
+          "equipment_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "full_scale_envelope_mm": {
+            "$ref": "#/$defs/bbox3dMm"
+          },
+          "recommended_scale_mockup_ratio_for_220mm_fdm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "kirimoto_modes": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "scope",
+                "artifact_filename",
+                "notes"
+              ],
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "FDM",
+                    "CAM",
+                    "LASER"
+                  ]
+                },
+                "scope": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "artifact_filename": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "primitive_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  },
+  "$defs": {
+    "bbox3dMm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "length_mm",
+        "width_mm",
+        "height_mm"
+      ],
+      "properties": {
+        "length_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}

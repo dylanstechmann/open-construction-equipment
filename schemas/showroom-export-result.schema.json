@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/showroom-export-result.schema.json",
+  "title": "open-construction-equipment 3D showroom export manifest",
+  "description": "Strict Draft 2020-12 schema for oce showroom-export result.json pinning all 15 deterministic visualization and Kiri:Moto CAM artifacts (OBJ/MTL, car-free ASCII STL, glTF 2.0, Kiri:Moto CAM manifest, OpenSCAD, Blender Python, FreeCAD Python, Godot 4 scene/project/HUD script, FDM scale mockup STL, CNC UHMWPE rail STL, and 2D SVG/DXF plate flat patterns).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "status",
+    "mode",
+    "equipment_id",
+    "application_id",
+    "included_equipment_ids",
+    "primitive_count",
+    "external_tool_execution_performed",
+    "simulation_only",
+    "physical_validation_performed",
+    "fabrication_release",
+    "artifacts",
+    "notice"
+  ],
+  "properties": {
+    "schema": {
+      "const": "open-construction-equipment/showroom-export/1"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "const": "SIMULATED_UNREVIEWED"
+    },
+    "mode": {
+      "enum": [
+        "collective",
+        "individual"
+      ]
+    },
+    "equipment_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "application_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+    },
+    "included_equipment_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+      }
+    },
+    "primitive_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "external_tool_execution_performed": {
+      "const": false
+    },
+    "simulation_only": {
+      "const": true
+    },
+    "physical_validation_performed": {
+      "const": false
+    },
+    "fabrication_release": {
+      "const": false
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filename",
+          "media_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "filename": {
+            "enum": [
+              "showroom.obj",
+              "showroom.mtl",
+              "showroom.stl",
+              "showroom.gltf",
+              "kirimoto_cam_manifest.json",
+              "showroom.scad",
+              "showroom_blender.py",
+              "showroom_freecad.py",
+              "showroom_godot.tscn",
+              "project.godot",
+              "showroom_camera.gd",
+              "cam_scale_mockup_mm.stl",
+              "cam_uhmwpe_guide_rail_mm.stl",
+              "cam_plate_flat_patterns.svg",
+              "cam_plate_flat_patterns.dxf"
+            ]
+          },
+          "media_type": {
+            "enum": [
+              "model/obj",
+              "model/mtl",
+              "model/stl",
+              "model/gltf+json",
+              "application/json",
+              "text/plain",
+              "text/x-python",
+              "image/svg+xml",
+              "application/dxf"
+            ]
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

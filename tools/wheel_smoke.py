@@ -51,6 +51,8 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
     "workshopGanttV1Checked",
     "settlement007Checked",
     "workshopCampaignBomV1Checked",
+    "equipmentCatalogChecked",
+    "mpgMechanicsChecked",
 )
 
 
@@ -274,6 +276,11 @@ def check_installed_new_commands(
         (("workshop-gantt-v1",), "builds/workshop-gantt-v1/result.json"),
         (("emit-settlement-007",), "builds/settlement-007/result.json"),
         (("workshop-campaign-bom-v1",), "builds/workshop-campaign-bom-v1/result.json"),
+        (("catalog",), "builds/catalog/result.json"),
+        (("catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "--output-dir", "builds/catalog-kit"), "builds/catalog-kit/result.json"),
+        (("showroom-export",), "builds/showroom/result.json"),
+        (("mpg-analyze",), "builds/analysis/mpg001/result.json"),
+        (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
     )
     reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:
@@ -335,6 +342,23 @@ def check_installed_new_commands(
             or agriculture["construction_authorized"]
             or agriculture["human_gate_rollup"]["human_gates_resolved"] != 0):
         raise RuntimeError("installed agriculture-support violated simulation, gate, or non-authorization boundaries")
+    cat_kit = reports[("catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "--output-dir", "builds/catalog-kit")]
+    if (cat_kit["counts"]["equipment_total"] != 14
+            or "kit_consolidation_plan" not in cat_kit
+            or cat_kit["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):
+        raise RuntimeError("installed catalog --kit report failed consolidation checks")
+    sr = reports[("showroom-export",)]
+    sr_dir = run_dir / "builds/showroom"
+    if len(sr["artifacts"]) != 15 or sr["external_tool_execution_performed"] is not False:
+        raise RuntimeError("installed showroom-export manifest did not emit all 15 artifacts")
+    for art in sr["artifacts"]:
+        raw = (sr_dir / art["filename"]).read_bytes()
+        if len(raw) != art["size_bytes"] or hashlib.sha256(raw).hexdigest() != art["sha256"] or not art.get("media_type"):
+            raise RuntimeError(f"installed showroom-export artifact mismatch: {art['filename']}")
+    mpg_direct = reports[("mpg-analyze",)]
+    mpg_alias = reports[("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias")]
+    if mpg_direct != mpg_alias or mpg_direct["results"]["hydraulicLift"]["reevingRatio"] != 2:
+        raise RuntimeError("installed analyze --case mpg001 differs from mpg-analyze or lacks 2:1 reeved baseline")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

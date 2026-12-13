@@ -271,6 +271,178 @@
       },
       "title": "OCE-CTL-01 concept OpenSCAD envelope",
       "units": "mm"
+    },
+    "mpg01_concept": {
+      "asset_id": "mpg01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 4400.0,
+        "length_mm": 8930.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 5500.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept garage envelope only (external OpenSCAD binary not invoked); full-scale 8930x5500x4400 mm 2-level x 3-bay outer envelope (including side HPU and anchor baseplates) exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "bay_count": 3.0,
+        "bay_pitch": 2600.0,
+        "chain_housing_height": 55.0,
+        "column_size": 180.0,
+        "cylinder_barrel_h": 1325.0,
+        "cylinder_outer_d": 140.0,
+        "cylinder_rod_d": 55.0,
+        "frame_depth": 5500.0,
+        "guide_rail_height": 60.0,
+        "level_count": 2.0,
+        "overhead_beam_height": 220.0,
+        "pallet_length": 4900.0,
+        "pallet_thick": 120.0,
+        "pallet_width": 2200.0,
+        "tier_height": 2110.0,
+        "total_height": 4400.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/mpg01/cad/mpg01_concept.scad",
+        "hardware/mpg01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/mpg01/cad/mpg01_concept.scad": "e964d120553fa2d61db491e33cc257fee55623fdb19452fcb068906aef24a90d",
+        "hardware/mpg01/cad/parameters.scad": "053b74bee9287134122926ffa8cb52b533a03131307c5d94ac149cab5ea51ad1"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "OCE-MPG-01 concept OpenSCAD miniature parking garage envelope",
+      "units": "mm"
+    },
+    "showroom_obj": {
+      "asset_id": "showroom_obj",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "generated_artifact": {
+        "filename": "showroom.obj",
+        "media_type": "model/obj",
+        "mtl_filename": "showroom.mtl",
+        "mtl_sha256": "ad02e6a26fef7dea9c1d5c1c5abe9537e024a58166b92a57dfa04cc8ae70b351",
+        "sha256": "b52c59eb7def30a0a9a667ad58a076155ec78fae45edb847c79e89b707f56c25",
+        "size_bytes": 168845
+      },
+      "license": "CC-BY-SA-4.0",
+      "max_allowed_readiness_level": "R1",
+      "mesh_metrics": {
+        "all_bodies_exceed_reference_bed_mm": true,
+        "bbox_m": {
+          "max": [
+            12.26,
+            7.72,
+            4.4
+          ],
+          "min": [
+            -12.325,
+            -7.845,
+            0.0
+          ],
+          "size": [
+            24.585,
+            15.565,
+            4.4
+          ]
+        },
+        "bbox_mm": {
+          "height_mm": 4400.0,
+          "length_mm": 24585.0,
+          "width_mm": 15565.0
+        },
+        "body_count": 14,
+        "body_ids": [
+          "OCE_MPG_01",
+          "OCE_CTL_01",
+          "BUNKER_01",
+          "OCE_ATT_BUCKET",
+          "OCE_ATT_FORKS",
+          "OCE_ATT_AUGER",
+          "OCE_ATT_GRAPPLE",
+          "OCE_ATT_BOXBLADE",
+          "OCE_ATT_TRENCHER",
+          "OCE_ATT_MULCHER",
+          "OCE_EXC_01",
+          "OCE_HAUL_01",
+          "OCE_COMP_01",
+          "OCE_ROVER_01"
+        ],
+        "boundary_edge_count": 0,
+        "connected_components": 220,
+        "coordinate_unit": "m",
+        "degenerate_face_count": 0,
+        "edge_count": 7428,
+        "euler_characteristic": 440,
+        "exceeds_reference_bed_mm": true,
+        "face_count": 4952,
+        "manifold": true,
+        "non_manifold_edge_count": 0,
+        "non_manifold_vertex_count": 0,
+        "outward_wound": true,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "signed_volume_m3": 80.061728,
+        "smallest_body_bbox_mm": {
+          "body_id": "OCE_ATT_BUCKET",
+          "height_mm": 620.0,
+          "length_mm": 900.0,
+          "width_mm": 1520.0
+        },
+        "surface_area_m2": 719.887923,
+        "unreferenced_vertex_count": 0,
+        "vertex_count": 2916,
+        "watertight": true
+      },
+      "mesh_verified": true,
+      "notes": "Deterministic collective 3D showroom Wavefront OBJ generated in memory via equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume (80.0617 m^3 across 14 equipment groups) at R1, capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 24585x15565x4400 mm showroom and all bodies exceed the 220x220x250 mm reference print bed.",
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R1",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/catalog/equipment-database.json"
+      ],
+      "source_sha256": {
+        "hardware/catalog/equipment-database.json": "71d61166dac60c88bd79667ea36d4388ba8d37b44264a38d94021fa6671cad23"
+      },
+      "title": "Collective 14-item Open Equipment Showroom Wavefront OBJ mesh"
     }
   },
   "bunker_human_gates": {
@@ -499,6 +671,11 @@
       "sha256": "73e1aa9e712848a0101991ff322c923064cea1072d6c31f90cf06e78291c5f38",
       "size_bytes": 5117
     },
+    "hardware/catalog/equipment-database.json": {
+      "license": "CC-BY-SA-4.0",
+      "sha256": "71d61166dac60c88bd79667ea36d4388ba8d37b44264a38d94021fa6671cad23",
+      "size_bytes": 327956
+    },
     "hardware/ctl01/cad/ctl01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
       "sha256": "231ff6e09c4a05ebba97a617f7656a37878f1fb6b8805291c3b896ea693d54b1",
@@ -508,6 +685,16 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "74a91a56f81270b7900d3cea7dc49b27f4ae1a24535cd94ea39aaf1b86230baa",
       "size_bytes": 1782
+    },
+    "hardware/mpg01/cad/mpg01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "e964d120553fa2d61db491e33cc257fee55623fdb19452fcb068906aef24a90d",
+      "size_bytes": 8507
+    },
+    "hardware/mpg01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "053b74bee9287134122926ffa8cb52b533a03131307c5d94ac149cab5ea51ad1",
+      "size_bytes": 3397
     },
     "projects/bunker01/cad/bunker01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

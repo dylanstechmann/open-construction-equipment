@@ -8,7 +8,9 @@ import json
 import math
 import os
 from pathlib import Path
+import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
@@ -608,9 +610,98 @@ class CadTests(unittest.TestCase):
         self.assertIn("Part::Box", source)
         self.assertIn("(20000.0, 16000.0, 300.0)", source)
         self.assertIn("OCEPhysicsMode", source)
+        self.assertIn('getattr(App, "GuiUp", False)', source)
+        self.assertIn('getattr(obj, "ViewObject", None) is not None', source)
         core = (ROOT / "src/open_construction_equipment/cad_blender.py").read_text(encoding="utf-8")
         self.assertNotIn("import bpy", core)
         self.assertNotIn("import FreeCAD", core)
+
+        # Verify MATERIALS dict construction and headless/GUI execution without ValueError or ViewObject crash.
+        for gui_up in (False, True):
+            created_docs = []
+
+            class _Vec:
+                def __init__(self, x, y, z):
+                    self.x, self.y, self.z = float(x), float(y), float(z)
+
+                def __add__(self, other):
+                    return _Vec(self.x + other.x, self.y + other.y, self.z + other.z)
+
+            class _Rot:
+                def __init__(self, axis, angle):
+                    self.axis, self.angle = axis, float(angle)
+
+                def multVec(self, vec):
+                    return vec
+
+            class _Placement:
+                def __init__(self, pos, rot):
+                    self.pos, self.rot = pos, rot
+
+            class _BoxObj:
+                def __init__(self, type_id, name):
+                    self.TypeId = type_id
+                    self.Name = name
+                    self.Label = name
+                    self.ViewObject = types.SimpleNamespace(ShapeColor=None, Transparency=None) if gui_up else None
+                    self.properties = []
+
+                def addProperty(self, prop_type, prop_name, group=""):
+                    self.properties.append((prop_type, prop_name, group))
+
+            class _Doc:
+                def __init__(self, name):
+                    self.Name = name
+                    self.Objects = []
+                    self.recomputed = False
+
+                def addObject(self, type_id, name):
+                    obj = _BoxObj(type_id, name)
+                    self.Objects.append(obj)
+                    return obj
+
+                def recompute(self):
+                    self.recomputed = True
+
+            mock_fc = types.ModuleType("FreeCAD")
+            mock_fc.GuiUp = gui_up
+            mock_fc.Vector = _Vec
+            mock_fc.Rotation = _Rot
+            mock_fc.Placement = _Placement
+
+            def _new_doc(name):
+                doc = _Doc(name)
+                created_docs.append(doc)
+                return doc
+
+            mock_fc.newDocument = _new_doc
+
+            old_fc = sys.modules.get("FreeCAD")
+            sys.modules["FreeCAD"] = mock_fc
+            ns = {}
+            try:
+                exec(compile(source, "scene_freecad.py", "exec"), ns)
+            finally:
+                if old_fc is None:
+                    sys.modules.pop("FreeCAD", None)
+                else:
+                    sys.modules["FreeCAD"] = old_fc
+
+            self.assertIsInstance(ns["MATERIALS"], dict)
+            self.assertEqual(set(ns["MATERIALS"]), {item.material_id for item in self.scene.materials})
+            for rgb, alpha in ns["MATERIALS"].values():
+                self.assertEqual(len(rgb), 3)
+                self.assertIsInstance(alpha, float)
+            self.assertEqual(len(created_docs), 1)
+            self.assertTrue(created_docs[0].recomputed)
+            self.assertEqual(len(created_docs[0].Objects), len(self.scene.bodies))
+            if gui_up:
+                for obj in created_docs[0].Objects:
+                    self.assertIsNotNone(obj.ViewObject.ShapeColor)
+                    self.assertIsInstance(obj.ViewObject.Transparency, int)
+            else:
+                for obj in created_docs[0].Objects:
+                    self.assertIsNone(obj.ViewObject)
 
     def test_parser_rejects_bad_references_duplicates_and_modes(self):
         mutations = []

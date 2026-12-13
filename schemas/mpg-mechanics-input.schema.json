@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-mechanics-input.schema.json",
+  "title": "OCE-MPG-01 synthetic mechanics, hydraulic vs. chain, shuttle, and batch-fab input (AN-MPG-001A)",
+  "description": "Strict Draft 2020-12 schema for examples/analysis/synthetic-mpg001.json. Every numeric parameter carries SI unit and synthetic provenance metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "const": "CERN-OHL-S-2.0"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "platform": {
+      "const": "OCE-MPG-01"
+    },
+    "analysisId": {
+      "const": "AN-MPG-001A"
+    },
+    "analysisType": {
+      "const": "MPG_STRUCTURAL_HYDRAULIC_CHAIN_SHUTTLE_SPACETIME_SCREEN"
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "fabricationRelease": {
+      "const": false
+    },
+    "commercialDistributionInScope": {
+      "const": false
+    },
+    "syntheticNotice": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "unitSystem": {
+      "const": "SI"
+    },
+    "coordinateConvention": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vehicle",
+        "gantryColumn",
+        "hydraulicLift",
+        "chainHoistComparison",
+        "horizontalShuttle",
+        "structuralAndSafetyScreens",
+        "alternativeActuation",
+        "spaceTimeAndBatch"
+      ],
+      "properties": {
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxVehicleMass_kg",
+            "palletSteelMass_kg",
+            "dynamicLiftFactor",
+            "eccentricLoadFactor"
+          ],
+          "properties": {
+            "maxVehicleMass_kg": { "$ref": "#/$defs/posQuantity" },
+            "palletSteelMass_kg": { "$ref": "#/$defs/posQuantity" },
+            "dynamicLiftFactor": { "$ref": "#/$defs/posQuantity" },
+            "eccentricLoadFactor": { "$ref": "#/$defs/posQuantity" }
+          }
+        },
+        "gantryColumn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outerWidth_m",
+            "wallThickness_m",
+            "unbracedHeight_m",
+            "effectiveLengthFactorK",
+            "swayEffectiveLengthFactorK",
+            "steelElasticModulus_Pa",
+            "steelYieldStrength_Pa",
+            "steelDensity_kg_m3",
+            "supportingColumnsPerBay",
+            "towerOuterWidth_m",
+            "towerWallThickness_m",
+            "towerHeight_m",
+            "towerLevels"
+          ],
+          "properties": {
+            "outerWidth_m": { "$ref": "#/$defs/posQuantity" },
+            "wallThickness_m": { "$ref": "#/$defs/posQuantity" },
+            "unbracedHeight_m": { "$ref": "#/$defs/posQuantity" },
+            "effectiveLengthFactorK": { "$ref": "#/$defs/posQuantity" },
+            "swayEffectiveLengthFactorK": { "$ref": "#/$defs/posQuantity" },
+            "steelElasticModulus_Pa": { "$ref": "#/$defs/posQuantity" },
+            "steelYieldStrength_Pa": { "$ref": "#/$defs/posQuantity" },
+            "steelDensity_kg_m3": { "$ref": "#/$defs/posQuantity" },
+            "supportingColumnsPerBay": { "$ref": "#/$defs/posIntQuantity" },
+            "towerOuterWidth_m": { "$ref": "#/$defs/posQuantity" },
+            "towerWallThickness_m": { "$ref": "#/$defs/posQuantity" },
+            "towerHeight_m": { "$ref": "#/$defs/posQuantity" },
+            "towerLevels": { "$ref": "#/$defs/posIntQuantity" }
+          }
+        },
+        "hydraulicLift": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cylinderCountPerBay",
+            "reevingRatio",
+            "reevingSheaveEfficiency",
+            "cylinderBore_m",
+            "cylinderRodDiameter_m",
+            "directActingBore_m",
+            "directActingRodDiameter_m",
+            "cylinderDeadLength_m",
+            "liftStroke_m",
+            "liftVelocity_mps",
+            "electricMotorEfficiency",
+            "hydraulicCircuitEfficiency",
+            "reservoirFluidVolume_L",
+            "sealReplacementStroke_km",
+            "fluidChangeInterval_h",
+            "cyclesPerDay",
+            "activeLiftingBaysSharingHpu",
+            "tierClearHeight_m",
+            "fluidCalendarOxidationCap_yr",
+            "hpuNominalRating_W",
+            "sheavePinDiameter_m",
+            "sheavePinYieldStrength_Pa"
+          ],
+          "properties": {
+            "cylinderCountPerBay": { "$ref": "#/$defs/posIntQuantity" },
+            "reevingRatio": { "$ref": "#/$defs/posIntQuantity" },
+            "reevingSheaveEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "cylinderBore_m": { "$ref": "#/$defs/posQuantity" },
+            "cylinderRodDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "directActingBore_m": { "$ref": "#/$defs/posQuantity" },
+            "directActingRodDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "cylinderDeadLength_m": { "$ref": "#/$defs/posQuantity" },
+            "liftStroke_m": { "$ref": "#/$defs/posQuantity" },
+            "liftVelocity_mps": { "$ref": "#/$defs/posQuantity" },
+            "electricMotorEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "hydraulicCircuitEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "reservoirFluidVolume_L": { "$ref": "#/$defs/posQuantity" },
+            "sealReplacementStroke_km": { "$ref": "#/$defs/posQuantity" },
+            "fluidChangeInterval_h": { "$ref": "#/$defs/posQuantity" },
+            "cyclesPerDay": { "$ref": "#/$defs/posIntQuantity" },
+            "activeLiftingBaysSharingHpu": { "$ref": "#/$defs/posIntQuantity" },
+            "tierClearHeight_m": { "$ref": "#/$defs/posQuantity" },
+            "fluidCalendarOxidationCap_yr": { "$ref": "#/$defs/posQuantity" },
+            "hpuNominalRating_W": { "$ref": "#/$defs/posQuantity" },
+            "sheavePinDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "sheavePinYieldStrength_Pa": { "$ref": "#/$defs/posQuantity" }
+          }
+        },
+        "chainHoistComparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hoistChainsPerBay",
+            "chainUltimateTensileStrength_N",
+            "sprocketPitchRadius_m",
+            "sprocketAndGuideEfficiency",
+            "gearMotorEfficiency",
+            "chainElongationLimit_pct",
+            "chainElongationPer10kCycles_pct"
+          ],
+          "properties": {
+            "hoistChainsPerBay": { "$ref": "#/$defs/posIntQuantity" },
+            "chainUltimateTensileStrength_N": { "$ref": "#/$defs/posQuantity" },
+            "sprocketPitchRadius_m": { "$ref": "#/$defs/posQuantity" },
+            "sprocketAndGuideEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "gearMotorEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "chainElongationLimit_pct": { "$ref": "#/$defs/posQuantity" },
+            "chainElongationPer10kCycles_pct": { "$ref": "#/$defs/posQuantity" }
+          }
+        },
+        "horizontalShuttle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bayShiftDistance_m",
+            "shuttleVelocity_mps",
+            "shuttleAcceleration_mps2",
+            "uhmwpeFrictionCoeff",
+            "bareSteelFrictionCoeff",
+            "shuttleDriveEfficiency",
+            "uhmwpeWearAllowance_mm",
+            "uhmwpeWearRate_mm_per_10km",
+            "groundShuttlePalletsSharingBays",
+            "uhmwpePadAreaPerPallet_m2",
+            "uhmwpeAllowableDryPv_MPa_mps"
+          ],
+          "properties": {
+            "bayShiftDistance_m": { "$ref": "#/$defs/posQuantity" },
+            "shuttleVelocity_mps": { "$ref": "#/$defs/posQuantity" },
+            "shuttleAcceleration_mps2": { "$ref": "#/$defs/posQuantity" },
+            "uhmwpeFrictionCoeff": { "$ref": "#/$defs/posQuantity" },
+            "bareSteelFrictionCoeff": { "$ref": "#/$defs/posQuantity" },
+            "shuttleDriveEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "uhmwpeWearAllowance_mm": { "$ref": "#/$defs/posQuantity" },
+            "uhmwpeWearRate_mm_per_10km": { "$ref": "#/$defs/posQuantity" },
+            "groundShuttlePalletsSharingBays": { "$ref": "#/$defs/posIntQuantity" },
+            "uhmwpePadAreaPerPallet_m2": { "$ref": "#/$defs/posQuantity" },
+            "uhmwpeAllowableDryPv_MPa_mps": { "$ref": "#/$defs/posQuantity" }
+          }
+        },
+        "structuralAndSafetyScreens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "palletSpan_m",
+            "palletWheelbase_m",
+            "palletStringerMomentOfInertia_m4",
+            "palletStringerSectionModulus_m3",
+            "headerBeamSpan_m",
+            "latchFreeDropHeight_m",
+            "latchStopStiffness_N_m",
+            "latchPawlShearAreaEach_m2",
+            "latchPawlYieldStrength_Pa",
+            "activeArrestPawlsPerPallet",
+            "baseplateWidth_m",
+            "concreteAllowableBearing_MPa",
+            "lateralSeismicCoeffG",
+            "windPressure_Pa"
+          ],
+          "properties": {
+            "palletSpan_m": { "$ref": "#/$defs/posQuantity" },
+            "palletWheelbase_m": { "$ref": "#/$defs/posQuantity" },
+            "palletStringerMomentOfInertia_m4": { "$ref": "#/$defs/posQuantity" },
+            "palletStringerSectionModulus_m3": { "$ref": "#/$defs/posQuantity" },
+            "headerBeamSpan_m": { "$ref": "#/$defs/posQuantity" },
+            "latchFreeDropHeight_m": { "$ref": "#/$defs/posQuantity" },
+            "latchStopStiffness_N_m": { "$ref": "#/$defs/posQuantity" },
+            "latchPawlShearAreaEach_m2": { "$ref": "#/$defs/posQuantity" },
+            "latchPawlYieldStrength_Pa": { "$ref": "#/$defs/posQuantity" },
+            "activeArrestPawlsPerPallet": { "$ref": "#/$defs/posIntQuantity" },
+            "baseplateWidth_m": { "$ref": "#/$defs/posQuantity" },
+            "concreteAllowableBearing_MPa": { "$ref": "#/$defs/posQuantity" },
+            "lateralSeismicCoeffG": { "$ref": "#/$defs/posQuantity" },
+            "windPressure_Pa": { "$ref": "#/$defs/posQuantity" }
+          }
+        },
+        "alternativeActuation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wireRopesPerBay",
+            "wireRopeBreakingLoad_N",
+            "winchDrumPitchDiameter_m",
+            "winchDrumEfficiency",
+            "winchGearMotorEfficiency",
+            "screwJacksPerBay",
+            "screwMeanDiameter_m",
+            "screwLead_m",
+            "screwThreadFrictionCoeff",
+            "screwMinorDiameter_m",
+            "screwGearMotorEfficiency"
+          ],
+          "properties": {
+            "wireRopesPerBay": { "$ref": "#/$defs/posIntQuantity" },
+            "wireRopeBreakingLoad_N": { "$ref": "#/$defs/posQuantity" },
+            "winchDrumPitchDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "winchDrumEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "winchGearMotorEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" },
+            "screwJacksPerBay": { "$ref": "#/$defs/posIntQuantity" },
+            "screwMeanDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "screwLead_m": { "$ref": "#/$defs/posQuantity" },
+            "screwThreadFrictionCoeff": { "$ref": "#/$defs/posQuantity" },
+            "screwMinorDiameter_m": { "$ref": "#/$defs/posQuantity" },
+            "screwGearMotorEfficiency": { "$ref": "#/$defs/unitIntervalQuantity" }
+          }
+        },
+        "spaceTimeAndBatch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "interlockAndLatchOverhead_s",
+            "referenceSurfaceStallPlusAisle_m2",
+            "baseSingleUnitShopHours_h",
+            "oneTimeJigAndFixtureHours_h",
+            "learningCurveFloorFactor"
+          ],
+          "properties": {
+            "interlockAndLatchOverhead_s": { "$ref": "#/$defs/nonNegQuantity" },
+            "referenceSurfaceStallPlusAisle_m2": { "$ref": "#/$defs/posQuantity" },
+            "baseSingleUnitShopHours_h": { "$ref": "#/$defs/posQuantity" },
+            "oneTimeJigAndFixtureHours_h": { "$ref": "#/$defs/nonNegQuantity" },
+            "learningCurveFloorFactor": { "$ref": "#/$defs/unitIntervalQuantity" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+          }
+        }
+      }
+    },
+    "posQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "nonNegQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "unitIntervalQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "posIntQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "provenance"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 1 },
+        "unit": { "$ref": "#/$defs/nonEmptyString" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    }
+  }
+}

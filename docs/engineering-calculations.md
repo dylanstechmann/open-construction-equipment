@@ -3,13 +3,14 @@
 
 ## Current scope and evidence boundary
 
-The repository contains five executable engineering-arithmetic slices under `oce analyze --case`:
+The repository contains six executable engineering-arithmetic slices under `oce analyze --case` (five for `OCE-CTL-01` plus `--case mpg001` aliasing standalone `oce mpg-analyze` for `OCE-MPG-01`):
 
 - **`lc001` / `AN-LC-001A`** (default): static longitudinal load-moment calculation using three synthetic point masses and two ideal level supports ([AN-LC-001A](../hardware/ctl01/analysis/AN-LC-001A-static-longitudinal.md), partial unreviewed screen linked to `LC-001`).
 - **`lc002` / `AN-LC-002A`**: forward braking and dynamic longitudinal load-transfer screen separating supplied deceleration kinematics from the adhesion-limited deceleration bound ([AN-LC-002A](../hardware/ctl01/analysis/AN-LC-002A-forward-braking.md), partial unreviewed screen linked to `LC-002`).
 - **`lc003` / `AN-LC-003A`**: cross-slope combined tip-margin and single-drive asymmetric traction-fault screen with signed faulted-track force and explicit exclusion of skid-steer scrub resistance ([AN-LC-003A](../hardware/ctl01/analysis/AN-LC-003A-cross-slope-traction-fault.md), partial unreviewed screen linked to `LC-003`).
 - **`hydraulic` / `AN-HYD-001A`**: hydraulic concept power, single-pass volumetric-efficiency flow, cylinder force/speed envelope, and separated electric-motor vs hydraulic-oil thermal screen ([AN-HYD-001A](../hardware/ctl01/analysis/AN-HYD-001A-hydraulic-power-thermal.md), partial unreviewed hydraulic screen linked to `LC-004`, with no lift-arm structural FEA).
 - **`electrical-thermal` / `AN-ELC-001A`**: 96 V / 30 kWh LFP electrical-thermal screen using the lower stable physical quadratic root for pack current, exact finite-fraction precharge resistor energy, guarded bleed discharge time (`V_safe >= V_init -> 0.0 s`), and adiabatic $I^2R$ rise with `protectionSettingsStatus: "TBD"` ([AN-ELC-001A](../hardware/ctl01/analysis/AN-ELC-001A-electrical-thermal.md)).
+- **`mpg001` / `AN-MPG-001A` v2** (also runnable as standalone `oce mpg-analyze`): `OCE-MPG-01` miniature automated parking garage structural, 5-way lift-drive comparison (2:1 chain-over-sheave hydraulic baseline, 1:1 direct-acting hydraulic, ANSI-80 roller-chain hoist, wire-rope winch, self-locking trapezoidal screw jack), AISC E3 inelastic column buckling, 3-bay shared-HPU interlock/thermal screen, horizontal shuttle & UHMWPE `PV` tribology, pallet/header `L/360` deflection, `LC-MPG-007` drop-latch arrest, `LC-MPG-008` foundation bearing/overturning, and 1/10/100-unit shop-floor amortization ([AN-MPG-001A](../hardware/mpg01/analysis/AN-MPG-001A-mechanics-hydraulics-chain.md)).
 
 Every slice is partial, agent-authored, and **UNREVIEWED**; acceptance is **NOT_ASSESSED**, no physical validation was performed, and all entries in [load-case-register.csv](../hardware/ctl01/mechanical/load-case-register.csv) remain **TBD**.
 
@@ -33,9 +34,11 @@ PYTHONPATH=src python3 -m open_construction_equipment analyze --case lc002 --jso
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case lc003 --json
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case hydraulic --json
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case electrical-thermal --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case mpg001 --json
+PYTHONPATH=src python3 -m open_construction_equipment mpg-analyze --json
 ```
 
-Passing an input file that does not match the selected `--case` fails closed with exit `2`. After a non-editable wheel installation, all five `oce analyze --case` modes use bundled synthetic SI examples and work outside the source checkout. Outputs go under ignored `builds/analysis/<case>/result.json`, and `--json` stdout matches the written `result.json` byte-for-byte.
+Passing an input file that does not match the selected `--case` fails closed with exit `2`. After a non-editable wheel installation, all six `oce analyze --case` modes (and `oce mpg-analyze`) use bundled synthetic SI examples and work outside the source checkout. Outputs go under ignored `builds/analysis/<case>/result.json`, and `--json` stdout matches the written `result.json` byte-for-byte.
 
 The result includes the full normalized input and its SHA-256 hash, `acceptanceStatus: NOT_ASSESSED`, `reviewStatus: UNREVIEWED`, `physicalValidationPerformed: false`, exclusions, and limitations. Deterministic JSON is emitted with sorted keys and no timestamps. The unified check runs it twice and compares output bytes.
 

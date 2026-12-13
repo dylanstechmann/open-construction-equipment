@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+// OCE-MPG-01 CONCEPT ENVELOPE ONLY (Parametric Multi-Level x Multi-Bay Miniature Automated Parking Garage).
+// NOT fabrication CAD, NOT structurally validated, NOT a lifting-device certification,
+// and NOT a construction drawing. Visualization envelope only.
+
+include <parameters.scad>
+
+$fn = visual_detail;
+
+total_width = bay_count * bay_pitch;
+effective_height = total_height + (level_count - 2) * tier_height;
+column_clear_height = effective_height - overhead_beam_height;
+lift_stroke_mm = tier_height - guide_rail_height;
+
+module gantry_column(x, y, has_cylinder_pedestal = false) {
+    color("SlateGray") {
+        // Widen baseplate on cylinder-bearing columns (+130 mm in +X) so the 2:1 hydraulic cylinder
+        // barrel sits 100% supported on the 25 mm anchor plate with zero overhang.
+        plate_w = has_cylinder_pedestal ? (baseplate_size + 130) : baseplate_size;
+        translate([x - baseplate_size / 2, y - baseplate_size / 2, 0])
+            cube([plate_w, baseplate_size, baseplate_thick]);
+        translate([x - column_size / 2, y - column_size / 2, baseplate_thick])
+            cube([column_size, column_size, column_clear_height - baseplate_thick]);
+    }
+}
+
+module drop_latch_set(bay_center_x, z_tier) {
+    // Four-corner mechanical anti-drop latch pawls mounted flush on the inner column faces of each
+    // elevated stall, clear of the pallet travel envelope (pallet edge at +-1100 mm; column face at +-1210 mm).
+    color("Crimson") {
+        for (sx = [-1, 1]) {
+            lx = bay_center_x + sx * 1155;
+            for (cy = [-column_y_half, column_y_half]) {
+                translate([lx - (latch_block_w - 10) / 2, cy - latch_block_d / 2, z_tier - latch_block_h / 2])
+                    cube([latch_block_w - 10, latch_block_d, latch_block_h]);
+            }
+        }
+    }
+}
+
+module gantry_frame() {
+    y_positions = [-column_y_half, column_y_half];
+    tie_clear_len = 2 * column_y_half - column_size;
+    for (i = [0 : bay_count]) {
+        cx = -total_width / 2 + i * bay_pitch;
+        has_cyl = (i < bay_count);
+        for (cy = y_positions) {
+            gantry_column(cx, cy, has_cyl);
+        }
+        // Front-to-rear tie beam spanning cleanly between inner header faces (zero overlap/Z-fighting).
+        color("SteelBlue")
+            translate([cx - column_size / 2, -tie_clear_len / 2, column_clear_height])
+                cube([column_size, tie_clear_len, overhead_beam_height]);
+    }
+    // Longitudinal overhead header beams seated cleanly atop column tops (z = column_clear_height..effective_height).
+    color("SteelBlue") {
+        for (cy = y_positions) {
+            translate([-total_width / 2 - column_size / 2, cy - column_size / 2, column_clear_height])
+                cube([total_width + column_size, column_size, overhead_beam_height]);
+        }
+        // Rear-plane horizontal sway girders stiffening lateral portal frame between each column bay.
+        sway_z = column_clear_height - 640;
+        for (b = [0 : bay_count - 1]) {
+            x_left = -total_width / 2 + b * bay_pitch + column_size / 2;
+            translate([x_left, column_y_half - 60, sway_z])
+                cube([bay_pitch - column_size, 120, 120]);
+        }
+    }
+}
+
+module floor_shuttle_tracks() {
+    // UHMWPE polymer wear rails (height = 60 mm) and recessed roller-chain channel (height = 55 mm)
+    // leaving 5 mm clearance under sliding ground pallets.
+    track_len = total_width - column_size - 20;
+    for (ry = [-1900, 1900]) {
+        color("DarkOrange")
+            translate([-track_len / 2, ry - guide_rail_width / 2, 0])
+                cube([track_len, guide_rail_width, guide_rail_height]);
+    }
+    color("DimGray")
+        translate([-track_len / 2, -chain_housing_width / 2, 0])
+            cube([track_len, chain_housing_width, chain_housing_height]);
+}
+
+module hydraulic_lift_pair(bay_center_x, lift_z) {
+    // Paired 2:1 chain-over-sheave reeved vertical hydraulic cylinders seated atop the widened
+    // column baseplate (z = baseplate_thick) in the front/rear column planes (y = +-column_y_half),
+    // with rod-top 2:1 clevis sheave housings and vertical BL634 leaf-chain runs.
+    cyl_x = bay_center_x - 1120;
+    rod_ext = max(120, (lift_z - guide_rail_height) * 0.5);
+    sheave_z = baseplate_thick + cylinder_barrel_h + rod_ext;
+    for (cy = [-column_y_half, column_y_half]) {
+        color("Goldenrod")
+            translate([cyl_x, cy, baseplate_thick])
+                cylinder(d = cylinder_outer_d, h = cylinder_barrel_h);
+        color("Silver")
+            translate([cyl_x, cy, baseplate_thick + cylinder_barrel_h])
+                cylinder(d = cylinder_rod_d, h = rod_ext);
+        // 2:1 clevis sheave housing mounted atop the piston rod.
+        color("DarkSlateGray")
+            translate([cyl_x - 75, cy - 60, sheave_z])
+                cube([150, 120, 160]);
+        // Vertical lift-chain span linking cylinder dead-end, sheave crown, and pallet suspension point.
+        color("DimGray")
+            translate([cyl_x + 40, cy - 22, lift_z])
+                cube([36, 44, max(80, column_clear_height - lift_z)]);
+    }
+}
+
+module hydraulic_power_unit() {
+    // Grounded 10 kW conceptual electro-hydraulic power pack and hardwired safety cabinet beside Bay 0.
+    x0 = -total_width / 2 - hpu_width - hpu_gap_mm;
+    color("ForestGreen")
+        translate([x0, -1600 - hpu_depth / 2, 0])
+            cube([hpu_width, hpu_depth, hpu_height]);
+    color("Black")
+        translate([x0 + hpu_width * 0.5, -1600, hpu_height])
+            cylinder(d = 320, h = 360);
+    color("Crimson")
+        translate([x0 + 120, 1550 - 340, 0])
+            cube([480, 680, 1200]);
+}
+
+module vehicle_pallet(cx, z_level, show_car = true, elevated = false) {
+    color("LightSteelBlue") {
+        translate([cx - pallet_width / 2, -pallet_length / 2, z_level])
+            cube([pallet_width, pallet_length, pallet_thick]);
+        // Left and right wheel-tray side curbs.
+        translate([cx - pallet_width / 2, -pallet_length / 2, z_level + pallet_thick])
+            cube([wheel_guard_thick, pallet_length, wheel_guard_height]);
+        translate([cx + pallet_width / 2 - wheel_guard_thick, -pallet_length / 2, z_level + pallet_thick])
+            cube([wheel_guard_thick, pallet_length, wheel_guard_height]);
+        if (elevated) {
+            // Front/rear suspension ear brackets tying the elevated deck to the lift-chain lines.
+            for (sy = [-1, 1]) {
+                y0 = (sy < 0) ? -column_y_half : pallet_length / 2;
+                translate([cx - pallet_width / 2, y0, z_level])
+                    cube([120, column_y_half - pallet_length / 2, pallet_thick]);
+            }
+        }
+    }
+    if (show_car && show_reference_vehicles) {
+        // Simplified grounded 2-box passenger vehicle clearance envelope (visual reference only).
+        color([0.22, 0.48, 0.72, 0.45]) {
+            translate([cx - 890, -2150, z_level + pallet_thick])
+                cube([1780, 4300, 720]);
+            translate([cx - 750, -1100, z_level + pallet_thick + 720])
+                cube([1500, 2200, 560]);
+        }
+    }
+}
+
+module mpg01_concept() {
+    gantry_frame();
+    floor_shuttle_tracks();
+    hydraulic_power_unit();
+
+    // Elevated lifting pallets across levels [1 .. level_count - 1] and bays [0 .. bay_count - 1].
+    // Level 1 Bay 1 (center bay) is the preview descending pallet once Ground Bay 1 shifts left into Bay 0.
+    for (lvl = [1 : level_count - 1]) {
+        z_tier = guide_rail_height + lvl * lift_stroke_mm;
+        for (b = [0 : bay_count - 1]) {
+            cx = -total_width / 2 + (b + 0.5) * bay_pitch;
+            z_upper = (lvl == 1 && b == 1)
+                ? (z_tier * (1.0 - lift_elevation_frac) + guide_rail_height * lift_elevation_frac)
+                : z_tier;
+            if (lvl == 1) {
+                hydraulic_lift_pair(cx, z_upper);
+            }
+            drop_latch_set(cx, z_tier);
+            vehicle_pallet(cx, z_upper, true, true);
+        }
+    }
+
+    // Ground-level sliding pallets (bays 1 .. bay_count - 1; bay 0 is the open vertical transfer lane).
+    // Ground Bay 1 (b == 1) slides left by bay_pitch into empty Bay 0 before Upper Bay 1 descends.
+    for (b = [1 : bay_count - 1]) {
+        shift_x = (b == 1) ? (-shuttle_shift_frac * bay_pitch) : 0;
+        cx = -total_width / 2 + (b + 0.5) * bay_pitch + shift_x;
+        vehicle_pallet(cx, guide_rail_height, true, false);
+    }
+}
+
+mpg01_concept();

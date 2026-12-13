@@ -1,0 +1,17 @@
+item_id,subsystem,item_name,quantity,unit,make_buy,specification_or_selection_criteria,safety_critical,lifecycle_status
+BOM-MPG-STR-001,Structure,Modular HSS steel gantry columns,8,each,make,Bolted vertical columns with spliced baseplates; section modulus buckling and anchor sizing TBD,yes,concept_unreleased
+BOM-MPG-STR-002,Structure,Overhead cross-beams and lateral bracing set,1,set,make,Welded/bolted structural steel tie beams and diagonal bracing; joint weld map and FEA TBD,yes,concept_unreleased
+BOM-MPG-PAL-001,Pallets,Modular steel wheel-tray vehicle pallets,5,assembly,make,2200 kg target load deck with wheel chocks drip pan and UHMWPE slide shoes; deflection limits TBD,yes,concept_unreleased
+BOM-MPG-HYD-001,Hydraulics,10 kW electro-hydraulic power pack,1,assembly,buy_or_integrate,Shared nominal 10 kW motor-pump reservoir filtration envelope with OCE-CTL-01 concept; flow/pressure TBD,yes,concept_selection
+BOM-MPG-HYD-002,Hydraulics,2:1 chain-over-sheave reeved vertical lift hydraulic cylinders,6,each,buy,Paired 100/55 mm 2:1 reeved lift cylinders for 3 upper stalls; bore rod buckling stroke and seal wear ratings TBD,yes,concept_selection
+BOM-MPG-LFT-001,VerticalLift,2:1 clevis sheave pin and ANSI-80 vertical lift-chain kits,3,set,buy_or_make,Paired clevis sheaves 35 mm alloy-4140 pins and ANSI-80 lift chains for 3 upper bays; fatigue and shear ratings TBD,yes,concept_selection
+BOM-MPG-HYD-003,Hydraulics,Counterbalance and load-holding valve manifolds,3,assembly,buy,Pilot-operated load-holding and hose-burst check valves per lift bay; cracking pressure TBD,yes,concept_selection
+BOM-MPG-HYD-004,Hydraulics,Hydraulic pressure and return hose routing kit,3,set,buy_or_make,Abrasion-shielded steel tube and flexible hose runs with containment trays; working pressure TBD,yes,concept_selection
+BOM-MPG-SHT-001,Shuttle,ANSI 80-class roller chain and sprocket linear drive kits,2,set,buy_or_make,Horizontal pallet translation loops with screw tensioners; fatigue and elongation limits TBD,yes,concept_selection
+BOM-MPG-SHT-002,Shuttle,Geared electric shuttle motors with VFD inverters,2,each,buy,2.2 kW nominal soft-start travel drives for ground sliding pallets; braking torque TBD,yes,concept_selection
+BOM-MPG-SHT-003,Shuttle,UHMWPE polymer linear wear guides and steel tracks,6,set,make_or_buy,Low-friction sacrificial polymer guide strips bolted to floor/column channels; wear limit TBD,no,concept_selection
+BOM-MPG-LAT-001,Safety,Positive mechanical drop-latch safety dog assemblies,12,each,make_or_buy,Gravity-biased mechanical lock pawls engaging column rack slots with positive state switches; shear rating TBD,yes,concept_unreleased
+BOM-MPG-CTL-001,Controls,Open-source industrial sequencing controller and enclosure,1,assembly,buy_or_integrate,Deterministic state-machine controller for puzzle-grid lift/shuttle scheduling; non-safety-rated,no,concept_selection
+BOM-MPG-SEN-001,Sensing,Limit switches and inductive proximity position sensors,24,each,buy,End-of-travel home/upper/lower/lateral verification and latch engagement feedback; IP rating TBD,yes,concept_selection
+BOM-MPG-SAF-001,Safety,Hardwired safety relay E-stop and light-curtain interlock kit,1,set,buy,Independent protective chain interrupting actuator power on entry or fault; performance level TBD,yes,concept_selection
+BOM-MPG-FST-001,Fasteners,Structural fastener and anchor hardware kit,1,set,buy,High-strength structural bolts washers and slab anchors; grades preloads and torques TBD,yes,concept_selection

@@ -35,9 +35,10 @@ class CliTests(unittest.TestCase):
             "fab-readiness", "implement-matrix", "emit-settlement-003", "cap-inc-fab-plan",
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
-            "workshop-campaign-bom-v1",
+            "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze",
+            "build-explorer", "portfolio-summary",
         )
-        self.assertEqual(len(expected_commands), 30)
+        self.assertEqual(len(expected_commands), 35)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -495,6 +496,82 @@ class CliTests(unittest.TestCase):
                     rc_bad = cli.main([cmd, "--check", "--out", str(receipt_out)])
                 self.assertEqual(rc_bad, 2)
                 self.assertIn("ERROR:", stderr_bad.getvalue())
+
+    def test_mpg_analyze_alias_catalog_kit_and_showroom_export_15_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_mpg = Path(directory) / "mpg"
+            out_alias = Path(directory) / "alias"
+            res_mpg = self.run_cli("mpg-analyze", "--output-dir", out_mpg, "--json")
+            res_alias = self.run_cli("analyze", "--case", "mpg001", "--output-dir", out_alias, "--json")
+            self.assertEqual(res_mpg.returncode, 0, res_mpg.stderr)
+            self.assertEqual(res_alias.returncode, 0, res_alias.stderr)
+            self.assertEqual(res_mpg.stdout, res_alias.stdout)
+            self.assertEqual(json.loads(res_mpg.stdout)["analysisId"], "AN-MPG-001A")
+
+            # Verify human-readable text output parity between mpg-analyze and analyze --case mpg001.
+            out_mpg_txt = Path(directory) / "mpg-txt"
+            out_alias_txt = Path(directory) / "alias-txt"
+            txt_mpg = self.run_cli("mpg-analyze", "--output-dir", out_mpg_txt)
+            txt_alias = self.run_cli("analyze", "--case", "mpg001", "--output-dir", out_alias_txt)
+            self.assertEqual(txt_mpg.returncode, 0, txt_mpg.stderr)
+            self.assertEqual(txt_alias.returncode, 0, txt_alias.stderr)
+            self.assertEqual(
+                txt_mpg.stdout.replace(str(out_mpg_txt), "<OUT>"),
+                txt_alias.stdout.replace(str(out_alias_txt), "<OUT>"),
+            )
+            self.assertIn("AISC col SF=", txt_mpg.stdout)
+            self.assertIn("LC-MPG-007", txt_mpg.stdout)
+            self.assertIn("LC-MPG-008", txt_mpg.stdout)
+
+            # Verify dynamic platform detection for OCE-MPG-01 BOM.
+            mpg_bom = self.run_cli("bom", "--bom", ROOT / "hardware/mpg01/bom/mpg01-bom.csv", "--json")
+            self.assertEqual(mpg_bom.returncode, 0, mpg_bom.stderr)
+            self.assertEqual(json.loads(mpg_bom.stdout)["platform"], "OCE-MPG-01")
+
+            out_kit = Path(directory) / "kit"
+            res_kit = self.run_cli(
+                "catalog", "--kit", "OCE-CTL-01*1", "OCE-MPG-01:APP-MPG-COMPACT-2L3B*2",
+                "--output-dir", out_kit, "--json",
+            )
+            self.assertEqual(res_kit.returncode, 0, res_kit.stderr)
+            kit_doc = json.loads(res_kit.stdout)
+            self.assertGreater(kit_doc["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"], 0)
+            self.assertIn("fabrication_cut_list", kit_doc["kit_consolidation_plan"])
+
+            out_sr = Path(directory) / "showroom"
+            res_sr = self.run_cli("showroom-export", "--output-dir", out_sr, "--json")
+            self.assertEqual(res_sr.returncode, 0, res_sr.stderr)
+            sr_doc = json.loads(res_sr.stdout)
+            self.assertEqual(len(sr_doc["artifacts"]), 15)
+            for art in sr_doc["artifacts"]:
+                self.assertTrue((out_sr / art["filename"]).is_file(), art["filename"])
+
+    def test_symlink_output_rejected_for_catalog_mpg_and_portfolio_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            victim = base / "victim.txt"
+            victim.write_text("DO_NOT_OVERWRITE", encoding="ascii")
+
+            sym_dir = base / "sym_out"
+            sym_dir.mkdir()
+            (sym_dir / "result.json").symlink_to(victim)
+
+            for args in (
+                ("catalog", "--output-dir", sym_dir),
+                ("mpg-analyze", "--output-dir", sym_dir),
+                ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
+            ):
+                res = self.run_cli(*args)
+                self.assertEqual(res.returncode, 2, f"expected symlink rejection for {args}")
+                self.assertIn("ERROR:", res.stderr)
+                self.assertEqual(victim.read_text(encoding="ascii"), "DO_NOT_OVERWRITE")
+
+            sym_receipt = base / "receipt-link.json"
+            sym_receipt.symlink_to(victim)
+            res_ps = self.run_cli("portfolio-summary", "--out", sym_receipt)
+            self.assertEqual(res_ps.returncode, 2)
+            self.assertIn("ERROR:", res_ps.stderr)
+            self.assertEqual(victim.read_text(encoding="ascii"), "DO_NOT_OVERWRITE")
 
 
 if __name__ == "__main__":

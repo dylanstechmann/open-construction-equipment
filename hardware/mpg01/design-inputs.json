@@ -1,0 +1,153 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-MPG-01",
+  "title": "Concept design inputs for miniature automated parking garage; never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-12",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity or seismic/wind rating from OpenSCAD geometry.",
+    "No certified lifting performance or human-occupancy clearance from a target.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-MPG-ENV-L001",
+      "name": "Baseline 2-level x 3-bay gantry structural grid width (X)",
+      "value": 7.8,
+      "unit": "m",
+      "qualifier": "approximate 3-bay structural grid at 2.6 m pitch (8.9 m total showroom envelope including side HPU/safety utility pad)",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Vehicle track width, door clearance, column section sizing, and pallet guide tolerances"
+    },
+    {
+      "id": "DI-MPG-ENV-D001",
+      "name": "Baseline gantry depth (Y)",
+      "value": 6.0,
+      "unit": "m",
+      "qualifier": "approximate envelope for standard passenger vehicle length plus end clearance",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Overhang envelopes, tire-stop layout, and front/rear approach safety interlocks"
+    },
+    {
+      "id": "DI-MPG-ENV-H001",
+      "name": "Baseline 2-level gantry overall height (Z)",
+      "value": 4.4,
+      "unit": "m",
+      "qualifier": "approximate envelope for two 2.05 m vertical vehicle tiers plus overhead beam",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Upper/lower clear vehicle height, pallet deck thickness, lift stroke, and latch engagement"
+    },
+    {
+      "id": "DI-MPG-CAP-001",
+      "name": "Baseline stall capacity",
+      "value": 5,
+      "unit": "vehicles",
+      "qualifier": "3 upper stalls + 2 lower stalls + 1 open ground transfer lane",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Kinematic puzzle scheduling and single-bay failure recovery modes"
+    },
+    {
+      "id": "DI-MPG-PAY-001",
+      "name": "Per-pallet vehicle payload target",
+      "value": 2200,
+      "unit": "kg",
+      "qualifier": "unvalidated target covering compact to mid-size passenger vehicles/EVs",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Axle load distribution, eccentric wheel loading, dynamic lift factors, and structural FEA"
+    },
+    {
+      "id": "DI-MPG-HYD-P001",
+      "name": "Hydraulic lift power unit motor power",
+      "value": 10,
+      "unit": "kW",
+      "qualifier": "shared nominal power-pack envelope with OCE-CTL-01 concept",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Lift velocity, manifold pressure losses, flow-divider sync, and oil thermal duty including lowering PE"
+    },
+    {
+      "id": "DI-MPG-SHUT-P001",
+      "name": "Horizontal chain shuttle gearmotor power",
+      "value": 2.2,
+      "unit": "kW",
+      "qualifier": "per lower sliding bay conceptual drive target",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Rolling/sliding friction on UHMWPE/steel guides, acceleration ramp, and stall protection"
+    },
+    {
+      "id": "DI-MPG-CYC-001",
+      "name": "Target average vehicle retrieval time",
+      "value": 53.01,
+      "unit": "s",
+      "qualifier": "synthetic unvalidated cycle time (12.0 s interlock + 16.89 s shuttle + 24.12 s lift) synced with AN-MPG-001A",
+      "status": "target",
+      "source": "Initial AI-authored concept target; owner review pending",
+      "verificationRequired": "Lift speed limits, latch actuation time, shuttle speed, and safe deceleration profiles"
+    },
+    {
+      "id": "DI-MPG-ACT-001",
+      "name": "Primary actuation topology",
+      "value": "2:1 chain-over-sheave reeved hydraulic vertical lift with mechanical roller-chain horizontal pallet shuttle",
+      "unit": null,
+      "qualifier": "2:1 reeved hydraulic baseline halving rod buckling length; upsized direct-acting (>=65 mm rod) and all-chain alternatives tracked side-by-side",
+      "status": "assumption",
+      "source": "Concept engineering trade-study architecture",
+      "verificationRequired": "Seal stroke life vs. chain pitch-elongation wear model and single-point failure analysis"
+    },
+    {
+      "id": "DI-MPG-SAF-001",
+      "name": "Load-holding and anti-drop architecture",
+      "value": "positive mechanical drop latches plus pilot-operated hydraulic load-holding valves",
+      "unit": null,
+      "qualifier": "independent of supervisory controller or software",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002",
+      "verificationRequired": "Hose-burst arrest, latch shear capacity, manual-release interlock, and fault-tree analysis"
+    },
+    {
+      "id": "DI-MPG-STR-001",
+      "name": "Column, beam, baseplate, anchor, and weld specifications",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "Structural steel grade, buckling, sway bracing, fatigue, foundation slab bearing, wind/seismic, and signed PE review"
+    },
+    {
+      "id": "DI-MPG-HYD-002",
+      "name": "Cylinder bore/rod sizing, reeving sheave sizing, operating pressure, and relief settings",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released hydraulic calculation",
+      "verificationRequired": "Column buckling of extended rods, synchronization error bounds, fluid cleanliness, and proof testing"
+    },
+    {
+      "id": "DI-MPG-CHN-001",
+      "name": "Roller-chain pitch, tensioner preload, and wear elongation limits",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released drive calculation",
+      "verificationRequired": "Fatigue life under start/stop cycles, sprocket tooth profile, and slack-chain fault sensing"
+    }
+  ],
+  "evidenceRecords": []
+}
