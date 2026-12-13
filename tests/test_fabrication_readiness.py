@@ -49,6 +49,8 @@ def _copy_package_resources(destination: Path) -> Path:
     for patterns in data_files.values():
         for pattern in patterns:
             for src in REPO_ROOT.glob(pattern):
+                if not src.is_file():
+                    continue
                 rel = src.relative_to(REPO_ROOT)
                 dst = destination / rel
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +148,7 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertEqual(smetrics["boundary_edge_count"], 0)
         self.assertEqual(smetrics["non_manifold_edge_count"], 0)
         self.assertEqual(smetrics["degenerate_face_count"], 0)
-        self.assertEqual(smetrics["body_count"], 14)
+        self.assertEqual(smetrics["body_count"], 19)
         self.assertGreater(smetrics["signed_volume_m3"], 50.0)
         self.assertIs(smetrics["exceeds_reference_bed_mm"], True)
 

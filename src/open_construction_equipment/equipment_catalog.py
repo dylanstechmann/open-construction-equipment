@@ -884,6 +884,7 @@ def compute_collective_showroom_layout(database: dict[str, Any]) -> dict[str, An
     assigned_cats = {c for _, cats in row_order for c in cats}
     aisle_gap_x = 2.6
     aisle_gap_y = 3.2
+    max_row_span_target = 28.0
     placements: list[dict[str, Any]] = []
     max_row_span_x = 0.0
 
@@ -908,12 +909,20 @@ def compute_collective_showroom_layout(database: dict[str, Any]) -> dict[str, An
             fz = round(max(z1, item["dimensions_m"]["height_m"]), 3)
             mid_x = (x0 + x1) / 2.0
             mid_y = (y0 + y1) / 2.0
+            added_x = fx if not sized else (aisle_gap_x + fx)
+            if sized and row_width + added_x > max_row_span_target:
+                max_row_span_x = max(max_row_span_x, row_width)
+                row_metrics.append((zone_name, sized, row_width, row_depth))
+                sized = []
+                row_width = 0.0
+                row_depth = 0.0
+                added_x = fx
             sized.append((item, fx, fy, fz, mid_x, mid_y))
-            row_width += fx
+            row_width += added_x
             row_depth = max(row_depth, fy)
-        row_width += aisle_gap_x * max(0, len(sized) - 1)
-        max_row_span_x = max(max_row_span_x, row_width)
-        row_metrics.append((zone_name, sized, row_width, row_depth))
+        if sized:
+            max_row_span_x = max(max_row_span_x, row_width)
+            row_metrics.append((zone_name, sized, row_width, row_depth))
 
     total_depth = sum(depth for _, _, _, depth in row_metrics) + aisle_gap_y * max(0, len(row_metrics) - 1)
     cursor_y = -total_depth / 2.0

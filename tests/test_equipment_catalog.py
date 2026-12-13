@@ -335,8 +335,24 @@ class EquipmentCatalogTests(unittest.TestCase):
             "OCE-HAUL-01",
             "OCE-COMP-01",
             "OCE-ROVER-01",
+            "ACMS-PRINTER-01",
+            "ACMS-BATCHER-01",
+            "ACMS-CARRIER-01",
+            "ACMS-CRAWLER-M2",
+            "ACMS-RAIL-ARM-01",
         ):
             self.assertIn(required_id, eq_ids)
+        self.assertEqual(len(db["equipment"]), 19)
+
+        printer = next(item for item in db["equipment"] if item["equipment_id"] == "ACMS-PRINTER-01")
+        printer_subsystems = {u["subsystem"] for u in printer["part_usages"]}
+        self.assertIn("GantryBridge", printer_subsystems)
+        self.assertNotIn("Shuttle", printer_subsystems)
+
+        rail_arm = next(item for item in db["equipment"] if item["equipment_id"] == "ACMS-RAIL-ARM-01")
+        rail_subsystems = {u["subsystem"] for u in rail_arm["part_usages"]}
+        self.assertIn("OverheadTrolley", rail_subsystems)
+        self.assertNotIn("Shuttle", rail_subsystems)
 
         mpg = next(item for item in db["equipment"] if item["equipment_id"] == "OCE-MPG-01")
         app_ids = {app["application_id"] for app in mpg["applications"]}
@@ -691,7 +707,7 @@ class EquipmentCatalogTests(unittest.TestCase):
             self.assertIs(kiri["physical_validation_performed"], False)
             self.assertIs(kiri["stl_excludes_reference_vehicles"], True)
             self.assertEqual(len(kiri["cam_artifacts"]), 4)
-            self.assertGreaterEqual(len(kiri["equipment_cam_profiles"]), 14)
+            self.assertGreaterEqual(len(kiri["equipment_cam_profiles"]), 19)
 
             # 3. glTF 2.0 with embedded base64 binary buffer, linear PBR materials, Showroom_Floor_Pad, closed-loop & wheel animations.
             gltf = json.loads((dir_a / "showroom.gltf").read_text(encoding="ascii"))
@@ -744,7 +760,7 @@ class EquipmentCatalogTests(unittest.TestCase):
             self.assertNotIn("Cube", mock_bpy.data.objects.items)
             self.assertNotIn("Cube", mock_bpy.data.meshes.items)
             self.assertNotIn("Material", mock_bpy.data.materials.items)
-            self.assertEqual(len(mock_bpy.data.collections.items), 14)
+            self.assertEqual(len(mock_bpy.data.collections.items), 19)
             self.assertEqual(len(mock_bpy._saved_paths), 1)
             tr_mats = [m for k, m in mock_bpy.data.materials.items.items() if k.endswith("_tr")]
             self.assertTrue(tr_mats and all(m.blend_method == "BLEND" for m in tr_mats))

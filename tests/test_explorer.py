@@ -64,12 +64,67 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertFalse(_false_owner_attribution(bundle_text))
         self.assertFalse(_false_owner_attribution(html_text))
 
-        # Zero external URLs, zero CDN links, zero host-specific paths.
+        # Zero external URLs, zero CDN links, zero ../ links, zero host-specific paths.
         self.assertIsNone(re.search(r"https?://|//cdn\.|<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=|@import\s+url", html_text, re.I))
+        self.assertNotIn("../", html_text)
+        self.assertNotIn("../", bundle_text)
         for text in (bundle_text, html_text):
             self.assertIsNone(
                 re.search(r"/home/|/workspace/|/Users/|[A-Za-z]:\\Users\\|file://", text, re.I)
             )
+
+        # Dynamic SHA-256 CSP header matching exact inline executable <script> body.
+        csp_match = re.search(
+            r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">',
+            html_text,
+        )
+        self.assertIsNotNone(csp_match)
+        assert csp_match is not None
+        csp_val = csp_match.group(1)
+        for directive in (
+            "default-src 'none'",
+            "img-src 'self' data:",
+            "style-src 'unsafe-inline'",
+            "base-uri 'none'",
+            "form-action 'none'",
+        ):
+            self.assertIn(directive, csp_val)
+        exec_script_match = re.search(r"<script>(.*?)</script>", html_text, re.S)
+        self.assertIsNotNone(exec_script_match)
+        assert exec_script_match is not None
+        expected_script_sha = base64.b64encode(
+            hashlib.sha256(exec_script_match.group(1).encode("ascii")).digest()
+        ).decode("ascii")
+        self.assertIn(f"script-src 'sha256-{expected_script_sha}'", csp_val)
+        script_src_part = next(part for part in csp_val.split(";") if "script-src" in part)
+        self.assertNotIn("'unsafe-inline'", script_src_part)
+
+        # Compact acms01_summary & Study 1-2 ~1.05 MB trace exclusion in explorer-bundle.json.
+        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 8)
+        for trace_token in (
+            "material-to-mansion/service-bay/1",
+            "material-to-mansion/room-assembly/1",
+            '"traces"',
+            '"frames"',
+        ):
+            self.assertNotIn(trace_token, bundle_text)
+        acms_sum = bundle["acms01_summary"]
+        self.assertEqual(acms_sum["verdict"], "DOES NOT SERVE")
+        self.assertIs(acms_sum["bunker_habitable"], False)
+        self.assertEqual(acms_sum["gates_signed"], 0)
+        self.assertEqual(acms_sum["gates_total"], 12)
+        self.assertEqual(acms_sum["gates_unsigned"], 12)
+        self.assertEqual(acms_sum["matrix_counts"], {"MET": 2, "PARTLY": 18, "NOT MET": 8})
+        self.assertEqual(acms_sum["dd03_materials_count"], 17)
+        self.assertEqual(acms_sum["equipment_classes_count"], 39)
+        self.assertEqual(acms_sum["p1_verification_rigs_count"], 10)
+        self.assertEqual(acms_sum["engineering_contradictions_count"], 10)
+        self.assertEqual(acms_sum["supply_contradictions_count"], 3)
+        self.assertEqual(acms_sum["live_catalog_equipment_count"], 19)
+        self.assertEqual(acms_sum["live_shop_tools_count"], 17)
+        self.assertEqual(acms_sum["live_shared_parts_count"], 26)
+        for link in acms_sum["studio_links"]:
+            self.assertNotIn("..", link["href"])
 
         # Embedded JSON is compact single-line (no pretty-print bloat) and parses identically to docs/data/explorer-bundle.json.
         data_match = re.search(
@@ -92,6 +147,12 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             'aria-controls="panel-showroom"',
             'aria-controls="panel-catalog"',
             'aria-controls="panel-preview"',
+            'aria-controls="panel-acms"',
+            'id="tab-acms"',
+            'id="panel-acms"',
+            "acms-supply-equipment.html",
+            "acms-engineering.html",
+            "acms-workcell.html",
             'role="tabpanel"',
             ".panel-inner:empty",
             "<noscript>",
@@ -165,6 +226,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertIn("display: block;", _css_blocks(".kpi-unit"))
         self.assertIn("overflow-wrap: anywhere;", _css_blocks(".kpi-unit"))
         self.assertIn("margin: 0;", _css_blocks('input[type="range"]'))
+        self.assertIn("@media print", css_text)
         self.assertIn("--accent-contrast:", css_text)
         self.assertRegex(
             css_text,
@@ -203,7 +265,9 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             r'<button type="button" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" tabindex="([^"]+)">',
             html_text,
         )
-        self.assertEqual(len(tab_specs), 9)
+        self.assertEqual(len(tab_specs), 10)
+        self.assertEqual(tab_specs[-1][0], "tab-acms")
+        self.assertEqual(tab_specs[-1][1], "panel-acms")
 
         harness = r"""
 const vm = require("vm");
@@ -513,7 +577,7 @@ for (const [, panelId] of payload.tabSpecs) {
   panelTexts[panelId] = inner.textContent;
 }
 
-// Verify keyboard tab navigation: ArrowRight -> showroom, End -> preview, Home -> overview, ArrowLeft -> preview.
+// Verify keyboard tab navigation: ArrowRight -> showroom, End -> acms, Home -> overview, ArrowLeft -> acms.
 const lastIdx = tabs.length - 1;
 tabs[0].dispatchEvent("keydown", { key: "ArrowRight", preventDefault() {} });
 const afterRight = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
@@ -521,7 +585,7 @@ tabs[1].dispatchEvent("keydown", { key: "End", preventDefault() {} });
 const afterEnd = tabs.map((t) => [t.id, t.getAttribute("aria-selected"), byId[t.getAttribute("aria-controls")].hidden]);
 tabs[lastIdx].dispatchEvent("keydown", { key: "Home", preventDefault() {} });
 tabs[0].dispatchEvent("keydown", { key: "ArrowLeft", preventDefault() {} });
-const afterWrapLeft = tabs[lastIdx].getAttribute("aria-selected") === "true" && !byId["panel-preview"].hidden;
+const afterWrapLeft = tabs[lastIdx].getAttribute("aria-selected") === "true" && !byId["panel-acms"].hidden;
 
 // Switch back to Showroom tab and exercise full 3D controls, toggles, animation teardown, picking, & downloads.
 tabs[1].dispatchEvent("click");
@@ -802,6 +866,7 @@ process.stdout.write(JSON.stringify({
   liveAfterSliderMove,
   showroomInspectorText,
   catalogPanelText: panelTexts["panel-catalog"],
+  acmsPanelText: panelTexts["panel-acms"],
   drillText,
   drillMpgChainText,
   kitResultsText,
@@ -959,13 +1024,13 @@ process.stdout.write(JSON.stringify({
 
         # Verify dimension callout density guard and zero HUD pill overlaps/header hits across desktop, narrow laptop, and mobile.
         for mode_label, mode_res in (("webgl2", result), ("2d-fallback", fallback)):
-            self.assertEqual(mode_res["collectiveDimCountDesktop"], 14, mode_label)
-            self.assertEqual(mode_res["collectiveDimCountNarrow"], 14, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountDesktop"], 19, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountNarrow"], 19, mode_label)
             self.assertEqual(mode_res["collectiveDimCountMobile"], 1, mode_label)
             for key, expected_pills in (
-                ("hudAuditDesktop", 28),
-                ("hudAuditNarrow", 28),
-                ("hudAuditMobile", 15),
+                ("hudAuditDesktop", 38),
+                ("hudAuditNarrow", 38),
+                ("hudAuditMobile", 20),
             ):
                 audit = mode_res[key]
                 self.assertEqual(audit["count"], expected_pills, f"{mode_label} {key}: {audit}")
@@ -991,7 +1056,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn("Unified Shop Tooling Requirements", result["kitResultsText"])
         self.assertNotRegex(result["kitResultsText"], r"\b(NaN|undefined|Infinity)\b")
 
-        # Verify EVERY equipment entry (all 14, including multi-variant concepts) in Kit Consolidation Planner renders its full untruncated name.
+        # Verify EVERY equipment entry (all 19, including multi-variant concepts) in Kit Consolidation Planner renders its full untruncated name.
         bundle_doc = json.loads(data_match.group(1))
         expected_kit_names = [
             eq["name"]
@@ -1011,18 +1076,24 @@ process.stdout.write(JSON.stringify({
         mpg_baseline_out = result["baselineOutputs"][-1]
         self.assertIn("OilHeat=63.0 kJ", mpg_baseline_out)
 
-        # All 9 panels populated and free of NaN/undefined/Infinity.
-        self.assertEqual(len(result["panelLengths"]), 9)
+        # All 10 panels populated and free of NaN/undefined/Infinity.
+        self.assertEqual(len(result["panelLengths"]), 10)
         for panel_id, length in result["panelLengths"].items():
             self.assertGreater(length, 100, f"panel {panel_id} rendered too little text")
         self.assertFalse(result["anyBadTokens"])
+        self.assertIn("DOES NOT SERVE", result["acmsPanelText"])
+        self.assertIn("0 / 12", result["acmsPanelText"])
+        self.assertIn("17 classes", result["acmsPanelText"])
+        self.assertIn("39 + 10", result["acmsPanelText"])
+        self.assertIn("acms-supply-equipment.html", result["acmsPanelText"])
         self.assertIn("OCE-MPG-01", result["showroomInspectorText"])
         self.assertIn("4-Level", result["showroomInspectorText"])
 
         # Keyboard navigation transitions.
         self.assertEqual([row[0] for row in result["afterRight"] if row[1] == "true"], ["tab-showroom"])
         self.assertEqual([row[0] for row in result["afterRight"] if row[2] is False], ["tab-showroom"])
-        self.assertEqual([row[0] for row in result["afterEnd"] if row[1] == "true"], ["tab-preview"])
+        self.assertEqual([row[0] for row in result["afterEnd"] if row[1] == "true"], ["tab-acms"])
+        self.assertEqual([row[0] for row in result["afterEnd"] if row[2] is False], ["tab-acms"])
         self.assertTrue(result["afterWrapLeft"])
 
         # All 4 SVG charts created in SVG namespace; Economics Y-axis labels right-aligned left of axis.
@@ -1082,6 +1153,7 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["package_version"], "0.5.0")
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
+        self.assertEqual(receipt["tracked_openscad_source_count"], 8)
         self.assertIs(receipt["physical_validation_performed"], False)
         self.assertIs(receipt["construction_authorized"], False)
         self.assertIs(receipt["fabrication_release"], False)
@@ -1095,9 +1167,9 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(mpg_sum["mpg_analysis_id"], "AN-MPG-001A")
         self.assertEqual(mpg_sum["acceptance_status"], "NOT_ASSESSED")
         self.assertEqual(mpg_sum["review_status"], "UNREVIEWED")
-        self.assertEqual(mpg_sum["equipment_total"], 14)
+        self.assertEqual(mpg_sum["equipment_total"], 19)
         self.assertEqual(mpg_sum["shared_parts_total"], 26)
-        self.assertEqual(mpg_sum["applications_total"], 20)
+        self.assertEqual(mpg_sum["applications_total"], 25)
         self.assertEqual(mpg_sum["showroom_export_artifact_count"], 15)
 
     def test_drift_detection_fails_closed_in_cli_and_validation(self):

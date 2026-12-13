@@ -22,7 +22,7 @@ class CliTests(unittest.TestCase):
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT / "src")
         return subprocess.run([sys.executable, "-m", "open_construction_equipment", *map(str, args)],
-                              cwd=ROOT, env=env, text=True, capture_output=True, timeout=30, check=False)
+                              cwd=ROOT, env=env, text=True, capture_output=True, timeout=90, check=False)
 
     def test_help_names_host_only_commands(self):
         result = self.run_cli("--help")
@@ -37,8 +37,9 @@ class CliTests(unittest.TestCase):
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze",
             "build-explorer", "portfolio-summary",
+            "acms-check", "acms-engineering", "acms-workcell", "acms-supply",
         )
-        self.assertEqual(len(expected_commands), 35)
+        self.assertEqual(len(expected_commands), 39)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)

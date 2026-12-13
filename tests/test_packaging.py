@@ -208,6 +208,13 @@ class PackagingTests(unittest.TestCase):
                     ["build-explorer", "--check"],
                     ["portfolio-summary", "--json"],
                     ["portfolio-summary", "--check"],
+                    ["acms-check", "--json"],
+                    ["acms-engineering", "--json"],
+                    ["acms-engineering", "--check"],
+                    ["acms-workcell", "--json"],
+                    ["acms-workcell", "--check"],
+                    ["acms-supply", "--json"],
+                    ["acms-supply", "--check"],
                 ):
                     with self.subTest(command=source_only_args):
                         stdout, stderr = io.StringIO(), io.StringIO()

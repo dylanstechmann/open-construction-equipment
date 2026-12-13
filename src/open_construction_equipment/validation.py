@@ -784,9 +784,10 @@ def _validate_tracked_openscad(root: Path) -> None:
         sorted((root / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
+        + sorted((root / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 6:
-        raise ConfigError(f"expected six tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 8:
+        raise ConfigError(f"expected eight tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -1515,6 +1516,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     fabrication_readiness_checked = 0
     explorer_artifacts_checked = 0
     portfolio_summary_checked = 0
+    acms_corpus_checked = 0
     expected_readiness = None
     if full_repository:
         try:
@@ -1581,6 +1583,16 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 portfolio_summary_checked = 1
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"offline explorer/portfolio summary: {exc}")
+        try:
+            from .acms_corpus import check_corpus
+
+            acms_report = check_corpus(root)
+            if not acms_report.ok:
+                errors.extend(f"acms-01 corpus: {msg}" for msg in acms_report.errors)
+            else:
+                acms_corpus_checked = 1
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"acms-01 corpus: {exc}")
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
         read_bom(root / "hardware/mpg01/bom/mpg01-bom.csv")
@@ -1645,6 +1657,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
         "portfolioSummaryChecked": portfolio_summary_checked,
+        "acmsCorpusChecked": acms_corpus_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

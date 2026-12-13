@@ -120,3 +120,15 @@ Observed agent-run verification results:
 - Optional JSON Schema suite (isolated CPython 3.12.3 with `jsonschema`): **38 schema tests run, OK, 0 skipped**.
 - Simulated wheel-package verification in `tests/test_packaging.py`: `0` `.scad` and `0` `docs/` entries, complete `pyproject.toml` `data-files`, all package-scoped validation counters passing, all 29 wheel-runnable commands (including all five `analyze --case` modes) exiting `0`, and `fab-readiness`, `build-explorer`, and `portfolio-summary` exiting `2`.
 - OpenSCAD rendering and external CAD/physics applications were not executed. All `BG-001`–`BG-015` human gates, `G0`–`G7` lifecycle gates, and `LC-001`–`LC-004` load cases remain unresolved/`TBD`; no physical validation, structural verification, protection-setting release, fabrication release, construction authorization, or operational release occurred.
+
+## Update — ACMS-01 Established vs. Frontier (`projects/acms01/`, 2026-12-13, agent-run)
+
+Consolidating `projects/acms01/` into the OCE source repository establishes reproducible document, arithmetic, and offline simulation behavior without resolving any physical engineering or gate requirement:
+
+- **Established (software, schema & simulation consistency):**
+  - `projects/acms01/BRIEF.md` matches `projects/acms01/BRIEF.sha256`; all 61 interface rows (`13` fields), 12 ACMS gates (`all unsigned`), 28-row compliance matrix (`2 MET / 18 PARTLY / 8 NOT MET`, `DOES NOT SERVE`), 26-row cyber acceptance matrix, cost ledgers/inputs/baselines, P0 budget, and 8-row drift register validate deterministically under `oce acms-check` and `oce validate`.
+  - Pillar 1–3 engineering alignment (`acms_alignment.py`, `acms_safety_gate.py`, `acms_pinch_coordination.py`, `acms_engineering.py`) audits all 22 live OCE `IF-*` boundaries, surfaces 10 quantitative contradictions (`ENG-C01`..`ENG-C10`), verifies `ADR-0002` clause alignment (`DI-SAF-001`, `DI-SOF-001`), enforces `SF1` parity with `safety.py` (`SafetySupervisor`) and `firmware/ctl01/command_gate.hpp`, evaluates 8 `T4` fault scenarios + 15% downhill stopping physics, and runs 5 `T10` `1.35 m` pinch recovery scenarios.
+  - Study 1–2 (`acms_workcell.py`, `acms_room.py`, `acms_workcell_studio.py`) deterministically generate 9 service-bay and 5 room-assembly scenarios, GLB/OpenSCAD snapshots, and offline SHA-256-CSP HTML studios (`docs/acms-engineering.html`, `docs/acms-workcell.html`).
+- **Frontier and not established:**
+  - All 12 ACMS gates (`ACMS-G0`..`ACMS-G7`) remain `unsigned`; all 15 `BG-001`..`BG-015` human gates remain `UNRESOLVED`; all 8 OCE lifecycle gates (`G0`..`G7`) remain `not_met`; `BUNKER-01` remains **non-habitable**; ACMS compliance remains **`DOES NOT SERVE`**.
+  - No physical rig, house, cartridge, or crawler exists; no grade A or B evidence exists; owner 30-year all-in (`88.01%` of conventional, `19.21x` floor, `4.02x` construction) misses the M1 50% target by `38.01` points; 19/22 OCE `IF-*` boundaries remain unmapped in `ACMS-IF-030`; supply-chain and equipment-gap analyses remain concept-only targets (`R0`/`R1`).

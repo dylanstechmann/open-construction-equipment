@@ -21,6 +21,14 @@ External resources are references for future qualified review, not evidence that
 
 The civilian non-habitable utility-enclosure concept has a separate [official reference starting-point register](../projects/bunker01/references.md) for excavation, lifting, construction electrical, assessed confined-space, concrete, electrical/fire and future safe-room evaluation paths. Those pointers are not evidence of current-edition review, applicability, compliance, occupancy approval, or protective performance. BUNKER-01 is not a safe room or storm shelter.
 
+## ACMS-01 external and corpus sources (`projects/acms01/`)
+
+ACMS-01 separates external research pointers from live OCE machinery targets and ACMS corpus documents. None is evidence that ACMS-01 meets any standard, code, or cost target:
+
+- **External research starting points:** Standards, regulatory, industry, and vendor pointers recorded in [projects/acms01/deep-dives/README.md](../projects/acms01/deep-dives/README.md) (`DD01`–`DD09`; ISO, IEC, ICC, ASTM, NFPA, ASHRAE, OSHA, USGS mineral summaries, NAHB/Census cost series). Exact editions and clauses remain `TBD`.
+- **Live OCE machinery & enclosure targets:** [hardware/ctl01/design-inputs.json](../hardware/ctl01/design-inputs.json), [hardware/ctl01/interface-control.md](../hardware/ctl01/interface-control.md), [ADR-0001](../docs/decisions/ADR-0001-electric-compact-track-loader.md), [ADR-0002](../docs/decisions/ADR-0002-independent-safety-and-simulation.md), [autonomy.md](autonomy.md), [terminology.md](terminology.md), [fabrication-economics.md](fabrication-economics.md), and [projects/bunker01/README.md](../projects/bunker01/README.md). These are unvalidated concept targets, never released specifications.
+- **ACMS-01 corpus records:** [projects/acms01/README.md](../projects/acms01/README.md), [BRIEF.md](../projects/acms01/BRIEF.md), [BRIEF.sha256](../projects/acms01/BRIEF.sha256), [architecture-v1.md](../projects/acms01/system/architecture-v1.md), [safety-case-v0.md](../projects/acms01/system/safety-case-v0.md), [gate-decision-register.csv](../projects/acms01/system/gate-decision-register.csv), [validation-and-release.md](validation-and-release.md), and [goal-checks/FINAL.md](../projects/acms01/goal-checks/FINAL.md). ACMS-01 status remains **DOES NOT SERVE** (`0/12` signed gates; `BUNKER-01` non-habitable).
+
 ## Supplier and standards evidence policy
 
 Final component specifications must cite dated manufacturer datasheets/manuals by exact revision, including safety manuals where relevant. Any openly reused geometry, media, dataset, or software needs its source, author, version, and license recorded here. No supplier part number, attachment standard compatibility, engineering result, or certification is inferred from marketing material. No editorial reference to a standard licenses its reproduction.

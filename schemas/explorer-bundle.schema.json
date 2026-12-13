@@ -29,6 +29,7 @@
     "equipment_catalog",
     "showroom_geometries",
     "mpg_mechanics",
+    "acms01_summary",
     "preview_defaults"
   ],
   "properties": {
@@ -1046,6 +1047,287 @@
             },
             "combined_tier1_plus_tier2_mass_kg": {
               "const": null
+            }
+          }
+        }
+      }
+    },
+    "acms01_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "bunker_habitable",
+        "evidence_grades_present",
+        "gates_signed",
+        "gates_unsigned",
+        "gates_total",
+        "matrix_rows_total",
+        "matrix_counts",
+        "interface_register_rows",
+        "oce_interfaces_total",
+        "oce_interfaces_mapped",
+        "oce_interfaces_unmapped",
+        "engineering_contradictions_count",
+        "engineering_contradictions",
+        "supply_contradictions_count",
+        "supply_contradictions",
+        "dd03_materials_count",
+        "mineral_provinces_count",
+        "equipment_classes_count",
+        "p1_verification_rigs_count",
+        "tier_counts",
+        "live_catalog_equipment_count",
+        "live_shop_tools_count",
+        "live_shared_parts_count",
+        "usgs_archetype_banner",
+        "studio_links"
+      ],
+      "properties": {
+        "verdict": {
+          "const": "DOES NOT SERVE"
+        },
+        "bunker_habitable": {
+          "const": false
+        },
+        "evidence_grades_present": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "C cited",
+              "D asserted"
+            ]
+          }
+        },
+        "gates_signed": {
+          "const": 0
+        },
+        "gates_unsigned": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gates_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "matrix_rows_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "matrix_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "MET",
+            "PARTLY",
+            "NOT MET"
+          ],
+          "properties": {
+            "MET": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "PARTLY": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "NOT MET": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "interface_register_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "oce_interfaces_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oce_interfaces_mapped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oce_interfaces_unmapped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engineering_contradictions_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "engineering_contradictions": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "severity",
+              "status",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^ENG-C[0-9]{2}$"
+              },
+              "severity": {
+                "enum": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "FAIL",
+                  "PASS"
+                ]
+              },
+              "title": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "supply_contradictions_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supply_contradictions": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "severity",
+              "title",
+              "delta_summary",
+              "epistemic_label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^SUP-C[0-9]{2}$"
+              },
+              "severity": {
+                "enum": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ]
+              },
+              "title": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "delta_summary": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "epistemic_label": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "dd03_materials_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mineral_provinces_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "equipment_classes_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "p1_verification_rigs_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tier_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Tier A",
+            "Tier B",
+            "Tier C",
+            "P-1 Rig"
+          ],
+          "properties": {
+            "Tier A": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Tier B": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Tier C": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "P-1 Rig": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "live_catalog_equipment_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "live_shop_tools_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "live_shared_parts_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "usgs_archetype_banner": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "studio_links": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "href",
+              "cli",
+              "summary"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "title": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "href": {
+                "type": "string",
+                "pattern": "^acms-[a-z0-9-]+\\.html$"
+              },
+              "cli": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "summary": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
             }
           }
         }

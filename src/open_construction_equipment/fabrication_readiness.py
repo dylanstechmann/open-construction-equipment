@@ -941,7 +941,7 @@ def _build_showroom_obj_asset(root: Path) -> tuple[dict[str, Any], dict[str, dic
 
     asset = {
         "asset_id": "showroom_obj",
-        "title": "Collective 14-item Open Equipment Showroom Wavefront OBJ mesh",
+        "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh",
         "readiness_level": "R1",
         "max_allowed_readiness_level": "R1",
         "printability": NON_PRINTABLE_PRINTABILITY,

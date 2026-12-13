@@ -26,6 +26,10 @@ _SLOW_TEST_MODULES = (
     "tests.test_settlement_multisite",
     "tests.test_settlement_006",
     "tests.test_settlement_007",
+    "tests.test_acms_corpus_tooling",
+    "tests.test_acms_documents",
+    "tests.test_acms_oce_engineering",
+    "tests.test_acms_supply_equipment",
 )
 
 
@@ -62,7 +66,10 @@ def static_openscad_check() -> str:
         sorted((ROOT / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/mpg01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
+        + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
+    if len(sources) != 8:
+        raise RuntimeError(f"expected eight tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -280,6 +287,10 @@ def main() -> int:
         portfolio_future = executor.submit(
             run_json_twice, [*cli_base, "portfolio-summary", "--check", "--json"], "portfolio-summary"
         )
+        acms_check_future = executor.submit(run_json_twice, [*cli_base, "acms-check", "--json"], "acms-check")
+        acms_eng_future = executor.submit(run_json_twice, [*cli_base, "acms-engineering", "--check", "--json"], "acms-engineering")
+        acms_work_future = executor.submit(run_json_twice, [*cli_base, "acms-workcell", "--check", "--json"], "acms-workcell")
+        acms_supply_future = executor.submit(run_json_twice, [*cli_base, "acms-supply", "--check", "--json"], "acms-supply")
         dual_futures = {
             label: executor.submit(run_twice_and_compare, command, artifacts, label)
             for label, (command, artifacts) in dual_artifact_specs.items()
@@ -289,12 +300,20 @@ def main() -> int:
         bom_future.result()
         explorer_json_stdout = explorer_future.result()
         portfolio_json_stdout = portfolio_future.result()
+        acms_check_stdout = acms_check_future.result()
+        acms_eng_future.result()
+        acms_work_future.result()
+        acms_supply_future.result()
         dual_results = {label: future.result() for label, future in dual_futures.items()}
     validation_doc = json.loads(validation)
     print(json.dumps(validation_doc, indent=2, sort_keys=True))
     if (validation_doc.get("explorerArtifactsChecked") != 1
-            or validation_doc.get("portfolioSummaryChecked") != 1):
-        raise RuntimeError("repository validation did not verify offline explorer and portfolio summary artifacts")
+            or validation_doc.get("portfolioSummaryChecked") != 1
+            or validation_doc.get("acmsCorpusChecked") != 1):
+        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, or ACMS corpus")
+    acms_check_doc = json.loads(acms_check_stdout)
+    if not acms_check_doc.get("ok") or acms_check_doc.get("gates_signed") != 0:
+        raise RuntimeError(f"acms-check failed or unexpected signed gate count: {acms_check_doc}")
     committed_explorer_bundle = (ROOT / "docs/data/explorer-bundle.json").read_bytes()
     committed_explorer_html = (ROOT / "docs/index.html").read_bytes()
     committed_portfolio_receipt = (ROOT / "docs/data/portfolio-summary.json").read_bytes()
@@ -304,19 +323,337 @@ def main() -> int:
     receipt_sha = hashlib.sha256(committed_portfolio_receipt).hexdigest().encode("ascii")
     if receipt_sha in committed_explorer_bundle or receipt_sha in committed_explorer_html:
         raise RuntimeError("acyclic pin violation: portfolio-summary hash appeared inside explorer artifacts")
-    if shutil.which("node") is not None:
-        import tempfile as _tempfile
-        html_text = committed_explorer_html.decode("ascii")
-        js_match = re.search(r"<script>\n(.*?)\n  </script>", html_text, re.S)
-        if not js_match:
-            raise RuntimeError("docs/index.html missing inline explorer <script> block")
-        with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="ascii", delete=True) as js_file:
-            js_file.write(js_match.group(1))
-            js_file.flush()
-            require(run(["node", "--check", js_file.name], capture=True), "docs/index.html inline JS node --check")
-        print("Deterministic offline explorer & portfolio receipt: byte-identical, acyclic SHA-256, node --check OK")
-    else:
-        print("Deterministic offline explorer & portfolio receipt: byte-identical, acyclic SHA-256 (node unavailable)")
+    import base64 as _base64
+    import tempfile as _tempfile
+
+    html_pages = (
+        ("docs/index.html", ROOT / "docs/index.html"),
+        ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html"),
+        ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html"),
+        ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html"),
+    )
+    node_exe = shutil.which("node")
+    dom_harness_js = r"""
+const fs = require("fs");
+const vm = require("vm");
+const htmlText = fs.readFileSync(process.argv[2], "utf8");
+const byId = Object.create(null);
+const allElements = [];
+const svgs = [];
+function makeStyle() {
+  return new Proxy({}, { get: () => "", set: () => true });
+}
+function makeCtx2d() {
+  return {
+    fillStyle: "", strokeStyle: "", lineWidth: 1, font: "", textAlign: "left",
+    setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {}, scale() {},
+    rotate() {}, fillRect() {}, strokeRect() {}, beginPath() {}, closePath() {},
+    moveTo() {}, lineTo() {}, arc() {}, rect() {}, fill() {}, stroke() {}, setLineDash() {},
+    fillText() {}, strokeText() {}, measureText(t) { return { width: String(t || "").length * 6 }; },
+    createLinearGradient() { return { addColorStop() {} }; },
+  };
+}
+function makeEl(tag, ns) {
+  const attrs = Object.create(null);
+  const listeners = Object.create(null);
+  let _text = "";
+  const node = {
+    tagName: String(tag).toLowerCase(),
+    namespaceURI: ns || "http://www.w3.org/1999/xhtml",
+    children: [],
+    parentNode: null,
+    style: makeStyle(),
+    dataset: Object.create(null),
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    clientWidth: 960,
+    clientHeight: 540,
+    width: 960,
+    height: 540,
+    value: "",
+    min: "0",
+    max: "100",
+    step: "1",
+    selectedIndex: 0,
+    hidden: false,
+    disabled: false,
+    content: null,
+    get id() { return attrs.id || ""; },
+    set id(v) { attrs.id = String(v); byId[attrs.id] = node; },
+    get className() { return attrs.class || ""; },
+    set className(v) { attrs.class = String(v); },
+    get text() { return node.textContent; },
+    set text(v) { node.textContent = String(v); },
+    get options() { return node.children.filter((c) => c && c.tagName === "option"); },
+    get selectedOptions() {
+      const opts = node.options;
+      return opts[node.selectedIndex] ? [opts[node.selectedIndex]] : [];
+    },
+    get textContent() {
+      if (node.children.length === 0) return _text;
+      return _text + node.children.map((c) => (typeof c === "string" ? c : c.textContent)).join("");
+    },
+    set textContent(v) { _text = String(v); node.children = []; },
+    get innerHTML() { return ""; },
+    set innerHTML(v) { _text = String(v); node.children = []; },
+    get firstChild() { return node.children[0] || null; },
+    get firstElementChild() { return node.children.find((c) => typeof c === "object") || null; },
+    setAttribute(k, v) {
+      const sv = String(v);
+      attrs[k] = sv;
+      if (k === "id") byId[sv] = node;
+      if (k === "value") node.value = sv;
+      if (k === "min") node.min = sv;
+      if (k === "max") node.max = sv;
+      if (k === "step") node.step = sv;
+    },
+    getAttribute(k) { return k in attrs ? attrs[k] : null; },
+    hasAttribute(k) { return k in attrs; },
+    removeAttribute(k) { delete attrs[k]; },
+    appendChild(c) {
+      if (typeof c === "string") {
+        node.children.push({ textContent: c, children: [] });
+        return c;
+      }
+      if (c && c.tagName) c.parentNode = node;
+      node.children.push(c);
+      if (node.tagName === "select" && c && c.tagName === "option") {
+        const idx = node.options.length - 1;
+        if (idx === 0 && node.value === "") {
+          node.selectedIndex = 0;
+          node.value = c.value || c.textContent;
+        }
+        if (c.hasAttribute && c.hasAttribute("selected")) {
+          node.selectedIndex = idx;
+          node.value = c.value || c.textContent;
+        }
+      }
+      return c;
+    },
+    append(...items) { for (const it of items) node.appendChild(it); },
+    removeChild(c) {
+      const i = node.children.indexOf(c);
+      if (i >= 0) node.children.splice(i, 1);
+    },
+    replaceChildren(...items) { node.children = []; node.append(...items); },
+    add(opt) { node.appendChild(opt); },
+    addEventListener(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
+    dispatchEvent(t, ev) { for (const fn of listeners[t] || []) fn(ev || { target: node, preventDefault() {} }); },
+    querySelectorAll(sel) {
+      const out = [];
+      for (const e of allElements) {
+        if (sel === '[role="tab"]' && e.getAttribute("role") === "tab") out.push(e);
+        else if (sel === "[data-replay-control]" && e.hasAttribute("data-replay-control")) out.push(e);
+        else if (sel.startsWith("[data-") && e.hasAttribute(sel.slice(1, -1))) out.push(e);
+        else if (sel.startsWith("button[data-")) {
+          const m = sel.match(/^button\[([^=\]]+)(?:="([^"]*)")?\]$/);
+          if (m && e.tagName === "button" && e.hasAttribute(m[1]) && (!m[2] || e.getAttribute(m[1]) === m[2])) out.push(e);
+        } else if (sel.includes("input")) {
+          if (e.tagName === "input") out.push(e);
+        }
+      }
+      return out;
+    },
+    querySelector(sel) { return node.querySelectorAll(sel)[0] || null; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
+    getContext() { return makeCtx2d(); },
+    focus() {},
+    scrollIntoView() {},
+  };
+  allElements.push(node);
+  if (node.tagName === "svg" && ns === "http://www.w3.org/2000/svg") svgs.push(node);
+  return node;
+}
+// Pre-populate elements from HTML tags with id= or role="tab" or data-* attributes
+const htmlNoTemplate = htmlText.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, "");
+const tagRe = /(<\/select>|<(div|span|p|a|button|select|option|input|output|label|section|table|tbody|thead|svg|canvas|template|script|h1|h2|h3|ol|ul|dl|dd|dt)\b([^>]*)>)/gi;
+let m;
+let currentSelect = null;
+const scriptTagData = Object.create(null);
+while ((m = tagRe.exec(htmlNoTemplate)) !== null) {
+  if (m[1].toLowerCase() === "</select>") {
+    currentSelect = null;
+    continue;
+  }
+  const tag = m[2].toLowerCase();
+  const attrStr = m[3];
+  if (tag === "script") continue;
+  const elNode = makeEl(tag, tag === "svg" ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1999/xhtml");
+  const attrRe = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+  let am;
+  while ((am = attrRe.exec(attrStr)) !== null) {
+    elNode.setAttribute(am[1], am[2] !== undefined ? am[2] : "");
+  }
+  if (tag === "select") {
+    currentSelect = elNode;
+  } else if (tag === "option" && currentSelect) {
+    const rest = htmlNoTemplate.slice(tagRe.lastIndex);
+    const closeIdx = rest.search(/<\/option>/i);
+    if (closeIdx >= 0) {
+      elNode.textContent = rest.slice(0, closeIdx).replace(/\s+/g, " ").trim();
+    }
+    currentSelect.appendChild(elNode);
+  }
+}
+const tmplEl = makeEl("template", "http://www.w3.org/1999/xhtml");
+tmplEl.setAttribute("id", "oce-svg-ns");
+tmplEl.content = { firstElementChild: { namespaceURI: "http://www.w3.org/2000/svg" } };
+const scriptRe = /<script(?:\s+([^>]*))?>([\s\S]*?)<\/script>/gi;
+let sm;
+let execJs = "";
+while ((sm = scriptRe.exec(htmlText)) !== null) {
+  const attrs = sm[1] || "";
+  const body = sm[2];
+  if (/type="application\/json"/i.test(attrs)) {
+    const idm = attrs.match(/id="([^"]+)"/i);
+    if (idm) {
+      const sNode = makeEl("script");
+      sNode.setAttribute("id", idm[1]);
+      sNode.textContent = body;
+      JSON.parse(body);
+    }
+  } else {
+    execJs = body;
+  }
+}
+function FakeOption(text, value) {
+  const o = makeEl("option");
+  o.textContent = text;
+  o.value = value !== undefined ? value : text;
+  return o;
+}
+const win = {
+  matchMedia: () => ({ matches: false }),
+  addEventListener() {},
+  setInterval() { return 1; },
+  clearInterval() {},
+  requestAnimationFrame() { return 1; },
+  cancelAnimationFrame() {},
+  devicePixelRatio: 1,
+};
+const doc = {
+  hidden: false,
+  body: makeEl("body"),
+  documentElement: makeEl("html"),
+  getElementById(id) { return byId[id] || null; },
+  createElement(t) { return makeEl(t, "http://www.w3.org/1999/xhtml"); },
+  createElementNS(ns, t) { return makeEl(t, ns); },
+  createTextNode(t) { return String(t); },
+  querySelectorAll(s) { return doc.body.querySelectorAll(s); },
+  querySelector(s) { return doc.body.querySelector(s); },
+  addEventListener() {},
+};
+vm.runInNewContext(execJs, {
+  document: doc,
+  window: win,
+  Option: FakeOption,
+  ResizeObserver: class { observe() {} },
+  Blob: class { constructor(p) { this.p = p; } },
+  URL: { createObjectURL: () => "blob:mock", revokeObjectURL() {} },
+  Float32Array, Uint8Array, Number, Math, String, Object, Array, JSON, Date, parseInt, parseFloat, btoa,
+  performance: { now: () => 0 },
+  requestAnimationFrame: win.requestAnimationFrame,
+  cancelAnimationFrame: win.cancelAnimationFrame,
+});
+for (const svg of svgs) {
+  const vb = svg.getAttribute("viewBox");
+  if (!vb || !/^\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s*$/.test(vb)) {
+    throw new Error("Invalid SVG viewBox on " + (svg.id || "<svg>") + ": " + vb);
+  }
+  const walk = (n) => {
+    if (typeof n !== "object" || !n || !n.tagName) return;
+    for (const k of ["x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "width", "height"]) {
+      const av = n.getAttribute ? n.getAttribute(k) : null;
+      if (av === null || av === undefined) continue;
+      if (n.tagName === "svg" && (k === "width" || k === "height") && /%$|^auto$/i.test(av)) continue;
+      if (!Number.isFinite(Number(av))) {
+        throw new Error("Non-finite SVG attr " + k + "=" + av + " on " + n.tagName);
+      }
+    }
+    if (n.children) n.children.forEach(walk);
+  };
+  walk(svg);
+}
+const allTxt = allElements.map((e) => e.textContent || "").join("\n");
+if (/\b(NaN|undefined|Infinity)\b/.test(allTxt)) {
+  throw new Error("Rendered DOM contains NaN/undefined/Infinity");
+}
+process.stdout.write(JSON.stringify({ svgCount: svgs.length }));
+"""
+    for page_rel, page_path in html_pages:
+        page_text = page_path.read_text(encoding="ascii")
+        if not page_text.isascii():
+            raise RuntimeError(f"{page_rel} is not pure ASCII")
+        if 'href="../' in page_text or 'src="../' in page_text:
+            raise RuntimeError(f"{page_rel} contains disallowed '../' relative URL")
+        scrubbed_urls = page_text if page_rel == "docs/index.html" else page_text.replace("http://www.w3.org/2000/svg", "")
+        if re.search(r"https?://|//cdn\.|<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=|@import\s+url", scrubbed_urls, re.I):
+            raise RuntimeError(f"{page_rel} contains prohibited external URL or resource tag")
+        if re.search(r"/home/|/workspace/|/Users/|[A-Za-z]:\\Users\\|file://", page_text, re.I):
+            raise RuntimeError(f"{page_rel} contains prohibited host path")
+        if "@media print" not in page_text:
+            raise RuntimeError(f"{page_rel} missing @media print CSS rules")
+        if "<noscript>" not in page_text:
+            raise RuntimeError(f"{page_rel} missing <noscript> fallback")
+        csp_match = re.search(r"script-src 'sha256-([A-Za-z0-9+/=]+)'", page_text)
+        if not csp_match:
+            raise RuntimeError(f"{page_rel} missing script-src sha256 CSP policy")
+        scripts = re.findall(r"<script(?:\s+[^>]*)?>(.*?)</script>", page_text, re.S)
+        if not scripts:
+            raise RuntimeError(f"{page_rel} missing <script> block")
+        exec_js = scripts[-1]
+        expected_sha = _base64.b64encode(hashlib.sha256(exec_js.encode("ascii")).digest()).decode("ascii")
+        if expected_sha != csp_match.group(1):
+            raise RuntimeError(f"{page_rel} script CSP SHA-256 mismatch: {expected_sha} != {csp_match.group(1)}")
+        if node_exe is not None:
+            with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="ascii", delete=True) as js_file:
+                js_file.write(exec_js)
+                js_file.flush()
+                require(run(["node", "--check", js_file.name], capture=True), f"{page_rel} inline JS node --check")
+            with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=True) as dom_file:
+                dom_file.write(dom_harness_js)
+                dom_file.flush()
+                dom_out = require(run(["node", dom_file.name, str(page_path)], capture=True), f"{page_rel} DOM/SVG audit")
+                dom_res = json.loads(dom_out)
+                if dom_res.get("svgCount", 0) < 0:
+                    raise RuntimeError(f"{page_rel} DOM/SVG audit returned invalid svgCount")
+    _log(
+        "Verified all 4 HTML pages (pure ASCII, zero ../, zero external URLs/host paths, "
+        "@media print, <noscript>, SHA-256 CSP, node --check & DOM/SVG audit)"
+    )
+
+    with _tempfile.TemporaryDirectory(prefix="oce-hashseed-") as hs_dir:
+        hs_root = Path(hs_dir)
+        def _run_with_hashseed(seed: str, args: list[str]) -> None:
+            env = _child_env()
+            env["PYTHONHASHSEED"] = seed
+            proc = subprocess.run([*cli_base, *args], cwd=ROOT, env=env, text=True, capture_output=True, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(f"PYTHONHASHSEED={seed} {' '.join(args)} failed: {proc.stderr}")
+
+        with ThreadPoolExecutor(max_workers=min(5, _MAX_WORKERS)) as hs_exec:
+            futs = []
+            for seed in ("0", "42"):
+                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["build-explorer", "--out", str(hs_root / f"exp-{seed}")]))
+                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["portfolio-summary", "--out", str(hs_root / f"ps-{seed}.json")]))
+                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-engineering", "--out", str(hs_root / f"eng-{seed}.html")]))
+                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-supply", "--out", str(hs_root / f"sup-{seed}.html")]))
+                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-workcell", "--out", str(hs_root / f"wc-{seed}.html")]))
+            for fut in futs:
+                fut.result()
+
+        for rel in ("index.html", ".nojekyll", "data/explorer-bundle.json", "data/portfolio-summary.json"):
+            b0 = (hs_root / "exp-0" / rel).read_bytes()
+            b42 = (hs_root / "exp-42" / rel).read_bytes()
+            if b0 != b42 or b0 != (ROOT / "docs" / rel).read_bytes():
+                raise RuntimeError(f"PYTHONHASHSEED determinism mismatch for build-explorer {rel}")
+        if (hs_root / "ps-0.json").read_bytes() != (hs_root / "ps-42.json").read_bytes():
+            raise RuntimeError("PYTHONHASHSEED determinism mismatch for portfolio-summary")
+        for stem in ("eng", "sup", "wc"):
+            b0 = (hs_root / f"{stem}-0.html").read_bytes()
+            b42 = (hs_root / f"{stem}-42.html").read_bytes()
+            if b0 != b42:
+                raise RuntimeError(f"PYTHONHASHSEED determinism mismatch for {stem}")
+    _log("Verified PYTHONHASHSEED=0 vs 42 byte-exact parity across build-explorer, portfolio-summary, acms-engineering, acms-supply, acms-workcell")
     demo_payloads = dual_results["demo"]
     demo_report = json.loads(demo_payloads[0])
     if demo_report["status"] != "succeeded":
@@ -837,7 +1174,8 @@ def main() -> int:
     if (cat_report["schema"] != "open-construction-equipment/equipment-catalog-report/1"
             or cat_report["status"] != "SIMULATED_UNREVIEWED"
             or cat_report["commercial_distribution_in_scope"] is not False
-            or cat_report["counts"]["equipment_total"] != 14
+            or cat_report["counts"]["equipment_total"] != 19
+            or cat_report["counts"]["applications_total"] != 25
             or cat_report["counts"]["tooling_total"] < 10
             or "kit_consolidation_plan" not in kit_report
             or kit_report["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):

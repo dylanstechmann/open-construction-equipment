@@ -459,7 +459,7 @@ class CapIncFabPlanV2Tests(unittest.TestCase):
                 dest_dir = pkg_root / rel_dir
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 for pattern in patterns:
-                    matched = sorted(REPO_ROOT.glob(pattern))
+                    matched = sorted(path for path in REPO_ROOT.glob(pattern) if path.is_file())
                     self.assertTrue(matched, f"no files matched data-files pattern {pattern}")
                     for src_file in matched:
                         self.assertFalse(src_file.name.endswith(".scad"))

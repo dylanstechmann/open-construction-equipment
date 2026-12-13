@@ -25,6 +25,29 @@ AI-generated calculations, plans, and test scripts are unreviewed assistance. Th
 
 Passing a gate does not pass later gates or authorize another configuration. A failed test stops progression; disposition and regression scope are reviewed.
 
+## The twelve ACMS gates (`projects/acms01/`)
+
+For the integrated ACMS-01 concept corpus (`projects/acms01/`), this section is the **sole maintained ACMS gate crosswalk** (`ACMS-G0`..`ACMS-G7`). Every ACMS row is `unsigned`; no ACMS gate is passed, `BUNKER-01` (`BG-001`..`BG-015` in [projects/bunker01/README.md](../projects/bunker01/README.md)) remains non-habitable with all 15 human gates `UNRESOLVED`, and overall compliance remains **`DOES NOT SERVE`**.
+
+| ACMS gate | Stage boundary | Minimum signed acceptance (not currently met) |
+|---|---|---|
+| ACMS-G0 | Before all physical work and P-1 spend | Owner confirms V0-V4 scope, 60-year life, floor KPI, evidence labels, source/licensing, open hazards and the BRIEF pin; safety-case v0 issued unsigned |
+| ACMS-G0F | Before P-1 spend and any loan or offtake | Owner or utility model chosen, completed term sheet, signed offtake covenant, independent cost audit |
+| ACMS-G1 | Before P0-S2 material use | Pilot material chain released with three supply scenarios and the full 10,000 t trial carried to P2 |
+| ACMS-G2 | P-1 exit, week 13, before P0 | P-1 C1-C12 pass or a signed time-bound waiver; frozen bench registry; attested bench clocks; structure and safety-case revision signed; draft evidence schema issued |
+| ACMS-G3 | P0-S0 exit, before the first release-zone entry | Geotechnical and pile/rail load report; machine and site readiness; frozen P0 registry and evidence-schema/data-policy prerequisites; identity, attestation, key ceremony, escrow and archive evidence; privacy notice, DPA and adjacent-occupier notice |
+| ACMS-G4A | P0-S3/P0-S4 boundary | Envelope, fire compartment and outage plant evidence: blower door, fire shutter and damper cycles, furnace, acoustics, loaded generator and shed test |
+| ACMS-G4B | P0-S7a exit, before energization | Fit-out and systems evidence, build-network cyber and privacy revalidation, validator manifest, key-custody/escrow revalidation, incident plan and session audits |
+| ACMS-G4C | P0-S7b exit | Completion and handover: clean standard, CAX package, fire final, certificate of occupancy, handover pack, owner acceptance |
+| ACMS-G5A | P0-S8 exit; re-run at P3 exit before V4 occupancy | Occupancy release after shakedown audits, scoped pen test with zero open critical/high, signed safety case and ODD, resident/guest isolation audit, evidence-chain audit, K12 report |
+| ACMS-G5 | P2 | Autonomy evidence closed: two-machine trial, PLr c validation, autonomy pen test, canary acceptance, retained G5A audits |
+| ACMS-G6 | P4 entry | Regulatory evidence and V3 600 m2 rerun, dewatering test, insurer endorsement and coverage plan |
+| ACMS-G7 | After the 12-month maintenance audit | Maintenance release: key/CRL/restore/retention audit, support path, 30-year contract or year-10 controller replacement, spares commitment, reproducible build rehearsal |
+
+The correspondence is semantic, not an equivalence: the stage boundary orders the gate, but passing one gate neither passes a later gate nor authorizes another configuration. `ACMS-G5A` is an earlier occupancy-release gate, not a parent of `ACMS-G5`; `G5` closes autonomy evidence at P2. The full order and register vocabulary are owned by [ACMS architecture v1 section 16](../projects/acms01/system/architecture-v1.md) and [gate-decision-register.csv](../projects/acms01/system/gate-decision-register.csv), alongside the unsigned [safety case v0](../projects/acms01/system/safety-case-v0.md).
+
+**ACMS acceptance storage.** A signed ACMS gate needs one completed sheet at `projects/acms01/system/gate-acceptances/<gate>-<YYYY-MM-DD>-<initials>.md`, every required signer, an ISO date, the `system/gate-acceptances/...` path token, and the sheet's separate 64-hex SHA-256 in `evidence`. The [gate acceptance store](../projects/acms01/system/gate-acceptances/README.md) is empty; see [templates/gate-acceptance.md](../projects/acms01/templates/gate-acceptance.md).
+
 ## Verification methods and claims
 
 Use inspection, analysis, simulation, demonstration, and test explicitly. A model correlation plan must accompany simulation relied upon for physical decisions. Label uncertainty, invalid ranges, negative results, and untested conditions. Releases name exact hardware/software/document revisions and limited permitted activity; they do not imply production readiness or broad certification.

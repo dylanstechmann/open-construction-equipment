@@ -23,14 +23,13 @@ def _emit(data: Any, as_json: bool) -> None:
         print(json.dumps(data, indent=2, sort_keys=True, allow_nan=False))
 
 
-def _atomic_write_text(target: Path, content: str, *, encoding: str = "ascii") -> Path:
+def _atomic_write_bytes(target: Path, raw: bytes) -> Path:
     if target.is_symlink() or (target.exists() and not target.is_file()):
         raise OSError(f"refusing to write through symlink or non-file: {target}")
     for parent in target.parents:
         if parent.is_symlink():
             raise OSError(f"refusing to write under symlink parent: {parent}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    raw = content.encode(encoding)
     fd, tmp_name = tempfile.mkstemp(prefix=".oce-cli-", suffix=".tmp", dir=target.parent)
     tmp_path = Path(tmp_name)
     try:
@@ -38,11 +37,16 @@ def _atomic_write_text(target: Path, content: str, *, encoding: str = "ascii") -
             handle.write(raw)
             handle.flush()
             os.fsync(handle.fileno())
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, target)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
     return target
+
+
+def _atomic_write_text(target: Path, content: str, *, encoding: str = "ascii") -> Path:
+    return _atomic_write_bytes(target, content.encode(encoding))
 
 
 def _run_mpg_analyze_cli(input_path: Path, output_dir: Path, as_json: bool) -> int:
@@ -840,6 +844,118 @@ def build_parser() -> argparse.ArgumentParser:
     portfolio_summary.add_argument(
         "--json", action="store_true",
         help="emit canonical portfolio-summary/1 JSON to stdout",
+    )
+    acms_check = subcommands.add_parser(
+        "acms-check",
+        help="validate the consolidated ACMS-01 corpus and live OCE targets (source checkout required)",
+    )
+    acms_check.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed in wheel installs)",
+    )
+    acms_check.add_argument(
+        "--site", action="store_true",
+        help="also verify docs/acms-workcell.html byte-identical against the rendered studio",
+    )
+    acms_check.add_argument(
+        "--json", action="store_true",
+        help="emit canonical ACMS-01 corpus validation JSON to stdout",
+    )
+    acms_engineering = subcommands.add_parser(
+        "acms-engineering",
+        help="build or verify ACMS-01 <-> OCE-CTL-01 engineering simulation and docs/acms-engineering.html (source checkout required)",
+    )
+    acms_engineering.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed in wheel installs)",
+    )
+    acms_engineering.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write rendered ACMS engineering studio HTML",
+    )
+    acms_engineering.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/acms-engineering.html matches deterministic generator bytes",
+    )
+    acms_engineering.add_argument(
+        "--json", action="store_true",
+        help="emit canonical JSON engineering bundle to stdout",
+    )
+    acms_workcell = subcommands.add_parser(
+        "acms-workcell",
+        help="build or verify ACMS-01 Study 1-2 workcell & corpus studio docs/acms-workcell.html (source checkout required)",
+    )
+    acms_workcell.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed in wheel installs)",
+    )
+    acms_workcell.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write rendered ACMS workcell studio HTML",
+    )
+    acms_workcell.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/acms-workcell.html matches deterministic studio bytes",
+    )
+    acms_workcell.add_argument(
+        "--study",
+        choices=("all", "service-bay", "room-assembly"),
+        default="all",
+        help="study mode: full studio ('all'), 'service-bay', or 'room-assembly'",
+    )
+    acms_workcell.add_argument(
+        "--scenario",
+        type=str,
+        default=None,
+        help="scenario ID for --study service-bay or --study room-assembly (defaults to 'nominal')",
+    )
+    acms_workcell.add_argument(
+        "--glb",
+        type=Path,
+        default=None,
+        help="also write a 3D GLB snapshot when running --study service-bay or --study room-assembly",
+    )
+    acms_workcell.add_argument(
+        "--scad",
+        type=Path,
+        default=None,
+        help="also write a dimensioned OpenSCAD snapshot when running --study service-bay or --study room-assembly",
+    )
+    acms_workcell.add_argument(
+        "--step",
+        type=int,
+        default=None,
+        help="zero-based replay snapshot step for --glb or --scad (defaults to last step)",
+    )
+    acms_workcell.add_argument(
+        "--geometry",
+        type=Path,
+        default=None,
+        help="JSON object of geometry parameter overrides for --study service-bay",
+    )
+    acms_workcell.add_argument(
+        "--json", action="store_true",
+        help="emit canonical JSON corpus and Study 1-2 workcell bundle to stdout",
+    )
+    acms_supply = subcommands.add_parser(
+        "acms-supply",
+        help="build or verify ACMS-01 supply chain, materials & equipment-to-build studio docs/acms-supply-equipment.html (source checkout required)",
+    )
+    acms_supply.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root (defaults to repository data root; fails closed in wheel installs)",
+    )
+    acms_supply.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit file path to write rendered ACMS supply & equipment studio HTML",
+    )
+    acms_supply.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/acms-supply-equipment.html matches deterministic generator bytes",
+    )
+    acms_supply.add_argument(
+        "--json", action="store_true",
+        help="emit canonical JSON supply & equipment bundle to stdout",
     )
     return parser
 
@@ -2019,6 +2135,299 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"Wrote: {out_path}")
                 print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — zero timestamps, zero commit SHAs, zero release authority.")
             return 0
+        if args.command == "acms-check":
+            from .acms_corpus import ConfigError as AcmsConfigError, CorpusError, check_corpus, discover_root, report_json
+
+            try:
+                target_root = discover_root(args.root if args.root is not None else data_root)
+                report = check_corpus(target_root, site_check=args.site)
+            except (AcmsConfigError, CorpusError) as exc:
+                raise ConfigError(str(exc)) from exc
+            if getattr(report, "_path_error", False):
+                raise ConfigError("; ".join(report.errors))
+            if args.json:
+                sys.stdout.write(report_json(report))
+            else:
+                print(
+                    f"ACMS-01 corpus ({report.status}): {report.gates_signed}/{report.gate_count} gates signed, "
+                    f"{report.register_rows} interface rows, {report.matrix_rows} matrix rows, "
+                    f"{report.live_oce_targets} live OCE targets"
+                )
+                for err in report.errors:
+                    print(f"ERROR: {err}", file=sys.stderr)
+            return 0 if report.ok else 1
+        if args.command == "acms-engineering":
+            from .acms_corpus import ConfigError as AcmsConfigError, CorpusError, discover_root
+            from .acms_engineering import (
+                HTML_REL,
+                _validate_html_out_path,
+                build_engineering_bundle,
+                bundle_to_json,
+                check_engineering_html,
+                engineering_html_path,
+                render_engineering_html,
+            )
+
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            try:
+                target_root = discover_root(args.root if args.root is not None else data_root)
+                if args.check:
+                    default_out = engineering_html_path(target_root)
+                    path_err = _validate_html_out_path(default_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    bundle = build_engineering_bundle(target_root)
+                    ok, out_path, reason = check_engineering_html(target_root, bundle=bundle)
+                    if not ok:
+                        if "symlink" in reason or "not a regular file" in reason:
+                            raise ConfigError(reason.removeprefix("ERROR: "))
+                        print(f"DRIFT: {reason}", file=sys.stderr)
+                        return 1
+                    if args.json:
+                        sys.stdout.write(bundle_to_json(bundle))
+                    else:
+                        print(f"Verified committed ACMS engineering studio: {HTML_REL}")
+                        print("CONCEPT ONLY (DOES NOT SERVE) - 0/12 ACMS gates signed; no physical validation.")
+                    return 0
+                out_path = None
+                if args.out is not None:
+                    explicit_out = args.out if args.out.is_absolute() else Path.cwd() / args.out
+                    path_err = _validate_html_out_path(explicit_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    bundle = build_engineering_bundle(target_root)
+                    html_text = render_engineering_html(bundle, root=target_root, out=explicit_out)
+                    if not html_text.isascii():
+                        raise ValueError("rendered acms-engineering HTML must be pure ASCII")
+                    out_path = _atomic_write_text(explicit_out, html_text, encoding="ascii")
+                elif not args.json:
+                    default_out = target_root / HTML_REL
+                    path_err = _validate_html_out_path(default_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    bundle = build_engineering_bundle(target_root)
+                    html_text = render_engineering_html(bundle, root=target_root, out=default_out)
+                    if not html_text.isascii():
+                        raise ValueError("rendered acms-engineering HTML must be pure ASCII")
+                    out_path = _atomic_write_text(default_out, html_text, encoding="ascii")
+                else:
+                    bundle = build_engineering_bundle(target_root)
+                if args.json:
+                    sys.stdout.write(bundle_to_json(bundle))
+                else:
+                    p1 = bundle["pillar_1"]
+                    p2 = bundle["pillar_2"]
+                    p3 = bundle["pillar_3"]
+                    print(
+                        f"ACMS-01 engineering ({bundle['verdict']}, {bundle['gates_signed']}/{bundle['gates_total']} gates): "
+                        f"unmapped OCE IF-*={p1['interface_coverage_audit']['unmapped_count']}/"
+                        f"{p1['interface_coverage_audit']['oce_interface_count']}, "
+                        f"T4 fail-closed={p2['t4_fault_injection_suite']['scenario_count']}, "
+                        f"T10 scenarios={p3['scenario_count']}"
+                    )
+                    if out_path is not None:
+                        print(f"Wrote: {out_path}")
+                    print("CONCEPT ONLY (DOES NOT SERVE) - zero external CDNs, zero physical validation.")
+                return 0
+            except (AcmsConfigError, CorpusError) as exc:
+                raise ConfigError(str(exc)) from exc
+        if args.command == "acms-workcell":
+            from . import acms_room, acms_workcell
+            from .acms_corpus import ConfigError as AcmsConfigError, CorpusError, discover_root, load_corpus
+            from .acms_engineering import _validate_html_out_path
+            from .acms_workcell_geometry import Geometry
+            from .acms_workcell_studio import (
+                WORKCELL_HTML_REL,
+                check_workcell_studio,
+                render_workcell_studio,
+                workcell_studio_path,
+            )
+
+            try:
+                target_root = discover_root(args.root if args.root is not None else data_root)
+                if args.study == "all":
+                    if any(
+                        opt is not None
+                        for opt in (args.scenario, args.glb, args.scad, args.step, args.geometry)
+                    ):
+                        raise ConfigError(
+                            "--scenario, --glb, --scad, --step, and --geometry require "
+                            "--study service-bay or --study room-assembly"
+                        )
+                    if args.check and args.out is not None:
+                        raise ConfigError("--check and --out cannot be combined")
+                    if args.check:
+                        studio_target = workcell_studio_path(target_root)
+                        path_err = _validate_html_out_path(studio_target, root=target_root)
+                        if path_err is not None:
+                            raise ConfigError(path_err.removeprefix("ERROR: "))
+                    corpus = load_corpus(target_root, allow_missing_studio_html=True)
+                    if args.check:
+                        ok, out_path, reason = check_workcell_studio(corpus)
+                        if not ok:
+                            if "symlink" in reason or "not a regular file" in reason:
+                                raise ConfigError(reason)
+                            print(f"DRIFT: {reason}", file=sys.stderr)
+                            return 1
+                        if args.json:
+                            bundle = corpus.bundle()
+                            bundle["room"] = {sc: acms_room.replay(sc) for sc in acms_room.SCENARIOS}
+                            bundle["workcell"] = {sc: acms_workcell.replay(sc) for sc in acms_workcell.SCENARIOS}
+                            sys.stdout.write(
+                                json.dumps(bundle, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n"
+                            )
+                        else:
+                            print(f"Verified committed ACMS workcell studio: {WORKCELL_HTML_REL}")
+                            print("CONCEPT ONLY (DOES NOT SERVE) - 0/12 ACMS gates signed; no physical validation.")
+                        return 0
+                    out_path = None
+                    if args.out is not None:
+                        explicit_out = args.out if args.out.is_absolute() else Path.cwd() / args.out
+                        html_text = render_workcell_studio(corpus, explicit_out)
+                        if not html_text.isascii():
+                            raise ValueError("rendered acms-workcell HTML must be pure ASCII")
+                        out_path = _atomic_write_text(explicit_out, html_text, encoding="ascii")
+                    elif not args.json:
+                        default_out = workcell_studio_path(target_root)
+                        html_text = render_workcell_studio(corpus, default_out)
+                        if not html_text.isascii():
+                            raise ValueError("rendered acms-workcell HTML must be pure ASCII")
+                        out_path = _atomic_write_text(default_out, html_text, encoding="ascii")
+                    if args.json:
+                        bundle = corpus.bundle()
+                        bundle["room"] = {sc: acms_room.replay(sc) for sc in acms_room.SCENARIOS}
+                        bundle["workcell"] = {sc: acms_workcell.replay(sc) for sc in acms_workcell.SCENARIOS}
+                        sys.stdout.write(
+                            json.dumps(bundle, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n"
+                        )
+                    else:
+                        print(
+                            f"ACMS-01 workcell studio ({corpus.verdict}): "
+                            f"{len(acms_room.SCENARIOS)} room scenarios, {len(acms_workcell.SCENARIOS)} service-bay scenarios"
+                        )
+                        if out_path is not None:
+                            print(f"Wrote: {out_path}")
+                        print("CONCEPT ONLY (DOES NOT SERVE) - zero external CDNs, zero physical validation.")
+                    return 0
+
+                if args.check:
+                    raise ConfigError("--check cannot be combined with --study service-bay or --study room-assembly")
+                if args.out is not None:
+                    raise ConfigError("--out cannot be combined with --study service-bay or --study room-assembly")
+                scenario = args.scenario if args.scenario is not None else "nominal"
+                if args.study == "service-bay":
+                    if scenario not in acms_workcell.SCENARIOS:
+                        raise ConfigError(
+                            f"unknown service-bay scenario {scenario!r}; expected one of: "
+                            + ", ".join(acms_workcell.SCENARIOS)
+                        )
+                    geometry = None
+                    if args.geometry is not None:
+                        geom_path = args.geometry if args.geometry.is_absolute() else Path.cwd() / args.geometry
+                        geometry = Geometry.from_values(json.loads(geom_path.read_text(encoding="utf-8")))
+                    trace = acms_workcell.replay(scenario, geometry)
+                else:
+                    if args.geometry is not None:
+                        raise ConfigError("--geometry is only supported with --study service-bay")
+                    if scenario not in acms_room.SCENARIOS:
+                        raise ConfigError(
+                            f"unknown room-assembly scenario {scenario!r}; expected one of: "
+                            + ", ".join(acms_room.SCENARIOS)
+                        )
+                    trace = acms_room.replay(scenario)
+
+                step = args.step if args.step is not None else len(trace["frames"]) - 1
+                has_snapshot = args.glb is not None or args.scad is not None
+                if (args.step is not None and not has_snapshot) or not (0 <= step < len(trace["frames"])):
+                    raise ConfigError("--step requires a snapshot path (--glb or --scad) and a valid zero-based replay step")
+                if args.glb is not None:
+                    glb_path = args.glb if args.glb.is_absolute() else Path.cwd() / args.glb
+                    _atomic_write_bytes(glb_path, acms_workcell.glb_snapshot(trace, step))
+                if args.scad is not None:
+                    scad_path = args.scad if args.scad.is_absolute() else Path.cwd() / args.scad
+                    scad_text = (
+                        acms_room.scad_snapshot(trace, step)
+                        if args.study == "room-assembly"
+                        else acms_workcell.scad_snapshot(trace, step)
+                    )
+                    _atomic_write_text(scad_path, scad_text, encoding="utf-8")
+                sys.stdout.write(
+                    json.dumps(trace, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+                )
+                return 0
+            except (AcmsConfigError, CorpusError) as exc:
+                raise ConfigError(str(exc)) from exc
+        if args.command == "acms-supply":
+            from .acms_corpus import ConfigError as AcmsConfigError, CorpusError, discover_root
+            from .acms_supply_equipment import (
+                SUPPLY_HTML_REL,
+                _validate_html_out_path,
+                build_supply_equipment_bundle,
+                bundle_to_json,
+                check_supply_equipment_studio,
+                render_supply_equipment_html,
+            )
+
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            try:
+                target_root = discover_root(args.root if args.root is not None else data_root)
+                if args.check:
+                    default_out = target_root / SUPPLY_HTML_REL
+                    path_err = _validate_html_out_path(default_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    bundle = build_supply_equipment_bundle(target_root)
+                    ok, out_path, reason = check_supply_equipment_studio(target_root, bundle=bundle)
+                    if not ok:
+                        if "symlink" in reason or "not a regular file" in reason:
+                            raise ConfigError(reason.removeprefix("ERROR: "))
+                        print(f"DRIFT: {reason}", file=sys.stderr)
+                        return 1
+                    if args.json:
+                        sys.stdout.write(bundle_to_json(bundle))
+                    else:
+                        print(f"Verified committed ACMS supply & equipment studio: {SUPPLY_HTML_REL}")
+                        print("CONCEPT ONLY (DOES NOT SERVE) - 0/12 ACMS gates signed; no physical validation.")
+                    return 0
+                bundle = build_supply_equipment_bundle(target_root)
+                out_path = None
+                if args.out is not None:
+                    explicit_out = args.out if args.out.is_absolute() else Path.cwd() / args.out
+                    path_err = _validate_html_out_path(explicit_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    html_text = render_supply_equipment_html(bundle, root=target_root, out=explicit_out)
+                    if not html_text.isascii():
+                        raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
+                    out_path = _atomic_write_text(explicit_out, html_text, encoding="ascii")
+                elif not args.json:
+                    default_out = target_root / SUPPLY_HTML_REL
+                    path_err = _validate_html_out_path(default_out, root=target_root)
+                    if path_err is not None:
+                        raise ConfigError(path_err.removeprefix("ERROR: "))
+                    html_text = render_supply_equipment_html(bundle, root=target_root, out=default_out)
+                    if not html_text.isascii():
+                        raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
+                    out_path = _atomic_write_text(default_out, html_text, encoding="ascii")
+                if args.json:
+                    sys.stdout.write(bundle_to_json(bundle))
+                else:
+                    v1 = bundle["visual_1_materials_usgs"]
+                    v4 = bundle["visual_4_equipment_matrix"]
+                    v5 = bundle["visual_5_bootstrap_graph"]
+                    print(
+                        f"ACMS-01 supply & equipment ({bundle['verdict']}, {bundle['gates_signed']}/{bundle['gates_total']} gates): "
+                        f"{v1['material_count']} DD03 materials, {v4['equipment_class_count']} + {v4['p1_rig_count']} classes/rigs, "
+                        f"{v5['tooling_count']} tools, {v5['shared_part_count']} shared parts"
+                    )
+                    if out_path is not None:
+                        print(f"Wrote: {out_path}")
+                    print("CONCEPT ONLY (DOES NOT SERVE) - zero external CDNs, zero physical validation.")
+                return 0
+            except (AcmsConfigError, CorpusError) as exc:
+                raise ConfigError(str(exc)) from exc
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

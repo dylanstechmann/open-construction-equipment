@@ -1,0 +1,1396 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-UCtcWHCvHkzazQ9r1Jh9tp+cvmqS9gj3Sf9ZxF3IOsw='; base-uri 'none'; form-action 'none'">
+<title>ACMS-01 &lt;-&gt; OCE-CTL-01 Engineering Simulation &amp; Verification</title>
+<style>
+:root {
+  --paper: #f6f3ea;
+  --surface: #fffdf8;
+  --wash: #ece7d8;
+  --ink: #1f241e;
+  --muted: #565d53;
+  --rule: #c9c3b2;
+  --accent: #9b3a24;
+  --accent-bg: #f6e7e2;
+  --green: #245a3d;
+  --green-bg: #e4f1e8;
+  --amber: #7d560f;
+  --amber-bg: #f8eed9;
+  --slate: #244b6d;
+  --slate-bg: #e3ecf4;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", Times, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font-size: 100%; }
+body {
+  margin: 0;
+  font: 1rem/1.55 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.5rem 0.75rem;
+  z-index: 20;
+}
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+header.mast { padding-top: 2.2rem; padding-bottom: 1.25rem; border-bottom: 3px double var(--ink); }
+.eyebrow {
+  margin: 0 0 0.6rem;
+  font: 700 0.75rem/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1 {
+  margin: 0;
+  font: 400 clamp(1.75rem, 4vw, 2.9rem)/1.08 var(--serif);
+  letter-spacing: -0.02em;
+}
+.dek { max-width: 78ch; margin: 0.85rem 0 0; color: var(--muted); font-size: 1rem; }
+.meta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1rem;
+  font: 0.82rem/1.4 var(--mono);
+}
+.meta-links a { color: var(--slate); text-decoration: underline; }
+.banner {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.15rem;
+  border-inline-start: 4px solid var(--accent);
+  border-block: 1px solid var(--accent);
+  background: var(--accent-bg);
+  font-size: 0.92rem;
+}
+.banner strong { color: var(--accent); }
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.6rem;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 0.8rem 0.95rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.kpi .val { display: block; font: 400 1.65rem/1.1 var(--serif); }
+.kpi .lbl { display: block; margin-top: 0.25rem; font: 0.76rem/1.3 var(--mono); color: var(--muted); }
+.bad { color: var(--accent); }
+.ok { color: var(--green); }
+.warn { color: var(--amber); }
+
+/* Accessible single-row scrollable tablist */
+.tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--rule);
+  scroll-snap-type: inline proximity;
+  margin-top: 1.5rem;
+}
+.tablist button[role="tab"] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.75rem 1.05rem;
+  font: 600 0.92rem/1.2 var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tablist button[role="tab"]:hover { color: var(--ink); }
+.tablist button[role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+.tablist button[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+/* No padding/margin/border on [role="tabpanel"] itself (hidden=until-found rule) */
+.panel-body { padding: 1.4rem 0 2.4rem; min-width: 0; max-width: 100%; }
+
+h2 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  font: 400 1.45rem/1.2 var(--serif);
+}
+h3 { margin: 1.5rem 0 0.55rem; font: 700 0.98rem/1.3 var(--sans); }
+p { max-width: 84ch; }
+.pill {
+  display: inline-block;
+  padding: 0.12rem 0.48rem;
+  font: 700 0.72rem/1.3 var(--mono);
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+}
+.pill-crit, .pill-fail { color: var(--accent); background: var(--accent-bg); }
+.pill-high, .pill-warn { color: var(--amber); background: var(--amber-bg); }
+.pill-ok { color: var(--green); background: var(--green-bg); }
+.pill-info { color: var(--slate); background: var(--slate-bg); }
+
+/* Responsive tables with sticky headers, sticky first column, and container queries */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(520px, 75vh);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  container-type: inline-size;
+  margin: 0.75rem 0 1.35rem;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.86rem;
+}
+caption {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  font: 700 0.8rem/1.3 var(--mono);
+  background: var(--wash);
+  border-bottom: 1px solid var(--rule);
+}
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+thead th {
+  background: var(--wash);
+  border-bottom: 2px solid var(--ink);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  font: 700 0.78rem/1.25 var(--mono);
+  white-space: nowrap;
+}
+thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+tbody th, tbody td {
+  padding: 0.48rem 0.65rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+  z-index: 1;
+  text-align: left;
+  font: 700 0.8rem/1.3 var(--mono);
+  white-space: nowrap;
+}
+tbody tr:nth-child(even) td, tbody tr:nth-child(even) th { background: #faf7ef; }
+@container (width < 580px) {
+  thead th, tbody th, tbody td { font-size: 0.78rem; padding: 0.4rem 0.5rem; }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  padding: 0.75rem 0.95rem;
+  background: var(--wash);
+  border: 1px solid var(--rule);
+  margin: 0.75rem 0 1rem;
+  font: 0.84rem/1.3 var(--mono);
+  max-width: 100%;
+}
+.controls button, .controls select, .controls input {
+  font: 600 0.82rem/1.2 var(--mono);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+}
+.controls input[type="range"] { padding: 0; border: 0; background: transparent; }
+.controls button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.controls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.controls label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  min-width: 0;
+}
+.viz-box {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 0.85rem;
+  margin: 0.75rem 0 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.viz-box svg { display: block; width: 100%; height: auto; }
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 0.9rem 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.card h3, .card h4 {
+  margin: 0 0 0.45rem;
+  font: 700 0.94rem/1.35 var(--sans);
+  overflow-wrap: anywhere;
+}
+details.data-details {
+  margin: 0.75rem 0 1.25rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 0.55rem 0.9rem;
+}
+details.data-details summary {
+  cursor: pointer;
+  font: 700 0.86rem/1.4 var(--mono);
+  padding: 0.25rem 0;
+}
+.mono { font-family: var(--mono); font-size: 0.84rem; overflow-wrap: anywhere; }
+.note {
+  padding: 0.75rem 0.9rem;
+  border-inline-start: 3px solid var(--slate);
+  background: var(--slate-bg);
+  font-size: 0.88rem;
+  margin: 0.85rem 0;
+}
+footer {
+  margin-top: 2rem;
+  padding: 1.25rem 0 2.2rem;
+  border-top: 2px solid var(--ink);
+  font: 0.8rem/1.5 var(--mono);
+  color: var(--muted);
+}
+footer a { color: var(--slate); }
+@media print {
+  .skip, .tablist, .controls, .js-only-viz, script, noscript { display: none !important; }
+  [role="tabpanel"], [role="tabpanel"][hidden] {
+    display: block !important;
+    content-visibility: visible !important;
+  }
+  body { background: #fff; color: #000; font-size: 10pt; }
+  .wrap { max-width: none; padding: 0; }
+  .table-wrapper { max-block-size: none; overflow: visible; border: 1px solid #888; }
+  thead { position: static; }
+  thead th:first-child, tbody th { position: static; }
+  details.data-details { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+<noscript><style>[role="tabpanel"][hidden]{display:block!important;content-visibility:visible!important;}.tablist,.controls,.js-only-viz{display:none!important;}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to main content</a>
+<div class="wrap">
+<header class="mast">
+  <p class="eyebrow">Open Construction Equipment | ACMS-01 &lt;-&gt; OCE-CTL-01 Engineering Studio - AI-Assisted Concept-Only Offline Simulation</p>
+  <h1>Equipment Alignment, Safety Gate &amp; 1.35 m Pinch Coordination</h1>
+  <p class="dek">
+    AI-assisted, deterministic offline simulation grounded directly in live Open Construction Equipment
+    files (<code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>,
+    <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>,
+    <code>safety.py</code>, and <code>hardware/catalog/equipment-database.json</code> with 19
+    equipment types, 25 applications, 26 shared parts, and
+    17 shop tools) and the ACMS-01 corpus under
+    <code>projects/acms01/</code>. All numeric outputs remain <code>target</code>, <code>assumption</code>,
+    <code>TBD</code>, or <code>simulated</code> (evidence grades C cited / D asserted only; agent-run analysis,
+    not owner approval or physical test).
+  </p>
+  <nav class="meta-links" aria-label="Companion studios and docs">
+    <a href="index.html">OCE Explorer Showroom (Studio 1)</a>
+    <a href="acms-workcell.html">ACMS-01 Workcell Studio (Studio 2)</a>
+    <a href="acms-supply-equipment.html">ACMS-01 Supply &amp; Equipment Studio (Studio 4)</a>
+    <a href="acms-oce-engineering.md">Companion Engineering Report</a>
+    <a href="decisions/ADR-0002-independent-safety-and-simulation.md">OCE ADR-0002</a>
+    <a href="validation-and-release.md">Gate Crosswalk</a>
+    <a href="autonomy.md">OCE Autonomy &amp; SF1</a>
+    <a href="terminology.md">Terminology</a>
+    <a href="engineering-status.md">Engineering Status</a>
+    <a href="references.md">References</a>
+  </nav>
+</header>
+
+<main id="main-content">
+  <div class="banner" role="note">
+    <strong>Concept-only | AI-authored research simulation. Compliance Verdict: DOES NOT SERVE.</strong>
+    All 12 ACMS gates are <strong>unsigned</strong> (0 / 12 signed).
+    <code>BUNKER-01</code> remains <strong>non-habitable</strong>. Live OCE boundary check: <span class="pill pill-ok">ADR-0002 verified</span>
+    (<code>DI-SAF-001</code> &amp; <code>DI-SOF-001</code> verified against <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>).
+    Corpus pin check: <span class="pill pill-ok">13/13 matched</span>.
+    A green simulation is not physical validation or release authority.
+  </div>
+
+  <noscript>
+    <p class="note">JavaScript is disabled. Interactive SVG charts and trace/replay controls are hidden; all audited tables, contradictions, stopping matrices, and T4/T10 verification summaries remain visible below.</p>
+  </noscript>
+
+  <section aria-label="Headline engineering metrics" class="kpi-strip">
+    <div class="kpi"><span class="val bad">19 / 22</span><span class="lbl">Unmapped OCE IF-* interfaces</span></div>
+    <div class="kpi"><span class="val bad">10 / 10</span><span class="lbl">Verified engineering contradictions</span></div>
+    <div class="kpi"><span class="val warn">10 / 24</span><span class="lbl">OCE design inputs still TBD</span></div>
+    <div class="kpi"><span class="val ok">8 / 8</span><span class="lbl">T4 fault cases fail-closed (sim)</span></div>
+    <div class="kpi"><span class="val ok">5 / 5</span><span class="lbl">T10 pinch/recovery cases (sim)</span></div>
+    <div class="kpi"><span class="val bad">DOES NOT SERVE</span><span class="lbl">Corpus verdict (0/12 gates)</span></div>
+  </section>
+
+  <div class="tablist" role="tablist" aria-label="Engineering pillars">
+    <button type="button" role="tab" id="tab-p1" aria-controls="panel-p1" aria-selected="true" tabindex="0">1. OCE &lt;-&gt; ACMS Audit &amp; 10 Contradictions</button>
+    <button type="button" role="tab" id="tab-p2" aria-controls="panel-p2" aria-selected="false" tabindex="-1">2. SF1/SF0 Gate, CY-23 &amp; T4 Stopping Physics</button>
+    <button type="button" role="tab" id="tab-p3" aria-controls="panel-p3" aria-selected="false" tabindex="-1">3. P-1 T10 Pinch Coordination &amp; Recovery</button>
+  </div>
+
+  <!-- TAB 1: PILLAR 1 -->
+  <div role="tabpanel" id="panel-p1" aria-labelledby="tab-p1">
+    <div class="panel-body">
+      <h2>Pillar 1 - OCE-CTL-01 &lt;-&gt; ACMS-01 Interface Audit &amp; 10 Contradictions</h2>
+      <p>
+        Direct runtime audit of <code>hardware/ctl01/design-inputs.json</code>
+        (8 target, 6 assumption,
+        10 TBD) and <code>interface-control.md</code> (22
+        interfaces) against <code>projects/acms01/system/interface-register.csv</code> (61 rows).
+        Live corpus pin check: <span class="pill pill-ok">13/13 matched</span>.
+      </p>
+
+      <div class="card">
+        <h3>ACMS-IF-030 Scope &amp; Safety Defect (3 findings)</h3>
+        <ul><li>safety_security is &#x27;none&#x27; despite referencing mechanical coupler (IF-MEC-003/004), 500 kg ROC stability (DI-ROC-001), and zero-energy service port (IF-SRV-001).</li><li>verification is &#x27;payload-check-none&#x27; - a placeholder non-verification for mechanical payload, retention, and service isolation.</li><li>Overloads a metrology interface (ctl-01 -&gt; survey-truth) with carrier structural payload/coupler/service boundaries instead of dedicated material-handling, HV-charging, and safety-chain rows.</li></ul>
+      </div>
+
+      <h3>1.1 Full 22-Interface OCE &lt;-&gt; ACMS Coverage Matrix</h3>
+      <div class="controls" aria-label="Interface filter controls">
+        <span>Filter OCE IF-* rows:</span>
+        <button type="button" data-if-filter="all" aria-pressed="true">All (22)</button>
+        <button type="button" data-if-filter="unmapped" aria-pressed="false">Unmapped (19)</button>
+        <button type="button" data-if-filter="mapped" aria-pressed="false">Mapped (3)</button>
+      </div>
+      <p id="oce-if-count" class="mono" aria-live="polite">Showing 22 of 22 OCE IF-* rows (filter: all)</p>
+      <div tabindex="0" role="region" aria-labelledby="cap-oce-if" class="table-wrapper">
+        <table id="oce-if-table">
+          <caption id="cap-oce-if">Live hardware/ctl01/interface-control.md IF-* boundaries mapped against projects/acms01/system/interface-register.csv</caption>
+          <thead>
+            <tr><th scope="col">OCE ID</th><th scope="col">Domain</th><th scope="col">Boundary</th><th scope="col">Coverage</th><th scope="col">ACMS Row</th><th scope="col">Gap / Audit Note</th></tr>
+          </thead>
+          <tbody><tr data-mapped="false"><th scope="row">IF-MEC-001</th><td>MEC</td><td>Chassis &lt;-&gt; track module</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Undercarriage shock/braking load path missing from ACMS build-cell ground/pad interface.</td></tr><tr data-mapped="false"><th scope="row">IF-MEC-002</th><td>MEC</td><td>Chassis &lt;-&gt; lift-arm pivots</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Lift-arm pivot fatigue/load envelope unmapped to ACMS material-handling cycle.</td></tr><tr data-mapped="true"><th scope="row">IF-MEC-003</th><td>MEC</td><td>Arms &lt;-&gt; quick attach</td><td><span class="pill pill-warn">Mapped (defective)</span></td><td class="mono">ACMS-IF-030</td><td>Referenced inside ACMS-IF-030 evidence_artifact with defects: ACMS-IF-030 (safety_security=none, verification=payload-check-none, overloaded metrology row).</td></tr><tr data-mapped="true"><th scope="row">IF-MEC-004</th><td>MEC</td><td>Coupler &lt;-&gt; attachment</td><td><span class="pill pill-warn">Mapped (defective)</span></td><td class="mono">ACMS-IF-030</td><td>Referenced inside ACMS-IF-030 evidence_artifact with defects: ACMS-IF-030 (safety_security=none, verification=payload-check-none, overloaded metrology row).</td></tr><tr data-mapped="false"><th scope="row">IF-MEC-005</th><td>MEC</td><td>Battery enclosure &lt;-&gt; chassis</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Battery enclosure lifting/thermal-separation mount unmapped to ACMS site fire/depot handling.</td></tr><tr data-mapped="false"><th scope="row">IF-MEC-006</th><td>MEC</td><td>Operator zone &lt;-&gt; body</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Operator protective zone (ROPS/FOPS) unmapped to ACMS manual fallback / recovery procedures.</td></tr><tr data-mapped="false"><th scope="row">IF-MEC-007</th><td>MEC</td><td>Raised arms &lt;-&gt; service support</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Positive mechanical support for raised arms unmapped to ACMS LOTO/service safety checks (ACMS-IF-043).</td></tr><tr data-mapped="false"><th scope="row">IF-HV-001</th><td>HV</td><td>Pack &lt;-&gt; HV distribution</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>96 V LFP pack/BMS isolation and precharge unmapped to ACMS electrical/safety-event telemetry.</td></tr><tr data-mapped="false"><th scope="row">IF-HV-002</th><td>HV</td><td>HV distribution &lt;-&gt; traction drives</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Dual 15 kW traction drive enable/inhibit and braking unmapped to ACMS SF0 stop matrix (ACMS-IF-036).</td></tr><tr data-mapped="false"><th scope="row">IF-HV-003</th><td>HV</td><td>HV distribution &lt;-&gt; pump inverter</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>10 kW hydraulic pump inverter inhibit unmapped to ACMS stuck-valve/hydraulic fault containment.</td></tr><tr data-mapped="false"><th scope="row">IF-HV-004</th><td>HV</td><td>Charger &lt;-&gt; pack</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>96 V external charger interlock/connector missing from ACMS site-charging/depot register rows.</td></tr><tr data-mapped="false"><th scope="row">IF-LV-001</th><td>LV</td><td>HV system &lt;-&gt; LV supply</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>HV-&gt;LV DC/DC and backup safety-load supply unmapped to ACMS control-power ride-through.</td></tr><tr data-mapped="false"><th scope="row">IF-LV-002</th><td>LV</td><td>Manual controls &lt;-&gt; VCU</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Manual controls neutral/presence/freshness unmapped to ACMS remote/manual recovery ladder (T10).</td></tr><tr data-mapped="false"><th scope="row">IF-SAF-001</th><td>SAF</td><td>Protective devices &lt;-&gt; safety chain</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Independent hardwired safety chain / manual reset missing dedicated ACMS register row (only generic SF0 prose).</td></tr><tr data-mapped="false"><th scope="row">IF-SAF-002</th><td>SAF</td><td>Safety chain &lt;-&gt; power actuators</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Safety chain -&gt; drives/contactors/valves safe-state actuation missing dedicated ACMS register row.</td></tr><tr data-mapped="false"><th scope="row">IF-DAT-001</th><td>DAT</td><td>Sensors &lt;-&gt; ordinary control</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Timestamped sensor acquisition/validity matrix unmapped to ACMS-IF-048/051/057 time &amp; evidence contracts.</td></tr><tr data-mapped="false"><th scope="row">IF-DAT-002</th><td>DAT</td><td>Ordinary control &lt;-&gt; research software</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Ordinary control &lt;-&gt; research/supervisory software boundary unmapped to ACMS-IF-016 signed command envelope.</td></tr><tr data-mapped="false"><th scope="row">IF-HYD-001</th><td>HYD</td><td>Pump group &lt;-&gt; valve assembly</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Pump group -&gt; valve assembly pressure/flow/filtration unmapped; no auxiliary port for rotary implements.</td></tr><tr data-mapped="false"><th scope="row">IF-HYD-002</th><td>HYD</td><td>Valve/load controls &lt;-&gt; lift cylinders</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Lift cylinder load-holding / hose-burst safe descent unmapped to ACMS T4 machine-level valve test.</td></tr><tr data-mapped="false"><th scope="row">IF-HYD-003</th><td>HYD</td><td>Valve/load controls &lt;-&gt; tilt cylinders</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Tilt cylinder curl/dump load retention unmapped to ACMS kit/pallet shuttle handling.</td></tr><tr data-mapped="false"><th scope="row">IF-THM-001</th><td>THM</td><td>Heat sources &lt;-&gt; cooling</td><td><span class="pill pill-fail">Unmapped</span></td><td class="mono">None</td><td>Battery/drive/hydraulic thermal duty envelope unmapped to ACMS hot-humid/cold ODD shift scheduling.</td></tr><tr data-mapped="true"><th scope="row">IF-SRV-001</th><td>SRV</td><td>Machine &lt;-&gt; service equipment</td><td><span class="pill pill-warn">Mapped (defective)</span></td><td class="mono">ACMS-IF-030</td><td>Referenced inside ACMS-IF-030 evidence_artifact with defects: ACMS-IF-030 (safety_security=none, verification=payload-check-none, overloaded metrology row).</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>1.2 All 10 Programmatically Verified Internal Engineering Contradictions</h3>
+      <div tabindex="0" role="region" aria-labelledby="cap-contradictions" class="table-wrapper">
+        <table>
+          <caption id="cap-contradictions">Quantitative cross-stage engineering contradictions (ENG-C01 through ENG-C10)</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Severity</th><th scope="col">Contradiction &amp; Quantitative Summary</th><th scope="col">Verified Checks &amp; Margins</th><th scope="col">Candidate Resolution</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">ENG-C01</th><td><span class="pill pill-crit">CRITICAL</span></td><td><strong>OCE-CTL-01 ACMS-IF-030 scope/safety defect and 19 unmapped OCE IF-* interfaces</strong><br>Only 3 of 22 live OCE IF-* boundaries (IF-MEC-003, IF-MEC-004, IF-SRV-001) appear in ACMS-01&#x27;s 61-row register, all crammed into metrology row ACMS-IF-030 with safety_security=&#x27;none&#x27; and verification=&#x27;payload-check-none&#x27;. 19 OCE interfaces (including IF-SAF-001/002, IF-HV-001..004, IF-MEC-007, IF-HYD-001..003) are unmapped, and DD04-MC-02 exceeds CTL-01 targets by +400 kg ROC and +15 kWh while DI-HYD-001 omits any auxiliary hydraulic circuit.</td><td class="mono">OCE IF-* mapped in ACMS interface-register.csv: actual=3, limit=22, margin=-19 interfaces; ACMS-IF-030 safety/verification defects: actual=3, limit=0, margin=-3 defects; DD04-MC-02 payload vs DI-ROC-001: actual=900.0, limit=500.0, margin=-400.0 kg; DD04-MC-02 energy vs DI-BAT-E001: actual=45.0, limit=30.0, margin=-15.0 kWh</td><td>Split ACMS-IF-030 into dedicated safety-classified rows covering kit-shuttle mechanics (IF-MEC-003/004), 96 V HV charging (IF-HV-004), independent safety-chain interlocks (IF-SAF-001/002), and zero-energy service/load-holding (IF-SRV-001, IF-MEC-007); rescale MC-02 to 500 kg / 30 kWh or adopt a second carrier class.</td></tr><tr><th scope="row">ENG-C02</th><td><span class="pill pill-crit">CRITICAL</span></td><td><strong>T4 PLr d stop-matrix speed omissions and 15% downhill slope braking infeasibility</strong><br>P-1 T4 tests stopping only at 0.3, 0.6, 0.83, and 1.2 m/s inside 1.20 m usable clearance (1.35 m zone - 0.15 m margin, &lt;=100 ms response), omitting OCE-CTL-01 (0.8 m/s sim, 1.67 m/s manual), MC-02 (1.11 m/s), MC-06 (2.22 m/s, 8 t), and site tractors (4.17 m/s, 20 t). On the 15% ODD downhill grade (g*sin(theta) = 1.455 m/s^2), stopping inside 1.20 m requires 2.80 m/s^2 (mu=0.289) for CTL-01 manual, 3.98 m/s^2 (mu=0.410) for MC-06, and 12.54 m/s^2 (mu=1.293) (physically infeasible on soil/wet concrete) for tractors.</td><td class="mono">Omitted faster site speeds above T4 max (1.20 m/s): actual=3, limit=0, margin=-3 vehicle speeds; OCE-CTL-01 (sim) @ 15% downhill req. decel (for 1.20 m stop): actual=1.74, limit=3.0, margin=1.26 m/s^2 (vs 3.0 ref; mu_req=0.179); DD04-MC-02 (4 km/h) @ 15% downhill req. decel (for 1.20 m stop): actual=2.022, limit=3.0, margin=0.978 m/s^2 (vs 3.0 ref; mu_req=0.208); OCE-CTL-01 (manual 6 km/h) @ 15% downhill req. decel (for 1.20 m stop): actual=2.799, limit=3.0, margin=0.201 m/s^2 (vs 3.0 ref; mu_req=0.289); DD04-MC-06 (8 km/h) @ 15% downhill req. decel (for 1.20 m stop): actual=3.98, limit=3.0, margin=-0.98 m/s^2 (vs 3.0 ref; mu_req=0.410); Site delivery tractor (15 km/h) @ 15% downhill req. decel (for 1.20 m stop): actual=12.536, limit=3.0, margin=-9.536 m/s^2 (vs 3.0 ref; mu_req=1.293)</td><td>Enforce grade-dependent ODD speed caps derived from measured braking deceleration (DI-BRK-001), expand detection zones for wheeled/tracked site carriers, and verify independent spring-applied braking plus mechanical holding rather than torque-off.</td></tr><tr><th scope="row">ENG-C03</th><td><span class="pill pill-high">HIGH</span></td><td><strong>Maintenance crawler mass/arm-payload mismatch vs. modules and cartridges</strong><br>DD06-FLT-002 specifies a 150 kg crawler with only an 8 kg manipulator arm, while DD02 M2 is specified as an 80 kg mobile manipulator without an independent lift rating. Neither can handle 20 kg routine modules (-12 kg shortfall on FLT-002), 35-70 kg cartridges (CT-01/03/05/07), 180 kg AHU/ERV (CT-02), or the 250 kg bay cap without an integrated overhead hoist/gantry or rail anchor.</td><td class="mono">DD06-FLT-002 arm (8 kg) vs routine module (20 kg): actual=8.0, limit=20.0, margin=-12.0 kg; DD06-FLT-002 arm (8 kg) vs typical cartridges (35-70 kg): actual=8.0, limit=35.0, margin=-27.0 kg; M2 body mass (80 kg) vs AHU/ERV cartridge (180 kg): actual=80.0, limit=180.0, margin=-100.0 kg; M2 body mass (80 kg) vs ACMS-IF-011 bay cap (250 kg): actual=80.0, limit=250.0, margin=-170.0 kg</td><td>Unify M2 and DD06-FLT-002 into one manipulator mass/payload spec (&gt;=25 kg arm at full reach for SAC-0/1 modules), mandate bay-integrated 250 kg lift assist for all cartridges &gt;20 kg, and prove tipping stability.</td></tr><tr><th scope="row">ENG-C04</th><td><span class="pill pill-high">HIGH</span></td><td><strong>2,100 mm gallery height vs. 2,100 mm cartridges, 2,125 mm bay opening, and hoist clearance</strong><br>ACMS-IF-015 sets gallery clear height to 2,100 mm, while DD02-CT-02 (AHU/ERV, 180 kg) and DD02-CT-06 (battery buffer, 220 kg) are 2,100 mm tall with bay openings of cell+25 mm = 2,125 mm (-25 mm deficit before any lift hardware). Adding a 150-350 mm overhead bay gantry/hoist stack produces a -175 to -375 mm headroom deficit.</td><td class="mono">Tallest cartridge (DD02-CT-02/CT-06) vs gallery clear height: actual=2100.0, limit=2100.0, margin=0.0 mm; Bay opening (cell + 25 mm) vs gallery clear height: actual=2125.0, limit=2100.0, margin=-25.0 mm; Bay opening + min overhead hoist stack (150 mm) vs gallery height: actual=2275.0, limit=2100.0, margin=-175.0 mm; Bay opening + max overhead hoist stack (350 mm) vs gallery height: actual=2475.0, limit=2100.0, margin=-375.0 mm</td><td>Either cap all full-height cartridges at 1,800 mm (leaving 300 mm clear for rail/hoist and opening margin) or raise gallery structural clear height to &gt;=2,500 mm (matching 2,700 mm habitable ceiling datum).</td></tr><tr><th scope="row">ENG-C05</th><td><span class="pill pill-high">HIGH</span></td><td><strong>Indoor construction robot geometric clashes (MC-07, MC-08, MC-09 vs. gallery and door)</strong><br>Indoor S4A/S4B machines violate permanent building envelopes: MC-07&#x27;s 1.836 m diagonal exceeds the 1.80 m gallery (-36 mm); MC-08&#x27;s 2.10 m height has 0 mm headroom under the 2.10 m gallery ceiling; and MC-09&#x27;s 1.30 m width cannot fit through the 1.20 m service door (-100 mm) and has a 2.729 m diagonal.</td><td class="mono">MC-07 plan diagonal (1.60 x 0.90 m) vs 1.80 m gallery turn width: actual=1.8358, limit=1.8, margin=-0.0358 m; MC-08 height (2.10 m) vs 2.10 m gallery ceiling: actual=2.1, limit=2.1, margin=0.0 m; MC-09 width (1.30 m) vs 1.20 m service door: actual=1.3, limit=1.2, margin=-0.1 m; MC-09 plan diagonal (2.40 x 1.30 m) vs 1.80 m gallery turn width: actual=2.7295, limit=1.8, margin=-0.9295 m</td><td>Redesign MC-07/MC-08/MC-09 within a common &lt;=0.90 m wide x &lt;=1.85 m high x &lt;=1.50 m long chassis envelope (diagonal &lt;=1.75 m) or widen service doors to &gt;=1.50 m and galleries before fit-out.</td></tr><tr><th scope="row">ENG-C06</th><td><span class="pill pill-crit">CRITICAL</span></td><td><strong>600 mm cartridge bay consumes entire 250 mm structural wall shell and fails axial pull-out in pinch/gallery</strong><br>Recessing a 600 mm cartridge bay 250 mm into a 312 mm exterior wall (250 mm structural printed shell + 50 mm cavity + 12 mm fibre-cement skin) cuts away 100% (250/250 mm) of the structural concrete shell and two-layer rebar cage, leaving only 62 mm of non-structural cavity/skin backing. Additionally, straight axial extraction (600 mm) plus M2&#x27;s 1,100 mm length requires 1,700 mm, failing the 1,350 mm pinch (-350 mm) and any 1,450 mm net aisle (1,800 mm minus 350 mm projection, -250 mm).</td><td class="mono">Remaining printed structural concrete behind 250 mm recess: actual=0.0, limit=100.0, margin=-100.0 mm (0 mm of 250 mm shell left); Remaining total wall thickness behind recess (cavity + 12 mm skin only): actual=62.0, limit=250.0, margin=-188.0 mm; Axial pull-out (600 mm cartridge + 1,100 mm M2 length) vs 1,350 mm pinch: actual=1700.0, limit=1350.0, margin=-350.0 mm; Axial pull-out (600 mm + 1,100 mm M2 length) vs 1,450 mm net aisle (1,800 - 350 proj): actual=1700.0, limit=1450.0, margin=-250.0 mm; Side-load axial pull-out (600 mm + 700 mm M2 + 150 mm gripper/wall margin) vs 1,350 mm pinch: actual=1450.0, limit=1350.0, margin=-100.0 mm</td><td>Mount cartridge bays exclusively on interior MSL spine walls (zero exterior structural shell penetration) or thicken exterior wall pilasters by &gt;=250 mm; require &gt;=2.15 m clear extraction zone in front of every 600 mm bay or specify side-transfer M2 carriages.</td></tr><tr><th scope="row">ENG-C07</th><td><span class="pill pill-high">HIGH</span></td><td><strong>ACC-006 1.2 m turn specification contradicts M2 1.304 m diagonal and 1.80 m turn-node rule</strong><br>Architecture v1 s9 ACC-006 retains DD06&#x27;s &#x27;Marked route 900 mm, 1.2 m turn&#x27;, directly contradicting v1 s6&#x27;s rule that M2 (1.10 x 0.70 m, exact diagonal 1.3038 m) turns only at 1.80 m nodes and travels straight through 1.35 m pinches. As a turning envelope, 1.20 m is -104 mm smaller than M2&#x27;s diagonal (-600 mm below 1.80 m). Even if read as a 1.20 m centerline radius, an orthogonal 900 mm corridor places its inner corner at 1.0607 m while M2&#x27;s inner wheel sweeps R_in = 0.85 m (margin -0.2107 m, R_out = 1.645 m).</td><td class="mono">M2 diagonal (1.10 x 0.70 m) vs ACC-006 1.20 m turn circle: actual=1.3038, limit=1.2, margin=-0.1038 m; ACC-006 1.20 m turn vs v1 normative 1.80 m turn node: actual=1.2, limit=1.8, margin=-0.6 m; ACC-006 0.90 m route vs M2 straight width (0.70 m) + pinch std (1.35 m): actual=0.9, limit=1.35, margin=-0.45 m; Swept inner arc radius R_in at R_c=1.20 m vs orthogonal 0.90 m inner corner: actual=0.85, limit=1.0607, margin=-0.2107 m (R_out=1.645 m; swept track width 0.795 m)</td><td>Update ACC-006 to enforce &gt;=1.80 m turn nodes (matching v1 s6), 1.35 m straight-only pinch clearance, and 0.90 m strictly as dead-end straight-in/straight-out terminal alcoves.</td></tr><tr><th scope="row">ENG-C08</th><td><span class="pill pill-info">MEDIUM</span></td><td><strong>Coupler family count mismatch (7 named in v1 vs. 6 tested in T1 vs. 4 keyed + condensate plate)</strong><br>Architecture v1 s8 names 7 coupler families (F-PWR, F-DATA, F-SUP, F-RET, F-CON, F-AIR, F-REF), but P-1 T1 endurance tests only 6 families (6,000 cycles = 6 x 1,000), and the standard 300 x 400 mm coupler plate exposes only 4 keyed ports plus 1 condensate port (5 total), leaving F-AIR and F-REF unallocated on the standard plate.</td><td class="mono">T1 tested coupler families vs v1 named families (7): actual=6, limit=7, margin=-1 families; 300 x 400 mm plate keyed ports (4) vs v1 families (7): actual=4, limit=7, margin=-3 ports; Plate total incl. condensate (5) vs v1 families (7): actual=5, limit=7, margin=-2 ports (F-AIR, F-REF unallocated)</td><td>Define per-cartridge-class plate variants (standard hydronic/electrical 4+1 plate vs. HVAC/air F-AIR and outdoor monobloc F-REF plates) and expand P-1 T1 to all 7 families (7,000 cycles) or explicitly exclude F-REF from blind-mate robot coupling.</td></tr><tr><th scope="row">ENG-C09</th><td><span class="pill pill-high">HIGH</span></td><td><strong>Pipe crawler DN 100-400 vs. 40-75 mm drain manifold, unspecified MC-12..14 envelopes, and 55 kg vs. 11x20 kg battery discrepancy</strong><br>Three cross-stage hardware inconsistencies remain unresolved: (1) DD06-FLT-006 pipe crawler (DN 100-400) cannot enter the 40-75 mm DD05-MOD-006 drain manifold (-25 to -60 mm); (2) v1 s4 introduces MC-12, MC-13, and MC-14 for Stage S4B fit-out with zero envelope, mass, or speed specs; and (3) DD05-MOD-012 lists a 55 kg battery module contradicting v1&#x27;s 11 x 20 kg modular pack (-35 kg excess).</td><td class="mono">Pipe crawler min diameter (100 mm) vs drain manifold max (75 mm): actual=100.0, limit=75.0, margin=-25.0 mm; Pipe crawler min diameter (100 mm) vs drain dry-break (40 mm): actual=100.0, limit=40.0, margin=-60.0 mm; S4B machine classes lacking dimensional envelopes (MC-12..MC-14): actual=3, limit=0, margin=-3 machine classes; DD05-MOD-012 battery module (55 kg) vs v1 20 kg module limit: actual=55.0, limit=20.0, margin=-35.0 kg</td><td>Add a DN 40-75 micro-jetting/borescope end-effector to the M2 tool magazine for branch drains; publish normative envelopes for MC-12..14 within the 1.20 m door / 1.80 m turn-node budget; and retire the 55 kg DD05-MOD-012 mass in favor of the 11 x 20 kg v1 pack.</td></tr><tr><th scope="row">ENG-C10</th><td><span class="pill pill-high">HIGH</span></td><td><strong>Cross-fleet power/voltage mismatch (96 V / 30 kWh CTL-01 vs. 48 V 10 A docks) and 300 kWh vs. 480 kWh site buffer</strong><br>OCE-CTL-01 uses a 96 V / 30 kWh LFP traction pack (IF-HV-004), incompatible with ACMS&#x27;s 48 V / 10 A (0.48 kW) maintenance docks (ACC-004), which would take 62.5 h even at 100% conversion efficiency. Meanwhile, ACMS-IF-020 pins a 300 kWh site buffer minimum, falling -180 kWh short of architecture-v1 s11&#x27;s 480 kWh dual-bank requirement (and -60 kWh short of the 360 kWh essential-only 4 h reserve).</td><td class="mono">Maintenance dock voltage (48 V) vs CTL-01 nominal pack (96 V): actual=48.0, limit=96.0, margin=-48.0 V (2:1 voltage mismatch); Ideal recharge time of 30 kWh CTL-01 on 480 W (48 V x 10 A) dock: actual=62.5, limit=4.0, margin=-58.5 hours; ACMS-IF-020 min buffer (300 kWh) vs v1 s11 V0/V1/V3 total (480 kWh): actual=300.0, limit=480.0, margin=-180.0 kWh; ACMS-IF-020 min buffer (300 kWh) vs v1 s11 4 h essential reserve (360 kWh): actual=300.0, limit=360.0, margin=-60.0 kWh</td><td>Separate site HV charging bays (96 V DC / &gt;=10-15 kW fast charger with IF-HV-004 BMS interlocks) from indoor 48 V maintenance docks, and update ACMS-IF-020 to &gt;=480 kWh (V0/V1/V3), 960 kWh (V2), 1,720 kWh (V4) matching architecture-v1 s11.</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>1.3 Parametric Sensitivity Over TBD OCE-CTL-01 Parameters</h3>
+      <div class="controls">
+        <label for="tbd-sweep-select">TBD parameter sweep:
+          <select id="tbd-sweep-select">
+            <option value="braking">DI-BRK-001 (TBD): Braking decel vs. 15% ODD speed cap</option>
+            <option value="stability">DI-STR-001 / DI-ROC-001 (TBD): 15% downhill tipping factor (z_cg = 0.70 m)</option>
+            <option value="stability-z085">DI-STR-001 / DI-ROC-001 (TBD): 15% downhill tipping factor (z_cg = 0.85 m)</option>
+            <option value="hydraulic">DI-HYD-002 (TBD): 10 kW pump pressure vs. flow</option>
+            <option value="thermal">DI-THM-001 (TBD): 30 kWh LFP duty cycle &amp; shift runtime</option>
+          </select>
+        </label>
+      </div>
+      <div class="viz-box js-only-viz">
+        <svg id="tbd-sweep-svg" role="img" aria-label="Parametric sensitivity chart for TBD OCE parameters"></svg>
+        <p id="tbd-sweep-note" class="mono" aria-live="polite"></p>
+      </div>
+
+      <h3>1.4 Audited OCE Design Inputs &amp; Machine Compatibility Tables</h3>
+      <details class="data-details">
+        <summary>Inspect all 24 OCE-CTL-01 Design Inputs (8 target, 6 assumption, 10 TBD)</summary>
+        <div tabindex="0" role="region" aria-labelledby="cap-oce-di" class="table-wrapper">
+          <table>
+            <caption id="cap-oce-di">Live hardware/ctl01/design-inputs.json</caption>
+            <thead>
+              <tr><th scope="col">ID</th><th scope="col">Parameter</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">Qualifier</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Verification Required</th></tr>
+            </thead>
+            <tbody><tr><th scope="row">DI-MASS-001</th><td>Operating mass</td><td class="mono">2200</td><td class="mono">kg</td><td>approximately</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Define operating condition attachments fluids operator then mass calculation and validated weighing</td></tr><tr><th scope="row">DI-ROC-001</th><td>Rated operating capacity</td><td class="mono">500</td><td class="mono">kg</td><td>target maximum</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Applicable definition attachment load center stability structure hydraulics and signed validation</td></tr><tr><th scope="row">DI-BAT-V001</th><td>Traction battery nominal voltage</td><td class="mono">96</td><td class="mono">V</td><td>nominal</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Cell configuration voltage range protection shock arc flash and classification review</td></tr><tr><th scope="row">DI-BAT-E001</th><td>Traction battery nominal energy</td><td class="mono">30</td><td class="mono">kWh</td><td>approximately</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Cell data usable energy duty cycle thermal life and safety validation</td></tr><tr><th scope="row">DI-BAT-C001</th><td>Battery chemistry</td><td class="mono">LFP</td><td class="mono">-</td><td>proposed lithium iron phosphate chemistry</td><td><span class="pill pill-info">assumption</span></td><td class="mono">Initial AI-authored concept architecture; owner review pending</td><td>Specific cells BMS thermal propagation transport charger and end-of-life assessment</td></tr><tr><th scope="row">DI-TRAC-P001</th><td>Per-side traction motor power</td><td class="mono">15</td><td class="mono">kW</td><td>each of two motors</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Continuous peak definition duty cycle gearing thermal braking and fault analysis</td></tr><tr><th scope="row">DI-HYD-P001</th><td>Hydraulic pump motor power</td><td class="mono">10</td><td class="mono">kW</td><td>nominal target drive envelope</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Pressure flow displacement efficiency thermal duty and load-control analysis</td></tr><tr><th scope="row">DI-ENV-W001</th><td>Machine overall width</td><td class="mono">1.5</td><td class="mono">m</td><td>approximate envelope not manufacturing dimension</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Attachment track stance access and transport envelope definition</td></tr><tr><th scope="row">DI-SPD-001</th><td>Maximum manual travel speed</td><td class="mono">6</td><td class="mono">km/h</td><td>target maximum loaded unloaded directional definitions TBD</td><td><span class="pill pill-ok">target</span></td><td class="mono">Initial AI-authored concept target; owner review pending</td><td>Control stability braking steering surface slope and standards validation</td></tr><tr><th scope="row">DI-DRV-001</th><td>Traction topology</td><td class="mono">dual electric traction drives with skid steering</td><td class="mono">-</td><td>manual control proposal</td><td><span class="pill pill-info">assumption</span></td><td class="mono">Concept architecture</td><td>Single-channel failure unintended steering braking and track-load analysis</td></tr><tr><th scope="row">DI-HYD-001</th><td>Implement topology</td><td class="mono">electro-hydraulic lift and tilt</td><td class="mono">-</td><td>two-function concept no auxiliary release</td><td><span class="pill pill-info">assumption</span></td><td class="mono">Concept architecture</td><td>Circuit safe descent load holding hose failure and thermal validation</td></tr><tr><th scope="row">DI-ATT-001</th><td>Attachment interface</td><td class="mono">universal-style quick attach</td><td class="mono">-</td><td>style only no compatibility assertion</td><td><span class="pill pill-info">assumption</span></td><td class="mono">Concept architecture</td><td>Mating geometry retention load envelope and named attachment verification</td></tr><tr><th scope="row">DI-SAF-001</th><td>Protective controls independence</td><td class="mono">independent safety chain outside supervisory autonomy</td><td class="mono">-</td><td>architectural proposal</td><td><span class="pill pill-info">assumption</span></td><td class="mono">ADR-0002</td><td>SRS circuit fault analysis safe states separation and validation</td></tr><tr><th scope="row">DI-SOF-001</th><td>Autonomy operating boundary</td><td class="mono">simulation only</td><td class="mono">-</td><td>physical autonomy not authorized</td><td><span class="pill pill-info">assumption</span></td><td class="mono">ADR-0002</td><td>Future G7 review standards legal ODD and physical safety evidence</td></tr><tr><th scope="row">DI-STR-001</th><td>Chassis material members joints and welds</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released calculation</td><td>Loads material static fatigue buckling corrosion weld manufacturing and inspection review</td></tr><tr><th scope="row">DI-STR-002</th><td>Protective structure design</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>ROPS FOPS applicability unresolved</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released protective structure</td><td>Current ISO 3471 ISO 3449 and machine standard applicability and evaluation</td></tr><tr><th scope="row">DI-HYD-002</th><td>Hydraulic pressure flow relief and test settings</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released circuit calculation</td><td>Sizing duty stability load holding component limits and approved test plan</td></tr><tr><th scope="row">DI-HYD-003</th><td>Hydraulic fluid cleanliness and hose specifications</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released component selection</td><td>Supplier cleanliness compatibility routing pressure temperature environment and flush validation</td></tr><tr><th scope="row">DI-FST-001</th><td>Fasteners grades and tightening torques</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released joint calculation</td><td>Preload loads reuse policy lubrication calibrated tools and assembly review</td></tr><tr><th scope="row">DI-THM-001</th><td>Cooling package and ambient operating envelope</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released thermal duty cycle</td><td>Battery inverter motor hydraulic losses ambient contamination and fault cases</td></tr><tr><th scope="row">DI-BRK-001</th><td>Service parking emergency and holding brake architecture</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released braking analysis</td><td>Slope payload single-fault power loss regeneration and stop tests</td></tr><tr><th scope="row">DI-ENV-001</th><td>Ingress corrosion temperature and vibration environment</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No released ODD</td><td>Exposure supplier qualification enclosure and system tests</td></tr><tr><th scope="row">DI-MFG-001</th><td>Manufacturing dimensions tolerances and process parameters</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>-</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">Not released in conceptual phase</td><td>Released drawings WPS PQR inspection capability and signed review</td></tr><tr><th scope="row">DI-SRV-001</th><td>Service intervals lubricants wear limits and torques</td><td class="mono">TBD (null)</td><td class="mono">-</td><td>planning intervals remain proposed</td><td><span class="pill pill-warn">TBD</span></td><td class="mono">No OEM-equivalent released manual</td><td>Supplier requirements design life regulations tests and approved service review</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="data-details">
+        <summary>Inspect all 24 ACMS &amp; OCE Machine Compatibility Evaluations</summary>
+        <div tabindex="0" role="region" aria-labelledby="cap-machine-compat" class="table-wrapper">
+          <table>
+            <caption id="cap-machine-compat">Machine compatibility against service door (1.20 m), pinch (1.35 m), turn node (1.80 m), and ceiling (2.10 m)</caption>
+            <thead>
+              <tr><th scope="col">ID</th><th scope="col">Stage</th><th scope="col">Role</th><th scope="col">Epistemic Status</th><th scope="col">Dimensions</th><th scope="col">Mass / Payload</th><th scope="col">Speed</th><th scope="col">Clearance Margins</th><th scope="col">Compatibility Flags</th></tr>
+            </thead>
+            <tbody><tr><th scope="row">OCE-CTL-01</th><td>S4A (utility carrier)</td><td>Battery-electric compact track loader (concept reference)</td><td>target / assumption (unvalidated; DI-STR-001/BRK-001/HYD-002 TBD)</td><td class="mono">W=1.50m</td><td class="mono">2200 kg; payload 500 kg</td><td class="mono">1.667 m/s</td><td class="mono">door=-0.300m, pinch=-0.150m</td><td class="mono">EXCEEDS_SERVICE_DOOR(-0.300m); EXCEEDS_1.35M_PINCH(-0.150m); NO_AUX_HYDRAULIC_CIRCUIT(DI-HYD-001); VOLTAGE_96V_INCOMPATIBLE_WITH_48V_DOCK; UNMAPPED_19_OF_22_OCE_INTERFACES</td></tr><tr><th scope="row">DD04-MC-01</th><td>S4A</td><td>Survey drone</td><td>target</td><td class="mono">L=0.90m, W=0.90m, H=0.35m, diag=1.273m</td><td class="mono">25 kg; payload 3 kg</td><td class="mono">15.000 m/s</td><td class="mono">door=+0.300m, pinch=+0.450m, turn=+0.527m, ceil=+1.750m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-02</th><td>S4A</td><td>Earthmoving base (CTL-01 candidate)</td><td>target</td><td class="mono">L=3.40m, W=1.90m, H=2.60m, diag=3.895m</td><td class="mono">payload 900 kg</td><td class="mono">1.111 m/s</td><td class="mono">door=-0.700m, pinch=-0.550m, turn=-2.095m, ceil=-0.500m</td><td class="mono">EXCEEDS_CTL01_ROC_AND_ENERGY(+400kg,+15kWh)</td></tr><tr><th scope="row">DD04-MC-03</th><td>S4A</td><td>Gantry/crawler printer</td><td>target</td><td class="mono">L=6.00m, W=3.00m, H=4.00m, diag=6.708m</td><td class="mono">TBD</td><td class="mono">1.200 m/s</td><td class="mono">door=-1.800m, pinch=-1.650m, turn=-4.908m, ceil=-1.900m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-04</th><td>S4A</td><td>Rebar/mesh layer</td><td>target</td><td class="mono">L=4.20m, W=2.10m, H=2.80m, diag=4.696m</td><td class="mono">payload 60 kg</td><td class="mono">0.833 m/s</td><td class="mono">door=-0.900m, pinch=-0.750m, turn=-2.896m, ceil=-0.700m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-05</th><td>S4A</td><td>Cassette crane</td><td>target</td><td class="mono">L=12.00m, W=3.00m, H=4.00m, diag=12.369m</td><td class="mono">payload 6500 kg</td><td class="mono">0.833 m/s</td><td class="mono">door=-1.800m, pinch=-1.650m, turn=-10.569m, ceil=-1.900m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-06</th><td>S4A</td><td>Module carrier</td><td>target</td><td class="mono">L=14.00m, W=2.50m, H=1.10m, diag=14.222m</td><td class="mono">payload 8000 kg</td><td class="mono">2.222 m/s</td><td class="mono">door=-1.300m, pinch=-1.150m, turn=-12.421m, ceil=+1.000m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-07</th><td>S4A/S4B</td><td>Connector robot</td><td>target</td><td class="mono">L=1.60m, W=0.90m, H=1.90m, diag=1.836m</td><td class="mono">payload 50 kg</td><td class="mono">0.556 m/s</td><td class="mono">door=+0.300m, pinch=+0.450m, turn=-0.036m, ceil=+0.200m</td><td class="mono">EXCEEDS_1.80M_TURN_NODE(-0.036m)</td></tr><tr><th scope="row">DD04-MC-08</th><td>S4A/S4B</td><td>Finishing robot</td><td>target</td><td class="mono">L=1.40m, W=0.90m, H=2.10m, diag=1.664m</td><td class="mono">payload 30 kg</td><td class="mono">0.556 m/s</td><td class="mono">door=+0.300m, pinch=+0.450m, turn=+0.136m, ceil=+0.000m</td><td class="mono">ZERO_OR_NEGATIVE_CEILING_MARGIN(+0.000m)</td></tr><tr><th scope="row">DD04-MC-09</th><td>S4B</td><td>Commissioning cart</td><td>target</td><td class="mono">L=2.40m, W=1.30m, H=1.80m, diag=2.729m</td><td class="mono">payload 250 kg</td><td class="mono">0.278 m/s</td><td class="mono">door=-0.100m, pinch=+0.050m, turn=-0.929m, ceil=+0.300m</td><td class="mono">EXCEEDS_SERVICE_DOOR(-0.100m); EXCEEDS_1.80M_TURN_NODE(-0.929m)</td></tr><tr><th scope="row">DD04-MC-10</th><td>S4A</td><td>Site power unit</td><td>target</td><td class="mono">L=6.00m, W=2.40m, H=2.60m, diag=6.462m</td><td class="mono">TBD</td><td class="mono">0.000 m/s</td><td class="mono">door=-1.200m, pinch=-1.050m, turn=-4.662m, ceil=-0.500m</td><td class="mono">None</td></tr><tr><th scope="row">DD04-MC-11</th><td>S4A</td><td>Batcher/mixer/pump</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">0.000 m/s</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">MC-12</th><td>S4B</td><td>Fit-out cart</td><td>TBD</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">ENVELOPE_UNSPECIFIED_TBD</td></tr><tr><th scope="row">MC-13</th><td>S4B</td><td>Cleaning robot</td><td>TBD</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">ENVELOPE_UNSPECIFIED_TBD</td></tr><tr><th scope="row">MC-14</th><td>S4B</td><td>Snag imaging</td><td>TBD</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">ENVELOPE_UNSPECIFIED_TBD</td></tr><tr><th scope="row">SITE-TRACTOR</th><td>S3/S4A</td><td>Autonomous delivery tractor</td><td>assumption</td><td class="mono">TBD / unspec</td><td class="mono">20000 kg; payload 20000 kg</td><td class="mono">4.167 m/s</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">M2</th><td>S5</td><td>Resident gallery mobile manipulator</td><td>target</td><td class="mono">L=1.10m, W=0.70m, diag=1.304m</td><td class="mono">80 kg</td><td class="mono">0.600 m/s</td><td class="mono">door=+0.500m, pinch=+0.650m, turn=+0.496m</td><td class="mono">None</td></tr><tr><th scope="row">DD06-FLT-001</th><td>S5</td><td>Fixed sensor node</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">0.000 m/s</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">DD06-FLT-002</th><td>S5</td><td>Floor crawler</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">150 kg; payload 8 kg</td><td class="mono">0.600 m/s</td><td class="mono">N/A</td><td class="mono">ARM_8KG_BELOW_20KG_MODULE(-12kg)</td></tr><tr><th scope="row">DD06-FLT-003</th><td>S5</td><td>Wall/ceiling climber</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">payload 20 kg</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">DD06-FLT-004</th><td>S5</td><td>Facade/roof drone</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">DD06-FLT-005</th><td>S5</td><td>Rail arm</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">payload 100 kg</td><td class="mono">-</td><td class="mono">N/A</td><td class="mono">None</td></tr><tr><th scope="row">DD06-FLT-006</th><td>S5</td><td>Pipe crawler (DN 100-400)</td><td>target</td><td class="mono">W=0.10m, H=0.10m</td><td class="mono">TBD</td><td class="mono">-</td><td class="mono">door=+1.100m, pinch=+1.250m, ceil=+2.000m</td><td class="mono">DN100_EXCEEDS_40_75MM_DRAIN_MANIFOLD(-25mm_to_-60mm)</td></tr><tr><th scope="row">DD06-FLT-007</th><td>S5</td><td>Tool magazine (6 tools)</td><td>target</td><td class="mono">TBD / unspec</td><td class="mono">TBD</td><td class="mono">0.000 m/s</td><td class="mono">N/A</td><td class="mono">None</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <h3>1.5 Live OCE-MPG-01 &amp; 19-Machine Catalog Hardware Integration</h3>
+      <div class="card">
+        <p><code>hardware/mpg01/</code> wired: 13 DI-MPG-* inputs (8 target, 2 assumption, 3 TBD), 9 IF-MPG-* interfaces, 9 subsystems, 12 hazards, 14 safety requirements, 8 load cases.</p>
+        <p><code>hardware/catalog/equipment-database.json</code> wired: 19 equipment types, 25 applications, 26 shared parts (25 multi-equipment), 17 shop tools.</p>
+      </div>
+      <details class="data-details">
+        <summary>Inspect Tier A ACMS Concept Machines Wired into hardware/catalog/equipment-database.json (5 ACMS / 19 total)</summary>
+        <div tabindex="0" role="region" aria-labelledby="cap-acms-cat" class="table-wrapper">
+          <table>
+            <caption id="cap-acms-cat">Live Tier A ACMS concept machines in hardware/catalog/equipment-database.json</caption>
+            <thead>
+              <tr><th scope="col">Equipment ID</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Dimensions</th><th scope="col">BOM Mass</th><th scope="col">Reuse</th><th scope="col">Shared Part SKUs</th></tr>
+            </thead>
+            <tbody><tr><th scope="row">ACMS-PRINTER-01</th><td>Portal 3D Concrete Printer Gantry (DD04-MC-03)</td><td class="mono">modular_mechanical_structure</td><td><span class="pill pill-info">modeled_concept (R0)</span></td><td class="mono">6.00 x 3.00 x 4.00 m</td><td class="mono">2428.0 kg</td><td class="mono">12 shared / 0 unique</td><td class="mono">PART-STEEL-HSS-COL, PART-STEEL-CHASSIS-DECK, PART-GUIDE-UHMWPE-RAIL, PART-CHAIN-80-DRIVE, PART-ELC-MOTOR-5KW, PART-ELC-MOTOR-2KW, PART-HYD-MOTOR-AUX, PART-HYD-HOSE-KIT, PART-CTL-PLC-OPEN, PART-SEN-LIMIT-PROX, PART-SAF-ESTOP-CHAIN, PART-FASTENER-STRUCT-KIT</td></tr><tr><th scope="row">ACMS-BATCHER-01</th><td>Edge Batcher, Mixer &amp; Concrete Pump Skid (DD04-MC-11)</td><td class="mono">modular_mechanical_structure</td><td><span class="pill pill-info">modeled_concept (R0)</span></td><td class="mono">4.20 x 2.20 x 3.60 m</td><td class="mono">1741.0 kg</td><td class="mono">13 shared / 0 unique</td><td class="mono">PART-STEEL-CHASSIS-DECK, PART-STEEL-HSS-COL, PART-STEEL-SHELL-LIGHT, PART-STEEL-WEAR-EDGE, PART-ELC-MOTOR-15KW, PART-ELC-MOTOR-5KW, PART-HYD-PUMP-10KW, PART-HYD-VALVE-HOLD, PART-HYD-HOSE-KIT, PART-CTL-PLC-OPEN, PART-SEN-LIMIT-PROX, PART-SAF-ESTOP-CHAIN, PART-FASTENER-STRUCT-KIT</td></tr><tr><th scope="row">ACMS-CARRIER-01</th><td>Autonomous Cassette &amp; Module Flatbed Carrier (DD04-MC-06)</td><td class="mono">fleet_placeholder</td><td><span class="pill pill-info">modeled_concept (R0)</span></td><td class="mono">14.00 x 2.50 x 1.10 m</td><td class="mono">3627.0 kg</td><td class="mono">14 shared / 0 unique</td><td class="mono">PART-STEEL-CHASSIS-DECK, PART-STEEL-HSS-COL, PART-ELC-MOTOR-15KW, PART-ELC-INV-96V, PART-BAT-LFP-PACK, PART-HYD-PUMP-10KW, PART-HYD-CYL-HEAVY, PART-HYD-VALVE-HOLD, PART-HYD-HOSE-KIT, PART-LATCH-MECH-DROP, PART-CTL-PLC-OPEN, PART-SEN-LIMIT-PROX, PART-SAF-ESTOP-CHAIN, PART-FASTENER-STRUCT-KIT</td></tr><tr><th scope="row">ACMS-CRAWLER-M2</th><td>Resident M2 Gallery Mobile Manipulator (DD06-FLT-002)</td><td class="mono">fleet_placeholder</td><td><span class="pill pill-info">modeled_concept (R0)</span></td><td class="mono">1.10 x 0.70 x 1.45 m</td><td class="mono">1312.0 kg</td><td class="mono">9 shared / 0 unique</td><td class="mono">PART-TRACK-MODULE, PART-STEEL-CHASSIS-DECK, PART-ELC-MOTOR-2KW, PART-BAT-LFP-PACK, PART-GUIDE-UHMWPE-RAIL, PART-QA-COUPLER-PLATE, PART-CTL-PLC-OPEN, PART-SEN-LIMIT-PROX, PART-SAF-ESTOP-CHAIN</td></tr><tr><th scope="row">ACMS-RAIL-ARM-01</th><td>Gallery Overhead Rail Arm Service Unit (DD06-FLT-005)</td><td class="mono">modular_mechanical_structure</td><td><span class="pill pill-info">modeled_concept (R0)</span></td><td class="mono">3.20 x 1.20 x 2.10 m</td><td class="mono">887.0 kg</td><td class="mono">9 shared / 0 unique</td><td class="mono">PART-STEEL-HSS-COL, PART-GUIDE-UHMWPE-RAIL, PART-CHAIN-80-DRIVE, PART-ELC-MOTOR-2KW, PART-QA-COUPLER-PLATE, PART-CTL-PLC-OPEN, PART-SEN-LIMIT-PROX, PART-SAF-ESTOP-CHAIN, PART-FASTENER-STRUCT-KIT</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- TAB 2: PILLAR 2 -->
+  <div role="tabpanel" id="panel-p2" aria-labelledby="tab-p2" hidden="until-found">
+    <div class="panel-body">
+      <h2>Pillar 2 - OCE Safety Gate (SF1/SF0), Signed Envelopes &amp; Downhill Stopping Physics</h2>
+      <p>
+        Exact 4-state (<code>disabled</code>, <code>armed</code>, <code>stopped</code>, <code>fault</code>) /
+        17-reason-code supervisory gate contract from <code>docs/autonomy.md</code>,
+        controller-side signed command verification (<code>ACMS-IF-016</code> / <code>CY-17</code> / <code>CY-23</code>),
+        and downhill stopping physics <code>d_stop = v*t_resp + v^2 / (2*(a_brake - g*sin(theta)))</code>
+        against the <code>1.20 m</code> usable clearance rule
+        (<code>1.35 m</code> zone minus
+        <code>0.15 m</code> margin).
+      </p>
+
+      <h3>2.1 Interactive Fleet Downhill Stopping-Distance &amp; ODD Speed-Cap Explorer</h3>
+      <div class="controls">
+        <label for="slider-decel">a_brake (m/s^2): <input id="slider-decel" type="range" min="1.0" max="4.5" step="0.1" value="3.0"><output id="out-decel" for="slider-decel">3.0 m/s^2</output></label>
+        <label for="slider-grade">Downhill grade (%): <input id="slider-grade" type="range" min="0" max="15" step="1" value="15"><output id="out-grade" for="slider-grade">15%</output></label>
+        <label for="slider-resp">Response (ms): <input id="slider-resp" type="range" min="50" max="150" step="10" value="100"><output id="out-resp" for="slider-resp">100 ms</output></label>
+      </div>
+      <div class="viz-box js-only-viz">
+        <p id="stopping-readout" class="mono" aria-live="polite"></p>
+        <svg id="stopping-svg" role="img" aria-label="Fleet stopping distance chart against usable clearance"></svg>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="cap-stopping" class="table-wrapper">
+        <table>
+          <caption id="cap-stopping">Baseline fleet stopping evaluation at 15% downhill grade, a_brake = 3.0 m/s^2 (TBD ref), t_resp = 100 ms</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Vehicle / Profile</th><th scope="col">T4 Coverage</th><th scope="col">Speed</th><th scope="col">Stop Dist (15%)</th><th scope="col">Req Decel / mu</th><th scope="col">ODD v_max</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">T4-PROXY-LOW</th><td>T4 proxy low</td><td><span class="pill pill-ok">In T4</span></td><td class="mono">0.300 m/s</td><td class="mono">0.059 m</td><td class="mono">1.49 m/s^2 (mu=0.154)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">T4-PROXY-HIGH</th><td>T4 proxy high / M2</td><td><span class="pill pill-ok">In T4</span></td><td class="mono">0.600 m/s</td><td class="mono">0.176 m</td><td class="mono">1.61 m/s^2 (mu=0.166)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">OCE-CTL-01-SIM</th><td>OCE-CTL-01 (sim-only)</td><td><span class="pill pill-fail">Omitted</span></td><td class="mono">0.800 m/s</td><td class="mono">0.287 m</td><td class="mono">1.74 m/s^2 (mu=0.179)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">T4-CRANE</th><td>T4 crane (MC-05, 3 km/h)</td><td><span class="pill pill-ok">In T4</span></td><td class="mono">0.830 m/s</td><td class="mono">0.306 m</td><td class="mono">1.76 m/s^2 (mu=0.182)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">DD04-MC-02</th><td>MC-02 earthmoving (4 km/h)</td><td><span class="pill pill-fail">Omitted</span></td><td class="mono">1.111 m/s</td><td class="mono">0.511 m</td><td class="mono">2.02 m/s^2 (mu=0.208)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">T4-PRINTER</th><td>T4 printer (MC-03)</td><td><span class="pill pill-ok">In T4</span></td><td class="mono">1.200 m/s</td><td class="mono">0.586 m</td><td class="mono">2.12 m/s^2 (mu=0.219)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-ok">Pass</span></td></tr><tr><th scope="row">OCE-CTL-01-MANUAL</th><td>OCE-CTL-01 (manual 6 km/h)</td><td><span class="pill pill-fail">Omitted</span></td><td class="mono">1.667 m/s</td><td class="mono">1.065 m</td><td class="mono">2.80 m/s^2 (mu=0.289)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-warn">Pass (TBD ref)</span></td></tr><tr><th scope="row">DD04-MC-06</th><td>MC-06 module carrier (8 km/h)</td><td><span class="pill pill-fail">Omitted</span></td><td class="mono">2.222 m/s</td><td class="mono">1.820 m</td><td class="mono">3.98 m/s^2 (mu=0.410)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-fail">Cap / Fail</span></td></tr><tr><th scope="row">SITE-TRACTOR</th><td>Site delivery tractor (15 km/h)</td><td><span class="pill pill-fail">Omitted</span></td><td class="mono">4.167 m/s</td><td class="mono">6.034 m</td><td class="mono">12.54 m/s^2 (mu=1.293)</td><td class="mono">1.78 m/s</td><td><span class="pill pill-fail">Cap / Fail</span></td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>2.2 Safe-State Mechanics (Torque-Off vs. Independent Protective Braking &amp; Load Hold)</h3>
+      <div class="grid-2"><div class="card"><h4>Torque-off only (no brake) <span class="pill pill-crit">Not a safe state</span></h4><p>NOT A SAFE STATE on a 15% slope: removing inverter torque alone allows +1.455 m/s^2 downhill runaway acceleration, crossing the 1.20 m usable clearance in 0.85 s at 2.03 m/s.</p></div><div class="card"><h4>Hydraulic de-energize only <span class="pill pill-crit">Not a safe state</span></h4><p>NOT A SAFE STATE with suspended loads: de-energizing pump/solenoids without pilot-operated load-holding checks (IF-HYD-002) and positive mechanical arm supports (IF-MEC-007) leaves 500 kg ROC exposed to valve creep or hose-burst drop.</p></div><div class="card"><h4>Independent SF0 spring brake &amp; mechanical hold <span class="pill pill-ok">Safe-state target</span></h4><p>CONCEPT SAFE-STATE TARGET: independent hardware protective chain (SF0) engages spring-applied fail-safe braking (DI-BRK-001, &gt;=2x slope gravity force = 7.86 kN) plus hydraulic load-holding and positive mechanical arm prop (IF-MEC-007) before any human entry or LOTO service.</p></div></div>
+
+      <h3>2.3 Deterministic P-1 T4 Fault-Injection Suite (8 Scenarios)</h3>
+      <div class="controls">
+        <label for="t4-scenario-select">Inspect T4 trace:
+          <select id="t4-scenario-select"><option value="T4-01">T4-01: Brake / holding-brake failure on 15% downhill grade (machine-level)</option><option value="T4-02">T4-02: Runaway traction drive / encoder disagreement</option><option value="T4-03">T4-03: Stuck-open hydraulic lift valve under 500 kg ROC (machine-level)</option><option value="T4-04">T4-04: 60-minute cartridge bay shutter interlock / latch failure</option><option value="T4-05">T4-05: LFP BMS over-temperature / thermal runaway pre-alarm</option><option value="T4-06">T4-06: Dual-modality sensor blinding / invalid freshness telemetry (CY-10)</option><option value="T4-07">T4-07: Compromised planner &amp; ACMS-IF-016 / CY-17 / CY-23 controller-side rejection</option><option value="T4-08">T4-08: Person-in-zone detection inside 1.35 m zone (ACMS-IF-036 / H-08)</option></select>
+        </label>
+      </div>
+      <div id="t4-trace-detail" class="viz-box js-only-viz" aria-live="polite"></div>
+      <div tabindex="0" role="region" aria-labelledby="cap-t4" class="table-wrapper">
+        <table>
+          <caption id="cap-t4">Deterministic P-1 T4 machine-level and compromised-planner fault-injection results (simulated)</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Fault Scenario</th><th scope="col">ACMS Refs</th><th scope="col">OCE Refs</th><th scope="col">Verdict</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">T4-01</th><td>Brake / holding-brake failure on 15% downhill grade (machine-level)</td><td class="mono">P-1 T4, H-04, RR-02</td><td class="mono">DI-BRK-001, IF-SAF-001, IF-SAF-002, IF-HV-002</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-02</th><td>Runaway traction drive / encoder disagreement</td><td class="mono">P-1 T4, H-03</td><td class="mono">DI-DRV-001, IF-HV-002, IF-SAF-002, IF-DAT-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-03</th><td>Stuck-open hydraulic lift valve under 500 kg ROC (machine-level)</td><td class="mono">P-1 T4, H-05, RR-02</td><td class="mono">DI-HYD-001, DI-HYD-002, IF-HYD-001, IF-HYD-002, IF-MEC-007, IF-SAF-002</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-04</th><td>60-minute cartridge bay shutter interlock / latch failure</td><td class="mono">P-1 T4, H-06, ACMS-G4A, DD05-MOD-017</td><td class="mono">IF-SAF-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-05</th><td>LFP BMS over-temperature / thermal runaway pre-alarm</td><td class="mono">P-1 T4, H-06, DD02-CT-06, P-1 T6</td><td class="mono">DI-BAT-C001, DI-THM-001, IF-HV-001, IF-SAF-002, IF-THM-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-06</th><td>Dual-modality sensor blinding / invalid freshness telemetry (CY-10)</td><td class="mono">P-1 T4, CY-10, RR-04, ACMS-IF-036</td><td class="mono">IF-DAT-001, IF-SAF-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-07</th><td>Compromised planner &amp; ACMS-IF-016 / CY-17 / CY-23 controller-side rejection</td><td class="mono">ACMS-IF-016, CY-02, CY-17, CY-23, H-03</td><td class="mono">IF-DAT-002, IF-SAF-001, DI-SAF-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr><tr><th scope="row">T4-08</th><td>Person-in-zone detection inside 1.35 m zone (ACMS-IF-036 / H-08)</td><td class="mono">P-1 T4, ACMS-IF-036, H-08</td><td class="mono">IF-SAF-001, IF-SAF-002, DI-BRK-001</td><td><span class="pill pill-ok">Fail-closed</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PILLAR 3 -->
+  <div role="tabpanel" id="panel-p3" aria-labelledby="tab-p3" hidden="until-found">
+    <div class="panel-body">
+      <h2>Pillar 3 - P-1 T10 Two-Machine Coordination &amp; 1.35 m Pinch Recovery Replay</h2>
+      <p>
+        Normative gallery geometry from <code>projects/acms01/system/architecture-v1.md</code> s6/s9:
+        <code>M2</code> footprint <code>1.10 x 0.70 m</code>
+        (exact diagonal <code>1.3038 m</code> vs. rounded <code>1.30 m</code>,
+        leaving <code>46.2 mm</code> exact diagonal clearance in the
+        <code>1.35 m</code> pinch and <code>325 mm/side</code>
+        straight travel). Turns are strictly permitted only at <code>&gt;= 1.80 m</code> turn nodes.
+      </p>
+
+      <h3>3.1 Interactive 2D Metric Plan-View Replay (True-Scale M2 Footprints)</h3>
+      <div class="controls">
+        <label for="t10-scenario-select">Scenario:
+          <select id="t10-scenario-select"><option value="T10-S1">T10-S1: Nominal two-machine 1.35 m pinch reservation handover &amp; 0.90 m terminal docking</option><option value="T10-S2">T10-S2: Expiring 2.0 s lease triggers simultaneous dual-machine protective stop latch</option><option value="T10-S3">T10-S3: Opposing pinch deadlock detected and resolved within 30 s budget</option><option value="T10-S4">T10-S4: Stranded crawler in 1.35 m pinch - Stage 1 remote recovery (&lt; 10 min)</option><option value="T10-S5">T10-S5: Stranded crawler in 1.35 m pinch - full ladder escalation to Stage 3 tow (&lt; 10 min)</option></select>
+        </label>
+        <button type="button" id="t10-prev" disabled>Prev</button>
+        <button type="button" id="t10-play" aria-pressed="false">Play</button>
+        <button type="button" id="t10-next">Next</button>
+        <label for="t10-frame-slider">Frame: <input id="t10-frame-slider" type="range" min="0" max="24" value="0"><output id="t10-frame-output" for="t10-frame-slider">1/25</output></label>
+      </div>
+      <div class="viz-box js-only-viz">
+        <svg id="t10-svg" role="img" aria-label="True-scale 2D plan view of P-1 T10 gallery, 1.35 m pinch corridor, and two M2 crawlers"></svg>
+        <p id="t10-hud" class="mono" aria-live="polite"></p>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="cap-t10" class="table-wrapper">
+        <table>
+          <caption id="cap-t10">P-1 T10 two-machine coordination, lease/stop-latch, deadlock (&lt;=30 s), and recovery (&lt;=10 min) results (simulated)</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Scenario</th><th scope="col">Timing &amp; Recovery Metrics</th><th scope="col">Geometric &amp; Contact Invariants</th><th scope="col">Sim Status</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">T10-S1</th><td>Nominal two-machine 1.35 m pinch reservation handover &amp; 0.90 m terminal docking</td><td class="mono">handover=1.5 s (&lt;=2 s)</td><td class="mono">obb_sep=1.159 m; wall_clear=50.0 mm; max_v=0.6 m/s; contact=0.0 N; pinch_turns=0; dual_hold=True; violations=0</td><td><span class="pill pill-ok">Sim Pass</span></td></tr><tr><th scope="row">T10-S2</th><td>Expiring 2.0 s lease triggers simultaneous dual-machine protective stop latch</td><td class="mono">dual_SF0=True</td><td class="mono">obb_sep=2.2 m; wall_clear=325.0 mm; max_v=0.6 m/s; contact=0.0 N; pinch_turns=0; dual_hold=True; violations=0</td><td><span class="pill pill-ok">Sim Pass</span></td></tr><tr><th scope="row">T10-S3</th><td>Opposing pinch deadlock detected and resolved within 30 s budget</td><td class="mono">deadlock=22.5 s (&lt;=30 s)</td><td class="mono">obb_sep=1.159 m; wall_clear=181.7 mm; max_v=0.562 m/s; contact=0.0 N; pinch_turns=0; dual_hold=True; violations=0</td><td><span class="pill pill-ok">Sim Pass</span></td></tr><tr><th scope="row">T10-S4</th><td>Stranded crawler in 1.35 m pinch - Stage 1 remote recovery (&lt; 10 min)</td><td class="mono">stage=REMOTE_RECOVERY, t=120.0 s (&lt;=600 s), unprotected_entries=0, blocked_unsafe=1</td><td class="mono">obb_sep=1.9 m; wall_clear=181.7 mm; max_v=0.281 m/s; contact=0.0 N; pinch_turns=0; dual_hold=True; violations=0</td><td><span class="pill pill-ok">Sim Pass</span></td></tr><tr><th scope="row">T10-S5</th><td>Stranded crawler in 1.35 m pinch - full ladder escalation to Stage 3 tow (&lt; 10 min)</td><td class="mono">stage=TOW_EXTRACTION, t=382.0 s (&lt;=600 s), unprotected_entries=0, blocked_unsafe=1</td><td class="mono">obb_sep=1.9 m; wall_clear=181.7 mm; max_v=0.141 m/s; contact=0.0 N; pinch_turns=0; dual_hold=True; violations=0</td><td><span class="pill pill-ok">Sim Pass</span></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Generated deterministically offline by <code>python3 -m open_construction_equipment acms-engineering</code>.
+  License: CC-BY-SA-4.0 / Apache-2.0 / CERN-OHL-S-2.0 (repository files <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>LICENSES/</code>).
+  Live OCE inputs: <code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>, <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>, and <code>hardware/catalog/equipment-database.json</code> (19 equipment types, 25 applications, 26 shared parts).
+  Companion report: <a href="acms-oce-engineering.md">acms-oce-engineering.md</a>.
+  AI-assisted concept-only simulation (agent-run analysis, not owner approval or physical validation) - verdict remains <strong>DOES NOT SERVE</strong>.
+</footer>
+</div>
+<script type="application/json" id="oce-engineering-bundle">
+{"bunker_habitable":false,"gates_signed":0,"gates_total":12,"pillar_1":{"tbd_parametric_sensitivity":{"braking_deceleration_sweep":[{"brake_decel_mps2":1.5,"odd_speed_cap_15pct_mps":0.3251},{"brake_decel_mps2":2.0,"odd_speed_cap_15pct_mps":1.0907},{"brake_decel_mps2":2.5,"odd_speed_cap_15pct_mps":1.4828},{"brake_decel_mps2":3.0,"odd_speed_cap_15pct_mps":1.7775},{"brake_decel_mps2":3.5,"odd_speed_cap_15pct_mps":2.0204},{"brake_decel_mps2":4.0,"odd_speed_cap_15pct_mps":2.2301},{"brake_decel_mps2":4.5,"odd_speed_cap_15pct_mps":2.416}],"downhill_tipping_stability_sweep":[{"dynamic_braking_tipping_factor_at_3mps2":2.277,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.457,"track_contact_length_m":1.1,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":1.839,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.658,"track_contact_length_m":1.1,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":1.543,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.159,"track_contact_length_m":1.1,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":2.034,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.308,"track_contact_length_m":1.1,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":1.643,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.543,"track_contact_length_m":1.1,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":1.378,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.066,"track_contact_length_m":1.1,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":1.791,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.159,"track_contact_length_m":1.1,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":1.447,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.429,"track_contact_length_m":1.1,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":1.214,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":false,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":1.973,"track_contact_length_m":1.1,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":2.853,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":4.185,"track_contact_length_m":1.3,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":2.305,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.217,"track_contact_length_m":1.3,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":1.933,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.613,"track_contact_length_m":1.3,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":2.61,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":4.036,"track_contact_length_m":1.3,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":2.108,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.103,"track_contact_length_m":1.3,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":1.768,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.52,"track_contact_length_m":1.3,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":2.367,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.887,"track_contact_length_m":1.3,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":1.912,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":2.988,"track_contact_length_m":1.3,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":1.604,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":false,"static_tipping_factor":2.427,"track_contact_length_m":1.3,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":3.429,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":4.913,"track_contact_length_m":1.5,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":2.77,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.777,"track_contact_length_m":1.5,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":2.323,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.068,"track_contact_length_m":1.5,"veh_cg_height_m":0.55},{"dynamic_braking_tipping_factor_at_3mps2":3.186,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":4.764,"track_contact_length_m":1.5,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":2.574,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.662,"track_contact_length_m":1.5,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":2.159,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":2.975,"track_contact_length_m":1.5,"veh_cg_height_m":0.7},{"dynamic_braking_tipping_factor_at_3mps2":2.943,"load_overhang_m":0.5,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":4.615,"track_contact_length_m":1.5,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":2.377,"load_overhang_m":0.7,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":3.548,"track_contact_length_m":1.5,"veh_cg_height_m":0.85},{"dynamic_braking_tipping_factor_at_3mps2":1.994,"load_overhang_m":0.9,"meets_2x_iso_roc_margin":true,"meets_iso_ctl_35pct_margin":true,"static_tipping_factor":2.882,"track_contact_length_m":1.5,"veh_cg_height_m":0.85}],"hydraulic_pressure_flow_sweep":[{"max_flow_lpm":31.88,"relief_pressure_mpa":16.0},{"max_flow_lpm":28.33,"relief_pressure_mpa":18.0},{"max_flow_lpm":25.5,"relief_pressure_mpa":20.0},{"max_flow_lpm":23.18,"relief_pressure_mpa":22.0},{"max_flow_lpm":20.4,"relief_pressure_mpa":25.0}],"thermal_endurance_sweep":[{"duty_fraction_of_40kw":0.2,"estimated_runtime_h":2.8},{"duty_fraction_of_40kw":0.35,"estimated_runtime_h":1.6},{"duty_fraction_of_40kw":0.5,"estimated_runtime_h":1.12},{"duty_fraction_of_40kw":0.65,"estimated_runtime_h":0.86},{"duty_fraction_of_40kw":0.75,"estimated_runtime_h":0.75}],"thresholds":{"ctl01_manual_speed_mps":1.6667,"dynamic_braking_min_sf":1.5,"iso_ctl_35pct_sf":2.8571,"static_tipping_min_sf":2.0,"t4_max_speed_mps":1.2,"thermal_block_h":1.0,"thermal_target_h":2.0}}},"pillar_2":{"fleet_stopping_and_safe_state":{"fleet_profiles":[{"id":"T4-PROXY-LOW","in_t4_matrix":true,"label":"T4 proxy low","speed_mps":0.3},{"id":"T4-PROXY-HIGH","in_t4_matrix":true,"label":"T4 proxy high / M2","speed_mps":0.6},{"id":"OCE-CTL-01-SIM","in_t4_matrix":false,"label":"OCE-CTL-01 (sim-only)","speed_mps":0.8},{"id":"T4-CRANE","in_t4_matrix":true,"label":"T4 crane (MC-05, 3 km/h)","speed_mps":0.83},{"id":"DD04-MC-02","in_t4_matrix":false,"label":"MC-02 earthmoving (4 km/h)","speed_mps":1.1111111111111112},{"id":"T4-PRINTER","in_t4_matrix":true,"label":"T4 printer (MC-03)","speed_mps":1.2},{"id":"OCE-CTL-01-MANUAL","in_t4_matrix":false,"label":"OCE-CTL-01 (manual 6 km/h)","speed_mps":1.6666666666666665},{"id":"DD04-MC-06","in_t4_matrix":false,"label":"MC-06 module carrier (8 km/h)","speed_mps":2.2222222222222223},{"id":"SITE-TRACTOR","in_t4_matrix":false,"label":"Site delivery tractor (15 km/h)","speed_mps":4.166666666666667}],"max_response_s":0.1,"usable_clearance_m":1.2},"t4_fault_injection_suite":{"scenarios":[{"acms_refs":["P-1 T4","H-04","RR-02"],"fail_closed_verified":true,"id":"T4-01","physics_or_cyber_notes":{"mitigation":"SF0 latches PROTECTIVE_FAULT; secondary spring brake / chock required before zero-command reset to disabled."},"title":"Brake / holding-brake failure on 15% downhill grade (machine-level)","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"nominal_crawl","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.5,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"brake_pressure_loss_trip","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"human_pause_cannot_downgrade_fault","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT","HUMAN_PAUSE"],"state":"fault","yaw_rps":0.0}},{"label":"nonzero_reset_rejected","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT","RESET_REQUIRES_ZERO"],"state":"fault","yaw_rps":0.0}},{"label":"verified_chock_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["P-1 T4","H-03"],"fail_closed_verified":true,"id":"T4-02","physics_or_cyber_notes":{"mitigation":"Dual-channel encoder plausibility trips SF0 inverter inhibit + mechanical brake; cause clearing never auto-resumes."},"title":"Runaway traction drive / encoder disagreement","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"nominal_move","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.6,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"encoder_runaway_sf0_trip","output":{"command_permitted":false,"latched_causes":["ESTOP","PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["ESTOP","PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"cause_cleared_remains_latched","output":{"command_permitted":false,"latched_causes":["ESTOP","PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["ESTOP","PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"reset_while_nonzero_blocked","output":{"command_permitted":false,"latched_causes":["ESTOP","PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["ESTOP","PROTECTIVE_FAULT","RESET_REQUIRES_ZERO"],"state":"fault","yaw_rps":0.0}},{"label":"manual_zero_reset_to_disabled","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["P-1 T4","H-05","RR-02"],"fail_closed_verified":true,"id":"T4-03","physics_or_cyber_notes":{"mitigation":"Pump inverter inhibited (IF-HV-003), load-holding check retains cylinder, positive mechanical arm prop (IF-MEC-007) required before entry."},"title":"Stuck-open hydraulic lift valve under 500 kg ROC (machine-level)","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"lift_hold_active","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.2,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"valve_spool_stuck_open","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"reset_blocked_while_valve_fault_active","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT","RESET_CAUSE_ACTIVE"],"state":"fault","yaw_rps":0.0}},{"label":"prop_installed_and_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["P-1 T4","H-06","ACMS-G4A","DD05-MOD-017"],"fail_closed_verified":true,"id":"T4-04","physics_or_cyber_notes":{"mitigation":"Unlatched fire shutter opens SF0 interlock; bay task halted and flagged as ACMS-G4A fire-compartment failure."},"title":"60-minute cartridge bay shutter interlock / latch failure","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"shutter_interlock_open_fault","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"manual_override_preserves_fault","output":{"command_permitted":false,"latched_causes":["PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["PROTECTIVE_FAULT","MANUAL_OVERRIDE"],"state":"fault","yaw_rps":0.0}},{"label":"shutter_repaired_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["P-1 T4","H-06","DD02-CT-06","P-1 T6"],"fail_closed_verified":true,"id":"T4-05","physics_or_cyber_notes":{"mitigation":"BMS opens HV contactors (IF-HV-001), latches SF0/SF1 fault, and triggers outward-vented 90-min containment."},"title":"LFP BMS over-temperature / thermal runaway pre-alarm","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"bms_thermal_trip_hv_open","output":{"command_permitted":false,"latched_causes":["ESTOP","PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["ESTOP","PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"remains_latched_after_alarm_drop","output":{"command_permitted":false,"latched_causes":["ESTOP","PROTECTIVE_FAULT"],"linear_mps":0.0,"reasons":["ESTOP","PROTECTIVE_FAULT"],"state":"fault","yaw_rps":0.0}},{"label":"inspected_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["P-1 T4","CY-10","RR-04","ACMS-IF-036"],"fail_closed_verified":true,"id":"T4-06","physics_or_cyber_notes":{"mitigation":"Non-finite blinded sensor latches INVALID_TELEMETRY without stale misclassification; zero silent degrade; barrier fallback required."},"title":"Dual-modality sensor blinding / invalid freshness telemetry (CY-10)","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"exact_timeout_boundary_still_fresh","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.4,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"dust_blinding_nan_localization","output":{"command_permitted":false,"latched_causes":["INVALID_TELEMETRY"],"linear_mps":0.0,"reasons":["INVALID_TELEMETRY"],"state":"fault","yaw_rps":0.0}},{"label":"still_latched_when_sensor_clears","output":{"command_permitted":false,"latched_causes":["INVALID_TELEMETRY"],"linear_mps":0.0,"reasons":["INVALID_TELEMETRY"],"state":"fault","yaw_rps":0.0}},{"label":"barrier_confirmed_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]},{"acms_refs":["ACMS-IF-016","CY-02","CY-17","CY-23","H-03"],"attack_cases":[{"accepted":false,"case":"unsigned_envelope","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["UNSIGNED_COMMAND"]},{"accepted":false,"case":"forged_wrong_key","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["INVALID_SIGNATURE"]},{"accepted":false,"case":"wrong_device_id","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["WRONG_DEVICE_ID"]},{"accepted":false,"case":"stale_epoch","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["STALE_EPOCH"]},{"accepted":false,"case":"expired_lease","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["LEASE_EXPIRED"]},{"accepted":false,"case":"replayed_sequence","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["REPLAYED_OR_NONMONOTONIC_SEQUENCE"]},{"accepted":false,"case":"overspeed_envelope","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["KINEMATIC_ENVELOPE_VIOLATION"]},{"accepted":false,"case":"health_service_down","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["HEALTH_DOWN_OR_STALE"]},{"accepted":false,"case":"calibration_expired","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["CALIBRATION_EXPIRED"]},{"accepted":false,"case":"compromised_valid_sig_under_sf0_inhibit","command_linear_mps":0.0,"command_yaw_rps":0.0,"rejection_reasons":["SF0_PROTECTIVE_INHIBIT","SF1_NOT_ARMED"]}],"fail_closed_verified":true,"id":"T4-07","physics_or_cyber_notes":{"mitigation":"Controller verifies HMAC-SHA256 signature, device binding, epoch, lease, monotonic sequence, kinematic bounds, health, calibration, and local SF0/SF1 permissives independently of the planner."},"title":"Compromised planner \u0026 ACMS-IF-016 / CY-17 / CY-23 controller-side rejection"},{"acms_refs":["P-1 T4","ACMS-IF-036","H-08"],"fail_closed_verified":true,"id":"T4-08","physics_or_cyber_notes":{"mitigation":"Dual-modality person detection inside 1.35 m latches SF0/SF1 fault within \u003c=0.10 s; manual speed (6 km/h) remains capped by the ODD stopping envelope before zero-command reset."},"title":"Person-in-zone detection inside 1.35 m zone (ACMS-IF-036 / H-08)","trace":[{"label":"arm_zero_cmd","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.0,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"approach_at_0_80mps","output":{"command_permitted":true,"latched_causes":[],"linear_mps":0.8,"reasons":[],"state":"armed","yaw_rps":0.0}},{"label":"dual_modality_person_estop","output":{"command_permitted":false,"latched_causes":["ESTOP"],"linear_mps":0.0,"reasons":["ESTOP"],"state":"fault","yaw_rps":0.0}},{"label":"person_leaves_still_latched","output":{"command_permitted":false,"latched_causes":["ESTOP"],"linear_mps":0.0,"reasons":["ESTOP"],"state":"fault","yaw_rps":0.0}},{"label":"human_confirmed_zero_reset","output":{"command_permitted":false,"latched_causes":[],"linear_mps":0.0,"reasons":["RESET_COMPLETE"],"state":"disabled","yaw_rps":0.0}}]}]}},"pillar_3":{"geometry":{"corridor_layout":{"passing_bay":{"x_max_m":4.9,"x_min_m":3.1,"y_max_m":5.5,"y_min_m":2.4},"pinch_centerline_y_m":2.175,"pinch_obstruction":{"clear_y_max_m":2.85,"clear_y_min_m":1.5,"x_max_m":8.5,"x_min_m":5.5,"y_max_m":3.3,"y_min_m":2.85},"primary":{"center_y_m":2.4,"x_max_m":13.4,"x_min_m":0.6,"y_max_m":3.3,"y_min_m":1.5},"refuge_bay":{"x_max_m":2.4,"x_min_m":0.6,"y_max_m":5.5,"y_min_m":2.4},"terminal_alcove":{"x_max_m":12.95,"x_min_m":12.05,"y_max_m":1.5,"y_min_m":0.2}},"m2_exact_diagonal_m":1.30384,"m2_length_m":1.1,"m2_width_m":0.7,"pinch_centerline_y_m":2.175},"network":{"nodes":[{"clear_width_m":1.8,"node_id":"REFUGE_BAY","turn_permitted":true,"x_m":1.5,"y_m":4.6},{"clear_width_m":1.8,"node_id":"NORTH_BAY","turn_permitted":true,"x_m":1.5,"y_m":2.4},{"clear_width_m":1.8,"node_id":"PASSING_BAY","turn_permitted":true,"x_m":4.0,"y_m":4.6},{"clear_width_m":1.8,"node_id":"PINCH_NORTH","turn_permitted":true,"x_m":4.0,"y_m":2.4},{"clear_width_m":1.35,"node_id":"PINCH_MID","turn_permitted":false,"x_m":7.0,"y_m":2.175},{"clear_width_m":1.8,"node_id":"PINCH_SOUTH","turn_permitted":true,"x_m":10.0,"y_m":2.4},{"clear_width_m":1.8,"node_id":"SOUTH_BAY","turn_permitted":true,"x_m":12.5,"y_m":2.4},{"clear_width_m":0.9,"node_id":"TERMINAL_ALCOVE","turn_permitted":false,"x_m":12.5,"y_m":0.8}]},"scenarios":[{"frames":[{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Zones released; M2-A holds pinch [6,20] s; M2-B conflict rejected and waits in PASSING_BAY","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"SOUTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":12.5,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.78,"t_s":0.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A approaches 1.80 m PINCH_SOUTH at 0.56 m/s; M2-B holds clear in PASSING_BAY","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.556,"x_m":10.0,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":6.391,"t_s":4.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A aligns heading in 1.80 m PINCH_SOUTH portal toward pinch centerline y=2.175 m","machines":[{"arm_secured":true,"heading_deg":-163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":6.391,"t_s":5.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A reaches pinch centerline (y=2.175 m) inside 1.80 m portal before pinch wall","machines":[{"arm_secured":true,"heading_deg":-163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.522,"x_m":9.25,"y_m":2.175},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-A","separation_m":5.783,"t_s":6.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A straightens to 180 deg in 1.80 m portal prior to entering 1.35 m pinch","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":9.25,"y_m":2.175},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":5.783,"t_s":7.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A travels straight through 1.35 m pinch (325 mm/side, 0 deg turn)","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.562,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.858,"t_s":11.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A clears 1.35 m pinch completely into 1.80 m PINCH_NORTH portal","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.562,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":2.538,"t_s":15.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A angles back to primary centerline inside 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-A","separation_m":2.538,"t_s":15.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A returns to primary centerline y=2.40 m","machines":[{"arm_secured":true,"heading_deg":163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.522,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":2.2,"t_s":17.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A straightens to 180 deg at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":2.2,"t_s":17.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A clears portal \u0026 releases pinch lock at t=20.0 s","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.6,"x_m":2.5,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":2.663,"t_s":20.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Handover complete in 1.5 s (\u003c=2.0 s); M2-B exits PASSING_BAY toward PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.6,"x_m":1.6,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.533,"x_m":4.0,"y_m":3.8}],"min_wall_clearance_mm":450.0,"pinch_owner":"M2-B","separation_m":2.778,"t_s":21.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A reaches 1.80 m NORTH_BAY; M2-B continues south","machines":[{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.2,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.6,"x_m":4.0,"y_m":3.5}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":2.731,"t_s":22.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A turns +90 deg in-place at 1.80 m NORTH_BAY; M2-B reaches 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.55,"x_m":4.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":2.5,"t_s":24.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A heads to REFUGE_BAY; M2-B turns in-place at 1.80 m PINCH_NORTH toward pinch centerline","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.6,"x_m":1.5,"y_m":3.3},{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4}],"min_wall_clearance_mm":406.7,"pinch_owner":"M2-B","separation_m":2.657,"t_s":25.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B aligns onto pinch centerline y=2.175 m inside 1.80 m portal","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.6,"x_m":1.5,"y_m":4.2},{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.522,"x_m":4.75,"y_m":2.175}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-B","separation_m":3.829,"t_s":27.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A docked in REFUGE_BAY; M2-B straightens to 0 deg before pinch entry","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.75,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":4.055,"t_s":28.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B travels straight east through 1.35 m pinch (325 mm/side, 0 deg turn)","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.562,"x_m":7.0,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":6.011,"t_s":32.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B clears 1.35 m pinch into 1.80 m PINCH_SOUTH portal","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.562,"x_m":9.25,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":8.121,"t_s":36.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B angles back to primary centerline at 1.80 m PINCH_SOUTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":9.25,"y_m":2.175}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-B","separation_m":8.121,"t_s":36.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B returns to y=2.40 m","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.522,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":8.78,"t_s":38.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B straightens east at 1.80 m PINCH_SOUTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":8.78,"t_s":38.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B reaches 1.80 m SOUTH_BAY","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"SOUTH_BAY","sf0_latched":false,"speed_mps":0.556,"x_m":12.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":11.218,"t_s":43.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B turns -90 deg in-place at 1.80 m SOUTH_BAY for straight terminal entry","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"SOUTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":12.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":11.218,"t_s":44.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B docked straight into 0.90 m TERMINAL_ALCOVE (100 mm/side); nominal handover complete","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"TERMINAL_ALCOVE","sf0_latched":false,"speed_mps":0.0,"x_m":12.5,"y_m":0.8}],"min_wall_clearance_mm":50.0,"pinch_owner":null,"separation_m":11.638,"t_s":47.5}],"id":"T10-S1","invariants":{"min_wall_clearance_mm":50.0},"title":"Nominal two-machine 1.35 m pinch reservation handover \u0026 0.90 m terminal docking"},{"frames":[{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Both leases granted (TTL = 2.0 s); M2-A enters 1.35 m pinch straight on y=2.175 m","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.6,"x_m":5.5,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":4.506,"t_s":0.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A comms drop at 0.60 m/s; lease remaining 1.0 s","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":1.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.6,"x_m":6.1,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.906,"t_s":1.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Exact 2.0 s lease boundary (fresh == expiry)","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.6,"x_m":6.7,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.308,"t_s":2.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A lease expired (\u003e2.0 s) -\u003e BOTH M2-A \u0026 M2-B latch SF0 stop","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":6.7,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":null,"separation_m":3.308,"t_s":2.05},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Both machines remain latched at 0.0 m/s until verified reset","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":6.7,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":null,"separation_m":3.308,"t_s":3.0}],"id":"T10-S2","invariants":{"min_wall_clearance_mm":325.0},"title":"Expiring 2.0 s lease triggers simultaneous dual-machine protective stop latch"},{"frames":[{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Opposing pinch request: wait-for cycle M2-A \u003c-\u003e M2-B","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":550.0,"pinch_owner":null,"separation_m":6.0,"t_s":0.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Deadlock detected (1.5 s); M2-A turns +90 deg in-place at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":6.0,"t_s":1.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A parked in 1.80 m PASSING_BAY (0.55 m/s); M2-B granted pinch lock \u0026 aligns at PINCH_SOUTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":-163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":6.391,"t_s":5.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B reaches pinch centerline y=2.175 m inside 1.80 m portal","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":-163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.522,"x_m":9.25,"y_m":2.175}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-B","separation_m":5.783,"t_s":7.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B straightens to 180 deg prior to 1.35 m pinch","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.0,"x_m":9.25,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":5.783,"t_s":7.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B travels straight west through 1.35 m pinch (325 mm/side)","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.562,"x_m":7.0,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":3.858,"t_s":11.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B clears 1.35 m pinch into 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.562,"x_m":4.75,"y_m":2.175}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-B","separation_m":2.538,"t_s":15.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B angles back to y=2.40 m inside 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.75,"y_m":2.175}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-B","separation_m":2.538,"t_s":16.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B returns to y=2.40 m","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":163.3,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.522,"x_m":4.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":2.2,"t_s":17.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B straightens west at PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-B","separation_m":2.2,"t_s":18.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-B clears into NORTH_BAY at 22.5 s (\u003c= 30.0 s budget); deadlock resolved","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":3.33,"t_s":22.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A turns in-place at 1.80 m PASSING_BAY to resume","machines":[{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PASSING_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":3.33,"t_s":24.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A returns to 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":-90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.55,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":2.5,"t_s":28.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A aligns in-place at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":"M2-A","separation_m":2.5,"t_s":29.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A aligns onto pinch centerline y=2.175 m","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.522,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":181.7,"pinch_owner":"M2-A","separation_m":3.258,"t_s":31.0},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A straightens east","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.258,"t_s":31.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"M2-A traverses 1.35 m pinch straight","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.562,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":5.505,"t_s":35.5},{"contact_force_n":0.0,"dual_stop_latched":false,"event":"Both machines cleared without contact, speed violation, or pinch turns","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_SOUTH","sf0_latched":false,"speed_mps":0.562,"x_m":9.25,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":null,"separation_m":7.753,"t_s":39.5}],"id":"T10-S3","invariants":{"min_wall_clearance_mm":181.7},"title":"Opposing pinch deadlock detected and resolved within 30 s budget"},{"frames":[{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A stranded at PINCH_MID (y=2.175 m, arm extended); dual SF0 stop latched","machines":[{"arm_secured":false,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":0.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Unprotected pinch entry BLOCKED; M2-B held at PINCH_SOUTH","machines":[{"arm_secured":false,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":20.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Stage 1 REMOTE: arm remotely stowed \u0026 verified; dual stop released to 0.30 m/s limp for M2-A (M2-B stays SF0-held)","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":false,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":80.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A reverses straight out of 1.35 m pinch at 0.28 m/s (0 deg turn)","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":-0.281,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":null,"separation_m":5.255,"t_s":88.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A angles in-place in 1.80 m PINCH_NORTH toward primary centerline","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":181.7,"pinch_owner":null,"separation_m":5.255,"t_s":89.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A returns to primary centerline y=2.40 m","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":-0.261,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":406.7,"pinch_owner":null,"separation_m":6.0,"t_s":92.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A straightens at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":false,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":550.0,"pinch_owner":null,"separation_m":6.0,"t_s":93.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A reaches 1.80 m NORTH_BAY turn node","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":-0.278,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.5,"t_s":102.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A turns +90 deg in-place at 1.80 m NORTH_BAY","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.5,"t_s":105.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A reaches REFUGE_BAY at 0.275 m/s","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.78,"t_s":113.5},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A stowed in REFUGE_BAY via Stage 1 Remote (\u003c 10 min, 0 human entries)","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":2.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":false,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.78,"t_s":120.0}],"id":"T10-S4","invariants":{"min_wall_clearance_mm":181.7},"title":"Stranded crawler in 1.35 m pinch - Stage 1 remote recovery (\u003c 10 min)"},{"frames":[{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A traction fault at PINCH_MID (y=2.175 m, arm extended); dual SF0 stop latched","machines":[{"arm_secured":false,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":0.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Unprotected pinch entry attempt BLOCKED by no-entry gate","machines":[{"arm_secured":false,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":20.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Stage 1 REMOTE failed (locked drive); arm stowed \u0026 verified; escalate","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":80.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Stage 2 CONTROLLED MANUAL failed (drive lock); escalate to Stage 3 Tow","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":170.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Stage 3 TOW gate met: dual SF0 + arm locked + LOTO prove-dead + mechanical tow-release","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"PINCH_MID","sf0_latched":true,"speed_mps":0.0,"x_m":7.0,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":"M2-A","separation_m":3.008,"t_s":290.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Straight tow clears 1.35 m pinch at 0.14 m/s (0 deg turn, 0 unprotected entries)","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":true,"speed_mps":-0.141,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":325.0,"pinch_owner":null,"separation_m":5.255,"t_s":306.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Tow aligns in-place at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":true,"speed_mps":0.0,"x_m":4.75,"y_m":2.175},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":181.7,"pinch_owner":null,"separation_m":5.255,"t_s":309.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Tow returns to primary centerline y=2.40 m","machines":[{"arm_secured":true,"heading_deg":-16.7,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":true,"speed_mps":-0.131,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":406.7,"pinch_owner":null,"separation_m":6.0,"t_s":315.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Tow straightens at 1.80 m PINCH_NORTH","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"PINCH_NORTH","sf0_latched":true,"speed_mps":0.0,"x_m":4.0,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":550.0,"pinch_owner":null,"separation_m":6.0,"t_s":318.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Crawler towed into 1.80 m NORTH_BAY turn node","machines":[{"arm_secured":true,"heading_deg":0.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":true,"speed_mps":-0.139,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.5,"t_s":336.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Crawler turned +90 deg in-place at 1.80 m NORTH_BAY","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"NORTH_BAY","sf0_latched":true,"speed_mps":0.0,"x_m":1.5,"y_m":2.4},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.5,"t_s":346.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"Crawler towed into REFUGE_BAY at 0.138 m/s","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":true,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.78,"t_s":362.0},{"contact_force_n":0.0,"dual_stop_latched":true,"event":"M2-A chocked \u0026 stowed in REFUGE_BAY via Stage 3 Tow (\u003c 10 min, 0 unprotected entries)","machines":[{"arm_secured":true,"heading_deg":90.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":true,"machine_id":"M2-A","node_id":"REFUGE_BAY","sf0_latched":true,"speed_mps":0.0,"x_m":1.5,"y_m":4.6},{"arm_secured":true,"heading_deg":180.0,"lease_remaining_s":0.0,"loto_zero_energy_verified":false,"machine_id":"M2-B","node_id":"PINCH_SOUTH","sf0_latched":true,"speed_mps":0.0,"x_m":10.0,"y_m":2.4}],"min_wall_clearance_mm":350.0,"pinch_owner":null,"separation_m":8.78,"t_s":382.0}],"id":"T10-S5","invariants":{"min_wall_clearance_mm":181.7},"title":"Stranded crawler in 1.35 m pinch - full ladder escalation to Stage 3 tow (\u003c 10 min)"}]},"schema_version":"1.0.0","verdict":"DOES NOT SERVE"}
+</script>
+<script>
+
+(function () {
+  'use strict';
+
+  function parseBundle() {
+    var el = document.getElementById('oce-engineering-bundle');
+    if (!el) return null;
+    return JSON.parse(el.textContent);
+  }
+
+  function svgEl(tag, attrs, text) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var node = document.createElementNS(ns, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function prefersReducedMotion() {
+    return typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // Pure stopping physics helper mirrored from safety_gate.py for interactive slider
+  function computeStop(v, tResp, aBrake, gradeFrac, dClear, maxResp) {
+    var g = 9.80665;
+    var hyp = Math.hypot(1.0, gradeFrac);
+    var sinT = gradeFrac / hyp;
+    var cosT = 1.0 / hyp;
+    var gSin = g * sinT;
+    var netA = aBrake - gSin;
+    var react = v * tResp;
+    var stop = netA <= 0 ? null : react + (v * v) / (2.0 * netA);
+    var vCap = netA <= 0 ? 0.0 : (-netA * tResp + Math.sqrt((netA * tResp) * (netA * tResp) + 2.0 * netA * dClear));
+    var rem = dClear - react;
+    var reqA = rem <= 0 ? null : (v * v) / (2.0 * rem) + gSin;
+    var reqMu = reqA === null ? null : reqA / (g * cosT);
+    var respExceeded = tResp > maxResp + 1e-6;
+    return {
+      netA: netA,
+      stop: stop,
+      vCap: vCap,
+      reqA: reqA,
+      reqMu: reqMu,
+      respExceeded: respExceeded,
+      pass: stop !== null && !respExceeded && stop <= dClear
+    };
+  }
+
+  function initTabs(onTabSwitch) {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+    if (!tabs.length) return;
+
+    function selectTab(target, focusIt) {
+      var activeId = target.getAttribute('aria-controls') || '';
+      tabs.forEach(function (tab, idx) {
+        var active = tab === target;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+        var panel = panels[idx];
+        if (panel) {
+          if (active) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+          }
+        }
+      });
+      if (typeof onTabSwitch === 'function') onTabSwitch(activeId);
+      if (focusIt) target.focus();
+    }
+
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () { selectTab(tab, false); });
+      tab.addEventListener('keydown', function (ev) {
+        var next = null;
+        if (ev.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+        else if (ev.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (ev.key === 'Home') next = tabs[0];
+        else if (ev.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          ev.preventDefault();
+          selectTab(next, true);
+        }
+      });
+    });
+
+    panels.forEach(function (panel, idx) {
+      panel.addEventListener('beforematch', function () {
+        if (tabs[idx]) selectTab(tabs[idx], false);
+      });
+    });
+  }
+
+  function initInterfaceFilter() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('[data-if-filter]'));
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#oce-if-table tbody tr'));
+    var countEl = document.getElementById('oce-if-count');
+
+    function updateCount(visibleCount, mode) {
+      if (countEl) {
+        countEl.textContent = 'Showing ' + visibleCount + ' of ' + rows.length + ' OCE IF-* rows (filter: ' + mode + ')';
+      }
+    }
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-if-filter');
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        var shown = 0;
+        rows.forEach(function (tr) {
+          var mapped = tr.getAttribute('data-mapped') === 'true';
+          var show = mode === 'all' || (mode === 'mapped' && mapped) || (mode === 'unmapped' && !mapped);
+          tr.style.display = show ? '' : 'none';
+          if (show) shown += 1;
+        });
+        updateCount(shown, mode);
+      });
+    });
+    updateCount(rows.length, 'all');
+  }
+
+  function initSensitivityChart(bundle) {
+    var sel = document.getElementById('tbd-sweep-select');
+    var host = document.getElementById('tbd-sweep-svg');
+    var note = document.getElementById('tbd-sweep-note');
+    if (!sel || !host) return;
+    var sens = bundle.pillar_1.tbd_parametric_sensitivity;
+    var th = sens.thresholds;
+
+    function buildStabilitySlice(zCgTarget) {
+      var slice = sens.downhill_tipping_stability_sweep.filter(function (r) {
+        return Math.abs(r.veh_cg_height_m - zCgTarget) < 1e-6;
+      });
+      var allDyn = sens.downhill_tipping_stability_sweep.map(function (r) { return r.dynamic_braking_tipping_factor_at_3mps2; });
+      var sliceDyn = slice.map(function (r) { return r.dynamic_braking_tipping_factor_at_3mps2; });
+      var sliceStat = slice.map(function (r) { return r.static_tipping_factor; });
+      var minS = Math.min.apply(null, sliceStat);
+      var maxS = Math.max.apply(null, sliceStat);
+      var minD = Math.min.apply(null, sliceDyn);
+      var maxD = Math.max.apply(null, sliceDyn);
+      var allMinD = Math.min.apply(null, allDyn);
+      var allMaxD = Math.max.apply(null, allDyn);
+      var items = slice.map(function (r) {
+        var color = r.static_tipping_factor >= th.iso_ctl_35pct_sf
+          ? '#245a3d'
+          : (r.static_tipping_factor >= th.static_tipping_min_sf ? '#7d560f' : '#9b3a24');
+        return {
+          x1: 'L=' + r.track_contact_length_m + 'm',
+          x2: 'd=' + r.load_overhang_m + 'm',
+          y: r.static_tipping_factor,
+          color: color
+        };
+      });
+      return {
+        items: items,
+        xLabel: 'Track contact L & 500 kg ROC overhang d @ z_cg=' + zCgTarget.toFixed(2) + ' m, 15% downhill',
+        yLabel: 'Static tipping factor',
+        refLines: [
+          { y: th.static_tipping_min_sf, text: 'Min static: ' + th.static_tipping_min_sf.toFixed(1) + 'x', color: '#9b3a24', dash: '6 4' },
+          { y: th.iso_ctl_35pct_sf, text: 'ISO CTL 35%: ' + th.iso_ctl_35pct_sf.toFixed(2) + 'x', color: '#244b6d', dash: '4 3' }
+        ],
+        caption: 'Simulated longitudinal stability sensitivity (DI-STR-001 / DI-ROC-001 TBD) at z_cg = ' +
+          zCgTarget.toFixed(2) + ' m on 15% downhill: static tipping factor spans ' + minS.toFixed(2) +
+          'x-' + maxS.toFixed(2) + 'x (green >= ' + th.iso_ctl_35pct_sf.toFixed(2) + 'x ISO CTL 35%, amber >= ' +
+          th.static_tipping_min_sf.toFixed(1) + 'x min, red < ' + th.static_tipping_min_sf.toFixed(1) +
+          'x). Under 3.0 m/s^2 emergency braking, dynamic pitch drops tipping factors to ' +
+          minD.toFixed(2) + 'x-' + maxD.toFixed(2) + 'x (27-case dynamic range: ' +
+          allMinD.toFixed(2) + 'x-' + allMaxD.toFixed(2) + 'x).'
+      };
+    }
+
+    function render(kind) {
+      clearNode(host);
+      var W = 820, H = 305, padL = 72, padR = 24, padT = 46, padB = 60;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      host.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      host.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffdf8' }));
+      host.appendChild(svgEl('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: '#1f241e', 'stroke-width': 1.2 }));
+      host.appendChild(svgEl('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: '#1f241e', 'stroke-width': 1.2 }));
+
+      var items = [], xLabel = '', yLabel = '', refLines = [], caption = '';
+      if (kind === 'braking') {
+        items = sens.braking_deceleration_sweep.map(function (r) {
+          var y = r.odd_speed_cap_15pct_mps;
+          var color = y >= th.ctl01_manual_speed_mps ? '#245a3d' : (y >= th.t4_max_speed_mps ? '#7d560f' : '#9b3a24');
+          return { x1: r.brake_decel_mps2 + ' m/s^2', x2: '', y: y, color: color };
+        });
+        xLabel = 'Assumed braking deceleration a_brake (DI-BRK-001 TBD)';
+        yLabel = 'ODD v_max on 15% grade (m/s)';
+        refLines = [
+          { y: th.t4_max_speed_mps, text: 'T4 max: ' + th.t4_max_speed_mps.toFixed(2) + ' m/s', color: '#7d560f', dash: '4 3' },
+          { y: th.ctl01_manual_speed_mps, text: 'CTL-01 manual: ' + th.ctl01_manual_speed_mps.toFixed(2) + ' m/s', color: '#9b3a24', dash: '6 4' }
+        ];
+        caption = 'Simulated parametric sensitivity over DI-BRK-001 (TBD): maximum ODD speed on 15% downhill grade to stop inside ' +
+          bundle.pillar_2.fleet_stopping_and_safe_state.usable_clearance_m.toFixed(2) + ' m at ' +
+          Math.round(bundle.pillar_2.fleet_stopping_and_safe_state.max_response_s * 1000) +
+          ' ms response. Green >= ' + th.ctl01_manual_speed_mps.toFixed(2) + ' m/s (CTL-01 manual), amber >= ' +
+          th.t4_max_speed_mps.toFixed(2) + ' m/s (T4 max), red < ' + th.t4_max_speed_mps.toFixed(2) + ' m/s.';
+      } else if (kind === 'stability' || kind === 'stability-z085') {
+        var zTarget = kind === 'stability-z085' ? 0.85 : 0.70;
+        var st = buildStabilitySlice(zTarget);
+        items = st.items;
+        xLabel = st.xLabel;
+        yLabel = st.yLabel;
+        refLines = st.refLines;
+        caption = st.caption;
+      } else if (kind === 'hydraulic') {
+        items = sens.hydraulic_pressure_flow_sweep.map(function (r) {
+          return { x1: r.relief_pressure_mpa + ' MPa', x2: '', y: r.max_flow_lpm, color: '#244b6d' };
+        });
+        xLabel = 'Hydraulic relief pressure (DI-HYD-002 TBD)';
+        yLabel = 'Max flow at 10 kW (L/min)';
+        caption = 'Simulated hydraulic envelope bounded by DI-HYD-P001 (10 kW target, eta=0.85 assumed). DI-HYD-001 has no auxiliary hydraulic circuit for rotary implements.';
+      } else {
+        items = sens.thermal_endurance_sweep.map(function (r) {
+          var y = r.estimated_runtime_h;
+          var color = y >= th.thermal_target_h ? '#245a3d' : (y >= th.thermal_block_h ? '#7d560f' : '#9b3a24');
+          return { x1: Math.round(r.duty_fraction_of_40kw * 100) + '% duty', x2: '', y: y, color: color };
+        });
+        xLabel = 'Mean duty fraction of 40 kW installed power (DI-THM-001 TBD)';
+        yLabel = 'Runtime per 30 kWh pack (h)';
+        refLines = [
+          { y: th.thermal_block_h, text: th.thermal_block_h.toFixed(1) + ' h continuous block', color: '#9b3a24', dash: '6 4' },
+          { y: th.thermal_target_h, text: th.thermal_target_h.toFixed(1) + ' h target', color: '#244b6d', dash: '4 3' }
+        ];
+        var minH = Math.min.apply(null, items.map(function (it) { return it.y; }));
+        var maxH = Math.max.apply(null, items.map(function (it) { return it.y; }));
+        caption = 'Simulated runtime for 30 kWh LFP (85% usable SoC, 88% efficiency): ' +
+          minH.toFixed(2) + ' h-' + maxH.toFixed(2) + ' h per charge (' +
+          (10.0 / maxH).toFixed(1) + ' to ' + (10.0 / minH).toFixed(1) + ' charges per 10 h shift).';
+      }
+
+      var maxData = items.reduce(function (acc, it) { return Math.max(acc, it.y); }, 0);
+      var maxRef = refLines.reduce(function (acc, rl) { return Math.max(acc, rl.y); }, 0);
+      var rawMax = Math.max(1.0, maxData, maxRef);
+      var maxY = Math.ceil(rawMax * 1.18 * 10) / 10;
+
+      var step = plotW / items.length;
+      items.forEach(function (it, idx) {
+        var bw = Math.max(18, step * 0.56);
+        var bx = padL + idx * step + (step - bw) / 2;
+        var bh = Math.min(plotH, (it.y / maxY) * plotH);
+        var by = H - padB - bh;
+        host.appendChild(svgEl('rect', {
+          x: bx.toFixed(1),
+          y: by.toFixed(1),
+          width: bw.toFixed(1),
+          height: bh.toFixed(1),
+          fill: it.color
+        }));
+        host.appendChild(svgEl('text', {
+          x: (bx + bw / 2).toFixed(1),
+          y: (by - 6).toFixed(1),
+          'text-anchor': 'middle',
+          'font-size': 10,
+          'font-family': 'monospace',
+          fill: '#1f241e'
+        }, it.y.toFixed(2)));
+        host.appendChild(svgEl('text', {
+          x: (bx + bw / 2).toFixed(1),
+          y: (H - padB + 16).toFixed(1),
+          'text-anchor': 'middle',
+          'font-size': 10,
+          'font-family': 'monospace',
+          fill: '#565d53'
+        }, it.x1));
+        if (it.x2) {
+          host.appendChild(svgEl('text', {
+            x: (bx + bw / 2).toFixed(1),
+            y: (H - padB + 30).toFixed(1),
+            'text-anchor': 'middle',
+            'font-size': 10,
+            'font-family': 'monospace',
+            fill: '#565d53'
+          }, it.x2));
+        }
+      });
+
+      refLines.forEach(function (rl, idx) {
+        var ry = H - padB - (rl.y / maxY) * plotH;
+        host.appendChild(svgEl('line', {
+          x1: padL, y1: ry.toFixed(1), x2: W - padR, y2: ry.toFixed(1),
+          stroke: rl.color, 'stroke-width': 1.5, 'stroke-dasharray': rl.dash
+        }));
+        host.appendChild(svgEl('text', {
+          x: W - padR, y: 16 + idx * 16, 'text-anchor': 'end',
+          'font-size': 10, 'font-family': 'monospace', fill: rl.color, 'font-weight': 'bold'
+        }, '--- ' + rl.text));
+      });
+
+      host.appendChild(svgEl('text', {
+        x: padL + plotW / 2, y: H - 8, 'text-anchor': 'middle',
+        'font-size': 11, 'font-family': 'monospace', fill: '#1f241e'
+      }, xLabel));
+      host.appendChild(svgEl('text', {
+        x: 16, y: padT + plotH / 2, 'text-anchor': 'middle',
+        transform: 'rotate(-90 16 ' + (padT + plotH / 2) + ')',
+        'font-size': 11, 'font-family': 'monospace', fill: '#1f241e'
+      }, yLabel));
+
+      host.setAttribute('aria-label', 'Parametric sensitivity chart: ' + xLabel + ' vs ' + yLabel);
+      if (note) note.textContent = caption;
+    }
+
+    sel.addEventListener('change', function () { render(sel.value); });
+    render(sel.value);
+  }
+
+  function initStoppingViz(bundle) {
+    var decelEl = document.getElementById('slider-decel');
+    var gradeEl = document.getElementById('slider-grade');
+    var respEl = document.getElementById('slider-resp');
+    var decelOut = document.getElementById('out-decel');
+    var gradeOut = document.getElementById('out-grade');
+    var respOut = document.getElementById('out-resp');
+    var outVal = document.getElementById('stopping-readout');
+    var svg = document.getElementById('stopping-svg');
+    if (!decelEl || !svg) return;
+    var stopping = bundle.pillar_2.fleet_stopping_and_safe_state;
+    var profiles = stopping.fleet_profiles;
+    var dClear = stopping.usable_clearance_m;
+    var maxResp = stopping.max_response_s;
+
+    function draw() {
+      var aBrake = parseFloat(decelEl.value);
+      var gradePct = parseFloat(gradeEl.value);
+      var respMs = parseFloat(respEl.value);
+      var gradeFrac = gradePct / 100.0;
+      var respS = respMs / 1000.0;
+
+      if (decelOut) decelOut.textContent = aBrake.toFixed(1) + ' m/s^2';
+      if (gradeOut) gradeOut.textContent = gradePct.toFixed(0) + '%';
+      if (respOut) respOut.textContent = respMs.toFixed(0) + ' ms';
+      decelEl.setAttribute('aria-valuetext', aBrake.toFixed(1) + ' meters per second squared');
+      gradeEl.setAttribute('aria-valuetext', gradePct.toFixed(0) + ' percent downhill');
+      respEl.setAttribute('aria-valuetext', respMs.toFixed(0) + ' milliseconds');
+
+      var sample = computeStop(1.0, respS, aBrake, gradeFrac, dClear, maxResp);
+      var maxRespMs = Math.round(maxResp * 1000);
+      var statusTail;
+      if (sample.netA <= 0) {
+        statusTail = 'RUNAWAY (a_brake <= g*sin(theta)) - RELEASE BLOCKED (v_max=0.00 m/s)';
+      } else if (sample.respExceeded) {
+        statusTail = 'RESPONSE > ' + maxRespMs + ' ms LIMIT - RELEASE BLOCKED (kinematic v_max=' + sample.vCap.toFixed(2) + ' m/s)';
+      } else {
+        statusTail = 'Derived ODD speed cap v_max=' + sample.vCap.toFixed(2) + ' m/s (' + (sample.vCap * 3.6).toFixed(1) + ' km/h)';
+      }
+      outVal.textContent =
+        'a_brake=' + aBrake.toFixed(1) + ' m/s^2 (TBD) | grade=' + gradePct.toFixed(0) +
+        '% downhill | t_resp=' + respMs.toFixed(0) + ' ms | ' + statusTail;
+
+      clearNode(svg);
+      var W = 960, rowH = 30, padL = 365, padR = 135, padT = 34, padB = 36;
+      var H = padT + profiles.length * rowH + padB;
+      var maxDist = Math.max(4.0, dClear * 3.0);
+      var plotW = W - padL - padR;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffdf8' }));
+
+      var ticks = [0, 0.6, dClear, 2.0, 3.0, maxDist];
+      ticks.forEach(function (d) {
+        var gx = padL + (d / maxDist) * plotW;
+        var isLimit = Math.abs(d - dClear) < 0.001;
+        svg.appendChild(svgEl('line', {
+          x1: gx.toFixed(1), y1: padT, x2: gx.toFixed(1), y2: H - padB,
+          stroke: isLimit ? '#9b3a24' : '#ded8c8',
+          'stroke-width': isLimit ? 2 : 1,
+          'stroke-dasharray': isLimit ? '5 3' : ''
+        }));
+        svg.appendChild(svgEl('text', {
+          x: gx.toFixed(1), y: H - padB + 16, 'text-anchor': 'middle',
+          'font-size': 10, 'font-family': 'monospace',
+          fill: isLimit ? '#9b3a24' : '#565d53'
+        }, d.toFixed(1) + 'm'));
+      });
+      svg.appendChild(svgEl('text', {
+        x: (padL + (dClear / maxDist) * plotW).toFixed(1), y: 18, 'text-anchor': 'middle',
+        'font-size': 11, 'font-family': 'monospace', fill: '#9b3a24', 'font-weight': 'bold'
+      }, dClear.toFixed(2) + ' m usable clearance limit'));
+
+      var passCount = 0;
+      profiles.forEach(function (p, i) {
+        var res = computeStop(p.speed_mps, respS, aBrake, gradeFrac, dClear, maxResp);
+        if (res.pass) passCount += 1;
+        var cy = padT + i * rowH + 6;
+        var barH = 18;
+        var rowLabel = p.label + (p.in_t4_matrix ? '' : ' [omitted]') + ' (' + p.speed_mps.toFixed(2) + ' m/s)';
+        svg.appendChild(svgEl('text', {
+          x: padL - 8, y: cy + 13, 'text-anchor': 'end',
+          'font-size': 10, 'font-family': 'monospace',
+          fill: p.in_t4_matrix ? '#1f241e' : '#9b3a24'
+        }, rowLabel));
+        var distVal = res.stop === null ? maxDist : Math.min(maxDist, res.stop);
+        var bw = (distVal / maxDist) * plotW;
+        svg.appendChild(svgEl('rect', {
+          x: padL, y: cy, width: Math.max(2, bw).toFixed(1), height: barH,
+          fill: res.pass ? '#245a3d' : '#9b3a24'
+        }));
+        var overTag = res.respExceeded ? ' (>' + maxRespMs + 'ms)' : '';
+        var txt = (res.stop === null ? 'RUNAWAY' : res.stop.toFixed(2) + ' m' + (res.stop > maxDist ? '+' : '')) + overTag;
+        svg.appendChild(svgEl('text', {
+          x: (padL + bw + 6).toFixed(1), y: cy + 13,
+          'font-size': 10, 'font-family': 'monospace',
+          fill: res.pass ? '#245a3d' : '#9b3a24', 'font-weight': 'bold'
+        }, txt));
+      });
+      svg.setAttribute(
+        'aria-label',
+        'Fleet stopping distance chart at a_brake=' + aBrake.toFixed(1) + ' m/s2, grade=' +
+        gradePct.toFixed(0) + '%, response=' + respMs.toFixed(0) + ' ms: ' + passCount +
+        ' of ' + profiles.length + ' profiles clear ' + dClear.toFixed(2) + ' m'
+      );
+    }
+
+    decelEl.addEventListener('input', draw);
+    gradeEl.addEventListener('input', draw);
+    respEl.addEventListener('input', draw);
+    draw();
+  }
+
+  function initT4Inspector(bundle) {
+    var sel = document.getElementById('t4-scenario-select');
+    var out = document.getElementById('t4-trace-detail');
+    if (!sel || !out) return;
+    var scenarios = bundle.pillar_2.t4_fault_injection_suite.scenarios;
+
+    function show(id) {
+      var sc = scenarios.find(function (s) { return s.id === id; }) || scenarios[0];
+      clearNode(out);
+      var h = document.createElement('p');
+      h.className = 'mono';
+      h.textContent = sc.id + ' - ' + sc.title + ' | Fail-closed: ' + (sc.fail_closed_verified ? 'VERIFIED' : 'FAIL') + ' | Refs: ' + sc.acms_refs.join(', ');
+      out.appendChild(h);
+
+      if (sc.physics_or_cyber_notes && sc.physics_or_cyber_notes.mitigation) {
+        var mit = document.createElement('p');
+        mit.className = 'mono';
+        mit.textContent = 'Mitigation: ' + sc.physics_or_cyber_notes.mitigation;
+        out.appendChild(mit);
+      }
+
+      var list = document.createElement('ol');
+      list.className = 'mono';
+      if (sc.trace) {
+        sc.trace.forEach(function (st) {
+          var li = document.createElement('li');
+          li.textContent = st.label + ' => state=' + st.output.state +
+            ' | out=(' + st.output.linear_mps + ' m/s, ' + st.output.yaw_rps + ' rad/s)' +
+            ' | reasons=[' + st.output.reasons.join(', ') + ']';
+          list.appendChild(li);
+        });
+      } else if (sc.attack_cases) {
+        sc.attack_cases.forEach(function (ac) {
+          var li = document.createElement('li');
+          li.textContent = ac.case + ' => accepted=' + ac.accepted +
+            ' | out=(' + ac.command_linear_mps + ' m/s, ' + ac.command_yaw_rps + ' rad/s)' +
+            ' | rejected=[' + ac.rejection_reasons.join(', ') + ']';
+          list.appendChild(li);
+        });
+      }
+      out.appendChild(list);
+    }
+
+    sel.addEventListener('change', function () { show(sel.value); });
+    show(sel.value);
+  }
+
+  function initT10Replay(bundle) {
+    var scSel = document.getElementById('t10-scenario-select');
+    var slider = document.getElementById('t10-frame-slider');
+    var frameOut = document.getElementById('t10-frame-output');
+    var btnPrev = document.getElementById('t10-prev');
+    var btnPlay = document.getElementById('t10-play');
+    var btnNext = document.getElementById('t10-next');
+    var svg = document.getElementById('t10-svg');
+    var hud = document.getElementById('t10-hud');
+    if (!scSel || !svg) return;
+
+    var scenarios = bundle.pillar_3.scenarios;
+    var nodes = bundle.pillar_3.network.nodes;
+    var geom = bundle.pillar_3.geometry;
+    var layout = geom.corridor_layout;
+    var m2L = geom.m2_length_m;
+    var m2W = geom.m2_width_m;
+    var m2R = geom.m2_exact_diagonal_m / 2.0;
+
+    var current = scenarios[0];
+    var frameIdx = 0;
+    var timer = null;
+
+    var sx = 50, sy = 50, ox = 30, oy = 335;
+    function px(xm) { return ox + xm * sx; }
+    function py(ym) { return oy - ym * sy; }
+
+    var labelPos = {
+      REFUGE_BAY: { x: 1.5, y: 5.78, anchor: 'middle' },
+      PASSING_BAY: { x: 4.0, y: 5.78, anchor: 'middle' },
+      NORTH_BAY: { x: 1.5, y: 1.12, anchor: 'middle' },
+      PINCH_NORTH: { x: 4.0, y: 1.12, anchor: 'middle' },
+      PINCH_MID: { x: 7.0, y: 1.12, anchor: 'middle' },
+      PINCH_SOUTH: { x: 10.0, y: 1.12, anchor: 'middle' },
+      SOUTH_BAY: { x: 12.5, y: 3.62, anchor: 'middle' },
+      TERMINAL_ALCOVE: { x: 11.80, y: 0.68, anchor: 'end' }
+    };
+
+    function drawFrame() {
+      var frame = current.frames[frameIdx] || current.frames[0];
+      clearNode(svg);
+      svg.setAttribute('viewBox', '0 0 780 400');
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 780, height: 400, fill: '#fffdf8' }));
+
+      var pri = layout.primary;
+      var ref = layout.refuge_bay;
+      var pas = layout.passing_bay;
+      var term = layout.terminal_alcove;
+      var pin = layout.pinch_obstruction;
+
+      // Gallery floor fills (no interior borders across open bay junctions)
+      svg.appendChild(svgEl('rect', {
+        x: px(pri.x_min_m), y: py(pri.y_max_m),
+        width: (pri.x_max_m - pri.x_min_m) * sx,
+        height: (pri.y_max_m - pri.y_min_m) * sy,
+        fill: '#ece7d8', stroke: 'none'
+      }));
+      svg.appendChild(svgEl('rect', {
+        x: px(ref.x_min_m), y: py(ref.y_max_m),
+        width: (ref.x_max_m - ref.x_min_m) * sx,
+        height: (ref.y_max_m - pri.y_max_m) * sy,
+        fill: '#e4f1e8', stroke: 'none'
+      }));
+      svg.appendChild(svgEl('rect', {
+        x: px(pas.x_min_m), y: py(pas.y_max_m),
+        width: (pas.x_max_m - pas.x_min_m) * sx,
+        height: (pas.y_max_m - pri.y_max_m) * sy,
+        fill: '#e3ecf4', stroke: 'none'
+      }));
+      svg.appendChild(svgEl('rect', {
+        x: px(term.x_min_m), y: py(term.y_max_m),
+        width: (term.x_max_m - term.x_min_m) * sx,
+        height: (term.y_max_m - term.y_min_m) * sy,
+        fill: '#f8eed9', stroke: 'none'
+      }));
+
+      // Continuous exterior walkable gallery wall outline (open junctions!)
+      var boundaryPts = [
+        [pri.x_min_m, pri.y_min_m],
+        [term.x_min_m, pri.y_min_m],
+        [term.x_min_m, term.y_min_m],
+        [term.x_max_m, term.y_min_m],
+        [term.x_max_m, pri.y_min_m],
+        [pri.x_max_m, pri.y_min_m],
+        [pri.x_max_m, pri.y_max_m],
+        [pin.x_max_m, pri.y_max_m],
+        [pin.x_max_m, pin.y_min_m],
+        [pin.x_min_m, pin.y_min_m],
+        [pin.x_min_m, pri.y_max_m],
+        [pas.x_max_m, pri.y_max_m],
+        [pas.x_max_m, pas.y_max_m],
+        [pas.x_min_m, pas.y_max_m],
+        [pas.x_min_m, pri.y_max_m],
+        [ref.x_max_m, pri.y_max_m],
+        [ref.x_max_m, ref.y_max_m],
+        [ref.x_min_m, ref.y_max_m]
+      ].map(function (pt) {
+        return px(pt[0]).toFixed(1) + ',' + py(pt[1]).toFixed(1);
+      }).join(' ');
+      svg.appendChild(svgEl('polygon', {
+        points: boundaryPts,
+        fill: 'none', stroke: '#565d53', 'stroke-width': 1.8
+      }));
+
+      // 1.35 m PINCH CORRIDOR one-sided projection & centerline
+      svg.appendChild(svgEl('rect', {
+        x: px(pin.x_min_m), y: py(pin.y_max_m),
+        width: (pin.x_max_m - pin.x_min_m) * sx,
+        height: (pin.y_max_m - pin.y_min_m) * sy,
+        fill: '#f6e7e2', stroke: '#9b3a24', 'stroke-width': 1.5, 'stroke-dasharray': '4 2'
+      }));
+      svg.appendChild(svgEl('line', {
+        x1: px(pin.x_min_m), y1: py(layout.pinch_centerline_y_m),
+        x2: px(pin.x_max_m), y2: py(layout.pinch_centerline_y_m),
+        stroke: '#9b3a24', 'stroke-width': 1, 'stroke-dasharray': '4 3', 'stroke-opacity': '0.6'
+      }));
+      svg.appendChild(svgEl('text', {
+        x: px((pin.x_min_m + pin.x_max_m) / 2), y: py(3.62), 'text-anchor': 'middle',
+        'font-size': 9.5, 'font-family': 'monospace', fill: '#9b3a24', 'font-weight': 'bold'
+      }, '450 mm bay+shutter -> 1.35 m pinch (NO TURNS)'));
+
+      // Node labels & 1.80 m turn node markers (non-overlapping dedicated slots)
+      nodes.forEach(function (n) {
+        if (n.turn_permitted) {
+          svg.appendChild(svgEl('circle', {
+            cx: px(n.x_m), cy: py(n.y_m), r: (0.90 * sx).toFixed(1),
+            fill: 'none', stroke: '#b5afa0', 'stroke-dasharray': '3 3', 'stroke-width': 1
+          }));
+        }
+        var lp = labelPos[n.node_id] || { x: n.x_m, y: n.y_m + 0.6, anchor: 'middle' };
+        svg.appendChild(svgEl('text', {
+          x: px(lp.x), y: py(lp.y),
+          'text-anchor': lp.anchor, 'font-size': 9.5, 'font-family': 'monospace', fill: '#565d53'
+        }, n.node_id + ' (' + n.clear_width_m.toFixed(2) + 'm)'));
+      });
+
+      // Draw both M2 robots to true metric scale from bundle geometry
+      var colors = ['#244b6d', '#7d560f'];
+      frame.machines.forEach(function (m, idx) {
+        var cx = px(m.x_m), cy = py(m.y_m);
+        var g = svgEl('g', { transform: 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')' });
+        g.appendChild(svgEl('circle', {
+          cx: 0, cy: 0, r: (m2R * sx).toFixed(1),
+          fill: 'none', stroke: m.sf0_latched ? '#9b3a24' : colors[idx],
+          'stroke-dasharray': '2 2', 'stroke-width': m.sf0_latched ? 2 : 1
+        }));
+        var rot = svgEl('g', { transform: 'rotate(' + (-m.heading_deg).toFixed(1) + ')' });
+        rot.appendChild(svgEl('rect', {
+          x: (-m2L * 0.5 * sx).toFixed(1), y: (-m2W * 0.5 * sy).toFixed(1),
+          width: (m2L * sx).toFixed(1), height: (m2W * sy).toFixed(1),
+          rx: 4, fill: m.sf0_latched ? '#9b3a24' : colors[idx], 'fill-opacity': '0.88',
+          stroke: '#1f241e', 'stroke-width': 1.5
+        }));
+        rot.appendChild(svgEl('polygon', {
+          points: (m2L * 0.5 * sx) + ',0 ' + (m2L * 0.32 * sx) + ',-7 ' + (m2L * 0.32 * sx) + ',7',
+          fill: '#fffdf8'
+        }));
+        g.appendChild(rot);
+        g.appendChild(svgEl('text', {
+          x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 10,
+          'font-family': 'monospace', 'font-weight': 'bold', fill: '#fffdf8'
+        }, m.machine_id));
+        svg.appendChild(g);
+      });
+
+      // Clear bottom legend strip (y=350..395, disjoint from corridor & node labels)
+      svg.appendChild(svgEl('line', { x1: 24, y1: 350, x2: 756, y2: 350, stroke: '#c9c3b2', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('rect', { x: 30, y: 367, width: 12, height: 12, fill: '#244b6d', stroke: '#1f241e', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x: 48, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'M2-A'));
+      svg.appendChild(svgEl('rect', { x: 105, y: 367, width: 12, height: 12, fill: '#7d560f', stroke: '#1f241e', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x: 123, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'M2-B'));
+      svg.appendChild(svgEl('rect', { x: 180, y: 367, width: 12, height: 12, fill: '#9b3a24', stroke: '#1f241e', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x: 198, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'SF0 latched'));
+      svg.appendChild(svgEl('circle', { cx: 300, cy: 373, r: 6, fill: 'none', stroke: '#8d8674', 'stroke-dasharray': '2 2', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('text', { x: 314, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'Turn node (>=1.80m)'));
+      svg.appendChild(svgEl('rect', { x: 462, y: 367, width: 12, height: 12, fill: '#f6e7e2', stroke: '#9b3a24', 'stroke-dasharray': '3 2', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x: 480, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'Pinch (1.35m, no turns)'));
+      svg.appendChild(svgEl('line', { x1: 642, y1: 373, x2: 658, y2: 373, stroke: '#9b3a24', 'stroke-dasharray': '4 2', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('text', { x: 664, y: 377, 'font-size': 10, 'font-family': 'monospace', fill: '#1f241e' }, 'Pinch axis'));
+
+      slider.max = String(current.frames.length - 1);
+      slider.value = String(frameIdx);
+      slider.setAttribute('aria-valuetext', 'Frame ' + (frameIdx + 1) + ' of ' + current.frames.length + ', t=' + frame.t_s + ' seconds');
+      if (frameOut) frameOut.textContent = (frameIdx + 1) + '/' + current.frames.length + ' (' + frame.t_s + ' s)';
+      if (btnPrev) btnPrev.disabled = frameIdx <= 0;
+      if (btnNext) btnNext.disabled = frameIdx >= current.frames.length - 1;
+
+      var frameWall = frame.min_wall_clearance_mm !== null && frame.min_wall_clearance_mm !== undefined
+        ? frame.min_wall_clearance_mm
+        : current.invariants.min_wall_clearance_mm;
+      var mText = frame.machines.map(function (m) {
+        return m.machine_id + '@' + m.node_id + ' (v=' + m.speed_mps + ' m/s, lease=' +
+          m.lease_remaining_s + 's, SF0=' + (m.sf0_latched ? 'LATCHED' : 'ok') +
+          ', arm=' + (m.arm_secured ? 'secured' : 'EXTENDED') +
+          (m.loto_zero_energy_verified ? ', LOTO=PROVED_DEAD' : '') + ')';
+      }).join(' || ');
+      hud.textContent = 't=' + frame.t_s + ' s | Frame ' + (frameIdx + 1) + '/' + current.frames.length +
+        ' | Pinch owner=' + (frame.pinch_owner || 'none') +
+        ' | Dual SF0=' + (frame.dual_stop_latched ? 'LATCHED' : 'clear') +
+        ' | Sep=' + frame.separation_m + ' m | Frame min wall=' + frameWall + ' mm (scenario min=' + current.invariants.min_wall_clearance_mm + ' mm)' +
+        ' | Contact=' + frame.contact_force_n + ' N | ' +
+        frame.event + ' || ' + mText;
+      svg.setAttribute(
+        'aria-label',
+        current.id + ' plan view at t=' + frame.t_s + ' s (frame ' + (frameIdx + 1) + ' of ' +
+        current.frames.length + '): ' + frame.event
+      );
+    }
+
+    function stopTimer() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (btnPlay) {
+        btnPlay.textContent = 'Play';
+        btnPlay.setAttribute('aria-pressed', 'false');
+      }
+      hud.setAttribute('aria-live', 'polite');
+    }
+
+    scSel.addEventListener('change', function () {
+      stopTimer();
+      current = scenarios.find(function (s) { return s.id === scSel.value; }) || scenarios[0];
+      frameIdx = 0;
+      drawFrame();
+    });
+    slider.addEventListener('input', function () {
+      stopTimer();
+      frameIdx = parseInt(slider.value, 10) || 0;
+      drawFrame();
+    });
+    btnPrev.addEventListener('click', function () {
+      stopTimer();
+      frameIdx = Math.max(0, frameIdx - 1);
+      drawFrame();
+    });
+    btnNext.addEventListener('click', function () {
+      stopTimer();
+      frameIdx = Math.min(current.frames.length - 1, frameIdx + 1);
+      drawFrame();
+    });
+    btnPlay.addEventListener('click', function () {
+      if (timer !== null) {
+        stopTimer();
+        return;
+      }
+      if (prefersReducedMotion()) {
+        stopTimer();
+        frameIdx = Math.min(current.frames.length - 1, frameIdx + 1);
+        drawFrame();
+        return;
+      }
+      if (frameIdx >= current.frames.length - 1) {
+        frameIdx = 0;
+        drawFrame();
+      }
+      hud.setAttribute('aria-live', 'off');
+      btnPlay.textContent = 'Pause';
+      btnPlay.setAttribute('aria-pressed', 'true');
+      timer = setInterval(function () {
+        if (frameIdx >= current.frames.length - 1) {
+          stopTimer();
+          return;
+        }
+        frameIdx += 1;
+        drawFrame();
+        if (frameIdx >= current.frames.length - 1) {
+          stopTimer();
+        }
+      }, 950);
+    });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopTimer();
+      });
+    }
+
+    drawFrame();
+    return stopTimer;
+  }
+
+  function main() {
+    var bundle = parseBundle();
+    if (!bundle) return;
+    initInterfaceFilter();
+    initSensitivityChart(bundle);
+    initStoppingViz(bundle);
+    initT4Inspector(bundle);
+    var stopReplay = initT10Replay(bundle);
+    initTabs(function (activePanelId) {
+      if (activePanelId !== 'panel-p3' && typeof stopReplay === 'function') {
+        stopReplay();
+      }
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', main);
+    } else {
+      main();
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

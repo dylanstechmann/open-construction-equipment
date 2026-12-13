@@ -12,7 +12,7 @@ performed by a user in a suitable isolated working environment.
 | Tool | Optional target | Manual purpose | Required offline dependency? |
 | --- | --- | --- | --- |
 | Blender 4.x | `4 <= major < 5` | Execute generated `blender_scene.py` or `showroom_blender.py` (`>= 3.6` / 4.x guard, linear PBR, local pivots, closed-loop keyframes), inspect meshes/materials/animation, optionally save a user-selected `.blend`. | No |
-| OpenSCAD | Locally supported stable release | Parse or render `scene.scad`, `showroom.scad`, or `hardware/*/cad/*.scad`; export only to a user-selected path. | No |
+| OpenSCAD | Locally supported stable release | Parse or render `scene.scad`, `showroom.scad`, `hardware/*/cad/*.scad`, or `projects/*/cad/*.scad` (8 tracked `.scad` sources); export only to a user-selected path. | No |
 | FreeCAD | Locally supported stable release with Python console/`FreeCADCmd` | Execute `scene_freecad.py` or `showroom_freecad.py` (`App::Part` assemblies with local children and metadata) in mm. | No |
 | Godot 4.x | Locally supported 4.2+ release | Open `builds/showroom/project.godot` + `showroom_godot.tscn` + `showroom_camera.gd` for interactive 3D showroom walkthrough (`[V]` vehicles, `[1..4]` camera presets). | No |
 | Kiri:Moto / CAM | Browser or local slicer/CAM tool | Load `builds/showroom/kirimoto_cam_manifest.json` alongside real mm CAM files (`cam_scale_mockup_mm.stl`, `cam_uhmwpe_guide_rail_mm.stl`, `cam_plate_flat_patterns.svg`, `cam_plate_flat_patterns.dxf`). | No |
@@ -42,7 +42,7 @@ that any external application has parsed or simulated the result.
 
 ```sh
 blender --background --python builds/cad/blender_scene.py
-# or for the 14-equipment 3D showroom (Blender 3.6+ / 4.x):
+# or for the 19-equipment 3D showroom (Blender 3.6+ / 4.x):
 blender --background --python builds/showroom/showroom_blender.py
 ```
 
@@ -98,7 +98,7 @@ or:
 freecadcmd builds/cad/scene_freecad.py
 ```
 
-For the 14-equipment showroom assembly (`builds/showroom/showroom_freecad.py`),
+For the 19-equipment showroom assembly (`builds/showroom/showroom_freecad.py`),
 `freecadcmd` auto-executes `build_freecad_showroom()` when loaded as either
 `__main__` or module `showroom_freecad` (set `OCE_FREECAD_NO_AUTO=1` to import
 the module without auto-running it). To export the world-placed `App::Part`

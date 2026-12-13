@@ -1,0 +1,9 @@
+drift_id,source,requirement,evidence,status,owner,next_gate
+DR-01,goal-checks/DD01.md,"Not met: 1 Delivers complete buildings, not subsystems","Sec 9.1; PC-1 prints walls and sets pods, roof/MEP tie-in/commissioning stay manual (Sec 5, S6)",open-unaccepted,owner,ACMS-G4C
+DR-02,goal-checks/DD01.md,Not met: 3 Maintenance is autonomous and non-destructive,"Sec 9.3; cleaning and monitoring only, diagnosis and repair human (Sec 4.1)",open-unaccepted,owner,ACMS-G7
+DR-03,goal-checks/DD01.md,Not met: 4 Handles real-world variability or names the gap,Sec 9.4; every cited program narrows the site to suit the machine; Pilbara rework (S-18),open-unaccepted,owner,ACMS-G6
+DR-04,goal-checks/DD02.md,Not met: 4 Handles real-world variability or names the gap,"Sec 9.4; only assembly tolerance, climate/slope/retrofit/code assumed away",open-unaccepted,owner,ACMS-G3
+DR-05,goal-checks/DD03.md,Not met: 3 Maintenance is autonomous and non-destructive,"Sec 9.3; material patchability only, no procedure, access or machine",open-unaccepted,owner,ACMS-G7
+DR-06,goal-checks/DD04.md,Not met here: 3 Maintenance is autonomous and non-destructive,"Sec 9.3; access reserved, no autonomous service demonstrated",open-unaccepted,owner,ACMS-G7
+DR-07,goal-checks/DD05.md,Not met: 4 Handles real-world variability or names the gap,"Sec 9.4; families absorb count and rating, site utilities/seismic/climate/code assumed away",open-unaccepted,owner,ACMS-G3
+DR-08,goal-checks/DD07.md,"Not met: 5 Cheap, high-quality, mansion-like housing remains the outcome","Sec 9.5; compliance path only, saving against metrology, logging and insurance not shown",open-unaccepted,owner,ACMS-G0F

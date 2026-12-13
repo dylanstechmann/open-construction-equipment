@@ -153,6 +153,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation["fabricationReadinessChecked"] != 0
             or validation["explorerArtifactsChecked"] != 0
             or validation["portfolioSummaryChecked"] != 0
+            or validation["acmsCorpusChecked"] != 0
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
             or validation["errors"]):
@@ -343,7 +344,8 @@ def check_installed_new_commands(
             or agriculture["human_gate_rollup"]["human_gates_resolved"] != 0):
         raise RuntimeError("installed agriculture-support violated simulation, gate, or non-authorization boundaries")
     cat_kit = reports[("catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "--output-dir", "builds/catalog-kit")]
-    if (cat_kit["counts"]["equipment_total"] != 14
+    if (cat_kit["counts"]["equipment_total"] != 19
+            or cat_kit["counts"]["applications_total"] != 25
             or "kit_consolidation_plan" not in cat_kit
             or cat_kit["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):
         raise RuntimeError("installed catalog --kit report failed consolidation checks")
@@ -387,6 +389,13 @@ def check_installed_new_commands(
         ("build-explorer", "--check"),
         ("portfolio-summary", "--json"),
         ("portfolio-summary", "--check"),
+        ("acms-check", "--json"),
+        ("acms-engineering", "--json"),
+        ("acms-engineering", "--check"),
+        ("acms-workcell", "--json"),
+        ("acms-workcell", "--check"),
+        ("acms-supply", "--json"),
+        ("acms-supply", "--check"),
     ):
         fail_result = _run_raw([str(oce), *source_only_args], cwd=run_dir, env=env)
         if fail_result.returncode != 2 or "ERROR:" not in fail_result.stderr or "Traceback" in fail_result.stderr:
@@ -397,7 +406,7 @@ def check_installed_new_commands(
         if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
             raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
     print("Installed extended commands: all wheel-runnable commands passed; "
-          "fab-readiness, build-explorer, and portfolio-summary failed closed with exit 2 (0 .scad and 0 docs/ in wheel)")
+          "fab-readiness, build-explorer, portfolio-summary, and acms-* failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
 
 
 def main(argv: list[str] | None = None) -> int:

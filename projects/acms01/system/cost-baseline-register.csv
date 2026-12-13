@@ -1,0 +1,34 @@
+baseline_id,metric,value,unit,version,source_ref,owner_decision,independent_audit_status,effective_date,status,restatement_reason
+BL-001,phase,240783,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/phase,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,derived hard + overhead + permits + land
+BL-002,owner_interest,313371,usd,acms-cost-v1.1,cost-ledger-inputs.csv:owner/finance.interest,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 318294; 360-month amortization
+BL-003,utility_interest,226248,usd,acms-cost-v1.1,cost-ledger-inputs.csv:utility/finance.interest,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 249812; 360-month amortization
+BL-004,owner_operating_year,11070,usd/yr,acms-cost-v1.1,cost-ledger-inputs.csv:owner/operating.base_year,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,restated from 9883; insurance planning assumption 1920 supersedes 733
+BL-005,owner_operating_30y,332100,usd,acms-cost-v1.1,cost-ledger-inputs.csv:owner/operating.base_30y,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,30 x 11070
+BL-006,owner_operating_60y,664200,usd,acms-cost-v1.1,cost-ledger-inputs.csv:owner/operating.base_60y,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,60 x 11070
+BL-007,utility_operating_year,9289,usd/yr,acms-cost-v1.1,cost-ledger-inputs.csv:utility/operating.base_year,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,owner base less property tax
+BL-008,utility_operating_30y,278670,usd,acms-cost-v1.1,cost-ledger-inputs.csv:utility/operating.base_30y,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,30 x 9289
+BL-009,utility_operating_60y,557340,usd,acms-cost-v1.1,cost-ledger-inputs.csv:utility/operating.base_60y,OD-W2-02-pending,synthetic-unaudited,2026-12-11,current,restated from 550920; 60 x 9289
+BL-010,owner_total_30y,1150920,usd,acms-cost-v1.1,cost-ledger.csv:owner/total,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 1155843; interest correction
+BL-011,owner_total_60y,1798010,usd,acms-cost-v1.1,cost-ledger.csv:owner/total,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 1802933; interest correction
+BL-012,utility_total_30y,1010367,usd,acms-cost-v1.1,cost-ledger.csv:utility/total,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 1033931; interest correction
+BL-013,utility_total_60y,1604027,usd,acms-cost-v1.1,cost-ledger.csv:utility/total,OD-W2-01-pending,synthetic-unaudited,2026-12-11,current,restated from 1621171; interest and operating correction
+BL-014,conventional_30y,1307707,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/conventional.30y,OD-W2-04-pending,synthetic-unaudited,2026-12-11,current,restated from 1307708; component sum rounding
+BL-015,conventional_60y,1764847,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/conventional.60y,OD-W2-04-pending,synthetic-unaudited,2026-12-11,current,one mortgage plus doubled operating
+BL-016,hard,189557,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/hard.sum,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,printed hard numerator
+BL-017,floor,59905,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/floor.total,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,materials 53700 plus energy 6205
+BL-018,premium_floor,66349,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/premium_floor,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,floor plus 12% materials premium
+BL-019,fuller_floor,94254,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/fuller_floor,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,floor plus land and capital
+BL-020,k08_energy_intensity,47,kwh/m2,acms-cost-v1.1,cost-ledger-inputs.csv:shared/energy.kwh_per_net_m2,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,restated from 58; 6.2 MWh over 132 net m2
+BL-021,k09_carbon_intensity,0.87,t/m2,acms-cost-v1.1,cost-ledger-inputs.csv:shared/carbon.t_per_net_m2,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,restated from 1.08; 115 t upper bound over 132 net m2
+BL-022,conventional_hard_memo,270000,usd,acms-cost-v1.1,cost-ledger-inputs.csv:shared/conventional_hard_memo,OD-W2-03-pending,synthetic-unaudited,2026-12-11,current,dd08 conventional hard denominator; not a quote
+BL-P01,owner_interest,318294,usd,acms-cost-v1.0,cost-ledger.csv:owner/interest,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,not reproducible from 90% LTV; replaced by BL-002
+BL-P02,utility_interest,249812,usd,acms-cost-v1.0,cost-ledger.csv:utility/interest,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,not reproducible from 90% LTV; replaced by BL-003
+BL-P03,owner_operating_year,9883,usd/yr,acms-cost-v1.0,dd08-4.4 annual base,OD-W2-02-pending,synthetic-unaudited-superseded,2026-12-11,restated,dd08 insurance 733 superseded by 1920; replaced by BL-004
+BL-P04,utility_operating_60y,550920,usd,acms-cost-v1.0,cost-ledger.csv:utility/operating_base,OD-W2-02-pending,synthetic-unaudited-superseded,2026-12-11,restated,not 60 x annual utility base; replaced by BL-009
+BL-P05,conventional_30y,1307708,usd,acms-cost-v1.0,dd08,OD-W2-04-pending,synthetic-unaudited-superseded,2026-12-11,restated,one dollar high against component sum; replaced by BL-014
+BL-P06,owner_total_30y,1155843,usd,acms-cost-v1.0,cost-ledger.csv:owner/total,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,interest correction; replaced by BL-010
+BL-P07,owner_total_60y,1802933,usd,acms-cost-v1.0,cost-ledger.csv:owner/total,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,interest correction; replaced by BL-011
+BL-P08,utility_total_30y,1033931,usd,acms-cost-v1.0,cost-ledger.csv:utility/total,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,interest correction; replaced by BL-012
+BL-P09,utility_total_60y,1621171,usd,acms-cost-v1.0,cost-ledger.csv:utility/total,OD-W2-01-pending,synthetic-unaudited-superseded,2026-12-11,restated,interest and operating correction; replaced by BL-013
+BL-P10,k08_energy_intensity,58,kwh/m2,acms-cost-v1.0,architecture-v1 s18,OD-W2-03-pending,synthetic-unaudited-superseded,2026-12-11,restated,6.2 MWh divided by 107 instead of 132; replaced by BL-020
+BL-P11,k09_carbon_intensity,1.08,t/m2,acms-cost-v1.0,architecture-v1 s18,OD-W2-03-pending,synthetic-unaudited-superseded,2026-12-11,restated,115 t divided by 107 instead of 132; replaced by BL-021

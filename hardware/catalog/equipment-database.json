@@ -11899,6 +11899,3173 @@
           "axis": "y"
         }
       ]
+    },
+    {
+      "equipment_id": "ACMS-PRINTER-01",
+      "name": "Portal 3D Concrete Printer Gantry (DD04-MC-03)",
+      "category": "modular_mechanical_structure",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "portal_x_bridge_shuttle_and_z_printhead_mast",
+      "source_refs": [
+        "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md",
+        "projects/acms01/system/architecture-v1.md"
+      ],
+      "cad_workflow": "Conceptual Tier A ACMS gantry primitive model in hardware/catalog/equipment-database.json; full parametric OpenSCAD/FEA TBD.",
+      "summary": "Compact 6.0 x 3.0 x 4.0 m portal 3D concrete printer gantry concept (DD04-MC-03) with bolted HSS columns, dual overhead X-rails, translating X-bridge carriage, and vertical Z-printhead nozzle mast.",
+      "engineering_notes": "Concept-only R0 envelope; +/-3 mm gantry repeatability, wind/thermal drift, concrete bead pump synchronization, and structural PE review remain TBD.",
+      "dimensions_m": {
+        "length_m": 6.0,
+        "width_m": 3.0,
+        "height_m": 4.0,
+        "clearance_area_m2": 24.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-MAG-DRILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-CNC-ROUTER-MILL",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Cut and weld HSS gantry columns, anchor baseplates, and longitudinal overhead X-rails",
+          "Install UHMWPE linear guide strips and ANSI-80 roller-chain X-bridge drive loops",
+          "Assemble twin-beam X-bridge carriage with dual 5.5 kW VFD travel drives",
+          "Mount vertical Z-printhead mast, 2.2 kW Z-drive, concrete extruder motor, and hose umbilical",
+          "Wire open-source gantry controller, limit/laser sensors, and hardwired E-stop perimeter interlocks"
+        ],
+        "min_shop_area_m2": 75.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 34.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 8,
+          "role": "4 gantry corner columns, 2 overhead X-rails, and 2 end tie-beams",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 2,
+          "role": "Twin overhead X-bridge carriage beams and end trucks",
+          "subsystem": "GantryBridge"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 4,
+          "role": "UHMWPE linear X-rail and Z-mast guide strips",
+          "subsystem": "Guidance"
+        },
+        {
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "quantity": 2,
+          "role": "ANSI-80 X-bridge and Z-mast linear drive chains",
+          "subsystem": "GantryBridge"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 2,
+          "role": "Dual 5.5 kW X-bridge VFD travel gearmotors",
+          "subsystem": "GantryBridge"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "quantity": 1,
+          "role": "2.2 kW vertical Z-printhead mast drive motor",
+          "subsystem": "VerticalZPrinthead"
+        },
+        {
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "quantity": 1,
+          "role": "Printhead rotary concrete extruder / auger drive",
+          "subsystem": "VerticalZPrinthead"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 1,
+          "role": "Concrete delivery and flush umbilical hose assembly",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Open-source 3-axis gantry motion controller cabinet",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 4,
+          "role": "X/Y/Z travel limit switches and bead-profile laser pack",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired perimeter light-curtain and E-stop safety chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 1,
+          "role": "Anchor bolts, baseplates, and HSS splice plates",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-ACMS-PRINTER-CELL",
+          "name": "Compact 6x3x4 m Portal 3D Concrete Print Cell (DD04-MC-03)",
+          "context_summary": "Concept printed cavity-wall gantry cell (30 kW peak draw, +/-3 mm target).",
+          "drive_variant": "electric_chain_x_bridge_plus_z_printhead_mast",
+          "capacity_label": "6.0 x 3.0 x 4.0 m compact print cell (~5 m2/h wall rate target)",
+          "footprint_m2": 18.0,
+          "height_m": 4.0,
+          "cycle_time_s": 180.0,
+          "throughput_note": "Target 5 m2/h printed wall rate across 260 mm cavity formwork; unvalidated.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Requires 18 x 14 m build cell and 3 m exclusion ring on site.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "pr_bp_fl",
+          "label": "Front-Left Anchor Baseplate",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            -1.3,
+            0.02
+          ],
+          "size_m": [
+            0.4,
+            0.4,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_bp_fr",
+          "label": "Front-Right Anchor Baseplate",
+          "shape": "box",
+          "center_m": [
+            2.8,
+            -1.3,
+            0.02
+          ],
+          "size_m": [
+            0.4,
+            0.4,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_bp_rl",
+          "label": "Rear-Left Anchor Baseplate",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            1.3,
+            0.02
+          ],
+          "size_m": [
+            0.4,
+            0.4,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_bp_rr",
+          "label": "Rear-Right Anchor Baseplate",
+          "shape": "box",
+          "center_m": [
+            2.8,
+            1.3,
+            0.02
+          ],
+          "size_m": [
+            0.4,
+            0.4,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_col_fl",
+          "label": "Front-Left HSS Column",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            -1.3,
+            1.84
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            3.6
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_col_fr",
+          "label": "Front-Right HSS Column",
+          "shape": "box",
+          "center_m": [
+            2.8,
+            -1.3,
+            1.84
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            3.6
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_col_rl",
+          "label": "Rear-Left HSS Column",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            1.3,
+            1.84
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            3.6
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_col_rr",
+          "label": "Rear-Right HSS Column",
+          "shape": "box",
+          "center_m": [
+            2.8,
+            1.3,
+            1.84
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            3.6
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_rail_l",
+          "label": "Left Overhead X-Gantry Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -1.3,
+            3.76
+          ],
+          "size_m": [
+            5.82,
+            0.22,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_rail_r",
+          "label": "Right Overhead X-Gantry Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            1.3,
+            3.76
+          ],
+          "size_m": [
+            5.82,
+            0.22,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_tie_f",
+          "label": "West End Tie-Beam",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            0.0,
+            3.76
+          ],
+          "size_m": [
+            0.22,
+            2.38,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_tie_r",
+          "label": "East End Tie-Beam",
+          "shape": "box",
+          "center_m": [
+            2.8,
+            0.0,
+            3.76
+          ],
+          "size_m": [
+            0.22,
+            2.38,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_guide_l",
+          "label": "Left X-Rail UHMWPE Guide",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -1.3,
+            3.91
+          ],
+          "size_m": [
+            5.6,
+            0.14,
+            0.06
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Guidance",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_guide_r",
+          "label": "Right X-Rail UHMWPE Guide",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            1.3,
+            3.91
+          ],
+          "size_m": [
+            5.6,
+            0.14,
+            0.06
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Guidance",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_cap_l",
+          "label": "Left Top Sensor/Rail Guard",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -1.3,
+            3.97
+          ],
+          "size_m": [
+            1.2,
+            0.12,
+            0.06
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_plc",
+          "label": "Gantry Motion Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            -1.03,
+            1.25
+          ],
+          "size_m": [
+            0.22,
+            0.32,
+            0.56
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_estop",
+          "label": "Perimeter Safety Relay & E-Stop Box",
+          "shape": "box",
+          "center_m": [
+            -2.8,
+            -1.03,
+            0.72
+          ],
+          "size_m": [
+            0.22,
+            0.32,
+            0.42
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_hose",
+          "label": "Concrete Umbilical Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            -2.57,
+            -1.3,
+            1.85
+          ],
+          "size_m": [
+            0.24,
+            0.22,
+            1.4
+          ],
+          "color_hex": "#0f766e",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "pr_truck_l",
+          "label": "Left X-Bridge End Truck",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.94,
+            3.49
+          ],
+          "size_m": [
+            0.8,
+            0.96,
+            0.3
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_truck_r",
+          "label": "Right X-Bridge End Truck",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.94,
+            3.49
+          ],
+          "size_m": [
+            0.8,
+            0.96,
+            0.3
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_bridge_f",
+          "label": "Forward X-Bridge Twin Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.35,
+            3.49
+          ],
+          "size_m": [
+            0.8,
+            0.22,
+            0.3
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_bridge_r",
+          "label": "Aft X-Bridge Twin Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.35,
+            3.49
+          ],
+          "size_m": [
+            0.8,
+            0.22,
+            0.3
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_mot_x_l",
+          "label": "Left X-Bridge 5.5 kW Drive Motor",
+          "shape": "cylinder",
+          "center_m": [
+            0.0,
+            -1.0,
+            3.23
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.24
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "axis": "y",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_mot_x_r",
+          "label": "Right X-Bridge 5.5 kW Drive Motor",
+          "shape": "cylinder",
+          "center_m": [
+            0.0,
+            1.0,
+            3.23
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.24
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "axis": "y",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_chain_x",
+          "label": "X-Bridge Roller-Chain Drive Housing",
+          "shape": "box",
+          "center_m": [
+            -0.3,
+            -1.46,
+            3.49
+          ],
+          "size_m": [
+            0.2,
+            0.08,
+            0.26
+          ],
+          "color_hex": "#f97316",
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "subsystem": "GantryBridge",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.5,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "pr_zmast",
+          "label": "Vertical Z-Printhead Guide Mast",
+          "shape": "box",
+          "center_m": [
+            0.25,
+            0.0,
+            2.75
+          ],
+          "size_m": [
+            0.2,
+            0.476,
+            1.8
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "VerticalZPrinthead",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "id": "pr_extruder",
+          "label": "Printhead Concrete Extruder Drive",
+          "shape": "cylinder",
+          "center_m": [
+            0.25,
+            0.0,
+            1.67
+          ],
+          "size_m": [
+            0.2,
+            0.2,
+            0.36
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "subsystem": "VerticalZPrinthead",
+          "motion_role": "lift",
+          "axis": "z",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "id": "pr_nozzle",
+          "label": "Printhead Bead Nozzle Assembly",
+          "shape": "cylinder",
+          "center_m": [
+            0.25,
+            0.0,
+            1.37
+          ],
+          "size_m": [
+            0.1,
+            0.1,
+            0.24
+          ],
+          "color_hex": "#cbd5e1",
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "subsystem": "VerticalZPrinthead",
+          "motion_role": "lift",
+          "axis": "z",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.3
+          ]
+        }
+      ]
+    },
+    {
+      "equipment_id": "ACMS-BATCHER-01",
+      "name": "Edge Batcher, Mixer & Concrete Pump Skid (DD04-MC-11)",
+      "category": "modular_mechanical_structure",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "electric_silo_auger_paddle_mixer_and_concrete_pump",
+      "source_refs": [
+        "projects/acms01/system/architecture-v1.md",
+        "projects/acms01/deep-dives/03-materials-processing-and-logistics.md",
+        "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md"
+      ],
+      "cad_workflow": "Conceptual Tier A ACMS skid primitive model in hardware/catalog/equipment-database.json; detailed silo/mixer CAD TBD.",
+      "summary": "4.2 x 2.2 x 3.6 m integrated edge concrete batching, mixing, and pumping skid (DD04-MC-11) combining a 30 t vertical binder silo frame, paddle mixer, 20 m3/h pump pack, and 2 m3 washout bay.",
+      "engineering_notes": "Concept-only R0 envelope; 45 kW connected load, SAC-2 mortar rheology dosing, structural silo wind/seismic anchoring, and pump pressure relief remain TBD.",
+      "dimensions_m": {
+        "length_m": 4.2,
+        "width_m": 2.2,
+        "height_m": 3.6,
+        "clearance_area_m2": 14.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-PLATE-ROLLER",
+          "TOOL-PRESS-BRAKE",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-MAG-DRILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate heavy A36 structural skid deck, tie-down lugs, and 2 m3 washout containment tub",
+          "Weld 4-post HSS silo support frame and roll cylindrical 30 t binder silo shell",
+          "Install paddle mixer drum, AR400 wear liners, and 15 kW electric mixer/pump drives",
+          "Plumb 10 kW hydraulic S-valve power pack, directional valve block, and washout/delivery hoses",
+          "Wire batching PLC, load-cell/grate interlocks, and hardwired E-stop safety relay chain"
+        ],
+        "min_shop_area_m2": 60.0,
+        "recommended_crew": 2,
+        "base_integration_hours": 32.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 1,
+          "role": "4.2 x 2.2 m heavy steel skid deck",
+          "subsystem": "SkidFrame"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 4,
+          "role": "30 t vertical binder silo support columns",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "quantity": 3,
+          "role": "Vertical binder silo shell, mixer drum, and 2 m3 washout tank",
+          "subsystem": "SiloAndMixer"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 2,
+          "role": "AR400 abrasion-resistant mixer paddle liners",
+          "subsystem": "Mixer"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 2,
+          "role": "15 kW paddle mixer and concrete pump drive motors",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 1,
+          "role": "5.5 kW binder screw-auger feeder motor",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 1,
+          "role": "10 kW pump S-valve and hopper agitator HPU",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 1,
+          "role": "Concrete pump hydraulic directional manifold",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 1,
+          "role": "Delivery and high-pressure washout hose kit",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Batching gravimetric PLC & telemetry cabinet",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Silo level, load-cell, and hopper grate switches",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hopper grate interlock and hardwired E-stop chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 1,
+          "role": "Silo flange and skid anchor bolt kit",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-ACMS-BATCHER-SKID",
+          "name": "45 kW Edge Batcher / 30 t Silo / 20 m3/h Pump Skid (DD04-MC-11)",
+          "context_summary": "Bridges S2/S3 bulk binder delivery to MC-03 concrete printer.",
+          "drive_variant": "electric_mixer_auger_plus_10kw_hydraulic_s_valve_pump",
+          "capacity_label": "30 t silo, 3 m3 water, 2 m3 washout, 20 m3/h pump output",
+          "footprint_m2": 9.24,
+          "height_m": 3.6,
+          "cycle_time_s": 90.0,
+          "throughput_note": "20 m3/h continuous batch/pump target at 45 kW connected load; unvalidated.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Requires 14.0 m2 pad adjacent to S4 build cell.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "bt_skid",
+          "label": "Heavy Structural Skid Base",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.11
+          ],
+          "size_m": [
+            4.2,
+            2.2,
+            0.22
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "SkidFrame",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_col_1",
+          "label": "Silo Frame Column NW",
+          "shape": "box",
+          "center_m": [
+            -1.8,
+            -0.8,
+            0.77
+          ],
+          "size_m": [
+            0.16,
+            0.16,
+            1.1
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_col_2",
+          "label": "Silo Frame Column NE",
+          "shape": "box",
+          "center_m": [
+            -0.5,
+            -0.8,
+            0.77
+          ],
+          "size_m": [
+            0.16,
+            0.16,
+            1.1
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_col_3",
+          "label": "Silo Frame Column SW",
+          "shape": "box",
+          "center_m": [
+            -1.8,
+            0.8,
+            0.77
+          ],
+          "size_m": [
+            0.16,
+            0.16,
+            1.1
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_col_4",
+          "label": "Silo Frame Column SE",
+          "shape": "box",
+          "center_m": [
+            -0.5,
+            0.8,
+            0.77
+          ],
+          "size_m": [
+            0.16,
+            0.16,
+            1.1
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_silo_deck",
+          "label": "Silo Mounting Flange Ring",
+          "shape": "box",
+          "center_m": [
+            -1.15,
+            0.0,
+            1.38
+          ],
+          "size_m": [
+            1.56,
+            1.8,
+            0.12
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_silo",
+          "label": "30 t Vertical Binder Silo",
+          "shape": "cylinder",
+          "center_m": [
+            -1.15,
+            0.0,
+            2.48
+          ],
+          "size_m": [
+            1.5,
+            1.5,
+            2.08
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "SiloAndMixer",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "bt_auger_mot",
+          "label": "5.5 kW Silo Auger Feeder Motor",
+          "shape": "cylinder",
+          "center_m": [
+            -1.15,
+            0.0,
+            0.96
+          ],
+          "size_m": [
+            0.36,
+            0.36,
+            0.72
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "wheel",
+          "axis": "z"
+        },
+        {
+          "id": "bt_mixer",
+          "label": "Continuous Paddle Mixer Drum",
+          "shape": "cylinder",
+          "center_m": [
+            0.35,
+            0.0,
+            0.72
+          ],
+          "size_m": [
+            0.8,
+            0.8,
+            1.1
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "SiloAndMixer",
+          "motion_role": "wheel",
+          "axis": "x"
+        },
+        {
+          "id": "bt_mixer_base",
+          "label": "Mixer Saddle & AR400 Liner Frame",
+          "shape": "box",
+          "center_m": [
+            0.35,
+            0.0,
+            0.27
+          ],
+          "size_m": [
+            1.1,
+            0.86,
+            0.1
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "Mixer",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_mot_mix",
+          "label": "15 kW Mixer Drive Motor",
+          "shape": "cylinder",
+          "center_m": [
+            0.35,
+            -0.71,
+            0.41
+          ],
+          "size_m": [
+            0.38,
+            0.38,
+            0.56
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static",
+          "axis": "y"
+        },
+        {
+          "id": "bt_mot_pump",
+          "label": "15 kW Concrete Pump Motor",
+          "shape": "cylinder",
+          "center_m": [
+            0.35,
+            0.71,
+            0.41
+          ],
+          "size_m": [
+            0.38,
+            0.38,
+            0.56
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static",
+          "axis": "y"
+        },
+        {
+          "id": "bt_hpu",
+          "label": "10 kW Pump S-Valve HPU",
+          "shape": "box",
+          "center_m": [
+            0.35,
+            0.0,
+            1.32
+          ],
+          "size_m": [
+            0.7,
+            0.64,
+            0.4
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_valve",
+          "label": "Pump Directional Valve Manifold",
+          "shape": "box",
+          "center_m": [
+            0.85,
+            0.0,
+            1.24
+          ],
+          "size_m": [
+            0.28,
+            0.42,
+            0.24
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_chute",
+          "label": "Articulated Discharge Boom Arm",
+          "shape": "box",
+          "center_m": [
+            0.35,
+            -0.44,
+            1.44
+          ],
+          "size_m": [
+            0.84,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.16
+          ]
+        },
+        {
+          "id": "bt_washout",
+          "label": "2 m3 Enclosed Washout Bay",
+          "shape": "box",
+          "center_m": [
+            1.58,
+            -0.3,
+            0.72
+          ],
+          "size_m": [
+            0.96,
+            1.3,
+            1.0
+          ],
+          "color_hex": "#0f766e",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "SiloAndMixer",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_plc",
+          "label": "Batcher PLC & Load-Cell Cabinet",
+          "shape": "box",
+          "center_m": [
+            1.58,
+            0.68,
+            0.68
+          ],
+          "size_m": [
+            0.7,
+            0.56,
+            0.92
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_estop",
+          "label": "Hopper Grate & E-Stop Chain Box",
+          "shape": "box",
+          "center_m": [
+            1.58,
+            0.68,
+            1.28
+          ],
+          "size_m": [
+            0.56,
+            0.44,
+            0.28
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "bt_sen",
+          "label": "Silo Level & Grate Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            -1.15,
+            0.0,
+            3.56
+          ],
+          "size_m": [
+            0.28,
+            0.28,
+            0.08
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        }
+      ]
+    },
+    {
+      "equipment_id": "ACMS-CARRIER-01",
+      "name": "Autonomous Cassette & Module Flatbed Carrier (DD04-MC-06)",
+      "category": "fleet_placeholder",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "multi_axle_electric_bogie_and_hydraulic_twistlock_deck",
+      "source_refs": [
+        "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md",
+        "projects/acms01/system/architecture-v1.md"
+      ],
+      "cad_workflow": "Conceptual Tier A ACMS flatbed carrier primitive model in hardware/catalog/equipment-database.json; steering/bogie CAD TBD.",
+      "summary": "14.0 x 2.5 x 1.1 m autonomous 8 t flatbed cassette and utility-module carrier concept (DD04-MC-06) with 4 electric bogie axles, 40-60 kWh LFP under-deck energy storage, and hydraulic leveling/twist-lock deck.",
+      "engineering_notes": "Concept-only R0 envelope; +/-15 mm docking metrology, crane-slew interlocks, braking stability on site grades, and carrier steering kinematics remain TBD.",
+      "dimensions_m": {
+        "length_m": 14.0,
+        "width_m": 2.5,
+        "height_m": 1.1,
+        "clearance_area_m2": 42.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-MAG-DRILL",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate 14 m modular HSS longitudinal spine beams and 4 spliced A36 flatbed deck segments",
+          "Machine and assemble 4 multi-axle steering bogies with 15 kW electric hub/axle drives",
+          "Install dual 96 V LFP battery modules, traction inverters, and HV contactor disconnects",
+          "Mount 10 kW leveling HPU, 4 hydraulic deck cylinders, load-holding manifold, and twist-lock latches",
+          "Wire carrier drive-by-wire controller, +/-15 mm dock sensors, and hardwired perimeter E-stop chain"
+        ],
+        "min_shop_area_m2": 95.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 42.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 4,
+          "role": "Modular 14 m flatbed cassette deck segments",
+          "subsystem": "DeckStructure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 4,
+          "role": "Longitudinal twin chassis spine beams",
+          "subsystem": "DeckStructure"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 4,
+          "role": "15 kW electric bogie traction drive units",
+          "subsystem": "ElectricTraction"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 2,
+          "role": "Dual-bogie 96 V traction inverters",
+          "subsystem": "ElectricTraction"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 2,
+          "role": "Under-deck 96 V LFP traction battery packs",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 1,
+          "role": "10 kW deck-leveling & twist-lock hydraulic power pack",
+          "subsystem": "DeckLeveling"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 4,
+          "role": "4-corner hydraulic deck-leveling cylinders",
+          "subsystem": "DeckLeveling"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 1,
+          "role": "Pilot-operated load-holding leveling manifold",
+          "subsystem": "DeckLeveling"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 1,
+          "role": "Under-deck hydraulic manifold hose kit",
+          "subsystem": "DeckLeveling"
+        },
+        {
+          "part_id": "PART-LATCH-MECH-DROP",
+          "quantity": 4,
+          "role": "Positive mechanical cassette twist-lock latches",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Autonomous drive-by-wire & dock controller",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 4,
+          "role": "Wheel encoders and +/-15 mm docking proximity pack",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Perimeter bumper & hardwired E-stop chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 1,
+          "role": "Bogie pivot and deck splice bolt kit",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-ACMS-CARRIER-8T",
+          "name": "8 t Flatbed Cassette & Utility Module Carrier (DD04-MC-06)",
+          "context_summary": "Transports 3.0 x 4.5 m cassettes (<=5.2 t) and 6 t utility modules.",
+          "drive_variant": "electric_multi_axle_bogie_with_hydraulic_leveling_deck",
+          "capacity_label": "8 t payload, 8 km/h travel, +/-15 mm docking target",
+          "footprint_m2": 35.0,
+          "height_m": 1.1,
+          "cycle_time_s": 240.0,
+          "throughput_note": "Subject to crane slew-zone interlock; never enters cell during slew.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Sized for 14.0 x 2.5 m module/cassette shuttle lane.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "cr_w1l",
+          "label": "Axle 1 Left Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            -5.4,
+            -1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w1r",
+          "label": "Axle 1 Right Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            -5.4,
+            1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w2l",
+          "label": "Axle 2 Left Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            -2.0,
+            -1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w2r",
+          "label": "Axle 2 Right Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            -2.0,
+            1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w3l",
+          "label": "Axle 3 Left Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            2.0,
+            -1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w3r",
+          "label": "Axle 3 Right Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            2.0,
+            1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w4l",
+          "label": "Axle 4 Left Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            5.4,
+            -1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_w4r",
+          "label": "Axle 4 Right Bogie Wheel",
+          "shape": "cylinder",
+          "center_m": [
+            5.4,
+            1.05,
+            0.28
+          ],
+          "size_m": [
+            0.56,
+            0.56,
+            0.28
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricTraction",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "cr_ax1",
+          "label": "Axle 1 Cross Beam",
+          "shape": "box",
+          "center_m": [
+            -5.4,
+            0.0,
+            0.28
+          ],
+          "size_m": [
+            0.36,
+            1.82,
+            0.16
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_ax2",
+          "label": "Axle 2 Cross Beam",
+          "shape": "box",
+          "center_m": [
+            -2.0,
+            0.0,
+            0.28
+          ],
+          "size_m": [
+            0.36,
+            1.82,
+            0.16
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_ax3",
+          "label": "Axle 3 Cross Beam",
+          "shape": "box",
+          "center_m": [
+            2.0,
+            0.0,
+            0.28
+          ],
+          "size_m": [
+            0.36,
+            1.82,
+            0.16
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_ax4",
+          "label": "Axle 4 Cross Beam",
+          "shape": "box",
+          "center_m": [
+            5.4,
+            0.0,
+            0.28
+          ],
+          "size_m": [
+            0.36,
+            1.82,
+            0.16
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_spine_l",
+          "label": "Left Longitudinal Spine Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.55,
+            0.54
+          ],
+          "size_m": [
+            13.4,
+            0.24,
+            0.36
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DeckStructure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_spine_r",
+          "label": "Right Longitudinal Spine Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.55,
+            0.54
+          ],
+          "size_m": [
+            13.4,
+            0.24,
+            0.36
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DeckStructure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_bat_f",
+          "label": "Front 96 V LFP Battery Pack",
+          "shape": "box",
+          "center_m": [
+            -3.7,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            1.8,
+            0.86,
+            0.34
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_bat_r",
+          "label": "Rear 96 V LFP Battery Pack",
+          "shape": "box",
+          "center_m": [
+            3.7,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            1.8,
+            0.86,
+            0.34
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_inv_f",
+          "label": "Front Bogie Traction Inverter",
+          "shape": "box",
+          "center_m": [
+            -0.9,
+            -0.22,
+            0.54
+          ],
+          "size_m": [
+            0.9,
+            0.42,
+            0.32
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricTraction",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_inv_r",
+          "label": "Rear Bogie Traction Inverter",
+          "shape": "box",
+          "center_m": [
+            0.9,
+            -0.22,
+            0.54
+          ],
+          "size_m": [
+            0.9,
+            0.42,
+            0.32
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricTraction",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_hpu",
+          "label": "10 kW Leveling Hydraulic Pack",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.22,
+            0.54
+          ],
+          "size_m": [
+            1.1,
+            0.42,
+            0.34
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_valve",
+          "label": "Load-Holding Leveling Valve Block",
+          "shape": "box",
+          "center_m": [
+            0.9,
+            0.22,
+            0.54
+          ],
+          "size_m": [
+            0.46,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_hose",
+          "label": "Hydraulic Leveling Hose Run",
+          "shape": "box",
+          "center_m": [
+            -0.9,
+            0.22,
+            0.54
+          ],
+          "size_m": [
+            0.6,
+            0.42,
+            0.24
+          ],
+          "color_hex": "#0f766e",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_plc",
+          "label": "Autonomous Drive-by-Wire PLC",
+          "shape": "box",
+          "center_m": [
+            -6.1,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            0.8,
+            0.86,
+            0.34
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_estop",
+          "label": "Perimeter E-Stop Safety Chain Unit",
+          "shape": "box",
+          "center_m": [
+            6.1,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            0.8,
+            0.86,
+            0.34
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_sen_f",
+          "label": "Front Docking Sensor Bar",
+          "shape": "box",
+          "center_m": [
+            -6.85,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            0.3,
+            1.34,
+            0.24
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_sen_r",
+          "label": "Rear Docking Sensor Bar",
+          "shape": "box",
+          "center_m": [
+            6.85,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            0.3,
+            1.34,
+            0.24
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "cr_cyl1",
+          "label": "FL Leveling Cylinder",
+          "shape": "cylinder",
+          "center_m": [
+            -4.0,
+            -0.76,
+            0.6
+          ],
+          "size_m": [
+            0.18,
+            0.18,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "cr_cyl2",
+          "label": "FR Leveling Cylinder",
+          "shape": "cylinder",
+          "center_m": [
+            4.0,
+            -0.76,
+            0.6
+          ],
+          "size_m": [
+            0.18,
+            0.18,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "cr_cyl3",
+          "label": "RL Leveling Cylinder",
+          "shape": "cylinder",
+          "center_m": [
+            -4.0,
+            0.76,
+            0.6
+          ],
+          "size_m": [
+            0.18,
+            0.18,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "cr_cyl4",
+          "label": "RR Leveling Cylinder",
+          "shape": "cylinder",
+          "center_m": [
+            4.0,
+            0.76,
+            0.6
+          ],
+          "size_m": [
+            0.18,
+            0.18,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "DeckLeveling",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "cr_deck_skirt_l",
+          "label": "Deck Guide Skirt Left",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.75,
+            0.65
+          ],
+          "size_m": [
+            1.6,
+            0.16,
+            0.14
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "DeckStructure",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_deck_skirt_r",
+          "label": "Deck Guide Skirt Right",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.75,
+            0.65
+          ],
+          "size_m": [
+            1.6,
+            0.16,
+            0.14
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "DeckStructure",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_deck",
+          "label": "14 m Flatbed Cassette Deck",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.86
+          ],
+          "size_m": [
+            14.0,
+            2.5,
+            0.28
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "DeckStructure",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_lock_1",
+          "label": "FL Cassette Twist-Lock",
+          "shape": "box",
+          "center_m": [
+            -6.5,
+            -1.05,
+            1.05
+          ],
+          "size_m": [
+            0.3,
+            0.24,
+            0.1
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-LATCH-MECH-DROP",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_lock_2",
+          "label": "FR Cassette Twist-Lock",
+          "shape": "box",
+          "center_m": [
+            6.5,
+            -1.05,
+            1.05
+          ],
+          "size_m": [
+            0.3,
+            0.24,
+            0.1
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-LATCH-MECH-DROP",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_lock_3",
+          "label": "RL Cassette Twist-Lock",
+          "shape": "box",
+          "center_m": [
+            -6.5,
+            1.05,
+            1.05
+          ],
+          "size_m": [
+            0.3,
+            0.24,
+            0.1
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-LATCH-MECH-DROP",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        },
+        {
+          "id": "cr_lock_4",
+          "label": "RR Cassette Twist-Lock",
+          "shape": "box",
+          "center_m": [
+            6.5,
+            1.05,
+            1.05
+          ],
+          "size_m": [
+            0.3,
+            0.24,
+            0.1
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-LATCH-MECH-DROP",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.1
+          ]
+        }
+      ]
+    },
+    {
+      "equipment_id": "ACMS-CRAWLER-M2",
+      "name": "Resident M2 Gallery Mobile Manipulator (DD06-FLT-002)",
+      "category": "fleet_placeholder",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "compact_electric_crawler_and_manipulator_mast",
+      "source_refs": [
+        "projects/acms01/system/architecture-v1.md",
+        "projects/acms01/deep-dives/02-building-product-architecture.md",
+        "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md"
+      ],
+      "cad_workflow": "Conceptual Tier A M2 gallery crawler primitive model in hardware/catalog/equipment-database.json; manipulator kinematics TBD.",
+      "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal) with 48 V dock-charged LFP power, vertical mast slide, and cassette swap coupler.",
+      "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (50 mm diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C04), and SF0 holding-brake / LOTO zero-energy rules remain open.",
+      "dimensions_m": {
+        "length_m": 1.1,
+        "width_m": 0.7,
+        "height_m": 1.45,
+        "clearance_area_m2": 2.2
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-CNC-ROUTER-MILL",
+          "TOOL-3D-PRINTER",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate compact 1.06 x 0.44 m steel chassis and mount twin narrow elastomer track modules",
+          "Install 48 V dock-chargeable LFP battery module, dual 2.2 kW traction motors, and brakes",
+          "Mount vertical UHMWPE mast rails and lifting fork/coupler manipulator carriage",
+          "Wire open-source localization/twin controller, gallery proximity sensors, and SF0 E-stop chain"
+        ],
+        "min_shop_area_m2": 20.0,
+        "recommended_crew": 1,
+        "base_integration_hours": 18.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Narrow gallery elastomer track modules",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 1,
+          "role": "Compact 1.06 x 0.44 m crawler chassis frame",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "quantity": 2,
+          "role": "2.2 kW electric track traction and mast drives",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 1,
+          "role": "Dock-chargeable LFP traction battery module",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 2,
+          "role": "Vertical manipulator mast UHMWPE slide rails",
+          "subsystem": "ManipulatorMast"
+        },
+        {
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "quantity": 1,
+          "role": "Cassette & tool quick-swap wrist coupler",
+          "subsystem": "ManipulatorMast"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Gallery autonomy & twin evidence controller",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Gallery wall-clearance & pinch proximity sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "SF0 spring holding brake and dual E-stop unit",
+          "subsystem": "Safety"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-ACMS-CRAWLER-M2",
+          "name": "Resident 1.10 x 0.70 m Gallery Inspection & Cassette Swap Crawler (M2)",
+          "context_summary": "Navigates 1.80 m primary and 1.35 m pinch gallery corridors.",
+          "drive_variant": "compact_electric_crawler_with_vertical_mast",
+          "capacity_label": "1.10 x 0.70 m (1.3038 m diag), 0.60 m/s gallery speed",
+          "footprint_m2": 0.77,
+          "height_m": 1.45,
+          "cycle_time_s": 120.0,
+          "throughput_note": "Turns strictly at >=1.80 m nodes; no turns in 1.35 m pinch.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Requires 20 m2 depot dock and 48 V 10 A wireless pad.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "m2_tl",
+          "label": "Left Narrow Gallery Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.26,
+            0.11
+          ],
+          "size_m": [
+            1.0,
+            0.18,
+            0.22
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_tr",
+          "label": "Right Narrow Gallery Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.26,
+            0.11
+          ],
+          "size_m": [
+            1.0,
+            0.18,
+            0.22
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_rl1",
+          "label": "Front-Left Track Sprocket",
+          "shape": "cylinder",
+          "center_m": [
+            0.36,
+            -0.13,
+            0.11
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.08
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "m2_rr1",
+          "label": "Front-Right Track Sprocket",
+          "shape": "cylinder",
+          "center_m": [
+            0.36,
+            0.13,
+            0.11
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.08
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "m2_rl2",
+          "label": "Rear-Left Track Idler",
+          "shape": "cylinder",
+          "center_m": [
+            -0.36,
+            -0.13,
+            0.11
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.08
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "m2_rr2",
+          "label": "Rear-Right Track Idler",
+          "shape": "cylinder",
+          "center_m": [
+            -0.36,
+            0.13,
+            0.11
+          ],
+          "size_m": [
+            0.22,
+            0.22,
+            0.08
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "wheel",
+          "axis": "y"
+        },
+        {
+          "id": "m2_chassis",
+          "label": "M2 Crawler Steel Chassis",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.3
+          ],
+          "size_m": [
+            1.0,
+            0.68,
+            0.16
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_bat",
+          "label": "48 V Dock-Chargeable LFP Pack",
+          "shape": "box",
+          "center_m": [
+            -0.22,
+            0.0,
+            0.55
+          ],
+          "size_m": [
+            0.46,
+            0.54,
+            0.34
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_plc",
+          "label": "Autonomy & Twin Controller",
+          "shape": "box",
+          "center_m": [
+            -0.24,
+            -0.14,
+            0.84
+          ],
+          "size_m": [
+            0.36,
+            0.26,
+            0.24
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_estop",
+          "label": "SF0 Holding Brake & E-Stop Pod",
+          "shape": "box",
+          "center_m": [
+            -0.24,
+            0.14,
+            0.84
+          ],
+          "size_m": [
+            0.36,
+            0.26,
+            0.24
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_sen_f",
+          "label": "Front Pinch Sensor Array",
+          "shape": "box",
+          "center_m": [
+            0.525,
+            0.0,
+            0.3
+          ],
+          "size_m": [
+            0.05,
+            0.64,
+            0.14
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_sen_r",
+          "label": "Rear Pinch Sensor Array",
+          "shape": "box",
+          "center_m": [
+            -0.525,
+            0.0,
+            0.3
+          ],
+          "size_m": [
+            0.05,
+            0.64,
+            0.14
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_mast_l",
+          "label": "Left Manipulator Mast Rail",
+          "shape": "box",
+          "center_m": [
+            0.19,
+            -0.16,
+            0.915
+          ],
+          "size_m": [
+            0.14,
+            0.08,
+            1.07
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "ManipulatorMast",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_mast_r",
+          "label": "Right Manipulator Mast Rail",
+          "shape": "box",
+          "center_m": [
+            0.19,
+            0.16,
+            0.915
+          ],
+          "size_m": [
+            0.14,
+            0.08,
+            1.07
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "ManipulatorMast",
+          "motion_role": "static"
+        },
+        {
+          "id": "m2_arm_car",
+          "label": "Manipulator Lift Carriage",
+          "shape": "box",
+          "center_m": [
+            0.33,
+            0.0,
+            0.8
+          ],
+          "size_m": [
+            0.14,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ManipulatorMast",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.25
+          ]
+        },
+        {
+          "id": "m2_coupler",
+          "label": "Cassette Swap Wrist Coupler",
+          "shape": "box",
+          "center_m": [
+            0.44,
+            0.0,
+            0.8
+          ],
+          "size_m": [
+            0.08,
+            0.36,
+            0.22
+          ],
+          "color_hex": "#cbd5e1",
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "subsystem": "ManipulatorMast",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.25
+          ]
+        }
+      ]
+    },
+    {
+      "equipment_id": "ACMS-RAIL-ARM-01",
+      "name": "Gallery Overhead Rail Arm Service Unit (DD06-FLT-005)",
+      "category": "modular_mechanical_structure",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "overhead_rail_trolley_and_articulated_service_arm",
+      "source_refs": [
+        "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md",
+        "projects/acms01/system/architecture-v1.md"
+      ],
+      "cad_workflow": "Conceptual Tier A gallery rail-arm primitive model in hardware/catalog/equipment-database.json; detailed wrist/tool-magazine CAD TBD.",
+      "summary": "3.2 x 1.2 x 2.1 m overhead gallery rail-arm service unit concept (DD06-FLT-005) with M8-anchored HSS stanchions, UHMWPE-guided trolley, 100 kg capacity / 1.1 m reach arm, and quick-change tool wrist.",
+      "engineering_notes": "Concept-only R0 envelope; rail anchor pullout in printed cavity walls (ACC-014), catch-line drop arrest, and tool-magazine changeover kinematics remain TBD.",
+      "dimensions_m": {
+        "length_m": 3.2,
+        "width_m": 1.2,
+        "height_m": 2.1,
+        "clearance_area_m2": 5.5
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-MAG-DRILL",
+          "TOOL-CNC-ROUTER-MILL",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate 4 HSS gallery stanchion posts, anchor baseplates, and twin overhead rail beams",
+          "Bolt UHMWPE trolley slide rails and ANSI-80 linear drive chain along overhead span",
+          "Assemble twin-beam overhead trolley carriage with 2.2 kW travel and arm-azimuth drives",
+          "Mount vertical service arm mast, quick-change wrist coupler, controller, and safety chain"
+        ],
+        "min_shop_area_m2": 30.0,
+        "recommended_crew": 2,
+        "base_integration_hours": 22.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 4,
+          "role": "Anchored gallery stanchions and twin overhead rail beams",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 2,
+          "role": "Overhead trolley UHMWPE linear wear rails",
+          "subsystem": "Guidance"
+        },
+        {
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "quantity": 1,
+          "role": "Overhead trolley ANSI-80 travel chain drive",
+          "subsystem": "OverheadTrolley"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "quantity": 2,
+          "role": "2.2 kW overhead trolley travel and service-arm drives",
+          "subsystem": "OverheadTrolley"
+        },
+        {
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "quantity": 1,
+          "role": "Service-arm tool-magazine quick-change wrist",
+          "subsystem": "ServiceArm"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Rail-arm controller and diagnostics node",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Rail end-stop and collision proximity sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired rail E-stop and catch-line interlock",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 1,
+          "role": "M8 rail anchor and stanchion splice kit",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-ACMS-RAIL-ARM-100KG",
+          "name": "100 kg / 1.1 m Reach Gallery Overhead Rail Arm (DD06-FLT-005)",
+          "context_summary": "High-bay gallery service unit paired with N+1 M2 floor crawlers.",
+          "drive_variant": "electric_overhead_rail_trolley_and_service_arm",
+          "capacity_label": "100 kg payload, 1.1 m reach, 2.10 m gallery ceiling envelope",
+          "footprint_m2": 3.84,
+          "height_m": 2.1,
+          "cycle_time_s": 45.0,
+          "throughput_note": "30 s tool-magazine changeover target; two rail arms per 5,000 m2.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Mounted overhead inside 1.80 m primary gallery (2.10 m height).",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "ra_bp_1",
+          "label": "Stanchion Baseplate NW",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            -0.48,
+            0.02
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_bp_2",
+          "label": "Stanchion Baseplate NE",
+          "shape": "box",
+          "center_m": [
+            1.48,
+            -0.48,
+            0.02
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_bp_3",
+          "label": "Stanchion Baseplate SW",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            0.48,
+            0.02
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_bp_4",
+          "label": "Stanchion Baseplate SE",
+          "shape": "box",
+          "center_m": [
+            1.48,
+            0.48,
+            0.02
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_col_1",
+          "label": "Gallery Stanchion NW",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            -0.48,
+            0.99
+          ],
+          "size_m": [
+            0.14,
+            0.14,
+            1.9
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_col_2",
+          "label": "Gallery Stanchion NE",
+          "shape": "box",
+          "center_m": [
+            1.48,
+            -0.48,
+            0.99
+          ],
+          "size_m": [
+            0.14,
+            0.14,
+            1.9
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_col_3",
+          "label": "Gallery Stanchion SW",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            0.48,
+            0.99
+          ],
+          "size_m": [
+            0.14,
+            0.14,
+            1.9
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_col_4",
+          "label": "Gallery Stanchion SE",
+          "shape": "box",
+          "center_m": [
+            1.48,
+            0.48,
+            0.99
+          ],
+          "size_m": [
+            0.14,
+            0.14,
+            1.9
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_rail_l",
+          "label": "Left Overhead Rail Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.48,
+            2.0
+          ],
+          "size_m": [
+            3.1,
+            0.14,
+            0.12
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_rail_r",
+          "label": "Right Overhead Rail Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.48,
+            2.0
+          ],
+          "size_m": [
+            3.1,
+            0.14,
+            0.12
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_guide_l",
+          "label": "Left UHMWPE Trolley Rail",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.48,
+            2.08
+          ],
+          "size_m": [
+            3.0,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Guidance",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_guide_r",
+          "label": "Right UHMWPE Trolley Rail",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.48,
+            2.08
+          ],
+          "size_m": [
+            3.0,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Guidance",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_tie_w",
+          "label": "West End Rail Tie-Beam",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            0.0,
+            2.0
+          ],
+          "size_m": [
+            0.14,
+            0.82,
+            0.12
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_tie_e",
+          "label": "East End Rail Tie-Beam",
+          "shape": "box",
+          "center_m": [
+            1.48,
+            0.0,
+            2.0
+          ],
+          "size_m": [
+            0.14,
+            0.82,
+            0.12
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_sen_w",
+          "label": "West Rail End-Stop Sensor",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            0.0,
+            2.08
+          ],
+          "size_m": [
+            0.1,
+            0.18,
+            0.04
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Sensing",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_plc",
+          "label": "Rail Controller & Telemetry Node",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            -0.29,
+            1.25
+          ],
+          "size_m": [
+            0.16,
+            0.24,
+            0.36
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_estop",
+          "label": "Catch-Line & E-Stop Safety Box",
+          "shape": "box",
+          "center_m": [
+            -1.48,
+            -0.29,
+            0.82
+          ],
+          "size_m": [
+            0.16,
+            0.24,
+            0.3
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "ra_tr_w",
+          "label": "West Trolley End Truck",
+          "shape": "box",
+          "center_m": [
+            -0.4,
+            0.0,
+            1.85
+          ],
+          "size_m": [
+            0.1,
+            1.06,
+            0.18
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "OverheadTrolley",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "ra_tr_e",
+          "label": "East Trolley End Truck",
+          "shape": "box",
+          "center_m": [
+            0.4,
+            0.0,
+            1.85
+          ],
+          "size_m": [
+            0.1,
+            1.06,
+            0.18
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "OverheadTrolley",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "ra_tr_l",
+          "label": "Left Trolley Frame Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.24,
+            1.85
+          ],
+          "size_m": [
+            0.7,
+            0.16,
+            0.18
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "OverheadTrolley",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "ra_tr_r",
+          "label": "Right Trolley Frame Beam",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.24,
+            1.85
+          ],
+          "size_m": [
+            0.7,
+            0.16,
+            0.18
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "OverheadTrolley",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "ra_chain",
+          "label": "Trolley Chain Drive Sprocket",
+          "shape": "box",
+          "center_m": [
+            -0.4,
+            -0.48,
+            1.72
+          ],
+          "size_m": [
+            0.14,
+            0.12,
+            0.08
+          ],
+          "color_hex": "#f97316",
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "subsystem": "OverheadTrolley",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            0.4,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "ra_arm_mast",
+          "label": "Articulated Service Arm Mast",
+          "shape": "box",
+          "center_m": [
+            0.2,
+            0.0,
+            1.52
+          ],
+          "size_m": [
+            0.2,
+            0.316,
+            0.84
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ServiceArm",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        },
+        {
+          "id": "ra_wrist",
+          "label": "Tool-Magazine Quick-Change Wrist",
+          "shape": "box",
+          "center_m": [
+            0.2,
+            0.0,
+            1.0
+          ],
+          "size_m": [
+            0.18,
+            0.28,
+            0.2
+          ],
+          "color_hex": "#cbd5e1",
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "subsystem": "ServiceArm",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        }
+      ]
     }
   ]
 }

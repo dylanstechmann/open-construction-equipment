@@ -15,6 +15,7 @@ closed with exit 2 outside a full source checkout.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -24,6 +25,9 @@ import tempfile
 import tomllib
 from typing import Any
 
+from .acms_alignment import run_pillar1_analysis
+from .acms_corpus import load_gates, load_interfaces, load_matrix
+from .acms_supply_equipment import build_supply_equipment_bundle
 from .bunker import (
     load_bunker_input,
     load_bunker_registers,
@@ -87,6 +91,9 @@ _REQUIRED_SOURCE_FILES = (
     "hardware/mpg01/cad/parameters.scad",
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
+    "projects/acms01/BRIEF.md",
+    "projects/acms01/cad/service-bay-section.scad",
+    "projects/acms01/cad/room-assembly.scad",
     "hardware/catalog/equipment-database.json",
     "examples/analysis/synthetic-mpg001.json",
     "examples/fabrication-readiness/readiness.json",
@@ -215,6 +222,9 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
     mpg_mech = cache.get("mpg_mechanics")
     if mpg_mech is None:
         mpg_mech = calculate_mpg_mechanics(load_mpg_mechanics_input(root / MPG_INPUT_REL))
+    acms01_summary = cache.get("acms01_summary")
+    if acms01_summary is None:
+        acms01_summary = _build_acms01_summary(root)
 
     return {
         "analyses": analyses,
@@ -228,6 +238,114 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "equipment_database": eq_db,
         "equipment_catalog_report": eq_report,
         "mpg_mechanics": mpg_mech,
+        "acms01_summary": acms01_summary,
+    }
+
+
+def _build_acms01_summary(root: Path) -> dict[str, Any]:
+    """Build compact, trace-free ACMS-01 system, supply & fleet summary."""
+
+    gates, gate_counts = load_gates(root)
+    _, matrix_counts, matrix_verdict = load_matrix(root)
+    interfaces = load_interfaces(root)
+    p1 = run_pillar1_analysis(root)
+    supply_bundle = build_supply_equipment_bundle(root)
+
+    ia = p1["interface_coverage_audit"]
+    eng_contras = [
+        {
+            "id": str(item["id"]),
+            "severity": str(item["severity"]),
+            "status": str(item["status"]),
+            "title": str(item["title"]),
+        }
+        for item in p1["contradictions"]
+    ]
+    v1 = supply_bundle["visual_1_materials_usgs"]
+    v2 = supply_bundle["visual_2_pit_to_site"]
+    v4 = supply_bundle["visual_4_equipment_matrix"]
+    v5 = supply_bundle["visual_5_bootstrap_graph"]
+    sup_contras = [
+        {
+            "id": str(item["id"]),
+            "severity": str(item["severity"]),
+            "title": str(item["title"]),
+            "delta_summary": str(item["delta_summary"]),
+            "epistemic_label": str(item["epistemic_label"]),
+        }
+        for item in v2["contradictions"]
+    ]
+    tier_counts = dict(v4["tier_counts"])
+    return {
+        "verdict": str(supply_bundle["verdict"]),
+        "bunker_habitable": False,
+        "evidence_grades_present": ["C cited", "D asserted"],
+        "gates_signed": int(gate_counts.get("signed", 0)),
+        "gates_unsigned": int(gate_counts.get("unsigned", 0)),
+        "gates_total": len(gates),
+        "matrix_rows_total": sum(int(v) for v in matrix_counts.values()),
+        "matrix_counts": {
+            "MET": int(matrix_counts.get("MET", 0)),
+            "PARTLY": int(matrix_counts.get("PARTLY", 0)),
+            "NOT MET": int(matrix_counts.get("NOT MET", 0)),
+        },
+        "interface_register_rows": len(interfaces),
+        "oce_interfaces_total": int(ia["oce_interface_count"]),
+        "oce_interfaces_mapped": int(ia["mapped_count"]),
+        "oce_interfaces_unmapped": int(ia["unmapped_count"]),
+        "engineering_contradictions_count": len(eng_contras),
+        "engineering_contradictions": eng_contras,
+        "supply_contradictions_count": len(sup_contras),
+        "supply_contradictions": sup_contras,
+        "dd03_materials_count": int(v1["material_count"]),
+        "mineral_provinces_count": int(v1["province_count"]),
+        "equipment_classes_count": int(v4["equipment_class_count"]),
+        "p1_verification_rigs_count": int(v4["p1_rig_count"]),
+        "tier_counts": {
+            "Tier A": int(tier_counts.get("Tier A", 0)),
+            "Tier B": int(tier_counts.get("Tier B", 0)),
+            "Tier C": int(tier_counts.get("Tier C", 0)),
+            "P-1 Rig": int(tier_counts.get("P-1 Rig", 0)),
+        },
+        "live_catalog_equipment_count": int(v5["live_equipment_count"]),
+        "live_shop_tools_count": int(v5["tooling_count"]),
+        "live_shared_parts_count": int(v5["shared_part_count"]),
+        "usgs_archetype_banner": str(supply_bundle["usgs_archetype_banner"]),
+        "studio_links": [
+            {
+                "id": "supply",
+                "title": "ACMS-01 Supply, Materials & Equipment Studio",
+                "href": "acms-supply-equipment.html",
+                "cli": "oce acms-supply",
+                "summary": (
+                    "Visuals 1-6: 17 DD03 materials, USGS regional archetypes, pit-to-site mass/energy "
+                    "flows, SUP-C01..C03, metric site layout, 39+10 equipment matrix, live 17 tools + 26 "
+                    "shared parts bootstrap graph, and 2D envelope comparator."
+                ),
+            },
+            {
+                "id": "engineering",
+                "title": "ACMS-01 <-> OCE-CTL-01 Engineering Studio",
+                "href": "acms-engineering.html",
+                "cli": "oce acms-engineering",
+                "summary": (
+                    "Pillars 1-3: live OCE IF-* coverage audit, ENG-C01..C10 contradictions, TBD sweeps, "
+                    "SF1/SF0 safety gate parity, T4 downhill stopping physics, and P-1 T10 1.35 m pinch "
+                    "coordination replay."
+                ),
+            },
+            {
+                "id": "workcell",
+                "title": "ACMS-01 Workcell & Corpus Studio",
+                "href": "acms-workcell.html",
+                "cli": "oce acms-workcell",
+                "summary": (
+                    "Study 1-2 interactive replays (9 service-bay and 5 room-assembly scenarios), "
+                    "12-gate register, 28-row compliance matrix, 30/60-year cost floor ledger, and "
+                    "61-row interface register."
+                ),
+            },
+        ],
     }
 
 
@@ -248,6 +366,7 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
         sorted((root / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
+        + sorted((root / "projects/acms01/cad").glob("*.scad"))
     )
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
     strict_schemas = 0
@@ -428,6 +547,7 @@ def build_explorer_bundle(
     eq_db = data["equipment_database"]
     eq_report = data["equipment_catalog_report"]
     mpg_mech = data["mpg_mechanics"]
+    acms01_summary = data["acms01_summary"]
 
     showroom_geometries = {
         eq["equipment_id"]: {
@@ -702,6 +822,7 @@ def build_explorer_bundle(
             "input_sha256": mpg_mech["inputSha256"],
             "results": mpg_mech["results"],
         },
+        "acms01_summary": acms01_summary,
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -2369,7 +2490,7 @@ def _showroom_and_catalog_js() -> str:
             var dlC = el("dl", { className: "sr-kv" });
             [
               ["Renderer Backend", SHOWROOM_STATE.rendererBackend + " (zero-CDN)"],
-              ["Modeled concepts", String(cat.counts.modeled_concepts) + " (OCE-MPG-01, OCE-CTL-01, BUNKER-01)"],
+              ["Modeled concepts", String(cat.counts.modeled_concepts) + " (OCE-MPG-01, OCE-CTL-01, BUNKER-01 + 5 ACMS)"],
               ["CTL-01 attachments", String(cat.counts.attachment_concepts) + " implements"],
               ["Fleet placeholders", String(cat.counts.fleet_placeholders) + " slots (BF-002/003/004/006)"],
               ["Shared parts (>=2 eq)", String(cat.counts.interchangeable_parts_used_by_multiple_equipment) + " / " + cat.counts.shared_parts_total],
@@ -2841,7 +2962,7 @@ def _showroom_and_catalog_js() -> str:
               return (a.y - b.y) || (a.x - b.x);
             });
             sortedLbls.forEach(function (lbl) {
-              var shortId = compactHud ? lbl.id.replace("OCE-ATT-", "ATT-").replace("OCE-", "") : lbl.id;
+              var shortId = compactHud ? lbl.id.replace("OCE-ATT-", "ATT-").replace("OCE-", "").replace("ACMS-", "A-") : lbl.id;
               var text = lbl.partGlow ? (shortId + (compactHud ? "*" : " [MATCH]")) : shortId;
               var w = hudCtx.measureText(text).width + (ultraCompact ? 6 : (compactHud ? 8 : 10));
               var pos = placeHudPill(lbl.x, lbl.y, w, pillH, 0);
@@ -3432,7 +3553,7 @@ def _showroom_and_catalog_js() -> str:
         var grid = el("div", { className: "kpi-grid" });
         [
           ["Catalog Equipment", String(c.equipment_total) + " total"],
-          ["Modeled Concepts", String(c.modeled_concepts) + " (MPG-01, CTL-01, BUNKER-01)"],
+          ["Modeled Concepts", String(c.modeled_concepts) + " (MPG-01, CTL-01, BUNKER-01 + 5 ACMS)"],
           ["CTL-01 Attachments", String(c.attachment_concepts) + " implements"],
           ["Fleet Placeholders", String(c.fleet_placeholders) + " R0 slots"],
           ["Shared Materials", String(c.materials_total) + " classes"],
@@ -4395,6 +4516,119 @@ def _showroom_and_catalog_js() -> str:
 """
 
 
+def _print_and_studio_css() -> str:
+    return """    .acms-studio-link {
+      display: inline-block;
+      margin-top: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    .acms-studio-link:hover {
+      filter: brightness(1.08);
+    }
+    @media print {
+      .skip-link, .tablist, .sr-toolbar, .sr-chip-bar, .sr-cam-bar, .sr-export-bar, .slider-group, .btn, script, noscript {
+        display: none !important;
+      }
+      [role="tabpanel"], [role="tabpanel"][hidden] {
+        display: block !important;
+      }
+      body { background: #fff; color: #000; font-size: 10pt; }
+      header { border-bottom: 1px solid #888; padding: 0.5rem 0; }
+      .shell { max-width: none; }
+      .panel-inner { border: 1px solid #888; }
+      .table-wrap { max-block-size: none; overflow: visible; }
+      thead th { position: static; }
+      a { color: inherit; text-decoration: none; }
+    }
+"""
+
+
+def _acms_tab_js() -> str:
+    return r"""      function renderAcms() {
+        var root = document.getElementById("content-acms");
+        var acms = BUNDLE.acms01_summary;
+        if (!root || !acms) {
+          return;
+        }
+        root.appendChild(el("h2", { textContent: "ACMS-01 System, Supply & Fleet (Concept-Only Integration)" }));
+        root.appendChild(el("div", { className: "banner", role: "note" }, [
+          el("strong", { textContent: "DOES NOT SERVE | " + acms.gates_signed + "/" + acms.gates_total + " ACMS GATES SIGNED: " }),
+          document.createTextNode(
+            "AI-assisted research baseline (evidence grades C cited / D asserted only; BUNKER-01 non-habitable; " +
+            acms.usgs_archetype_banner + "). Compliance matrix: " +
+            acms.matrix_counts["MET"] + " MET / " + acms.matrix_counts["PARTLY"] + " PARTLY / " +
+            acms.matrix_counts["NOT MET"] + " NOT MET (" + acms.matrix_rows_total + " rows)."
+          )
+        ]));
+
+        var kpis = [
+          ["ACMS Compliance Verdict", acms.verdict + " (" + acms.matrix_counts["MET"] + " MET / " + acms.matrix_counts["PARTLY"] + " PARTLY / " + acms.matrix_counts["NOT MET"] + " NOT MET)"],
+          ["ACMS Gates Signed", String(acms.gates_signed) + " / " + acms.gates_total + " (" + acms.gates_unsigned + " unsigned)"],
+          ["Engineering Contradictions", String(acms.engineering_contradictions_count) + " (ENG-C01..C10)"],
+          ["Supply Contradictions", String(acms.supply_contradictions_count) + " (SUP-C01..C03)"],
+          ["DD03 Building Materials", String(acms.dd03_materials_count) + " classes (" + acms.mineral_provinces_count + " US provinces)"],
+          ["Equipment + P-1 Rigs", String(acms.equipment_classes_count) + " + " + acms.p1_verification_rigs_count + " (" + acms.tier_counts["Tier A"] + "A/" + acms.tier_counts["Tier B"] + "B/" + acms.tier_counts["Tier C"] + "C)"],
+          ["Live OCE Catalog Bootstrap", String(acms.live_catalog_equipment_count) + " eq / " + acms.live_shop_tools_count + " tools / " + acms.live_shared_parts_count + " parts"],
+          ["OCE <-> ACMS Interfaces", String(acms.oce_interfaces_mapped) + " / " + acms.oce_interfaces_total + " mapped (" + acms.interface_register_rows + " register rows)"]
+        ];
+        var grid = el("div", { className: "kpi-grid" });
+        kpis.forEach(function (pair) {
+          grid.appendChild(el("div", { className: "kpi" }, [
+            el("div", { className: "kpi-label", textContent: pair[0] }),
+            el("div", { className: "kpi-value", textContent: pair[1] })
+          ]));
+        });
+        root.appendChild(grid);
+
+        root.appendChild(el("h3", { textContent: "Offline Sibling ACMS-01 Studios (Self-Contained HTML under docs/)" }));
+        var linkGrid = el("div", { className: "cards-grid" });
+        (acms.studio_links || []).forEach(function (s) {
+          linkGrid.appendChild(el("div", { className: "card" }, [
+            el("h3", { textContent: s.title }),
+            el("p", { textContent: s.summary }),
+            el("p", { className: "mono", textContent: "CLI: " + s.cli }),
+            el("a", { href: s.href, className: "acms-studio-link", textContent: "Open " + s.href })
+          ]));
+        });
+        root.appendChild(linkGrid);
+
+        root.appendChild(makeTable(
+          "Verified Supply-Chain Contradictions (SUP-C01 through SUP-C03)",
+          ["ID", "Severity", "Contradiction", "Delta Summary", "Epistemic Label"],
+          (acms.supply_contradictions || []).map(function (c) {
+            return [
+              { mono: true, text: c.id },
+              { mono: true, text: c.severity },
+              c.title,
+              c.delta_summary,
+              { mono: true, text: c.epistemic_label }
+            ];
+          })
+        ));
+
+        root.appendChild(makeTable(
+          "Verified Engineering Contradictions (ENG-C01 through ENG-C10)",
+          ["ID", "Severity", "Status", "Engineering Contradiction Summary"],
+          (acms.engineering_contradictions || []).map(function (c) {
+            return [
+              { mono: true, text: c.id },
+              { mono: true, text: c.severity },
+              { mono: true, text: c.status },
+              c.title
+            ];
+          })
+        ));
+      }
+"""
+
+
 def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = None) -> str:
     """Render deterministic, zero-CDN offline HTML with accessible WAI-ARIA tabs."""
 
@@ -4409,14 +4643,18 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
     inv = bundle["repository_invariants"]
     pkg_ver = bundle["package_version"]
     showroom_css = _showroom_css()
+    print_and_studio_css = _print_and_studio_css()
     showroom_js = _showroom_and_catalog_js()
+    acms_js = _acms_tab_js()
 
-    html = f"""<!DOCTYPE html>
+    script_placeholder = "__OCE_CSP_POLICY__"
+    html_prefix = f"""<!DOCTYPE html>
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{script_placeholder}">
   <meta name="color-scheme" content="light dark">
   <title>OCE 3D Showroom, Equipment DB, CTL-01, MPG-01 &amp; BUNKER-01 Explorer (SIMULATED_UNREVIEWED)</title>
   <style>
@@ -4787,6 +5025,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       * {{ scroll-behavior: auto !important; transition: none !important; }}
     }}
 {showroom_css}
+{print_and_studio_css}
   </style>
 </head>
 <body>
@@ -4829,6 +5068,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
         <button type="button" role="tab" id="tab-campaign" aria-controls="panel-campaign" aria-selected="false" tabindex="-1">13-Week Campaign BOM</button>
         <button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Interactive Preview</button>
+        <button type="button" role="tab" id="tab-acms" aria-controls="panel-acms" aria-selected="false" tabindex="-1">ACMS-01 System, Supply &amp; Fleet</button>
       </div>
     </div>
   </header>
@@ -4844,6 +5084,10 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             (also saved at <span class="mono">docs/data/explorer-bundle.json</span>).
             Enable JavaScript locally to browse tables, inline SVG charts, and clearly labeled
             <span class="mono">CLIENT_PREVIEW_UNREVIEWED</span> sensitivity sliders.
+            Companion offline ACMS-01 studios:
+            <a href="acms-supply-equipment.html">acms-supply-equipment.html</a>,
+            <a href="acms-engineering.html">acms-engineering.html</a>, and
+            <a href="acms-workcell.html">acms-workcell.html</a>.
           </p>
         </div>
       </noscript>
@@ -4875,6 +5119,9 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       <div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
         <div class="panel-inner" id="content-preview"></div>
       </div>
+      <div id="panel-acms" role="tabpanel" aria-labelledby="tab-acms" hidden>
+        <div class="panel-inner" id="content-acms"></div>
+      </div>
     </div>
   </main>
 
@@ -4891,8 +5138,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
   <script id="oce-explorer-data" type="application/json">
 {safe_embedded_json}
   </script>
-  <script>
-    (function () {{
+  """
+    script_inner = f"""    (function () {{
       "use strict";
 
       var dataEl = document.getElementById("oce-explorer-data");
@@ -5009,7 +5256,8 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           "tab-economics": document.getElementById("panel-economics"),
           "tab-bunker": document.getElementById("panel-bunker"),
           "tab-campaign": document.getElementById("panel-campaign"),
-          "tab-preview": document.getElementById("panel-preview")
+          "tab-preview": document.getElementById("panel-preview"),
+          "tab-acms": document.getElementById("panel-acms")
         }};
 
         function activateTab(selectedTab, moveFocus) {{
@@ -5646,7 +5894,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       }}
 
 {showroom_js}
-
+{acms_js}
       setupTabs();
       renderOverview();
       renderShowroom();
@@ -5657,11 +5905,21 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       renderBunker();
       renderCampaign();
       renderPreview();
-    }})();
-  </script>
-</body>
-</html>
-"""
+      renderAcms();
+    }})();"""
+
+    script_body = "\n" + script_inner + "\n  "
+    script_sha256 = base64.b64encode(hashlib.sha256(script_body.encode("ascii")).digest()).decode("ascii")
+    csp_policy = (
+        "default-src 'none'; "
+        "img-src 'self' data:; "
+        "style-src 'unsafe-inline'; "
+        f"script-src 'sha256-{script_sha256}'; "
+        "base-uri 'none'; "
+        "form-action 'none'"
+    )
+
+    html = html_prefix.replace(script_placeholder, csp_policy, 1) + f"<script>{script_body}</script>\n</body>\n</html>\n"
     _assert_clean_text(html, EXPLORER_HTML_REL, forbid_external_urls=True)
     return html
 
@@ -5866,6 +6124,7 @@ def write_explorer_artifacts(
                 handle.write(artifacts[key])
                 handle.flush()
                 os.fsync(handle.fileno())
+            os.chmod(tmp_path, 0o644)
             os.replace(tmp_path, target)
         except BaseException:
             tmp_path.unlink(missing_ok=True)
