@@ -155,8 +155,8 @@ module z_printhead_mast_assembly() {
 }
 
 module controls_umbilical_and_safety() {
-    // Grounded 3-axis gantry PLC controller cabinet on pedestal inside West-North bay edge.
-    plc_x = -col_x_half_mm + column_size_mm / 2 + plc_cabinet_w_mm / 2 + 40;
+    // Grounded 3-axis gantry PLC controller cabinet on pedestal inside West-North bay edge (clear of column anchor baseplate).
+    plc_x = -col_x_half_mm + baseplate_size_mm / 2 + plc_cabinet_w_mm / 2 + 20;
     plc_y = col_y_half_mm - plc_cabinet_d_mm / 2 + 40;
     color("RoyalBlue")
         translate([plc_x - plc_cabinet_w_mm / 2, plc_y - plc_cabinet_d_mm / 2, 320])

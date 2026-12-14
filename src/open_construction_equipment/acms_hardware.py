@@ -727,7 +727,13 @@ def _calc_carrier01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
     cycle_j = _product("energy per cycle", m["averageCyclePower_W"].value, m["cycleDuration_s"].value)
     cycles_per_charge = _quotient("cycles per charge", usable_j, cycle_j)
 
-    cyl_area = _finite(0.25 * math.pi * (d["levelingCylinderBore_m"].value ** 2), "leveling cylinder area")
+    cyl_area = _product(
+        "leveling cylinder area",
+        0.25,
+        math.pi,
+        d["levelingCylinderBore_m"].value,
+        d["levelingCylinderBore_m"].value,
+    )
     level_pressure_pa = _quotient("leveling cylinder pressure", gross_w, _product("N*A", d["levelingCylinderCount"].value, cyl_area))
     lat_force_n = _product("lateral cassette shear demand", c["payloadMass_kg"].value, STANDARD_GRAVITY_MPS2, d["lateralRestraintAccel_g"].value)
     lock_shear_pa = _quotient("twist-lock shear stress", lat_force_n, _product("N*A_lock", d["twistLockCount"].value, d["twistLockShearAreaEach_m2"].value))

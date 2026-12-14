@@ -1063,7 +1063,13 @@ def calculate_hydraulic_relief_hose_sizing(model: HydraulicReliefHoseInput) -> d
 
     cb_setting_pa = _product("counterbalance valve setting", model.counterbalance_ratio.value, model.max_load_induced_pressure_pa.value)
     cb_margin_below_crack_pa = _sum("counterbalance margin below relief crack", model.relief_cracking_pressure_pa.value, -cb_setting_pa)
-    cap_area = _finite(0.25 * math.pi * (model.cylinder_bore_diameter_m.value ** 2), "cylinder cap area")
+    cap_area = _product(
+        "cylinder cap area",
+        0.25,
+        math.pi,
+        model.cylinder_bore_diameter_m.value,
+        model.cylinder_bore_diameter_m.value,
+    )
     total_cap_area = _product("total cylinder cap area", model.cylinder_count.value, cap_area)
     orifice_flow_m3_s = _finite(
         model.orifice_discharge_coeff.value

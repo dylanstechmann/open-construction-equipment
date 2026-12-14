@@ -50,7 +50,7 @@
         "hardware/acms-batcher01/cad/parameters.scad"
       ],
       "source_sha256": {
-        "hardware/acms-batcher01/cad/acms_batcher01_concept.scad": "ebc2ac4b7284e40ed9f9f53c0075e24af958f3e40c558e0746a5eaadfca11db9",
+        "hardware/acms-batcher01/cad/acms_batcher01_concept.scad": "2fa45ebcfba2e444d2eacb5e53512e70b097b9fe4c00df3a104246581a26fd37",
         "hardware/acms-batcher01/cad/parameters.scad": "de2bcccbe2e14e4b8e58dac8ebca8464a93c076d1b2cdea1ee8840d59a98a7da"
       },
       "static_checks": {
@@ -241,7 +241,7 @@
         "hardware/acms-printer01/cad/parameters.scad"
       ],
       "source_sha256": {
-        "hardware/acms-printer01/cad/acms_printer01_concept.scad": "ff5f272297dfd41b79daedc51f8e8146fe38ede99933199776973ee56e6cfaf1",
+        "hardware/acms-printer01/cad/acms_printer01_concept.scad": "3f6435a8429a4f9a1b721d6a6be475a411e62248fa05837917e13dec3138c072",
         "hardware/acms-printer01/cad/parameters.scad": "9c6ea9f1a01bc6eed3f9aa377bbf47d0c2ca5f4ce18cb6602e48ccc093dbe989"
       },
       "static_checks": {
@@ -304,7 +304,7 @@
         "hardware/acms-rail-arm01/cad/parameters.scad"
       ],
       "source_sha256": {
-        "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad": "61314c046e187988a7e3ff944c3860a343c8f95fe8e4d62b43f80c252d56999b",
+        "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad": "cba02ef9b0376b47d76bda438275f63b317953a4970df307baa29f3e4ff6b94f",
         "hardware/acms-rail-arm01/cad/parameters.scad": "b077c50fdd0589f723d235719a21bff27048f9211d178695e5e0a79e71e96062"
       },
       "static_checks": {
@@ -995,8 +995,8 @@
     },
     "hardware/acms-batcher01/cad/acms_batcher01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "ebc2ac4b7284e40ed9f9f53c0075e24af958f3e40c558e0746a5eaadfca11db9",
-      "size_bytes": 12707
+      "sha256": "2fa45ebcfba2e444d2eacb5e53512e70b097b9fe4c00df3a104246581a26fd37",
+      "size_bytes": 13307
     },
     "hardware/acms-batcher01/cad/parameters.scad": {
       "license": "CERN-OHL-S-2.0",
@@ -1025,8 +1025,8 @@
     },
     "hardware/acms-printer01/cad/acms_printer01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "ff5f272297dfd41b79daedc51f8e8146fe38ede99933199776973ee56e6cfaf1",
-      "size_bytes": 9961
+      "sha256": "3f6435a8429a4f9a1b721d6a6be475a411e62248fa05837917e13dec3138c072",
+      "size_bytes": 9999
     },
     "hardware/acms-printer01/cad/parameters.scad": {
       "license": "CERN-OHL-S-2.0",
@@ -1035,8 +1035,8 @@
     },
     "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "61314c046e187988a7e3ff944c3860a343c8f95fe8e4d62b43f80c252d56999b",
-      "size_bytes": 11176
+      "sha256": "cba02ef9b0376b47d76bda438275f63b317953a4970df307baa29f3e4ff6b94f",
+      "size_bytes": 11570
     },
     "hardware/acms-rail-arm01/cad/parameters.scad": {
       "license": "CERN-OHL-S-2.0",

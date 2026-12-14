@@ -60,7 +60,7 @@
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "ca0bea5a6b4cc8da755ced1634c3bbb81ebd62933910e9f4ea53b615fb057085",
+      "sha256": "e87e72a1991873be60dffb18039d2598eab131cb1ef360e73e11473073ebfd57",
       "size_bytes": 37083
     },
     "examples/settlement-001/contribution.json": {

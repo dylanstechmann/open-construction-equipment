@@ -15,7 +15,7 @@ All inputs are hypothetical, agent-authored SI values; they are not CAD-derived,
 2. **Uphill traction power, downhill stopping distance, and battery cycle endurance** ($\theta = \arctan(g_f)$):
    $$F_{\text{up}} = W_{\text{gross}}(\sin\theta + C_{rr}\cos\theta), \qquad P_{\text{up,elec}} = \frac{F_{\text{up}} v_{\max}}{\eta_{\text{dt}}}, \qquad a_{\text{down}} = a_{\text{brk}} - g\sin\theta, \qquad d_{\text{stop}} = v_{\max} t_{\text{resp}} + \frac{v_{\max}^2}{2 a_{\text{down}}}, \qquad N_{\text{cyc}} = \frac{E_{\text{bat}} f_{\text{use}}}{P_{\text{cyc}} t_{\text{cyc}}}.$$
 3. **Deck leveling cylinder pressure and twist-lock lateral shear safety factor**:
-   $$P_{\text{lvl}} = \frac{m_{\text{pay}} g}{N_{\text{cyl}} \tfrac{\pi}{4} D_{\text{bore}}^2}, \qquad F_{\text{lat}} = m_{\text{pay}} a_{\text{lat}} g, \qquad \tau_{\text{lock}} = \frac{F_{\text{lat}}}{N_{\text{lock}} A_{\text{lock}}}, \qquad \mathrm{SF}_{\text{lock}} = \frac{\tau_{\text{allow}}}{\tau_{\text{lock}}}.$$
+   $$P_{\text{lvl}} = \frac{W_{\text{gross}}}{N_{\text{cyl}} \tfrac{\pi}{4} D_{\text{bore}}^2}, \qquad F_{\text{lat}} = m_{\text{pay}} a_{\text{lat}} g, \qquad \tau_{\text{lock}} = \frac{F_{\text{lat}}}{N_{\text{lock}} A_{\text{lock}}}, \qquad \mathrm{SF}_{\text{lock}} = \frac{\tau_{\text{allow}}}{\tau_{\text{lock}}}.$$
 
 ## Worked synthetic inputs and exact CLI results
 

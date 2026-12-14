@@ -52,23 +52,33 @@ module silo_support_frame_and_shell() {
             }
         }
     }
-    // Diagonal bracing struts on West (-X) and North/South (+-Y) bays leaving East (+X) open for auger.
+    // Diagonal bracing struts on West (-X) and North/South (+-Y) bays tying cleanly into opposite column inner faces, leaving East (+X) open for auger.
+    brace_dx = 2 * (silo_col_half_mm - column_size_mm / 2) + 20;
+    brace_dz = (silo_flange_z_mm - 80 - 40) - (skid_height_mm + 40);
+    brace_ang = atan2(brace_dx, brace_dz);
+    brace_len = sqrt(brace_dx * brace_dx + brace_dz * brace_dz);
     color("SteelBlue") {
-        // North and South side diagonal braces.
+        // North and South side diagonal X-braces.
         for (sy = [-1, 1]) {
             by = sy * silo_col_half_mm;
-            translate([silo_center_x_mm - silo_col_half_mm + 70, by - 36, skid_height_mm + 85])
-                rotate([0, 45, 0])
-                    cube([76, 72, 1730]);
-            translate([silo_center_x_mm + silo_col_half_mm - 70, by - 36, skid_height_mm + 85])
-                rotate([0, -45, 0])
-                    translate([-76, 0, 0])
-                        cube([76, 72, 1730]);
+            translate([silo_center_x_mm - brace_dx / 2, by, skid_height_mm + 40])
+                rotate([0, brace_ang, 0])
+                    translate([-38, -36, 0])
+                        cube([76, 72, brace_len]);
+            translate([silo_center_x_mm + brace_dx / 2, by, skid_height_mm + 40])
+                rotate([0, -brace_ang, 0])
+                    translate([-38, -36, 0])
+                        cube([76, 72, brace_len]);
         }
         // West end cross-brace.
-        translate([silo_center_x_mm - silo_col_half_mm - 36, -silo_col_half_mm + 70, skid_height_mm + 85])
-            rotate([-45, 0, 0])
-                cube([72, 76, 1730]);
+        translate([silo_center_x_mm - silo_col_half_mm, -brace_dx / 2, skid_height_mm + 40])
+            rotate([-brace_ang, 0, 0])
+                translate([-36, -38, 0])
+                    cube([72, 76, brace_len]);
+        translate([silo_center_x_mm - silo_col_half_mm, brace_dx / 2, skid_height_mm + 40])
+            rotate([brace_ang, 0, 0])
+                translate([-36, -38, 0])
+                    cube([72, 76, brace_len]);
     }
     // Bolted silo mounting flange ring frame at z = silo_flange_z_mm.
     ring_span = 2 * silo_col_half_mm + column_size_mm - 4;
