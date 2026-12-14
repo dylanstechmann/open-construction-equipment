@@ -21,23 +21,30 @@ from __future__ import annotations
 
 import argparse
 import base64
-import csv
 import hashlib
-import html
 import json
 import math
-import os
 from pathlib import Path
 import sys
-import tempfile
 from typing import Any
 
+from .acms_alignment import ACMS_MACHINE_CATALOG, BUILDING_GEOMETRY, CARTRIDGE_CATALOG
 from .acms_corpus import (
     ConfigError,
     CorpusError,
     discover_root,
     load_gates,
 )
+from .acms_io import (
+    atomic_write_bytes,
+    docs_href,
+    escape_ascii_html,
+    html_mismatch_detail,
+    resolve_confined_file,
+    safe_inline_json,
+    validate_html_out_path,
+)
+from .bunker import FleetEntry, load_fleet_register
 from .equipment_catalog import (
     CATALOG_DATABASE_REL,
     build_equipment_catalog_report,
@@ -51,22 +58,22 @@ VERDICT = "DOES NOT SERVE"
 BUNKER_FLEET_REL = "projects/bunker01/construction/fleet-register.csv"
 SAFETY_PY_REL = "src/open_construction_equipment/safety.py"
 COMMAND_GATE_HPP_REL = "firmware/ctl01/command_gate.hpp"
-CTL01_INPUTS_REL = "hardware/ctl01/design-inputs.json"
 
 USGS_BANNER = "PUBLIC USGS REGIONAL ARCHETYPE - NOT A SITE SELECTION"
 
-# Visual 1: Coordinate-free US geological/industrial provinces (USGS MCS 2025 context)
-US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
+# Visual 1: Coordinate-free US geological/industrial provinces (USGS MCS 2025 context).
+# Pairwise-disjoint schematic slots (>=12 px gaps) in 0 0 860 448; primary_materials
+# is derived programmatically from DD03_MATERIALS[*]["province_ids"] below.
+_US_MINERAL_PROVINCE_SPECS: tuple[dict[str, object], ...] = (
     {
         "id": "PROV-MIDWEST-LIME",
         "name": "Midwest Limestone, Cement & Rail Hub",
         "region": "Upper/Central Midwest archetype",
         "usgs_context": "84 Mt US cement output, 99 US plants, 22% import reliance (USGS MCS 2025)",
-        "primary_materials": ["DD03-ST-01", "DD03-EN-04"],
-        "svg_x": 470,
-        "svg_y": 150,
-        "svg_w": 155,
-        "svg_h": 90,
+        "svg_x": 352,
+        "svg_y": 110,
+        "svg_w": 160,
+        "svg_h": 100,
         "color": "#d8ceb8",
     },
     {
@@ -74,11 +81,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Upper Midwest & Texas Silica / Spec Sand",
         "region": "Great Lakes / Central Plains archetype",
         "usgs_context": "890 Mt US construction sand & gravel; washed ASR-tested spec sand is #2 bottleneck",
-        "primary_materials": ["DD03-EN-03", "DD03-ST-01"],
-        "svg_x": 385,
-        "svg_y": 78,
+        "svg_x": 186,
+        "svg_y": 60,
         "svg_w": 150,
-        "svg_h": 62,
+        "svg_h": 92,
         "color": "#efe2b8",
     },
     {
@@ -86,11 +92,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Georgia / South Carolina & Midwest Kaolin",
         "region": "Southeastern Coastal Plain archetype",
         "usgs_context": "Abundant US kaolinitic clay enabling 800 degC flash-calcined LC3 binder",
-        "primary_materials": ["DD03-IN-02", "DD03-ST-01"],
-        "svg_x": 585,
-        "svg_y": 238,
-        "svg_w": 135,
-        "svg_h": 72,
+        "svg_x": 544,
+        "svg_y": 220,
+        "svg_w": 140,
+        "svg_h": 96,
         "color": "#e5d1c5",
     },
     {
@@ -98,11 +103,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Great Lakes / Midwest / South EAF Steel Belt",
         "region": "Industrial scrap-melt corridor",
         "usgs_context": "81 Mt US raw steel, 72% electric arc furnace (EAF) scrap route (USGS MCS 2025)",
-        "primary_materials": ["DD03-ST-02", "DD03-ST-03", "DD03-UT-05", "DD03-EN-01"],
-        "svg_x": 555,
-        "svg_y": 122,
-        "svg_w": 165,
-        "svg_h": 80,
+        "svg_x": 528,
+        "svg_y": 72,
+        "svg_w": 150,
+        "svg_h": 96,
         "color": "#cdd9e4",
     },
     {
@@ -110,11 +114,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "AZ / UT / NM / MT Copper Porphyry Belt",
         "region": "Interior West / Basin & Range archetype",
         "usgs_context": "1.1 Mt US recoverable copper; SX-EW & refining capacity is #3 bottleneck",
-        "primary_materials": ["DD03-UT-01"],
-        "svg_x": 165,
-        "svg_y": 165,
-        "svg_w": 150,
-        "svg_h": 115,
+        "svg_x": 36,
+        "svg_y": 184,
+        "svg_w": 134,
+        "svg_h": 110,
         "color": "#e8c8b7",
     },
     {
@@ -122,11 +125,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "IA / TX / Midwest Natural & FGD Gypsum",
         "region": "Midcontinent gypsum belt",
         "usgs_context": "High US supply of natural & FGD gypsum for 5% kiln grind + board",
-        "primary_materials": ["DD03-IN-01"],
-        "svg_x": 340,
-        "svg_y": 182,
-        "svg_w": 118,
-        "svg_h": 82,
+        "svg_x": 186,
+        "svg_y": 166,
+        "svg_w": 150,
+        "svg_h": 96,
         "color": "#e3e8da",
     },
     {
@@ -134,11 +136,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Gulf Coast Petrochemical Polymer Corridor",
         "region": "Gulf Coast industrial archetype",
         "usgs_context": "Resin polymerization & extrusion for PEX-a, PP-R, PVC, foam, sealants",
-        "primary_materials": ["DD03-EN-02", "DD03-UT-03", "DD03-UT-04", "DD03-SE-01", "DD03-SE-02"],
-        "svg_x": 405,
-        "svg_y": 288,
-        "svg_w": 175,
-        "svg_h": 72,
+        "svg_x": 352,
+        "svg_y": 276,
+        "svg_w": 178,
+        "svg_h": 82,
         "color": "#f1dfcb",
     },
     {
@@ -146,11 +147,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Pacific NW & Southeast Engineered Timber",
         "region": "Forest-product corridor archetype",
         "usgs_context": "Kiln-dried laminated CLT/glulam timber; biogenic reusable interior/floor stock",
-        "primary_materials": ["DD03-IN-03"],
-        "svg_x": 38,
-        "svg_y": 62,
-        "svg_w": 122,
-        "svg_h": 112,
+        "svg_x": 36,
+        "svg_y": 60,
+        "svg_w": 134,
+        "svg_h": 110,
         "color": "#cfe3d2",
     },
     {
@@ -158,11 +158,10 @@ US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = (
         "name": "Coastal Bauxite / Alumina Import Corridors",
         "region": "Deepwater port & smelter corridors",
         "usgs_context": "0.67 Mt US primary Al, 47% import reliance (USGS MCS 2025); 95% scrap-recyclable",
-        "primary_materials": ["DD03-ST-04"],
-        "svg_x": 695,
-        "svg_y": 62,
-        "svg_w": 120,
-        "svg_h": 148,
+        "svg_x": 696,
+        "svg_y": 72,
+        "svg_w": 128,
+        "svg_h": 132,
         "color": "#d6dfe8",
     },
 )
@@ -217,6 +216,7 @@ DD03_MATERIALS: tuple[dict[str, object], ...] = (
         "name": "Blended concrete, 45-60 MPa",
         "group": "Structure",
         "province_id": "PROV-MIDWEST-LIME",
+        "province_ids": ["PROV-MIDWEST-LIME", "PROV-SILICA-SAND", "PROV-KAOLIN-SE"],
         "us_output": "84 Mt/yr cement; 890 Mt/yr sand & gravel (USGS MCS 2025)",
         "import_reliance": "22% cement imports; aggregate local",
         "energy_gj_t": "0.7-1.2",
@@ -469,6 +469,28 @@ DD03_MATERIALS: tuple[dict[str, object], ...] = (
     },
 )
 
+# Normalize province_ids on all 17 DD03 materials and derive province primary_materials programmatically
+# so Visual 1 map highlights, province counts, and filtered table rows stay 100% consistent.
+DD03_MATERIALS = tuple(
+    {
+        **m,
+        "province_ids": list(m["province_ids"]) if "province_ids" in m else [str(m["province_id"])],
+    }
+    for m in DD03_MATERIALS
+)
+
+US_MINERAL_PROVINCES: tuple[dict[str, object], ...] = tuple(
+    {
+        **p,
+        "primary_materials": [
+            str(m["id"])
+            for m in DD03_MATERIALS
+            if str(p["id"]) in m["province_ids"]
+        ],
+    }
+    for p in _US_MINERAL_PROVINCE_SPECS
+)
+
 # Visual 2: Build scales, binder systems, and pit-to-site chain stages
 BUILD_SCALES: tuple[dict[str, object], ...] = (
     {
@@ -585,10 +607,10 @@ SUPPLY_CONTRADICTIONS: tuple[dict[str, object], ...] = (
     {
         "id": "SUP-C01",
         "severity": "HIGH",
-        "title": "20 t v1/DD04 site truck limit vs. 25 t DD03 assumption (+62% daily truckloads)",
-        "dd03_basis": "340 loads/day at 10k/yr (3,400/day at 100k/yr) using 210 t concrete / 25 t truck",
-        "v1_dd04_basis": "550 loads/day at 10k/yr (5,500/day at 100k/yr) using full 275 t house mass / 20 t site limit",
-        "delta_summary": "+62% daily truckloads (340 -> 550/day at 10k/yr; 3,400 -> 5,500/day at 100k/yr)",
+        "title": "20 t v1/DD04 site truck limit vs. 25 t DD03 assumption (+64% exact / +62% rounded truckloads)",
+        "dd03_basis": "Exact 8,400 / 25 = 336 trucks/day at 10k/yr (3,360/day at 100k/yr); DD03 rounds to ~340/day (3,400/day)",
+        "v1_dd04_basis": "550 trucks/day at 10k/yr (5,500/day at 100k/yr) using full 275 t house mass / 20 t site limit",
+        "delta_summary": "+64% exact (336 -> 550 trucks/day at 10k/yr; +62% vs. DD03 rounded ~340/day)",
         "acms_refs": ["DD03 s5", "DD04 s4.9", "DD04-IF-08", "architecture-v1 s4"],
         "epistemic_label": "arithmetic pin",
         "resolution": "Either raise site stabilized gate axle/gross limit to 25 t for bulk container trucks or size site gate scheduling for 550+ moves/day at 10k/yr.",
@@ -1213,81 +1235,36 @@ P1_VERIFICATION_RIGS: tuple[dict[str, object], ...] = (
     },
 )
 
-# Visual 5: Bootstrap targets from OCE-CTL-01 & OCE-MPG-01 shop tooling + shared parts
+# Visual 5: Bootstrap targets from OCE-CTL-01 & OCE-MPG-01 shop tooling + shared parts.
+# The 5 live catalog targets (ACMS-PRINTER-01, ACMS-BATCHER-01, ACMS-CARRIER-01,
+# ACMS-CRAWLER-M2, ACMS-RAIL-ARM-01) derive tool_ids and part_ids EXCLUSIVELY from
+# hardware/catalog/equipment-database.json; static tools/parts apply only to the 4
+# non-catalog concept targets below and are validated against live catalog IDs.
 BOOTSTRAP_TARGETS: tuple[dict[str, object], ...] = (
     {
         "target_id": "ACMS-PRINTER-01",
         "label": "ACMS-PRINTER-01 (MC-03 Gantry)",
         "source_precedents": ["OCE-CTL-01", "OCE-MPG-01"],
-        "tools": [
-            "TOOL-BANDSAW", "TOOL-PLASMA-LASER", "TOOL-MIG-TIG-300A", "TOOL-MAG-DRILL",
-            "TOOL-LINE-BORE-MILL", "TOOL-CNC-ROUTER-MILL", "TOOL-GANTRY-HOIST", "TOOL-ELECTRONICS-BENCH",
-        ],
-        "parts": [
-            "PART-STEEL-HSS-COL", "PART-STEEL-CHASSIS-DECK", "PART-CHAIN-80-DRIVE",
-            "PART-GUIDE-UHMWPE-RAIL", "PART-ELC-MOTOR-15KW", "PART-ELC-MOTOR-2KW",
-            "PART-CTL-PLC-OPEN", "PART-SEN-LIMIT-PROX", "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-        ],
     },
     {
         "target_id": "ACMS-BATCHER-01",
         "label": "ACMS-BATCHER-01 (MC-11 Batcher)",
         "source_precedents": ["OCE-CTL-01", "OCE-MPG-01"],
-        "tools": [
-            "TOOL-BANDSAW", "TOOL-PLASMA-LASER", "TOOL-PRESS-BRAKE", "TOOL-PLATE-ROLLER",
-            "TOOL-MIG-TIG-300A", "TOOL-HYD-FLUSH-CRIMP", "TOOL-GANTRY-HOIST", "TOOL-ELECTRONICS-BENCH",
-        ],
-        "parts": [
-            "PART-STEEL-HSS-COL", "PART-STEEL-CHASSIS-DECK", "PART-STEEL-SHELL-LIGHT",
-            "PART-STEEL-WEAR-EDGE", "PART-HYD-PUMP-10KW", "PART-HYD-VALVE-HOLD",
-            "PART-HYD-HOSE-KIT", "PART-HYD-MOTOR-AUX", "PART-ELC-MOTOR-15KW",
-            "PART-CTL-PLC-OPEN", "PART-SEN-LIMIT-PROX", "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-        ],
     },
     {
         "target_id": "ACMS-CARRIER-01",
         "label": "ACMS-CARRIER-01 (MC-06 Carrier)",
         "source_precedents": ["OCE-CTL-01"],
-        "tools": [
-            "TOOL-BANDSAW", "TOOL-PLASMA-LASER", "TOOL-MIG-TIG-300A", "TOOL-MAG-DRILL",
-            "TOOL-HYD-FLUSH-CRIMP", "TOOL-HV-INSULATION", "TOOL-GANTRY-HOIST", "TOOL-SLEW-PRESS",
-        ],
-        "parts": [
-            "PART-STEEL-CHASSIS-DECK", "PART-STEEL-HSS-COL", "PART-HYD-CYL-HEAVY",
-            "PART-HYD-VALVE-HOLD", "PART-HYD-HOSE-KIT", "PART-ELC-MOTOR-15KW",
-            "PART-ELC-INV-96V", "PART-BAT-LFP-PACK", "PART-TRACK-MODULE",
-            "PART-CTL-PLC-OPEN", "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-        ],
     },
     {
         "target_id": "ACMS-CRAWLER-M2",
         "label": "ACMS-CRAWLER-M2 (M2 / FLT-002)",
         "source_precedents": ["OCE-CTL-01", "OCE-MPG-01"],
-        "tools": [
-            "TOOL-BANDSAW", "TOOL-PLASMA-LASER", "TOOL-MIG-TIG-300A", "TOOL-LINE-BORE-MILL",
-            "TOOL-CNC-ROUTER-MILL", "TOOL-3D-PRINTER", "TOOL-ELECTRONICS-BENCH", "TOOL-SLEW-PRESS",
-        ],
-        "parts": [
-            "PART-STEEL-CHASSIS-DECK", "PART-STEEL-SHELL-LIGHT", "PART-QA-COUPLER-PLATE",
-            "PART-GUIDE-UHMWPE-RAIL", "PART-ELC-MOTOR-2KW", "PART-ELC-MOTOR-5KW",
-            "PART-TRACK-MODULE", "PART-CTL-PLC-OPEN", "PART-SEN-LIMIT-PROX",
-            "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-        ],
     },
     {
         "target_id": "ACMS-RAIL-ARM-01",
         "label": "ACMS-RAIL-ARM-01 (FLT-005 Rail Arm)",
         "source_precedents": ["OCE-MPG-01"],
-        "tools": [
-            "TOOL-BANDSAW", "TOOL-PLASMA-LASER", "TOOL-MIG-TIG-300A", "TOOL-MAG-DRILL",
-            "TOOL-LINE-BORE-MILL", "TOOL-CNC-ROUTER-MILL", "TOOL-SLEW-PRESS", "TOOL-ELECTRONICS-BENCH",
-        ],
-        "parts": [
-            "PART-STEEL-HSS-COL", "PART-CHAIN-80-DRIVE", "PART-GUIDE-UHMWPE-RAIL",
-            "PART-LATCH-MECH-DROP", "PART-ELC-MOTOR-2KW", "PART-ELC-MOTOR-5KW",
-            "PART-SHEAVE-2TO1-KIT", "PART-CW-STEEL-BALLAST", "PART-CTL-PLC-OPEN",
-            "PART-SEN-LIMIT-PROX", "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-        ],
     },
     {
         "target_id": "DD04-MC-10",
@@ -1347,167 +1324,188 @@ BOOTSTRAP_TARGETS: tuple[dict[str, object], ...] = (
             "PART-STEEL-WEAR-EDGE", "PART-QA-COUPLER-PLATE", "PART-HYD-PUMP-10KW",
             "PART-HYD-CYL-HEAVY", "PART-HYD-VALVE-HOLD", "PART-HYD-HOSE-KIT",
             "PART-HYD-MOTOR-AUX", "PART-GUIDE-UHMWPE-RAIL", "PART-LATCH-MECH-DROP",
-            "PART-ELC-INV-96V", "PART-BAT-LFP-PACK", "PART-CTL-PLC-OPEN",
-            "PART-SEN-LIMIT-PROX", "PART-SAF-ESTOP-CHAIN", "PART-FASTENER-STRUCT-KIT",
-            "PART-RC-SHELL-SEG",
+            "PART-ELC-INV-96V", "PART-BAT-LFP-PACK", "PART-TRACK-MODULE",
+            "PART-CTL-PLC-OPEN", "PART-SEN-LIMIT-PROX", "PART-SAF-ESTOP-CHAIN",
+            "PART-FASTENER-STRUCT-KIT", "PART-RC-SHELL-SEG",
         ],
     },
 )
 
-# Visual 6: True-scale 2D metric envelope & turning-circle comparator
+# Visual 6: True-scale 2D metric envelope & turning-circle comparator derived from
+# shared acms_alignment.ACMS_MACHINE_CATALOG, CARTRIDGE_CATALOG, and BUILDING_GEOMETRY.
+_ACMS_MACHINES_BY_ID = {str(m["id"]): m for m in ACMS_MACHINE_CATALOG}
+_ACMS_CARTRIDGES_BY_ID = {str(c["id"]): c for c in CARTRIDGE_CATALOG}
+
+
+def _env_entry(
+    *,
+    entry_id: str,
+    label: str,
+    scope: str,
+    length_m: float,
+    width_m: float,
+    height_m: float,
+    indoor_target: bool,
+    contradiction_refs: list[str],
+    note: str,
+    color: str,
+) -> dict[str, object]:
+    return {
+        "id": entry_id,
+        "label": label,
+        "scope": scope,
+        "length_m": round(float(length_m), 4),
+        "width_m": round(float(width_m), 4),
+        "height_m": round(float(height_m), 4),
+        "diagonal_m": round(math.hypot(float(length_m), float(width_m)), 4),
+        "indoor_target": indoor_target,
+        "contradiction_refs": contradiction_refs,
+        "note": note,
+        "color": color,
+    }
+
+
 ENVELOPE_MACHINES: tuple[dict[str, object], ...] = (
-    {
-        "id": "ACMS-CRAWLER-M2",
-        "label": "ACMS-CRAWLER-M2 (M2 / FLT-002)",
-        "scope": "Indoor S5",
-        "length_m": 1.10,
-        "width_m": 0.70,
-        "height_m": 1.45,
-        "diagonal_m": round(math.hypot(1.10, 0.70), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C03", "ENG-C06", "ENG-C07"],
-        "note": "Fits 1.20 m door & 1.35 m pinch straight; 1.304 m diag fails 1.20 m ACC-006 turn, fits 1.80 m turn node.",
-        "color": "#245a3d",
-    },
-    {
-        "id": "OCE-ROVER-01",
-        "label": "OCE-ROVER-01 (Survey Proxy)",
-        "scope": "Indoor / Site",
-        "length_m": 1.10,
-        "width_m": 0.85,
-        "height_m": 1.45,
-        "diagonal_m": round(math.hypot(1.10, 0.85), 4),
-        "indoor_target": True,
-        "contradiction_refs": [],
-        "note": "Fits 1.20 m door, 1.35 m pinch, 1.80 m turn node (1.390 m diag) & 2.10 m ceiling.",
-        "color": "#244b6d",
-    },
-    {
-        "id": "DD04-MC-07",
-        "label": "DD04-MC-07 (Connector Robot)",
-        "scope": "Indoor S4A/S4B",
-        "length_m": 1.60,
-        "width_m": 0.90,
-        "height_m": 1.90,
-        "diagonal_m": round(math.hypot(1.60, 0.90), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C05"],
-        "note": "1.836 m diagonal exceeds 1.80 m gallery turn node (-0.036 m).",
-        "color": "#7d560f",
-    },
-    {
-        "id": "DD04-MC-08",
-        "label": "DD04-MC-08 (Finishing Robot)",
-        "scope": "Indoor S4A/S4B",
-        "length_m": 1.40,
-        "width_m": 0.90,
-        "height_m": 2.10,
-        "diagonal_m": round(math.hypot(1.40, 0.90), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C05"],
-        "note": "2.10 m height leaves 0 mm margin under 2.10 m gallery ceiling.",
-        "color": "#9b3a24",
-    },
-    {
-        "id": "DD04-MC-09",
-        "label": "DD04-MC-09 (Commissioning Cart)",
-        "scope": "Indoor S4B",
-        "length_m": 2.40,
-        "width_m": 1.30,
-        "height_m": 1.80,
-        "diagonal_m": round(math.hypot(2.40, 1.30), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C05"],
-        "note": "1.30 m width fails 1.20 m service door (-0.10 m); 2.729 m diag fails 1.80 m turn.",
-        "color": "#9b3a24",
-    },
-    {
-        "id": "OCE-CTL-01",
-        "label": "OCE-CTL-01 (Exterior Carrier)",
-        "scope": "Exterior S4A",
-        "length_m": 3.40,
-        "width_m": 1.50,
-        "height_m": 1.95,
-        "diagonal_m": round(math.hypot(3.40, 1.50), 4),
-        "indoor_target": False,
-        "contradiction_refs": ["ENG-C01", "ENG-C02"],
-        "note": "1.50 m width exceeds 1.20 m door & 1.35 m pinch; exterior pre-enclosure only.",
-        "color": "#565d53",
-    },
-    {
-        "id": "ACMS-RAIL-ARM-01",
-        "label": "ACMS-RAIL-ARM-01 (Overhead Rail)",
-        "scope": "Gallery S5",
-        "length_m": 3.20,
-        "width_m": 1.20,
-        "height_m": 2.10,
-        "diagonal_m": round(math.hypot(3.20, 1.20), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C04"],
-        "note": "Anchored overhead rail bay (2.10 m stanchion frame); clashes with 2.10 m CT-02/06.",
-        "color": "#6a4c93",
-    },
-    {
-        "id": "DD02-CT-02-06",
-        "label": "DD02-CT-02 / CT-06 (Tall Cartridges)",
-        "scope": "Gallery Bay",
-        "length_m": 0.90,
-        "width_m": 0.60,
-        "height_m": 2.10,
-        "diagonal_m": round(math.hypot(0.90, 0.60), 4),
-        "indoor_target": True,
-        "contradiction_refs": ["ENG-C04", "ENG-C06"],
-        "note": "2.10 m height -> 2,125 mm bay opening + 150-350 mm hoist stack clashes 2.10 m ceiling.",
-        "color": "#9b3a24",
-    },
+    _env_entry(
+        entry_id="ACMS-CRAWLER-M2",
+        label="ACMS-CRAWLER-M2 (M2 / FLT-002)",
+        scope="Indoor S5",
+        length_m=float(_ACMS_MACHINES_BY_ID["M2"]["length_m"]),
+        width_m=float(_ACMS_MACHINES_BY_ID["M2"]["width_m"]),
+        height_m=1.45,
+        indoor_target=True,
+        contradiction_refs=["ENG-C03", "ENG-C06", "ENG-C07"],
+        note="Fits 1.20 m door & 1.35 m pinch straight; 1.304 m diag fails 1.20 m ACC-006 turn, fits 1.80 m turn node.",
+        color="#245a3d",
+    ),
+    _env_entry(
+        entry_id="OCE-ROVER-01",
+        label="OCE-ROVER-01 (Survey Proxy)",
+        scope="Indoor / Site",
+        length_m=1.10,
+        width_m=0.85,
+        height_m=1.45,
+        indoor_target=True,
+        contradiction_refs=[],
+        note="Fits 1.20 m door, 1.35 m pinch, 1.80 m turn node (1.390 m diag) & 2.10 m ceiling.",
+        color="#244b6d",
+    ),
+    _env_entry(
+        entry_id="DD04-MC-07",
+        label="DD04-MC-07 (Connector Robot)",
+        scope="Indoor S4A/S4B",
+        length_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-07"]["length_m"]),
+        width_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-07"]["width_m"]),
+        height_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-07"]["height_m"]),
+        indoor_target=True,
+        contradiction_refs=["ENG-C05"],
+        note="1.836 m diagonal exceeds 1.80 m gallery turn node (-0.036 m).",
+        color="#7d560f",
+    ),
+    _env_entry(
+        entry_id="DD04-MC-08",
+        label="DD04-MC-08 (Finishing Robot)",
+        scope="Indoor S4A/S4B",
+        length_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-08"]["length_m"]),
+        width_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-08"]["width_m"]),
+        height_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-08"]["height_m"]),
+        indoor_target=True,
+        contradiction_refs=["ENG-C05"],
+        note="2.10 m height leaves 0 mm margin under 2.10 m gallery ceiling.",
+        color="#9b3a24",
+    ),
+    _env_entry(
+        entry_id="DD04-MC-09",
+        label="DD04-MC-09 (Commissioning Cart)",
+        scope="Indoor S4B",
+        length_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-09"]["length_m"]),
+        width_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-09"]["width_m"]),
+        height_m=float(_ACMS_MACHINES_BY_ID["DD04-MC-09"]["height_m"]),
+        indoor_target=True,
+        contradiction_refs=["ENG-C05"],
+        note="1.30 m width fails 1.20 m service door (-0.10 m); 2.729 m diag fails 1.80 m turn.",
+        color="#9b3a24",
+    ),
+    _env_entry(
+        entry_id="OCE-CTL-01",
+        label="OCE-CTL-01 (Exterior Carrier)",
+        scope="Exterior S4A",
+        length_m=3.40,
+        width_m=1.50,
+        height_m=1.95,
+        indoor_target=False,
+        contradiction_refs=["ENG-C01", "ENG-C02"],
+        note="1.50 m width exceeds 1.20 m door & 1.35 m pinch; exterior pre-enclosure only.",
+        color="#565d53",
+    ),
+    _env_entry(
+        entry_id="ACMS-RAIL-ARM-01",
+        label="ACMS-RAIL-ARM-01 (Overhead Rail)",
+        scope="Gallery S5",
+        length_m=3.20,
+        width_m=1.20,
+        height_m=round(float(BUILDING_GEOMETRY["gallery_clear_height_mm"]) / 1000.0, 4),
+        indoor_target=True,
+        contradiction_refs=["ENG-C04"],
+        note="Anchored overhead rail bay (2.10 m stanchion frame); clashes with 2.10 m CT-02/06.",
+        color="#6a4c93",
+    ),
+    _env_entry(
+        entry_id="DD02-CT-02-06",
+        label="DD02-CT-02 / CT-06 (Tall Cartridges)",
+        scope="Gallery Bay",
+        length_m=round(float(_ACMS_CARTRIDGES_BY_ID["DD02-CT-02"]["width_mm"]) / 1000.0, 4),
+        width_m=round(float(_ACMS_CARTRIDGES_BY_ID["DD02-CT-02"]["depth_mm"]) / 1000.0, 4),
+        height_m=round(float(_ACMS_CARTRIDGES_BY_ID["DD02-CT-02"]["height_mm"]) / 1000.0, 4),
+        indoor_target=True,
+        contradiction_refs=["ENG-C04", "ENG-C06"],
+        note="2.10 m height -> 2,125 mm bay opening + 150-350 mm hoist stack clashes 2.10 m ceiling.",
+        color="#9b3a24",
+    ),
 )
 
 BUILDING_THRESHOLDS: dict[str, float] = {
-    "service_door_width_m": 1.20,
-    "service_door_height_m": 2.20,
-    "gallery_pinch_width_m": 1.35,
-    "gallery_primary_turn_m": 1.80,
-    "gallery_terminal_width_m": 0.90,
-    "gallery_ceiling_height_m": 2.10,
-    "acc006_legacy_turn_m": 1.20,
+    "service_door_width_m": round(float(BUILDING_GEOMETRY["service_door_width_mm"]) / 1000.0, 4),
+    "service_door_height_m": round(float(BUILDING_GEOMETRY["service_door_height_mm"]) / 1000.0, 4),
+    "gallery_pinch_width_m": round(float(BUILDING_GEOMETRY["gallery_pinch_width_mm"]) / 1000.0, 4),
+    "gallery_primary_turn_m": round(float(BUILDING_GEOMETRY["gallery_primary_width_mm"]) / 1000.0, 4),
+    "gallery_terminal_width_m": round(float(BUILDING_GEOMETRY["gallery_terminal_width_mm"]) / 1000.0, 4),
+    "gallery_ceiling_height_m": round(float(BUILDING_GEOMETRY["gallery_clear_height_mm"]) / 1000.0, 4),
+    "acc006_legacy_turn_m": round(float(BUILDING_GEOMETRY["acc006_turn_spec_mm"]) / 1000.0, 4),
 }
 
 
 def _resolve_confined_file(resolved_root: Path, rel_path: str) -> Path:
-    root_real = resolved_root.resolve()
-    rel = Path(rel_path)
-    if rel.is_absolute():
-        raise ValueError(f"relative path must not be absolute: {rel_path!r}")
-    curr = resolved_root
-    for part in rel.parts:
-        curr = curr / part
-        if curr.is_symlink():
-            raise OSError(f"refusing to read through symlink: {curr}")
-    candidate = resolved_root / rel
-    target_real = candidate.resolve()
-    if not target_real.is_relative_to(root_real):
-        raise OSError(f"path escapes repository root: {candidate}")
-    if not candidate.exists():
-        raise FileNotFoundError(f"missing repository file: {candidate}")
-    if not candidate.is_file():
-        raise OSError(f"expected regular file: {candidate}")
-    return candidate
+    path = resolve_confined_file(resolved_root, rel_path, missing_ok=False)
+    assert path is not None
+    return path
+
+
+def _normalize_bunker_fleet(entries: tuple[FleetEntry, ...] | list[dict[str, str]]) -> list[dict[str, str]]:
+    rows: list[dict[str, str]] = []
+    for item in entries:
+        if isinstance(item, FleetEntry):
+            rows.append({
+                "fleetId": item.fleet_id,
+                "role": item.role,
+                "platformOrSystem": item.platform_or_system,
+                "availability": item.availability,
+                "intendedFutureWorkPackages": ";".join(item.intended_work_packages),
+            })
+        else:
+            rows.append({
+                "fleetId": str(item.get("fleetId", "")).strip(),
+                "role": str(item.get("role", "")).strip(),
+                "platformOrSystem": str(item.get("platformOrSystem", "")).strip(),
+                "availability": str(item.get("availability", "")).strip(),
+                "intendedFutureWorkPackages": str(item.get("intendedFutureWorkPackages", "")).strip(),
+            })
+    return rows
 
 
 def _load_bunker_fleet(resolved: Path) -> list[dict[str, str]]:
     path = _resolve_confined_file(resolved, BUNKER_FLEET_REL)
-    rows: list[dict[str, str]] = []
-    with path.open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            rows.append({
-                "fleetId": str(row.get("fleetId", "")).strip(),
-                "role": str(row.get("role", "")).strip(),
-                "platformOrSystem": str(row.get("platformOrSystem", "")).strip(),
-                "availability": str(row.get("availability", "")).strip(),
-                "intendedFutureWorkPackages": str(row.get("intendedFutureWorkPackages", "")).strip(),
-            })
-    return rows
+    return _normalize_bunker_fleet(load_fleet_register(path))
 
 
 def _build_supply_flow_matrix() -> list[dict[str, object]]:
@@ -1527,12 +1525,17 @@ def _build_supply_flow_matrix() -> list[dict[str, object]]:
             binder_t_day = round(hpd * float(scale["binder_t_per_home"]), 1)
             clinker_t_day = round(binder_t_day * float(binder["clinker_fraction"]), 1)
             binder_co2_t_day = round(binder_t_day * float(binder["gwp_t_per_t_binder"]), 1)
-            kiln_mw = round(27.0 * (hpd / 40.0) * float(binder["kiln_thermal_factor"]), 1) if scale["mode"] == "program" else round(0.68 * hpd * float(binder["kiln_thermal_factor"]), 2)
-            elec_mw = round(6.0 * (hpd / 40.0), 2) if scale["mode"] == "program" else round(0.15 * hpd, 2)
+            kiln_mw = round(
+                27.0 * (binder_t_day / 1180.0) * float(binder["kiln_thermal_factor"]),
+                1 if scale["mode"] == "program" else 2,
+            )
+            elec_mw = round(6.0 * (conc_t_day / 8400.0), 2)
             rows.append({
                 "scale_id": scale["id"],
+                "scale_mode": scale["mode"],
                 "binder_id": binder["id"],
                 "homes_per_day": hpd,
+                "total_mass_t_per_home": float(scale["total_mass_t_per_home"]),
                 "concrete_t_day": conc_t_day,
                 "total_mass_t_day": total_t_day,
                 "binder_t_day": binder_t_day,
@@ -1550,21 +1553,31 @@ def _build_supply_flow_matrix() -> list[dict[str, object]]:
     return rows
 
 
-def _build_live_bootstrap_graph(resolved: Path) -> dict[str, object]:
+def _build_live_bootstrap_graph(
+    resolved: Path,
+    *,
+    equipment_database: dict[str, Any] | None = None,
+    equipment_catalog_report: dict[str, Any] | None = None,
+) -> dict[str, object]:
     """Build Visual 5 live from hardware/catalog/equipment-database.json."""
-    db_path = _resolve_confined_file(resolved, CATALOG_DATABASE_REL)
-    db = load_equipment_database(db_path)
-    report = build_equipment_catalog_report(db)
-    summary = report.get("summary", {})
+    if equipment_database is None:
+        db_path = _resolve_confined_file(resolved, CATALOG_DATABASE_REL)
+        db = load_equipment_database(db_path)
+    else:
+        db = equipment_database
+    report = build_equipment_catalog_report(db) if equipment_catalog_report is None else equipment_catalog_report
+    counts = report.get("counts", {})
 
     tools_raw = list(db.get("tooling_catalog", []))
     parts_raw = list(db.get("shared_parts", []))
     eq_raw = list(db.get("equipment", []))
     eq_by_id = {str(e["equipment_id"]): e for e in eq_raw}
+    live_tool_ids = {str(t["tooling_id"]) for t in tools_raw}
+    live_part_ids = {str(p["part_id"]) for p in parts_raw}
 
-    # Verify safety.py & command_gate.hpp live presence
-    safety_present = (resolved / SAFETY_PY_REL).is_file()
-    cmd_gate_present = (resolved / COMMAND_GATE_HPP_REL).is_file()
+    # Verify safety.py & command_gate.hpp live presence through confined file helper
+    safety_present = resolve_confined_file(resolved, SAFETY_PY_REL, missing_ok=True) is not None
+    cmd_gate_present = resolve_confined_file(resolved, COMMAND_GATE_HPP_REL, missing_ok=True) is not None
 
     # Live tool counts & totals
     total_tool_footprint_m2 = round(sum(float(t.get("footprint_m2", 0.0)) for t in tools_raw), 2)
@@ -1608,27 +1621,30 @@ def _build_live_bootstrap_graph(resolved: Path) -> dict[str, object]:
         for p in parts_raw
     ]
 
-    # Map targets dynamically: if target_id exists in live equipment-database.json, use live tooling/parts too
+    # Map targets dynamically: when live_eq exists in equipment-database.json, derive
+    # tool_ids and part_ids EXCLUSIVELY from the live catalog (zero phantom edges).
     targets_out: list[dict[str, object]] = []
-    covered_tools: set[str] = set()
-    covered_parts: set[str] = set()
+    covered_tools_raw: set[str] = set()
+    covered_parts_raw: set[str] = set()
     for tgt in BOOTSTRAP_TARGETS:
         tid = str(tgt["target_id"])
         live_eq = eq_by_id.get(tid)
         if live_eq is not None:
-            live_tools = [str(x) for x in live_eq.get("fabrication", {}).get("shop_tooling", [])]
-            live_parts = sorted({str(u["part_id"]) for u in live_eq.get("part_usages", []) if int(u.get("quantity", 0)) > 0})
-            merged_tools = sorted(set(live_tools) | set(tgt["tools"]))
-            merged_parts = sorted(set(live_parts) | set(tgt["parts"]))
+            merged_tools = sorted({str(x) for x in live_eq.get("fabrication", {}).get("shop_tooling", [])})
+            merged_parts = sorted({
+                str(u["part_id"])
+                for u in live_eq.get("part_usages", [])
+                if int(u.get("quantity", 0)) > 0
+            })
             catalog_status = str(live_eq.get("modeling_status", "modeled_concept"))
             in_live_catalog = True
         else:
-            merged_tools = sorted(set(tgt["tools"]))
-            merged_parts = sorted(set(tgt["parts"]))
+            merged_tools = sorted({str(x) for x in tgt.get("tools", ())})
+            merged_parts = sorted({str(x) for x in tgt.get("parts", ())})
             catalog_status = "net-new (pending catalog)" if tid.startswith("ACMS-") else "concept_target"
             in_live_catalog = False
-        covered_tools.update(merged_tools)
-        covered_parts.update(merged_parts)
+        covered_tools_raw.update(merged_tools)
+        covered_parts_raw.update(merged_parts)
         targets_out.append({
             "target_id": tid,
             "label": str(tgt["label"]),
@@ -1641,7 +1657,13 @@ def _build_live_bootstrap_graph(resolved: Path) -> dict[str, object]:
             "part_count": len(merged_parts),
         })
 
-    # Ensure every single one of the 17 tools and 26 parts from equipment-database.json is accounted for
+    covered_tools = covered_tools_raw & live_tool_ids
+    covered_parts = covered_parts_raw & live_part_ids
+    uncovered_tool_ids = sorted(live_tool_ids - covered_tools)
+    unknown_tool_ids = sorted(covered_tools_raw - live_tool_ids)
+    uncovered_part_ids = sorted(live_part_ids - covered_parts)
+    unknown_part_ids = sorted(covered_parts_raw - live_part_ids)
+
     for t in tools_list:
         t["live_catalog_users"] = tool_live_users.get(t["tooling_id"], [])
         t["bootstrapped_targets"] = [x["target_id"] for x in targets_out if t["tooling_id"] in x["tool_ids"]]
@@ -1650,14 +1672,18 @@ def _build_live_bootstrap_graph(resolved: Path) -> dict[str, object]:
 
     return {
         "catalog_path": CATALOG_DATABASE_REL,
-        "live_equipment_count": int(summary.get("equipment_count", len(eq_raw))),
+        "live_equipment_count": int(counts.get("equipment_total", len(eq_raw))),
         "live_equipment_ids": [str(e["equipment_id"]) for e in eq_raw],
         "live_equipment_status": {str(e["equipment_id"]): str(e["modeling_status"]) for e in eq_raw},
-        "live_applications_count": int(summary.get("applications_total", sum(len(e.get("applications", [])) for e in eq_raw))),
+        "live_applications_count": int(counts.get("applications_total", sum(len(e.get("applications", [])) for e in eq_raw))),
         "tooling_count": len(tools_list),
         "shared_part_count": len(parts_list),
         "covered_tool_count": len(covered_tools),
         "covered_part_count": len(covered_parts),
+        "uncovered_tool_ids": uncovered_tool_ids,
+        "unknown_tool_ids": unknown_tool_ids,
+        "uncovered_part_ids": uncovered_part_ids,
+        "unknown_part_ids": unknown_part_ids,
         "total_shop_footprint_m2": total_tool_footprint_m2,
         "total_shop_power_kw": total_tool_power_kw,
         "safety_py_present": safety_present,
@@ -1725,14 +1751,23 @@ def _build_equipment_matrix(bootstrap: dict[str, object], bunker_fleet: list[dic
     }
 
 
-def build_supply_equipment_bundle(root: str | Path | None = None) -> dict[str, object]:
+def build_supply_equipment_bundle(
+    root: str | Path | None = None,
+    *,
+    equipment_database: dict[str, Any] | None = None,
+    equipment_catalog_report: dict[str, Any] | None = None,
+    bunker_fleet: tuple[FleetEntry, ...] | list[dict[str, str]] | None = None,
+) -> dict[str, object]:
     """Compute the complete deterministic ACMS-01 Supply & Equipment Studio bundle."""
     resolved = discover_root(root)
     gates, gate_counts = load_gates(resolved)
-    _resolve_confined_file(resolved, CTL01_INPUTS_REL)
-    bunker_fleet = _load_bunker_fleet(resolved)
-    bootstrap = _build_live_bootstrap_graph(resolved)
-    matrix = _build_equipment_matrix(bootstrap, bunker_fleet)
+    fleet_rows = _load_bunker_fleet(resolved) if bunker_fleet is None else _normalize_bunker_fleet(bunker_fleet)
+    bootstrap = _build_live_bootstrap_graph(
+        resolved,
+        equipment_database=equipment_database,
+        equipment_catalog_report=equipment_catalog_report,
+    )
+    matrix = _build_equipment_matrix(bootstrap, fleet_rows)
     flow_matrix = _build_supply_flow_matrix()
 
     return {
@@ -1741,6 +1776,7 @@ def build_supply_equipment_bundle(root: str | Path | None = None) -> dict[str, o
         "project": "ACMS-01 Supply Chain, Materials & Equipment-to-Build Studio",
         "verdict": VERDICT,
         "gates_signed": int(gate_counts.get("signed", 0)),
+        "gates_unsigned": int(gate_counts.get("unsigned", 0)),
         "gates_total": len(gates),
         "bunker_habitable": False,
         "evidence_grades_present": ["C cited", "D asserted"],
@@ -1802,35 +1838,116 @@ def bundle_to_json(bundle: dict[str, object]) -> str:
 
 
 def _esc(text: object) -> str:
-    raw = (
-        str(text)
-        .replace("\u2194", "<->")
-        .replace("\u2192", "->")
-        .replace("\u2190", "<-")
-        .replace("\u2014", "-")
-        .replace("\u2013", "-")
-        .replace("\u00b7", "|")
-        .replace("\u00d7", "x")
-        .replace("\u00b0", " deg")
-        .replace("\u2264", "<=")
-        .replace("\u2265", ">=")
-    )
-    return html.escape(raw, quote=True)
+    return escape_ascii_html(text)
 
 
 def _safe_inline_json(bundle: dict[str, object]) -> str:
-    raw = json.dumps(
-        bundle,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=True,
-        allow_nan=False,
-    )
-    return raw.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return safe_inline_json(bundle)
+
+
+def _trim_supply_bundle_for_html(bundle: dict[str, object]) -> dict[str, object]:
+    """Retain strictly the fields consumed by the inline HTML JavaScript widgets."""
+    v1 = bundle["visual_1_materials_usgs"]
+    v2 = bundle["visual_2_pit_to_site"]
+    v5 = bundle["visual_5_bootstrap_graph"]
+    v6 = bundle["visual_6_envelope_comparator"]
+    return {
+        "schema": bundle["schema"],
+        "schema_version": bundle["schema_version"],
+        "verdict": bundle["verdict"],
+        "gates_signed": bundle["gates_signed"],
+        "gates_unsigned": bundle.get("gates_unsigned", max(0, int(bundle["gates_total"]) - int(bundle["gates_signed"]))),
+        "gates_total": bundle["gates_total"],
+        "visual_1_materials_usgs": {
+            "provinces": [
+                {
+                    "id": p["id"],
+                    "svg_x": p["svg_x"],
+                    "svg_y": p["svg_y"],
+                    "svg_w": p["svg_w"],
+                    "svg_h": p["svg_h"],
+                    "color": p["color"],
+                    "primary_materials": list(p["primary_materials"]),
+                }
+                for p in v1["provinces"]
+            ],
+            "materials": [
+                {
+                    "id": m["id"],
+                    "group": m["group"],
+                    "province_id": m["province_id"],
+                    "province_ids": list(m.get("province_ids", [m["province_id"]])),
+                    "bottleneck_rank": m["bottleneck_rank"],
+                }
+                for m in v1["materials"]
+            ],
+        },
+        "visual_2_pit_to_site": {
+            "scales": [
+                {
+                    "id": s["id"],
+                    "label": s["label"],
+                    "mode": s["mode"],
+                    "total_mass_t_per_home": s["total_mass_t_per_home"],
+                }
+                for s in v2["scales"]
+            ],
+            "flow_matrix": [dict(r) for r in v2["flow_matrix"]],
+        },
+        "visual_5_bootstrap_graph": {
+            "live_equipment_count": v5["live_equipment_count"],
+            "tooling_count": v5["tooling_count"],
+            "shared_part_count": v5["shared_part_count"],
+            "covered_tool_count": v5["covered_tool_count"],
+            "covered_part_count": v5["covered_part_count"],
+            "uncovered_tool_ids": list(v5.get("uncovered_tool_ids", [])),
+            "unknown_tool_ids": list(v5.get("unknown_tool_ids", [])),
+            "uncovered_part_ids": list(v5.get("uncovered_part_ids", [])),
+            "unknown_part_ids": list(v5.get("unknown_part_ids", [])),
+            "total_shop_footprint_m2": v5["total_shop_footprint_m2"],
+            "total_shop_power_kw": v5["total_shop_power_kw"],
+            "safety_py_present": v5["safety_py_present"],
+            "command_gate_hpp_present": v5["command_gate_hpp_present"],
+            "targets": [
+                {
+                    "target_id": t["target_id"],
+                    "label": t["label"],
+                    "in_live_catalog": t["in_live_catalog"],
+                    "catalog_status": t["catalog_status"],
+                    "tool_ids": list(t["tool_ids"]),
+                    "part_ids": list(t["part_ids"]),
+                    "tool_count": t["tool_count"],
+                    "part_count": t["part_count"],
+                }
+                for t in v5["targets"]
+            ],
+        },
+        "visual_6_envelope_comparator": {
+            "thresholds": {
+                "service_door_width_m": v6["thresholds"]["service_door_width_m"],
+                "gallery_pinch_width_m": v6["thresholds"]["gallery_pinch_width_m"],
+                "gallery_primary_turn_m": v6["thresholds"]["gallery_primary_turn_m"],
+                "gallery_ceiling_height_m": v6["thresholds"]["gallery_ceiling_height_m"],
+            },
+            "machines": [
+                {
+                    "id": m["id"],
+                    "scope": m["scope"],
+                    "width_m": m["width_m"],
+                    "height_m": m["height_m"],
+                    "diagonal_m": m["diagonal_m"],
+                    "indoor_target": m["indoor_target"],
+                    "contradiction_refs": list(m["contradiction_refs"]),
+                    "color": m["color"],
+                }
+                for m in v6["machines"]
+            ],
+        },
+    }
 
 
 def _href(root_relative: str, resolved_root: Path, base: Path) -> str:
-    return Path(os.path.relpath(resolved_root / root_relative, base)).as_posix()
+    return docs_href(root_relative, resolved_root, base)
 
 
 STYLE = r"""
@@ -1888,7 +2005,7 @@ h1 { margin: 0; font: 400 clamp(1.8rem, 4.2vw, 2.85rem)/1.08 var(--serif); lette
 }
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   gap: .7rem;
   margin: 1.1rem 0;
 }
@@ -1897,6 +2014,7 @@ h1 { margin: 0; font: 400 clamp(1.8rem, 4.2vw, 2.85rem)/1.08 var(--serif); lette
   border: 1px solid var(--rule);
   padding: .75rem .85rem;
   min-width: 0;
+  max-width: 100%;
 }
 .kpi .val { display: block; font: 700 1.45rem/1.1 var(--serif); }
 .kpi .val.bad { color: var(--accent); }
@@ -1926,7 +2044,7 @@ h1 { margin: 0; font: 400 clamp(1.8rem, 4.2vw, 2.85rem)/1.08 var(--serif); lette
   border-color: var(--ink);
 }
 [role="tabpanel"][hidden] { display: none; }
-.panel-body { padding-top: 1.15rem; min-width: 0; }
+.panel-body { padding-top: 1.15rem; min-width: 0; max-width: 100%; }
 h2 { margin: 0 0 .65rem; font: 400 1.55rem/1.2 var(--serif); border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
 h3 { margin: 1.35rem 0 .5rem; font: 700 1.02rem/1.3 var(--sans); }
 .controls {
@@ -1939,6 +2057,15 @@ h3 { margin: 1.35rem 0 .5rem; font: 700 1.02rem/1.3 var(--sans); }
   background: var(--wash);
   border: 1px solid var(--rule);
   font-size: .86rem;
+  max-width: 100%;
+}
+.controls label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  max-width: 100%;
+  min-width: 0;
 }
 .controls select, .controls button {
   min-height: 2.25rem;
@@ -1948,6 +2075,8 @@ h3 { margin: 1.35rem 0 .5rem; font: 700 1.02rem/1.3 var(--sans); }
   color: var(--ink);
   font: 600 .83rem/1.2 var(--sans);
   cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
 }
 .controls button[aria-pressed="true"] { background: var(--slate); color: #fff; border-color: var(--slate); }
 .viz-box {
@@ -1956,11 +2085,12 @@ h3 { margin: 1.35rem 0 .5rem; font: 700 1.02rem/1.3 var(--sans); }
   padding: .85rem;
   margin: .75rem 0 1rem;
   min-width: 0;
+  max-width: 100%;
 }
 .viz-box svg { display: block; width: 100%; height: auto; }
-.mono { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; margin: .8rem 0; }
-.card { background: var(--surface); border: 1px solid var(--rule); padding: .8rem .95rem; min-width: 0; }
+.mono, code { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: .8rem; margin: .8rem 0; }
+.card { background: var(--surface); border: 1px solid var(--rule); padding: .8rem .95rem; min-width: 0; max-width: 100%; }
 .card h4 { margin: 0 0 .35rem; font: 700 .92rem/1.3 var(--sans); }
 .table-wrapper { width: 100%; overflow-x: auto; border: 1px solid var(--rule); margin: .75rem 0 1.25rem; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: .82rem; }
@@ -1968,6 +2098,8 @@ caption { caption-side: top; text-align: left; padding: .5rem .65rem; background
 th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 thead th { background: var(--wash); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
 tbody tr:nth-child(even) { background: #f8f5ec; }
+tbody tr.v5-row-match { background: var(--green-bg); }
+tbody tr.empty-row td { text-align: center; padding: .9rem; color: var(--muted); font-style: italic; }
 .pill { display: inline-block; padding: .08rem .42rem; border-radius: 999px; border: 1px solid currentColor; font: 700 .68rem/1.4 var(--mono); text-transform: uppercase; white-space: nowrap; }
 .pill-ok { color: var(--green); background: var(--green-bg); }
 .pill-warn { color: var(--amber); background: var(--amber-bg); }
@@ -1980,8 +2112,11 @@ footer { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid var(--rule)
   .controls { padding: .55rem .6rem; }
 }
 @media print {
-  .skip, .tablist, .controls, .js-only-viz, script { display: none !important; }
-  [role="tabpanel"][hidden] { display: block !important; }
+  .skip, .tablist, .controls, script, noscript { display: none !important; }
+  [role="tabpanel"], [role="tabpanel"][hidden] {
+    display: block !important;
+    content-visibility: visible !important;
+  }
   body { background: #fff; font-size: 9.5pt; }
   a { color: inherit; text-decoration: none; }
 }
@@ -2055,6 +2190,12 @@ SCRIPT = r"""
         }
       });
     });
+
+    panels.forEach(function (panel, idx) {
+      panel.addEventListener('beforematch', function () {
+        if (tabs[idx]) activate(tabs[idx]);
+      });
+    });
   }
 
   /* VISUAL 1: Coordinate-Free US Mineral-Belt & Freight-Corridor Archetype Map */
@@ -2062,8 +2203,10 @@ SCRIPT = r"""
     var svg = document.getElementById('v1-map-svg');
     var groupSel = document.getElementById('v1-group-filter');
     var bnSel = document.getElementById('v1-bottleneck-filter');
+    var resetBtn = document.getElementById('v1-reset-filters');
     var readout = document.getElementById('v1-readout');
     var tableBody = document.getElementById('v1-mat-tbody');
+    var emptyRow = document.getElementById('v1-empty-row');
     if (!svg || !groupSel || !bnSel) return;
 
     var v1 = bundle.visual_1_materials_usgs;
@@ -2078,11 +2221,16 @@ SCRIPT = r"""
         var okB = bn === 'all' || String(m.bottleneck_rank) === bn;
         return okG && okB;
       });
-      var activeProvs = {};
-      activeMats.forEach(function (m) { activeProvs[m.province_id] = true; });
+      var provMatchCounts = {};
+      activeMats.forEach(function (m) {
+        var pids = Array.isArray(m.province_ids) && m.province_ids.length ? m.province_ids : [m.province_id];
+        pids.forEach(function (pid) {
+          provMatchCounts[pid] = (provMatchCounts[pid] || 0) + 1;
+        });
+      });
 
       if (tableBody) {
-        var rows = Array.prototype.slice.call(tableBody.querySelectorAll('tr'));
+        var rows = Array.prototype.slice.call(tableBody.querySelectorAll('tr[data-group]'));
         rows.forEach(function (tr) {
           var rg = tr.getAttribute('data-group');
           var rb = tr.getAttribute('data-bn');
@@ -2090,10 +2238,17 @@ SCRIPT = r"""
           tr.style.display = show ? '' : 'none';
         });
       }
+      if (emptyRow) {
+        emptyRow.hidden = activeMats.length > 0;
+        emptyRow.style.display = activeMats.length > 0 ? 'none' : '';
+      }
+      if (resetBtn) {
+        resetBtn.hidden = grp === 'all' && bn === 'all';
+      }
 
       clearNode(svg);
-      svg.setAttribute('viewBox', '0 0 860 430');
-      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 860, height: 430, fill: '#fffdf8' }));
+      svg.setAttribute('viewBox', '0 0 860 450');
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 860, height: 450, fill: '#fffdf8' }));
       svg.appendChild(svgEl('rect', { x: 10, y: 8, width: 840, height: 24, fill: '#e3ecf4', stroke: '#244b6d', 'stroke-width': 1 }));
       svg.appendChild(svgEl('text', {
         x: 430, y: 24, 'text-anchor': 'middle', 'font-size': 11,
@@ -2102,18 +2257,21 @@ SCRIPT = r"""
 
       // Stylized US regional outline polygon (non-coordinate schematic)
       svg.appendChild(svgEl('polygon', {
-        points: '34,54 270,48 560,54 785,54 824,110 770,220 725,315 620,350 480,370 360,360 220,320 95,295 28,200',
+        points: '28,50 280,46 560,50 832,56 832,226 700,330 560,368 340,368 180,315 28,302',
         fill: '#f6f3ea', stroke: '#c9c3b2', 'stroke-width': 2
       }));
 
-      // Freight rail corridors (schematic connections to Midwest hub)
-      var hubX = 548, hubY = 195;
+      // Freight rail corridors (schematic connections to Midwest hub center 432, 160)
+      var hubX = 432, hubY = 160;
       var corridors = [
-        [98, 118, 'PNW Timber Rail'],
-        [240, 222, 'SW Copper Corridor'],
-        [492, 324, 'Gulf Polymer Corridor'],
-        [652, 274, 'SE Kaolin Corridor'],
-        [755, 136, 'Port Al Corridor']
+        [103, 115],
+        [103, 239],
+        [261, 106],
+        [261, 214],
+        [441, 317],
+        [603, 120],
+        [614, 268],
+        [760, 138]
       ];
       corridors.forEach(function (c) {
         svg.appendChild(svgEl('line', {
@@ -2122,12 +2280,14 @@ SCRIPT = r"""
         }));
       });
 
-      // Draw each province block with dedicated non-overlapping labels
+      // Draw each pairwise-disjoint province block with consistent matched/total counts
       provinces.forEach(function (p) {
-        var hit = !!activeProvs[p.id];
+        var matched = provMatchCounts[p.id] || 0;
+        var total = p.primary_materials.length;
+        var hit = matched > 0;
         svg.appendChild(svgEl('rect', {
           x: p.svg_x, y: p.svg_y, width: p.svg_w, height: p.svg_h, rx: 6,
-          fill: p.color, 'fill-opacity': hit ? '0.92' : '0.25',
+          fill: p.color, 'fill-opacity': hit ? '0.94' : '0.25',
           stroke: hit ? '#1f241e' : '#b8b1a0', 'stroke-width': hit ? 1.8 : 1
         }));
         var cx = p.svg_x + p.svg_w / 2;
@@ -2138,16 +2298,19 @@ SCRIPT = r"""
           'font-family': 'monospace', 'font-weight': 'bold',
           fill: hit ? '#1f241e' : '#7a7f76'
         }, shortTitle));
+        var noun = total === 1 ? 'DD03 mat' : 'DD03 mats';
         svg.appendChild(svgEl('text', {
           x: cx, y: cy + 14, 'text-anchor': 'middle', 'font-size': 8.5,
           'font-family': 'monospace', fill: hit ? '#244b6d' : '#8a8f85'
-        }, p.primary_materials.length + ' DD03 mats'));
+        }, matched + '/' + total + ' ' + noun));
       });
 
-      // Bottom legend strip (y=386..424)
-      svg.appendChild(svgEl('line', { x1: 14, y1: 382, x2: 846, y2: 382, stroke: '#c9c3b2', 'stroke-width': 1 }));
-      svg.appendChild(svgEl('text', { x: 18, y: 400, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, 'USGS MCS 2025 US Output: Cement 84 Mt | Sand/Gravel 890 Mt | Raw Steel 81 Mt (72% EAF) | Cu 1.1 Mt | Al 0.67 Mt (47% imp)'));
-      svg.appendChild(svgEl('text', { x: 18, y: 416, 'font-size': 9.5, 'font-family': 'monospace', fill: '#9b3a24' }, 'Ranked Bottlenecks: #1 Clinker kilns | #2 Washed ASR sand | #3 Copper refining | #4 Mainline rail | #5 Certified technicians'));
+      // Bottom legend strip (y=382..444) including dashed freight corridor legend
+      svg.appendChild(svgEl('line', { x1: 14, y1: 378, x2: 846, y2: 378, stroke: '#c9c3b2', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('line', { x1: 18, y1: 394, x2: 48, y2: 394, stroke: '#8b8370', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }));
+      svg.appendChild(svgEl('text', { x: 56, y: 398, 'font-size': 9.5, 'font-family': 'monospace', fill: '#565d53' }, 'Dashed line = schematic freight corridor to Midwest hub (archetype only) | Counts = matched/total DD03 materials'));
+      svg.appendChild(svgEl('text', { x: 18, y: 416, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, 'USGS MCS 2025 US Output: Cement 84 Mt | Sand/Gravel 890 Mt | Raw Steel 81 Mt (72% EAF) | Cu 1.1 Mt | Al 0.67 Mt (47% imp)'));
+      svg.appendChild(svgEl('text', { x: 18, y: 434, 'font-size': 9.5, 'font-family': 'monospace', fill: '#9b3a24' }, 'Ranked Bottlenecks: #1 Clinker kilns | #2 Washed ASR sand | #3 Copper refining | #4 Mainline rail | #5 Certified technicians'));
 
       if (readout) {
         readout.textContent = 'Showing ' + activeMats.length + ' of ' + materials.length +
@@ -2157,6 +2320,13 @@ SCRIPT = r"""
 
     groupSel.addEventListener('change', render);
     bnSel.addEventListener('change', render);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        groupSel.value = 'all';
+        bnSel.value = 'all';
+        render();
+      });
+    }
     render();
   }
 
@@ -2171,32 +2341,37 @@ SCRIPT = r"""
 
     var v2 = bundle.visual_2_pit_to_site;
     var flowMatrix = v2.flow_matrix;
+    var scalesById = {};
+    (v2.scales || []).forEach(function (s) { scalesById[s.id] = s; });
 
     function render() {
       var sid = scaleSel.value;
       var bid = binderSel.value;
       var truckCap = parseFloat(truckSel.value || '25');
       var row = flowMatrix.find(function (r) { return r.scale_id === sid && r.binder_id === bid; }) || flowMatrix[0];
+      var activeScale = scalesById[sid] || {};
+      var houseMassT = row.total_mass_t_per_home || activeScale.total_mass_t_per_home || 275;
 
       var loadsConcrete = Math.round((row.concrete_t_day / truckCap) * 10) / 10;
       var loadsFull = Math.round((row.total_mass_t_day / truckCap) * 10) / 10;
       var trainsConcrete = row.trains_concrete_10kt;
       var trainsFull = row.trains_full_10kt;
       var truckGapPct = Math.round(((row.trucks_v1_20t_full - row.trucks_dd03_25t_concrete) / row.trucks_dd03_25t_concrete) * 100);
+      var dd03RoundedNote = row.scale_mode === 'program' ? ' (+62% vs DD03 ~340/3,400 rounded)' : '';
 
       clearNode(svg);
-      svg.setAttribute('viewBox', '0 0 860 360');
-      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 860, height: 360, fill: '#fffdf8' }));
+      svg.setAttribute('viewBox', '0 0 860 364');
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 860, height: 364, fill: '#fffdf8' }));
       svg.appendChild(svgEl('text', {
         x: 20, y: 24, 'font-size': 11, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
       }, 'PIT-TO-SITE TOPOLOGY & MASS FLOW (' + sid + ' | BINDER: ' + bid + ' | CAP: ' + truckCap + ' t/truck)'));
 
       var boxes = [
-        { id: 'S1', x: 18, y: 48, w: 145, h: 175, fill: '#e8c8b7', title: 'S1 Pit/Plant <=80km', l1: 'Agg: ' + row.aggregate_t_day + ' t/d', l2: 'Clink: ' + row.clinker_t_day + ' t/d', l3: 'Kiln: ' + row.kiln_thermal_mw + ' MWth' },
-        { id: 'S2', x: 188, y: 48, w: 155, h: 175, fill: '#d8ceb8', title: 'S2 Regional Hub', l1: '6x1,200 t silos', l2: '10,000 t barn', l3: '2,000 AS/RS | 1.5km' },
-        { id: 'S3', x: 368, y: 48, w: 150, h: 175, fill: '#cdd9e4', title: 'S3 Rail & Haul', l1: trainsFull + ' vs ' + trainsConcrete + ' tr/d', l2: loadsFull + ' full trk/d', l3: loadsConcrete + ' conc trk/d' },
-        { id: 'S4', x: 543, y: 48, w: 145, h: 175, fill: '#f8eed9', title: 'S4 Prefab & Site', l1: 'Hall <=45 min', l2: '420 t 2d buffer', l3: 'Water: ' + row.water_m3_day + ' m3/d' },
-        { id: 'S5', x: 713, y: 48, w: 130, h: 175, fill: '#cfe3d2', title: 'S5 Lifecycle', l1: 'Depot 20 m2', l2: 'Store 120 m2', l3: 'Refurb 600 m2' }
+        { id: 'S1', x: 16, y: 48, w: 146, h: 175, fill: '#e8c8b7', title: 'S1 Pit/Plant <=80km', l1: 'Agg: ' + row.aggregate_t_day + ' t/d', l2: 'Clink: ' + row.clinker_t_day + ' t/d', l3: 'Kiln: ' + row.kiln_thermal_mw + ' MWth' },
+        { id: 'S2', x: 184, y: 48, w: 152, h: 175, fill: '#d8ceb8', title: 'S2 Regional Hub', l1: '6x1,200 t silos', l2: '10,000 t barn', l3: '2,000 AS/RS | 1.5km' },
+        { id: 'S3', x: 358, y: 48, w: 170, h: 175, fill: '#cdd9e4', title: 'S3 Rail & Haul', l1: trainsFull + '/' + trainsConcrete + ' trains/d', l2: loadsFull + ' full trucks/d', l3: loadsConcrete + ' conc trucks/d' },
+        { id: 'S4', x: 550, y: 48, w: 144, h: 175, fill: '#f8eed9', title: 'S4 Prefab & Site', l1: 'Hall <=45 min', l2: '420 t/pad (V1)', l3: 'Water: ' + row.water_m3_day + ' m3/d' },
+        { id: 'S5', x: 716, y: 48, w: 128, h: 175, fill: '#cfe3d2', title: 'S5 Lifecycle', l1: 'Depot 20 m2', l2: 'Store 120 m2', l3: 'Refurb 600 m2' }
       ];
 
       boxes.forEach(function (b, idx) {
@@ -2208,13 +2383,13 @@ SCRIPT = r"""
           x: b.x + 8, y: b.y + 22, 'font-size': 10, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
         }, b.title));
         svg.appendChild(svgEl('text', {
-          x: b.x + 8, y: b.y + 52, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e'
+          x: b.x + 8, y: b.y + 52, 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e'
         }, b.l1));
         svg.appendChild(svgEl('text', {
-          x: b.x + 8, y: b.y + 76, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e'
+          x: b.x + 8, y: b.y + 76, 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e'
         }, b.l2));
         svg.appendChild(svgEl('text', {
-          x: b.x + 8, y: b.y + 100, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e'
+          x: b.x + 8, y: b.y + 100, 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e'
         }, b.l3));
         if (idx < boxes.length - 1) {
           var ax1 = b.x + b.w + 2, ax2 = boxes[idx + 1].x - 4, ay = b.y + b.h / 2;
@@ -2228,7 +2403,7 @@ SCRIPT = r"""
 
       // Reverse haul arc S5 -> S1/S2
       svg.appendChild(svgEl('path', {
-        d: 'M 778 223 L 778 248 L 265 248 L 265 225',
+        d: 'M 780 223 L 780 248 L 260 248 L 260 225',
         fill: 'none', stroke: '#245a3d', 'stroke-width': 1.8, 'stroke-dasharray': '5 3'
       }));
       svg.appendChild(svgEl('text', {
@@ -2236,26 +2411,26 @@ SCRIPT = r"""
         'font-family': 'monospace', fill: '#245a3d', 'font-weight': 'bold'
       }, 'REVERSE HAUL: sealed 20 L waste & scrap metals to S2/S1'));
 
-      // Contradiction callout strip (y=264..346)
+      // Contradiction callout strip (y=266..350)
       svg.appendChild(svgEl('rect', {
-        x: 18, y: 266, width: 825, height: 80, rx: 4,
+        x: 16, y: 266, width: 828, height: 84, rx: 4,
         fill: '#f6e7e2', stroke: '#9b3a24', 'stroke-width': 1.4
       }));
       svg.appendChild(svgEl('text', {
-        x: 28, y: 286, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#9b3a24'
-      }, 'SUP-C01: 20 t cap on 275 t house = ' + row.trucks_v1_20t_full + '/d vs ' + row.trucks_dd03_25t_concrete + '/d (25 t concrete) => +' + truckGapPct + '% loads'));
+        x: 26, y: 286, 'font-size': 9, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#9b3a24'
+      }, 'SUP-C01: 20 t cap on ' + houseMassT + ' t house = ' + row.trucks_v1_20t_full + ' trucks/d vs ' + row.trucks_dd03_25t_concrete + ' exact (25 t conc) => +' + truckGapPct + '%' + dd03RoundedNote));
       svg.appendChild(svgEl('text', {
-        x: 28, y: 306, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e'
-      }, 'SUP-C02: Unit trains/day (10,000 t) = ' + trainsFull + ' (full house) vs ' + trainsConcrete + ' (concrete only) | Binder CO2: ' + row.binder_co2_t_day + ' t/d'));
+        x: 26, y: 307, 'font-size': 9.2, 'font-family': 'monospace', fill: '#1f241e'
+      }, 'SUP-C02: Unit trains/day (10,000 t) = ' + trainsFull + ' trains/d (full house) vs ' + trainsConcrete + ' trains/d (concrete) | CO2: ' + row.binder_co2_t_day + ' t/d'));
       svg.appendChild(svgEl('text', {
-        x: 28, y: 326, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e'
-      }, 'SUP-C03: 420 t 2-day site buffer (~40 containers) = ~1.5x entire V1 house mass (235-315 t)'));
+        x: 26, y: 328, 'font-size': 9.2, 'font-family': 'monospace', fill: '#1f241e'
+      }, 'SUP-C03: 420 t/pad (V1) 2-day site buffer (~40 containers) = ~1.5x entire V1 house mass (235-315 t)'));
 
       if (readout) {
         readout.textContent = sid + ' | ' + binderSel.options[binderSel.selectedIndex].text +
           ': concrete=' + row.concrete_t_day + ' t/d, full_mass=' + row.total_mass_t_day +
-          ' t/d, binder_CO2=' + row.binder_co2_t_day + ' t/d, plant_elec=' + row.plant_elec_mw +
-          ' MW, full_trucks@' + truckCap + 't=' + loadsFull + '/d.';
+          ' t/d (' + houseMassT + ' t/house), binder_CO2=' + row.binder_co2_t_day + ' t/d, kiln=' + row.kiln_thermal_mw +
+          ' MWth, plant_elec=' + row.plant_elec_mw + ' MW, full_trucks@' + truckCap + 't=' + loadsFull + ' trucks/d.';
       }
     }
 
@@ -2265,8 +2440,8 @@ SCRIPT = r"""
     render();
   }
 
-  /* VISUAL 3: True-Scale 2D Metric Build-Site, Batcher & Lifecycle Ring Layout */
-  function initVisual3(bundle) {
+  /* VISUAL 3: True-Scale 2D Metric Build-Site (80 x 50 m = 0.40 ha), Batcher & S5 Lifecycle Ring */
+  function initVisual3() {
     var svg = document.getElementById('v3-site-svg');
     var layerSel = document.getElementById('v3-layer-select');
     if (!svg || !layerSel) return;
@@ -2277,132 +2452,133 @@ SCRIPT = r"""
       svg.setAttribute('viewBox', '0 0 920 480');
       svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 920, height: 480, fill: '#fffdf8' }));
       svg.appendChild(svgEl('text', {
-        x: 16, y: 22, 'font-size': 11, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
-      }, 'TRUE-SCALE 2D METRIC BUILD-SITE, BATCHER & S5 LIFECYCLE RING (0.4 ha PAD | 30 m PILLAR GRID)'));
+        x: 16, y: 22, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
+      }, 'TRUE-SCALE 2D METRIC BUILD-SITE, BATCHER & S5 RING (80 x 50 m = 0.40 ha PAD | 30 m PILLAR GRID)'));
 
-      // Site pad outer fence (scale: 1 m = 10 px; origin (30, 42) => 62 m x 38 m pad)
-      var ox = 30, oy = 42, sc = 10;
+      // True-scale 80 x 50 m = 4,000 m2 (0.40 ha) site pad (scale: 1 m = 7.5 px; origin 26, 46)
+      var ox = 26, oy = 46, sc = 7.5;
       function sx(m) { return ox + m * sc; }
       function sy(m) { return oy + m * sc; }
 
       svg.appendChild(svgEl('rect', {
-        x: sx(0), y: sy(0), width: 62 * sc, height: 38 * sc,
+        x: sx(0), y: sy(0), width: 80 * sc, height: 50 * sc,
         fill: '#f6f3ea', stroke: '#1f241e', 'stroke-width': 2
       }));
-      // Public road + 20 t handshake gate strip at top
+      // Public road + 20 t handshake gate strip at top (80 x 4 m)
       svg.appendChild(svgEl('rect', {
-        x: sx(0), y: sy(0), width: 62 * sc, height: 3.4 * sc,
+        x: sx(0), y: sy(0), width: 80 * sc, height: 4 * sc,
         fill: '#ece7d8', stroke: '#565d53', 'stroke-width': 1
       }));
-      svg.appendChild(svgEl('text', { x: sx(1), y: sy(2.2), 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, 'PUBLIC ROAD | 20 t GATE HANDSHAKE | WHEEL WASH | GUARD CABIN'));
+      svg.appendChild(svgEl('text', { x: sx(1.5), y: sy(2.6), 'font-size': 9.2, 'font-family': 'monospace', fill: '#1f241e' }, 'PUBLIC ROAD | 20 t GATE HANDSHAKE | WHEEL WASH | GUARD CABIN (80 m x 50 m PAD)'));
 
-      // Covered material buffer 30 x 12 m
+      // Covered material buffer 30 x 12 m (exact true scale: x=3..33, y=5.5..17.5)
       svg.appendChild(svgEl('rect', {
-        x: sx(2), y: sy(4.5), width: 30 * sc, height: 12 * sc,
+        x: sx(3), y: sy(5.5), width: 30 * sc, height: 12 * sc,
         fill: '#efe2b8', stroke: '#7d560f', 'stroke-width': 1.5
       }));
-      svg.appendChild(svgEl('text', { x: sx(17), y: sy(10.0), 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'COVERED BUFFER 30 x 12 m'));
-      svg.appendChild(svgEl('text', { x: sx(17), y: sy(12.2), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#7d560f' }, '420 t 2d / ~40 moves (SUP-C03)'));
+      svg.appendChild(svgEl('text', { x: sx(18), y: sy(10.8), 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'COVERED BUFFER 30 x 12 m'));
+      svg.appendChild(svgEl('text', { x: sx(18), y: sy(13.4), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#7d560f' }, '420 t/pad (V1) / ~40 moves (SUP-C03)'));
 
-      // Waste segregation 4 bays (downstream right)
+      // Waste segregation 4 bays (x=48..74, y=5.5..13.5 => 26 x 8 m)
       svg.appendChild(svgEl('rect', {
-        x: sx(35), y: sy(4.5), width: 25 * sc, height: 8 * sc,
+        x: sx(48), y: sy(5.5), width: 26 * sc, height: 8 * sc,
         fill: '#e3e8da', stroke: '#565d53', 'stroke-width': 1.3
       }));
-      svg.appendChild(svgEl('text', { x: sx(47.5), y: sy(8.8), 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, 'WASTE SEGREGATION (4 BAYS)'));
+      svg.appendChild(svgEl('text', { x: sx(61), y: sy(10.2), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e' }, 'WASTE SEGREGATION (4 BAYS)'));
 
-      // MC-10 Power unit + 6 charging bays + 8x6 maintenance bay
+      // MC-10 Power unit + 6 charging bays + 8x6 m maintenance bay
       if (layer === 'all' || layer === 'power') {
         svg.appendChild(svgEl('rect', {
-          x: sx(2), y: sy(18.0), width: 10 * sc, height: 4.5 * sc,
+          x: sx(3), y: sy(20), width: 12 * sc, height: 5 * sc,
           fill: '#cdd9e4', stroke: '#244b6d', 'stroke-width': 1.5
         }));
-        svg.appendChild(svgEl('text', { x: sx(7), y: sy(20.6), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#244b6d' }, '6 CHARGE BAYS'));
+        svg.appendChild(svgEl('text', { x: sx(9), y: sy(23.1), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#244b6d' }, '6 CHARGE BAYS'));
 
         svg.appendChild(svgEl('rect', {
-          x: sx(2), y: sy(23.5), width: 8 * sc, height: 6 * sc,
+          x: sx(3), y: sy(27), width: 8 * sc, height: 6 * sc,
           fill: '#e3ecf4', stroke: '#244b6d', 'stroke-width': 1.5
         }));
-        svg.appendChild(svgEl('text', { x: sx(6), y: sy(26.8), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e' }, 'MAINT 8x6 m'));
+        svg.appendChild(svgEl('text', { x: sx(7), y: sy(30.6), 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'monospace', fill: '#1f241e' }, 'MAINT 8x6m'));
 
         svg.appendChild(svgEl('rect', {
-          x: sx(2), y: sy(30.5), width: 10 * sc, height: 5.5 * sc,
+          x: sx(3), y: sy(35), width: 12 * sc, height: 6 * sc,
           fill: '#d6dfe8', stroke: '#244b6d', 'stroke-width': 1.5
         }));
-        svg.appendChild(svgEl('text', { x: sx(7), y: sy(32.8), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#244b6d' }, 'MC-10 MICROGRID'));
-        svg.appendChild(svgEl('text', { x: sx(7), y: sy(34.7), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#244b6d' }, '480-1720 kWh'));
+        svg.appendChild(svgEl('text', { x: sx(9), y: sy(37.6), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#244b6d' }, 'MC-10 GRID'));
+        svg.appendChild(svgEl('text', { x: sx(9), y: sy(39.8), 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'monospace', fill: '#244b6d' }, '480-1720 kWh'));
       }
 
-      // Build cell 18 x 14 m + 3 m exclusion ring + 2.4 m fence + crane slew zone
+      // Build cell 18 x 14 m + 3 m exclusion ring (24 x 20 m) + MC-11 + 8 unobstructed pillars
       if (layer === 'all' || layer === 'build') {
         svg.appendChild(svgEl('rect', {
-          x: sx(16), y: sy(17.5), width: 24 * sc, height: 20 * sc,
+          x: sx(22), y: sy(22), width: 24 * sc, height: 20 * sc,
           fill: '#f6e7e2', stroke: '#9b3a24', 'stroke-width': 1.5, 'stroke-dasharray': '5 3'
         }));
         svg.appendChild(svgEl('rect', {
-          x: sx(19), y: sy(20.5), width: 18 * sc, height: 14 * sc,
+          x: sx(25), y: sy(25), width: 18 * sc, height: 14 * sc,
           fill: '#fffdf8', stroke: '#1f241e', 'stroke-width': 2
         }));
-        svg.appendChild(svgEl('text', { x: sx(28), y: sy(26.2), 'text-anchor': 'middle', 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'BUILD CELL 18 x 14 m'));
-        svg.appendChild(svgEl('text', { x: sx(28), y: sy(28.5), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#9b3a24' }, '3 m Excl Ring | 2.4 m Fence'));
-        svg.appendChild(svgEl('text', { x: sx(28), y: sy(30.8), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#244b6d' }, 'Crane Slew Interlock Zone'));
+        svg.appendChild(svgEl('text', { x: sx(34), y: sy(30.6), 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'BUILD CELL 18 x 14 m'));
+        svg.appendChild(svgEl('text', { x: sx(34), y: sy(33.2), 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'monospace', fill: '#9b3a24' }, '3 m Excl Ring | 2.4 m Fence'));
+        svg.appendChild(svgEl('text', { x: sx(34), y: sy(35.8), 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'monospace', fill: '#244b6d' }, 'Crane Slew Interlock Zone'));
 
-        // MC-11 Batcher + 30 t silo + 2 m3 washout at build cell edge
+        // MC-11 Batcher + 30 t silo + 2 m3 washout at build cell edge (10 x 8 m)
         svg.appendChild(svgEl('rect', {
-          x: sx(42), y: sy(20.5), width: 8.5 * sc, height: 7 * sc,
+          x: sx(48), y: sy(22), width: 10 * sc, height: 8 * sc,
           fill: '#f1dfcb', stroke: '#7d560f', 'stroke-width': 1.5
         }));
-        svg.appendChild(svgEl('text', { x: sx(46.25), y: sy(23.5), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'MC-11 BATCHER'));
-        svg.appendChild(svgEl('text', { x: sx(46.25), y: sy(25.6), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#7d560f' }, '30t | 2m3 wash'));
+        svg.appendChild(svgEl('text', { x: sx(53), y: sy(25.4), 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'MC-11'));
+        svg.appendChild(svgEl('text', { x: sx(53), y: sy(27.8), 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'monospace', fill: '#7d560f' }, '30t | 2m3'));
+
+        // 8 unobstructed survey pillars on 30 m X-grid / 30 m Y-span outside all structures
+        var pillars = [
+          [18, 18.5], [48, 18.5], [78, 18.5], [78, 33.5],
+          [78, 48.5], [48, 48.5], [18, 48.5], [18, 33.5]
+        ];
+        pillars.forEach(function (pt, idx) {
+          svg.appendChild(svgEl('circle', { cx: sx(pt[0]), cy: sy(pt[1]), r: 4, fill: '#9b3a24', stroke: '#fffdf8', 'stroke-width': 1 }));
+          if (idx === 0) {
+            svg.appendChild(svgEl('text', { x: sx(pt[0]) + 7, y: sy(pt[1]) + 3, 'font-size': 8.5, 'font-family': 'monospace', fill: '#9b3a24', 'font-weight': 'bold' }, 'P1..P8 (30 m grid, unobstructed)'));
+          }
+        });
       }
 
-      // Module staging 3 x 12 m + Cassette rack 20 x 6 m
+      // Module staging 12 x 3 m (exact true scale: x=61..73, y=22..25)
       svg.appendChild(svgEl('rect', {
-        x: sx(42), y: sy(29.0), width: 12 * sc, height: 3 * sc,
+        x: sx(61), y: sy(22), width: 12 * sc, height: 3 * sc,
         fill: '#e4f1e8', stroke: '#245a3d', 'stroke-width': 1.3
       }));
-      svg.appendChild(svgEl('text', { x: sx(48), y: sy(31.0), 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#245a3d' }, 'MOD STAGE 3x12m'));
+      svg.appendChild(svgEl('text', { x: sx(67), y: sy(24.1), 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'monospace', fill: '#245a3d' }, 'MOD 12x3 m'));
 
+      // Cassette rack 20 x 6 m (EXACT true scale: x=54..74, y=34..40)
       svg.appendChild(svgEl('rect', {
-        x: sx(41), y: sy(33.2), width: 19 * sc, height: 4.0 * sc,
+        x: sx(54), y: sy(34), width: 20 * sc, height: 6 * sc,
         fill: '#cfe3d2', stroke: '#245a3d', 'stroke-width': 1.3
       }));
-      svg.appendChild(svgEl('text', { x: sx(50.5), y: sy(35.6), 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'monospace', fill: '#1f241e' }, 'CASSETTE RACK 20 x 6 m'));
+      svg.appendChild(svgEl('text', { x: sx(64), y: sy(37.6), 'text-anchor': 'middle', 'font-size': 8.8, 'font-family': 'monospace', fill: '#1f241e' }, 'CASSETTE RACK 20 x 6 m'));
 
-      // 8 survey pillars on 30 m perimeter grid
-      var pillars = [
-        [14, 15.5], [28, 15.5], [41, 15.5], [41, 27.5],
-        [41, 36.8], [28, 36.8], [14, 36.8], [14, 27.5]
-      ];
-      pillars.forEach(function (pt, idx) {
-        svg.appendChild(svgEl('circle', { cx: sx(pt[0]), cy: sy(pt[1]), r: 4, fill: '#9b3a24', stroke: '#fffdf8', 'stroke-width': 1 }));
-        if (idx === 0) {
-          svg.appendChild(svgEl('text', { x: sx(pt[0]) + 6, y: sy(pt[1]) + 3, 'font-size': 8.5, 'font-family': 'monospace', fill: '#9b3a24' }, 'P1..P8 (30m)'));
-        }
-      });
+      // Right-hand S5 Lifecycle Ring panel (x=648..904)
+      svg.appendChild(svgEl('rect', { x: 648, y: 46, width: 256, height: 375, rx: 6, fill: '#f6f3ea', stroke: '#245a3d', 'stroke-width': 1.8 }));
+      svg.appendChild(svgEl('text', { x: 776, y: 70, 'text-anchor': 'middle', 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#245a3d' }, 'S5 LIFECYCLE RING'));
 
-      // Right-hand S5 Lifecycle Ring panel (x=668..904)
-      svg.appendChild(svgEl('rect', { x: 668, y: 42, width: 236, height: 380, rx: 6, fill: '#f6f3ea', stroke: '#245a3d', 'stroke-width': 1.8 }));
-      svg.appendChild(svgEl('text', { x: 786, y: 66, 'text-anchor': 'middle', 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#245a3d' }, 'S5 LIFECYCLE RING'));
+      svg.appendChild(svgEl('rect', { x: 672, y: 88, width: 208, height: 64, rx: 4, fill: '#fffdf8', stroke: '#245a3d', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('text', { x: 776, y: 112, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Cluster Depot: 20 m2'));
+      svg.appendChild(svgEl('text', { x: 776, y: 130, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, '2 bays, charge, per 5k m2'));
 
-      svg.appendChild(svgEl('rect', { x: 690, y: 86, width: 192, height: 64, rx: 4, fill: '#fffdf8', stroke: '#245a3d', 'stroke-width': 1.2 }));
-      svg.appendChild(svgEl('text', { x: 786, y: 110, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Cluster Depot: 20 m2'));
-      svg.appendChild(svgEl('text', { x: 786, y: 128, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, '2 bays, charge, per 5k m2'));
+      svg.appendChild(svgEl('rect', { x: 672, y: 172, width: 208, height: 74, rx: 4, fill: '#e4f1e8', stroke: '#245a3d', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('text', { x: 776, y: 198, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Cluster Store: 120 m2'));
+      svg.appendChild(svgEl('text', { x: 776, y: 217, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, '10% spares + N+1 robot'));
+      svg.appendChild(svgEl('text', { x: 776, y: 234, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'ACC-011 / 1.35 m approach'));
 
-      svg.appendChild(svgEl('rect', { x: 690, y: 170, width: 192, height: 74, rx: 4, fill: '#e4f1e8', stroke: '#245a3d', 'stroke-width': 1.2 }));
-      svg.appendChild(svgEl('text', { x: 786, y: 196, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Cluster Store: 120 m2'));
-      svg.appendChild(svgEl('text', { x: 786, y: 215, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, '10% spares + N+1 robot'));
-      svg.appendChild(svgEl('text', { x: 786, y: 232, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'ACC-011 / 1.35m approach'));
+      svg.appendChild(svgEl('rect', { x: 672, y: 266, width: 208, height: 96, rx: 4, fill: '#cfe3d2', stroke: '#245a3d', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl('text', { x: 776, y: 294, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Central Refurb: 600 m2'));
+      svg.appendChild(svgEl('text', { x: 776, y: 314, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'Per 50,000 m2 region'));
+      svg.appendChild(svgEl('text', { x: 776, y: 332, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'Closed-shell open & 20L'));
+      svg.appendChild(svgEl('text', { x: 776, y: 350, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'waste dock (ACC-012/013)'));
 
-      svg.appendChild(svgEl('rect', { x: 690, y: 264, width: 192, height: 96, rx: 4, fill: '#cfe3d2', stroke: '#245a3d', 'stroke-width': 1.2 }));
-      svg.appendChild(svgEl('text', { x: 786, y: 292, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'Central Refurb: 600 m2'));
-      svg.appendChild(svgEl('text', { x: 786, y: 312, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'Per 50,000 m2 region'));
-      svg.appendChild(svgEl('text', { x: 786, y: 330, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'Closed-shell open & 20L'));
-      svg.appendChild(svgEl('text', { x: 786, y: 348, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, 'waste dock (ACC-012/013)'));
-
-      // Bottom scale bar
-      svg.appendChild(svgEl('line', { x1: 30, y1: 446, x2: 130, y2: 446, stroke: '#1f241e', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 140, y: 450, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, '10 m metric scale bar (site plan); S5 cards schematic'));
+      // Bottom scale bar (75 px = 10 m exact at sc=7.5 px/m)
+      svg.appendChild(svgEl('line', { x1: 26, y1: 448, x2: 101, y2: 448, stroke: '#1f241e', 'stroke-width': 2 }));
+      svg.appendChild(svgEl('text', { x: 112, y: 452, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, '10 m metric scale bar (7.5 px/m on 80 x 50 m = 0.40 ha pad); S5 cards schematic'));
     }
 
     layerSel.addEventListener('change', render);
@@ -2413,14 +2589,16 @@ SCRIPT = r"""
   function initVisual4() {
     var tierSel = document.getElementById('v4-tier-filter');
     var stageSel = document.getElementById('v4-stage-filter');
+    var resetBtn = document.getElementById('v4-reset-filters');
     var tbody = document.getElementById('v4-matrix-tbody');
+    var emptyRow = document.getElementById('v4-empty-row');
     var countEl = document.getElementById('v4-count');
     if (!tierSel || !stageSel || !tbody) return;
 
     function filter() {
       var tVal = tierSel.value || 'all';
       var sVal = stageSel.value || 'all';
-      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-tier]'));
       var shown = 0;
       rows.forEach(function (tr) {
         var rt = tr.getAttribute('data-tier') || '';
@@ -2430,6 +2608,13 @@ SCRIPT = r"""
         tr.style.display = (okT && okS) ? '' : 'none';
         if (okT && okS) shown += 1;
       });
+      if (emptyRow) {
+        emptyRow.hidden = shown > 0;
+        emptyRow.style.display = shown > 0 ? 'none' : '';
+      }
+      if (resetBtn) {
+        resetBtn.hidden = tVal === 'all' && sVal === 'all';
+      }
       if (countEl) {
         countEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' rows (tier=' + tVal + ', stage=' + sVal + ').';
       }
@@ -2437,6 +2622,13 @@ SCRIPT = r"""
 
     tierSel.addEventListener('change', filter);
     stageSel.addEventListener('change', filter);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        tierSel.value = 'all';
+        stageSel.value = 'all';
+        filter();
+      });
+    }
     filter();
   }
 
@@ -2445,16 +2637,33 @@ SCRIPT = r"""
     var svg = document.getElementById('v5-graph-svg');
     var focusSel = document.getElementById('v5-target-select');
     var readout = document.getElementById('v5-readout');
+    var toolsBody = document.getElementById('v5-tools-tbody');
+    var partsBody = document.getElementById('v5-parts-tbody');
     if (!svg || !focusSel) return;
 
     var v5 = bundle.visual_5_bootstrap_graph;
     var targets = v5.targets;
 
+    function filterSupportTable(tbody, selId) {
+      if (!tbody) return;
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-targets]'));
+      rows.forEach(function (tr) {
+        var raw = tr.getAttribute('data-targets') || '';
+        var list = raw ? raw.split(',') : [];
+        var match = selId === 'all' || list.indexOf(selId) !== -1;
+        tr.style.display = match ? '' : 'none';
+        if (tr.classList) {
+          if (selId !== 'all' && match) tr.classList.add('v5-row-match');
+          else tr.classList.remove('v5-row-match');
+        }
+      });
+    }
+
     function render() {
       var selId = focusSel.value || 'all';
       clearNode(svg);
-      svg.setAttribute('viewBox', '0 0 880 420');
-      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 880, height: 420, fill: '#fffdf8' }));
+      svg.setAttribute('viewBox', '0 0 880 444');
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 880, height: 444, fill: '#fffdf8' }));
       svg.appendChild(svgEl('text', {
         x: 16, y: 22, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
       }, 'LIVE OCE BOOTSTRAP GRAPH (' + v5.live_equipment_count + ' CATALOG ITEMS | ' + v5.tooling_count + ' TOOLS | ' + v5.shared_part_count + ' SHARED PARTS)'));
@@ -2463,15 +2672,15 @@ SCRIPT = r"""
       var sources = [
         { id: 'SRC-TOOLS', y: 46, h: 92, title: v5.tooling_count + ' Shop Tools', sub: v5.total_shop_footprint_m2 + ' m2 | ' + v5.total_shop_power_kw + ' kW', fill: '#efe2b8' },
         { id: 'SRC-PARTS', y: 156, h: 102, title: v5.shared_part_count + ' Shared Parts', sub: 'OCE-CTL-01 + MPG-01', fill: '#cdd9e4' },
-        { id: 'SRC-SW', y: 276, h: 86, title: 'SF1 / Host Safety', sub: 'safety.py + command_gate.hpp', fill: '#e4f1e8' }
+        { id: 'SRC-SW', y: 276, h: 86, title: 'SF1 / Host Safety', sub: 'safety.py [' + (v5.safety_py_present ? 'OK' : 'MISS') + '] | hpp [' + (v5.command_gate_hpp_present ? 'OK' : 'MISS') + ']', fill: '#e4f1e8' }
       ];
       sources.forEach(function (s) {
         svg.appendChild(svgEl('rect', { x: 20, y: s.y, width: 220, height: s.h, rx: 5, fill: s.fill, stroke: '#1f241e', 'stroke-width': 1.5 }));
         svg.appendChild(svgEl('text', { x: 32, y: s.y + 34, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, s.title));
-        svg.appendChild(svgEl('text', { x: 32, y: s.y + 56, 'font-size': 9, 'font-family': 'monospace', fill: '#565d53' }, s.sub));
+        svg.appendChild(svgEl('text', { x: 32, y: s.y + 56, 'font-size': 8.5, 'font-family': 'monospace', fill: '#565d53' }, s.sub));
       });
 
-      // Right column: 9 ACMS Tier A / Facility / Rig Bootstrap Targets
+      // Right column: 9 ACMS Tier A / Facility / Rig Bootstrap Targets with [CAT]/[TGT] markers
       var startY = 40, rowH = 36;
       var activeTarget = null;
       targets.forEach(function (t, idx) {
@@ -2480,31 +2689,48 @@ SCRIPT = r"""
         if (selId === t.target_id) activeTarget = t;
         var strokeC = isHit ? (t.in_live_catalog ? '#245a3d' : '#244b6d') : '#c9c3b2';
         var fillC = isHit ? (t.in_live_catalog ? '#e4f1e8' : '#e3ecf4') : '#f6f3ea';
+        var tag = t.in_live_catalog ? '[CAT] ' : '[TGT] ';
 
-        // Connector edges from tools (y=92) and parts (y=207) and safety (y=319)
         if (isHit) {
-          svg.appendChild(svgEl('line', { x1: 240, y1: 92, x2: 470, y2: ty + 14, stroke: '#7d560f', 'stroke-width': 1.2, 'stroke-opacity': '0.7' }));
-          svg.appendChild(svgEl('line', { x1: 240, y1: 207, x2: 470, y2: ty + 14, stroke: '#244b6d', 'stroke-width': 1.4, 'stroke-opacity': '0.8' }));
-          svg.appendChild(svgEl('line', { x1: 240, y1: 319, x2: 470, y2: ty + 14, stroke: '#245a3d', 'stroke-width': 1.1, 'stroke-dasharray': '3 3', 'stroke-opacity': '0.7' }));
+          svg.appendChild(svgEl('line', { x1: 240, y1: 92, x2: 430, y2: ty + 14, stroke: '#7d560f', 'stroke-width': 1.2, 'stroke-opacity': '0.7' }));
+          svg.appendChild(svgEl('line', { x1: 240, y1: 207, x2: 430, y2: ty + 14, stroke: '#244b6d', 'stroke-width': 1.4, 'stroke-opacity': '0.8' }));
+          svg.appendChild(svgEl('line', { x1: 240, y1: 319, x2: 430, y2: ty + 14, stroke: '#245a3d', 'stroke-width': 1.1, 'stroke-dasharray': '3 3', 'stroke-opacity': '0.7' }));
         }
 
-        svg.appendChild(svgEl('rect', { x: 470, y: ty, width: 390, height: 28, rx: 4, fill: fillC, stroke: strokeC, 'stroke-width': isHit ? 1.5 : 1 }));
+        svg.appendChild(svgEl('rect', { x: 430, y: ty, width: 434, height: 28, rx: 4, fill: fillC, stroke: strokeC, 'stroke-width': isHit ? 1.5 : 1 }));
         svg.appendChild(svgEl('text', {
-          x: 480, y: ty + 18, 'font-size': 9.5, 'font-family': 'monospace',
+          x: 440, y: ty + 18, 'font-size': 9.2, 'font-family': 'monospace',
           'font-weight': isHit ? 'bold' : 'normal', fill: isHit ? '#1f241e' : '#7a7f76'
-        }, t.label + ' [' + t.tool_count + 'T / ' + t.part_count + 'P]'));
+        }, tag + t.label + ' [' + t.tool_count + 'T / ' + t.part_count + 'P]'));
       });
 
-      // Bottom summary strip
+      // Legend & conditional coverage summary strip
+      var fullCov = v5.covered_tool_count === v5.tooling_count &&
+        v5.covered_part_count === v5.shared_part_count &&
+        !(v5.unknown_tool_ids && v5.unknown_tool_ids.length) &&
+        !(v5.unknown_part_ids && v5.unknown_part_ids.length);
+      var covColor = fullCov ? '#245a3d' : '#7d560f';
+      var covNote = fullCov
+        ? 'Coverage: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' shop tools & ' + v5.covered_part_count + '/' + v5.shared_part_count + ' shared parts mapped cleanly.'
+        : 'Coverage gap: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' tools, ' + v5.covered_part_count + '/' + v5.shared_part_count + ' parts (uncovered: ' +
+          ((v5.uncovered_tool_ids || []).concat(v5.uncovered_part_ids || []).join(', ') || 'none') + ').';
+
+      svg.appendChild(svgEl('line', { x1: 16, y1: 382, x2: 864, y2: 382, stroke: '#c9c3b2', 'stroke-width': 1 }));
       svg.appendChild(svgEl('text', {
-        x: 20, y: 398, 'font-size': 9.5, 'font-family': 'monospace', fill: '#245a3d'
-      }, 'Coverage: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' shop tools & ' + v5.covered_part_count + '/' + v5.shared_part_count + ' shared parts mapped cleanly.'));
+        x: 20, y: 402, 'font-size': 9.2, 'font-family': 'monospace', fill: '#565d53'
+      }, 'Legend: Green / [CAT] = live in equipment-database.json | Blue / [TGT] = concept target | T = tools, P = parts'));
+      svg.appendChild(svgEl('text', {
+        x: 20, y: 422, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: covColor
+      }, covNote));
+
+      filterSupportTable(toolsBody, selId);
+      filterSupportTable(partsBody, selId);
 
       if (readout) {
         if (activeTarget) {
           readout.textContent = activeTarget.target_id + ' (' + activeTarget.catalog_status + '): ' +
             activeTarget.tool_count + ' tools [' + activeTarget.tool_ids.join(', ') + '] | ' +
-            activeTarget.part_count + ' shared parts.';
+            activeTarget.part_count + ' shared parts [' + activeTarget.part_ids.join(', ') + '].';
         } else {
           readout.textContent = 'All ' + targets.length + ' ACMS targets shown: ' + v5.covered_tool_count + '/' +
             v5.tooling_count + ' shop tools (' + v5.total_shop_footprint_m2 + ' m2, ' + v5.total_shop_power_kw +
@@ -2521,6 +2747,8 @@ SCRIPT = r"""
   function initVisual6(bundle) {
     var svg = document.getElementById('v6-env-svg');
     var scopeSel = document.getElementById('v6-scope-filter');
+    var readout = document.getElementById('v6-readout');
+    var tbody = document.getElementById('v6-env-tbody');
     if (!svg || !scopeSel) return;
 
     var v6 = bundle.visual_6_envelope_comparator;
@@ -2535,18 +2763,27 @@ SCRIPT = r"""
         return true;
       });
 
+      if (tbody) {
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-indoor]'));
+        rows.forEach(function (tr) {
+          var isIndoor = tr.getAttribute('data-indoor') === 'true';
+          var isClash = tr.getAttribute('data-clash') === 'true';
+          var show = scope === 'all' || (scope === 'indoor' && isIndoor) || (scope === 'clash' && isClash);
+          tr.style.display = show ? '' : 'none';
+        });
+      }
+
       clearNode(svg);
-      svg.setAttribute('viewBox', '0 0 880 420');
-      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 880, height: 420, fill: '#fffdf8' }));
+      svg.setAttribute('viewBox', '0 0 900 444');
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 900, height: 444, fill: '#fffdf8' }));
       svg.appendChild(svgEl('text', {
         x: 16, y: 22, 'font-size': 10.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e'
       }, 'TRUE-SCALE 2D METRIC ENVELOPE & TURNING-CIRCLE COMPARATOR (ENG-C04..C07)'));
 
-      // Left chart: Width & Diagonal vs 1.20m door, 1.35m pinch, 1.80m turn node (x=190..540)
-      var px0 = 190, pxScale = 90; // 1 m = 90 px -> up to 3.8 m
+      // Left chart: Width & Diagonal vs 1.20m door, 1.35m pinch, 1.80m turn node (x=220..560)
+      var px0 = 220, pxScale = 86;
       svg.appendChild(svgEl('text', { x: px0, y: 46, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#244b6d' }, 'PLAN WIDTH & DIAGONAL (m)'));
 
-      // Threshold vertical lines (plan)
       var pThresholds = [
         { val: th.service_door_width_m, lbl: 'Door 1.20', col: '#9b3a24', ly: 62 },
         { val: th.gallery_pinch_width_m, lbl: 'Pinch 1.35', col: '#7d560f', ly: 76 },
@@ -2558,8 +2795,8 @@ SCRIPT = r"""
         svg.appendChild(svgEl('text', { x: tx, y: t.ly, 'text-anchor': 'middle', 'font-size': 8.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: t.col }, t.lbl));
       });
 
-      // Right chart: Height vs 2.10m ceiling (x=610..845)
-      var hx0 = 610, hxScale = 95;
+      // Right chart: Height vs 2.10m ceiling (x=630..870)
+      var hx0 = 630, hxScale = 90;
       svg.appendChild(svgEl('text', { x: hx0, y: 46, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#244b6d' }, 'ELEVATION HEIGHT (m)'));
       var ceilX = hx0 + th.gallery_ceiling_height_m * hxScale;
       svg.appendChild(svgEl('line', { x1: ceilX, y1: 82, x2: ceilX, y2: 374, stroke: '#9b3a24', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }));
@@ -2568,25 +2805,48 @@ SCRIPT = r"""
       var yStart = 96, rowStep = 34;
       list.forEach(function (m, idx) {
         var y = yStart + idx * rowStep;
-        svg.appendChild(svgEl('text', { x: 16, y: y + 12, 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, m.id));
-        svg.appendChild(svgEl('text', { x: 16, y: y + 24, 'font-size': 8, 'font-family': 'monospace', fill: '#565d53' }, m.scope));
+        var hasClash = m.contradiction_refs && m.contradiction_refs.length > 0;
+        var badgeTxt = hasClash ? 'CLASH' : 'OK';
+        var badgeBg = hasClash ? '#f6e7e2' : '#e4f1e8';
+        var badgeFg = hasClash ? '#9b3a24' : '#245a3d';
 
-        // Width bar (solid) + Diagonal bar (outline)
+        svg.appendChild(svgEl('text', { x: 14, y: y + 12, 'font-size': 9.2, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, m.id));
+        svg.appendChild(svgEl('text', { x: 14, y: y + 24, 'font-size': 8, 'font-family': 'monospace', fill: '#565d53' }, m.scope));
+        svg.appendChild(svgEl('rect', { x: 164, y: y + 4, width: 46, height: 14, rx: 3, fill: badgeBg, stroke: badgeFg, 'stroke-width': 1 }));
+        svg.appendChild(svgEl('text', { x: 187, y: y + 14, 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'monospace', 'font-weight': 'bold', fill: badgeFg }, badgeTxt));
+
+        // Width bar (solid) + Diagonal bar (outline) + opaque halo behind value text
         var diagW = Math.min(m.diagonal_m, 3.85) * pxScale;
         var widW = m.width_m * pxScale;
         svg.appendChild(svgEl('rect', { x: px0, y: y + 4, width: diagW, height: 14, fill: '#ece7d8', stroke: m.color, 'stroke-width': 1 }));
         svg.appendChild(svgEl('rect', { x: px0, y: y + 4, width: widW, height: 14, fill: m.color, 'fill-opacity': '0.85' }));
-        svg.appendChild(svgEl('text', { x: px0 + diagW + 6, y: y + 15, 'font-size': 8.5, 'font-family': 'monospace', fill: '#1f241e' }, 'W=' + m.width_m.toFixed(2) + ' d=' + m.diagonal_m.toFixed(2)));
+        var planTxt = 'W=' + m.width_m.toFixed(2) + ' d=' + m.diagonal_m.toFixed(2);
+        var planLblX = Math.min(px0 + diagW + 6, hx0 - 94);
+        svg.appendChild(svgEl('rect', { x: planLblX - 3, y: y + 4, width: planTxt.length * 5.6 + 6, height: 14, rx: 2, fill: '#fffdf8' }));
+        svg.appendChild(svgEl('text', { x: planLblX, y: y + 14.5, 'font-size': 8.5, 'font-family': 'monospace', fill: '#1f241e' }, planTxt));
 
-        // Height bar
+        // Height bar + opaque halo behind height text
         var hW = m.height_m * hxScale;
-        svg.appendChild(svgEl('rect', { x: hx0, y: y + 4, width: hW, height: 14, fill: m.height_m >= th.gallery_ceiling_height_m ? '#9b3a24' : '#244b6d', 'fill-opacity': '0.85' }));
-        svg.appendChild(svgEl('text', { x: hx0 + hW + 6, y: y + 15, 'font-size': 8.5, 'font-family': 'monospace', fill: '#1f241e' }, m.height_m.toFixed(2) + 'm'));
+        var ceilClash = m.height_m >= th.gallery_ceiling_height_m;
+        svg.appendChild(svgEl('rect', { x: hx0, y: y + 4, width: hW, height: 14, fill: ceilClash ? '#9b3a24' : '#244b6d', 'fill-opacity': '0.85' }));
+        var hTxt = m.height_m.toFixed(2) + 'm';
+        svg.appendChild(svgEl('rect', { x: hx0 + hW + 3, y: y + 4, width: hTxt.length * 5.8 + 6, height: 14, rx: 2, fill: '#fffdf8' }));
+        svg.appendChild(svgEl('text', { x: hx0 + hW + 6, y: y + 14.5, 'font-size': 8.5, 'font-family': 'monospace', 'font-weight': ceilClash ? 'bold' : 'normal', fill: ceilClash ? '#9b3a24' : '#1f241e' }, hTxt));
       });
 
+      // Legend & footer strip
+      svg.appendChild(svgEl('line', { x1: 14, y1: 386, x2: 886, y2: 386, stroke: '#c9c3b2', 'stroke-width': 1 }));
       svg.appendChild(svgEl('text', {
-        x: 16, y: 402, 'font-size': 9, 'font-family': 'monospace', fill: '#9b3a24'
-      }, 'MC-12, MC-13, MC-14 (S4B) remain TBD envelopes (ENG-C09); solid=width, light=plan diagonal.'));
+        x: 16, y: 406, 'font-size': 8.8, 'font-family': 'monospace', fill: '#1f241e'
+      }, 'Legend: Solid bar = plan width | Light bar = plan diagonal | Red height = >=2.10 m ceiling clash | Blue height = <2.10 m | CLASH/OK = ENG-C04..C07'));
+      svg.appendChild(svgEl('text', {
+        x: 16, y: 426, 'font-size': 8.8, 'font-family': 'monospace', fill: '#9b3a24'
+      }, 'MC-12, MC-13, MC-14 (S4B) remain TBD envelopes (ENG-C09) and are omitted from true-scale bars until dimensioned.'));
+
+      if (readout) {
+        readout.textContent = 'Showing ' + list.length + ' of ' + machines.length +
+          ' modeled envelopes (scope=' + scope + ').';
+      }
     }
 
     scopeSel.addEventListener('change', render);
@@ -2599,7 +2859,7 @@ SCRIPT = r"""
     initTabs();
     initVisual1(bundle);
     initVisual2(bundle);
-    initVisual3(bundle);
+    initVisual3();
     initVisual4();
     initVisual5(bundle);
     initVisual6(bundle);
@@ -2644,9 +2904,14 @@ def render_supply_equipment_html(
 
     v1 = bundle["visual_1_materials_usgs"]
     v2 = bundle["visual_2_pit_to_site"]
+    v3 = bundle["visual_3_site_layout"]
     v4 = bundle["visual_4_equipment_matrix"]
     v5 = bundle["visual_5_bootstrap_graph"]
     v6 = bundle["visual_6_envelope_comparator"]
+
+    gates_signed = int(bundle["gates_signed"])
+    gates_total = int(bundle["gates_total"])
+    gates_unsigned = int(bundle.get("gates_unsigned", max(0, gates_total - gates_signed)))
 
     index_href = _esc(_href("docs/index.html", resolved_root, base))
     eng_href = _esc(_href("docs/acms-engineering.html", resolved_root, base))
@@ -2658,12 +2923,13 @@ def render_supply_equipment_html(
     # Visual 1 material rows
     mat_rows_html: list[str] = []
     for m in v1["materials"]:
+        prov_list = m.get("province_ids") or [m["province_id"]]
         mat_rows_html.append(
             f'<tr data-group="{_esc(m["group"])}" data-bn="{_esc(m["bottleneck_rank"])}">'
             f'<th scope="row" class="mono">{_esc(m["id"])}</th>'
             f'<td>{_esc(m["name"])}</td>'
             f'<td>{_esc(m["group"])}</td>'
-            f'<td class="mono">{_esc(m["province_id"])}</td>'
+            f'<td class="mono">{_esc(", ".join(str(pid) for pid in prov_list))}</td>'
             f'<td>{_esc(m["us_output"])}</td>'
             f'<td>{_esc(m["import_reliance"])}</td>'
             f'<td class="mono">{_esc(m["energy_gj_t"])} GJ/t</td>'
@@ -2672,6 +2938,11 @@ def render_supply_equipment_html(
             f'<td><span class="pill pill-info">{_esc(m["epistemic_label"])}</span></td>'
             '</tr>'
         )
+    mat_rows_html.append(
+        '<tr id="v1-empty-row" class="empty-row" hidden style="display:none">'
+        '<td colspan="10">No DD03 materials match the selected Material Group and Scale Bottleneck filters. Use "Reset filters" to view all 17 materials.</td>'
+        '</tr>'
+    )
 
     bn_cards_html: list[str] = []
     for b in v1["bottlenecks"]:
@@ -2698,12 +2969,28 @@ def render_supply_equipment_html(
     sup_c_rows_html = "".join(
         "<tr>"
         f'<th scope="row" class="mono">{_esc(c["id"])}</th>'
-        f'<td><span class="pill pill-crit">{_esc(c["severity"])}</span></td>'
+        f'<td><span class="pill {"pill-crit" if str(c["severity"]).upper() == "HIGH" else ("pill-warn" if str(c["severity"]).upper() == "MEDIUM" else "pill-info")}">{_esc(c["severity"])}</span></td>'
         f'<td><strong>{_esc(c["title"])}</strong><br>{_esc(c["delta_summary"])}</td>'
         f'<td class="mono">{_esc(c["dd03_basis"])} vs. {_esc(c["v1_dd04_basis"])}</td>'
         f'<td>{_esc(c["resolution"])}</td>'
         "</tr>"
         for c in v2["contradictions"]
+    )
+
+    # Visual 3 static fallback summary rows (metric zones & S5 ring)
+    v3_static_rows = (
+        ("Build Pad Envelope", "80 x 50 m (0.40 ha / 4,000 m^2)", "20 t gate handshake, wheel wash, guard cabin"),
+        ("Build Cell & Exclusion", f'{v3["build_cell_m"][0]:g} x {v3["build_cell_m"][1]:g} m cell + {v3["exclusion_ring_m"]:g} m ring', f'{v3["fence_height_m"]:g} m perimeter fence; crane slew interlock zone'),
+        ("Survey Pillar Grid", f'{v3["survey_pillars"]} pillars on {v3["survey_grid_m"]:g} m grid', "Unobstructed perimeter outside buffer, exclusion ring & rack"),
+        ("Covered Material Buffer", f'{v3["material_buffer_m"][0]:g} x {v3["material_buffer_m"][1]:g} m', "420 t/pad (V1) / ~40 container moves (SUP-C03)"),
+        ("Cassette Rack & Staging", f'{v3["cassette_rack_m"][0]:g} x {v3["cassette_rack_m"][1]:g} m rack; {v3["module_staging_m"][1]:g} x {v3["module_staging_m"][0]:g} m staging', "Prefab wall/floor cassettes & utility pods"),
+        ("MC-11 Edge Batcher", f'{v3["mc11_silo_t"]} t silo; {v3["mc11_washout_m3"]} m^3 washout', "45 kW, 20 m^3/h pump at build cell edge"),
+        ("MC-10 Microgrid & Fleet Bays", f'{v3["mc10_buffer_kwh_range"][0]}-{v3["mc10_buffer_kwh_range"][1]} kWh; {v3["charging_bays"]} charge bays; {v3["maintenance_bay_m"][0]:g} x {v3["maintenance_bay_m"][1]:g} m maint', "Dual-bank 4h reserve + 2h peak shave; 4-bay waste segregation"),
+        ("S5 Lifecycle Ring", f'Depot {v3["s5_cluster_depot_m2"]} m^2 | Store {v3["s5_cluster_store_m2"]} m^2 | Refurb {v3["s5_refurb_shop_m2"]} m^2', "Per 5,000 m^2 cluster & 50,000 m^2 region; ACC-011/012/013"),
+    )
+    v3_rows_html = "".join(
+        f'<tr><th scope="row">{_esc(zone)}</th><td class="mono">{_esc(dim)}</td><td>{_esc(note)}</td></tr>'
+        for zone, dim, note in v3_static_rows
     )
 
     scale_opts = "".join(
@@ -2734,14 +3021,29 @@ def render_supply_equipment_html(
             f'<td><span class="pill pill-warn">{_esc(r["epistemic_label"])}</span></td>'
             '</tr>'
         )
+    v4_rows_html.append(
+        '<tr id="v4-empty-row" class="empty-row" hidden style="display:none">'
+        '<td colspan="8">No equipment classes or P-1 rigs match the selected Tier and Stage filters. Use "Reset filters" to view all 49 rows.</td>'
+        '</tr>'
+    )
 
-    # Visual 5 options & tool/part tables
+    # Visual 5 options, safety badges, & tool/part tables
+    safety_badge = (
+        '<span class="pill pill-ok">PRESENT</span>'
+        if v5.get("safety_py_present")
+        else '<span class="pill pill-fail">MISSING</span>'
+    )
+    cmd_gate_badge = (
+        '<span class="pill pill-ok">PRESENT</span>'
+        if v5.get("command_gate_hpp_present")
+        else '<span class="pill pill-fail">MISSING</span>'
+    )
     v5_opts = '<option value="all">All 9 ACMS Tier A / Facility / P-1 Targets</option>' + "".join(
         f'<option value="{_esc(t["target_id"])}">{_esc(t["label"])}</option>'
         for t in v5["targets"]
     )
     tool_rows_html = "".join(
-        "<tr>"
+        f'<tr data-targets="{_esc(",".join(t["bootstrapped_targets"]))}">'
         f'<th scope="row" class="mono">{_esc(t["tooling_id"])}</th>'
         f'<td>{_esc(t["name"])}</td>'
         f'<td>{_esc(t["category"])}</td>'
@@ -2752,7 +3054,7 @@ def render_supply_equipment_html(
         for t in v5["tools"]
     )
     part_rows_html = "".join(
-        "<tr>"
+        f'<tr data-targets="{_esc(",".join(p["bootstrapped_targets"]))}">'
         f'<th scope="row" class="mono">{_esc(p["part_id"])}</th>'
         f'<td>{_esc(p["name"])}</td>'
         f'<td>{_esc(p["subsystem_family"])}</td>'
@@ -2765,7 +3067,7 @@ def render_supply_equipment_html(
 
     # Visual 6 machine envelope rows
     v6_rows_html = "".join(
-        "<tr>"
+        f'<tr data-indoor="{"true" if m["indoor_target"] else "false"}" data-clash="{"true" if m["contradiction_refs"] else "false"}">'
         f'<th scope="row" class="mono">{_esc(m["id"])}</th>'
         f'<td>{_esc(m["scope"])}</td>'
         f'<td class="mono">{_esc(m["length_m"])} x {_esc(m["width_m"])} x {_esc(m["height_m"])} m</td>'
@@ -2776,7 +3078,7 @@ def render_supply_equipment_html(
         for m in v6["machines"]
     )
 
-    inline_json = _safe_inline_json(bundle)
+    inline_json = _safe_inline_json(_trim_supply_bundle_for_html(bundle))
     rendered = f"""<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -2786,7 +3088,7 @@ def render_supply_equipment_html(
 <meta http-equiv="Content-Security-Policy" content="{CSP_POLICY}">
 <title>ACMS-01 Supply Chain, Materials &amp; Equipment Studio - Open Construction Equipment</title>
 <style>{STYLE}</style>
-<noscript><style>[role="tabpanel"][hidden]{{display:block!important;}}.tablist,.controls,.js-only-viz{{display:none!important;}}</style></noscript>
+<noscript><style>[role="tabpanel"][hidden]{{display:block!important;content-visibility:visible!important;}}.tablist,.controls,.js-only-viz{{display:none!important;}}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to main content</a>
@@ -2813,7 +3115,7 @@ def render_supply_equipment_html(
 <main id="main-content">
   <div class="banner" role="note">
     <strong>SIMULATED_UNREVIEWED | Readiness R0 | AI-authored concept simulation (agent-run analysis, not owner approval).</strong>
-    Compliance verdict remains <strong>{_esc(bundle["verdict"])}</strong> ({_esc(bundle["gates_signed"])}/{_esc(bundle["gates_total"])} ACMS gates <strong>unsigned</strong>).
+    Compliance verdict remains <strong>{_esc(bundle["verdict"])}</strong> ({_esc(gates_signed)}/{_esc(gates_total)} ACMS gates signed; {_esc(gates_unsigned)}/{_esc(gates_total)} <strong>unsigned</strong>).
     <code>BUNKER-01</code> stays <strong>non-habitable</strong>. Evidence grades: <strong>C cited</strong> &amp; <strong>D asserted</strong> only;
     every numeric figure is <code>target</code>, <code>assumption</code>, <code>TBD</code>, <code>arithmetic pin</code>, <code>simulated</code>, or <code>cited</code>.
   </div>
@@ -2829,7 +3131,7 @@ def render_supply_equipment_html(
     <div class="kpi"><span class="val">{_esc(v4["equipment_class_count"])} + {_esc(v4["p1_rig_count"])}</span><span class="lbl">Equipment classes (11A/17B/11C) + P-1 rigs</span></div>
     <div class="kpi"><span class="val ok">{_esc(v5["tooling_count"])} / {_esc(v5["shared_part_count"])}</span><span class="lbl">Live OCE shop tools / shared parts</span></div>
     <div class="kpi"><span class="val">{_esc(v5["live_equipment_count"])}</span><span class="lbl">Live catalog entries in equipment-database.json</span></div>
-    <div class="kpi"><span class="val bad">{_esc(bundle["verdict"])}</span><span class="lbl">Verdict ({_esc(bundle["gates_signed"])}/{_esc(bundle["gates_total"])} gates signed)</span></div>
+    <div class="kpi"><span class="val bad">{_esc(bundle["verdict"])}</span><span class="lbl">Verdict ({_esc(gates_signed)}/{_esc(gates_total)} gates signed)</span></div>
   </section>
 
   <div class="tablist" role="tablist" aria-label="Supply and equipment visuals">
@@ -2867,6 +3169,7 @@ def render_supply_equipment_html(
             <option value="5">#5 Certified plant/machine technicians</option>
           </select>
         </label>
+        <button type="button" id="v1-reset-filters" hidden>Reset filters</button>
       </div>
       <div class="viz-box js-only-viz">
         <svg id="v1-map-svg" role="img" aria-label="Coordinate-free US regional mineral-belt and freight-corridor archetype map"></svg>
@@ -2877,7 +3180,7 @@ def render_supply_equipment_html(
       <div tabindex="0" role="region" aria-labelledby="cap-v1" class="table-wrapper">
         <table>
           <caption id="cap-v1">All 17 DD03 building materials with US output, import reliance, primary energy, and automation readiness</caption>
-          <thead><tr><th scope="col">ID</th><th scope="col">Material</th><th scope="col">Group</th><th scope="col">Province</th><th scope="col">US Output Context</th><th scope="col">Import Reliance</th><th scope="col">Energy</th><th scope="col">Auto</th><th scope="col">Bottleneck</th><th scope="col">Label</th></tr></thead>
+          <thead><tr><th scope="col">ID</th><th scope="col">Material</th><th scope="col">Group</th><th scope="col">Province(s)</th><th scope="col">US Output Context</th><th scope="col">Import Reliance</th><th scope="col">Energy</th><th scope="col">Auto</th><th scope="col">Bottleneck</th><th scope="col">Label</th></tr></thead>
           <tbody id="v1-mat-tbody">{"".join(mat_rows_html)}</tbody>
         </table>
       </div>
@@ -2924,7 +3227,7 @@ def render_supply_equipment_html(
   <section role="tabpanel" id="panel-v3" aria-labelledby="tab-v3" hidden="until-found">
     <div class="panel-body">
       <h2>Visual 3 - True-Scale 2D Metric Build-Site, Batcher &amp; S5 Lifecycle Ring</h2>
-      <p>Replaces DD04&apos;s ASCII sketch with a scaled metric layout: <code>18 x 14 m</code> build cell, <code>3 m</code> exclusion ring, <code>2.4 m</code> fence, 8 survey pillars on <code>30 m</code> grid, crane slew interlock, <code>MC-11</code> batcher (<code>30 t</code> silo / <code>2 m^3</code> washout), <code>MC-10</code> dual-bank <code>480-1,720 kWh</code> microgrid + 6 charging bays, <code>30 x 12 m</code> covered buffer, <code>20 x 6 m</code> cassette rack, <code>3 x 12 m</code> module staging, and <code>S5</code> depot/store/refurb ring.</p>
+      <p>Replaces DD04&apos;s ASCII sketch with a true-scale <code>80 x 50 m = 0.40 ha</code> metric layout: <code>18 x 14 m</code> build cell, <code>3 m</code> exclusion ring, <code>2.4 m</code> fence, 8 unobstructed survey pillars on <code>30 m</code> grid, crane slew interlock, <code>MC-11</code> batcher (<code>30 t</code> silo / <code>2 m^3</code> washout), <code>MC-10</code> dual-bank <code>480-1,720 kWh</code> microgrid + 6 charging bays, <code>30 x 12 m</code> covered buffer, <code>20 x 6 m</code> cassette rack, <code>12 x 3 m</code> module staging, and <code>S5</code> depot/store/refurb ring.</p>
       <div class="controls">
         <label for="v3-layer-select">Focus Layer:
           <select id="v3-layer-select">
@@ -2936,6 +3239,13 @@ def render_supply_equipment_html(
       </div>
       <div class="viz-box js-only-viz">
         <svg id="v3-site-svg" role="img" aria-label="True-scale 2D metric build-site layout and S5 lifecycle ring"></svg>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="cap-v3" class="table-wrapper">
+        <table>
+          <caption id="cap-v3">Metric build-site zones (80 x 50 m = 0.40 ha pad) and S5 lifecycle ring summary</caption>
+          <thead><tr><th scope="col">Zone / Facility</th><th scope="col">Metric Envelope / Capacity</th><th scope="col">Operational Constraint</th></tr></thead>
+          <tbody>{v3_rows_html}</tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -2966,6 +3276,7 @@ def render_supply_equipment_html(
             <option value="P-1">P-1 Rigs</option>
           </select>
         </label>
+        <button type="button" id="v4-reset-filters" hidden>Reset filters</button>
       </div>
       <p id="v4-count" class="mono" aria-live="polite">Showing {_esc(v4["total_rows"])} of {_esc(v4["total_rows"])} rows.</p>
       <div tabindex="0" role="region" aria-labelledby="cap-v4" class="table-wrapper">
@@ -2982,7 +3293,7 @@ def render_supply_equipment_html(
   <section role="tabpanel" id="panel-v5" aria-labelledby="tab-v5" hidden="until-found">
     <div class="panel-body">
       <h2>Visual 5 - Live OCE Shared-Part &amp; Shop-Tooling Bootstrap Graph</h2>
-      <p>Driven live from <code>hardware/catalog/equipment-database.json</code> ({_esc(v5["live_equipment_count"])} equipment entries, {_esc(v5["tooling_count"])} shop tools totaling {_esc(v5["total_shop_footprint_m2"])} m^2 and {_esc(v5["total_shop_power_kw"])} kW, {_esc(v5["shared_part_count"])} shared SKUs) plus <code>safety.py</code> and <code>command_gate.hpp</code>.</p>
+      <p>Driven live from <code>hardware/catalog/equipment-database.json</code> ({_esc(v5["live_equipment_count"])} equipment entries, {_esc(v5["tooling_count"])} shop tools totaling {_esc(v5["total_shop_footprint_m2"])} m^2 and {_esc(v5["total_shop_power_kw"])} kW, {_esc(v5["shared_part_count"])} shared SKUs) plus live confined checks: <code>safety.py</code> {safety_badge} and <code>command_gate.hpp</code> {cmd_gate_badge}.</p>
       <div class="controls">
         <label for="v5-target-select">Highlight Target: <select id="v5-target-select">{v5_opts}</select></label>
       </div>
@@ -2994,14 +3305,14 @@ def render_supply_equipment_html(
         <table>
           <caption id="cap-tools">All {_esc(v5["tooling_count"])} OCE shop tools from hardware/catalog/equipment-database.json</caption>
           <thead><tr><th scope="col">Tool ID</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Footprint</th><th scope="col">Power</th><th scope="col">ACMS Targets Bootstrapped</th></tr></thead>
-          <tbody>{tool_rows_html}</tbody>
+          <tbody id="v5-tools-tbody">{tool_rows_html}</tbody>
         </table>
       </div>
       <div tabindex="0" role="region" aria-labelledby="cap-parts" class="table-wrapper">
         <table>
           <caption id="cap-parts">All {_esc(v5["shared_part_count"])} shared parts from hardware/catalog/equipment-database.json</caption>
           <thead><tr><th scope="col">Part ID</th><th scope="col">Name</th><th scope="col">Subsystem</th><th scope="col">Material</th><th scope="col">Unit Mass</th><th scope="col">ACMS Targets Bootstrapped</th></tr></thead>
-          <tbody>{part_rows_html}</tbody>
+          <tbody id="v5-parts-tbody">{part_rows_html}</tbody>
         </table>
       </div>
     </div>
@@ -3023,12 +3334,13 @@ def render_supply_equipment_html(
       </div>
       <div class="viz-box js-only-viz">
         <svg id="v6-env-svg" role="img" aria-label="True-scale 2D metric envelope and turning-circle comparator"></svg>
+        <p id="v6-readout" class="mono" aria-live="polite">Showing {_esc(len(v6["machines"]))} of {_esc(len(v6["machines"]))} modeled envelopes (scope=all).</p>
       </div>
       <div tabindex="0" role="region" aria-labelledby="cap-v6" class="table-wrapper">
         <table>
           <caption id="cap-v6">Machine and cartridge metric envelopes vs. normative building clearances</caption>
           <thead><tr><th scope="col">ID</th><th scope="col">Scope</th><th scope="col">L x W x H</th><th scope="col">Plan Diagonal</th><th scope="col">Contradictions</th><th scope="col">Clearance Note</th></tr></thead>
-          <tbody>{v6_rows_html}</tbody>
+          <tbody id="v6-env-tbody">{v6_rows_html}</tbody>
         </table>
       </div>
     </div>
@@ -3036,7 +3348,7 @@ def render_supply_equipment_html(
 </main>
 
 <footer>
-  Generated deterministically offline by <code>open_construction_equipment.acms_supply_equipment</code>.
+  Generated deterministically offline by <code>PYTHONPATH=src python3 -m open_construction_equipment acms-supply</code>.
   License: CC-BY-SA-4.0 / Apache-2.0 / CERN-OHL-S-2.0 (repository <code>LICENSE</code>, <code>NOTICE.md</code>, <code>LICENSES/</code>).
   AI-assisted concept-only simulation (not owner approval or physical validation) - verdict remains <strong>{_esc(bundle["verdict"])}</strong>.
 </footer>
@@ -3051,94 +3363,6 @@ def render_supply_equipment_html(
     if not rendered.isascii():
         raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
     return rendered
-
-
-def _atomic_write_bytes(target: Path, payload: bytes) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".m2m-sup-", suffix=".tmp", dir=str(target.parent))
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.chmod(tmp_path, 0o644)
-        os.replace(tmp_path, target)
-    except BaseException:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
-
-
-def _has_symlink_component(anchor: Path, target: Path) -> Path | None:
-    rel = target.relative_to(anchor)
-    curr = anchor
-    for part in rel.parts:
-        curr = curr / part
-        if curr.is_symlink():
-            return curr
-    return None
-
-
-def _validate_html_out_path(
-    out_path: Path,
-    root: Path | None = None,
-    *,
-    raw_out: str | None = None,
-) -> str | None:
-    if out_path.is_symlink():
-        return f"ERROR: refusing to use symlink output path: {out_path}"
-    if out_path.exists() and not out_path.is_file():
-        return f"ERROR: output path is not a regular file: {out_path}"
-    if root is not None:
-        resolved_root = root.resolve()
-        parent_resolved = out_path.parent.resolve()
-        if out_path.is_relative_to(root):
-            sym = _has_symlink_component(root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        if out_path.is_relative_to(resolved_root):
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        if raw_out is not None and not Path(raw_out).is_absolute():
-            if not parent_resolved.is_relative_to(resolved_root):
-                return f"ERROR: relative --out path escapes corpus root: {out_path}"
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        elif parent_resolved.is_relative_to(resolved_root):
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        else:
-            tmp_dir = Path(tempfile.gettempdir())
-            tmp_root = tmp_dir.resolve()
-            if out_path.is_relative_to(tmp_dir):
-                sym = _has_symlink_component(tmp_dir, out_path)
-                if sym is not None:
-                    return f"ERROR: refusing to traverse symlink directory: {sym}"
-            elif parent_resolved.is_relative_to(tmp_root):
-                try:
-                    sym = _has_symlink_component(tmp_root, out_path)
-                except ValueError:
-                    sym = next(
-                        (anc for anc in [out_path.parent, *out_path.parent.parents] if anc.is_symlink()),
-                        None,
-                    )
-                if sym is not None:
-                    return f"ERROR: refusing to traverse symlink directory: {sym}"
-            else:
-                for anc in [out_path.parent, *out_path.parent.parents]:
-                    if anc.is_symlink():
-                        return f"ERROR: refusing to traverse symlink directory: {anc}"
-    else:
-        for anc in [out_path.parent, *out_path.parent.parents]:
-            if anc.is_symlink():
-                return f"ERROR: refusing to traverse symlink directory: {anc}"
-    return None
 
 
 def supply_equipment_html_path(root: str | Path | None = None, out_path: str | Path | None = None) -> Path:
@@ -3158,7 +3382,12 @@ def write_supply_equipment_studio(
     resolved = discover_root(root)
     target = supply_equipment_html_path(resolved, out_path)
     raw_out = None if out_path is None else str(out_path)
-    path_err = _validate_html_out_path(target, root=resolved, raw_out=raw_out)
+    path_err = validate_html_out_path(
+        target,
+        root=resolved,
+        raw_out=raw_out,
+        confine_relative_to_root=out_path is not None and not Path(out_path).is_absolute(),
+    )
     if path_err is not None:
         raise ValueError(path_err)
     data = build_supply_equipment_bundle(resolved) if bundle is None else bundle
@@ -3166,7 +3395,7 @@ def write_supply_equipment_studio(
     if not rendered_text.isascii():
         raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
     payload = rendered_text.encode("ascii")
-    _atomic_write_bytes(target, payload)
+    atomic_write_bytes(target, payload, root=resolved, prefix=".oce-acms-sup-")
     return target, len(payload), data
 
 
@@ -3179,21 +3408,31 @@ def check_supply_equipment_studio(
     resolved = discover_root(root)
     target = supply_equipment_html_path(resolved, out_path)
     raw_out = None if out_path is None else str(out_path)
-    path_err = _validate_html_out_path(target, root=resolved, raw_out=raw_out)
+    path_err = validate_html_out_path(
+        target,
+        root=resolved,
+        raw_out=raw_out,
+        confine_relative_to_root=out_path is not None and not Path(out_path).is_absolute(),
+    )
     if path_err is not None:
         return False, target, path_err
+    try:
+        target.lstat()
+    except FileNotFoundError:
+        return False, target, f"missing HTML output: {target}"
+    except OSError as exc:
+        return False, target, f"cannot stat HTML output: {target}: {exc}"
+    try:
+        actual = target.read_bytes()
+    except OSError as exc:
+        return False, target, f"cannot read HTML output: {target}: {exc}"
     data = build_supply_equipment_bundle(resolved) if bundle is None else bundle
     rendered_text = render_supply_equipment_html(data, root=resolved, out=target)
     if not rendered_text.isascii():
         return False, target, "rendered acms-supply-equipment HTML is not pure ASCII"
     rendered = rendered_text.encode("ascii")
-    if not target.exists():
-        return False, target, f"missing HTML output: {target}"
-    if not target.is_file():
-        return False, target, f"output path is not a regular file: {target}"
-    actual = target.read_bytes()
     if actual != rendered:
-        return False, target, f"HTML byte mismatch at {target}"
+        return False, target, html_mismatch_detail(target, actual, rendered)
     return True, target, f"html output is byte-identical: {target}"
 
 
@@ -3210,30 +3449,50 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         resolved = discover_root(args.root)
-        target = supply_equipment_html_path(resolved, args.out)
-        if args.write_html or args.check_html or (not args.json and not args.check_html):
-            path_err = _validate_html_out_path(target, root=resolved, raw_out=args.out)
+        if args.out is not None:
+            raw_out = Path(args.out)
+            target = raw_out if raw_out.is_absolute() else Path.cwd() / raw_out
+        else:
+            target = resolved / SUPPLY_HTML_REL
+
+        wants_html = args.write_html or args.check_html or not args.json
+        if wants_html:
+            path_err = validate_html_out_path(target, root=resolved)
             if path_err is not None:
-                print(path_err, file=sys.stderr)
+                print(f"ERROR: {path_err}", file=sys.stderr)
                 return 2
+        if args.check_html and not args.write_html:
+            try:
+                target.lstat()
+            except FileNotFoundError:
+                print(f"ERROR: missing HTML output: {target}", file=sys.stderr)
+                return 1
 
         bundle = build_supply_equipment_bundle(resolved)
         if args.json:
             sys.stdout.write(bundle_to_json(bundle))
 
         if args.check_html:
-            ok, checked_path, msg = check_supply_equipment_studio(resolved, args.out, bundle=bundle)
-            if not ok:
-                print(f"ERROR: {msg}", file=sys.stderr)
-                return 2 if "not a regular file" in msg or "symlink" in msg else 1
+            rendered_text = render_supply_equipment_html(bundle, root=resolved, out=target)
+            if not rendered_text.isascii():
+                raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
+            rendered = rendered_text.encode("ascii")
+            actual = target.read_bytes()
+            if actual != rendered:
+                print(f"ERROR: {html_mismatch_detail(target, actual, rendered)}", file=sys.stderr)
+                return 1
             if not args.json:
-                print(msg)
+                print(f"html output is byte-identical: {target}")
             return 0
 
         if args.write_html or not args.json:
-            written, byte_len, _ = write_supply_equipment_studio(resolved, args.out, bundle=bundle)
+            rendered_text = render_supply_equipment_html(bundle, root=resolved, out=target)
+            if not rendered_text.isascii():
+                raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
+            payload = rendered_text.encode("ascii")
+            atomic_write_bytes(target, payload, root=resolved, prefix=".oce-acms-sup-")
             if not args.json:
-                print(f"wrote {byte_len} bytes to {written}")
+                print(f"wrote {len(payload)} bytes to {target}")
     except (ConfigError, CorpusError, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

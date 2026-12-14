@@ -11,14 +11,18 @@ from __future__ import annotations
 import base64
 from decimal import Decimal
 import hashlib
-import html
-import json
-import os
 from pathlib import Path
-import tempfile
 
 from . import acms_room as room
-from .acms_corpus import Corpus, INTERFACE_HEADER
+from .acms_corpus import CheckReport, Corpus, INTERFACE_HEADER, check_corpus, discover_root, load_corpus
+from .acms_io import (
+    atomic_write_bytes,
+    docs_href,
+    escape_ascii_html,
+    html_mismatch_detail,
+    safe_inline_json,
+    validate_html_out_path,
+)
 from .acms_workcell import SCENARIOS, replay
 
 WORKCELL_HTML_REL = "docs/acms-workcell.html"
@@ -128,7 +132,7 @@ thead th { position: sticky; top: 0; background: var(--wash); font-size: .72rem;
 tbody tr:nth-child(even) { background: #f4f0e5; }
 tbody tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.mono, code { font-family: var(--mono); font-size: .78em; }
+.mono, code { font-family: var(--mono); font-size: .78em; overflow-wrap: anywhere; }
 td.id { font-family: var(--mono); white-space: nowrap; }
 .pill { display: inline-block; padding: .06rem .42rem; border: 1px solid currentColor; border-radius: 999px; font: 700 .68rem/1.45 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .pill.unsigned { color: var(--accent); }
@@ -142,10 +146,14 @@ td.id { font-family: var(--mono); white-space: nowrap; }
 .links li { break-inside: avoid; margin: .28rem 0; }
 a { color: var(--accent); text-underline-offset: .14em; }
 a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note { padding: .7rem .8rem; border-left: 3px solid var(--accent); background: var(--wash); font-size: .86rem; }
 .paths { font: .78rem/1.6 var(--mono); padding-left: 1.2rem; }
 footer { margin-top: 1rem; padding-top: .9rem; padding-bottom: 2.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .76rem; }
 footer a { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
 @media (max-width: 780px) {
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figure:nth-child(3) { border-left: 0; padding-left: 0; }
@@ -341,9 +349,19 @@ WORKCELL_STYLE = r"""
   .workcell-controls { grid-template-columns: 3.65rem 2.75rem 2.75rem minmax(0, 1fr) 3.2rem; gap: .3rem; }
 }
 @media print {
-  .workcell { color: #20251f; background: #fff; }
-  .workcell-current p:last-child, .workcell-state dt, .workcell-legend { color: #20251f; }
-  .workcell-controls, .workcell-inputs, .workcell-decisions { display: none; }
+  .workcell { color: #20251f; background: #fff; border-color: #999; }
+  .workcell-head .eyebrow,
+  .workcell-current p:first-child,
+  .workcell-current p:last-child,
+  .workcell-state dt,
+  .workcell-state dd,
+  .workcell-legend,
+  .workcell-figure figcaption,
+  .workcell-figure figcaption a,
+  .workcell[data-held="true"] :is(#workcell-stage, #room-assembly-stage, #workcell-clearance, #room-assembly-clearance),
+  :is(#workcell-zone, #room-assembly-zone)[data-status] { color: #20251f; }
+  .workcell-figure { background: #fff; border-color: #999; }
+  .workcell-controls, .workcell-inputs, .workcell-decisions, .workcell-motion { display: none; }
 }
 """
 
@@ -362,11 +380,17 @@ function mountReplay(id, scenarios, room) {
   const next = ui("next");
   const decision = ui("decision");
   const buttons = host.querySelectorAll("[data-view]");
+  const currentRegion = typeof host.querySelector === "function" ? host.querySelector(".workcell-current") : null;
   let trace = scenarios[scenario.value];
   let step = 0;
   let poseIndex = 0;
   let view = "cutaway";
   let timer = null;
+  let resizeRaf = 0;
+  const reducedMotion = Boolean(
+    typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const stepIntervalMs = reducedMotion ? 2800 : 1400;
   const zoneLabel = {
     available: "Available", reserved: "Reserved", quarantined: "Quarantined",
     "reset-required": "Reset required", "rearm-required": "Rearm required",
@@ -378,9 +402,20 @@ function mountReplay(id, scenarios, room) {
     const height = canvas.clientHeight;
     if (!width || !height) return;
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.scale(dpr, dpr);
+    const pixelW = Math.round(width * dpr);
+    const pixelH = Math.round(height * dpr);
+    if (canvas.width !== pixelW || canvas.height !== pixelH) {
+      canvas.width = pixelW;
+      canvas.height = pixelH;
+    }
+    if (typeof ctx.setTransform === "function") {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else {
+      ctx.scale(dpr, dpr);
+    }
+    if (typeof ctx.clearRect === "function") {
+      ctx.clearRect(0, 0, width, height);
+    }
 
     const scene = trace.scene;
     const frame = trace.frames[step];
@@ -541,6 +576,10 @@ function mountReplay(id, scenarios, room) {
     if (timer !== null) window.clearInterval(timer);
     timer = null;
     play.textContent = "Play";
+    if (typeof play.setAttribute === "function") play.setAttribute("aria-pressed", "false");
+    if (currentRegion && typeof currentRegion.setAttribute === "function") {
+      currentRegion.setAttribute("aria-live", "polite");
+    }
   }
 
   const mm = metres => (metres * 1000).toLocaleString("en", { maximumFractionDigits: 2 }) + " mm";
@@ -677,11 +716,15 @@ function mountReplay(id, scenarios, room) {
     }
     if (step === trace.frames.length - 1) seek(0);
     play.textContent = "Pause";
+    if (typeof play.setAttribute === "function") play.setAttribute("aria-pressed", "true");
+    if (currentRegion && typeof currentRegion.setAttribute === "function") {
+      currentRegion.setAttribute("aria-live", "off");
+    }
     timer = window.setInterval(() => {
       step++;
       render();
       if (step === trace.frames.length - 1) pause();
-    }, 1400);
+    }, stepIntervalMs);
   });
   for (const button of buttons) {
     button.addEventListener("click", () => {
@@ -691,9 +734,28 @@ function mountReplay(id, scenarios, room) {
       draw();
     });
   }
+  function scheduleDraw() {
+    if (typeof window.requestAnimationFrame === "function") {
+      if (resizeRaf) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = 0;
+        draw();
+      });
+    } else {
+      draw();
+    }
+  }
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+  }
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("pagehide", pause);
+  }
   for (const control of host.querySelectorAll("[data-replay-control]")) control.hidden = false;
-  if ("ResizeObserver" in window) new ResizeObserver(draw).observe(canvas);
-  else window.addEventListener("resize", draw);
+  if ("ResizeObserver" in window) new ResizeObserver(scheduleDraw).observe(canvas);
+  else if (typeof window.addEventListener === "function") window.addEventListener("resize", scheduleDraw);
   setDecisionOptions();
   render();
 }
@@ -702,14 +764,13 @@ const replayBundle = JSON.parse(document.getElementById("acms-bundle").textConte
 mountReplay("room-assembly", replayBundle.room, true);
 mountReplay("workcell", replayBundle.workcell, false);
 (() => {
-  const a = JSON.parse(document.getElementById("acms-bundle").textContent);
   const out = document.getElementById("source-paths");
-  if (!out) return;
-  for (const key of Object.keys(a.links).sort()) {
+  if (!out || (out.children && out.children.length > 0)) return;
+  for (const key of Object.keys(replayBundle.links).sort()) {
     const item = document.createElement("li");
     const cell = document.createElement("code");
     cell.className = "mono";
-    cell.textContent = a.links[key];
+    cell.textContent = replayBundle.links[key];
     item.append(cell);
     out.append(item);
   }
@@ -729,20 +790,7 @@ CSP_POLICY = (
 
 
 def _esc(value: object) -> str:
-    raw = (
-        str(value)
-        .replace("\u2194", "<->")
-        .replace("\u2192", "->")
-        .replace("\u2190", "<-")
-        .replace("\u2014", "-")
-        .replace("\u2013", "-")
-        .replace("\u00b7", "|")
-        .replace("\u00d7", "x")
-        .replace("\u00b0", " deg")
-        .replace("\u2264", "<=")
-        .replace("\u2265", ">=")
-    )
-    return html.escape(raw, quote=True)
+    return escape_ascii_html(value)
 
 
 def _status_class(status: str) -> str:
@@ -750,7 +798,7 @@ def _status_class(status: str) -> str:
 
 
 def _href(root_relative: str, root: Path, base: Path) -> str:
-    return Path(os.path.relpath(root / root_relative, base)).as_posix()
+    return docs_href(root_relative, root, base)
 
 
 def _money(value: str) -> str:
@@ -935,7 +983,7 @@ def _replay_section(corpus: Corpus, base: Path, *, room_study: bool) -> str:
       </div>
     </figure>
     <div class="workcell-state">
-      <div class="workcell-current" role="status">
+      <div class="workcell-current" role="status" aria-live="polite">
         <p id="{prefix}-stage">Construction</p>
         <h3 id="{prefix}-event">{first_event}</h3>
         <p id="{prefix}-detail">{first_detail}</p>
@@ -957,7 +1005,7 @@ def _replay_section(corpus: Corpus, base: Path, *, room_study: bool) -> str:
     <select id="{prefix}-decision"></select>
   </div>
   <div class="workcell-controls" data-replay-control hidden>
-    <button type="button" id="{prefix}-play">Play</button>
+    <button type="button" id="{prefix}-play" aria-pressed="false">Play</button>
     <button type="button" id="{prefix}-prev" aria-label="Previous step">&larr;</button>
     <button type="button" id="{prefix}-next" aria-label="Next step">&rarr;</button>
     <label for="{prefix}-timeline" class="sr-only">Replay step</label>
@@ -979,7 +1027,27 @@ def workcell_studio_path(root: Path, out: str | Path | None = None) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str:
+def build_workcell_bundle(corpus: Corpus) -> dict[str, object]:
+    """Build the complete workcell replay + corpus JSON bundle once for rendering or CLI output."""
+    bundle = corpus.bundle()
+    bundle["room"] = {scenario: room.replay(scenario) for scenario in room.SCENARIOS}
+    bundle["workcell"] = {scenario: replay(scenario) for scenario in SCENARIOS}
+    return bundle
+
+
+def _source_path_items(links: dict[str, str]) -> str:
+    return "\n".join(
+        f'<li><code class="mono">{_esc(links[key])}</code></li>'
+        for key in sorted(links.keys())
+    )
+
+
+def render_workcell_studio(
+    corpus: Corpus,
+    out: str | Path | None = None,
+    *,
+    bundle: dict[str, object] | None = None,
+) -> str:
     """Render the complete ACMS-01 Workcell & Corpus Studio as deterministic pure-ASCII HTML.
 
     ``out`` selects the real output path so relative ``docs/`` links resolve from its
@@ -987,15 +1055,10 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
     """
     output = workcell_studio_path(corpus.root, out)
     base = output.parent.resolve()
-    bundle = corpus.bundle()
-    bundle["room"] = {scenario: room.replay(scenario) for scenario in room.SCENARIOS}
-    bundle["workcell"] = {scenario: replay(scenario) for scenario in SCENARIOS}
-    bundle_json = (
-        json.dumps(bundle, separators=(",", ":"), sort_keys=True, ensure_ascii=True, allow_nan=False)
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
-    )
+    payload = bundle if bundle is not None else build_workcell_bundle(corpus)
+    bundle_json = safe_inline_json(payload)
+    links_map = payload.get("links")
+    source_paths_html = _source_path_items(links_map) if isinstance(links_map, dict) else ""
     matrix = corpus.matrix_counts
     gate_count = len(corpus.gates)
     unsigned = corpus.gate_counts.get("unsigned", 0)
@@ -1039,7 +1102,7 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
 <style>{STYLE}
 {WORKCELL_STYLE}</style>
 </head>
-<body id="tab-acms">
+<body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast">
   <p class="eyebrow">Open Construction Equipment | AI-assisted concept research studio</p>
@@ -1084,9 +1147,9 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
 <section aria-labelledby="s-cost">
   <h2 id="s-cost"><span class="num">02</span>Cost floor</h2>
   <p class="lede">All amounts are unmeasured arithmetic pins from the single ledger owner. The materials-plus-energy floor is {_esc(_money(floor))} USD; percent is of the conventional 30/60-year comparison, multiple is over that floor, and the miss column is percentage points above M1. Owner construction is {_esc(corpus.construction_multiple())}x the floor on its own.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cap-cost">
     <table>
-      <caption>Whole-life all-in by finance model; derived cells are recomputed from cost-ledger.csv at load time.</caption>
+      <caption id="cap-cost">Whole-life all-in by finance model; derived cells are recomputed from cost-ledger.csv at load time.</caption>
       <thead><tr><th scope="col">Model</th><th scope="col">Horizon</th><th scope="col" class="num">All-in USD</th><th scope="col" class="num">% conventional</th><th scope="col" class="num">Multiple over floor</th><th scope="col" class="num">M1 miss, points</th></tr></thead>
       <tbody>
 {_cost_rows(corpus)}
@@ -1099,9 +1162,9 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
 <section aria-labelledby="s-gates">
   <h2 id="s-gates"><span class="num">03</span>Gate status</h2>
   <p class="lede">{signed} passed, {unsigned} unsigned, {corpus.gate_counts.get("superseded", 0)} superseded, {corpus.gate_counts.get("withdrawn", 0)} withdrawn. A signed row needs every required signer, an ISO date, a canonical acceptance path and a matching 64-hex SHA-256.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cap-gates">
     <table>
-      <caption>All {gate_count} ACMS gates in release order.</caption>
+      <caption id="cap-gates">All {gate_count} ACMS gates in release order.</caption>
       <thead><tr><th scope="col">Gate</th><th scope="col">Decision</th><th scope="col">Status</th><th scope="col">Required signers</th><th scope="col">Signed by</th><th scope="col">Date</th></tr></thead>
       <tbody>
 {_gate_rows(corpus)}
@@ -1114,9 +1177,9 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
 <section aria-labelledby="s-matrix">
   <h2 id="s-matrix"><span class="num">04</span>Brief compliance matrix</h2>
   <p class="lede">Every fixed-brief bullet and stage is paraphrased and tested against architecture v1. A row is MET only where a complete mechanism is written; targets keep a row PARTLY. The overall verdict remains DOES NOT SERVE.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cap-matrix">
     <table>
-      <caption>{matrix_total} rows: {matrix.get("MET", 0)} MET, {matrix.get("PARTLY", 0)} PARTLY, {matrix.get("NOT MET", 0)} NOT MET. Counts sum to {matrix_total}.</caption>
+      <caption id="cap-matrix">{matrix_total} rows: {matrix.get("MET", 0)} MET, {matrix.get("PARTLY", 0)} PARTLY, {matrix.get("NOT MET", 0)} NOT MET. Counts sum to {matrix_total}.</caption>
       <thead><tr><th scope="col">Brief requirement</th><th scope="col">v1 section</th><th scope="col">Status</th><th scope="col">Evidence or remaining gap</th><th scope="col">Closing evidence/gate</th></tr></thead>
       <tbody id="matrix-body">
 {_matrix_rows(corpus)}
@@ -1128,9 +1191,9 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
 <section aria-labelledby="s-interfaces">
   <h2 id="s-interfaces"><span class="num">05</span>Interface register</h2>
   <p class="lede">All {len(corpus.interfaces)} rows across {field_count} fields. Every row is gated and names an evidence artifact; none is physically installed. Gate lists are ordered.</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cap-interfaces">
     <table>
-      <caption>Stable interface IDs; the authority and full dictionary are in interface-register.md.</caption>
+      <caption id="cap-interfaces">Stable interface IDs; the authority and full dictionary are in interface-register.md.</caption>
       <thead><tr><th scope="col">ID</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Medium</th><th scope="col">Direction</th><th scope="col">Key parameter</th><th scope="col">Gate</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
       <tbody id="interface-body">
 {_interface_rows(corpus)}
@@ -1146,13 +1209,15 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
   <ul class="links">
 {_docs_link_list(corpus.root, base)}
   </ul>
-  <h3>Copied source paths</h3>
-  <ol class="paths" id="source-paths"></ol>
+  <h3>Corpus source paths</h3>
+  <ol class="paths" id="source-paths">
+{source_paths_html}
+  </ol>
 </section>
 </main>
 
 <footer>
-  <p>Generated deterministically offline from the parsed corpus by <code>python3 -m open_construction_equipment acms-workcell</code>. Page text is CC-BY-SA-4.0; CSV data CERN-OHL-S-2.0; Python Apache-2.0. Repository license files live at <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>LICENSES/</code>. Publication does not authorize construction, sign gates, or validate physical performance.</p>
+  <p>Generated deterministically offline from the parsed corpus by <code>PYTHONPATH=src python3 -m open_construction_equipment acms-workcell</code>. Page text is CC-BY-SA-4.0; CSV data CERN-OHL-S-2.0; Python Apache-2.0. Repository license files live at <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>LICENSES/</code>. Publication does not authorize construction, sign gates, or validate physical performance.</p>
 </footer>
 
 <script type="application/json" id="acms-bundle">
@@ -1167,57 +1232,84 @@ def render_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> str
     return rendered
 
 
-def _reject_non_regular(path: Path) -> None:
-    if path.is_symlink():
-        raise OSError(f"site output is a symlink, refusing to replace it: {path}")
-    if path.exists() and not path.is_file():
-        raise OSError(f"site output is not a regular file: {path}")
-    for ancestor in path.parents:
-        if ancestor.is_symlink():
-            raise OSError(f"site output traverses a symlinked parent directory: {ancestor}")
-
-
-def write_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> Path:
-    """Render to a same-directory temporary file and atomically replace."""
+def write_workcell_studio(
+    corpus: Corpus,
+    out: str | Path | None = None,
+    *,
+    bundle: dict[str, object] | None = None,
+) -> Path:
+    """Validate target path first, then render and atomically replace."""
     path = workcell_studio_path(corpus.root, out)
-    _reject_non_regular(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    data = render_workcell_studio(corpus, path).encode("ascii")
-    descriptor, temp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
-    temp = Path(temp_name)
+    path_err = validate_html_out_path(path, root=corpus.root)
+    if path_err is not None:
+        raise OSError(path_err)
+    data = render_workcell_studio(corpus, path, bundle=bundle).encode("ascii")
+    return atomic_write_bytes(path, data, root=corpus.root, prefix=path.name + ".")
+
+
+def check_workcell_studio(
+    corpus: Corpus,
+    out: str | Path | None = None,
+    *,
+    bundle: dict[str, object] | None = None,
+) -> tuple[bool, Path, str]:
+    """Validate path/existence first, then render and compare bytes without writing."""
+    path = workcell_studio_path(corpus.root, out)
+    path_err = validate_html_out_path(path, root=corpus.root)
+    if path_err is not None:
+        return False, path, path_err
     try:
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.chmod(temp_name, 0o644)
-        os.replace(temp, path)
-    except BaseException:
-        temp.unlink(missing_ok=True)
-        raise
-    return path
-
-
-def check_workcell_studio(corpus: Corpus, out: str | Path | None = None) -> tuple[bool, Path, str]:
-    """Render and compare bytes without writing. Returns (ok, path, reason)."""
-    path = workcell_studio_path(corpus.root, out)
-    rendered = render_workcell_studio(corpus, path).encode("ascii")
-    if path.is_symlink():
-        return False, path, "workcell studio HTML output is a symlink"
-    for ancestor in path.parents:
-        if ancestor.is_symlink():
-            return False, path, f"workcell studio HTML parent is a symlink: {ancestor}"
-    if not path.exists():
+        path.lstat()
+    except FileNotFoundError:
         return False, path, "workcell studio HTML output is missing"
-    if not path.is_file():
-        return False, path, "workcell studio HTML output is not a regular file"
+    except OSError as exc:
+        return False, path, f"workcell studio HTML output is unreadable: {exc}"
     try:
         actual = path.read_bytes()
     except OSError as exc:
         return False, path, f"workcell studio HTML output is unreadable: {exc}"
+    rendered = render_workcell_studio(corpus, path, bundle=bundle).encode("ascii")
     if actual != rendered:
-        return False, path, "workcell studio HTML output differs from rendered studio"
+        return False, path, html_mismatch_detail(path, actual, rendered)
     return True, path, "workcell studio HTML output is byte-identical"
+
+
+def check_corpus_with_studio(root: Path | None = None) -> CheckReport:
+    """Check the ACMS-01 corpus and also verify the committed workcell studio HTML."""
+    resolved = discover_root(root)
+    report = check_corpus(resolved, allow_missing_studio_html=True)
+    if report.has_path_error:
+        return report
+
+    errors = list(report.errors)
+    has_path_error = False
+    studio_path = workcell_studio_path(resolved)
+    path_err = validate_html_out_path(studio_path, root=resolved)
+    if path_err is not None:
+        errors.append(f"site: {path_err}")
+        has_path_error = True
+    else:
+        try:
+            studio_path.lstat()
+        except FileNotFoundError:
+            errors.append(f"site: {WORKCELL_HTML_REL} is missing")
+        except OSError as exc:
+            errors.append(f"site: cannot stat {WORKCELL_HTML_REL}: {exc}")
+            has_path_error = True
+        else:
+            if not errors:
+                corpus = load_corpus(resolved, allow_missing_studio_html=True)
+                actual = studio_path.read_bytes()
+                rendered = render_workcell_studio(corpus, studio_path).encode("ascii")
+                if actual != rendered:
+                    errors.append(f"site: {WORKCELL_HTML_REL} differs from the rendered corpus")
+
+    if len(errors) == len(report.errors) and not has_path_error:
+        return report
+    report.errors = errors
+    if has_path_error:
+        report.has_path_error = True
+    return report
 
 
 site_path = workcell_studio_path

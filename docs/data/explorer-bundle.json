@@ -1,6 +1,9 @@
 {
   "acms01_summary": {
+    "adr0002_all_clauses_aligned": true,
     "bunker_habitable": false,
+    "corpus_pins_matched": 13,
+    "corpus_pins_total": 13,
     "dd03_materials_count": 17,
     "engineering_contradictions": [
       {
@@ -65,6 +68,7 @@
       }
     ],
     "engineering_contradictions_count": 10,
+    "engineering_contradictions_failed": 10,
     "equipment_classes_count": 39,
     "evidence_grades_present": [
       "C cited",
@@ -113,11 +117,11 @@
     ],
     "supply_contradictions": [
       {
-        "delta_summary": "+62% daily truckloads (340 -> 550/day at 10k/yr; 3,400 -> 5,500/day at 100k/yr)",
+        "delta_summary": "+64% exact (336 -> 550 trucks/day at 10k/yr; +62% vs. DD03 rounded ~340/day)",
         "epistemic_label": "arithmetic pin",
         "id": "SUP-C01",
         "severity": "HIGH",
-        "title": "20 t v1/DD04 site truck limit vs. 25 t DD03 assumption (+62% daily truckloads)"
+        "title": "20 t v1/DD04 site truck limit vs. 25 t DD03 assumption (+64% exact / +62% rounded truckloads)"
       },
       {
         "delta_summary": "+24% to +31% rail tonnage when steel, cassettes, finishes & MEP pods ride the hub",
@@ -808,47 +812,47 @@
     "currency": "USD_SYNTHETIC_UNQUOTED",
     "engineering_planners": {
       "catalog_fabrication_cut_list": {
-        "overall_scrap_pct": 10.63,
+        "overall_scrap_pct": 10.6,
         "stock_items": [
           {
-            "gross_stock_mass_kg": 7577.54,
+            "gross_stock_mass_kg": 7503.2,
             "material_id": "MAT-STEEL-HSS-A500",
-            "net_part_mass_kg": 6971.34,
+            "net_part_mass_kg": 6902.94,
             "scrap_allowance_pct": 8.0,
             "stock_format": "6.0 m HSS structural tube stick (3 mm saw kerf + 8% offcut)",
             "stock_units_required": 25,
             "unit_stock_mass_kg": 305.16
           },
           {
-            "gross_stock_mass_kg": 13950.81,
+            "gross_stock_mass_kg": 13281.24,
             "material_id": "MAT-STEEL-A36",
-            "net_part_mass_kg": 12276.71,
+            "net_part_mass_kg": 11687.49,
             "scrap_allowance_pct": 12.0,
             "stock_format": "1.5 x 3.0 m x 10 mm A36 steel plate sheet (12% skeleton scrap)",
-            "stock_units_required": 40,
+            "stock_units_required": 38,
             "unit_stock_mass_kg": 353.25
           },
           {
-            "gross_stock_mass_kg": 683.18,
+            "gross_stock_mass_kg": 696.48,
             "material_id": "MAT-STEEL-AR400",
-            "net_part_mass_kg": 601.2,
+            "net_part_mass_kg": 612.9,
             "scrap_allowance_pct": 12.0,
             "stock_format": "1.5 x 3.0 m x 10 mm AR400 wear plate sheet (12% skeleton scrap)",
             "stock_units_required": 2,
             "unit_stock_mass_kg": 353.25
           },
           {
-            "gross_stock_mass_kg": 184.33,
+            "gross_stock_mass_kg": 173.44,
             "material_id": "MAT-UHMWPE-GUIDE",
-            "net_part_mass_kg": 165.9,
+            "net_part_mass_kg": 156.1,
             "scrap_allowance_pct": 10.0,
             "stock_format": "1.2 x 2.4 m x 25 mm UHMWPE polymer sheet (10% rip/kerf scrap)",
             "stock_units_required": 3,
             "unit_stock_mass_kg": 67.32
           }
         ],
-        "total_gross_stock_mass_kg": 22395.87,
-        "total_net_fabricatable_mass_kg": 20015.15
+        "total_gross_stock_mass_kg": 21654.36,
+        "total_net_fabricatable_mass_kg": 19359.43
       },
       "mpg01_assembly_schedule_dag": {
         "crew_calendar_days": [
@@ -2013,7 +2017,7 @@
             "quantity": 5,
             "role": "Modular wheel-tray vehicle pallets",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "BUNKER-01",
@@ -2022,8 +2026,7 @@
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Pallets",
@@ -2215,9 +2218,10 @@
             "quantity": 12,
             "role": "Gravity-engaged mechanical anti-drop safety latches",
             "service_interval_cycles": 100000,
-            "shared_across_equipment_count": 2,
+            "shared_across_equipment_count": 3,
             "shared_with_equipment_ids": [
-              "ACMS-CARRIER-01"
+              "ACMS-CARRIER-01",
+              "ACMS-CRAWLER-M2"
             ],
             "substitutability": "architecture_specific",
             "subsystem": "Safety",
@@ -3436,7 +3440,7 @@
             "quantity": 1,
             "role": "Main chassis frame weldment",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "BUNKER-01",
@@ -3445,8 +3449,7 @@
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Structure",
@@ -3492,11 +3495,10 @@
             "quantity": 2,
             "role": "Left and right rubber track undercarriages",
             "service_interval_cycles": 15000,
-            "shared_across_equipment_count": 4,
+            "shared_across_equipment_count": 3,
             "shared_with_equipment_ids": [
               "OCE-EXC-01",
-              "OCE-HAUL-01",
-              "ACMS-CRAWLER-M2"
+              "OCE-HAUL-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Undercarriage",
@@ -3560,12 +3562,11 @@
             "quantity": 1,
             "role": "96 V / 30 kWh LFP traction battery module",
             "service_interval_cycles": 3500,
-            "shared_across_equipment_count": 5,
+            "shared_across_equipment_count": 4,
             "shared_with_equipment_ids": [
               "OCE-EXC-01",
               "OCE-HAUL-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Energy",
@@ -3686,7 +3687,7 @@
             "quantity": 1,
             "role": "Universal-style quick-attach coupler interface",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-ATT-BUCKET",
               "OCE-ATT-FORKS",
@@ -3695,7 +3696,6 @@
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -4380,7 +4380,7 @@
             "quantity": 1,
             "role": "Fabricated steel bulkhead access hatch frame and door",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -4389,8 +4389,7 @@
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Structure",
@@ -4764,7 +4763,7 @@
             "quantity": 1,
             "role": "Quick-attach backing frame",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-FORKS",
@@ -4773,7 +4772,6 @@
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -5078,7 +5076,7 @@
             "quantity": 1,
             "role": "Quick-attach carriage interface",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -5087,7 +5085,6 @@
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -5405,7 +5402,7 @@
             "quantity": 1,
             "role": "Quick-attach pendulum cradle",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -5414,7 +5411,6 @@
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -5843,7 +5839,7 @@
             "quantity": 1,
             "role": "Quick-attach backing",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -5852,7 +5848,6 @@
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -6256,7 +6251,7 @@
             "quantity": 1,
             "role": "Quick-attach mount",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -6265,7 +6260,6 @@
               "OCE-ATT-GRAPPLE",
               "OCE-ATT-TRENCHER",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -6609,7 +6603,7 @@
             "quantity": 1,
             "role": "Side-shift quick-attach frame",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -6618,7 +6612,6 @@
               "OCE-ATT-GRAPPLE",
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -7056,7 +7049,7 @@
             "quantity": 1,
             "role": "Quick-attach mount",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -7065,7 +7058,6 @@
               "OCE-ATT-GRAPPLE",
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
-              "ACMS-CRAWLER-M2",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
@@ -7596,11 +7588,10 @@
             "quantity": 2,
             "role": "Tracked lower undercarriage",
             "service_interval_cycles": 15000,
-            "shared_across_equipment_count": 4,
+            "shared_across_equipment_count": 3,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
-              "OCE-HAUL-01",
-              "ACMS-CRAWLER-M2"
+              "OCE-HAUL-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Undercarriage",
@@ -7619,7 +7610,7 @@
             "quantity": 1,
             "role": "Upper slew house frame",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -7628,8 +7619,7 @@
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Structure",
@@ -7675,12 +7665,11 @@
             "quantity": 1,
             "role": "Shared 96 V / 30 kWh LFP pack",
             "service_interval_cycles": 3500,
-            "shared_across_equipment_count": 5,
+            "shared_across_equipment_count": 4,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-HAUL-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Energy",
@@ -8357,11 +8346,10 @@
             "quantity": 2,
             "role": "Tracked carrier modules",
             "service_interval_cycles": 15000,
-            "shared_across_equipment_count": 4,
+            "shared_across_equipment_count": 3,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
-              "OCE-EXC-01",
-              "ACMS-CRAWLER-M2"
+              "OCE-EXC-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Undercarriage",
@@ -8380,7 +8368,7 @@
             "quantity": 2,
             "role": "Hauler chassis and tipping dump bed",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -8389,8 +8377,7 @@
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Structure",
@@ -8454,12 +8441,11 @@
             "quantity": 1,
             "role": "Shared 96 V / 30 kWh LFP pack",
             "service_interval_cycles": 3500,
-            "shared_across_equipment_count": 5,
+            "shared_across_equipment_count": 4,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-EXC-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Energy",
@@ -8879,7 +8865,7 @@
             "quantity": 1,
             "role": "Compactor main frame and rolled drum shell",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -8888,8 +8874,7 @@
               "OCE-HAUL-01",
               "ACMS-PRINTER-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Structure",
@@ -9831,7 +9816,7 @@
             "quantity": 2,
             "role": "Twin overhead X-bridge carriage beams and end trucks",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -9840,8 +9825,7 @@
               "OCE-HAUL-01",
               "OCE-COMP-01",
               "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "GantryBridge",
@@ -10599,7 +10583,7 @@
             "quantity": 1,
             "role": "4.2 x 2.2 m heavy steel skid deck",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -10608,8 +10592,7 @@
               "OCE-HAUL-01",
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
-              "ACMS-CARRIER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-CARRIER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "SkidFrame",
@@ -11357,7 +11340,7 @@
           "Wire carrier drive-by-wire controller, +/-15 mm dock sensors, and hardwired perimeter E-stop chain"
         ],
         "cad_workflow": "Conceptual Tier A ACMS flatbed carrier primitive model in hardware/catalog/equipment-database.json; steering/bogie CAD TBD.",
-        "category": "fleet_placeholder",
+        "category": "mobile_autonomous_platform",
         "clearance_area_m2": 42.0,
         "dimensions_m": {
           "clearance_area_m2": 42.0,
@@ -11440,7 +11423,7 @@
             "quantity": 4,
             "role": "Modular 14 m flatbed cassette deck segments",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-MPG-01",
               "OCE-CTL-01",
@@ -11449,8 +11432,7 @@
               "OCE-HAUL-01",
               "OCE-COMP-01",
               "ACMS-PRINTER-01",
-              "ACMS-BATCHER-01",
-              "ACMS-CRAWLER-M2"
+              "ACMS-BATCHER-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "DeckStructure",
@@ -11541,12 +11523,11 @@
             "quantity": 2,
             "role": "Under-deck 96 V LFP traction battery packs",
             "service_interval_cycles": 3500,
-            "shared_across_equipment_count": 5,
+            "shared_across_equipment_count": 4,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-EXC-01",
-              "OCE-HAUL-01",
-              "ACMS-CRAWLER-M2"
+              "OCE-HAUL-01"
             ],
             "substitutability": "adaptable_with_fab",
             "subsystem": "Energy",
@@ -11667,9 +11648,10 @@
             "quantity": 4,
             "role": "Positive mechanical cassette twist-lock latches",
             "service_interval_cycles": 100000,
-            "shared_across_equipment_count": 2,
+            "shared_across_equipment_count": 3,
             "shared_with_equipment_ids": [
-              "OCE-MPG-01"
+              "OCE-MPG-01",
+              "ACMS-CRAWLER-M2"
             ],
             "substitutability": "architecture_specific",
             "subsystem": "Safety",
@@ -11944,7 +11926,7 @@
         "application_evaluations": [
           {
             "application_id": "APP-ACMS-CRAWLER-M2",
-            "capacity_label": "1.10 x 0.70 m (1.3038 m diag), 0.60 m/s gallery speed",
+            "capacity_label": "1.10 x 0.70 m (1.3038 m diag, <=150 kg indoor class), 0.60 m/s gallery speed",
             "context_summary": "Navigates 1.80 m primary and 1.35 m pinch gallery corridors.",
             "cycle_time_s": 120.0,
             "drive_variant": "compact_electric_crawler_with_vertical_mast",
@@ -11953,38 +11935,22 @@
             "height_m": 1.45,
             "hydraulic_part_count": 0,
             "material_breakdown_kg": {
-              "MAT-CU-HARNESS": 48.85,
-              "MAT-LFP-CELL": 212.4,
-              "MAT-RUBBER-TRACK": 231.0,
-              "MAT-STEEL-A36": 640.74,
-              "MAT-STEEL-ALLOY-4140": 89.61,
-              "MAT-STEEL-HSS-A500": 68.4,
-              "MAT-UHMWPE-GUIDE": 21.0
+              "MAT-CU-HARNESS": 23.55,
+              "MAT-STEEL-A36": 51.52,
+              "MAT-STEEL-ALLOY-4140": 17.03,
+              "MAT-STEEL-AR400": 11.7,
+              "MAT-UHMWPE-GUIDE": 11.2
             },
             "name": "Resident 1.10 x 0.70 m Gallery Inspection & Cassette Swap Crawler (M2)",
             "resolved_part_quantities": {
-              "PART-BAT-LFP-PACK": 1,
               "PART-CTL-PLC-OPEN": 1,
-              "PART-ELC-MOTOR-2KW": 2,
-              "PART-GUIDE-UHMWPE-RAIL": 2,
-              "PART-QA-COUPLER-PLATE": 1,
+              "PART-ELC-MOTOR-2KW": 1,
+              "PART-GUIDE-UHMWPE-RAIL": 1,
+              "PART-LATCH-MECH-DROP": 1,
               "PART-SAF-ESTOP-CHAIN": 1,
-              "PART-SEN-LIMIT-PROX": 2,
-              "PART-STEEL-CHASSIS-DECK": 1,
-              "PART-TRACK-MODULE": 2
+              "PART-SEN-LIMIT-PROX": 2
             },
             "resolved_parts": [
-              {
-                "lead_time_days": 35,
-                "line_mass_kg": 295.0,
-                "line_synthetic_cost_usd": 6800.0,
-                "name": "Modular 96 V / 30 kWh LFP battery pack with BMS and disconnect",
-                "part_id": "PART-BAT-LFP-PACK",
-                "quantity": 1,
-                "role": "Dock-chargeable LFP traction battery module",
-                "substitutability": "adaptable_with_fab",
-                "subsystem": "Energy"
-              },
               {
                 "lead_time_days": 10,
                 "line_mass_kg": 16.0,
@@ -11998,35 +11964,35 @@
               },
               {
                 "lead_time_days": 10,
-                "line_mass_kg": 68.0,
-                "line_synthetic_cost_usd": 1480.0,
+                "line_mass_kg": 34.0,
+                "line_synthetic_cost_usd": 740.0,
                 "name": "2.2 kW geared electric horizontal shuttle motor with VFD drive",
                 "part_id": "PART-ELC-MOTOR-2KW",
-                "quantity": 2,
-                "role": "2.2 kW electric track traction and mast drives",
+                "quantity": 1,
+                "role": "Compact low-voltage electric crawler traction and vertical mast drive package",
                 "substitutability": "drop_in_standard",
                 "subsystem": "ElectricDrive"
               },
               {
                 "lead_time_days": 5,
-                "line_mass_kg": 56.0,
-                "line_synthetic_cost_usd": 580.0,
+                "line_mass_kg": 28.0,
+                "line_synthetic_cost_usd": 290.0,
                 "name": "UHMWPE linear wear guide strip and steel channel rail set",
                 "part_id": "PART-GUIDE-UHMWPE-RAIL",
-                "quantity": 2,
-                "role": "Vertical manipulator mast UHMWPE slide rails",
+                "quantity": 1,
+                "role": "Vertical manipulator mast UHMWPE slide rails and narrow gallery runner guides",
                 "substitutability": "drop_in_standard",
                 "subsystem": "ManipulatorMast"
               },
               {
-                "lead_time_days": 7,
-                "line_mass_kg": 58.0,
-                "line_synthetic_cost_usd": 240.0,
-                "name": "Universal-style quick-attach mounting plate (concept geometry)",
-                "part_id": "PART-QA-COUPLER-PLATE",
+                "lead_time_days": 10,
+                "line_mass_kg": 18.0,
+                "line_synthetic_cost_usd": 210.0,
+                "name": "Positive mechanical anti-drop parking latch dog and rack slot",
+                "part_id": "PART-LATCH-MECH-DROP",
                 "quantity": 1,
-                "role": "Cassette & tool quick-swap wrist coupler",
-                "substitutability": "drop_in_standard",
+                "role": "Positive mechanical mast anti-drop latch and cassette swap lock",
+                "substitutability": "architecture_specific",
                 "subsystem": "ManipulatorMast"
               },
               {
@@ -12036,7 +12002,7 @@
                 "name": "Independent hardwired safety relay, E-stop, and zone-interlock kit",
                 "part_id": "PART-SAF-ESTOP-CHAIN",
                 "quantity": 1,
-                "role": "SF0 spring holding brake and dual E-stop unit",
+                "role": "SF0 spring holding brake relay and dual E-stop unit",
                 "substitutability": "drop_in_standard",
                 "subsystem": "Safety"
               },
@@ -12050,34 +12016,12 @@
                 "role": "Gallery wall-clearance & pinch proximity sensors",
                 "substitutability": "drop_in_standard",
                 "subsystem": "Sensing"
-              },
-              {
-                "lead_time_days": 10,
-                "line_mass_kg": 380.0,
-                "line_synthetic_cost_usd": 1150.0,
-                "name": "Heavy welded steel plate chassis or vehicle wheel-tray deck",
-                "part_id": "PART-STEEL-CHASSIS-DECK",
-                "quantity": 1,
-                "role": "Compact 1.06 x 0.44 m crawler chassis frame",
-                "substitutability": "adaptable_with_fab",
-                "subsystem": "Structure"
-              },
-              {
-                "lead_time_days": 21,
-                "line_mass_kg": 420.0,
-                "line_synthetic_cost_usd": 3700.0,
-                "name": "Endless elastomer track, rollers, idler, and tensioner module",
-                "part_id": "PART-TRACK-MODULE",
-                "quantity": 2,
-                "role": "Narrow gallery elastomer track modules",
-                "substitutability": "adaptable_with_fab",
-                "subsystem": "Undercarriage"
               }
             ],
-            "scaled_assembly_hours": 59.0,
-            "scaled_fab_hours": 40.5,
-            "scaled_mass_kg": 1312.0,
-            "scaled_synthetic_cost_usd": 15910.0,
+            "scaled_assembly_hours": 34.5,
+            "scaled_fab_hours": 9.5,
+            "scaled_mass_kg": 115.0,
+            "scaled_synthetic_cost_usd": 3200.0,
             "shuttle_part_count": 0,
             "space_time_notes": "Requires 20 m2 depot dock and 48 V 10 A wireless pad.",
             "throughput_note": "Turns strictly at >=1.80 m nodes; no turns in 1.35 m pinch."
@@ -12086,31 +12030,31 @@
         "assembly_schedule_dag": {
           "crew_calendar_days": [
             {
-              "calendar_days_8h": 12.44,
+              "calendar_days_8h": 5.5,
               "crew_size": 1,
-              "critical_path_hours": 99.5
+              "critical_path_hours": 43.99
             },
             {
-              "calendar_days_8h": 7.38,
+              "calendar_days_8h": 3.36,
               "crew_size": 2,
-              "critical_path_hours": 59.06
+              "critical_path_hours": 26.86
             },
             {
-              "calendar_days_8h": 4.85,
+              "calendar_days_8h": 2.18,
               "crew_size": 3,
-              "critical_path_hours": 38.83
+              "critical_path_hours": 17.45
             },
             {
-              "calendar_days_8h": 4.09,
+              "calendar_days_8h": 1.89,
               "crew_size": 4,
-              "critical_path_hours": 32.68
+              "critical_path_hours": 15.11
             }
           ],
-          "critical_path_hours_1_crew": 99.5,
+          "critical_path_hours_1_crew": 43.99,
           "stages": [
             {
               "depends_on": [],
-              "effort_hours": 40.5,
+              "effort_hours": 9.5,
               "name": "Shop cut, weld & subassembly fabrication",
               "parallel_efficiency": 0.85,
               "stage_id": "DAG-S1-FAB"
@@ -12119,7 +12063,7 @@
               "depends_on": [
                 "DAG-S1-FAB"
               ],
-              "effort_hours": 17.7,
+              "effort_hours": 10.35,
               "name": "Base anchoring & primary structural framing",
               "parallel_efficiency": 0.7,
               "stage_id": "DAG-S2-FRAME"
@@ -12128,7 +12072,7 @@
               "depends_on": [
                 "DAG-S2-FRAME"
               ],
-              "effort_hours": 20.65,
+              "effort_hours": 12.07,
               "name": "Wear guides, tracks & mechanical actuation",
               "parallel_efficiency": 0.75,
               "stage_id": "DAG-S3-MECH"
@@ -12137,7 +12081,7 @@
               "depends_on": [
                 "DAG-S2-FRAME"
               ],
-              "effort_hours": 11.8,
+              "effort_hours": 6.9,
               "name": "Hydraulics/powertrain, controls & safety interlocks",
               "parallel_efficiency": 0.65,
               "stage_id": "DAG-S4-PWR"
@@ -12147,22 +12091,22 @@
                 "DAG-S3-MECH",
                 "DAG-S4-PWR"
               ],
-              "effort_hours": 8.85,
+              "effort_hours": 5.17,
               "name": "Integration, load-path check & cold commissioning",
               "parallel_efficiency": 0.45,
               "stage_id": "DAG-S5-COMM"
             }
           ],
-          "total_effort_hours": 99.5
+          "total_effort_hours": 44.0
         },
         "assembly_steps": [
-          "Fabricate compact 1.06 x 0.44 m steel chassis and mount twin narrow elastomer track modules",
-          "Install 48 V dock-chargeable LFP battery module, dual 2.2 kW traction motors, and brakes",
-          "Mount vertical UHMWPE mast rails and lifting fork/coupler manipulator carriage",
+          "Fabricate lightweight 1.06 x 0.44 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
+          "Install 48 V dock-chargeable LFP battery module (TBD indoor pack), compact low-voltage electric drive package, and SF0 holding brake",
+          "Mount vertical UHMWPE mast rails, positive mechanical anti-drop latch, and cassette swap wrist carriage",
           "Wire open-source localization/twin controller, gallery proximity sensors, and SF0 E-stop chain"
         ],
         "cad_workflow": "Conceptual Tier A M2 gallery crawler primitive model in hardware/catalog/equipment-database.json; manipulator kinematics TBD.",
-        "category": "fleet_placeholder",
+        "category": "mobile_autonomous_platform",
         "clearance_area_m2": 2.2,
         "dimensions_m": {
           "clearance_area_m2": 2.2,
@@ -12170,169 +12114,67 @@
           "length_m": 1.1,
           "width_m": 0.7
         },
-        "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (50 mm diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C04), and SF0 holding-brake / LOTO zero-energy rules remain open.",
+        "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (46.2 mm exact diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C03), compact 48 V LFP pack & lightweight frame TBD, and SF0 holding-brake / LOTO zero-energy rules remain open.",
         "equipment_id": "ACMS-CRAWLER-M2",
         "fabrication_cut_list": {
-          "overall_scrap_pct": 11.58,
+          "overall_scrap_pct": 11.7,
           "stock_items": [
             {
-              "gross_stock_mass_kg": 74.35,
-              "material_id": "MAT-STEEL-HSS-A500",
-              "net_part_mass_kg": 68.4,
-              "scrap_allowance_pct": 8.0,
-              "stock_format": "6.0 m HSS structural tube stick (3 mm saw kerf + 8% offcut)",
-              "stock_units_required": 1,
-              "unit_stock_mass_kg": 305.16
-            },
-            {
-              "gross_stock_mass_kg": 728.11,
+              "gross_stock_mass_kg": 58.55,
               "material_id": "MAT-STEEL-A36",
-              "net_part_mass_kg": 640.74,
+              "net_part_mass_kg": 51.52,
               "scrap_allowance_pct": 12.0,
               "stock_format": "1.5 x 3.0 m x 10 mm A36 steel plate sheet (12% skeleton scrap)",
-              "stock_units_required": 3,
+              "stock_units_required": 1,
               "unit_stock_mass_kg": 353.25
             },
             {
-              "gross_stock_mass_kg": 23.33,
+              "gross_stock_mass_kg": 13.3,
+              "material_id": "MAT-STEEL-AR400",
+              "net_part_mass_kg": 11.7,
+              "scrap_allowance_pct": 12.0,
+              "stock_format": "1.5 x 3.0 m x 10 mm AR400 wear plate sheet (12% skeleton scrap)",
+              "stock_units_required": 1,
+              "unit_stock_mass_kg": 353.25
+            },
+            {
+              "gross_stock_mass_kg": 12.44,
               "material_id": "MAT-UHMWPE-GUIDE",
-              "net_part_mass_kg": 21.0,
+              "net_part_mass_kg": 11.2,
               "scrap_allowance_pct": 10.0,
               "stock_format": "1.2 x 2.4 m x 25 mm UHMWPE polymer sheet (10% rip/kerf scrap)",
               "stock_units_required": 1,
               "unit_stock_mass_kg": 67.32
             }
           ],
-          "total_gross_stock_mass_kg": 825.79,
-          "total_net_fabricatable_mass_kg": 730.14
+          "total_gross_stock_mass_kg": 84.29,
+          "total_net_fabricatable_mass_kg": 74.42
         },
         "footprint_m2": 0.77,
         "interchangeability_ratio": 1.0,
         "material_breakdown_kg": {
-          "MAT-CU-HARNESS": 48.85,
-          "MAT-LFP-CELL": 212.4,
-          "MAT-RUBBER-TRACK": 231.0,
-          "MAT-STEEL-A36": 640.74,
-          "MAT-STEEL-ALLOY-4140": 89.61,
-          "MAT-STEEL-HSS-A500": 68.4,
-          "MAT-UHMWPE-GUIDE": 21.0
+          "MAT-CU-HARNESS": 23.55,
+          "MAT-STEEL-A36": 51.52,
+          "MAT-STEEL-ALLOY-4140": 17.03,
+          "MAT-STEEL-AR400": 11.7,
+          "MAT-UHMWPE-GUIDE": 11.2
         },
         "min_shop_area_m2": 20.0,
         "modeling_status": "modeled_concept",
         "name": "Resident M2 Gallery Mobile Manipulator (DD06-FLT-002)",
         "parts": [
           {
-            "lead_time_days": 21,
-            "line_assembly_hours": 9.0,
-            "line_fab_hours": 8.0,
-            "line_mass_kg": 420.0,
-            "line_synthetic_cost_usd": 3700.0,
-            "make_buy": "buy_or_make",
-            "material_id": "MAT-RUBBER-TRACK",
-            "name": "Endless elastomer track, rollers, idler, and tensioner module",
-            "part_id": "PART-TRACK-MODULE",
-            "quantity": 2,
-            "role": "Narrow gallery elastomer track modules",
-            "service_interval_cycles": 15000,
-            "shared_across_equipment_count": 4,
-            "shared_with_equipment_ids": [
-              "OCE-CTL-01",
-              "OCE-EXC-01",
-              "OCE-HAUL-01"
-            ],
-            "substitutability": "adaptable_with_fab",
-            "subsystem": "Undercarriage",
-            "supply_chain_tier": "standard_industrial"
-          },
-          {
-            "lead_time_days": 10,
-            "line_assembly_hours": 4.0,
-            "line_fab_hours": 14.0,
-            "line_mass_kg": 380.0,
-            "line_synthetic_cost_usd": 1150.0,
-            "make_buy": "make",
-            "material_id": "MAT-STEEL-A36",
-            "name": "Heavy welded steel plate chassis or vehicle wheel-tray deck",
-            "part_id": "PART-STEEL-CHASSIS-DECK",
-            "quantity": 1,
-            "role": "Compact 1.06 x 0.44 m crawler chassis frame",
-            "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
-            "shared_with_equipment_ids": [
-              "OCE-MPG-01",
-              "OCE-CTL-01",
-              "BUNKER-01",
-              "OCE-EXC-01",
-              "OCE-HAUL-01",
-              "OCE-COMP-01",
-              "ACMS-PRINTER-01",
-              "ACMS-BATCHER-01",
-              "ACMS-CARRIER-01"
-            ],
-            "substitutability": "adaptable_with_fab",
-            "subsystem": "Structure",
-            "supply_chain_tier": "shop_fabricated"
-          },
-          {
-            "lead_time_days": 10,
-            "line_assembly_hours": 4.0,
-            "line_fab_hours": 1.0,
-            "line_mass_kg": 68.0,
-            "line_synthetic_cost_usd": 1480.0,
-            "make_buy": "buy",
-            "material_id": "MAT-STEEL-ALLOY-4140",
-            "name": "2.2 kW geared electric horizontal shuttle motor with VFD drive",
-            "part_id": "PART-ELC-MOTOR-2KW",
-            "quantity": 2,
-            "role": "2.2 kW electric track traction and mast drives",
-            "service_interval_cycles": 60000,
-            "shared_across_equipment_count": 5,
-            "shared_with_equipment_ids": [
-              "OCE-MPG-01",
-              "OCE-COMP-01",
-              "ACMS-PRINTER-01",
-              "ACMS-RAIL-ARM-01"
-            ],
-            "substitutability": "drop_in_standard",
-            "subsystem": "ElectricDrive",
-            "supply_chain_tier": "commodity_off_the_shelf"
-          },
-          {
-            "lead_time_days": 35,
-            "line_assembly_hours": 8.0,
-            "line_fab_hours": 6.0,
-            "line_mass_kg": 295.0,
-            "line_synthetic_cost_usd": 6800.0,
-            "make_buy": "buy_or_integrate",
-            "material_id": "MAT-LFP-CELL",
-            "name": "Modular 96 V / 30 kWh LFP battery pack with BMS and disconnect",
-            "part_id": "PART-BAT-LFP-PACK",
-            "quantity": 1,
-            "role": "Dock-chargeable LFP traction battery module",
-            "service_interval_cycles": 3500,
-            "shared_across_equipment_count": 5,
-            "shared_with_equipment_ids": [
-              "OCE-CTL-01",
-              "OCE-EXC-01",
-              "OCE-HAUL-01",
-              "ACMS-CARRIER-01"
-            ],
-            "substitutability": "adaptable_with_fab",
-            "subsystem": "Energy",
-            "supply_chain_tier": "standard_industrial"
-          },
-          {
             "lead_time_days": 5,
-            "line_assembly_hours": 4.0,
-            "line_fab_hours": 4.0,
-            "line_mass_kg": 56.0,
-            "line_synthetic_cost_usd": 580.0,
+            "line_assembly_hours": 2.0,
+            "line_fab_hours": 2.0,
+            "line_mass_kg": 28.0,
+            "line_synthetic_cost_usd": 290.0,
             "make_buy": "make_or_buy",
             "material_id": "MAT-UHMWPE-GUIDE",
             "name": "UHMWPE linear wear guide strip and steel channel rail set",
             "part_id": "PART-GUIDE-UHMWPE-RAIL",
-            "quantity": 2,
-            "role": "Vertical manipulator mast UHMWPE slide rails",
+            "quantity": 1,
+            "role": "Vertical manipulator mast UHMWPE slide rails and narrow gallery runner guides",
             "service_interval_cycles": 19200,
             "shared_across_equipment_count": 5,
             "shared_with_equipment_ids": [
@@ -12346,31 +12188,48 @@
             "supply_chain_tier": "commodity_off_the_shelf"
           },
           {
-            "lead_time_days": 7,
-            "line_assembly_hours": 1.0,
-            "line_fab_hours": 3.5,
-            "line_mass_kg": 58.0,
-            "line_synthetic_cost_usd": 240.0,
-            "make_buy": "make_or_buy",
-            "material_id": "MAT-STEEL-A36",
-            "name": "Universal-style quick-attach mounting plate (concept geometry)",
-            "part_id": "PART-QA-COUPLER-PLATE",
+            "lead_time_days": 10,
+            "line_assembly_hours": 2.0,
+            "line_fab_hours": 0.5,
+            "line_mass_kg": 34.0,
+            "line_synthetic_cost_usd": 740.0,
+            "make_buy": "buy",
+            "material_id": "MAT-STEEL-ALLOY-4140",
+            "name": "2.2 kW geared electric horizontal shuttle motor with VFD drive",
+            "part_id": "PART-ELC-MOTOR-2KW",
             "quantity": 1,
-            "role": "Cassette & tool quick-swap wrist coupler",
-            "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "role": "Compact low-voltage electric crawler traction and vertical mast drive package",
+            "service_interval_cycles": 60000,
+            "shared_across_equipment_count": 5,
             "shared_with_equipment_ids": [
-              "OCE-CTL-01",
-              "OCE-ATT-BUCKET",
-              "OCE-ATT-FORKS",
-              "OCE-ATT-AUGER",
-              "OCE-ATT-GRAPPLE",
-              "OCE-ATT-BOXBLADE",
-              "OCE-ATT-TRENCHER",
-              "OCE-ATT-MULCHER",
+              "OCE-MPG-01",
+              "OCE-COMP-01",
+              "ACMS-PRINTER-01",
               "ACMS-RAIL-ARM-01"
             ],
             "substitutability": "drop_in_standard",
+            "subsystem": "ElectricDrive",
+            "supply_chain_tier": "commodity_off_the_shelf"
+          },
+          {
+            "lead_time_days": 10,
+            "line_assembly_hours": 1.5,
+            "line_fab_hours": 3.0,
+            "line_mass_kg": 18.0,
+            "line_synthetic_cost_usd": 210.0,
+            "make_buy": "make_or_buy",
+            "material_id": "MAT-STEEL-AR400",
+            "name": "Positive mechanical anti-drop parking latch dog and rack slot",
+            "part_id": "PART-LATCH-MECH-DROP",
+            "quantity": 1,
+            "role": "Positive mechanical mast anti-drop latch and cassette swap lock",
+            "service_interval_cycles": 100000,
+            "shared_across_equipment_count": 3,
+            "shared_with_equipment_ids": [
+              "OCE-MPG-01",
+              "ACMS-CARRIER-01"
+            ],
+            "substitutability": "architecture_specific",
             "subsystem": "ManipulatorMast",
             "supply_chain_tier": "shop_fabricated"
           },
@@ -12443,7 +12302,7 @@
             "name": "Independent hardwired safety relay, E-stop, and zone-interlock kit",
             "part_id": "PART-SAF-ESTOP-CHAIN",
             "quantity": 1,
-            "role": "SF0 spring holding brake and dual E-stop unit",
+            "role": "SF0 spring holding brake relay and dual E-stop unit",
             "service_interval_cycles": 20000,
             "shared_across_equipment_count": 12,
             "shared_with_equipment_ids": [
@@ -12468,54 +12327,32 @@
           "assumed_annual_cycles": 7300,
           "horizons": {
             "10_yr": {
-              "replacement_mass_kg": 7859.0,
-              "replacement_units": 41,
-              "synthetic_replacement_cost_usd": 157320.0
+              "replacement_mass_kg": 161.0,
+              "replacement_units": 9,
+              "synthetic_replacement_cost_usd": 4910.0
             },
             "1_yr": {
-              "replacement_mass_kg": 590.0,
-              "replacement_units": 2,
-              "synthetic_replacement_cost_usd": 13600.0
+              "replacement_mass_kg": 0.0,
+              "replacement_units": 0,
+              "synthetic_replacement_cost_usd": 0.0
             },
             "5_yr": {
-              "replacement_mass_kg": 3858.0,
-              "replacement_units": 17,
-              "synthetic_replacement_cost_usd": 76960.0
+              "replacement_mass_kg": 40.0,
+              "replacement_units": 2,
+              "synthetic_replacement_cost_usd": 1270.0
             }
           },
           "wear_items": [
             {
-              "effective_interval_years": 0.48,
-              "installed_quantity": 1,
-              "name": "Modular 96 V / 30 kWh LFP battery pack with BMS and disconnect",
-              "part_id": "PART-BAT-LFP-PACK",
-              "replacements_10yr": 20,
-              "replacements_1yr": 2,
-              "replacements_5yr": 10,
-              "service_interval_cycles": 3500,
-              "synthetic_10yr_cost_usd": 136000.0
-            },
-            {
-              "effective_interval_years": 2.05,
-              "installed_quantity": 2,
-              "name": "Endless elastomer track, rollers, idler, and tensioner module",
-              "part_id": "PART-TRACK-MODULE",
-              "replacements_10yr": 8,
-              "replacements_1yr": 0,
-              "replacements_5yr": 4,
-              "service_interval_cycles": 15000,
-              "synthetic_10yr_cost_usd": 14800.0
-            },
-            {
               "effective_interval_years": 2.63,
-              "installed_quantity": 2,
+              "installed_quantity": 1,
               "name": "UHMWPE linear wear guide strip and steel channel rail set",
               "part_id": "PART-GUIDE-UHMWPE-RAIL",
-              "replacements_10yr": 6,
+              "replacements_10yr": 3,
               "replacements_1yr": 0,
-              "replacements_5yr": 2,
+              "replacements_5yr": 1,
               "service_interval_cycles": 19200,
-              "synthetic_10yr_cost_usd": 1740.0
+              "synthetic_10yr_cost_usd": 870.0
             },
             {
               "effective_interval_years": 2.74,
@@ -12541,27 +12378,37 @@
             },
             {
               "effective_interval_years": 8.22,
-              "installed_quantity": 2,
+              "installed_quantity": 1,
               "name": "2.2 kW geared electric horizontal shuttle motor with VFD drive",
               "part_id": "PART-ELC-MOTOR-2KW",
-              "replacements_10yr": 2,
+              "replacements_10yr": 1,
               "replacements_1yr": 0,
               "replacements_5yr": 0,
               "service_interval_cycles": 60000,
-              "synthetic_10yr_cost_usd": 1480.0
+              "synthetic_10yr_cost_usd": 740.0
+            },
+            {
+              "effective_interval_years": 13.7,
+              "installed_quantity": 1,
+              "name": "Positive mechanical anti-drop parking latch dog and rack slot",
+              "part_id": "PART-LATCH-MECH-DROP",
+              "replacements_10yr": 0,
+              "replacements_1yr": 0,
+              "replacements_5yr": 0,
+              "service_interval_cycles": 100000,
+              "synthetic_10yr_cost_usd": 0.0
             }
           ]
         },
         "readiness": "R0",
         "recommended_crew": 1,
-        "shared_part_count": 9,
+        "shared_part_count": 6,
         "shop_tooling": [
           "TOOL-BANDSAW",
           "TOOL-PLASMA-LASER",
           "TOOL-MIG-TIG-300A",
           "TOOL-CNC-ROUTER-MILL",
           "TOOL-3D-PRINTER",
-          "TOOL-HV-INSULATION",
           "TOOL-ELECTRONICS-BENCH"
         ],
         "source_refs": [
@@ -12569,11 +12416,11 @@
           "projects/acms01/deep-dives/02-building-product-architecture.md",
           "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md"
         ],
-        "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal) with 48 V dock-charged LFP power, vertical mast slide, and cassette swap coupler.",
-        "total_assembly_hours": 59.0,
-        "total_fab_hours": 40.5,
-        "total_part_mass_kg": 1312.0,
-        "total_synthetic_part_cost_usd": 15910.0,
+        "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal, 80-150 kg indoor target envelope) with 48 V dock-charged LFP power, vertical mast slide, and mechanical cassette swap lock.",
+        "total_assembly_hours": 34.5,
+        "total_fab_hours": 9.5,
+        "total_part_mass_kg": 115.0,
+        "total_synthetic_part_cost_usd": 3200.0,
         "unique_part_count": 0,
         "volume_m3": 1.117
       },
@@ -12966,7 +12813,7 @@
             "quantity": 1,
             "role": "Service-arm tool-magazine quick-change wrist",
             "service_interval_cycles": null,
-            "shared_across_equipment_count": 10,
+            "shared_across_equipment_count": 9,
             "shared_with_equipment_ids": [
               "OCE-CTL-01",
               "OCE-ATT-BUCKET",
@@ -12975,8 +12822,7 @@
               "OCE-ATT-GRAPPLE",
               "OCE-ATT-BOXBLADE",
               "OCE-ATT-TRENCHER",
-              "OCE-ATT-MULCHER",
-              "ACMS-CRAWLER-M2"
+              "OCE-ATT-MULCHER"
             ],
             "substitutability": "drop_in_standard",
             "subsystem": "ServiceArm",
@@ -13485,21 +13331,6 @@
           ]
         },
         {
-          "jaccard_similarity": 0.3684,
-          "left_equipment_id": "OCE-CTL-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 7,
-          "shared_part_ids": [
-            "PART-BAT-LFP-PACK",
-            "PART-CTL-PLC-OPEN",
-            "PART-QA-COUPLER-PLATE",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK",
-            "PART-TRACK-MODULE"
-          ]
-        },
-        {
           "jaccard_similarity": 0.3182,
           "left_equipment_id": "OCE-CTL-01",
           "right_equipment_id": "ACMS-PRINTER-01",
@@ -13545,34 +13376,6 @@
           ]
         },
         {
-          "jaccard_similarity": 0.5,
-          "left_equipment_id": "ACMS-CRAWLER-M2",
-          "right_equipment_id": "ACMS-RAIL-ARM-01",
-          "shared_part_count": 6,
-          "shared_part_ids": [
-            "PART-CTL-PLC-OPEN",
-            "PART-ELC-MOTOR-2KW",
-            "PART-GUIDE-UHMWPE-RAIL",
-            "PART-QA-COUPLER-PLATE",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.4,
-          "left_equipment_id": "ACMS-PRINTER-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 6,
-          "shared_part_ids": [
-            "PART-CTL-PLC-OPEN",
-            "PART-ELC-MOTOR-2KW",
-            "PART-GUIDE-UHMWPE-RAIL",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK"
-          ]
-        },
-        {
           "jaccard_similarity": 0.3,
           "left_equipment_id": "OCE-CTL-01",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
@@ -13601,7 +13404,7 @@
           ]
         },
         {
-          "jaccard_similarity": 0.3333,
+          "jaccard_similarity": 0.4,
           "left_equipment_id": "OCE-MPG-01",
           "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 6,
@@ -13609,9 +13412,9 @@
             "PART-CTL-PLC-OPEN",
             "PART-ELC-MOTOR-2KW",
             "PART-GUIDE-UHMWPE-RAIL",
+            "PART-LATCH-MECH-DROP",
             "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK"
+            "PART-SEN-LIMIT-PROX"
           ]
         },
         {
@@ -13630,19 +13433,6 @@
         {
           "jaccard_similarity": 0.2778,
           "left_equipment_id": "ACMS-CARRIER-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 5,
-          "shared_part_ids": [
-            "PART-BAT-LFP-PACK",
-            "PART-CTL-PLC-OPEN",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.2778,
-          "left_equipment_id": "ACMS-CARRIER-01",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
           "shared_part_count": 5,
           "shared_part_ids": [
@@ -13651,6 +13441,32 @@
             "PART-SAF-ESTOP-CHAIN",
             "PART-SEN-LIMIT-PROX",
             "PART-STEEL-HSS-COL"
+          ]
+        },
+        {
+          "jaccard_similarity": 0.5,
+          "left_equipment_id": "ACMS-CRAWLER-M2",
+          "right_equipment_id": "ACMS-RAIL-ARM-01",
+          "shared_part_count": 5,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-ELC-MOTOR-2KW",
+            "PART-GUIDE-UHMWPE-RAIL",
+            "PART-SAF-ESTOP-CHAIN",
+            "PART-SEN-LIMIT-PROX"
+          ]
+        },
+        {
+          "jaccard_similarity": 0.3846,
+          "left_equipment_id": "ACMS-PRINTER-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
+          "shared_part_count": 5,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-ELC-MOTOR-2KW",
+            "PART-GUIDE-UHMWPE-RAIL",
+            "PART-SAF-ESTOP-CHAIN",
+            "PART-SEN-LIMIT-PROX"
           ]
         },
         {
@@ -13680,41 +13496,15 @@
           ]
         },
         {
-          "jaccard_similarity": 0.2778,
-          "left_equipment_id": "OCE-EXC-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 5,
-          "shared_part_ids": [
-            "PART-BAT-LFP-PACK",
-            "PART-CTL-PLC-OPEN",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-STEEL-CHASSIS-DECK",
-            "PART-TRACK-MODULE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.4167,
-          "left_equipment_id": "OCE-HAUL-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 5,
-          "shared_part_ids": [
-            "PART-BAT-LFP-PACK",
-            "PART-CTL-PLC-OPEN",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-STEEL-CHASSIS-DECK",
-            "PART-TRACK-MODULE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.2222,
-          "left_equipment_id": "ACMS-BATCHER-01",
+          "jaccard_similarity": 0.25,
+          "left_equipment_id": "ACMS-CARRIER-01",
           "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 4,
           "shared_part_ids": [
             "PART-CTL-PLC-OPEN",
+            "PART-LATCH-MECH-DROP",
             "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK"
+            "PART-SEN-LIMIT-PROX"
           ]
         },
         {
@@ -13809,18 +13599,6 @@
           "shared_part_ids": [
             "PART-CTL-PLC-OPEN",
             "PART-ELC-MOTOR-5KW",
-            "PART-SAF-ESTOP-CHAIN",
-            "PART-STEEL-CHASSIS-DECK"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.4,
-          "left_equipment_id": "OCE-COMP-01",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 4,
-          "shared_part_ids": [
-            "PART-CTL-PLC-OPEN",
-            "PART-ELC-MOTOR-2KW",
             "PART-SAF-ESTOP-CHAIN",
             "PART-STEEL-CHASSIS-DECK"
           ]
@@ -13934,7 +13712,7 @@
           ]
         },
         {
-          "jaccard_similarity": 0.4444,
+          "jaccard_similarity": 0.6667,
           "left_equipment_id": "OCE-ROVER-01",
           "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 4,
@@ -13970,14 +13748,14 @@
           ]
         },
         {
-          "jaccard_similarity": 0.2727,
-          "left_equipment_id": "BUNKER-01",
+          "jaccard_similarity": 0.1875,
+          "left_equipment_id": "ACMS-BATCHER-01",
           "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 3,
           "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
             "PART-SAF-ESTOP-CHAIN",
-            "PART-SEN-LIMIT-PROX",
-            "PART-STEEL-CHASSIS-DECK"
+            "PART-SEN-LIMIT-PROX"
           ]
         },
         {
@@ -14146,6 +13924,17 @@
           ]
         },
         {
+          "jaccard_similarity": 0.375,
+          "left_equipment_id": "OCE-COMP-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
+          "shared_part_count": 3,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-ELC-MOTOR-2KW",
+            "PART-SAF-ESTOP-CHAIN"
+          ]
+        },
+        {
           "jaccard_similarity": 0.2727,
           "left_equipment_id": "OCE-COMP-01",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
@@ -14154,6 +13943,17 @@
             "PART-CTL-PLC-OPEN",
             "PART-ELC-MOTOR-2KW",
             "PART-SAF-ESTOP-CHAIN"
+          ]
+        },
+        {
+          "jaccard_similarity": 0.15,
+          "left_equipment_id": "OCE-CTL-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
+          "shared_part_count": 3,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-SAF-ESTOP-CHAIN",
+            "PART-SEN-LIMIT-PROX"
           ]
         },
         {
@@ -14251,6 +14051,16 @@
           "shared_part_count": 3,
           "shared_part_ids": [
             "PART-CTL-PLC-OPEN",
+            "PART-SAF-ESTOP-CHAIN",
+            "PART-SEN-LIMIT-PROX"
+          ]
+        },
+        {
+          "jaccard_similarity": 0.2222,
+          "left_equipment_id": "BUNKER-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
+          "shared_part_count": 2,
+          "shared_part_ids": [
             "PART-SAF-ESTOP-CHAIN",
             "PART-SEN-LIMIT-PROX"
           ]
@@ -14436,9 +14246,29 @@
           ]
         },
         {
+          "jaccard_similarity": 0.1111,
+          "left_equipment_id": "OCE-EXC-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
+          "shared_part_count": 2,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-SAF-ESTOP-CHAIN"
+          ]
+        },
+        {
           "jaccard_similarity": 0.125,
           "left_equipment_id": "OCE-EXC-01",
           "right_equipment_id": "OCE-ROVER-01",
+          "shared_part_count": 2,
+          "shared_part_ids": [
+            "PART-CTL-PLC-OPEN",
+            "PART-SAF-ESTOP-CHAIN"
+          ]
+        },
+        {
+          "jaccard_similarity": 0.1667,
+          "left_equipment_id": "OCE-HAUL-01",
+          "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 2,
           "shared_part_ids": [
             "PART-CTL-PLC-OPEN",
@@ -14497,15 +14327,6 @@
         {
           "jaccard_similarity": 0.0769,
           "left_equipment_id": "OCE-ATT-AUGER",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.0769,
-          "left_equipment_id": "OCE-ATT-AUGER",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
           "shared_part_count": 1,
           "shared_part_ids": [
@@ -14524,25 +14345,7 @@
         {
           "jaccard_similarity": 0.0909,
           "left_equipment_id": "OCE-ATT-BOXBLADE",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.0909,
-          "left_equipment_id": "OCE-ATT-BOXBLADE",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.0909,
-          "left_equipment_id": "OCE-ATT-BUCKET",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
           "shared_part_count": 1,
           "shared_part_ids": [
             "PART-QA-COUPLER-PLATE"
@@ -14582,15 +14385,6 @@
           "shared_part_count": 1,
           "shared_part_ids": [
             "PART-STEEL-HSS-COL"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.1,
-          "left_equipment_id": "OCE-ATT-FORKS",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
           ]
         },
         {
@@ -14657,15 +14451,6 @@
           ]
         },
         {
-          "jaccard_similarity": 0.0769,
-          "left_equipment_id": "OCE-ATT-GRAPPLE",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
-          ]
-        },
-        {
           "jaccard_similarity": 0.0625,
           "left_equipment_id": "OCE-ATT-GRAPPLE",
           "right_equipment_id": "ACMS-PRINTER-01",
@@ -14704,15 +14489,6 @@
         {
           "jaccard_similarity": 0.0769,
           "left_equipment_id": "OCE-ATT-MULCHER",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.0769,
-          "left_equipment_id": "OCE-ATT-MULCHER",
           "right_equipment_id": "ACMS-RAIL-ARM-01",
           "shared_part_count": 1,
           "shared_part_ids": [
@@ -14735,15 +14511,6 @@
           "shared_part_count": 1,
           "shared_part_ids": [
             "PART-HYD-HOSE-KIT"
-          ]
-        },
-        {
-          "jaccard_similarity": 0.0769,
-          "left_equipment_id": "OCE-ATT-TRENCHER",
-          "right_equipment_id": "ACMS-CRAWLER-M2",
-          "shared_part_count": 1,
-          "shared_part_ids": [
-            "PART-QA-COUPLER-PLATE"
           ]
         },
         {
@@ -14798,8 +14565,8 @@
           "name": "Structural carbon steel plate and bar (A36-class)",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_cost_usd_per_kg": 2.4,
-          "synthetic_raw_material_value_usd": 29464.1,
-          "total_catalog_mass_kg": 12276.71,
+          "synthetic_raw_material_value_usd": 28049.98,
+          "total_catalog_mass_kg": 11687.49,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
@@ -14837,12 +14604,11 @@
           "name": "Hollow structural steel tubing (A500-class HSS)",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_cost_usd_per_kg": 2.85,
-          "synthetic_raw_material_value_usd": 19868.32,
-          "total_catalog_mass_kg": 6971.34,
+          "synthetic_raw_material_value_usd": 19673.38,
+          "total_catalog_mass_kg": 6902.94,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
-            "ACMS-CRAWLER-M2",
             "ACMS-PRINTER-01",
             "ACMS-RAIL-ARM-01",
             "BUNKER-01",
@@ -14858,7 +14624,7 @@
             "OCE-HAUL-01",
             "OCE-MPG-01"
           ],
-          "used_by_equipment_count": 17
+          "used_by_equipment_count": 16
         },
         {
           "category": "wear_metal",
@@ -14873,11 +14639,12 @@
           "name": "Abrasion-resistant wear plate (AR400-class)",
           "supply_chain_tier": "standard_industrial",
           "synthetic_cost_usd_per_kg": 4.2,
-          "synthetic_raw_material_value_usd": 2525.04,
-          "total_catalog_mass_kg": 601.2,
+          "synthetic_raw_material_value_usd": 2574.18,
+          "total_catalog_mass_kg": 612.9,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
+            "ACMS-CRAWLER-M2",
             "OCE-ATT-AUGER",
             "OCE-ATT-BOXBLADE",
             "OCE-ATT-BUCKET",
@@ -14887,7 +14654,7 @@
             "OCE-CTL-01",
             "OCE-MPG-01"
           ],
-          "used_by_equipment_count": 10
+          "used_by_equipment_count": 11
         },
         {
           "category": "mechanical_power_transmission",
@@ -14902,8 +14669,8 @@
           "name": "Alloy steel shafts, pins, chains, fasteners, and sprockets (4140/Grade 8.8-10.9 class)",
           "supply_chain_tier": "standard_industrial",
           "synthetic_cost_usd_per_kg": 6.5,
-          "synthetic_raw_material_value_usd": 18865.53,
-          "total_catalog_mass_kg": 2902.39,
+          "synthetic_raw_material_value_usd": 18393.83,
+          "total_catalog_mass_kg": 2829.82,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
@@ -14939,8 +14706,8 @@
           "name": "Ultra-high-molecular-weight polyethylene wear strip (UHMWPE)",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_cost_usd_per_kg": 11.0,
-          "synthetic_raw_material_value_usd": 1824.9,
-          "total_catalog_mass_kg": 165.9,
+          "synthetic_raw_material_value_usd": 1717.1,
+          "total_catalog_mass_kg": 156.1,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
@@ -14996,16 +14763,15 @@
           "name": "Lithium iron phosphate battery cells and busbars (LFP)",
           "supply_chain_tier": "standard_industrial",
           "synthetic_cost_usd_per_kg": 19.0,
-          "synthetic_raw_material_value_usd": 24213.6,
-          "total_catalog_mass_kg": 1274.4,
+          "synthetic_raw_material_value_usd": 20178.0,
+          "total_catalog_mass_kg": 1062.0,
           "used_by_equipment": [
             "ACMS-CARRIER-01",
-            "ACMS-CRAWLER-M2",
             "OCE-CTL-01",
             "OCE-EXC-01",
             "OCE-HAUL-01"
           ],
-          "used_by_equipment_count": 5
+          "used_by_equipment_count": 4
         },
         {
           "category": "electrical_conductor",
@@ -15020,8 +14786,8 @@
           "name": "Copper windings, power cabling, and control harness wire",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_cost_usd_per_kg": 14.5,
-          "synthetic_raw_material_value_usd": 12009.19,
-          "total_catalog_mass_kg": 828.22,
+          "synthetic_raw_material_value_usd": 11642.34,
+          "total_catalog_mass_kg": 802.92,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
@@ -15071,12 +14837,11 @@
           "name": "Steel-cord reinforced elastomer tracks and tires",
           "supply_chain_tier": "standard_industrial",
           "synthetic_cost_usd_per_kg": 8.0,
-          "synthetic_raw_material_value_usd": 8668.8,
-          "total_catalog_mass_kg": 1083.6,
+          "synthetic_raw_material_value_usd": 6820.8,
+          "total_catalog_mass_kg": 852.6,
           "used_by_equipment": [
             "ACMS-BATCHER-01",
             "ACMS-CARRIER-01",
-            "ACMS-CRAWLER-M2",
             "ACMS-PRINTER-01",
             "OCE-ATT-AUGER",
             "OCE-ATT-GRAPPLE",
@@ -15087,7 +14852,7 @@
             "OCE-HAUL-01",
             "OCE-MPG-01"
           ],
-          "used_by_equipment_count": 12
+          "used_by_equipment_count": 11
         }
       ],
       "shared_parts_index": [
@@ -15182,8 +14947,8 @@
           "wear_and_maintenance_notes": "Replace hoses on jacket abrasion, weeping crimp ferrules, or calendar age limits; keep drip containment clean."
         },
         {
-          "combined_synthetic_cost_usd": 2400.0,
-          "equipment_count": 10,
+          "combined_synthetic_cost_usd": 2160.0,
+          "equipment_count": 9,
           "lead_time_days": 7,
           "make_buy": "make_or_buy",
           "material_id": "MAT-STEEL-A36",
@@ -15194,10 +14959,9 @@
           "subsystem_family": "Attachments",
           "supply_chain_tier": "shop_fabricated",
           "synthetic_unit_cost_usd": 240.0,
-          "total_catalog_quantity": 10,
+          "total_catalog_quantity": 9,
           "unit_mass_kg": 58.0,
           "used_by_equipment": [
-            "ACMS-CRAWLER-M2",
             "ACMS-RAIL-ARM-01",
             "OCE-ATT-AUGER",
             "OCE-ATT-BOXBLADE",
@@ -15209,35 +14973,6 @@
             "OCE-CTL-01"
           ],
           "wear_and_maintenance_notes": "Inspect latch pin slots and top lip deformation; compatibility remains concept-only."
-        },
-        {
-          "combined_synthetic_cost_usd": 21850.0,
-          "equipment_count": 10,
-          "lead_time_days": 10,
-          "make_buy": "make",
-          "material_id": "MAT-STEEL-A36",
-          "name": "Heavy welded steel plate chassis or vehicle wheel-tray deck",
-          "part_id": "PART-STEEL-CHASSIS-DECK",
-          "service_interval_cycles": null,
-          "substitutability": "adaptable_with_fab",
-          "subsystem_family": "Structure",
-          "supply_chain_tier": "shop_fabricated",
-          "synthetic_unit_cost_usd": 1150.0,
-          "total_catalog_quantity": 19,
-          "unit_mass_kg": 380.0,
-          "used_by_equipment": [
-            "ACMS-BATCHER-01",
-            "ACMS-CARRIER-01",
-            "ACMS-CRAWLER-M2",
-            "ACMS-PRINTER-01",
-            "BUNKER-01",
-            "OCE-COMP-01",
-            "OCE-CTL-01",
-            "OCE-EXC-01",
-            "OCE-HAUL-01",
-            "OCE-MPG-01"
-          ],
-          "wear_and_maintenance_notes": "Check flatness, anti-slip surface, weld fatigue, and moisture drainage channels."
         },
         {
           "combined_synthetic_cost_usd": 4860.0,
@@ -15266,6 +15001,34 @@
             "OCE-ROVER-01"
           ],
           "wear_and_maintenance_notes": "Verify mounting gap, cable strain relief, and end-of-travel home/latch feedback before motion tests."
+        },
+        {
+          "combined_synthetic_cost_usd": 20700.0,
+          "equipment_count": 9,
+          "lead_time_days": 10,
+          "make_buy": "make",
+          "material_id": "MAT-STEEL-A36",
+          "name": "Heavy welded steel plate chassis or vehicle wheel-tray deck",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "service_interval_cycles": null,
+          "substitutability": "adaptable_with_fab",
+          "subsystem_family": "Structure",
+          "supply_chain_tier": "shop_fabricated",
+          "synthetic_unit_cost_usd": 1150.0,
+          "total_catalog_quantity": 18,
+          "unit_mass_kg": 380.0,
+          "used_by_equipment": [
+            "ACMS-BATCHER-01",
+            "ACMS-CARRIER-01",
+            "ACMS-PRINTER-01",
+            "BUNKER-01",
+            "OCE-COMP-01",
+            "OCE-CTL-01",
+            "OCE-EXC-01",
+            "OCE-HAUL-01",
+            "OCE-MPG-01"
+          ],
+          "wear_and_maintenance_notes": "Check flatness, anti-slip surface, weld fatigue, and moisture drainage channels."
         },
         {
           "combined_synthetic_cost_usd": 3040.0,
@@ -15399,31 +15162,7 @@
           "wear_and_maintenance_notes": "Inspect weld joints, gussets, and structural cracking under cyclical implement loading."
         },
         {
-          "combined_synthetic_cost_usd": 40800.0,
-          "equipment_count": 5,
-          "lead_time_days": 35,
-          "make_buy": "buy_or_integrate",
-          "material_id": "MAT-LFP-CELL",
-          "name": "Modular 96 V / 30 kWh LFP battery pack with BMS and disconnect",
-          "part_id": "PART-BAT-LFP-PACK",
-          "service_interval_cycles": 3500,
-          "substitutability": "adaptable_with_fab",
-          "subsystem_family": "EnergyStorage",
-          "supply_chain_tier": "standard_industrial",
-          "synthetic_unit_cost_usd": 6800.0,
-          "total_catalog_quantity": 6,
-          "unit_mass_kg": 295.0,
-          "used_by_equipment": [
-            "ACMS-CARRIER-01",
-            "ACMS-CRAWLER-M2",
-            "OCE-CTL-01",
-            "OCE-EXC-01",
-            "OCE-HAUL-01"
-          ],
-          "wear_and_maintenance_notes": "Monitor cell balance, thermal limits, HV interlocks, and enclosure ingress seals."
-        },
-        {
-          "combined_synthetic_cost_usd": 5920.0,
+          "combined_synthetic_cost_usd": 5180.0,
           "equipment_count": 5,
           "lead_time_days": 10,
           "make_buy": "buy",
@@ -15435,7 +15174,7 @@
           "subsystem_family": "ElectricDrive",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_unit_cost_usd": 740.0,
-          "total_catalog_quantity": 8,
+          "total_catalog_quantity": 7,
           "unit_mass_kg": 34.0,
           "used_by_equipment": [
             "ACMS-CRAWLER-M2",
@@ -15447,7 +15186,7 @@
           "wear_and_maintenance_notes": "Soft-start acceleration limits chain shock; inspect gear reducer breather and brake pad wear."
         },
         {
-          "combined_synthetic_cost_usd": 4350.0,
+          "combined_synthetic_cost_usd": 4060.0,
           "equipment_count": 5,
           "lead_time_days": 5,
           "make_buy": "make_or_buy",
@@ -15459,7 +15198,7 @@
           "subsystem_family": "MechanicalDrive",
           "supply_chain_tier": "commodity_off_the_shelf",
           "synthetic_unit_cost_usd": 290.0,
-          "total_catalog_quantity": 15,
+          "total_catalog_quantity": 14,
           "unit_mass_kg": 28.0,
           "used_by_equipment": [
             "ACMS-CRAWLER-M2",
@@ -15517,6 +15256,29 @@
             "OCE-MPG-01"
           ],
           "wear_and_maintenance_notes": "Verify cartridge cracking settings and zero-drift load holding during qualified bench checks."
+        },
+        {
+          "combined_synthetic_cost_usd": 34000.0,
+          "equipment_count": 4,
+          "lead_time_days": 35,
+          "make_buy": "buy_or_integrate",
+          "material_id": "MAT-LFP-CELL",
+          "name": "Modular 96 V / 30 kWh LFP battery pack with BMS and disconnect",
+          "part_id": "PART-BAT-LFP-PACK",
+          "service_interval_cycles": 3500,
+          "substitutability": "adaptable_with_fab",
+          "subsystem_family": "EnergyStorage",
+          "supply_chain_tier": "standard_industrial",
+          "synthetic_unit_cost_usd": 6800.0,
+          "total_catalog_quantity": 5,
+          "unit_mass_kg": 295.0,
+          "used_by_equipment": [
+            "ACMS-CARRIER-01",
+            "OCE-CTL-01",
+            "OCE-EXC-01",
+            "OCE-HAUL-01"
+          ],
+          "wear_and_maintenance_notes": "Monitor cell balance, thermal limits, HV interlocks, and enclosure ingress seals."
         },
         {
           "combined_synthetic_cost_usd": 4680.0,
@@ -15611,29 +15373,6 @@
           "wear_and_maintenance_notes": "Check case-drain flow, shaft spline wear, and seal leakage under high-torque digging/mulching loads."
         },
         {
-          "combined_synthetic_cost_usd": 14800.0,
-          "equipment_count": 4,
-          "lead_time_days": 21,
-          "make_buy": "buy_or_make",
-          "material_id": "MAT-RUBBER-TRACK",
-          "name": "Endless elastomer track, rollers, idler, and tensioner module",
-          "part_id": "PART-TRACK-MODULE",
-          "service_interval_cycles": 15000,
-          "substitutability": "adaptable_with_fab",
-          "subsystem_family": "Undercarriage",
-          "supply_chain_tier": "standard_industrial",
-          "synthetic_unit_cost_usd": 1850.0,
-          "total_catalog_quantity": 8,
-          "unit_mass_kg": 210.0,
-          "used_by_equipment": [
-            "ACMS-CRAWLER-M2",
-            "OCE-CTL-01",
-            "OCE-EXC-01",
-            "OCE-HAUL-01"
-          ],
-          "wear_and_maintenance_notes": "Inspect lug wear, steel-cord cuts, roller seals, and track tension deflection."
-        },
-        {
           "combined_synthetic_cost_usd": 8100.0,
           "equipment_count": 3,
           "lead_time_days": 21,
@@ -15656,6 +15395,50 @@
           "wear_and_maintenance_notes": "Inspect busbar torque, precharge resistor health, cooling fin cleanliness, and insulation resistance."
         },
         {
+          "combined_synthetic_cost_usd": 3570.0,
+          "equipment_count": 3,
+          "lead_time_days": 10,
+          "make_buy": "make_or_buy",
+          "material_id": "MAT-STEEL-AR400",
+          "name": "Positive mechanical anti-drop parking latch dog and rack slot",
+          "part_id": "PART-LATCH-MECH-DROP",
+          "service_interval_cycles": 100000,
+          "substitutability": "architecture_specific",
+          "subsystem_family": "Safety",
+          "supply_chain_tier": "shop_fabricated",
+          "synthetic_unit_cost_usd": 210.0,
+          "total_catalog_quantity": 17,
+          "unit_mass_kg": 18.0,
+          "used_by_equipment": [
+            "ACMS-CARRIER-01",
+            "ACMS-CRAWLER-M2",
+            "OCE-MPG-01"
+          ],
+          "wear_and_maintenance_notes": "Passive gravity-engaged suspended-load arrestor; inspect pawl face burring and return spring/solenoid freedom."
+        },
+        {
+          "combined_synthetic_cost_usd": 11100.0,
+          "equipment_count": 3,
+          "lead_time_days": 21,
+          "make_buy": "buy_or_make",
+          "material_id": "MAT-RUBBER-TRACK",
+          "name": "Endless elastomer track, rollers, idler, and tensioner module",
+          "part_id": "PART-TRACK-MODULE",
+          "service_interval_cycles": 15000,
+          "substitutability": "adaptable_with_fab",
+          "subsystem_family": "Undercarriage",
+          "supply_chain_tier": "standard_industrial",
+          "synthetic_unit_cost_usd": 1850.0,
+          "total_catalog_quantity": 6,
+          "unit_mass_kg": 210.0,
+          "used_by_equipment": [
+            "OCE-CTL-01",
+            "OCE-EXC-01",
+            "OCE-HAUL-01"
+          ],
+          "wear_and_maintenance_notes": "Inspect lug wear, steel-cord cuts, roller seals, and track tension deflection."
+        },
+        {
           "combined_synthetic_cost_usd": 1440.0,
           "equipment_count": 2,
           "lead_time_days": 10,
@@ -15675,27 +15458,6 @@
             "OCE-EXC-01"
           ],
           "wear_and_maintenance_notes": "Passive structural steel ballast; verify retaining bolt torque annually."
-        },
-        {
-          "combined_synthetic_cost_usd": 3360.0,
-          "equipment_count": 2,
-          "lead_time_days": 10,
-          "make_buy": "make_or_buy",
-          "material_id": "MAT-STEEL-AR400",
-          "name": "Positive mechanical anti-drop parking latch dog and rack slot",
-          "part_id": "PART-LATCH-MECH-DROP",
-          "service_interval_cycles": 100000,
-          "substitutability": "architecture_specific",
-          "subsystem_family": "Safety",
-          "supply_chain_tier": "shop_fabricated",
-          "synthetic_unit_cost_usd": 210.0,
-          "total_catalog_quantity": 16,
-          "unit_mass_kg": 18.0,
-          "used_by_equipment": [
-            "ACMS-CARRIER-01",
-            "OCE-MPG-01"
-          ],
-          "wear_and_maintenance_notes": "Passive gravity-engaged suspended-load arrestor; inspect pawl face burring and return spring/solenoid freedom."
         },
         {
           "combined_synthetic_cost_usd": 2660.0,
@@ -15991,7 +15753,7 @@
           "zone": "mobile_platforms_and_fleet"
         },
         {
-          "category": "fleet_placeholder",
+          "category": "mobile_autonomous_platform",
           "equipment_id": "ACMS-CARRIER-01",
           "footprint_x_m": 14.0,
           "footprint_y_m": 2.5,
@@ -16012,7 +15774,7 @@
           "zone": "mobile_platforms_and_fleet"
         },
         {
-          "category": "fleet_placeholder",
+          "category": "mobile_autonomous_platform",
           "equipment_id": "ACMS-CRAWLER-M2",
           "footprint_x_m": 1.1,
           "footprint_y_m": 0.7,
@@ -16335,12 +16097,11 @@
         "tooling_id": "TOOL-HV-INSULATION",
         "used_by_equipment": [
           "ACMS-CARRIER-01",
-          "ACMS-CRAWLER-M2",
           "OCE-CTL-01",
           "OCE-EXC-01",
           "OCE-HAUL-01"
         ],
-        "used_by_equipment_count": 5
+        "used_by_equipment_count": 4
       },
       {
         "category": "additive",
@@ -17431,7 +17192,7 @@
     "tracked_openscad_source_count": 8
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "showroom_geometries": {
     "ACMS-BATCHER-01": {
       "default": [
@@ -18871,7 +18632,7 @@
           "id": "m2_tl",
           "label": "Left Narrow Gallery Track",
           "motion_role": "static",
-          "part_id": "PART-TRACK-MODULE",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
           "rot_deg": [
             0.0,
             0.0,
@@ -18896,7 +18657,7 @@
           "id": "m2_tr",
           "label": "Right Narrow Gallery Track",
           "motion_role": "static",
-          "part_id": "PART-TRACK-MODULE",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
           "rot_deg": [
             0.0,
             0.0,
@@ -19019,9 +18780,9 @@
           ],
           "color_hex": "#475569",
           "id": "m2_chassis",
-          "label": "M2 Crawler Steel Chassis",
+          "label": "M2 Crawler Lightweight Frame (TBD)",
           "motion_role": "static",
-          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "part_id": null,
           "rot_deg": [
             0.0,
             0.0,
@@ -19044,9 +18805,9 @@
           ],
           "color_hex": "#0ea5e9",
           "id": "m2_bat",
-          "label": "48 V Dock-Chargeable LFP Pack",
+          "label": "48 V Dock-Chargeable LFP Pack (TBD)",
           "motion_role": "static",
-          "part_id": "PART-BAT-LFP-PACK",
+          "part_id": null,
           "rot_deg": [
             0.0,
             0.0,
@@ -19249,14 +19010,14 @@
           ],
           "color_hex": "#cbd5e1",
           "id": "m2_coupler",
-          "label": "Cassette Swap Wrist Coupler",
+          "label": "Cassette Swap Wrist Lock",
           "motion_delta_m": [
             0.0,
             0.0,
             0.25
           ],
           "motion_role": "arm",
-          "part_id": "PART-QA-COUPLER-PLATE",
+          "part_id": "PART-LATCH-MECH-DROP",
           "rot_deg": [
             0.0,
             0.0,

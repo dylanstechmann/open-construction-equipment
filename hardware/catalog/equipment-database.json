@@ -13143,7 +13143,7 @@
     {
       "equipment_id": "ACMS-CARRIER-01",
       "name": "Autonomous Cassette & Module Flatbed Carrier (DD04-MC-06)",
-      "category": "fleet_placeholder",
+      "category": "mobile_autonomous_platform",
       "modeling_status": "modeled_concept",
       "readiness": "R0",
       "actuation_family": "multi_axle_electric_bogie_and_hydraulic_twistlock_deck",
@@ -14025,7 +14025,7 @@
     {
       "equipment_id": "ACMS-CRAWLER-M2",
       "name": "Resident M2 Gallery Mobile Manipulator (DD06-FLT-002)",
-      "category": "fleet_placeholder",
+      "category": "mobile_autonomous_platform",
       "modeling_status": "modeled_concept",
       "readiness": "R0",
       "actuation_family": "compact_electric_crawler_and_manipulator_mast",
@@ -14035,8 +14035,8 @@
         "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md"
       ],
       "cad_workflow": "Conceptual Tier A M2 gallery crawler primitive model in hardware/catalog/equipment-database.json; manipulator kinematics TBD.",
-      "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal) with 48 V dock-charged LFP power, vertical mast slide, and cassette swap coupler.",
-      "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (50 mm diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C04), and SF0 holding-brake / LOTO zero-energy rules remain open.",
+      "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal, 80-150 kg indoor target envelope) with 48 V dock-charged LFP power, vertical mast slide, and mechanical cassette swap lock.",
+      "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (46.2 mm exact diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C03), compact 48 V LFP pack & lightweight frame TBD, and SF0 holding-brake / LOTO zero-energy rules remain open.",
       "dimensions_m": {
         "length_m": 1.1,
         "width_m": 0.7,
@@ -14050,13 +14050,12 @@
           "TOOL-MIG-TIG-300A",
           "TOOL-CNC-ROUTER-MILL",
           "TOOL-3D-PRINTER",
-          "TOOL-HV-INSULATION",
           "TOOL-ELECTRONICS-BENCH"
         ],
         "assembly_steps": [
-          "Fabricate compact 1.06 x 0.44 m steel chassis and mount twin narrow elastomer track modules",
-          "Install 48 V dock-chargeable LFP battery module, dual 2.2 kW traction motors, and brakes",
-          "Mount vertical UHMWPE mast rails and lifting fork/coupler manipulator carriage",
+          "Fabricate lightweight 1.06 x 0.44 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
+          "Install 48 V dock-chargeable LFP battery module (TBD indoor pack), compact low-voltage electric drive package, and SF0 holding brake",
+          "Mount vertical UHMWPE mast rails, positive mechanical anti-drop latch, and cassette swap wrist carriage",
           "Wire open-source localization/twin controller, gallery proximity sensors, and SF0 E-stop chain"
         ],
         "min_shop_area_m2": 20.0,
@@ -14065,39 +14064,21 @@
       },
       "part_usages": [
         {
-          "part_id": "PART-TRACK-MODULE",
-          "quantity": 2,
-          "role": "Narrow gallery elastomer track modules",
-          "subsystem": "Undercarriage"
-        },
-        {
-          "part_id": "PART-STEEL-CHASSIS-DECK",
-          "quantity": 1,
-          "role": "Compact 1.06 x 0.44 m crawler chassis frame",
-          "subsystem": "Structure"
-        },
-        {
-          "part_id": "PART-ELC-MOTOR-2KW",
-          "quantity": 2,
-          "role": "2.2 kW electric track traction and mast drives",
-          "subsystem": "ElectricDrive"
-        },
-        {
-          "part_id": "PART-BAT-LFP-PACK",
-          "quantity": 1,
-          "role": "Dock-chargeable LFP traction battery module",
-          "subsystem": "Energy"
-        },
-        {
           "part_id": "PART-GUIDE-UHMWPE-RAIL",
-          "quantity": 2,
-          "role": "Vertical manipulator mast UHMWPE slide rails",
+          "quantity": 1,
+          "role": "Vertical manipulator mast UHMWPE slide rails and narrow gallery runner guides",
           "subsystem": "ManipulatorMast"
         },
         {
-          "part_id": "PART-QA-COUPLER-PLATE",
+          "part_id": "PART-ELC-MOTOR-2KW",
           "quantity": 1,
-          "role": "Cassette & tool quick-swap wrist coupler",
+          "role": "Compact low-voltage electric crawler traction and vertical mast drive package",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-LATCH-MECH-DROP",
+          "quantity": 1,
+          "role": "Positive mechanical mast anti-drop latch and cassette swap lock",
           "subsystem": "ManipulatorMast"
         },
         {
@@ -14115,7 +14096,7 @@
         {
           "part_id": "PART-SAF-ESTOP-CHAIN",
           "quantity": 1,
-          "role": "SF0 spring holding brake and dual E-stop unit",
+          "role": "SF0 spring holding brake relay and dual E-stop unit",
           "subsystem": "Safety"
         }
       ],
@@ -14125,7 +14106,7 @@
           "name": "Resident 1.10 x 0.70 m Gallery Inspection & Cassette Swap Crawler (M2)",
           "context_summary": "Navigates 1.80 m primary and 1.35 m pinch gallery corridors.",
           "drive_variant": "compact_electric_crawler_with_vertical_mast",
-          "capacity_label": "1.10 x 0.70 m (1.3038 m diag), 0.60 m/s gallery speed",
+          "capacity_label": "1.10 x 0.70 m (1.3038 m diag, <=150 kg indoor class), 0.60 m/s gallery speed",
           "footprint_m2": 0.77,
           "height_m": 1.45,
           "cycle_time_s": 120.0,
@@ -14154,7 +14135,7 @@
             0.22
           ],
           "color_hex": "#1e293b",
-          "part_id": "PART-TRACK-MODULE",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
           "subsystem": "Undercarriage",
           "motion_role": "static"
         },
@@ -14173,7 +14154,7 @@
             0.22
           ],
           "color_hex": "#1e293b",
-          "part_id": "PART-TRACK-MODULE",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
           "subsystem": "Undercarriage",
           "motion_role": "static"
         },
@@ -14259,7 +14240,7 @@
         },
         {
           "id": "m2_chassis",
-          "label": "M2 Crawler Steel Chassis",
+          "label": "M2 Crawler Lightweight Frame (TBD)",
           "shape": "box",
           "center_m": [
             0.0,
@@ -14272,13 +14253,13 @@
             0.16
           ],
           "color_hex": "#475569",
-          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "part_id": null,
           "subsystem": "Structure",
           "motion_role": "static"
         },
         {
           "id": "m2_bat",
-          "label": "48 V Dock-Chargeable LFP Pack",
+          "label": "48 V Dock-Chargeable LFP Pack (TBD)",
           "shape": "box",
           "center_m": [
             -0.22,
@@ -14291,7 +14272,7 @@
             0.34
           ],
           "color_hex": "#0ea5e9",
-          "part_id": "PART-BAT-LFP-PACK",
+          "part_id": null,
           "subsystem": "Energy",
           "motion_role": "static"
         },
@@ -14435,7 +14416,7 @@
         },
         {
           "id": "m2_coupler",
-          "label": "Cassette Swap Wrist Coupler",
+          "label": "Cassette Swap Wrist Lock",
           "shape": "box",
           "center_m": [
             0.44,
@@ -14448,7 +14429,7 @@
             0.22
           ],
           "color_hex": "#cbd5e1",
-          "part_id": "PART-QA-COUPLER-PLATE",
+          "part_id": "PART-LATCH-MECH-DROP",
           "subsystem": "ManipulatorMast",
           "motion_role": "arm",
           "motion_delta_m": [

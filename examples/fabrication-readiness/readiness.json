@@ -445,7 +445,7 @@
         "hardware/catalog/equipment-database.json"
       ],
       "source_sha256": {
-        "hardware/catalog/equipment-database.json": "31c0435cb80a813b049af0e39fa0808be0900a0c53c611c0ef1056ef3f0b269c"
+        "hardware/catalog/equipment-database.json": "33857a327799c1432a9f2f1587222a529fda54938d6528febcf1b4928922f2cd"
       },
       "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh"
     }
@@ -678,8 +678,8 @@
     },
     "hardware/catalog/equipment-database.json": {
       "license": "CC-BY-SA-4.0",
-      "sha256": "31c0435cb80a813b049af0e39fa0808be0900a0c53c611c0ef1056ef3f0b269c",
-      "size_bytes": 413170
+      "sha256": "33857a327799c1432a9f2f1587222a529fda54938d6528febcf1b4928922f2cd",
+      "size_bytes": 412880
     },
     "hardware/ctl01/cad/ctl01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

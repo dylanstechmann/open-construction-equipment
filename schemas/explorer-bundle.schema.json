@@ -29,15 +29,33 @@
     "equipment_catalog",
     "showroom_geometries",
     "mpg_mechanics",
-    "acms01_summary",
     "preview_defaults"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "acms01_summary"
+        ]
+      }
+    }
   ],
   "properties": {
     "schema": {
       "const": "open-construction-equipment/explorer-bundle/1"
     },
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "repository": {
       "const": "open-construction-equipment"
@@ -1068,7 +1086,11 @@
         "oce_interfaces_total",
         "oce_interfaces_mapped",
         "oce_interfaces_unmapped",
+        "corpus_pins_matched",
+        "corpus_pins_total",
+        "adr0002_all_clauses_aligned",
         "engineering_contradictions_count",
+        "engineering_contradictions_failed",
         "engineering_contradictions",
         "supply_contradictions_count",
         "supply_contradictions",
@@ -1155,9 +1177,24 @@
           "type": "integer",
           "minimum": 0
         },
+        "corpus_pins_matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "corpus_pins_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "adr0002_all_clauses_aligned": {
+          "type": "boolean"
+        },
         "engineering_contradictions_count": {
           "type": "integer",
           "minimum": 1
+        },
+        "engineering_contradictions_failed": {
+          "type": "integer",
+          "minimum": 0
         },
         "engineering_contradictions": {
           "type": "array",

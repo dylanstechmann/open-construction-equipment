@@ -27,6 +27,7 @@ from .acms_corpus import (
     load_gates,
     load_interfaces,
 )
+from .acms_io import resolve_confined_file
 from .acms_safety_gate import GRAVITY_MPS2, compute_stopping_envelope
 
 VERDICT = "DOES NOT SERVE"
@@ -231,24 +232,9 @@ class OceDesignInputs:
 
 def _resolve_confined_file(resolved_root: Path, rel_path: str) -> Path:
     """Resolve rel_path strictly inside resolved_root, rejecting symlinks and escapes."""
-    root_real = resolved_root.resolve()
-    rel = Path(rel_path)
-    if rel.is_absolute():
-        raise ValueError(f"corpus relative path must not be absolute: {rel_path!r}")
-    curr = resolved_root
-    for part in rel.parts:
-        curr = curr / part
-        if curr.is_symlink():
-            raise OSError(f"refusing to read through symlink: {curr}")
-    candidate = resolved_root / rel
-    target_real = candidate.resolve()
-    if not target_real.is_relative_to(root_real):
-        raise OSError(f"path escapes corpus root: {candidate}")
-    if not candidate.exists():
-        raise FileNotFoundError(f"missing corpus file: {candidate}")
-    if not candidate.is_file():
-        raise OSError(f"expected regular corpus file: {candidate}")
-    return candidate
+    resolved = resolve_confined_file(resolved_root, rel_path, missing_ok=False)
+    assert resolved is not None
+    return resolved
 
 
 def _read_confined_text(resolved_root: Path, rel_path: str) -> str:
@@ -263,15 +249,6 @@ def _opt_float(value: object) -> float | None:
     fval = float(value)
     if not math.isfinite(fval):
         raise ValueError(f"expected finite number, got {value!r}")
-    return fval
-
-
-def _req_float(value: object, label: str = "value") -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"expected numeric {label}, got {type(value).__name__}")
-    fval = float(value)
-    if not math.isfinite(fval):
-        raise ValueError(f"expected finite {label}, got {value!r}")
     return fval
 
 
@@ -604,6 +581,7 @@ def audit_oce_acms_interfaces(root: str | Path | None = None) -> dict[str, objec
     acms_by_id = {row["interface_id"]: row for row in acms_rows}
 
     acms_by_oce_if: dict[str, list[str]] = {iface.interface_id: [] for iface in oce_ifaces}
+    unknown_oce_refs: set[str] = set()
     acms_oce_rows: list[dict[str, object]] = []
     for row in acms_rows:
         blob = " ".join(
@@ -640,10 +618,16 @@ def audit_oce_acms_interfaces(root: str | Path | None = None) -> dict[str, objec
         for if_id in matched_ifs:
             if if_id in acms_by_oce_if:
                 acms_by_oce_if[if_id].append(row["interface_id"])
+            else:
+                unknown_oce_refs.add(if_id)
 
     if030 = acms_by_id.get("ACMS-IF-030")
     if030_defects: list[str] = []
-    if if030 is not None:
+    if if030 is None:
+        if030_defects.append(
+            "ACMS-IF-030 row is missing from ACMS-01 interface-register.csv."
+        )
+    else:
         if if030["safety_security"] == "none":
             if030_defects.append(
                 "safety_security is 'none' despite referencing mechanical coupler (IF-MEC-003/004), 500 kg ROC stability (DI-ROC-001), and zero-energy service port (IF-SRV-001)."
@@ -749,6 +733,7 @@ def audit_oce_acms_interfaces(root: str | Path | None = None) -> dict[str, objec
         "coverage_percent": round(100.0 * len(mapped_ids) / len(oce_ifaces), 2) if oce_ifaces else 0.0,
         "mapped_oce_interfaces": mapped_ids,
         "unmapped_oce_interfaces": unmapped_ids,
+        "unknown_oce_interface_refs": sorted(unknown_oce_refs),
         "acms_rows_referencing_oce": acms_oce_rows,
         "acms_if_030_audit": {
             "row": if030,
@@ -762,6 +747,7 @@ def audit_oce_acms_interfaces(root: str | Path | None = None) -> dict[str, objec
 
 def evaluate_machine_compatibility(
     design_inputs: OceDesignInputs | Mapping[str, object],
+    interface_audit: Mapping[str, object] | None = None,
 ) -> list[dict[str, object]]:
     """Evaluate OCE-CTL-01 and ACMS S4-S5 machines against building geometry and power."""
     by_id = _resolve_design_inputs_by_id(design_inputs)
@@ -777,14 +763,32 @@ def evaluate_machine_compatibility(
     pinch_w_m = float(g["gallery_pinch_width_mm"]) / 1000.0
     primary_w_m = float(g["gallery_primary_width_mm"]) / 1000.0
     ceil_h_m = float(g["gallery_clear_height_mm"]) / 1000.0
+    dock_v = float(g["maint_dock_voltage_v"])
+    drain_max_mm = float(g["drain_manifold_max_mm"])
+    drain_min_mm = float(g["drain_manifold_min_mm"])
 
-    ctl_flags = [
-        f"EXCEEDS_SERVICE_DOOR({door_w_m - ctl_width_m:+.3f}m)",
-        f"EXCEEDS_1.35M_PINCH({pinch_w_m - ctl_width_m:+.3f}m)",
-        "NO_AUX_HYDRAULIC_CIRCUIT(DI-HYD-001)",
-        "VOLTAGE_96V_INCOMPATIBLE_WITH_48V_DOCK",
-        "UNMAPPED_19_OF_22_OCE_INTERFACES",
-    ]
+    ctl_door_margin = round(door_w_m - ctl_width_m, 4)
+    ctl_pinch_margin = round(pinch_w_m - ctl_width_m, 4)
+    ctl_flags: list[str] = []
+    if ctl_door_margin < 0.0:
+        ctl_flags.append(f"EXCEEDS_SERVICE_DOOR({ctl_door_margin:+.3f}m)")
+    if ctl_pinch_margin < 0.0:
+        ctl_flags.append(f"EXCEEDS_1.35M_PINCH({ctl_pinch_margin:+.3f}m)")
+    hyd_param = by_id.get("DI-HYD-001")
+    hyd_blob = (
+        ""
+        if hyd_param is None
+        else f"{hyd_param.name} {hyd_param.value} {hyd_param.qualifier or ''}".lower()
+    )
+    if hyd_param is None or "no auxiliary" in hyd_blob or "two-function" in hyd_blob:
+        ctl_flags.append("NO_AUX_HYDRAULIC_CIRCUIT(DI-HYD-001)")
+    if abs(ctl_batt_v - dock_v) > 1e-6:
+        ctl_flags.append(f"VOLTAGE_{ctl_batt_v:.0f}V_INCOMPATIBLE_WITH_{dock_v:.0f}V_DOCK")
+    if interface_audit is not None:
+        unmapped_if = int(interface_audit.get("unmapped_count", 0))
+        total_if = int(interface_audit.get("oce_interface_count", 0))
+        if unmapped_if > 0:
+            ctl_flags.append(f"UNMAPPED_{unmapped_if}_OF_{total_if}_OCE_INTERFACES")
     results: list[dict[str, object]] = [
         {
             "id": "OCE-CTL-01",
@@ -803,16 +807,17 @@ def evaluate_machine_compatibility(
             "energy_kwh": ctl_batt_kwh,
             "energy_spec": f"{ctl_batt_v:.0f} V / {ctl_batt_kwh:.0f} kWh LFP (2x15 kW traction + 10 kW hyd)",
             "indoor_required": False,
-            "door_clearance_margin_m": round(door_w_m - ctl_width_m, 4),
-            "pinch_clearance_margin_m": round(pinch_w_m - ctl_width_m, 4),
+            "door_clearance_margin_m": ctl_door_margin,
+            "pinch_clearance_margin_m": ctl_pinch_margin,
             "primary_turn_margin_m": None,
             "ceiling_clearance_margin_m": None,
             "compatibility_flags": ctl_flags,
             "source": OCE_DESIGN_INPUTS_REL,
             "notes": (
-                "Width 1.50 m exceeds 1.20 m service door (-0.30 m) and 1.35 m pinch (-0.15 m); "
-                "strictly exterior/pre-enclosure. Two-function lift/tilt hydraulics (DI-HYD-001) has no "
-                "auxiliary circuit; 96 V / 30 kWh LFP incompatible with 48 V 10 A maintenance docks."
+                f"Width {ctl_width_m:.2f} m vs {door_w_m:.2f} m service door ({ctl_door_margin:+.2f} m) and "
+                f"{pinch_w_m:.2f} m pinch ({ctl_pinch_margin:+.2f} m); strictly exterior/pre-enclosure. "
+                f"Two-function lift/tilt hydraulics (DI-HYD-001) has no auxiliary circuit; "
+                f"{ctl_batt_v:.0f} V / {ctl_batt_kwh:.0f} kWh LFP vs {dock_v:.0f} V 10 A maintenance docks."
             ),
         }
     ]
@@ -822,6 +827,7 @@ def evaluate_machine_compatibility(
         width_m = _opt_float(machine["width_m"])
         height_m = _opt_float(machine["height_m"])
         speed_mps = _opt_float(machine["speed_mps"])
+        payload_kg = _opt_float(machine["payload_kg"])
         diag_m = round(math.hypot(length_m, width_m), 4) if (length_m is not None and width_m is not None) else None
         door_margin = round(door_w_m - width_m, 4) if width_m is not None else None
         pinch_margin = round(pinch_w_m - width_m, 4) if width_m is not None else None
@@ -837,12 +843,20 @@ def evaluate_machine_compatibility(
                 flags.append(f"EXCEEDS_1.80M_TURN_NODE({turn_margin:+.3f}m)")
             if ceil_margin is not None and ceil_margin <= 0:
                 flags.append(f"ZERO_OR_NEGATIVE_CEILING_MARGIN({ceil_margin:+.3f}m)")
-        if machine["id"] == "DD04-MC-02":
-            flags.append("EXCEEDS_CTL01_ROC_AND_ENERGY(+400kg,+15kWh)")
-        if machine["id"] == "DD06-FLT-002":
-            flags.append("ARM_8KG_BELOW_20KG_MODULE(-12kg)")
-        if machine["id"] == "DD06-FLT-006":
-            flags.append("DN100_EXCEEDS_40_75MM_DRAIN_MANIFOLD(-25mm_to_-60mm)")
+        if machine["id"] == "DD04-MC-02" and payload_kg is not None:
+            roc_delta = payload_kg - ctl_roc_kg
+            energy_delta = 45.0 - ctl_batt_kwh
+            if roc_delta > 0.0 or energy_delta > 0.0:
+                flags.append(f"EXCEEDS_CTL01_ROC_AND_ENERGY({roc_delta:+.0f}kg,{energy_delta:+.0f}kWh)")
+        if machine["id"] == "DD06-FLT-002" and payload_kg is not None and payload_kg < 20.0:
+            flags.append(f"ARM_{payload_kg:.0f}KG_BELOW_20KG_MODULE({payload_kg - 20.0:+.0f}kg)")
+        if machine["id"] == "DD06-FLT-006" and width_m is not None:
+            dia_mm = width_m * 1000.0
+            if dia_mm > drain_max_mm:
+                flags.append(
+                    f"DN{dia_mm:.0f}_EXCEEDS_{drain_min_mm:.0f}_{drain_max_mm:.0f}MM_DRAIN_MANIFOLD"
+                    f"({drain_max_mm - dia_mm:+.0f}mm_to_{drain_min_mm - dia_mm:+.0f}mm)"
+                )
         results.append(
             {
                 "id": machine["id"],
@@ -934,14 +948,15 @@ def detect_engineering_contradictions(
     grade = float(g["odd_max_grade_fraction"])
     t_resp = float(g["t4_max_response_s"])
     d_clear = float(g["t4_usable_clearance_m"])
+    omitted_above_t4 = sum(1 for _, v in omitted_speeds if v > t4_max_tested_mps)
     c02_checks: list[dict[str, object]] = [
         {
             "metric": "Omitted faster site speeds above T4 max (1.20 m/s)",
-            "actual": sum(1 for _, v in omitted_speeds if v > t4_max_tested_mps),
+            "actual": omitted_above_t4,
             "limit": 0,
-            "margin": -sum(1 for _, v in omitted_speeds if v > t4_max_tested_mps),
+            "margin": -omitted_above_t4,
             "unit": "vehicle speeds",
-            "pass": False,
+            "pass": omitted_above_t4 == 0,
         }
     ]
     req_by_label: dict[str, tuple[float | None, float | None]] = {}
@@ -957,7 +972,8 @@ def detect_engineering_contradictions(
         req_a_val = _opt_float(stop_env["required_brake_decel_mps2"])
         req_mu_val = _opt_float(stop_env["required_friction_mu"])
         req_by_label[label] = (req_a_val, req_mu_val)
-        if req_a_val is None or req_mu_val is None:
+        achievable = req_a_val is not None and req_mu_val is not None
+        if not achievable:
             c02_checks.append(
                 {
                     "metric": f"{label} @ 15% downhill req. decel (for 1.20 m stop)",
@@ -965,10 +981,11 @@ def detect_engineering_contradictions(
                     "limit": 3.0,
                     "margin": None,
                     "unit": "m/s^2 (reaction distance >= usable clearance)",
-                    "pass": False,
+                    "pass": achievable,
                 }
             )
         else:
+            assert req_a_val is not None and req_mu_val is not None
             c02_checks.append(
                 {
                     "metric": f"{label} @ 15% downhill req. decel (for 1.20 m stop)",
@@ -1062,7 +1079,7 @@ def detect_engineering_contradictions(
         "oce_refs": ["IF-MEC-007"],
         "acms_refs": ["ACMS-IF-015", "DD02-CT-02", "DD02-CT-06", "DD06-ACC-001", "P-1 T2"],
         "quantitative_checks": [
-            {"metric": "Tallest cartridge (DD02-CT-02/CT-06) vs gallery clear height", "actual": tallest_cartridge_mm, "limit": gallery_clear_h_mm, "margin": gallery_clear_h_mm - tallest_cartridge_mm, "unit": "mm", "pass": False},
+            {"metric": "Tallest cartridge (DD02-CT-02/CT-06) vs gallery clear height", "actual": tallest_cartridge_mm, "limit": gallery_clear_h_mm, "margin": gallery_clear_h_mm - tallest_cartridge_mm, "unit": "mm", "pass": tallest_cartridge_mm < gallery_clear_h_mm},
             {"metric": "Bay opening (cell + 25 mm) vs gallery clear height", "actual": bay_opening_h_mm, "limit": gallery_clear_h_mm, "margin": gallery_clear_h_mm - bay_opening_h_mm, "unit": "mm", "pass": bay_opening_h_mm <= gallery_clear_h_mm},
             {"metric": "Bay opening + min overhead hoist stack (150 mm) vs gallery height", "actual": bay_opening_h_mm + hoist_stack_low_mm, "limit": gallery_clear_h_mm, "margin": gallery_clear_h_mm - (bay_opening_h_mm + hoist_stack_low_mm), "unit": "mm", "pass": (bay_opening_h_mm + hoist_stack_low_mm) <= gallery_clear_h_mm},
             {"metric": "Bay opening + max overhead hoist stack (350 mm) vs gallery height", "actual": bay_opening_h_mm + hoist_stack_high_mm, "limit": gallery_clear_h_mm, "margin": gallery_clear_h_mm - (bay_opening_h_mm + hoist_stack_high_mm), "unit": "mm", "pass": (bay_opening_h_mm + hoist_stack_high_mm) <= gallery_clear_h_mm},
@@ -1173,9 +1190,9 @@ def detect_engineering_contradictions(
         "oce_refs": [],
         "acms_refs": ["ACC-006", "architecture-v1 s6", "architecture-v1 s9", "M2"],
         "quantitative_checks": [
-            {"metric": "M2 diagonal (1.10 x 0.70 m) vs ACC-006 1.20 m turn circle", "actual": round(m2_diag_m, 4), "limit": acc006_turn_m, "margin": round(acc006_turn_m - m2_diag_m, 4), "unit": "m", "pass": False},
-            {"metric": "ACC-006 1.20 m turn vs v1 normative 1.80 m turn node", "actual": acc006_turn_m, "limit": 1.80, "margin": round(acc006_turn_m - 1.80, 4), "unit": "m", "pass": False},
-            {"metric": "ACC-006 0.90 m route vs M2 straight width (0.70 m) + pinch std (1.35 m)", "actual": acc006_route_m, "limit": 1.35, "margin": round(acc006_route_m - 1.35, 4), "unit": "m", "pass": False},
+            {"metric": "M2 diagonal (1.10 x 0.70 m) vs ACC-006 1.20 m turn circle", "actual": round(m2_diag_m, 4), "limit": acc006_turn_m, "margin": round(acc006_turn_m - m2_diag_m, 4), "unit": "m", "pass": m2_diag_m <= acc006_turn_m},
+            {"metric": "ACC-006 1.20 m turn vs v1 normative 1.80 m turn node", "actual": acc006_turn_m, "limit": primary_w_m, "margin": round(acc006_turn_m - primary_w_m, 4), "unit": "m", "pass": acc006_turn_m >= primary_w_m},
+            {"metric": "ACC-006 0.90 m route vs M2 straight width (0.70 m) + pinch std (1.35 m)", "actual": acc006_route_m, "limit": pinch_w_mm / 1000.0, "margin": round(acc006_route_m - pinch_w_mm / 1000.0, 4), "unit": "m", "pass": acc006_route_m >= pinch_w_mm / 1000.0},
             {
                 "metric": "Swept inner arc radius R_in at R_c=1.20 m vs orthogonal 0.90 m inner corner",
                 "actual": round(r_in, 4),
@@ -1247,7 +1264,7 @@ def detect_engineering_contradictions(
             {"metric": "Pipe crawler min diameter (100 mm) vs drain manifold max (75 mm)", "actual": flt006_min_mm, "limit": drain_max_mm, "margin": drain_max_mm - flt006_min_mm, "unit": "mm", "pass": flt006_min_mm <= drain_max_mm},
             {"metric": "Pipe crawler min diameter (100 mm) vs drain dry-break (40 mm)", "actual": flt006_min_mm, "limit": drain_min_mm, "margin": drain_min_mm - flt006_min_mm, "unit": "mm", "pass": flt006_min_mm <= drain_min_mm},
             {"metric": "S4B machine classes lacking dimensional envelopes (MC-12..MC-14)", "actual": tbd_s4b_count, "limit": 0, "margin": -tbd_s4b_count, "unit": "machine classes", "pass": tbd_s4b_count == 0},
-            {"metric": "DD05-MOD-012 battery module (55 kg) vs v1 20 kg module limit", "actual": 55.0, "limit": 20.0, "margin": -35.0, "unit": "kg", "pass": False},
+            {"metric": "DD05-MOD-012 battery module (55 kg) vs v1 20 kg module limit", "actual": 55.0, "limit": routine_module_kg, "margin": routine_module_kg - 55.0, "unit": "kg", "pass": 55.0 <= routine_module_kg},
         ],
         "summary": (
             "Three cross-stage hardware inconsistencies remain unresolved: (1) DD06-FLT-006 pipe crawler "
@@ -1470,7 +1487,7 @@ def run_pillar1_analysis(root: str | Path | None = None) -> dict[str, object]:
     adr0002_check = verify_adr0002_alignment(resolved, di)
     ia = audit_oce_acms_interfaces(resolved)
     pin_check = verify_corpus_pins_live(resolved)
-    compat = evaluate_machine_compatibility(di)
+    compat = evaluate_machine_compatibility(di, ia)
     contradictions = detect_engineering_contradictions(resolved, di, ia)
     sensitivity = compute_tbd_parametric_sensitivity(di)
 

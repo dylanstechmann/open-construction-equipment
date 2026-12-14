@@ -10,12 +10,10 @@ import math
 from pathlib import Path
 import re
 import struct
-import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 from open_construction_equipment import acms_room as room
 from open_construction_equipment.acms_workcell import SCENARIOS as WORKCELL_SCENARIOS

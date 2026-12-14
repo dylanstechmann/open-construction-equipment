@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -12,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import xml.etree.ElementTree as ET
 
@@ -20,24 +22,28 @@ sys.path.insert(0, str(ROOT / "src"))
 _PRINT_LOCK = threading.Lock()
 _MAX_WORKERS = min(8, os.cpu_count() or 1)
 _SLOW_TEST_MODULES = (
+    "tests.test_acms_corpus_tooling",
+    "tests.test_acms_oce_engineering",
+    "tests.test_acms_workcell",
+    "tests.test_acms_supply_equipment",
+    "tests.test_acms_documents",
+    "tests.test_explorer",
     "tests.test_bom_validation",
     "tests.test_cli",
     "tests.test_fabrication_readiness",
     "tests.test_settlement_multisite",
     "tests.test_settlement_006",
     "tests.test_settlement_007",
-    "tests.test_acms_corpus_tooling",
-    "tests.test_acms_documents",
-    "tests.test_acms_oce_engineering",
-    "tests.test_acms_supply_equipment",
 )
 
 
-def _child_env() -> dict[str, str]:
+def _child_env(extra_env: dict[str, str] | None = None) -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(ROOT / "src"), env.get("PYTHONPATH"))))
     if sys.dont_write_bytecode:
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+    if extra_env:
+        env.update(extra_env)
     return env
 
 
@@ -46,9 +52,23 @@ def _log(*parts: object) -> None:
         print(*parts, flush=True)
 
 
-def run(command: list[str], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
+def run(
+    command: list[str],
+    *,
+    capture: bool = False,
+    extra_env: dict[str, str] | None = None,
+    timeout: int = 120,
+) -> subprocess.CompletedProcess[str]:
     _log("+", " ".join(command))
-    return subprocess.run(command, cwd=ROOT, env=_child_env(), text=True, capture_output=capture, check=False)
+    return subprocess.run(
+        command,
+        cwd=ROOT,
+        env=_child_env(extra_env),
+        text=True,
+        capture_output=capture,
+        check=False,
+        timeout=timeout,
+    )
 
 
 def require(result: subprocess.CompletedProcess[str], label: str) -> str:
@@ -102,15 +122,15 @@ def run_twice_and_compare(
 
 
 def run_json_twice(command: list[str], label: str) -> str:
-    """Run a stdout-only JSON command twice and compare exact encoded bytes."""
+    """Run a stdout-only JSON command under PYTHONHASHSEED=0 and 42 and compare exact bytes."""
     outputs = []
-    for suffix in ("a", "b"):
-        stdout = require(run(command, capture=True), f"{label} {suffix}")
+    for seed in ("0", "42"):
+        stdout = require(run(command, capture=True, extra_env={"PYTHONHASHSEED": seed}), f"{label} hashseed={seed}")
         json.loads(stdout)
         outputs.append(stdout.encode("utf-8"))
     if outputs[0] != outputs[1]:
-        raise RuntimeError(f"deterministic {label} stdout JSON differs")
-    _log(f"Deterministic {label} stdout JSON: byte-identical")
+        raise RuntimeError(f"deterministic {label} stdout JSON differs between PYTHONHASHSEED=0 and 42")
+    _log(f"Deterministic {label} stdout JSON (PYTHONHASHSEED=0 vs 42): byte-identical")
     return outputs[0].decode("utf-8")
 
 
@@ -132,7 +152,7 @@ def run_python_tests() -> None:
     def run_module(module: str) -> tuple[str, subprocess.CompletedProcess[str]]:
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", module, "-v"],
-            cwd=ROOT, env=_child_env(), text=True, capture_output=True, check=False,
+            cwd=ROOT, env=_child_env(), text=True, capture_output=True, check=False, timeout=180,
         )
         return module, proc
 
@@ -301,19 +321,47 @@ def main() -> int:
         explorer_json_stdout = explorer_future.result()
         portfolio_json_stdout = portfolio_future.result()
         acms_check_stdout = acms_check_future.result()
-        acms_eng_future.result()
-        acms_work_future.result()
-        acms_supply_future.result()
+        acms_eng_stdout = acms_eng_future.result()
+        acms_work_stdout = acms_work_future.result()
+        acms_supply_stdout = acms_supply_future.result()
         dual_results = {label: future.result() for label, future in dual_futures.items()}
     validation_doc = json.loads(validation)
     print(json.dumps(validation_doc, indent=2, sort_keys=True))
     if (validation_doc.get("explorerArtifactsChecked") != 1
             or validation_doc.get("portfolioSummaryChecked") != 1
-            or validation_doc.get("acmsCorpusChecked") != 1):
-        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, or ACMS corpus")
+            or validation_doc.get("acmsCorpusChecked") != 1
+            or validation_doc.get("acmsStudiosChecked") != 3):
+        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus, or all 3 ACMS studios")
     acms_check_doc = json.loads(acms_check_stdout)
     if not acms_check_doc.get("ok") or acms_check_doc.get("gates_signed") != 0:
         raise RuntimeError(f"acms-check failed or unexpected signed gate count: {acms_check_doc}")
+    acms_eng_doc = json.loads(acms_eng_stdout)
+    if (acms_eng_doc.get("verdict") != "DOES NOT SERVE"
+            or acms_eng_doc.get("gates_signed") != 0
+            or not acms_eng_doc.get("pillar_1", {}).get("corpus_pin_verification", {}).get("all_matched")
+            or not acms_eng_doc.get("adr0002_alignment", {}).get("all_clauses_aligned")
+            or not acms_eng_doc.get("pillar_2", {}).get("t4_fault_injection_suite", {}).get("all_fail_closed")
+            or not acms_eng_doc.get("pillar_3", {}).get("all_scenarios_passed")
+            or not acms_eng_doc.get("mpg01_summary", {}).get("available")
+            or not acms_eng_doc.get("catalog_summary", {}).get("available")):
+        raise RuntimeError("acms-engineering --check --json failed invariant checks")
+    acms_work_doc = json.loads(acms_work_stdout)
+    if (acms_work_doc.get("status") != "DOES NOT SERVE"
+            or acms_work_doc.get("gates_signed") != 0
+            or acms_work_doc.get("gates_unsigned") != acms_work_doc.get("gate_count")
+            or len(acms_work_doc.get("room", {})) != 5
+            or len(acms_work_doc.get("workcell", {})) != 9):
+        raise RuntimeError("acms-workcell --check --json failed invariant checks")
+    acms_supply_doc = json.loads(acms_supply_stdout)
+    sup_v5 = acms_supply_doc.get("visual_5_bootstrap_graph", {})
+    if (acms_supply_doc.get("verdict") != "DOES NOT SERVE"
+            or acms_supply_doc.get("gates_signed") != 0
+            or acms_supply_doc.get("gates_unsigned") != acms_supply_doc.get("gates_total")
+            or sup_v5.get("covered_tool_count") != sup_v5.get("tooling_count")
+            or sup_v5.get("covered_part_count") != sup_v5.get("shared_part_count")
+            or not sup_v5.get("safety_py_present")
+            or not sup_v5.get("command_gate_hpp_present")):
+        raise RuntimeError("acms-supply --check --json failed invariant checks")
     committed_explorer_bundle = (ROOT / "docs/data/explorer-bundle.json").read_bytes()
     committed_explorer_html = (ROOT / "docs/index.html").read_bytes()
     committed_portfolio_receipt = (ROOT / "docs/data/portfolio-summary.json").read_bytes()
@@ -323,14 +371,12 @@ def main() -> int:
     receipt_sha = hashlib.sha256(committed_portfolio_receipt).hexdigest().encode("ascii")
     if receipt_sha in committed_explorer_bundle or receipt_sha in committed_explorer_html:
         raise RuntimeError("acyclic pin violation: portfolio-summary hash appeared inside explorer artifacts")
-    import base64 as _base64
-    import tempfile as _tempfile
 
     html_pages = (
-        ("docs/index.html", ROOT / "docs/index.html"),
-        ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html"),
-        ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html"),
-        ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html"),
+        ("docs/index.html", ROOT / "docs/index.html", 4),
+        ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html", 5),
+        ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html", 3),
+        ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html", 0),
     )
     node_exe = shutil.which("node")
     dom_harness_js = r"""
@@ -465,13 +511,18 @@ function makeEl(tag, ns) {
 }
 // Pre-populate elements from HTML tags with id= or role="tab" or data-* attributes
 const htmlNoTemplate = htmlText.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, "");
-const tagRe = /(<\/select>|<(div|span|p|a|button|select|option|input|output|label|section|table|tbody|thead|svg|canvas|template|script|h1|h2|h3|ol|ul|dl|dd|dt)\b([^>]*)>)/gi;
+const tagRe = /(<\/select>|<\/ol>|<(div|span|p|a|button|select|option|input|output|label|section|table|tbody|thead|svg|canvas|template|script|h1|h2|h3|ol|ul|li|dl|dd|dt)\b([^>]*)>)/gi;
 let m;
 let currentSelect = null;
-const scriptTagData = Object.create(null);
+let currentOl = null;
 while ((m = tagRe.exec(htmlNoTemplate)) !== null) {
-  if (m[1].toLowerCase() === "</select>") {
+  const lowFull = m[1].toLowerCase();
+  if (lowFull === "</select>") {
     currentSelect = null;
+    continue;
+  }
+  if (lowFull === "</ol>") {
+    currentOl = null;
     continue;
   }
   const tag = m[2].toLowerCase();
@@ -485,6 +536,10 @@ while ((m = tagRe.exec(htmlNoTemplate)) !== null) {
   }
   if (tag === "select") {
     currentSelect = elNode;
+  } else if (tag === "ol") {
+    currentOl = elNode;
+  } else if (tag === "li" && currentOl) {
+    currentOl.appendChild(elNode);
   } else if (tag === "option" && currentSelect) {
     const rest = htmlNoTemplate.slice(tagRe.lastIndex);
     const closeIdx = rest.search(/<\/option>/i);
@@ -573,87 +628,70 @@ for (const svg of svgs) {
   };
   walk(svg);
 }
-const allTxt = allElements.map((e) => e.textContent || "").join("\n");
-if (/\b(NaN|undefined|Infinity)\b/.test(allTxt)) {
-  throw new Error("Rendered DOM contains NaN/undefined/Infinity");
+for (const el of allElements) {
+  const txt = String(el.textContent || "");
+  if (/\b(NaN|undefined|Infinity)\b/.test(txt)) {
+    const snippet = txt.replace(/\s+/g, " ").trim().slice(0, 140);
+    throw new Error("Rendered DOM contains NaN/undefined/Infinity on <" + el.tagName + (el.id ? "#" + el.id : "") + ">: " + snippet);
+  }
 }
-process.stdout.write(JSON.stringify({ svgCount: svgs.length }));
+const sourcePathsEl = byId["source-paths"];
+process.stdout.write(JSON.stringify({
+  svgCount: svgs.length,
+  sourcePathsCount: sourcePathsEl ? sourcePathsEl.children.length : 0,
+}));
 """
-    for page_rel, page_path in html_pages:
-        page_text = page_path.read_text(encoding="ascii")
-        if not page_text.isascii():
-            raise RuntimeError(f"{page_rel} is not pure ASCII")
-        if 'href="../' in page_text or 'src="../' in page_text:
-            raise RuntimeError(f"{page_rel} contains disallowed '../' relative URL")
-        scrubbed_urls = page_text if page_rel == "docs/index.html" else page_text.replace("http://www.w3.org/2000/svg", "")
-        if re.search(r"https?://|//cdn\.|<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=|@import\s+url", scrubbed_urls, re.I):
-            raise RuntimeError(f"{page_rel} contains prohibited external URL or resource tag")
-        if re.search(r"/home/|/workspace/|/Users/|[A-Za-z]:\\Users\\|file://", page_text, re.I):
-            raise RuntimeError(f"{page_rel} contains prohibited host path")
-        if "@media print" not in page_text:
-            raise RuntimeError(f"{page_rel} missing @media print CSS rules")
-        if "<noscript>" not in page_text:
-            raise RuntimeError(f"{page_rel} missing <noscript> fallback")
-        csp_match = re.search(r"script-src 'sha256-([A-Za-z0-9+/=]+)'", page_text)
-        if not csp_match:
-            raise RuntimeError(f"{page_rel} missing script-src sha256 CSP policy")
-        scripts = re.findall(r"<script(?:\s+[^>]*)?>(.*?)</script>", page_text, re.S)
-        if not scripts:
-            raise RuntimeError(f"{page_rel} missing <script> block")
-        exec_js = scripts[-1]
-        expected_sha = _base64.b64encode(hashlib.sha256(exec_js.encode("ascii")).digest()).decode("ascii")
-        if expected_sha != csp_match.group(1):
-            raise RuntimeError(f"{page_rel} script CSP SHA-256 mismatch: {expected_sha} != {csp_match.group(1)}")
-        if node_exe is not None:
-            with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="ascii", delete=True) as js_file:
-                js_file.write(exec_js)
-                js_file.flush()
-                require(run(["node", "--check", js_file.name], capture=True), f"{page_rel} inline JS node --check")
-            with _tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=True) as dom_file:
-                dom_file.write(dom_harness_js)
-                dom_file.flush()
-                dom_out = require(run(["node", dom_file.name, str(page_path)], capture=True), f"{page_rel} DOM/SVG audit")
+    with tempfile.TemporaryDirectory(prefix="oce-html-audit-") as audit_dir:
+        audit_root = Path(audit_dir)
+        dom_script_path = audit_root / "dom_harness.js"
+        dom_script_path.write_text(dom_harness_js, encoding="utf-8")
+        for idx, (page_rel, page_path, min_svgs) in enumerate(html_pages):
+            page_text = page_path.read_text(encoding="ascii")
+            if not page_text.isascii():
+                raise RuntimeError(f"{page_rel} is not pure ASCII")
+            if 'href="../' in page_text or 'src="../' in page_text:
+                raise RuntimeError(f"{page_rel} contains disallowed '../' relative URL")
+            scrubbed_urls = page_text if page_rel == "docs/index.html" else page_text.replace("http://www.w3.org/2000/svg", "")
+            if re.search(r"https?://|//cdn\.|<script\b[^>]*\bsrc=|<link\b[^>]*\bhref=|@import\s+url", scrubbed_urls, re.I):
+                raise RuntimeError(f"{page_rel} contains prohibited external URL or resource tag")
+            if re.search(r"/home/|/workspace/|/Users/|[A-Za-z]:\\Users\\|file://", page_text, re.I):
+                raise RuntimeError(f"{page_rel} contains prohibited host path")
+            if "@media print" not in page_text:
+                raise RuntimeError(f"{page_rel} missing @media print CSS rules")
+            if "<noscript>" not in page_text:
+                raise RuntimeError(f"{page_rel} missing <noscript> fallback")
+            csp_match = re.search(r"script-src 'sha256-([A-Za-z0-9+/=]+)'", page_text)
+            if not csp_match:
+                raise RuntimeError(f"{page_rel} missing script-src sha256 CSP policy")
+            scripts = re.findall(r"<script(?:\s+[^>]*)?>(.*?)</script>", page_text, re.S)
+            if not scripts:
+                raise RuntimeError(f"{page_rel} missing <script> block")
+            exec_js = scripts[-1]
+            expected_sha = base64.b64encode(hashlib.sha256(exec_js.encode("ascii")).digest()).decode("ascii")
+            if expected_sha != csp_match.group(1):
+                raise RuntimeError(f"{page_rel} script CSP SHA-256 mismatch: {expected_sha} != {csp_match.group(1)}")
+            if node_exe is not None:
+                js_path = audit_root / f"page_{idx}.js"
+                js_path.write_text(exec_js, encoding="ascii")
+                require(run([node_exe, "--check", str(js_path)], capture=True), f"{page_rel} inline JS node --check")
+                dom_out = require(run([node_exe, str(dom_script_path), str(page_path)], capture=True), f"{page_rel} DOM/SVG audit")
                 dom_res = json.loads(dom_out)
-                if dom_res.get("svgCount", 0) < 0:
-                    raise RuntimeError(f"{page_rel} DOM/SVG audit returned invalid svgCount")
-    _log(
-        "Verified all 4 HTML pages (pure ASCII, zero ../, zero external URLs/host paths, "
-        "@media print, <noscript>, SHA-256 CSP, node --check & DOM/SVG audit)"
-    )
-
-    with _tempfile.TemporaryDirectory(prefix="oce-hashseed-") as hs_dir:
-        hs_root = Path(hs_dir)
-        def _run_with_hashseed(seed: str, args: list[str]) -> None:
-            env = _child_env()
-            env["PYTHONHASHSEED"] = seed
-            proc = subprocess.run([*cli_base, *args], cwd=ROOT, env=env, text=True, capture_output=True, check=False)
-            if proc.returncode != 0:
-                raise RuntimeError(f"PYTHONHASHSEED={seed} {' '.join(args)} failed: {proc.stderr}")
-
-        with ThreadPoolExecutor(max_workers=min(5, _MAX_WORKERS)) as hs_exec:
-            futs = []
-            for seed in ("0", "42"):
-                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["build-explorer", "--out", str(hs_root / f"exp-{seed}")]))
-                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["portfolio-summary", "--out", str(hs_root / f"ps-{seed}.json")]))
-                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-engineering", "--out", str(hs_root / f"eng-{seed}.html")]))
-                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-supply", "--out", str(hs_root / f"sup-{seed}.html")]))
-                futs.append(hs_exec.submit(_run_with_hashseed, seed, ["acms-workcell", "--out", str(hs_root / f"wc-{seed}.html")]))
-            for fut in futs:
-                fut.result()
-
-        for rel in ("index.html", ".nojekyll", "data/explorer-bundle.json", "data/portfolio-summary.json"):
-            b0 = (hs_root / "exp-0" / rel).read_bytes()
-            b42 = (hs_root / "exp-42" / rel).read_bytes()
-            if b0 != b42 or b0 != (ROOT / "docs" / rel).read_bytes():
-                raise RuntimeError(f"PYTHONHASHSEED determinism mismatch for build-explorer {rel}")
-        if (hs_root / "ps-0.json").read_bytes() != (hs_root / "ps-42.json").read_bytes():
-            raise RuntimeError("PYTHONHASHSEED determinism mismatch for portfolio-summary")
-        for stem in ("eng", "sup", "wc"):
-            b0 = (hs_root / f"{stem}-0.html").read_bytes()
-            b42 = (hs_root / f"{stem}-42.html").read_bytes()
-            if b0 != b42:
-                raise RuntimeError(f"PYTHONHASHSEED determinism mismatch for {stem}")
-    _log("Verified PYTHONHASHSEED=0 vs 42 byte-exact parity across build-explorer, portfolio-summary, acms-engineering, acms-supply, acms-workcell")
+                if dom_res.get("svgCount", -1) < min_svgs:
+                    raise RuntimeError(
+                        f"{page_rel} DOM/SVG audit returned svgCount={dom_res.get('svgCount')}, expected >= {min_svgs}"
+                    )
+                if page_rel == "docs/acms-workcell.html" and dom_res.get("sourcePathsCount", 0) <= 0:
+                    raise RuntimeError("docs/acms-workcell.html DOM audit found empty #source-paths")
+    if node_exe is not None:
+        _log(
+            "Verified all 4 HTML pages (pure ASCII, zero ../, zero external URLs/host paths, "
+            "@media print, <noscript>, SHA-256 CSP, node --check & DOM/SVG audit)"
+        )
+    else:
+        _log(
+            "Verified all 4 HTML pages statically (pure ASCII, zero ../, zero external URLs/host paths, "
+            "@media print, <noscript>, SHA-256 CSP); NOTE: node not found on PATH so JS syntax & DOM/SVG audits did not run"
+        )
     demo_payloads = dual_results["demo"]
     demo_report = json.loads(demo_payloads[0])
     if demo_report["status"] != "succeeded":
@@ -1220,7 +1258,7 @@ process.stdout.write(JSON.stringify({ svgCount: svgs.length }));
     _log("Deterministic catalog, catalog --kit, AN-MPG-001A (+ alias), and 15-artifact showroom/CAM export: byte-identical & verified")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
-    require(run([sys.executable, "tools/wheel_smoke.py"]), "offline wheel smoke")
+    require(run([sys.executable, "tools/wheel_smoke.py"], timeout=240), "offline wheel smoke")
     print(static_openscad_check())
     print("ALL CHECKS PASSED — SIMULATION ONLY; no physical validation performed.")
     return 0

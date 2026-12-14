@@ -15,20 +15,26 @@ import argparse
 import base64
 import csv
 import hashlib
-import html
 import json
-import os
 from pathlib import Path
 import re
 import sys
-import tempfile
 
-from .acms_alignment import VERDICT, run_pillar1_analysis, verify_adr0002_alignment
+from .acms_alignment import VERDICT, run_pillar1_analysis
 from .acms_corpus import (
     ConfigError,
     CorpusError,
     discover_root,
     load_gates,
+)
+from .acms_io import (
+    atomic_write_bytes,
+    docs_href,
+    escape_ascii_html,
+    html_mismatch_detail,
+    resolve_confined_file,
+    safe_inline_json,
+    validate_html_out_path,
 )
 from .acms_pinch_coordination import run_pillar3_analysis
 from .acms_safety_gate import run_pillar2_analysis
@@ -57,32 +63,24 @@ _MPG01_LOADCASE_REL = "hardware/mpg01/mechanical/load-case-register.csv"
 _MPG01_IF_RE = re.compile(r"\|\s*(IF-MPG-[A-Z]+-\d{3})\s*\|")
 
 
-def _confined_regular_file(root: Path, rel_path: str) -> Path | None:
-    rel = Path(rel_path)
-    if rel.is_absolute():
-        raise ValueError(f"relative path must not be absolute: {rel_path!r}")
-    root_real = root.resolve()
-    curr = root
-    for part in rel.parts:
-        curr = curr / part
-        if curr.is_symlink():
-            raise OSError(f"refusing to read through symlink: {curr}")
-    candidate = root / rel
-    if not candidate.exists():
-        return None
-    if not candidate.resolve().is_relative_to(root_real):
-        raise OSError(f"path escapes repository root: {candidate}")
-    if not candidate.is_file():
-        raise OSError(f"expected regular file: {candidate}")
-    return candidate
-
-
 def _load_mpg01_summary(root: Path) -> dict[str, object]:
-    di_path = _confined_regular_file(root, _MPG01_DESIGN_INPUTS_REL)
+    missing_files: list[str] = []
+    di_path = resolve_confined_file(root, _MPG01_DESIGN_INPUTS_REL, missing_ok=True)
     if di_path is None:
+        missing_files.append(_MPG01_DESIGN_INPUTS_REL)
+        for rel in (
+            _MPG01_ICD_REL,
+            _MPG01_SYSTEM_REL,
+            _MPG01_HAZARD_REL,
+            _MPG01_SAFETY_REL,
+            _MPG01_LOADCASE_REL,
+        ):
+            if resolve_confined_file(root, rel, missing_ok=True) is None:
+                missing_files.append(rel)
         return {
             "source_dir": "hardware/mpg01",
             "available": False,
+            "missing_files": missing_files,
             "platform": "OCE-MPG-01",
             "parameter_count": 0,
             "status_counts": {"target": 0, "assumption": 0, "TBD": 0},
@@ -119,14 +117,17 @@ def _load_mpg01_summary(root: Path) -> dict[str, object]:
                 "status": st,
             }
 
-    icd_path = _confined_regular_file(root, _MPG01_ICD_REL)
+    icd_path = resolve_confined_file(root, _MPG01_ICD_REL, missing_ok=True)
     interface_ids: list[str] = []
     if icd_path is not None:
         interface_ids = sorted(set(_MPG01_IF_RE.findall(icd_path.read_text(encoding="utf-8"))))
+    else:
+        missing_files.append(_MPG01_ICD_REL)
 
     def _csv_count(rel: str) -> int:
-        p = _confined_regular_file(root, rel)
+        p = resolve_confined_file(root, rel, missing_ok=True)
         if p is None:
+            missing_files.append(rel)
             return 0
         with p.open(newline="", encoding="utf-8") as handle:
             return sum(1 for _ in csv.DictReader(handle, strict=True))
@@ -134,6 +135,7 @@ def _load_mpg01_summary(root: Path) -> dict[str, object]:
     return {
         "source_dir": "hardware/mpg01",
         "available": True,
+        "missing_files": missing_files,
         "platform": str(di_raw.get("platform", "OCE-MPG-01")),
         "release_status": str(di_raw.get("releaseStatus", "concept-only-not-ready-to-build-or-operate")),
         "parameter_count": len(params),
@@ -149,7 +151,7 @@ def _load_mpg01_summary(root: Path) -> dict[str, object]:
 
 
 def _load_catalog_summary(root: Path) -> dict[str, object]:
-    db_path = _confined_regular_file(root, CATALOG_DATABASE_REL)
+    db_path = resolve_confined_file(root, CATALOG_DATABASE_REL, missing_ok=True)
     if db_path is None:
         return {
             "catalog_path": CATALOG_DATABASE_REL,
@@ -217,7 +219,7 @@ def build_engineering_bundle(root: str | Path | None = None) -> dict[str, object
     p1 = run_pillar1_analysis(resolved)
     p2 = run_pillar2_analysis(oce_inputs=p1["oce_design_inputs"])
     p3 = run_pillar3_analysis()
-    adr0002 = verify_adr0002_alignment(resolved)
+    adr0002 = p1["adr0002_clause_alignment"]
     mpg01_summary = _load_mpg01_summary(resolved)
     catalog_summary = _load_catalog_summary(resolved)
     return {
@@ -225,6 +227,7 @@ def build_engineering_bundle(root: str | Path | None = None) -> dict[str, object
         "project": "Open Construction Equipment <-> ACMS-01 (OCE-CTL-01)",
         "verdict": VERDICT,
         "gates_signed": gate_counts.get("signed", 0),
+        "gates_unsigned": gate_counts.get("unsigned", 0),
         "gates_total": len(gates),
         "bunker_habitable": False,
         "evidence_grades_present": ["C cited", "D asserted"],
@@ -251,31 +254,11 @@ def bundle_to_json(bundle: dict[str, object]) -> str:
 
 
 def _esc(text: object) -> str:
-    raw = (
-        str(text)
-        .replace("\u2194", "<->")
-        .replace("\u2192", "->")
-        .replace("\u2190", "<-")
-        .replace("\u2014", "-")
-        .replace("\u2013", "-")
-        .replace("\u00b7", "|")
-        .replace("\u00d7", "x")
-        .replace("\u00b0", " deg")
-        .replace("\u2264", "<=")
-        .replace("\u2265", ">=")
-    )
-    return html.escape(raw, quote=True)
+    return escape_ascii_html(text)
 
 
 def _safe_inline_json(bundle: dict[str, object]) -> str:
-    raw = json.dumps(
-        bundle,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=True,
-        allow_nan=False,
-    )
-    return raw.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return safe_inline_json(bundle)
 
 
 def _trim_bundle_for_html(bundle: dict[str, object]) -> dict[str, object]:
@@ -734,7 +717,7 @@ details.data-details summary {
   font: 700 0.86rem/1.4 var(--mono);
   padding: 0.25rem 0;
 }
-.mono { font-family: var(--mono); font-size: 0.84rem; overflow-wrap: anywhere; }
+.mono, code { font-family: var(--mono); font-size: 0.84rem; overflow-wrap: anywhere; }
 .note {
   padding: 0.75rem 0.9rem;
   border-inline-start: 3px solid var(--slate);
@@ -751,7 +734,7 @@ footer {
 }
 footer a { color: var(--slate); }
 @media print {
-  .skip, .tablist, .controls, .js-only-viz, script, noscript { display: none !important; }
+  .skip, .tablist, .controls, script, noscript { display: none !important; }
   [role="tabpanel"], [role="tabpanel"][hidden] {
     display: block !important;
     content-visibility: visible !important;
@@ -1178,6 +1161,12 @@ SCRIPT = r"""
         }));
         var overTag = res.respExceeded ? ' (>' + maxRespMs + 'ms)' : '';
         var txt = (res.stop === null ? 'RUNAWAY' : res.stop.toFixed(2) + ' m' + (res.stop > maxDist ? '+' : '')) + overTag;
+        var haloW = Math.max(40, txt.length * 6.4 + 6);
+        svg.appendChild(svgEl('rect', {
+          x: (padL + bw + 3).toFixed(1), y: cy + 2,
+          width: haloW.toFixed(1), height: 14, rx: 2,
+          fill: '#fffdf8'
+        }));
         svg.appendChild(svgEl('text', {
           x: (padL + bw + 6).toFixed(1), y: cy + 13,
           'font-size': 10, 'font-family': 'monospace',
@@ -1362,9 +1351,9 @@ SCRIPT = r"""
         stroke: '#9b3a24', 'stroke-width': 1, 'stroke-dasharray': '4 3', 'stroke-opacity': '0.6'
       }));
       svg.appendChild(svgEl('text', {
-        x: px((pin.x_min_m + pin.x_max_m) / 2), y: py(3.62), 'text-anchor': 'middle',
-        'font-size': 9.5, 'font-family': 'monospace', fill: '#9b3a24', 'font-weight': 'bold'
-      }, '450 mm bay+shutter -> 1.35 m pinch (NO TURNS)'));
+        x: px((pin.x_min_m + pin.x_max_m) / 2), y: py(3.58), 'text-anchor': 'middle',
+        'font-size': 8.5, 'font-family': 'monospace', fill: '#9b3a24', 'font-weight': 'bold'
+      }, '1.35 m pinch (NO TURNS)'));
 
       // Node labels & 1.80 m turn node markers (non-overlapping dedicated slots)
       nodes.forEach(function (n) {
@@ -1566,7 +1555,7 @@ CSP_POLICY = (
 
 
 def _href(root_relative: str, resolved_root: Path, base: Path) -> str:
-    return Path(os.path.relpath(resolved_root / root_relative, base)).as_posix()
+    return docs_href(root_relative, resolved_root, base)
 
 
 def render_engineering_html(
@@ -1608,6 +1597,60 @@ def render_engineering_html(
     p3_total = int(p3["scenario_count"])
     gates_signed = int(bundle["gates_signed"])
     gates_total = int(bundle["gates_total"])
+    gates_unsigned = int(bundle.get("gates_unsigned", max(0, gates_total - gates_signed)))
+    if gates_signed:
+        gate_banner_html = (
+            f"{_esc(gates_signed)} of {_esc(gates_total)} ACMS gates signed; "
+            f"{_esc(gates_unsigned)} <strong>unsigned</strong>."
+        )
+    else:
+        gate_banner_html = (
+            f"All {_esc(gates_total)} ACMS gates are <strong>unsigned</strong> "
+            f"({_esc(gates_signed)} / {_esc(gates_total)} signed)."
+        )
+
+    # Static fallback summary for Section 1.3 (TBD parametric sweeps)
+    sens = p1["tbd_parametric_sensitivity"]
+    sens_brk = sens["braking_deceleration_sweep"]
+    sens_stab = sens["downhill_tipping_stability_sweep"]
+    sens_hyd = sens["hydraulic_pressure_flow_sweep"]
+    sens_thm = sens["thermal_endurance_sweep"]
+    brk_v_min = min(float(r["odd_speed_cap_15pct_mps"]) for r in sens_brk)
+    brk_v_max = max(float(r["odd_speed_cap_15pct_mps"]) for r in sens_brk)
+    stab_s_min = min(float(r["static_tipping_factor"]) for r in sens_stab)
+    stab_s_max = max(float(r["static_tipping_factor"]) for r in sens_stab)
+    stab_d_min = min(float(r["dynamic_braking_tipping_factor_at_3mps2"]) for r in sens_stab)
+    stab_d_max = max(float(r["dynamic_braking_tipping_factor_at_3mps2"]) for r in sens_stab)
+    hyd_f_min = min(float(r["max_flow_lpm"]) for r in sens_hyd)
+    hyd_f_max = max(float(r["max_flow_lpm"]) for r in sens_hyd)
+    thm_h_min = min(float(r["estimated_runtime_h"]) for r in sens_thm)
+    thm_h_max = max(float(r["estimated_runtime_h"]) for r in sens_thm)
+    sens_summary_rows_html = (
+        "<tr>"
+        '<th scope="row">DI-BRK-001 (TBD)</th>'
+        f"<td>Braking decel {sens_brk[0]['brake_decel_mps2']} - {sens_brk[-1]['brake_decel_mps2']} m/s^2 (15% grade, 100 ms)</td>"
+        f'<td class="mono">ODD v_max: {brk_v_min:.2f} - {brk_v_max:.2f} m/s</td>'
+        "<td>1.20 m/s T4 ceiling; 2.22 m/s manual target</td>"
+        "</tr>"
+        "<tr>"
+        '<th scope="row">DI-STR-001 / DI-ROC-001 (TBD)</th>'
+        f"<td>27-case 15% downhill stability sweep (L, z_cg, overhang d)</td>"
+        f'<td class="mono">Static SF: {stab_s_min:.2f}x - {stab_s_max:.2f}x; Dyn @ 3 m/s^2: {stab_d_min:.2f}x - {stab_d_max:.2f}x</td>'
+        "<td>&gt;= 2.00x min static; &gt;= 2.86x ISO CTL 35%</td>"
+        "</tr>"
+        "<tr>"
+        '<th scope="row">DI-HYD-002 (TBD)</th>'
+        f"<td>Relief pressure {sens_hyd[0]['relief_pressure_mpa']} - {sens_hyd[-1]['relief_pressure_mpa']} MPa @ 10 kW</td>"
+        f'<td class="mono">Max flow: {hyd_f_min:.2f} - {hyd_f_max:.2f} L/min</td>'
+        "<td>No auxiliary hydraulic circuit (DI-HYD-001)</td>"
+        "</tr>"
+        "<tr>"
+        '<th scope="row">DI-THM-001 (TBD)</th>'
+        f"<td>Duty {int(round(float(sens_thm[0]['duty_fraction_of_40kw']) * 100))}% - {int(round(float(sens_thm[-1]['duty_fraction_of_40kw']) * 100))}% of 40 kW on 30 kWh pack</td>"
+        f'<td class="mono">Runtime: {thm_h_min:.2f} - {thm_h_max:.2f} h/charge</td>'
+        "<td>1.0 h block min; 2.0 h target per charge</td>"
+        "</tr>"
+    )
 
     unmapped_cls = "bad" if unmapped_count > 0 else "ok"
     contra_cls = "bad" if c_failed > 0 else "ok"
@@ -1853,10 +1896,23 @@ def render_engineering_html(
     first_t10_max = max(0, len(p3["scenarios"][0]["frames"]) - 1) if p3["scenarios"] else 0
     adr0002 = bundle.get("adr0002_alignment", {})
     adr_ok = bool(adr0002.get("all_clauses_aligned") or adr0002.get("all_clauses_present"))
+    adr_failed_clauses = [
+        f"{item.get('id', '?')}:{key}"
+        for item in adr0002.get("clauses", [])
+        if isinstance(item, dict)
+        for key, val in item.items()
+        if key != "id" and not val
+    ]
     adr_pill = (
         '<span class="pill pill-ok">ADR-0002 verified</span>'
         if adr_ok
         else '<span class="pill pill-fail">ADR-0002 drift</span>'
+    )
+    adr_detail_html = (
+        "(<code>DI-SAF-001</code> &amp; <code>DI-SOF-001</code> verified against "
+        "<code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>)"
+        if adr_ok
+        else f'(failed ADR-0002 clauses: <code>{_esc(", ".join(adr_failed_clauses) or "unverified")}</code>)'
     )
     mpg01_summary = bundle.get("mpg01_summary", {})
     mpg_avail = bool(mpg01_summary.get("available"))
@@ -1984,9 +2040,9 @@ def render_engineering_html(
 <main id="main-content">
   <div class="banner" role="note">
     <strong>Concept-only | AI-authored research simulation. Compliance Verdict: {_esc(bundle["verdict"])}.</strong>
-    All {_esc(gates_total)} ACMS gates are <strong>unsigned</strong> ({_esc(gates_signed)} / {_esc(gates_total)} signed).
+    {gate_banner_html}
     <code>BUNKER-01</code> remains <strong>non-habitable</strong>. Live OCE boundary check: {adr_pill}
-    (<code>DI-SAF-001</code> &amp; <code>DI-SOF-001</code> verified against <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>).
+    {adr_detail_html}.
     Corpus pin check: {pin_pill}.{missing_clauses_txt}
     A green simulation is not physical validation or release authority.
   </div>
@@ -2071,6 +2127,15 @@ def render_engineering_html(
       <div class="viz-box js-only-viz">
         <svg id="tbd-sweep-svg" role="img" aria-label="Parametric sensitivity chart for TBD OCE parameters"></svg>
         <p id="tbd-sweep-note" class="mono" aria-live="polite"></p>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="cap-tbd-sens" class="table-wrapper">
+        <table>
+          <caption id="cap-tbd-sens">Static parametric sensitivity ranges over TBD OCE-CTL-01 design inputs (simulated)</caption>
+          <thead>
+            <tr><th scope="col">TBD Input</th><th scope="col">Sweep Domain</th><th scope="col">Simulated Range</th><th scope="col">Reference Threshold</th></tr>
+          </thead>
+          <tbody>{sens_summary_rows_html}</tbody>
+        </table>
       </div>
 
       <h3>1.4 Audited OCE Design Inputs &amp; Machine Compatibility Tables</h3>
@@ -2219,7 +2284,7 @@ def render_engineering_html(
 </main>
 
 <footer>
-  Generated deterministically offline by <code>python3 -m open_construction_equipment acms-engineering</code>.
+  Generated deterministically offline by <code>PYTHONPATH=src python3 -m open_construction_equipment acms-engineering</code>.
   License: CC-BY-SA-4.0 / Apache-2.0 / CERN-OHL-S-2.0 (repository files <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>LICENSES/</code>).
   Live OCE inputs: <code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>, <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>, and <code>hardware/catalog/equipment-database.json</code> ({_esc(catalog_count)} equipment types, {_esc(catalog_apps)} applications, {_esc(catalog_parts)} shared parts).
   Companion report: <a href="{companion_href}">acms-oce-engineering.md</a>.
@@ -2233,96 +2298,6 @@ def render_engineering_html(
 </body>
 </html>
 """
-
-
-def _atomic_write_bytes(target: Path, payload: bytes) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".m2m-oce-", suffix=".tmp", dir=str(target.parent))
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.chmod(tmp_path, 0o644)
-        os.replace(tmp_path, target)
-    except BaseException:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
-
-
-def _has_symlink_component(anchor: Path, target: Path) -> Path | None:
-    rel = target.relative_to(anchor)
-    curr = anchor
-    for part in rel.parts:
-        curr = curr / part
-        if curr.is_symlink():
-            return curr
-    return None
-
-
-def _validate_html_out_path(
-    out_path: Path,
-    root: Path | None = None,
-    *,
-    raw_out: str | None = None,
-) -> str | None:
-    if out_path.is_symlink():
-        return f"ERROR: refusing to use symlink output path: {out_path}"
-    if out_path.exists() and not out_path.is_file():
-        return f"ERROR: output path is not a regular file: {out_path}"
-
-    if root is not None:
-        resolved_root = root.resolve()
-        parent_resolved = out_path.parent.resolve()
-        if out_path.is_relative_to(root):
-            sym = _has_symlink_component(root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        if out_path.is_relative_to(resolved_root):
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        if raw_out is not None and not Path(raw_out).is_absolute():
-            if not parent_resolved.is_relative_to(resolved_root):
-                return f"ERROR: relative --out path escapes corpus root: {out_path}"
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        elif parent_resolved.is_relative_to(resolved_root):
-            sym = _has_symlink_component(resolved_root, out_path)
-            if sym is not None:
-                return f"ERROR: refusing to traverse symlink directory: {sym}"
-        else:
-            tmp_dir = Path(tempfile.gettempdir())
-            tmp_root = tmp_dir.resolve()
-            if out_path.is_relative_to(tmp_dir):
-                sym = _has_symlink_component(tmp_dir, out_path)
-                if sym is not None:
-                    return f"ERROR: refusing to traverse symlink directory: {sym}"
-            elif parent_resolved.is_relative_to(tmp_root):
-                try:
-                    sym = _has_symlink_component(tmp_root, out_path)
-                except ValueError:
-                    sym = next(
-                        (anc for anc in [out_path.parent, *out_path.parent.parents] if anc.is_symlink()),
-                        None,
-                    )
-                if sym is not None:
-                    return f"ERROR: refusing to traverse symlink directory: {sym}"
-            else:
-                for anc in [out_path.parent, *out_path.parent.parents]:
-                    if anc.is_symlink():
-                        return f"ERROR: refusing to traverse symlink directory: {anc}"
-    else:
-        for anc in [out_path.parent, *out_path.parent.parents]:
-            if anc.is_symlink():
-                return f"ERROR: refusing to traverse symlink directory: {anc}"
-
-    return None
 
 
 def engineering_html_path(root: str | Path | None = None, out: str | Path | None = None) -> Path:
@@ -2342,7 +2317,12 @@ def write_engineering_html(
     resolved = discover_root(root)
     out_path = engineering_html_path(resolved, out)
     raw_out = None if out is None else str(out)
-    path_err = _validate_html_out_path(out_path, root=resolved, raw_out=raw_out)
+    path_err = validate_html_out_path(
+        out_path,
+        root=resolved,
+        raw_out=raw_out,
+        confine_relative_to_root=out is not None and not Path(out).is_absolute(),
+    )
     if path_err is not None:
         raise ValueError(path_err)
     data = build_engineering_bundle(resolved) if bundle is None else bundle
@@ -2350,7 +2330,7 @@ def write_engineering_html(
     if not rendered_text.isascii():
         raise ValueError("rendered acms-engineering HTML must be pure ASCII")
     payload = rendered_text.encode("ascii")
-    _atomic_write_bytes(out_path, payload)
+    atomic_write_bytes(out_path, payload, root=resolved, prefix=".oce-acms-eng-")
     return out_path, len(payload), data
 
 
@@ -2363,21 +2343,31 @@ def check_engineering_html(
     resolved = discover_root(root)
     out_path = engineering_html_path(resolved, out)
     raw_out = None if out is None else str(out)
-    path_err = _validate_html_out_path(out_path, root=resolved, raw_out=raw_out)
+    path_err = validate_html_out_path(
+        out_path,
+        root=resolved,
+        raw_out=raw_out,
+        confine_relative_to_root=out is not None and not Path(out).is_absolute(),
+    )
     if path_err is not None:
         return False, out_path, path_err
+    try:
+        out_path.lstat()
+    except FileNotFoundError:
+        return False, out_path, f"missing HTML output: {out_path}"
+    except OSError as exc:
+        return False, out_path, f"cannot stat HTML output: {out_path}: {exc}"
+    try:
+        actual = out_path.read_bytes()
+    except OSError as exc:
+        return False, out_path, f"cannot read HTML output: {out_path}: {exc}"
     data = build_engineering_bundle(resolved) if bundle is None else bundle
     rendered_text = render_engineering_html(data, root=resolved, out=out_path)
     if not rendered_text.isascii():
         return False, out_path, "rendered acms-engineering HTML is not pure ASCII"
     rendered = rendered_text.encode("ascii")
-    if not out_path.exists():
-        return False, out_path, f"missing HTML output: {out_path}"
-    if not out_path.is_file():
-        return False, out_path, f"output path is not a regular file: {out_path}"
-    actual = out_path.read_bytes()
     if actual != rendered:
-        return False, out_path, f"HTML byte mismatch at {out_path}"
+        return False, out_path, html_mismatch_detail(out_path, actual, rendered)
     return True, out_path, f"html output is byte-identical: {out_path}"
 
 
@@ -2387,19 +2377,25 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Exit codes:\n"
-            "  0  Success (or --check-html byte-identical)\n"
-            "  1  --check-html missing or byte mismatch\n"
+            "  0  Success (or --check/--check-html byte-identical)\n"
+            "  1  --check/--check-html missing or byte mismatch\n"
             "  2  Usage, corpus config, or output path validation error\n\n"
             "Examples:\n"
-            "  python3 -m open_construction_equipment acms-engineering\n"
-            "  python3 -m open_construction_equipment acms-engineering --check\n"
-            "  python3 -m open_construction_equipment acms-engineering --json"
+            "  PYTHONPATH=src python3 -m open_construction_equipment acms-engineering\n"
+            "  PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --check\n"
+            "  PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --json"
         ),
     )
     parser.add_argument("--root", default=None, help="Optional corpus root path.")
     parser.add_argument("--json", action="store_true", help="Print canonical JSON engineering bundle.")
     parser.add_argument("--write-html", action="store_true", help="Write docs/acms-engineering.html.")
-    parser.add_argument("--check-html", action="store_true", help="Verify docs/acms-engineering.html byte identity.")
+    parser.add_argument(
+        "--check-html",
+        "--check",
+        dest="check_html",
+        action="store_true",
+        help="Verify docs/acms-engineering.html byte identity.",
+    )
     parser.add_argument(
         "--out",
         default=None,
@@ -2415,15 +2411,25 @@ def main(argv: list[str] | None = None) -> int:
         root = discover_root(args.root)
         if args.out is not None:
             raw_path = Path(args.out)
-            out_path = raw_path if raw_path.is_absolute() else root / raw_path
+            out_path = raw_path if raw_path.is_absolute() else Path.cwd() / raw_path
         else:
             out_path = root / HTML_REL
 
         if args.write_html or args.check_html:
-            path_err = _validate_html_out_path(out_path, root=root, raw_out=args.out)
+            path_err = validate_html_out_path(out_path, root=root)
             if path_err is not None:
-                print(path_err, file=sys.stderr)
+                print(f"ERROR: {path_err}", file=sys.stderr)
                 return 2
+        if args.check_html and not args.write_html:
+            try:
+                out_path.lstat()
+            except FileNotFoundError:
+                print(
+                    f"ERROR: missing HTML output: {out_path}\n"
+                    "Regenerate with: PYTHONPATH=src python3 -m open_construction_equipment acms-engineering",
+                    file=sys.stderr,
+                )
+                return 1
 
         bundle = build_engineering_bundle(root)
         p1 = bundle["pillar_1"]
@@ -2435,41 +2441,33 @@ def main(argv: list[str] | None = None) -> int:
                 f"missing_clauses={pin_check.get('missing_clauses', [])}",
                 file=sys.stderr,
             )
+        adr_check = bundle.get("adr0002_alignment", {})
+        if not adr_check.get("all_clauses_aligned"):
+            print("WARNING: ADR-0002 clause alignment drift detected", file=sys.stderr)
 
         if args.json:
             sys.stdout.write(bundle_to_json(bundle))
 
         rendered: bytes | None = None
         if args.write_html or args.check_html:
-            rendered = render_engineering_html(bundle, root=root, out=out_path).encode("utf-8")
+            rendered_text = render_engineering_html(bundle, root=root, out=out_path)
+            if not rendered_text.isascii():
+                raise ValueError("rendered acms-engineering HTML must be pure ASCII")
+            rendered = rendered_text.encode("ascii")
 
         if args.write_html:
             assert rendered is not None
-            _atomic_write_bytes(out_path, rendered)
+            atomic_write_bytes(out_path, rendered, root=root, prefix=".oce-acms-eng-")
             if not args.json:
                 print(f"wrote {len(rendered)} bytes to {out_path}")
 
         if args.check_html:
             assert rendered is not None
-            if not out_path.exists():
-                print(
-                    f"ERROR: missing HTML output: {out_path}\n"
-                    "Regenerate with: python3 -m open_construction_equipment acms-engineering",
-                    file=sys.stderr,
-                )
-                return 1
-            if not out_path.is_file():
-                print(f"ERROR: output path is not a regular file: {out_path}", file=sys.stderr)
-                return 2
             actual = out_path.read_bytes()
             if actual != rendered:
-                limit = min(len(actual), len(rendered))
-                diff_idx = next((i for i in range(limit) if actual[i] != rendered[i]), limit)
                 print(
-                    f"ERROR: HTML byte mismatch at {out_path} "
-                    f"(actual={len(actual)} bytes, expected={len(rendered)} bytes, "
-                    f"first diff at byte {diff_idx}).\n"
-                    "Regenerate with: python3 -m open_construction_equipment acms-engineering",
+                    f"ERROR: {html_mismatch_detail(out_path, actual, rendered)}.\n"
+                    "Regenerate with: PYTHONPATH=src python3 -m open_construction_equipment acms-engineering",
                     file=sys.stderr,
                 )
                 return 1
@@ -2479,6 +2477,9 @@ def main(argv: list[str] | None = None) -> int:
         if not (args.json or args.write_html or args.check_html):
             p2 = bundle["pillar_2"]
             p3 = bundle["pillar_3"]
+            t4_suite = p2["t4_fault_injection_suite"]
+            t4_passed = sum(1 for sc in t4_suite["scenarios"] if sc.get("fail_closed_verified"))
+            t10_passed = sum(1 for sc in p3["scenarios"] if sc.get("pass"))
             print(f"verdict: {bundle['verdict']} ({bundle['gates_signed']}/{bundle['gates_total']} gates signed)")
             print(
                 "pillar 1: OCE IF-* mapped="
@@ -2491,12 +2492,12 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 "pillar 2: SF1 states="
                 f"{p2['sf1_contract']['state_count']}, reasons={p2['sf1_contract']['reason_code_count']}; "
-                f"T4 fault scenarios fail-closed={p2['t4_fault_injection_suite']['all_fail_closed']} "
-                f"({p2['t4_fault_injection_suite']['scenario_count']} scenarios)"
+                f"T4 fault scenarios fail-closed={t4_suite['all_fail_closed']} "
+                f"({t4_passed}/{t4_suite['scenario_count']} scenarios)"
             )
             print(
                 "pillar 3: T10 scenarios passed="
-                f"{p3['all_scenarios_passed']} ({p3['scenario_count']} scenarios); "
+                f"{p3['all_scenarios_passed']} ({t10_passed}/{p3['scenario_count']} scenarios); "
                 f"M2 exact diagonal={p3['geometry']['m2_exact_diagonal_m']:.4f} m"
             )
     except (ConfigError, CorpusError, OSError, ValueError) as exc:

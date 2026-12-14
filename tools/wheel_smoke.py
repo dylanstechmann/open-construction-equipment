@@ -58,7 +58,7 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
 
 def _run_raw(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     print("+", " ".join(map(str, command)), flush=True)
-    return subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False)
+    return subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=120)
 
 
 def _run(command: list[str], *, cwd: Path, env: dict[str, str] | None = None) -> str:
@@ -112,6 +112,11 @@ def check_wheel_archive(wheel: Path, repo_root: Path = ROOT) -> None:
         docs_members = sorted(name for name in names if "/docs/" in name or name.startswith("docs/"))
         if docs_members:
             raise RuntimeError(f"wheel must contain 0 docs/ entries, found: {', '.join(docs_members)}")
+        acms_members = sorted(
+            name for name in names if "/projects/acms01/" in name or name.startswith("projects/acms01/")
+        )
+        if acms_members:
+            raise RuntimeError(f"wheel must contain 0 projects/acms01/ entries, found: {', '.join(acms_members)}")
         license_dirs = {
             name.split(".dist-info/licenses/")[0] + ".dist-info/licenses"
             for name in names
@@ -154,6 +159,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation["explorerArtifactsChecked"] != 0
             or validation["portfolioSummaryChecked"] != 0
             or validation["acmsCorpusChecked"] != 0
+            or validation["acmsStudiosChecked"] != 0
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
             or validation["errors"]):

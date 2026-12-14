@@ -1150,7 +1150,15 @@ process.stdout.write(JSON.stringify({
             self.assertEqual(pin["sha256"], hashlib.sha256(raw).hexdigest(), f"sha256 mismatch for {rel}")
 
         # Safety and packaging invariants.
+        self.assertEqual(receipt["schema_version"], "1.0.0")
         self.assertEqual(receipt["package_version"], "0.5.0")
+        bundle_doc = json.loads(bundle_bytes.decode("ascii"))
+        self.assertEqual(bundle_doc["schema_version"], "1.1.0")
+        acms_sum = bundle_doc["acms01_summary"]
+        self.assertEqual(acms_sum["corpus_pins_matched"], acms_sum["corpus_pins_total"])
+        self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
+        self.assertIs(acms_sum["adr0002_all_clauses_aligned"], True)
+        self.assertEqual(acms_sum["engineering_contradictions_failed"], 10)
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
         self.assertEqual(receipt["tracked_openscad_source_count"], 8)
@@ -1214,9 +1222,42 @@ process.stdout.write(JSON.stringify({
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
         doc = json.loads((ROOT / EXPLORER_BUNDLE_REL).read_text(encoding="ascii"))
+        self.assertEqual(doc["schema_version"], "1.1.0")
         validator.validate(doc)
 
-        # Negative cases: unknown key, physical validation true, resolved gate, non-null Tier-2 mass.
+        # Backward compatibility: a checkpoint 1.0.0 bundle without acms01_summary remains valid.
+        compat_v100 = copy.deepcopy(doc)
+        compat_v100["schema_version"] = "1.0.0"
+        del compat_v100["acms01_summary"]
+        validator.validate(compat_v100)
+
+        # Negative cases: unknown key, physical validation true, resolved gate, non-null Tier-2 mass,
+        # and acms01_summary schema mutations.
+        bad_v110_no_acms = copy.deepcopy(doc)
+        del bad_v110_no_acms["acms01_summary"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v110_no_acms)
+
+        bad_acms_extra = copy.deepcopy(doc)
+        bad_acms_extra["acms01_summary"]["unexpectedKey"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_extra)
+
+        bad_acms_hab = copy.deepcopy(doc)
+        bad_acms_hab["acms01_summary"]["bunker_habitable"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_hab)
+
+        bad_acms_gates = copy.deepcopy(doc)
+        bad_acms_gates["acms01_summary"]["gates_signed"] = -1
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_gates)
+
+        bad_acms_pins = copy.deepcopy(doc)
+        bad_acms_pins["acms01_summary"]["corpus_pins_matched"] = "13"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_pins)
+
         bad_extra = copy.deepcopy(doc)
         bad_extra["unexpectedKey"] = True
         with self.assertRaises(jsonschema.ValidationError):

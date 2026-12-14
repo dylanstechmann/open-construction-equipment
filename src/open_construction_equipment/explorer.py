@@ -27,6 +27,7 @@ from typing import Any
 
 from .acms_alignment import run_pillar1_analysis
 from .acms_corpus import load_gates, load_interfaces, load_matrix
+from .acms_io import check_anchored_parent_symlinks
 from .acms_supply_equipment import build_supply_equipment_bundle
 from .bunker import (
     load_bunker_input,
@@ -67,7 +68,9 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-SCHEMA_VERSION = "1.0.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.1.0"
+PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
 
 EXPLORER_BUNDLE_REL = "docs/data/explorer-bundle.json"
@@ -224,7 +227,12 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         mpg_mech = calculate_mpg_mechanics(load_mpg_mechanics_input(root / MPG_INPUT_REL))
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
-        acms01_summary = _build_acms01_summary(root)
+        acms01_summary = _build_acms01_summary(
+            root,
+            equipment_database=eq_db,
+            equipment_catalog_report=eq_report,
+            bunker_fleet=bunker_registers.fleet,
+        )
 
     return {
         "analyses": analyses,
@@ -242,16 +250,30 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
     }
 
 
-def _build_acms01_summary(root: Path) -> dict[str, Any]:
+def _build_acms01_summary(
+    root: Path,
+    *,
+    equipment_database: dict[str, Any] | None = None,
+    equipment_catalog_report: dict[str, Any] | None = None,
+    bunker_fleet: Any = None,
+) -> dict[str, Any]:
     """Build compact, trace-free ACMS-01 system, supply & fleet summary."""
 
     gates, gate_counts = load_gates(root)
-    _, matrix_counts, matrix_verdict = load_matrix(root)
+    _, matrix_counts, _ = load_matrix(root)
     interfaces = load_interfaces(root)
     p1 = run_pillar1_analysis(root)
-    supply_bundle = build_supply_equipment_bundle(root)
+    supply_bundle = build_supply_equipment_bundle(
+        root,
+        equipment_database=equipment_database,
+        equipment_catalog_report=equipment_catalog_report,
+        bunker_fleet=bunker_fleet,
+    )
 
     ia = p1["interface_coverage_audit"]
+    pin_check = p1["corpus_pin_verification"]
+    adr0002 = p1["adr0002_clause_alignment"]
+    c_sum = p1["contradiction_summary"]
     eng_contras = [
         {
             "id": str(item["id"]),
@@ -293,7 +315,11 @@ def _build_acms01_summary(root: Path) -> dict[str, Any]:
         "oce_interfaces_total": int(ia["oce_interface_count"]),
         "oce_interfaces_mapped": int(ia["mapped_count"]),
         "oce_interfaces_unmapped": int(ia["unmapped_count"]),
+        "corpus_pins_matched": int(pin_check["matched_pins"]),
+        "corpus_pins_total": int(pin_check["total_pins"]),
+        "adr0002_all_clauses_aligned": bool(adr0002["all_clauses_aligned"]),
         "engineering_contradictions_count": len(eng_contras),
+        "engineering_contradictions_failed": int(c_sum["failed"]),
         "engineering_contradictions": eng_contras,
         "supply_contradictions_count": len(sup_contras),
         "supply_contradictions": sup_contras,
@@ -581,7 +607,7 @@ def build_explorer_bundle(
 
     bundle: dict[str, Any] = {
         "schema": EXPLORER_BUNDLE_SCHEMA,
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": EXPLORER_BUNDLE_SCHEMA_VERSION,
         "repository": "open-construction-equipment",
         "package_version": meta["package_version"],
         "status": STATUS_ID,
@@ -2446,7 +2472,7 @@ def _showroom_and_catalog_js() -> str:
             SHOWROOM_STATE.cam = {
               yaw: 0.65,
               pitch: 0.50,
-              dist: clampDist(b.radius * 1.95),
+              dist: clampDist(b.radius * 2.25),
               target: [b.cx, b.cy, Math.max(1.1, b.cz * 0.7)]
             };
           } else {
@@ -2804,9 +2830,14 @@ def _showroom_and_catalog_js() -> str:
           });
 
           lastDrawList = drawList;
+          var activeBounds = getActiveBounds();
+          var collectiveHalf = Math.max(
+            16,
+            Math.ceil((Math.max(activeBounds.dx, activeBounds.dy) * 0.65) / 2) * 2
+          );
           return {
             cssW: cssW, cssH: cssH, eye: eye, fwd: fwd, rgt: rgt, cup: cup, fovScale: fovScale, project: project,
-            gridHalf: SHOWROOM_STATE.mode === "collective" ? 16 : 6,
+            gridHalf: SHOWROOM_STATE.mode === "collective" ? collectiveHalf : 6,
             gridStep: SHOWROOM_STATE.mode === "collective" ? 2 : 1,
             pads: pads, drawList: drawList, clearanceBoxes: clearanceBoxes, dimensionBoxes: dimensionBoxes,
             selectedDraw: selectedDraw, labelAnchors: labelAnchors, showWireframe: SHOWROOM_STATE.showWireframe
@@ -4532,12 +4563,27 @@ def _print_and_studio_css() -> str:
     .acms-studio-link:hover {
       filter: brightness(1.08);
     }
+    .card h4 {
+      margin: 0 0 0.45rem;
+      font-size: 0.98rem;
+      line-height: 1.3;
+    }
+    #content-acms tbody th.mono {
+      white-space: nowrap;
+    }
+    @media (min-width: 720px) {
+      .tablist {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
     @media print {
       .skip-link, .tablist, .sr-toolbar, .sr-chip-bar, .sr-cam-bar, .sr-export-bar, .slider-group, .btn, script, noscript {
         display: none !important;
       }
       [role="tabpanel"], [role="tabpanel"][hidden] {
         display: block !important;
+        content-visibility: visible !important;
       }
       body { background: #fff; color: #000; font-size: 10pt; }
       header { border-bottom: 1px solid #888; padding: 0.5rem 0; }
@@ -4546,6 +4592,11 @@ def _print_and_studio_css() -> str:
       .table-wrap { max-block-size: none; overflow: visible; }
       thead th { position: static; }
       a { color: inherit; text-decoration: none; }
+      .acms-studio-link {
+        background: transparent;
+        color: #000;
+        border: 1px solid #000;
+      }
     }
 """
 
@@ -4559,19 +4610,21 @@ def _acms_tab_js() -> str:
         }
         root.appendChild(el("h2", { textContent: "ACMS-01 System, Supply & Fleet (Concept-Only Integration)" }));
         root.appendChild(el("div", { className: "banner", role: "note" }, [
-          el("strong", { textContent: "DOES NOT SERVE | " + acms.gates_signed + "/" + acms.gates_total + " ACMS GATES SIGNED: " }),
+          el("strong", { textContent: acms.verdict + " | " + acms.gates_signed + "/" + acms.gates_total + " ACMS GATES SIGNED: " }),
           document.createTextNode(
             "AI-assisted research baseline (evidence grades C cited / D asserted only; BUNKER-01 non-habitable; " +
             acms.usgs_archetype_banner + "). Compliance matrix: " +
             acms.matrix_counts["MET"] + " MET / " + acms.matrix_counts["PARTLY"] + " PARTLY / " +
-            acms.matrix_counts["NOT MET"] + " NOT MET (" + acms.matrix_rows_total + " rows)."
+            acms.matrix_counts["NOT MET"] + " NOT MET (" + acms.matrix_rows_total + " rows). Corpus pins: " +
+            acms.corpus_pins_matched + "/" + acms.corpus_pins_total +
+            "; ADR-0002 aligned: " + (acms.adr0002_all_clauses_aligned ? "true" : "DRIFT") + "."
           )
         ]));
 
         var kpis = [
           ["ACMS Compliance Verdict", acms.verdict + " (" + acms.matrix_counts["MET"] + " MET / " + acms.matrix_counts["PARTLY"] + " PARTLY / " + acms.matrix_counts["NOT MET"] + " NOT MET)"],
           ["ACMS Gates Signed", String(acms.gates_signed) + " / " + acms.gates_total + " (" + acms.gates_unsigned + " unsigned)"],
-          ["Engineering Contradictions", String(acms.engineering_contradictions_count) + " (ENG-C01..C10)"],
+          ["Engineering Contradictions", String(acms.engineering_contradictions_failed) + " failed / " + acms.engineering_contradictions_count + " (ENG-C01..C10)"],
           ["Supply Contradictions", String(acms.supply_contradictions_count) + " (SUP-C01..C03)"],
           ["DD03 Building Materials", String(acms.dd03_materials_count) + " classes (" + acms.mineral_provinces_count + " US provinces)"],
           ["Equipment + P-1 Rigs", String(acms.equipment_classes_count) + " + " + acms.p1_verification_rigs_count + " (" + acms.tier_counts["Tier A"] + "A/" + acms.tier_counts["Tier B"] + "B/" + acms.tier_counts["Tier C"] + "C)"],
@@ -4591,7 +4644,7 @@ def _acms_tab_js() -> str:
         var linkGrid = el("div", { className: "cards-grid" });
         (acms.studio_links || []).forEach(function (s) {
           linkGrid.appendChild(el("div", { className: "card" }, [
-            el("h3", { textContent: s.title }),
+            el("h4", { textContent: s.title }),
             el("p", { textContent: s.summary }),
             el("p", { className: "mono", textContent: "CLI: " + s.cli }),
             el("a", { href: s.href, className: "acms-studio-link", textContent: "Open " + s.href })
@@ -4656,7 +4709,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="{script_placeholder}">
   <meta name="color-scheme" content="light dark">
-  <title>OCE 3D Showroom, Equipment DB, CTL-01, MPG-01 &amp; BUNKER-01 Explorer (SIMULATED_UNREVIEWED)</title>
+  <title>OCE 3D Showroom, Equipment DB, CTL-01, MPG-01, BUNKER-01 &amp; ACMS-01 Explorer (SIMULATED_UNREVIEWED)</title>
   <style>
     :root {{
       color-scheme: light dark;
@@ -5046,7 +5099,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <div>
           <h1 id="main-heading" tabindex="-1">open-construction-equipment &mdash; Offline Concept Explorer</h1>
           <p class="subtitle">
-            Deterministic zero-CDN 3D Showroom, Shared Parts/Materials DB &amp; Concept Explorer for OCE-MPG-01, OCE-CTL-01 &amp; BUNKER-01
+            Deterministic zero-CDN 3D Showroom, Shared Parts/Materials DB &amp; Concept Explorer for OCE-MPG-01, OCE-CTL-01, BUNKER-01 &amp; ACMS-01
             (package <span class="mono">v{pkg_ver}</span>, <span class="mono">dependencies=[]</span>,
             <span class="mono">{inv["scad_in_src_or_wheel"]}</span> .scad in src/wheel,
             <span class="mono">{inv["tracked_openscad_source_count"]}</span> tracked CAD).
@@ -5980,7 +6033,7 @@ def build_portfolio_summary(
 
     receipt: dict[str, Any] = {
         "schema": PORTFOLIO_SUMMARY_SCHEMA,
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": PORTFOLIO_SUMMARY_SCHEMA_VERSION,
         "repository": "open-construction-equipment",
         "package_version": meta["package_version"],
         "status": STATUS_ID,
@@ -6089,11 +6142,7 @@ def build_all_explorer_artifacts(
 
 
 def _guard_no_symlinks(path: Path) -> None:
-    if path.is_symlink():
-        raise OSError(f"refusing to write through symlink: {path}")
-    for parent in path.parents:
-        if parent.is_symlink():
-            raise OSError(f"refusing to write under symlink parent: {parent}")
+    check_anchored_parent_symlinks(path)
 
 
 def write_explorer_artifacts(

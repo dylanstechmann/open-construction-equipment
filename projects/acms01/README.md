@@ -63,11 +63,13 @@ Regeneration on owner approval: change BRIEF.md only by owner decision, then run
 The offline studios under `docs/` are generated deterministically from the live OCE repository and `projects/acms01/` corpus:
 
 ```sh
-python3 -m open_construction_equipment acms-check --json
-python3 -m open_construction_equipment acms-engineering
-python3 -m open_construction_equipment acms-engineering --check
-python3 -m open_construction_equipment acms-workcell
-python3 -m open_construction_equipment acms-workcell --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-check --json
+PYTHONPATH=src python3 -m open_construction_equipment acms-engineering
+PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-supply
+PYTHONPATH=src python3 -m open_construction_equipment acms-supply --check
 ```
 
 Open [docs/acms-workcell.html](../../docs/acms-workcell.html), [docs/acms-engineering.html](../../docs/acms-engineering.html), or [docs/acms-supply-equipment.html](../../docs/acms-supply-equipment.html) directly in a browser, or serve the `docs/` directory over HTTP. All `acms-*` commands are source-checkout-only and fail closed with exit `2` in installed wheels.
@@ -205,11 +207,13 @@ Canonical labels used corpus-wide: `target`, `assumption`, `TBD`, `arithmetic pi
 All checks are offline. `oce acms-check` runs the same strict corpus loader used by `oce validate --json` in source-repository mode.
 
 ```sh
-python3 -m open_construction_equipment acms-check --json
-python3 -m open_construction_equipment acms-engineering
-python3 -m open_construction_equipment acms-engineering --check
-python3 -m open_construction_equipment acms-workcell
-python3 -m open_construction_equipment acms-workcell --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-check --json
+PYTHONPATH=src python3 -m open_construction_equipment acms-engineering
+PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --check
+PYTHONPATH=src python3 -m open_construction_equipment acms-supply
+PYTHONPATH=src python3 -m open_construction_equipment acms-supply --check
 python3 tools/check_all.py
 git diff --check
 ```
@@ -222,7 +226,7 @@ The CLI exits 0 on success, 1 on validation or byte mismatch, and 2 on usage/con
 - **Historical files** (v0, dives, goal checks, reviews R1-R4) keep their original content. Correct them with a dated errata line that names the superseding current section; do not silently rewrite history.
 - **Current truth** is owned by architecture v1, the gate register, the cost owners, the interface register and the policy files. A change there must update the paired tests and the disposition record.
 - **Resolution**: add or amend the affected R5 row in [system/review-resolution.md](system/review-resolution.md) with the exact artifact and status. Use `ACCEPTED TRADEOFF` only for the fixed BRIEF formatting; otherwise use `PARTIAL` while anything remains open. Do not invent human acceptance.
-- **Gate acceptance**: store only completed sheets at `system/gate-acceptances/<gate>-<YYYY-MM-DD>-<initials>.md`, with every required signer, an ISO date, the canonical path token and a separate 64-hex SHA-256 in the register. Regenerate `docs/acms-workcell.html` with `python3 -m open_construction_equipment acms-workcell` before `acms-workcell --check`; the page still renders an unsigned gate until a human signs. `superseded` and `withdrawn` are not current passes; reacceptance precedes a return to current.
+- **Gate acceptance**: store only completed sheets at `projects/acms01/system/gate-acceptances/<gate>-<YYYY-MM-DD>-<initials>.md`, with every required signer, an ISO date, the canonical corpus-relative path token (`system/gate-acceptances/<gate>-<YYYY-MM-DD>-<initials>.md`) and a separate 64-hex SHA-256 in the register. Regenerate all four offline HTML pages (`PYTHONPATH=src python3 -m open_construction_equipment acms-workcell`, `acms-engineering`, `acms-supply`, and `build-explorer`) before running `--check` and `python3 tools/check_all.py`; the pages still render an unsigned gate until a human signs. `superseded` and `withdrawn` are not current passes; reacceptance precedes a return to current.
 - **Human review:** use [templates/human-independent-review.md](templates/human-independent-review.md) before P-1. R4 is an AI review and does not satisfy it.
 
 ## Working method

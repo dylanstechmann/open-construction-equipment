@@ -451,7 +451,6 @@ def _validate_new_schema_envelopes(
         ("analysis-lc003-input.schema.json", "examples/analysis/synthetic-lc003.json"),
         ("analysis-hyd001-input.schema.json", "examples/analysis/synthetic-hyd001.json"),
         ("analysis-elc001-input.schema.json", "examples/analysis/synthetic-elc001.json"),
-        ("explorer-bundle.schema.json", "docs/data/explorer-bundle.json"),
         ("portfolio-summary.schema.json", "docs/data/portfolio-summary.json"),
         ("equipment-database.schema.json", CATALOG_DATABASE_REL),
         ("mpg-mechanics-input.schema.json", MPG_INPUT_REL),
@@ -463,6 +462,18 @@ def _validate_new_schema_envelopes(
             raise ConfigError(f"{schema_name} must reject additional properties")
         if set(schema.get("required", ())) != set(example) or set(schema.get("properties", ())) != set(example):
             raise ConfigError(f"{schema_name} top-level envelope does not match {example_name}")
+    exp_schema = read_cached_json(root / "schemas/explorer-bundle.schema.json")
+    exp_doc = read_cached_json(root / "docs/data/explorer-bundle.json")
+    if exp_schema.get("additionalProperties") is not False:
+        raise ConfigError("explorer-bundle.schema.json must reject additional properties")
+    exp_props = set(exp_schema.get("properties", ()))
+    exp_required = set(exp_schema.get("required", ()))
+    if not set(exp_doc).issubset(exp_props) or not exp_required.issubset(exp_doc):
+        raise ConfigError("explorer-bundle.schema.json top-level envelope does not match docs/data/explorer-bundle.json")
+    if exp_doc.get("schema_version") == "1.1.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.1.0 envelope must populate all declared properties including acms01_summary"
+        )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
         ("mission.schema.json", "examples/missions/synthetic-yard.json"),
@@ -1517,6 +1528,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     explorer_artifacts_checked = 0
     portfolio_summary_checked = 0
     acms_corpus_checked = 0
+    acms_studios_checked = 0
     expected_readiness = None
     if full_repository:
         try:
@@ -1584,15 +1596,73 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"offline explorer/portfolio summary: {exc}")
         try:
-            from .acms_corpus import check_corpus
+            from .acms_corpus import check_corpus, load_corpus
+            from .acms_engineering import check_engineering_html
+            from .acms_supply_equipment import build_supply_equipment_bundle, check_supply_equipment_studio
+            from .acms_workcell_studio import check_workcell_studio
 
             acms_report = check_corpus(root)
             if not acms_report.ok:
                 errors.extend(f"acms-01 corpus: {msg}" for msg in acms_report.errors)
             else:
                 acms_corpus_checked = 1
+                try:
+                    corpus = load_corpus(root, allow_missing_studio_html=True)
+                    ok_w, _, msg_w = check_workcell_studio(corpus)
+                    if ok_w:
+                        acms_studios_checked += 1
+                    else:
+                        errors.append(f"acms-01 studio (workcell): {msg_w}")
+                except (ConfigError, OSError, ValueError) as exc:
+                    errors.append(f"acms-01 studio (workcell): {exc}")
+                try:
+                    ok_e, _, msg_e = check_engineering_html(root)
+                    if ok_e:
+                        acms_studios_checked += 1
+                    else:
+                        errors.append(f"acms-01 studio (engineering): {msg_e}")
+                except (ConfigError, OSError, ValueError) as exc:
+                    errors.append(f"acms-01 studio (engineering): {exc}")
+                try:
+                    sup_bundle = build_supply_equipment_bundle(
+                        root,
+                        equipment_database=equipment_catalog_db,
+                        equipment_catalog_report=equipment_catalog_report,
+                        bunker_fleet=bunker_registers.fleet if bunker_registers is not None else None,
+                    )
+                    ok_s, _, msg_s = check_supply_equipment_studio(root, bundle=sup_bundle)
+                    if ok_s:
+                        acms_studios_checked += 1
+                    else:
+                        errors.append(f"acms-01 studio (supply): {msg_s}")
+                except (ConfigError, OSError, ValueError) as exc:
+                    errors.append(f"acms-01 studio (supply): {exc}")
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"acms-01 corpus: {exc}")
+        try:
+            portfolio_doc = cached_json(root / PORTFOLIO_SUMMARY_REL)
+            readiness_doc = cached_json(root / "examples/fabrication-readiness/readiness.json")
+            tracked_scad = sorted(
+                path.relative_to(root).as_posix()
+                for folder in ("hardware/ctl01/cad", "hardware/mpg01/cad", "projects/bunker01/cad", "projects/acms01/cad")
+                for path in (root / folder).glob("*.scad")
+            )
+            if portfolio_doc.get("tracked_openscad_source_count") != len(tracked_scad):
+                raise ConfigError(
+                    f"portfolio-summary tracked_openscad_source_count={portfolio_doc.get('tracked_openscad_source_count')} "
+                    f"!= {len(tracked_scad)} tracked .scad sources"
+                )
+            readiness_scad = {
+                rel
+                for rel in readiness_doc.get("source_pins", {})
+                if isinstance(rel, str) and rel.endswith(".scad")
+            }
+            if not readiness_scad or not readiness_scad.issubset(set(tracked_scad)):
+                raise ConfigError(
+                    "readiness.json OpenSCAD source pins are not a consistent non-empty subset of tracked .scad sources"
+                )
+        except (ConfigError, OSError, ValueError) as exc:
+            errors.append(f"OpenSCAD source consistency: {exc}")
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
         read_bom(root / "hardware/mpg01/bom/mpg01-bom.csv")
@@ -1658,6 +1728,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "explorerArtifactsChecked": explorer_artifacts_checked,
         "portfolioSummaryChecked": portfolio_summary_checked,
         "acmsCorpusChecked": acms_corpus_checked,
+        "acmsStudiosChecked": acms_studios_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

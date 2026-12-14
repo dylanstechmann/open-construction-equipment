@@ -6,7 +6,6 @@ from __future__ import annotations
 import base64
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
-from decimal import Decimal
 import hashlib
 from io import StringIO
 import json
@@ -22,7 +21,6 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 from open_construction_equipment.acms_corpus import Corpus, load_corpus
 from open_construction_equipment.acms_workcell import (
@@ -46,7 +44,6 @@ from open_construction_equipment.acms_workcell_studio import (
     WORKCELL_HTML_REL,
     check_workcell_studio,
     render_workcell_studio,
-    workcell_studio_path,
     write_workcell_studio,
 )
 from open_construction_equipment.cli import main
@@ -58,6 +55,17 @@ const scriptPath = process.argv[2];
 const bundlePath = process.argv[3];
 const bundleText = fs.readFileSync(bundlePath, "utf8");
 const source = fs.readFileSync(scriptPath, "utf8");
+
+let drawOps = 0;
+let nonFiniteDraws = [];
+function recordDraw(op, ...nums) {
+  drawOps++;
+  for (const n of nums) {
+    if (typeof n === "number" && !Number.isFinite(n)) {
+      nonFiniteDraws.push(op + ":" + String(n));
+    }
+  }
+}
 
 class Element {
   constructor(tag, id = null) {
@@ -91,6 +99,10 @@ class Element {
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   add(opt) { this.children.push(opt); }
+  querySelector(sel) {
+    if (sel === ".workcell-current") return this._currentRegion || null;
+    return null;
+  }
   querySelectorAll(sel) {
     if (sel === "[data-replay-control]") return this._controls || [];
     if (sel === "[data-view]") return this._viewButtons || [];
@@ -99,30 +111,30 @@ class Element {
   getContext(kind) {
     if (kind !== "2d") return null;
     return {
-      setTransform() {},
-      clearRect() {},
-      fillRect() {},
-      strokeRect() {},
+      setTransform(a, b, c, d, e, f) { recordDraw("setTransform", a, b, c, d, e, f); },
+      clearRect(x, y, w, h) { recordDraw("clearRect", x, y, w, h); },
+      fillRect(x, y, w, h) { recordDraw("fillRect", x, y, w, h); },
+      strokeRect(x, y, w, h) { recordDraw("strokeRect", x, y, w, h); },
       beginPath() {},
       closePath() {},
-      moveTo() {},
-      lineTo() {},
-      arc() {},
-      ellipse() {},
-      rect() {},
-      fill() {},
-      stroke() {},
+      moveTo(x, y) { recordDraw("moveTo", x, y); },
+      lineTo(x, y) { recordDraw("lineTo", x, y); },
+      arc(x, y, r, s, e) { recordDraw("arc", x, y, r, s, e); },
+      ellipse(x, y, rx, ry, rot, s, e) { recordDraw("ellipse", x, y, rx, ry, rot, s, e); },
+      rect(x, y, w, h) { recordDraw("rect", x, y, w, h); },
+      fill() { drawOps++; },
+      stroke() { drawOps++; },
       save() {},
       restore() {},
-      translate() {},
-      rotate() {},
-      scale() {},
+      translate(x, y) { recordDraw("translate", x, y); },
+      rotate(r) { recordDraw("rotate", r); },
+      scale(x, y) { recordDraw("scale", x, y); },
       setLineDash() {},
-      fillText() {},
-      strokeText() {},
-      roundRect() {},
-      quadraticCurveTo() {},
-      bezierCurveTo() {},
+      fillText(t, x, y) { recordDraw("fillText", x, y); if (/\b(NaN|undefined|Infinity)\b/.test(String(t))) nonFiniteDraws.push("text:" + t); },
+      strokeText(t, x, y) { recordDraw("strokeText", x, y); },
+      roundRect(x, y, w, h) { recordDraw("roundRect", x, y, w, h); },
+      quadraticCurveTo(a, b, c, d) { recordDraw("quad", a, b, c, d); },
+      bezierCurveTo(a, b, c, d, e, f) { recordDraw("bezier", a, b, c, d, e, f); },
       clip() {},
       measureText(t) { return { width: String(t).length * 7 }; },
       fillStyle: "",
@@ -142,18 +154,26 @@ function ensure(id, tag = "div") {
   return byId.get(id);
 }
 
+const bundleObj = JSON.parse(bundleText);
 const bundleEl = ensure("acms-bundle", "script");
 bundleEl.textContent = bundleText;
-ensure("source-paths", "ol");
+const sourcePathsEl = ensure("source-paths", "ol");
+for (const [label, rel] of Object.entries(bundleObj.links || {})) {
+  const li = new Element("li");
+  li.textContent = label + ": " + rel;
+  sourcePathsEl.append(li);
+}
 
-const viewNames = ["cutaway", "plan", "bay"];
-function setupStudy(prefix, extraIds) {
+function setupStudy(prefix, viewNames, extraIds) {
   const host = ensure(prefix, "section");
   const c1 = new Element("div");
   c1.hidden = true;
   const c2 = new Element("div");
   c2.hidden = true;
   host._controls = [c1, c2];
+  const cur = new Element("div");
+  cur.setAttribute("aria-live", "polite");
+  host._currentRegion = cur;
   host._viewButtons = viewNames.map((v) => {
     const b = new Element("button");
     b.dataset.view = v;
@@ -191,78 +211,159 @@ function setupStudy(prefix, extraIds) {
   for (const [suf, tag] of suffixTags.concat(extraIds)) {
     ensure(prefix + "-" + suf, tag);
   }
+  ensure(prefix + "-play", "button").setAttribute("aria-pressed", "false");
   ensure(prefix + "-scenario", "select").value = "nominal";
   return host;
 }
 
-const roomHost = setupStudy("room-assembly", [
+const roomHost = setupStudy("room-assembly", ["cutaway", "plan"], [
   ["water", "dd"], ["electric", "dd"], ["drain", "dd"], ["air", "dd"],
   ["requires-row", "div"], ["requires", "dd"],
 ]);
-const workcellHost = setupStudy("workcell", [
+const workcellHost = setupStudy("workcell", ["cutaway", "plan", "bay"], [
   ["utility", "dd"], ["installed", "dd"],
 ]);
 
 global.Option = function Option(text, value) {
   return { text, value: value === undefined ? text : String(value) };
 };
+const docListeners = {};
 global.document = {
+  hidden: false,
   getElementById(id) { return byId.get(id) || null; },
   createElement(tag) { return new Element(tag); },
+  addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn); },
+  dispatch(type) { for (const fn of (docListeners[type] || [])) fn({}); },
 };
 let nextTimerId = 1;
+const activeTimers = new Map();
+const intervalDurations = [];
+const winListeners = {};
+let resizeObserverCb = null;
 global.window = {
   devicePixelRatio: 1,
-  addEventListener() {},
-  setInterval() { return nextTimerId++; },
-  clearInterval() {},
+  matchMedia() { return { matches: false }; },
+  addEventListener(type, fn) { (winListeners[type] = winListeners[type] || []).push(fn); },
+  dispatch(type) { for (const fn of (winListeners[type] || [])) fn({}); },
+  setInterval(cb, ms) {
+    const id = nextTimerId++;
+    activeTimers.set(id, cb);
+    intervalDurations.push(ms);
+    return id;
+  },
+  clearInterval(id) { activeTimers.delete(id); },
+  requestAnimationFrame(cb) { cb(); return 1; },
 };
 global.ResizeObserver = class {
+  constructor(cb) { resizeObserverCb = cb; }
   observe() {}
 };
 
 const fn = new Function(source);
 fn();
 
-// Verify mount effects and interactive controls for both studies
+// Verify mount effects and pre-rendered source paths preserved
 if (roomHost._controls.some((c) => c.hidden) || workcellHost._controls.some((c) => c.hidden)) {
   throw new Error("replay controls remained hidden after mount");
 }
 const sourceItems = byId.get("source-paths").children;
-const expectedLinks = Object.keys(JSON.parse(bundleText).links).length;
+const expectedLinks = Object.keys(bundleObj.links).length;
 if (sourceItems.length !== expectedLinks) {
   throw new Error(`expected ${expectedLinks} source-paths items, got ${sourceItems.length}`);
 }
 
-for (const [prefix, host, altScenario] of [
-  ["room-assembly", roomHost, "cassette-seat-retry"],
-  ["workcell", workcellHost, "blocked-aisle"],
-]) {
+const BAD_TOK = /\b(NaN|undefined|Infinity)\b/;
+function checkReadouts(prefix, extraReadouts) {
+  const fields = ["stage", "event", "detail", "actor", "zone", "original", "spare", "receipt", "clearance", "limit", "counter", "pose-index"].concat(extraReadouts);
+  for (const f of fields) {
+    const el = byId.get(prefix + "-" + f);
+    if (el && BAD_TOK.test(el.textContent)) {
+      throw new Error(`bad token in ${prefix}-${f}: ${el.textContent}`);
+    }
+  }
+}
+
+// Verify all 4 renderCheck branches + quarantined + rejected across every scenario
+const observedCheckKinds = new Set();
+let sawQuarantined = false;
+let sawRejected = false;
+const studySpecs = [
+  ["room-assembly", roomHost, Object.keys(bundleObj.room), ["water", "electric", "drain", "air", "requires"]],
+  ["workcell", workcellHost, Object.keys(bundleObj.workcell), ["utility", "installed"]],
+];
+for (const [prefix, host, scenarioKeys, extraReadouts] of studySpecs) {
+  const scenarioSel = byId.get(prefix + "-scenario");
+  const timeline = byId.get(prefix + "-timeline");
+  const poseSlider = byId.get(prefix + "-pose");
+  for (const skey of scenarioKeys) {
+    scenarioSel.value = skey;
+    scenarioSel.dispatch("change");
+    const frames = (prefix === "room-assembly" ? bundleObj.room : bundleObj.workcell)[skey].frames;
+    for (let i = 0; i < frames.length; i++) {
+      timeline.value = String(i);
+      timeline.dispatch("input");
+      if (frames[i].check && frames[i].check.kind) observedCheckKinds.add(frames[i].check.kind);
+      if (frames[i].coordination?.status === "quarantined" && byId.get(prefix + "-zone").textContent.includes("Quarantined")) {
+        sawQuarantined = true;
+      }
+      if ((frames[i].coordination?.transfers || []).some((r) => r.outcome === "rejected") && byId.get(prefix + "-receipt").textContent.includes("Rejected")) {
+        sawRejected = true;
+      }
+      checkReadouts(prefix, extraReadouts);
+    }
+    if (!byId.get(prefix + "-motion").hidden) {
+      poseSlider.value = "0";
+      poseSlider.dispatch("input");
+    }
+    for (const btn of host._viewButtons) btn.dispatch("click");
+  }
+}
+for (const kind of ["clearance", "alignment", "observation", "verification"]) {
+  if (!observedCheckKinds.has(kind)) throw new Error("missing renderCheck branch: " + kind);
+}
+if (!sawQuarantined) throw new Error("did not exercise quarantined zone branch");
+if (!sawRejected) throw new Error("did not exercise rejected receipt branch");
+
+// Verify interval stepping, aria-pressed, aria-live, final-frame auto-pause, and visibilitychange pause
+for (const [prefix, host] of [["room-assembly", roomHost], ["workcell", workcellHost]]) {
+  const scenarioSel = byId.get(prefix + "-scenario");
+  const playBtn = byId.get(prefix + "-play");
   const nextBtn = byId.get(prefix + "-next");
   const prevBtn = byId.get(prefix + "-prev");
-  const playBtn = byId.get(prefix + "-play");
-  const timeline = byId.get(prefix + "-timeline");
-  const scenarioSel = byId.get(prefix + "-scenario");
   const decisionSel = byId.get(prefix + "-decision");
-  const poseSlider = byId.get(prefix + "-pose");
 
+  scenarioSel.value = "nominal";
+  scenarioSel.dispatch("change");
   nextBtn.dispatch("click");
   prevBtn.dispatch("click");
-  timeline.value = "1";
-  timeline.dispatch("input");
-  poseSlider.value = "0";
-  poseSlider.dispatch("input");
-  playBtn.dispatch("click");
-  playBtn.dispatch("click");
-
-  for (const btn of host._viewButtons) btn.dispatch("click");
-  scenarioSel.value = altScenario;
-  scenarioSel.dispatch("change");
   if (decisionSel.children.length > 1) {
     decisionSel.value = decisionSel.children[1].value;
     decisionSel.dispatch("change");
   }
+
+  // Start playback and tick until final frame auto-pauses
+  playBtn.dispatch("click");
+  if (activeTimers.size !== 1) throw new Error(prefix + " play did not register timer");
+  if (playBtn.getAttribute("aria-pressed") !== "true") throw new Error(prefix + " aria-pressed not true");
+  if (host._currentRegion.getAttribute("aria-live") !== "off") throw new Error(prefix + " aria-live not off during play");
+  for (let guard = 0; guard < 100 && activeTimers.size > 0; guard++) {
+    for (const cb of Array.from(activeTimers.values())) cb();
+  }
+  if (activeTimers.size !== 0) throw new Error(prefix + " playback did not auto-pause at final frame");
+  if (playBtn.getAttribute("aria-pressed") !== "false") throw new Error(prefix + " aria-pressed not reset on auto-pause");
+  if (host._currentRegion.getAttribute("aria-live") !== "polite") throw new Error(prefix + " aria-live not restored on auto-pause");
+
+  // Restart playback and pause via visibilitychange
+  playBtn.dispatch("click");
+  if (activeTimers.size !== 1) throw new Error(prefix + " restart from final frame failed");
+  global.document.hidden = true;
+  global.document.dispatch("visibilitychange");
+  global.document.hidden = false;
+  if (activeTimers.size !== 0) throw new Error(prefix + " visibilitychange did not pause playback");
 }
+if (resizeObserverCb) resizeObserverCb();
+if (drawOps < 500) throw new Error("expected substantial finite canvas draws, got " + drawOps);
+if (nonFiniteDraws.length) throw new Error("non-finite canvas draw args: " + nonFiniteDraws.slice(0, 5).join(", "));
 """
 
 
@@ -643,7 +744,9 @@ class WorkcellStudioTests(unittest.TestCase):
         self.assertIn("DOES NOT SERVE", self.html)
         self.assertIn("2 MET / 18 PARTLY / 8 NOT MET", self.html)
         self.assertIn("0 of 12 passed, 12 unsigned", self.html)
-        self.assertIn('id="tab-acms"', self.html)
+        self.assertNotIn('id="tab-acms"', self.html)
+        self.assertIn(":focus-visible", self.html)
+        self.assertRegex(self.html, r'<ol class="paths" id="source-paths">\s*<li>')
         self.assertIn("Buildings that machines build and maintain", self.html)
 
     def test_unsigned_summary_and_gate_rows(self) -> None:
@@ -878,7 +981,7 @@ class WorkcellStudioTests(unittest.TestCase):
                 write_workcell_studio(corpus, out_dir)
             ok, _, reason = check_workcell_studio(corpus, out_dir)
             self.assertFalse(ok)
-            self.assertEqual(reason, "workcell studio HTML output is not a regular file")
+            self.assertIn("not a regular file", reason)
 
             real = Path(temp) / "real.html"
             real.write_text("original\n", encoding="utf-8")
@@ -889,13 +992,14 @@ class WorkcellStudioTests(unittest.TestCase):
             self.assertEqual(real.read_text(encoding="utf-8"), "original\n")
             ok, _, reason = check_workcell_studio(corpus, link)
             self.assertFalse(ok)
-            self.assertEqual(reason, "workcell studio HTML output is a symlink")
+            self.assertIn("symlink", reason)
 
             drifted = Path(temp) / "drifted.html"
             drifted.write_text(self.html + "drift\n", encoding="utf-8")
             ok, _, reason = check_workcell_studio(corpus, drifted)
             self.assertFalse(ok)
-            self.assertIn("differs", reason)
+            self.assertIn("byte mismatch", reason)
+            self.assertIn("first diff at byte", reason)
 
         with redirect_stderr(StringIO()) as stderr:
             self.assertEqual(main(["acms-workcell", "--root", str(ROOT), "--check", "--out", str(ROOT / WORKCELL_HTML_REL)]), 2)

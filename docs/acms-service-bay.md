@@ -63,15 +63,15 @@ Open [acms-workcell.html#workcell](acms-workcell.html#workcell) directly in a br
 Run these commands from the OCE repository root (source checkout required; `acms-workcell` exits `2` in wheels). The `--step` index is zero-based and defaults to the final event. Use `acms-workcell --help` for all scenario IDs, including `handoff-retry`, `lease-recovery`, and `lease-unresolved`.
 
 ```sh
-python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
   --step 10 --glb /tmp/service-bay.glb > /tmp/service-bay.json
-python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
   --step 9 --scad /tmp/service-bay.scad > /dev/null
 
 godot --path projects/acms01/viewers/godot -- --trace /tmp/service-bay.json
 godot --headless --path projects/acms01/viewers/godot -- --trace /tmp/service-bay.json --check
 
-python3 -m open_construction_equipment acms-workcell --study service-bay --scenario lease-recovery \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study service-bay --scenario lease-recovery \
   > /tmp/service-bay-recovery.json
 ```
 
@@ -83,7 +83,7 @@ Use `--geometry` to run the checks with a JSON object of overrides. The trace's 
 
 ```sh
 printf '%s\n' '{"opening_width_m": 0.5498}' > /tmp/narrow-opening.json
-python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study service-bay --scenario nominal \
   --geometry /tmp/narrow-opening.json > /tmp/narrow-opening-trace.json
 ```
 

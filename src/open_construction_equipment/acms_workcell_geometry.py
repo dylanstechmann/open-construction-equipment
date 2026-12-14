@@ -150,12 +150,23 @@ class Motion:
 
     def check(self, obstacles: Iterable[Box], required_m: float) -> Clearance:
         obstacles = tuple(obstacles)
-        results = (self._against(part, obstacle, required_m)
-                   for part in self.parts for obstacle in obstacles)
-        # A witnessed failure takes precedence over an unresolved bound.
-        return min(results, key=Clearance.priority)
+        best: Clearance | None = None
+        for part in self.parts:
+            for obstacle in obstacles:
+                candidate = self._against(part, obstacle, required_m, best=best)
+                if best is None or candidate.priority() < best.priority():
+                    best = candidate
+        assert best is not None
+        return best
 
-    def _against(self, part: Box, blocker: Box, required: float) -> Clearance:
+    def _against(
+        self,
+        part: Box,
+        blocker: Box,
+        required: float,
+        *,
+        best: Clearance | None = None,
+    ) -> Clearance:
         delta = tuple(b - a for a, b in zip(self.start.xyz, self.end.xyz, strict=True))
         angle = radians(abs(self.end.yaw_deg - self.start.yaw_deg))
         speed_bound = hypot(*delta) + angle * (hypot(*part.xyz[:2]) + hypot(*part.size[:2]) / 2)
@@ -176,6 +187,17 @@ class Motion:
             witness = sample(t)
             return Clearance(separation(swept, blocker), separation(witness, blocker),
                              required, witness, blocker, t)
+
+        # Evaluate single [0, 1] midpoint lower bound first; by Lipschitz continuity every
+        # subinterval's lower bound is >= this value, so pairs already provably clear and
+        # strictly worse than the current best cannot become the limiting clearance.
+        mid_gap = separation(moving, blocker)
+        mid_bound = mid_gap - speed_bound * 0.5
+        coarse = Clearance(mid_bound, mid_gap, required, moving, blocker, 0.5)
+        if coarse.status == "clear" and best is not None and (
+            best.status != "clear" or coarse.lower_m > best.lower_m
+        ):
+            return coarse
 
         def visit(lo: float, hi: float, depth: int) -> Clearance:
             t = (lo + hi) / 2

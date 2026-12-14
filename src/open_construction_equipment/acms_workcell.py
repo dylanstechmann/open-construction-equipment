@@ -478,7 +478,7 @@ def snapshot_boxes(trace: dict, step: int) -> list[Box]:
 def scad_assembly(trace: dict, step: int, *, study: str, view: str, section: bool = False) -> list[str]:
     """Build the shared OpenSCAD assembly and view selector in millimetres."""
     lines = [
-        "// SPDX-License-Identifier: Apache-2.0",
+        "// SPDX-License-Identifier: CERN-OHL-S-2.0",
         f"// Simulated {study} | {trace['scenario']} | step {step} | units: mm",
         f'view = "{view if section else "Assembly"}"; // [Assembly, {view}]',
         "",
@@ -548,7 +548,10 @@ def glb_snapshot(trace: dict, step: int) -> bytes:
     vertex_bytes = b"".join(pack("<3f", *xyz) for xyz in corners)
     binary = vertex_bytes + pack("<36H", *triangles)
     palette = trace["scene"]["palette"]
-    material_ids = list(palette)
+    canonical_order = (*PALETTE, "wall", "lining", "floor", "drain", "fixture", "fixture-detail")
+    material_ids = [name for name in canonical_order if name in palette] + sorted(
+        name for name in palette if name not in canonical_order
+    )
     document = {
         "asset": {"version": "2.0", "generator": "material-to-mansion"},
         "scene": 0,
@@ -568,7 +571,8 @@ def glb_snapshot(trace: dict, step: int) -> bytes:
             {"bufferView": 1, "componentType": 5123, "count": len(triangles), "type": "SCALAR"},
         ],
     }
-    for index, (name, color) in enumerate(palette.items()):
+    for index, name in enumerate(material_ids):
+        color = palette[name]
         rgb = [int(color[start:start + 2], 16) / 255 for start in (1, 3, 5)]
         linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
         document["materials"].append({

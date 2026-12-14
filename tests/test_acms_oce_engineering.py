@@ -37,19 +37,15 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
 
-from open_construction_equipment import (  # noqa: E402
+from open_construction_equipment import (
     acms_alignment as oce_alignment,
     acms_engineering as engineering_sim,
     acms_pinch_coordination as pinch_coordination,
     acms_safety_gate as safety_gate,
 )
-from open_construction_equipment.config import ControlConfig, LimitConfig  # noqa: E402
-from open_construction_equipment.geometry import Circle, Point  # noqa: E402
-from open_construction_equipment.models import Command, Pose, Telemetry  # noqa: E402
-from open_construction_equipment.safety import Reason, SafetySupervisor, SupervisorState  # noqa: E402
+from open_construction_equipment.models import Command, Pose, Telemetry
+from open_construction_equipment.safety import Reason, SupervisorState
 
 
 class Pillar1OceAlignmentTests(unittest.TestCase):
@@ -827,7 +823,59 @@ class Pillar2SafetyGateTests(unittest.TestCase):
                             ("GEOFENCE_VIOLATION",),
                         )
 
-        # 2. 3-way C++17 lockstep against firmware/ctl01/command_gate.hpp (all 4 states, 14 C++ reasons)
+        # 1c. Concave GeofencePolygon lockstep parity vs SafetySupervisor + self-intersection rejection
+        with self.assertRaises(ValueError):
+            safety_gate.GeofencePolygon(
+                vertices=((0.0, 0.0), (10.0, 10.0), (0.0, 10.0), (10.0, 0.0))
+            )
+        concave_poly = safety_gate.GeofencePolygon(
+            vertices=((0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (6.0, 10.0), (6.0, 4.0), (4.0, 4.0), (4.0, 10.0), (0.0, 10.0))
+        )
+        poly_cfg = safety_gate.SF1GateConfig(
+            footprint_radius_m=0.80,
+            safety_margin_m=0.20,
+            geofence=concave_poly,
+        )
+        poly_gate = safety_gate.OceSupervisoryGate(poly_cfg)
+        poly_sup = poly_gate.build_safety_supervisor()
+        for step_idx, inp in enumerate((
+            safety_gate.SF1StepInput(arm_request=True, x_m=2.0, y_m=2.0),
+            safety_gate.SF1StepInput(telemetry_time_s=0.1, x_m=2.0, y_m=6.0),  # inside left wing
+            safety_gate.SF1StepInput(telemetry_time_s=0.2, x_m=5.0, y_m=2.0),  # inside bottom bridge (2 m clearance)
+            safety_gate.SF1StepInput(telemetry_time_s=0.3, x_m=5.0, y_m=7.0),  # inside concave notch (outside polygon!)
+            safety_gate.SF1StepInput(telemetry_time_s=0.4, x_m=2.0, y_m=2.0, reset_request=True),
+            safety_gate.SF1StepInput(telemetry_time_s=0.5, x_m=2.0, y_m=2.0, arm_request=True),
+            safety_gate.SF1StepInput(telemetry_time_s=0.6, x_m=3.20, y_m=6.0),  # exact 0.80 m boundary to notch wall at x=4 -> inside
+            safety_gate.SF1StepInput(telemetry_time_s=0.7, x_m=3.21, y_m=6.0),  # 0.79 m < 0.80 m footprint_radius -> GEOFENCE_VIOLATION
+        )):
+            a_out = poly_gate.step(inp)
+            c_out = poly_sup.update(
+                requested=Command(float(inp.proposed_linear_mps), float(inp.proposed_yaw_rps)),
+                telemetry=Telemetry(float(inp.telemetry_time_s), Pose(float(inp.x_m), float(inp.y_m), 0.0), 0.0, 0.0, 0.0),
+                heartbeat_age=float(inp.heartbeat_age_s),
+                localization_age=float(inp.localization_age_s),
+                arm_request=bool(inp.arm_request),
+                reset_request=bool(inp.reset_request),
+            )
+            with self.subTest(concave_step=step_idx):
+                self.assertEqual(a_out.state, c_out.state.value)
+                self.assertEqual(set(a_out.reasons), set(c_out.reasons) - status_indicators)
+        self.assertEqual(poly_gate.state, "fault")
+
+    def test_sf1_3way_cpp17_lockstep_against_command_gate_hpp(self) -> None:
+        """3-way C++17 lockstep against firmware/ctl01/command_gate.hpp (all 4 states, 14 C++ reasons)."""
+        status_indicators = {Reason.DISABLED.value, Reason.ARMED.value, Reason.OK.value}
+        cfg = safety_gate.SF1GateConfig(
+            heartbeat_timeout_s=0.30,
+            localization_timeout_s=0.30,
+            max_linear_mps=0.80,
+            max_yaw_rps=0.90,
+            max_tilt_deg=15.0,
+            footprint_radius_m=0.85,
+            safety_margin_m=0.15,
+            geofence=safety_gate.GeofenceBox(-10.0, 10.0, -10.0, 10.0),
+            obstacles=(safety_gate.CircularObstacle(4.0, 0.0, 0.50),),
+        )
         cxx = os.environ.get("CXX", "g++")
         if shutil.which(cxx) is None:
             self.skipTest(f"C++17 compiler {cxx!r} unavailable")
@@ -851,6 +899,7 @@ class Pillar2SafetyGateTests(unittest.TestCase):
             [
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
                 {"speed": 0.4, "yaw": 0.0, "hb": 0.0, "estop": 1, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 1, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 1, "arm": 0, "reset": 0},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
@@ -858,6 +907,17 @@ class Pillar2SafetyGateTests(unittest.TestCase):
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
                 {"speed": "nan", "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
+                # Invalid yaw (NaN / Inf) and STOPPED -> FAULT escalation
+                {"speed": 0.1, "yaw": "nan", "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
+                {"speed": 0.1, "yaw": "inf", "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
+                {"speed": 0.2, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 1, "mo": 0, "arm": 0, "reset": 0},
+                {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 1, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 1},
                 {"speed": 0.0, "yaw": 0.0, "hb": 0.0, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 1, "reset": 0},
                 {"speed": 0.2, "yaw": 0.0, "hb": -0.1, "estop": 0, "pf": 0, "pause": 0, "mo": 0, "arm": 0, "reset": 0},
@@ -1060,7 +1120,7 @@ int main() {
         secret = b"unit-test-secret"
         v = safety_gate.ControllerCommandVerifier(device_id="ctl-01", shared_secret=secret)
         perm = safety_gate.ControllerPermissives(
-            monotonic_time_s=10.0,
+            monotonic_time_s=12.0,
             active_lease_id="L1",
             active_lease_expiry_s=12.0,
             active_epoch_id="EP2-1",
@@ -1075,8 +1135,7 @@ int main() {
             shared_secret=secret, device_id="ctl-01", lease_id="L1", lease_expiry_s=12.0,
             epoch_id="EP2-1", sequence=1, linear_mps=0.5, yaw_rps=0.1, payload_kg=300.0,
         )
-        perm_boundary = replace(perm, monotonic_time_s=12.0)
-        res1 = v.verify(env1, perm_boundary)
+        res1 = v.verify(env1, perm)
         self.assertTrue(res1.accepted)
         self.assertEqual(res1.command_linear_mps, 0.5)
         self.assertEqual(res1.command_yaw_rps, 0.1)
@@ -1113,13 +1172,20 @@ int main() {
         self.assertEqual(res_sf0.sequence, 2)
         self.assertEqual(v.last_accepted_sequence, 1)
 
-        env_long_lease = safety_gate.sign_command_envelope(
+        # Separate monotonic-clock verifier for lease expiry (12.01 > 12.0) and clock rollback (11.99 < 12.01)
+        v_clock = safety_gate.ControllerCommandVerifier(device_id="ctl-01", shared_secret=secret)
+        self.assertTrue(v_clock.verify(env1, replace(perm, monotonic_time_s=10.0)).accepted)
+        self.assertTrue(v_clock.verify(env2, replace(perm, monotonic_time_s=12.0)).accepted)
+        env3 = safety_gate.sign_command_envelope(
             shared_secret=secret, device_id="ctl-01", lease_id="L1", lease_expiry_s=999.0,
-            epoch_id="EP2-1", sequence=2, linear_mps=0.4, yaw_rps=0.0,
+            epoch_id="EP2-1", sequence=3, linear_mps=0.4, yaw_rps=0.0,
         )
-        res_exp = v.verify(env_long_lease, replace(perm, monotonic_time_s=12.01))
+        res_exp = v_clock.verify(env3, replace(perm, monotonic_time_s=12.01))
         self.assertFalse(res_exp.accepted)
         self.assertIn("LEASE_EXPIRED", res_exp.rejection_reasons)
+        res_rollback = v_clock.verify(env3, replace(perm, monotonic_time_s=11.99))
+        self.assertFalse(res_rollback.accepted)
+        self.assertIn("INVALID_MONOTONIC_TIME", res_rollback.rejection_reasons)
 
         for bad_h_age in (-0.1, True, float("nan"), 10**400, 1.5):
             res_bh = v.verify(env2, replace(perm, health_age_s=bad_h_age))  # type: ignore[arg-type]
@@ -1490,6 +1556,29 @@ class Pillar3PinchCoordinationTests(unittest.TestCase):
         )
         self.assertTrue(ok_edges)
         self.assertEqual([r.resource_id for r in res_edges], ["PINCH_MID", "E-04", "E-05"])
+        # Single-occupancy mutual exclusion across PINCH_MID / E-04 / E-05
+        arb_pinch = pinch_coordination.LaneGraphArbiter()
+        self.assertTrue(arb_pinch.reserve_window(resource_id="E-04", machine_id="M2-A", start_s=0.0, end_s=5.0)[0])
+        for conflicting_res in ("PINCH_MID", "E-04", "E-05"):
+            ok_c, reason_c, _ = arb_pinch.reserve_window(
+                resource_id=conflicting_res, machine_id="M2-B", start_s=2.0, end_s=6.0
+            )
+            self.assertFalse(ok_c, conflicting_res)
+            self.assertIn("CONFLICT", reason_c)
+            ok_ord_c, _, granted_c = arb_pinch.reserve_ordered_resources(
+                resource_ids=["PINCH_SOUTH", conflicting_res], machine_id="M2-B", start_s=2.0, end_s=6.0
+            )
+            self.assertFalse(ok_ord_c, conflicting_res)
+            self.assertEqual(granted_c, [])
+        # grant_lease must detect active expired lease / clock rollback and latch dual-SF0 stop instead of overwriting
+        arb_exp = pinch_coordination.LaneGraphArbiter()
+        l1 = arb_exp.grant_lease("M2-A", 1.0, ttl_s=2.0)
+        self.assertTrue(l1.active)
+        l_late = arb_exp.grant_lease("M2-A", 3.5, ttl_s=2.0)
+        self.assertFalse(l_late.active)
+        self.assertTrue(arb_exp.dual_stop_latched)
+        self.assertIn("LEASE_EXPIRED", arb_exp.dual_stop_reason)
+
         self.assertFalse(arb2.reserve_ordered_resources(resource_ids=[], machine_id="M2-A", start_s=0.0, end_s=5.0)[0])
         self.assertFalse(arb2.reserve_ordered_resources(resource_ids=["NO_SUCH_NODE"], machine_id="M2-A", start_s=0.0, end_s=5.0)[0])
 
@@ -1506,6 +1595,12 @@ class Pillar3PinchCoordinationTests(unittest.TestCase):
         ok, blockers = pinch_coordination.evaluate_pinch_entry_gate(all_true)
         self.assertTrue(ok)
         self.assertEqual(blockers, [])
+        # Strict bool check: truthy non-bools (1, "yes") must be rejected
+        for f in fields(all_true):
+            for non_bool in (1, "yes"):
+                ok_nb, blk_nb = pinch_coordination.evaluate_pinch_entry_gate(replace(all_true, **{f.name: non_bool}))  # type: ignore[arg-type]
+                self.assertFalse(ok_nb, f"{f.name}={non_bool!r}")
+                self.assertTrue(blk_nb)
 
         for f in fields(all_true):
             with self.subTest(missing=f.name):
@@ -1788,6 +1883,27 @@ class DeterminismOfflineHtmlAndIsolationTests(unittest.TestCase):
         self.assertEqual(parsed["verdict"], "DOES NOT SERVE")
         self.assertEqual(parsed["gates_signed"], 0)
         self.assertFalse(parsed["bunker_habitable"])
+        self.assertTrue(bundle["mpg01_summary"]["available"])
+        self.assertEqual(bundle["mpg01_summary"]["missing_files"], [])
+        self.assertTrue(bundle["catalog_summary"]["available"])
+        self.assertEqual(bundle["catalog_summary"]["equipment_count"], 19)
+        self.assertEqual(len(bundle["catalog_summary"]["acms_equipment"]), 5)
+
+        # Missing & symlinked mpg01/catalog inputs degrade cleanly and record missing_files
+        with tempfile.TemporaryDirectory() as tmp_miss:
+            empty_root = Path(tmp_miss) / "empty"
+            empty_root.mkdir()
+            miss_mpg = engineering_sim._load_mpg01_summary(empty_root)
+            self.assertFalse(miss_mpg["available"])
+            self.assertEqual(len(miss_mpg["missing_files"]), 6)
+            miss_cat = engineering_sim._load_catalog_summary(empty_root)
+            self.assertFalse(miss_cat["available"])
+            outside = Path(tmp_miss) / "outside.json"
+            outside.write_text("{}\n", encoding="utf-8")
+            (empty_root / "hardware/catalog").mkdir(parents=True)
+            (empty_root / "hardware/catalog/equipment-database.json").symlink_to(outside)
+            with self.assertRaisesRegex(OSError, "symlink"):
+                engineering_sim._load_catalog_summary(empty_root)
 
         for href in re.findall(r'href="([^"]+)"', content):
             if href.startswith("#"):
@@ -2137,7 +2253,8 @@ console.log('NODE_DOM_HARNESS_OK');
             for href in re.findall(r'href="([^"]+)"', written_html):
                 if href.startswith("#"):
                     continue
-                self.assertTrue((out.parent / href).resolve().is_file(), href)
+                self.assertNotIn("..", href, f"host-path traversal leak in --out HTML: {href}")
+                self.assertTrue((ROOT / "docs" / href).resolve().is_file(), href)
 
             # 3. Scoped root --check catches missing and drifted output with exit 1 without mutating
             scoped = tmp_dir / "scoped_root"
@@ -2221,6 +2338,7 @@ console.log('NODE_DOM_HARNESS_OK');
                     capture_output=True,
                     text=True,
                     check=False,
+                    timeout=30,
                 )
                 self.assertEqual(fifo_proc.returncode, 2, fifo_proc.stderr)
                 self.assertNotIn("Traceback", fifo_proc.stderr)

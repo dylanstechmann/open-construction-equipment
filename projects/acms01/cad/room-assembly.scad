@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: CERN-OHL-S-2.0
 // Simulated room assembly | nominal | step 34 | units: mm
 view = "Assembly"; // [Assembly, Dimensions]
 

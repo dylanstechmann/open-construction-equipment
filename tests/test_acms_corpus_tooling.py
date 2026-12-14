@@ -22,6 +22,14 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
+from open_construction_equipment.acms_corpus import check_corpus, load_corpus
+from open_construction_equipment.acms_workcell_studio import (
+    check_corpus_with_studio,
+    workcell_studio_path,
+    write_workcell_studio,
+)
+from open_construction_equipment.validation import validate_repository
+
 LIVE_OCE_FILES = (
     "hardware/ctl01/design-inputs.json",
     "hardware/ctl01/interface-control.md",
@@ -91,30 +99,42 @@ def _copy_scoped_acms_fixture(dst_root: Path) -> None:
 
 
 class AcmsCorpusToolingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._base_temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls._base_temp.cleanup)
+        cls._base_root = Path(cls._base_temp.name)
+        _copy_scoped_acms_fixture(cls._base_root)
+
     def setUp(self) -> None:
         self._temp = tempfile.TemporaryDirectory()
-        self.root = Path(self._temp.name)
-        _copy_scoped_acms_fixture(self.root)
+        self.addCleanup(self._temp.cleanup)
+        self.root = Path(self._temp.name) / "repo"
+        shutil.copytree(self._base_root, self.root)
 
-    def tearDown(self) -> None:
-        self._temp.cleanup()
-
-    def run_oce(self, *args: str, timeout: float | None = None) -> subprocess.CompletedProcess[str]:
+    def run_oce(
+        self,
+        *args: str,
+        timeout: float | None = None,
+        cwd: Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
         env = dict(os.environ)
         env["PYTHONPATH"] = str(SRC)
         command = [sys.executable, "-m", "open_construction_equipment", *args]
         return subprocess.run(
-            command, cwd=self.root, env=env, capture_output=True, text=True, check=False, timeout=timeout
+            command,
+            cwd=self.root if cwd is None else cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=timeout,
         )
 
     def check(self, *, site_check: bool = False):
-        sys.path.insert(0, str(SRC))
-        try:
-            from open_construction_equipment.acms_corpus import check_corpus
-
-            return check_corpus(self.root, site_check=site_check)
-        finally:
-            sys.path.pop(0)
+        if site_check:
+            return check_corpus_with_studio(self.root)
+        return check_corpus(self.root)
 
     def gates(self) -> tuple[list[str], list[dict[str, str]]]:
         with (self.root / "projects/acms01/system/gate-decision-register.csv").open(
@@ -169,14 +189,7 @@ class AcmsCorpusToolingTests(unittest.TestCase):
         return relative
 
     def sync_workcell_studio(self) -> None:
-        sys.path.insert(0, str(SRC))
-        try:
-            from open_construction_equipment.acms_corpus import load_corpus
-            from open_construction_equipment.acms_workcell_studio import write_workcell_studio
-
-            write_workcell_studio(load_corpus(self.root, site_check=False))
-        finally:
-            sys.path.pop(0)
+        write_workcell_studio(load_corpus(self.root, allow_missing_studio_html=True))
 
     def edit_text(self, relative: str, old: str, new: str) -> None:
         path = self.root / relative
@@ -862,16 +875,20 @@ class AcmsCorpusToolingTests(unittest.TestCase):
         self.assertEqual(real.read_text(encoding="utf-8"), "x\n")
 
     def test_workcell_relative_out_resolves_against_root(self) -> None:
-        result = self.run_oce("acms-workcell", "--root", str(self.root), "--out", "alt/deep/page.html")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((self.root / "alt/deep/page.html").is_file())
-        sys.path.insert(0, str(SRC))
-        try:
-            from open_construction_equipment.acms_workcell_studio import workcell_studio_path
-
-            self.assertEqual(workcell_studio_path(self.root, "alt/deep/page.html"), self.root / "alt/deep/page.html")
-        finally:
-            sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as ext_tmp:
+            ext_cwd = Path(ext_tmp)
+            result = self.run_oce(
+                "acms-workcell",
+                "--root",
+                str(self.root),
+                "--out",
+                "alt/deep/page.html",
+                cwd=ext_cwd,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((ext_cwd / "alt/deep/page.html").is_file())
+            self.assertFalse((self.root / "alt/deep/page.html").exists())
+        self.assertEqual(workcell_studio_path(self.root, "alt/deep/page.html"), self.root / "alt/deep/page.html")
 
     def test_acceptance_store_noncanonical_filename_rejected(self) -> None:
         (self.root / "projects/acms01/system/gate-acceptances/G0-BAD.md").write_text("# bad\n", encoding="utf-8")
@@ -885,7 +902,7 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             if site:
                 args.append("--site")
             with self.subTest(case=label, site=site):
-                result = self.run_oce(*args, timeout=15)
+                result = self.run_oce(*args, timeout=30)
                 self.assertEqual(result.returncode, 2, f"stderr={result.stderr!r} stdout={result.stdout!r}")
                 self.assertIn("ERROR:", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
@@ -894,7 +911,7 @@ class AcmsCorpusToolingTests(unittest.TestCase):
     def test_acms_check_fifo_target_exits_2_without_hanging(self) -> None:
         if not hasattr(os, "mkfifo"):
             self.skipTest("platform lacks os.mkfifo")
-        for rel in ("docs/acms-workcell.html", "docs/acms-engineering.html"):
+        for rel in ("docs/acms-workcell.html", "docs/acms-engineering.html", "docs/acms-supply-equipment.html"):
             target = self.root / rel
             backup = target.read_bytes()
             target.unlink()
@@ -906,7 +923,7 @@ class AcmsCorpusToolingTests(unittest.TestCase):
                 target.write_bytes(backup)
 
     def test_acms_check_poisoned_docs_paths_exit_2(self) -> None:
-        for rel in ("docs/acms-workcell.html", "docs/acms-engineering.html"):
+        for rel in ("docs/acms-workcell.html", "docs/acms-engineering.html", "docs/acms-supply-equipment.html"):
             target = self.root / rel
             backup = target.read_bytes()
             for kind in ("dangling_symlink", "directory"):
@@ -934,6 +951,40 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             if docs_dir.is_symlink():
                 docs_dir.unlink()
             real_docs.rename(docs_dir)
+
+    def test_validate_repository_detects_acms_corpus_scad_and_studio_tamper(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="oce-acms-val-tamper-") as tmp:
+            repo_copy = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                repo_copy,
+                ignore=shutil.ignore_patterns(".git", "__pycache__", "builds", ".pytest_cache", "dist", "build", "*.egg-info"),
+            )
+            # 1. Corrupt ACMS BRIEF.md -> status failed, acmsCorpusChecked == 0
+            brief = repo_copy / "projects/acms01/BRIEF.md"
+            orig_brief = brief.read_bytes()
+            brief.write_bytes(orig_brief + b"\ntampered\n")
+            rep_brief = validate_repository(repo_copy)
+            self.assertEqual(rep_brief["status"], "failed")
+            self.assertEqual(rep_brief["acmsCorpusChecked"], 0)
+            brief.write_bytes(orig_brief)
+
+            # 2. Corrupt ACMS .scad -> status failed
+            scad = repo_copy / "projects/acms01/cad/room-assembly.scad"
+            orig_scad = scad.read_bytes()
+            scad.write_text("// SPDX-License-Identifier: CERN-OHL-S-2.0\nmodule broken() {\n", encoding="utf-8")
+            rep_scad = validate_repository(repo_copy)
+            self.assertEqual(rep_scad["status"], "failed")
+            scad.write_bytes(orig_scad)
+
+            # 3. Corrupt ACMS studio HTML -> status failed, acmsStudiosChecked < 3
+            studio = repo_copy / "docs/acms-supply-equipment.html"
+            orig_studio = studio.read_bytes()
+            studio.write_bytes(orig_studio + b"<!-- tamper -->\n")
+            rep_studio = validate_repository(repo_copy)
+            self.assertEqual(rep_studio["status"], "failed")
+            self.assertLess(rep_studio["acmsStudiosChecked"], 3)
+            studio.write_bytes(orig_studio)
 
     def test_errors_are_controlled_strings(self) -> None:
         self.mutate_gate("ACMS-G0", status="bogus")

@@ -473,19 +473,33 @@ class EquipmentCatalogTests(unittest.TestCase):
                             f"static overlap in {eq['equipment_id']} ({app_id}): {pa['id']} vs {pb['id']} (vol={vol:.5f})",
                         )
 
-        # Animated OCE-MPG-01 keyframes across all 4 variants have zero vehicle-crushing or structural overlaps.
-        mpg = next(e for e in db["equipment"] if e["equipment_id"] == "OCE-MPG-01")
-        for app in mpg["applications"]:
-            prims = resolve_equipment_primitives(mpg, app["application_id"])
-            for cyc in (0.0, 0.25, 0.5, 0.75, 1.0):
-                aabbs = [(_primitive_aabb(p, cyc), p) for p in prims]
-                for i, (box_a, pa) in enumerate(aabbs):
-                    for box_b, pb in aabbs[i + 1 :]:
-                        vol = _aabb_overlap_volume(box_a, box_b, eps=1e-3)
-                        self.assertEqual(
-                            vol, 0.0,
-                            f"animated overlap in MPG {app['application_id']} at cyc={cyc}: {pa['id']} vs {pb['id']}",
-                        )
+        # Animated keyframes across every equipment entry (all 4 MPG-01 variants and all 5 ACMS-* machines)
+        # must stay above ground (min_z >= 0) and have zero vehicle-crushing or structural overlaps.
+        for eq in db["equipment"]:
+            variants = (
+                [app["application_id"] for app in eq["applications"]]
+                if eq["equipment_id"] == "OCE-MPG-01"
+                else [None]
+            )
+            for app_id in variants:
+                prims = resolve_equipment_primitives(eq, app_id)
+                if not any(p.get("motion") for p in prims):
+                    continue
+                for cyc in (0.0, 0.25, 0.5, 0.75, 1.0):
+                    aabbs = [(_primitive_aabb(p, cyc), p) for p in prims]
+                    min_z = min(box[4] for box, _ in aabbs)
+                    self.assertGreaterEqual(
+                        min_z,
+                        -1e-3,
+                        f"animated underground clip in {eq['equipment_id']} ({app_id}) at cyc={cyc}: min_z={min_z}",
+                    )
+                    for i, (box_a, pa) in enumerate(aabbs):
+                        for box_b, pb in aabbs[i + 1 :]:
+                            vol = _aabb_overlap_volume(box_a, box_b, eps=1e-3)
+                            self.assertEqual(
+                                vol, 0.0,
+                                f"animated overlap in {eq['equipment_id']} ({app_id}) at cyc={cyc}: {pa['id']} vs {pb['id']}",
+                            )
 
         # Every multi-equipment shared part is referenced in at least one equipment item's primitives or pad fallback,
         # and every primitive-referenced shared part actually exists in shared_parts.
@@ -595,9 +609,25 @@ class EquipmentCatalogTests(unittest.TestCase):
         self.assertIn("PART-HYD-PUMP-10KW", ctl_mpg["shared_part_ids"])
         self.assertIn("PART-SAF-ESTOP-CHAIN", ctl_mpg["shared_part_ids"])
 
-        # Verify collective showroom layout has zero 2D AABB footprint overlaps (using pad_center_m!).
+        # Verify collective showroom layout wraps cleanly into multiple rows, stays bounded,
+        # places ACMS-CARRIER-01 / ACMS-CRAWLER-M2 under mobile_autonomous_platform with <=150 kg M2 mass,
+        # and has zero 2D AABB footprint overlaps (using pad_center_m!).
         placements = report["showroom_layout"]["placements"]
         self.assertEqual(len(placements), len(db["equipment"]))
+        distinct_rows = sorted({round(p["pad_center_m"][1], 2) for p in placements})
+        self.assertGreaterEqual(len(distinct_rows), 3)
+        self.assertLessEqual(report["showroom_layout"]["floor_span_x_m"], 32.0)
+        self.assertLessEqual(report["showroom_layout"]["floor_span_y_m"], 34.0)
+        eq_by_id = {e["equipment_id"]: e for e in db["equipment"]}
+        self.assertEqual(eq_by_id["ACMS-CARRIER-01"]["category"], "mobile_autonomous_platform")
+        self.assertEqual(eq_by_id["ACMS-CRAWLER-M2"]["category"], "mobile_autonomous_platform")
+        self.assertEqual(pl_by_id["ACMS-CARRIER-01"]["zone"], "mobile_platforms_and_fleet")
+        self.assertEqual(pl_by_id["ACMS-CRAWLER-M2"]["zone"], "mobile_platforms_and_fleet")
+        self.assertLessEqual(by_id["ACMS-CRAWLER-M2"]["total_part_mass_kg"], 150.0)
+        self.assertNotIn(
+            "PART-BAT-LFP-PACK",
+            {u["part_id"] for u in eq_by_id["ACMS-CRAWLER-M2"]["part_usages"]},
+        )
         for i, a in enumerate(placements):
             ac = a["pad_center_m"]
             ax0, ax1 = ac[0] - a["footprint_x_m"] / 2.0, ac[0] + a["footprint_x_m"] / 2.0
@@ -611,7 +641,17 @@ class EquipmentCatalogTests(unittest.TestCase):
                     f"collective showroom overlap between {a['equipment_id']} and {b['equipment_id']}",
                 )
 
-        # Verify Multi-Equipment Fleet / Kit Consolidation Planner.
+        # Verify Multi-Equipment Fleet / Kit Consolidation Planner (including ACMS-* machines).
+        acms_kit = plan_equipment_kit(db, [parse_kit_spec("ACMS-PRINTER-01*1"), parse_kit_spec("ACMS-CRAWLER-M2*2")])
+        self.assertEqual(len(acms_kit["selections"]), 2)
+        self.assertGreater(acms_kit["summary"]["total_mass_kg"], 1000.0)
+        self.assertGreater(acms_kit["summary"]["shared_part_skus_within_kit"], 0)
+        with tempfile.TemporaryDirectory(prefix="oce-acms-showroom-") as acms_tmp:
+            acms_exp = export_showroom_bundle(db, Path(acms_tmp), equipment_id="ACMS-PRINTER-01")
+            self.assertEqual(acms_exp["mode"], "individual")
+            self.assertEqual(acms_exp["included_equipment_ids"], ["ACMS-PRINTER-01"])
+            self.assertEqual(len(acms_exp["artifacts"]), 15)
+            self.assertTrue((Path(acms_tmp) / "showroom.gltf").is_file())
         sel_a = parse_kit_spec("OCE-CTL-01*1")
         sel_b = parse_kit_spec("OCE-MPG-01:APP-MPG-COMPACT-2L3B*2")
         sel_c = parse_kit_spec("OCE-ATT-BUCKET")

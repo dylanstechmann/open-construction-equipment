@@ -29,9 +29,9 @@ import json
 import math
 
 from .config import ControlConfig, LimitConfig
-from .geometry import Circle, EPSILON, Point, circle_in_polygon
+from .geometry import Circle, Point, circle_in_polygon, is_simple_polygon
 from .models import Command, Pose, Telemetry
-from .safety import Reason, SafetySupervisor, SupervisorState
+from .safety import Reason, SafetySupervisor
 
 GRAVITY_MPS2 = 9.80665
 VERDICT = "DOES NOT SERVE"
@@ -106,19 +106,6 @@ def _sort_reasons(reasons: set[str] | list[str] | tuple[str, ...]) -> tuple[str,
     return tuple(sorted(set(reasons), key=lambda code: _REASON_ORDER.get(code, 999)))
 
 
-def _point_to_segment_distance(
-    px: float, py: float, x1: float, y1: float, x2: float, y2: float
-) -> float:
-    """Return Euclidean distance from point (px, py) to segment [(x1, y1), (x2, y2)]."""
-    dx = x2 - x1
-    dy = y2 - y1
-    seg_len_sq = dx * dx + dy * dy
-    if seg_len_sq == 0.0:
-        return math.hypot(px - x1, py - y1)
-    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / seg_len_sq))
-    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
-
-
 @dataclass(frozen=True)
 class CircularObstacle:
     x_m: float
@@ -189,33 +176,11 @@ class GeofencePolygon:
             area2 += x1 * y2 - x2 * y1
         if abs(area2) <= 1e-12:
             raise ValueError("GeofencePolygon area must be strictly positive")
-
-    def _point_inside_or_on(self, px: float, py: float) -> bool:
-        inside = False
-        n = len(self.vertices)
-        for i in range(n):
-            x1, y1 = self.vertices[i]
-            x2, y2 = self.vertices[(i + 1) % n]
-            if _point_to_segment_distance(px, py, x1, y1, x2, y2) <= EPSILON:
-                return True
-            if (y1 > py) != (y2 > py):
-                x_int = x1 + (py - y1) * (x2 - x1) / (y2 - y1)
-                if px < x_int:
-                    inside = not inside
-        return inside
+        if not is_simple_polygon(self.as_polygon_vertices()):
+            raise ValueError("GeofencePolygon must be a simple polygon with no self-intersections")
 
     def contains_circle(self, x_m: float, y_m: float, radius_m: float) -> bool:
-        if not self._point_inside_or_on(x_m, y_m):
-            return False
-        if radius_m <= 0.0:
-            return True
-        n = len(self.vertices)
-        for i in range(n):
-            x1, y1 = self.vertices[i]
-            x2, y2 = self.vertices[(i + 1) % n]
-            if _point_to_segment_distance(x_m, y_m, x1, y1, x2, y2) + EPSILON < radius_m:
-                return False
-        return True
+        return circle_in_polygon(Point(x_m, y_m), radius_m, self.as_polygon_vertices())
 
     def as_polygon_vertices(self) -> tuple[Point, ...]:
         return tuple(Point(float(x), float(y)) for x, y in self.vertices)
@@ -306,7 +271,8 @@ class OceSupervisoryGate:
 
     def __init__(self, config: SF1GateConfig | None = None) -> None:
         self.config = config if config is not None else SF1GateConfig()
-        self.state: str = "disabled"
+        self._supervisor = self.build_safety_supervisor()
+        self.state: str = self._supervisor.state.value
         self.latched_causes: tuple[str, ...] = ()
 
     def build_safety_supervisor(self) -> SafetySupervisor:
@@ -336,189 +302,56 @@ class OceSupervisoryGate:
             clearance_margin=cfg.safety_margin_m,
         )
 
+    @staticmethod
+    def _coerce_finite_or_nan(value: object) -> float:
+        return _canonical_zero(float(value)) if _is_valid_number(value) else float("nan")
+
     def step(self, inp: SF1StepInput) -> SF1StepOutput:
-        cfg = self.config
-        fault_causes: set[str] = set()
-        stop_causes: set[str] = set()
+        """Evaluate one SF1 cycle by delegating directly to core ``SafetySupervisor`` behind strict input sanitization."""
+        stamp = self._coerce_finite_or_nan(inp.telemetry_time_s)
+        hb_age = self._coerce_finite_or_nan(inp.heartbeat_age_s)
+        loc_age = self._coerce_finite_or_nan(inp.localization_age_s)
+        x_m = self._coerce_finite_or_nan(inp.x_m)
+        y_m = self._coerce_finite_or_nan(inp.y_m)
+        tilt_rad = math.radians(float(inp.tilt_deg)) if _is_valid_number(inp.tilt_deg) else float("nan")
+        lin_req = self._coerce_finite_or_nan(inp.proposed_linear_mps)
+        yaw_req = self._coerce_finite_or_nan(inp.proposed_yaw_rps)
 
-        # Highest-priority protective inputs (strict bool: anything other than False fails closed)
-        if inp.estop is not False:
-            fault_causes.add("ESTOP")
-        if inp.protective_fault is not False:
-            fault_causes.add("PROTECTIVE_FAULT")
-
-        # Non-latching human pause / manual override inputs (strict bool: non-False fails closed)
-        if inp.human_pause is not False:
-            stop_causes.add("HUMAN_PAUSE")
-        if inp.manual_override is not False:
-            stop_causes.add("MANUAL_OVERRIDE")
-
-        # Telemetry timestamp and poisoned-telemetry checks matching safety.py:70-108
-        time_finite = _is_valid_number(inp.telemetry_time_s)
-        valid_stamp = time_finite and float(inp.telemetry_time_s) >= 0.0
-        hb_valid = _is_valid_number(inp.heartbeat_age_s) and float(inp.heartbeat_age_s) >= 0.0
-        loc_valid = _is_valid_number(inp.localization_age_s) and float(inp.localization_age_s) >= 0.0
-        finite_ages = hb_valid and loc_valid
-        finite_telemetry = (
-            time_finite
-            and _is_valid_number(inp.x_m)
-            and _is_valid_number(inp.y_m)
-            and _is_valid_number(inp.tilt_deg)
+        decision = self._supervisor.update(
+            requested=Command(lin_req, yaw_req),
+            telemetry=Telemetry(
+                stamp=stamp,
+                pose=Pose(x_m, y_m, 0.0),
+                speed=0.0,
+                yaw_rate=0.0,
+                tilt=tilt_rad,
+            ),
+            heartbeat_age=hb_age,
+            localization_age=loc_age,
+            # Strict bool fail-closed semantics: any non-False protective/stop flag trips;
+            # only exact True may arm or reset.
+            estop=(inp.estop is not False),
+            protective_fault=(inp.protective_fault is not False),
+            pause=(inp.human_pause is not False),
+            manual_override=(inp.manual_override is not False),
+            arm_request=(inp.arm_request is True),
+            reset_request=(inp.reset_request is True),
         )
-
-        if not finite_telemetry or not finite_ages:
-            fault_causes.add("INVALID_TELEMETRY")
-        if not valid_stamp:
-            fault_causes.add("INVALID_TIME")
-
-        # Command validity check
-        cmd_valid = _is_valid_number(inp.proposed_linear_mps) and _is_valid_number(inp.proposed_yaw_rps)
-        if not cmd_valid:
-            fault_causes.add("INVALID_COMMAND")
-            lin_req = 0.0
-            yaw_req = 0.0
-            cmd_is_zero = False
-        else:
-            lin_req = _canonical_zero(float(inp.proposed_linear_mps))
-            yaw_req = _canonical_zero(float(inp.proposed_yaw_rps))
-            cmd_is_zero = abs(lin_req) <= 1e-12 and abs(yaw_req) <= 1e-12
-
-        # Freshness age checks (only when both ages are valid non-negative numbers)
-        if finite_ages:
-            if float(inp.heartbeat_age_s) > cfg.heartbeat_timeout_s:
-                fault_causes.add("STALE_HEARTBEAT")
-            if float(inp.localization_age_s) > cfg.localization_timeout_s:
-                fault_causes.add("STALE_LOCALIZATION")
-
-        # Avoid geometric & tilt operations on poisoned telemetry
-        if finite_telemetry:
-            x_m = float(inp.x_m)
-            y_m = float(inp.y_m)
-            if not cfg.geofence.contains_circle(x_m, y_m, cfg.footprint_radius_m):
-                fault_causes.add("GEOFENCE_VIOLATION")
-            inflated_r = cfg.footprint_radius_m + cfg.safety_margin_m
-            for obs in cfg.obstacles:
-                dist = math.hypot(x_m - obs.x_m, y_m - obs.y_m)
-                if (dist - inflated_r - obs.radius_m) < 0.0:
-                    fault_causes.add("OBSTACLE_CLEARANCE")
-                    break
-            if abs(float(inp.tilt_deg)) > cfg.max_tilt_deg:
-                fault_causes.add("TILT_LIMIT")
-
-        reasons: set[str] = set()
-
-        # Case 1: Active fault causes latch FAULT (overwrite latched_causes with active causes)
-        if fault_causes:
-            self.state = "fault"
-            self.latched_causes = _sort_reasons(fault_causes | stop_causes)
-            reasons |= set(self.latched_causes)
-            if inp.reset_request is True:
-                reasons.add("RESET_CAUSE_ACTIVE")
-            return SF1StepOutput(
-                state=self.state,
-                linear_mps=0.0,
-                yaw_rps=0.0,
-                reasons=_sort_reasons(reasons),
-                latched_causes=self.latched_causes,
-                command_permitted=False,
-            )
-
-        # Case 2: Active human stop causes (NEVER downgrade latched FAULT or overwrite its causes)
-        if stop_causes:
-            if self.state == "fault":
-                reasons |= stop_causes | set(self.latched_causes)
-            else:
-                self.state = "stopped"
-                self.latched_causes = _sort_reasons(stop_causes)
-                reasons |= set(self.latched_causes)
-            if inp.reset_request is True:
-                reasons.add("RESET_CAUSE_ACTIVE")
-            return SF1StepOutput(
-                state=self.state,
-                linear_mps=0.0,
-                yaw_rps=0.0,
-                reasons=_sort_reasons(reasons),
-                latched_causes=self.latched_causes,
-                command_permitted=False,
-            )
-
-        # Case 3: No active causes -> handle latched stop/fault reset, arming, or armed motion
+        self.state = decision.state.value
         if self.state in ("fault", "stopped"):
-            if inp.reset_request is True:
-                if cmd_is_zero:
-                    self.state = "disabled"
-                    self.latched_causes = ()
-                    return SF1StepOutput(
-                        state=self.state,
-                        linear_mps=0.0,
-                        yaw_rps=0.0,
-                        reasons=("RESET_COMPLETE",),
-                        latched_causes=(),
-                        command_permitted=False,
-                    )
-                reasons |= set(self.latched_causes)
-                reasons.add("RESET_REQUIRES_ZERO")
-                return SF1StepOutput(
-                    state=self.state,
-                    linear_mps=0.0,
-                    yaw_rps=0.0,
-                    reasons=_sort_reasons(reasons),
-                    latched_causes=self.latched_causes,
-                    command_permitted=False,
-                )
-            return SF1StepOutput(
-                state=self.state,
-                linear_mps=0.0,
-                yaw_rps=0.0,
-                reasons=self.latched_causes,
-                latched_causes=self.latched_causes,
-                command_permitted=False,
+            self.latched_causes = _sort_reasons(
+                set(self._supervisor._latched) - _SUPERVISOR_STATUS_INDICATORS
             )
-
-        if self.state == "disabled":
-            if inp.reset_request is True:
-                return SF1StepOutput(
-                    state=self.state,
-                    linear_mps=0.0,
-                    yaw_rps=0.0,
-                    reasons=(),
-                    latched_causes=(),
-                    command_permitted=False,
-                )
-            if inp.arm_request is True:
-                if cmd_is_zero:
-                    self.state = "armed"
-                else:
-                    return SF1StepOutput(
-                        state=self.state,
-                        linear_mps=0.0,
-                        yaw_rps=0.0,
-                        reasons=("ARM_REQUIRES_ZERO",),
-                        latched_causes=(),
-                        command_permitted=False,
-                    )
-            else:
-                return SF1StepOutput(
-                    state=self.state,
-                    linear_mps=0.0,
-                    yaw_rps=0.0,
-                    reasons=(),
-                    latched_causes=(),
-                    command_permitted=False,
-                )
-
-        # State == "armed": clamp finite command; saturation reports COMMAND_SATURATED
-        out_lin = _canonical_zero(max(-cfg.max_linear_mps, min(cfg.max_linear_mps, lin_req)))
-        out_yaw = _canonical_zero(max(-cfg.max_yaw_rps, min(cfg.max_yaw_rps, yaw_req)))
-        if out_lin != lin_req or out_yaw != yaw_req:
-            reasons.add("COMMAND_SATURATED")
+        else:
+            self.latched_causes = ()
+        reasons = _sort_reasons(set(decision.reasons) - _SUPERVISOR_STATUS_INDICATORS)
         return SF1StepOutput(
             state=self.state,
-            linear_mps=out_lin,
-            yaw_rps=out_yaw,
-            reasons=_sort_reasons(reasons),
-            latched_causes=(),
-            command_permitted=True,
+            linear_mps=_canonical_zero(decision.command.speed),
+            yaw_rps=_canonical_zero(decision.command.yaw_rate),
+            reasons=reasons,
+            latched_causes=self.latched_causes,
+            command_permitted=(self.state == "armed"),
         )
 
 
@@ -738,6 +571,7 @@ class ControllerCommandVerifier:
             frozenset(allowed_signers) if allowed_signers is not None else None
         )
         self.last_accepted_sequence: int = 0
+        self.last_monotonic_time_s: float | None = None
 
     def verify(
         self,
@@ -813,16 +647,28 @@ class ControllerCommandVerifier:
             reasons.append("LEASE_ID_MISMATCH")
 
         time_valid = _is_valid_number(perm.monotonic_time_s) and float(perm.monotonic_time_s) >= 0.0
+        t_now = float(perm.monotonic_time_s) if time_valid else None
         if not time_valid:
             reasons.append("INVALID_MONOTONIC_TIME")
+        elif self.last_monotonic_time_s is not None and t_now is not None and t_now < self.last_monotonic_time_s:
+            reasons.append("INVALID_MONOTONIC_TIME")
+            time_valid = False
+        elif t_now is not None:
+            self.last_monotonic_time_s = t_now
+
+        effective_time_s: float | None = (
+            t_now
+            if time_valid
+            else (self.last_monotonic_time_s if self.last_monotonic_time_s is not None else None)
+        )
 
         env_exp_valid = _is_valid_number(envelope.lease_expiry_s) and float(envelope.lease_expiry_s) >= 0.0
         perm_exp_valid = _is_valid_number(perm.active_lease_expiry_s) and float(perm.active_lease_expiry_s) >= 0.0
         if not (env_exp_valid and perm_exp_valid):
             reasons.append("LEASE_EXPIRED")
-        elif time_valid:
+        elif effective_time_s is not None:
             effective_expiry = min(float(envelope.lease_expiry_s), float(perm.active_lease_expiry_s))
-            if float(perm.monotonic_time_s) > effective_expiry:
+            if effective_time_s > effective_expiry:
                 reasons.append("LEASE_EXPIRED")
 
         if (
@@ -856,7 +702,7 @@ class ControllerCommandVerifier:
         cal_exp_valid = _is_valid_number(perm.calibration_expiry_s) and float(perm.calibration_expiry_s) >= 0.0
         if perm.calibration_valid is not True or not cal_exp_valid:
             reasons.append("CALIBRATION_EXPIRED")
-        elif time_valid and float(perm.monotonic_time_s) > float(perm.calibration_expiry_s):
+        elif effective_time_s is not None and effective_time_s > float(perm.calibration_expiry_s):
             reasons.append("CALIBRATION_EXPIRED")
 
         if perm.sf0_inhibit_active is not False:
@@ -956,9 +802,6 @@ def build_fleet_stopping_profiles(
         {"id": "DD04-MC-06", "label": "MC-06 module carrier (8 km/h)", "speed_mps": 8.0 / 3.6, "mass_kg": 14000.0, "in_t4_matrix": False, "source": "DD04 s4.2 (8 t payload)"},
         {"id": "SITE-TRACTOR", "label": "Site delivery tractor (15 km/h)", "speed_mps": 15.0 / 3.6, "mass_kg": 20000.0, "in_t4_matrix": False, "source": "DD04 s4.9 (20 t max)"},
     )
-
-
-FLEET_STOPPING_PROFILES = build_fleet_stopping_profiles()
 
 
 def compute_stopping_envelope(
@@ -1348,12 +1191,12 @@ def run_t4_fault_injection_suite(oce_inputs: object | None = None) -> dict[str, 
         ("forged_wrong_key", sign_command_envelope(shared_secret=b"wrong-key", device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), base_perm),
         ("wrong_device_id", sign_command_envelope(shared_secret=secret, device_id="m2-crawler-02", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), base_perm),
         ("stale_epoch", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-OLD", sequence=2, linear_mps=0.50, yaw_rps=0.0), base_perm),
-        ("expired_lease", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), replace(base_perm, monotonic_time_s=12.01)),
         ("replayed_sequence", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=1, linear_mps=0.50, yaw_rps=0.0), base_perm),
         ("overspeed_envelope", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=1.50, yaw_rps=0.0), base_perm),
         ("health_service_down", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), replace(base_perm, health_ok=False)),
         ("calibration_expired", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), replace(base_perm, calibration_expiry_s=5.0)),
         ("compromised_valid_sig_under_sf0_inhibit", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), replace(base_perm, sf0_inhibit_active=True, sf1_state="fault")),
+        ("expired_lease", sign_command_envelope(shared_secret=secret, device_id="ctl-01-sim", lease_id="LEASE-01", lease_expiry_s=12.0, epoch_id="EP2-001", sequence=2, linear_mps=0.50, yaw_rps=0.0), replace(base_perm, monotonic_time_s=12.01)),
     ]
     attack_results = []
     for name, env, perm in attacks:

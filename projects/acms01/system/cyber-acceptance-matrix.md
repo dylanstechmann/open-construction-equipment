@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # ACMS-01 cyber acceptance matrix
 
-**Status:** AI-authored normative test design, concept-only, unvalidated, v1.1, 2026-12-11. No control is implemented, no test has run, and no pen tester is appointed. Every pass criterion is a `target`; none is `measured`. This file owns the cyber tests behind the [architecture threat table](architecture-v1.md#cyber-security-and-privacy), the update, CRL and support rules, and ACMS-IF-038, ACMS-IF-039, ACMS-IF-047, ACMS-IF-048..050 and the ACMS-IF-051/052 ingest and validator boundaries. [evidence-schema.md](evidence-schema.md) owns the chain, [data-policy.md](data-policy.md) the data rules, [incident-response-plan.md](incident-response-plan.md) the response.
+**Status:** AI-authored normative test design, concept-only, unvalidated, v1.1, 2026-12-11. No control is implemented, no test has run, and no pen tester is appointed. Every pass criterion is a `target`; none is `measured`. This file owns the cyber tests behind the [architecture threat table](architecture-v1.md#cybersecurity-and-privacy), the update, CRL and support rules, and ACMS-IF-038, ACMS-IF-039, ACMS-IF-047, ACMS-IF-048..050 and the ACMS-IF-051/052 ingest and validator boundaries. [evidence-schema.md](evidence-schema.md) owns the chain, [data-policy.md](data-policy.md) the data rules, [incident-response-plan.md](incident-response-plan.md) the response.
 
 No row is ungated. Ungated work is not acceptance. A row passes only when the evidence artifact exists and the named owner signs it; a robot or a vendor claim is not a signature.
 

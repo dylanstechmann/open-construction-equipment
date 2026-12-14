@@ -3,7 +3,7 @@
 
 **Status:** AI-authored concept-only engineering simulation and verification report (evidence grades **C cited** and **D asserted** only; no **A measured** or **B tested** record exists). Every numeric output below is a `target`, `assumption`, `TBD`, `arithmetic pin`, or `simulated` result. **All 12 ACMS gates remain `unsigned`.** `BUNKER-01` remains **non-habitable**. Overall corpus compliance verdict remains **DOES NOT SERVE**. No physical machine, bench rig, or build authorization exists.
 
-**Interactive offline viewer:** [acms-engineering.html](acms-engineering.html) (generated deterministically from the same local Python modules via `python3 -m open_construction_equipment acms-engineering`, zero external resources, strict offline SHA-256 CSP).
+**Interactive offline viewer:** [acms-engineering.html](acms-engineering.html) (generated deterministically from the same local Python modules via `PYTHONPATH=src python3 -m open_construction_equipment acms-engineering`, zero external resources, strict offline SHA-256 CSP).
 
 ## 1. Scope, provenance & epistemic boundaries
 
@@ -19,9 +19,9 @@ This analysis advances the mechanical, robotics, protective-safety, and multi-ma
   - [autonomy.md](autonomy.md), [terminology.md](terminology.md), [safety.py](../src/open_construction_equipment/safety.py), and [command_gate.hpp](../firmware/ctl01/command_gate.hpp): `SF1` supervisory gate specification (4 states, 17 reason codes) and OCE safe-state definitions implemented in [acms_safety_gate.py](../src/open_construction_equipment/acms_safety_gate.py).
   - [safety-case-v0.md](../projects/acms01/system/safety-case-v0.md) and [cyber-acceptance-matrix.md](../projects/acms01/system/cyber-acceptance-matrix.md): ACMS hazard (`H-03`..`H-09`), risk-reduction (`RR-02`, `RR-04`), and cyber acceptance (`CY-02`, `CY-10`, `CY-17`, `CY-23`) requirements mapped to the `T4` and `T10` test suites.
 - **Standalone execution (stdlib only, offline, deterministic, source-checkout-only):**
-  - `python3 -m open_construction_equipment acms-engineering` (regenerates `docs/acms-engineering.html` and prints summary)
-  - `python3 -m open_construction_equipment acms-engineering --json` (canonical sorted JSON trace)
-  - `python3 -m open_construction_equipment acms-engineering --check` (byte-checks [acms-engineering.html](acms-engineering.html))
+  - `PYTHONPATH=src python3 -m open_construction_equipment acms-engineering` (regenerates `docs/acms-engineering.html` and prints summary)
+  - `PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --json` (canonical sorted JSON trace)
+  - `PYTHONPATH=src python3 -m open_construction_equipment acms-engineering --check` (byte-checks [acms-engineering.html](acms-engineering.html))
 
 ---
 

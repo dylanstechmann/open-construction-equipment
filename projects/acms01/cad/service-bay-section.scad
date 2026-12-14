@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: CERN-OHL-S-2.0
 // Simulated service bay | nominal | step 9 | units: mm
 view = "Rack section"; // [Assembly, Rack section]
 

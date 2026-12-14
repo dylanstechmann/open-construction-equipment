@@ -39,9 +39,9 @@ Use **Jump to event** in [acms-workcell.html#room-assembly](acms-workcell.html#r
 Run these commands from the OCE repository root (source checkout required; `acms-workcell` exits `2` in wheels). Each `--step` is a zero-based frame index and defaults to the final frame. The room (`material-to-mansion/room-assembly/1`) and service-bay (`material-to-mansion/service-bay/1`) traces both load in the Godot project.
 
 ```sh
-python3 -m open_construction_equipment acms-workcell --study room-assembly --scenario nominal \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study room-assembly --scenario nominal \
   --step 34 --glb docs/room-assembly.glb > /tmp/room-assembly.json
-python3 -m open_construction_equipment acms-workcell --study room-assembly --scenario nominal \
+PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study room-assembly --scenario nominal \
   --step 34 --scad projects/acms01/cad/room-assembly.scad > /dev/null
 
 godot --path projects/acms01/viewers/godot -- --trace /tmp/room-assembly.json

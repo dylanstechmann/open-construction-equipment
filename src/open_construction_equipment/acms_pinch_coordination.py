@@ -620,6 +620,7 @@ class LaneGraphArbiter:
             self._resource_order[nid] = (node.global_order, nid)
         for edge in self.edges:
             self._resource_order[edge.edge_id] = (100 + edge.global_order, edge.edge_id)
+        self._pinch_resources: frozenset[str] = frozenset({"PINCH_MID", "E-04", "E-05"})
         self.machine_ids = machine_ids
         self.reservations: list[TimeWindowReservation] = []
         self.leases: dict[str, MachineLease] = {}
@@ -632,6 +633,9 @@ class LaneGraphArbiter:
         self._res_seq = 0
         self._lease_seq = 0
 
+    def _resources_conflict(self, res_a: str, res_b: str) -> bool:
+        return res_a == res_b or (res_a in self._pinch_resources and res_b in self._pinch_resources)
+
     def reserve_window(
         self,
         *,
@@ -640,7 +644,7 @@ class LaneGraphArbiter:
         start_s: float,
         end_s: float,
     ) -> tuple[bool, str, TimeWindowReservation | None]:
-        """Reserve a resource for [start_s, end_s] enforcing strict mutual exclusion."""
+        """Reserve a resource for [start_s, end_s] enforcing strict mutual exclusion across pinch resources."""
         if machine_id not in self.machine_ids:
             return False, f"UNKNOWN_MACHINE({machine_id})", None
         if machine_id in self.sf0_latched_machines:
@@ -652,7 +656,7 @@ class LaneGraphArbiter:
         start_f = float(start_s)
         end_f = float(end_s)
         for existing in self.reservations:
-            if existing.resource_id != resource_id:
+            if not self._resources_conflict(existing.resource_id, resource_id):
                 continue
             if existing.machine_id == machine_id:
                 continue
@@ -660,7 +664,7 @@ class LaneGraphArbiter:
             if not (end_f <= existing.start_s or start_f >= existing.end_s):
                 return (
                     False,
-                    f"CONFLICT_WITH_{existing.machine_id}_ON_{resource_id}[{existing.start_s:.1f},{existing.end_s:.1f}]",
+                    f"CONFLICT_WITH_{existing.machine_id}_ON_{existing.resource_id}[{existing.start_s:.1f},{existing.end_s:.1f}]",
                     None,
                 )
         self._res_seq += 1
@@ -701,10 +705,10 @@ class LaneGraphArbiter:
         )
         start_f = float(start_s)
         end_f = float(end_s)
-        # Dry-run conflict check first so partial locks never occur
+        # Dry-run conflict check first (including single-occupancy pinch group) so partial locks never occur
         for rid in ordered:
             for existing in self.reservations:
-                if existing.resource_id == rid and existing.machine_id != machine_id:
+                if self._resources_conflict(existing.resource_id, rid) and existing.machine_id != machine_id:
                     if not (end_f <= existing.start_s or start_f >= existing.end_s):
                         return False, f"ORDERED_CONFLICT_ON_{rid}_HELD_BY_{existing.machine_id}", []
         granted: list[TimeWindowReservation] = []
@@ -721,15 +725,46 @@ class LaneGraphArbiter:
         return True, "ORDERED_RESERVED", granted
 
     def grant_lease(self, machine_id: str, now_s: float, ttl_s: float = LEASE_TTL_S) -> MachineLease:
-        """Grant or renew a bounded motion lease (capped at LEASE_TTL_S = 2.0 s)."""
+        """Grant or renew a bounded motion lease (capped at LEASE_TTL_S = 2.0 s).
+
+        If any active lease has already expired or experienced clock regression at ``now_s``,
+        latches dual-SF0 protective stop instead of silently overwriting the expired lease.
+        """
         if machine_id not in self.machine_ids:
             raise ValueError(f"unknown machine_id: {machine_id}")
         if not (_is_finite_number(now_s) and _is_finite_number(ttl_s)) or float(now_s) < 0.0:
             raise ValueError("lease timestamps and ttl must be finite non-negative numbers")
         if float(ttl_s) <= 0.0 or float(ttl_s) > LEASE_TTL_S:
             raise ValueError(f"lease ttl {ttl_s} must be in (0, {LEASE_TTL_S}]")
+        now_f = float(now_s)
         if machine_id in self.sf0_latched_machines:
-            lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", float(now_s), float(now_s), active=False)
+            lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", now_f, now_f, active=False)
+            self.leases[machine_id] = lease
+            return lease
+        expired: list[str] = []
+        for mid in self.machine_ids:
+            existing = self.leases.get(mid)
+            if existing is not None and existing.active and existing.is_expired(now_f):
+                expired.append(mid)
+        if expired:
+            reason = f"LEASE_EXPIRED({','.join(expired)})"
+            self.sf0_latched_machines = set(self.machine_ids)
+            self.dual_stop_latched = True
+            self.dual_stop_reason = reason
+            self.dual_stop_time_s = now_f
+            for mid in self.machine_ids:
+                if mid in self.leases:
+                    self.leases[mid].active = False
+            self.stop_events.append(
+                {
+                    "time_s": round(now_f, 3),
+                    "source_machine": expired[0],
+                    "reason": reason,
+                    "latched_machines": list(self.machine_ids),
+                    "stop_latency_s": STOP_LATCH_LATENCY_S,
+                }
+            )
+            lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", now_f, now_f, active=False)
             self.leases[machine_id] = lease
             return lease
         self._lease_seq += 1
@@ -737,8 +772,8 @@ class LaneGraphArbiter:
         lease = MachineLease(
             machine_id=machine_id,
             lease_id=lease_id,
-            granted_s=float(now_s),
-            expiry_s=round(float(now_s) + float(ttl_s), 4),
+            granted_s=now_f,
+            expiry_s=round(now_f + float(ttl_s), 4),
             active=True,
         )
         self.leases[machine_id] = lease
@@ -921,19 +956,19 @@ class PinchRecoveryChecklist:
 def evaluate_pinch_entry_gate(checklist: PinchRecoveryChecklist) -> tuple[bool, list[str]]:
     """Enforce the T10 no-unprotected-entry criterion before any human pinch proximity/tow."""
     blockers: list[str] = []
-    if not checklist.dual_sf0_latched:
+    if checklist.dual_sf0_latched is not True:
         blockers.append("DUAL_SF0_STOP_NOT_LATCHED")
-    if not checklist.opposing_machine_cleared:
+    if checklist.opposing_machine_cleared is not True:
         blockers.append("OPPOSING_MACHINE_NOT_CLEARED")
-    if not checklist.arm_secured:
+    if checklist.arm_secured is not True:
         blockers.append("ARM_NOT_SECURED")
-    if not checklist.holding_brake_verified:
+    if checklist.holding_brake_verified is not True:
         blockers.append("HOLDING_BRAKE_UNVERIFIED")
-    if not checklist.loto_locked:
+    if checklist.loto_locked is not True:
         blockers.append("LOTO_LOCK_MISSING")
-    if not checklist.prove_dead_verified:
+    if checklist.prove_dead_verified is not True:
         blockers.append("ZERO_ENERGY_PROVE_DEAD_MISSING")
-    if not checklist.stored_energy_released:
+    if checklist.stored_energy_released is not True:
         blockers.append("STORED_ENERGY_NOT_RELEASED")
     return (len(blockers) == 0), blockers
 

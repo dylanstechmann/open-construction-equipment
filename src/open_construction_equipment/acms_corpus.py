@@ -22,11 +22,20 @@ import datetime
 from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, localcontext
 import hashlib
+import io
 import json
 import os
 import re
 import stat
 from pathlib import Path
+
+from .config import ConfigError
+
+GENERATED_STUDIO_HTML_RELS = (
+    "docs/acms-workcell.html",
+    "docs/acms-engineering.html",
+    "docs/acms-supply-equipment.html",
+)
 
 GATE_ORDER = (
     "ACMS-G0",
@@ -287,7 +296,7 @@ _HOST_PATH_RE = re.compile(
 )
 
 
-class CorpusError(Exception):
+class CorpusError(ConfigError):
     """Controlled validation failure carrying one or more messages."""
 
     def __init__(self, errors: list[str] | tuple[str, ...] | str):
@@ -299,10 +308,6 @@ class CorpusError(Exception):
 
 class CorpusPathError(CorpusError):
     """Non-regular file, symlink, FIFO, or symlinked parent encountered during validation."""
-
-
-class ConfigError(Exception):
-    """Repository root could not be discovered or is not a consolidated OCE+ACMS checkout."""
 
 
 @dataclass(frozen=True)
@@ -522,7 +527,7 @@ class CheckReport:
     live_oce_targets: int = 0
     brief_sha256: str = ""
     status: str = "DOES NOT SERVE"
-    _path_error: bool = field(default=False, init=False, repr=False, compare=False)
+    has_path_error: bool = field(default=False, init=False, repr=False, compare=False)
 
     @property
     def ok(self) -> bool:
@@ -609,13 +614,24 @@ def _format_path_label(path: Path, root: Path | None) -> str:
     return path.as_posix()
 
 
-def _check_ancestors_no_symlink(path: Path, label: str, *, root: Path | None = None) -> None:
+def _check_ancestors_no_symlink(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> None:
     if root is None or not path.is_relative_to(root):
+        return
+    parent = path.parent
+    if verified_dirs is not None and parent in verified_dirs:
         return
     rel_parts = path.relative_to(root).parts[:-1]
     curr = root
     for part in rel_parts:
         curr = curr / part
+        if verified_dirs is not None and curr in verified_dirs:
+            continue
         try:
             st = curr.lstat()
         except FileNotFoundError:
@@ -630,15 +646,23 @@ def _check_ancestors_no_symlink(path: Path, label: str, *, root: Path | None = N
             raise CorpusPathError(
                 f"{label}: expected directory at {_format_path_label(curr, root)!r}, found {_describe_mode(st.st_mode)}"
             )
+        if verified_dirs is not None:
+            verified_dirs.add(curr)
 
 
-def _require_regular_file(path: Path, label: str, *, root: Path | None = None) -> None:
-    _check_ancestors_no_symlink(path, label, root=root)
+def _require_regular_file(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> None:
+    _check_ancestors_no_symlink(path, label, root=root, verified_dirs=verified_dirs)
     display = _format_path_label(path, root)
     try:
         st = path.lstat()
     except FileNotFoundError as exc:
-        raise CorpusError(f"{label}: missing {path.as_posix()!r}") from exc
+        raise CorpusError(f"{label}: missing {display!r}") from exc
     except OSError as exc:
         raise CorpusPathError(f"{label}: cannot stat {display!r}: {exc}") from exc
     if stat.S_ISLNK(st.st_mode):
@@ -648,8 +672,14 @@ def _require_regular_file(path: Path, label: str, *, root: Path | None = None) -
         raise CorpusPathError(f"{label}: expected regular file at {display!r}, found {_describe_mode(st.st_mode)}")
 
 
-def _require_regular_dir(path: Path, label: str, *, root: Path | None = None) -> None:
-    _check_ancestors_no_symlink(path, label, root=root)
+def _require_regular_dir(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> None:
+    _check_ancestors_no_symlink(path, label, root=root, verified_dirs=verified_dirs)
     display = _format_path_label(path, root)
     try:
         st = path.lstat()
@@ -662,14 +692,26 @@ def _require_regular_dir(path: Path, label: str, *, root: Path | None = None) ->
         raise CorpusPathError(f"{label}: refusing {kind} directory {display!r}")
     if not stat.S_ISDIR(st.st_mode):
         raise CorpusPathError(f"{label}: expected directory at {display!r}, found {_describe_mode(st.st_mode)}")
+    if verified_dirs is not None:
+        verified_dirs.add(path)
 
 
-def _optional_regular_dir(path: Path, label: str, *, root: Path) -> bool:
+def _optional_regular_dir(
+    path: Path,
+    label: str,
+    *,
+    root: Path,
+    verified_dirs: set[Path] | None = None,
+) -> bool:
     if not path.is_relative_to(root):
         return False
+    if verified_dirs is not None and path in verified_dirs:
+        return True
     curr = root
     for part in path.relative_to(root).parts:
         curr = curr / part
+        if verified_dirs is not None and curr in verified_dirs:
+            continue
         display = _format_path_label(curr, root)
         try:
             st = curr.lstat()
@@ -682,27 +724,47 @@ def _optional_regular_dir(path: Path, label: str, *, root: Path) -> bool:
             raise CorpusPathError(f"{label}: refusing {kind} directory {display!r}")
         if not stat.S_ISDIR(st.st_mode):
             raise CorpusPathError(f"{label}: expected directory at {display!r}, found {_describe_mode(st.st_mode)}")
+        if verified_dirs is not None:
+            verified_dirs.add(curr)
     return True
 
 
-def _read_text(path: Path, label: str, *, root: Path | None = None) -> str:
-    _require_regular_file(path, label, root=root)
+def _read_text(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> str:
+    _require_regular_file(path, label, root=root, verified_dirs=verified_dirs)
     try:
         return path.read_text(encoding="utf-8")
     except OSError as exc:
         raise CorpusError(f"{label}: cannot read {path.name}: {exc}") from exc
 
 
-def _read_bytes(path: Path, label: str, *, root: Path | None = None) -> bytes:
-    _require_regular_file(path, label, root=root)
+def _read_bytes(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> bytes:
+    _require_regular_file(path, label, root=root, verified_dirs=verified_dirs)
     try:
         return path.read_bytes()
     except OSError as exc:
         raise CorpusError(f"{label}: cannot read {path.name}: {exc}") from exc
 
 
-def _require_file(path: Path, label: str, *, root: Path | None = None) -> None:
-    _require_regular_file(path, label, root=root)
+def _require_file(
+    path: Path,
+    label: str,
+    *,
+    root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
+) -> None:
+    _require_regular_file(path, label, root=root, verified_dirs=verified_dirs)
 
 
 def _single_line(text: str, label: str) -> str:
@@ -719,10 +781,10 @@ def _csv_rows(
     allow_blank: frozenset[str] = frozenset(),
     *,
     root: Path | None = None,
+    verified_dirs: set[Path] | None = None,
 ) -> list[list[str]]:
-    _read_text(path, label, root=root)
-    with path.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.reader(handle))
+    text = _read_text(path, label, root=root, verified_dirs=verified_dirs)
+    rows = list(csv.reader(io.StringIO(text, newline="")))
     if not rows:
         raise CorpusError(f"{label}: empty CSV")
     if tuple(rows[0]) != header:
@@ -752,18 +814,17 @@ def _decimal(value: str, label: str) -> Decimal:
         raise CorpusError(f"{label}: not a decimal: {value!r}") from exc
 
 
-def load_brief(root: Path) -> str:
+def load_brief(root: Path, *, verified_dirs: set[Path] | None = None) -> str:
     croot = corpus_dir(root)
     brief = croot / "BRIEF.md"
     pin_path = croot / "BRIEF.sha256"
-    _require_file(brief, "brief pin", root=root)
-    _require_file(pin_path, "brief pin", root=root)
-    line = _single_line(_read_text(pin_path, "brief pin", root=root), "brief pin")
+    line = _single_line(_read_text(pin_path, "brief pin", root=root, verified_dirs=verified_dirs), "brief pin")
     fields = line.split()
-    digest = hashlib.sha256(_read_bytes(brief, "brief pin", root=root)).hexdigest()
+    brief_bytes = _read_bytes(brief, "brief pin", root=root, verified_dirs=verified_dirs)
+    digest = hashlib.sha256(brief_bytes).hexdigest()
     if fields != [digest, "BRIEF.md"]:
         raise CorpusError(f"brief pin: {line!r} does not match {digest}  BRIEF.md")
-    text = _read_text(brief, "brief", root=root)
+    text = brief_bytes.decode("utf-8")
     if not text.startswith("<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->"):
         raise CorpusError("brief: missing CC-BY-SA-4.0 SPDX header")
     return digest
@@ -1464,15 +1525,14 @@ def check_live_oce_targets(root: Path) -> tuple[str, ...]:
     return LIVE_OCE_TARGETS
 
 
-def check_licensing(root: Path) -> None:
-    for name in ("LICENSE", "NOTICE.md", "LICENSES/Apache-2.0.txt",
-                 "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/CERN-OHL-S-2.0.txt"):
-        _require_file(root / name, "licensing", root=root)
-    license_text = _read_text(root / "LICENSE", "licensing", root=root)
+def check_licensing(root: Path, *, verified_dirs: set[Path] | None = None) -> None:
+    if verified_dirs is None:
+        verified_dirs = set()
+    license_text = _read_text(root / "LICENSE", "licensing", root=root, verified_dirs=verified_dirs)
     for license_id in ("Apache-2.0", "CC-BY-SA-4.0", "CERN-OHL-S-2.0"):
         if license_id not in license_text:
             raise CorpusError(f"licensing: LICENSE does not name {license_id}")
-    notice = _read_text(root / "NOTICE.md", "licensing", root=root)
+    notice = _read_text(root / "NOTICE.md", "licensing", root=root, verified_dirs=verified_dirs)
     for marker in ("Apache License 2.0", "Attribution-ShareAlike 4.0", "CERN Open Hardware Licence Version 2"):
         if marker not in notice:
             raise CorpusError(f"licensing: NOTICE.md does not mention {marker}")
@@ -1481,15 +1541,15 @@ def check_licensing(root: Path) -> None:
         ("CC-BY-SA-4.0.txt", "Attribution-ShareAlike 4.0 International"),
         ("CERN-OHL-S-2.0.txt", "CERN Open Hardware Licence Version 2"),
     ):
-        if marker not in _read_text(root / "LICENSES" / name, "licensing", root=root):
+        if marker not in _read_text(root / "LICENSES" / name, "licensing", root=root, verified_dirs=verified_dirs):
             raise CorpusError(f"licensing: LICENSES/{name} does not look like {marker}")
 
     croot = corpus_dir(root)
-    _require_regular_dir(croot, "licensing", root=root)
+    _require_regular_dir(croot, "licensing", root=root, verified_dirs=verified_dirs)
     for path in sorted(croot.rglob("*")):
         if ".git" in path.parts or "__pycache__" in path.parts:
             continue
-        _check_ancestors_no_symlink(path, "licensing", root=root)
+        _check_ancestors_no_symlink(path, "licensing", root=root, verified_dirs=verified_dirs)
         rel = path.relative_to(root)
         try:
             st = path.lstat()
@@ -1501,30 +1561,30 @@ def check_licensing(root: Path) -> None:
         if stat.S_ISDIR(st.st_mode):
             if path.suffix in {".md", ".py"}:
                 raise CorpusPathError(f"licensing: expected regular file at {rel.as_posix()!r}, found directory")
+            verified_dirs.add(path)
             continue
         if not stat.S_ISREG(st.st_mode):
             raise CorpusPathError(
                 f"licensing: expected regular file at {rel.as_posix()!r}, found {_describe_mode(st.st_mode)}"
             )
         if path.suffix == ".md":
-            lines = _read_text(path, "licensing", root=root).splitlines()
+            lines = path.read_text(encoding="utf-8").splitlines()
             if not lines or lines[0] != SPDX_HEADER:
                 raise CorpusError(f"licensing: {rel} missing CC-BY-SA-4.0 SPDX header")
         elif path.suffix == ".py":
-            lines = _read_text(path, "licensing", root=root).splitlines()
+            lines = path.read_text(encoding="utf-8").splitlines()
             if PY_SPDX not in lines[:2]:
                 raise CorpusError(f"licensing: {rel} missing Apache-2.0 SPDX header")
 
     pkg_dir = root / "src/open_construction_equipment"
-    if _optional_regular_dir(pkg_dir, "licensing", root=root):
+    if _optional_regular_dir(pkg_dir, "licensing", root=root, verified_dirs=verified_dirs):
         for path in sorted(pkg_dir.glob("acms_*.py")):
-            _require_regular_file(path, "licensing", root=root)
-            lines = _read_text(path, "licensing", root=root).splitlines()
+            lines = _read_text(path, "licensing", root=root, verified_dirs=verified_dirs).splitlines()
             if PY_SPDX not in lines[:2]:
                 raise CorpusError(f"licensing: {path.relative_to(root)} missing Apache-2.0 SPDX header")
 
     di_path = root / "hardware/ctl01/design-inputs.json"
-    _check_ancestors_no_symlink(di_path, "licensing", root=root)
+    _check_ancestors_no_symlink(di_path, "licensing", root=root, verified_dirs=verified_dirs)
     try:
         di_st = di_path.lstat()
     except FileNotFoundError:
@@ -1532,32 +1592,44 @@ def check_licensing(root: Path) -> None:
     except OSError as exc:
         raise CorpusPathError(f"licensing: cannot stat 'hardware/ctl01/design-inputs.json': {exc}") from exc
     if di_st is not None:
-        _require_regular_file(di_path, "licensing", root=root)
-        if '"spdxLicenseIdentifier": "CERN-OHL-S-2.0"' not in _read_text(di_path, "licensing", root=root):
+        if '"spdxLicenseIdentifier": "CERN-OHL-S-2.0"' not in _read_text(
+            di_path, "licensing", root=root, verified_dirs=verified_dirs
+        ):
             raise CorpusError("licensing: hardware/ctl01/design-inputs.json lost its license identifier")
 
 
-def check_links(root: Path, *, allow_missing_studio_html: bool = False) -> None:
+def check_links(
+    root: Path,
+    *,
+    allow_missing_studio_html: bool = False,
+    verified_dirs: set[Path] | None = None,
+) -> None:
     """Verify every relative Markdown link inside ``projects/acms01/`` stays confined to ``root`` and exists."""
+    if verified_dirs is None:
+        verified_dirs = set()
     croot = corpus_dir(root)
-    _require_regular_dir(croot, "links", root=root)
+    _require_regular_dir(croot, "links", root=root, verified_dirs=verified_dirs)
     root_resolved = root.resolve()
-    workcell_resolved = (root_resolved / "docs/acms-workcell.html").resolve()
+    studio_resolved_set = {(root_resolved / rel).resolve() for rel in GENERATED_STUDIO_HTML_RELS}
+    validated_targets: set[Path] = set()
     for path in sorted(croot.rglob("*.md")):
         if ".git" in path.parts:
             continue
-        _require_regular_file(path, "links", root=root)
-        for number, line in enumerate(_read_text(path, "links", root=root).splitlines(), 1):
+        for number, line in enumerate(_read_text(path, "links", root=root, verified_dirs=verified_dirs).splitlines(), 1):
             for target in LINK_RE.findall(line):
-                if target.startswith(("http", "https", "mailto", "#", "/")):
+                if target.startswith(("http://", "https://", "mailto:", "#")):
                     continue
                 relative = target.split("#")[0]
-                if not relative or "DDnn" in relative:
+                if not relative:
                     continue
                 norm_target = Path(os.path.normpath(path.parent / relative))
                 if not norm_target.is_relative_to(root):
                     raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree")
-                _check_ancestors_no_symlink(norm_target, "links", root=root)
+                _check_ancestors_no_symlink(norm_target, "links", root=root, verified_dirs=verified_dirs)
+                if "DDnn" in relative:
+                    continue
+                if norm_target in validated_targets:
+                    continue
                 try:
                     target_st = norm_target.lstat()
                 except FileNotFoundError:
@@ -1577,22 +1649,26 @@ def check_links(root: Path, *, allow_missing_studio_html: bool = False) -> None:
                 resolved = (path.parent / relative).resolve()
                 if not resolved.is_relative_to(root_resolved):
                     raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree")
-                if allow_missing_studio_html and resolved == workcell_resolved:
+                if allow_missing_studio_html and resolved in studio_resolved_set:
+                    validated_targets.add(norm_target)
                     continue
                 if not resolved.exists():
                     raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} does not exist")
+                validated_targets.add(norm_target)
 
 
-def check_tokens(root: Path) -> None:
+def check_tokens(root: Path, *, verified_dirs: set[Path] | None = None) -> None:
     """Reject retired ``references/oce-ctl01`` tokens and host-specific paths in ACMS files."""
+    if verified_dirs is None:
+        verified_dirs = set()
     croot = corpus_dir(root)
-    _require_regular_dir(croot, "tokens", root=root)
+    _require_regular_dir(croot, "tokens", root=root, verified_dirs=verified_dirs)
     allowed_suffixes = {".md", ".csv", ".py", ".toml", ".json", ".yml", ".yaml", ".cff", ".scad", ".gd", ".tscn", ".godot", ".html"}
     candidates: list[Path] = []
     for path in sorted(croot.rglob("*")):
         if ".git" in path.parts or "__pycache__" in path.parts:
             continue
-        _check_ancestors_no_symlink(path, "tokens", root=root)
+        _check_ancestors_no_symlink(path, "tokens", root=root, verified_dirs=verified_dirs)
         rel_str = path.relative_to(root).as_posix()
         try:
             st = path.lstat()
@@ -1604,21 +1680,22 @@ def check_tokens(root: Path) -> None:
         if stat.S_ISDIR(st.st_mode):
             if path.suffix in allowed_suffixes:
                 raise CorpusPathError(f"tokens: expected regular file at {rel_str!r}, found directory")
+            verified_dirs.add(path)
             continue
         if not stat.S_ISREG(st.st_mode):
             raise CorpusPathError(f"tokens: expected regular file at {rel_str!r}, found {_describe_mode(st.st_mode)}")
         candidates.append(path)
 
     docs_dir = root / "docs"
-    if _optional_regular_dir(docs_dir, "tokens", root=root):
+    if _optional_regular_dir(docs_dir, "tokens", root=root, verified_dirs=verified_dirs):
         for path in sorted(docs_dir.glob("acms-*.md")) + sorted(docs_dir.glob("acms-*.html")):
-            _require_regular_file(path, "tokens", root=root)
+            _require_regular_file(path, "tokens", root=root, verified_dirs=verified_dirs)
             candidates.append(path)
 
     pkg_dir = root / "src/open_construction_equipment"
-    if _optional_regular_dir(pkg_dir, "tokens", root=root):
+    if _optional_regular_dir(pkg_dir, "tokens", root=root, verified_dirs=verified_dirs):
         for path in sorted(pkg_dir.glob("acms_*.py")):
-            _require_regular_file(path, "tokens", root=root)
+            _require_regular_file(path, "tokens", root=root, verified_dirs=verified_dirs)
             candidates.append(path)
 
     for path in candidates:
@@ -1627,7 +1704,10 @@ def check_tokens(root: Path) -> None:
         relative = path.relative_to(root).as_posix()
         if relative == "src/open_construction_equipment/acms_corpus.py":
             continue
-        raw = _read_text(path, "tokens", root=root)
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise CorpusError(f"tokens: cannot read {path.name}: {exc}") from exc
         if _HOST_PATH_RE.search(raw) is not None:
             raise CorpusError(f"tokens: {relative} contains a prohibited host-specific path")
         stripped = re.sub(r"`[^`\n]*`", "", raw)
@@ -1635,24 +1715,30 @@ def check_tokens(root: Path) -> None:
             raise CorpusError(f"tokens: {relative} still contains 'references/oce-ctl01'")
 
 
-def check_corpus_files(root: Path) -> None:
+def check_corpus_files(root: Path, *, verified_dirs: set[Path] | None = None) -> None:
     croot = corpus_dir(root)
     for marker in ROOT_MARKERS:
-        _require_file(root / marker, "corpus", root=root)
+        _require_file(root / marker, "corpus", root=root, verified_dirs=verified_dirs)
     for directory in ("system", "system/gate-acceptances", "deep-dives", "goal-checks", "reviews", "templates", "cad", "viewers/godot"):
-        _require_regular_dir(croot / directory, "corpus", root=root)
+        _require_regular_dir(croot / directory, "corpus", root=root, verified_dirs=verified_dirs)
     for name in ("README.md", "WAVE-1-SUMMARY.md", "system/README.md", "system/gate-acceptances/README.md"):
-        _require_regular_file(croot / name, "corpus", root=root)
+        _require_regular_file(croot / name, "corpus", root=root, verified_dirs=verified_dirs)
+
+
+def _prefix_error(step_name: str, message: str) -> str:
+    if message.startswith(f"{step_name}: "):
+        return message
+    return f"{step_name}: {message}"
 
 
 def load_corpus(
     root: str | Path | None = None,
     *,
-    site_check: bool = False,
     allow_missing_studio_html: bool = False,
 ) -> Corpus:
     """Load and strictly validate the consolidated ACMS-01 corpus. Raises :class:`CorpusError`."""
     resolved = discover_root(root)
+    verified_dirs: set[Path] = set()
     errors: list[str] = []
     has_path_error = False
     brief = ""
@@ -1669,7 +1755,7 @@ def load_corpus(
     drifts: tuple[DriftEntry, ...] = ()
     live_targets: tuple[str, ...] = ()
     steps = (
-        ("brief", lambda: load_brief(resolved)),
+        ("brief", lambda: load_brief(resolved, verified_dirs=verified_dirs)),
         ("gates", lambda: load_gates(resolved)),
         ("acceptances", lambda: load_acceptance_store(resolved)),
         ("interfaces", lambda: load_interfaces(resolved)),
@@ -1682,20 +1768,20 @@ def load_corpus(
         ("live_oce_targets", lambda: check_live_oce_targets(resolved)),
     )
     tree_steps = (
-        ("licensing", lambda: check_licensing(resolved)),
-        ("links", lambda: check_links(resolved, allow_missing_studio_html=allow_missing_studio_html)),
-        ("tokens", lambda: check_tokens(resolved)),
-        ("corpus", lambda: check_corpus_files(resolved)),
+        ("licensing", lambda: check_licensing(resolved, verified_dirs=verified_dirs)),
+        ("links", lambda: check_links(resolved, allow_missing_studio_html=allow_missing_studio_html, verified_dirs=verified_dirs)),
+        ("tokens", lambda: check_tokens(resolved, verified_dirs=verified_dirs)),
+        ("corpus", lambda: check_corpus_files(resolved, verified_dirs=verified_dirs)),
     )
     for name, step in steps:
         try:
             result = step()
         except CorpusPathError as exc:
             has_path_error = True
-            errors.extend(f"{name}: {message}" for message in exc.errors)
+            errors.extend(_prefix_error(name, message) for message in exc.errors)
             continue
         except CorpusError as exc:
-            errors.extend(f"{name}: {message}" for message in exc.errors)
+            errors.extend(_prefix_error(name, message) for message in exc.errors)
             continue
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
@@ -1740,38 +1826,14 @@ def load_corpus(
         live_targets,
         counts,
     )
-    if site_check:
-        try:
-            from .acms_workcell_studio import WORKCELL_HTML_REL, render_workcell_studio
-
-            expected_page = render_workcell_studio(corpus).encode("ascii")
-        except Exception as exc:
-            errors.append(f"site: render failed: {type(exc).__name__}: {exc}")
-        else:
-            page = resolved / WORKCELL_HTML_REL
-            try:
-                _require_regular_file(page, "site", root=resolved)
-            except CorpusPathError as exc:
-                has_path_error = True
-                errors.extend(exc.errors)
-            except CorpusError:
-                errors.append(f"site: {WORKCELL_HTML_REL} is missing")
-            else:
-                try:
-                    actual_page = page.read_bytes()
-                except OSError as exc:
-                    errors.append(f"site: cannot read {WORKCELL_HTML_REL}: {exc}")
-                else:
-                    if actual_page != expected_page:
-                        errors.append(f"site: {WORKCELL_HTML_REL} differs from the rendered corpus")
     for name, step in tree_steps:
         try:
             step()
         except CorpusPathError as exc:
             has_path_error = True
-            errors.extend(f"{name}: {message}" for message in exc.errors)
+            errors.extend(_prefix_error(name, message) for message in exc.errors)
         except CorpusError as exc:
-            errors.extend(f"{name}: {message}" for message in exc.errors)
+            errors.extend(_prefix_error(name, message) for message in exc.errors)
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
     if errors:
@@ -1781,7 +1843,11 @@ def load_corpus(
     return corpus
 
 
-def check_corpus(root: str | Path | None = None, *, site_check: bool = False) -> CheckReport:
+def check_corpus(
+    root: str | Path | None = None,
+    *,
+    allow_missing_studio_html: bool = False,
+) -> CheckReport:
     """Validate without raising; return a structured report."""
     try:
         resolved = discover_root(root)
@@ -1790,11 +1856,11 @@ def check_corpus(root: str | Path | None = None, *, site_check: bool = False) ->
         return report
     report = CheckReport(root=str(resolved))
     try:
-        corpus = load_corpus(resolved, site_check=site_check)
+        corpus = load_corpus(resolved, allow_missing_studio_html=allow_missing_studio_html)
     except CorpusError as exc:
         report.errors.extend(exc.errors)
         if isinstance(exc, CorpusPathError):
-            report._path_error = True
+            report.has_path_error = True
         try:
             brief_path = corpus_dir(resolved) / "BRIEF.md"
             _require_regular_file(brief_path, "brief", root=resolved)

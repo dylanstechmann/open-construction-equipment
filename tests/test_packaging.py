@@ -126,6 +126,12 @@ class PackagingTests(unittest.TestCase):
                 archive.writestr(f"{data_root}/share/open-construction-equipment/docs/index.html", "<!DOCTYPE html>\n")
             with self.assertRaisesRegex(RuntimeError, r"0 docs/"):
                 smoke.check_wheel_archive(poisoned_docs, ROOT)
+            poisoned_acms = Path(directory) / "poisoned-acms.whl"
+            shutil.copyfile(wheel_path, poisoned_acms)
+            with zipfile.ZipFile(poisoned_acms, "a") as archive:
+                archive.writestr(f"{data_root}/share/open-construction-equipment/projects/acms01/BRIEF.md", "# acms\n")
+            with self.assertRaisesRegex(RuntimeError, r"0 projects/acms01/"):
+                smoke.check_wheel_archive(poisoned_acms, ROOT)
 
     def test_simulated_wheel_package_runs_all_32_commands_and_fails_closed_on_fab_readiness(self):
         smoke = _load_wheel_smoke()

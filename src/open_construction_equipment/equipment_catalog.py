@@ -878,7 +878,7 @@ def compute_collective_showroom_layout(database: dict[str, Any]) -> dict[str, An
 
     row_order = (
         ("ctl01_implements_and_attachments", ("ctl01_attachment",)),
-        ("mobile_platforms_and_fleet", ("mobile_earthmoving", "fleet_placeholder")),
+        ("mobile_platforms_and_fleet", ("mobile_earthmoving", "mobile_autonomous_platform", "fleet_placeholder")),
         ("modular_and_civil_structures", ("modular_mechanical_structure", "civil_utility_structure")),
     )
     assigned_cats = {c for _, cats in row_order for c in cats}
