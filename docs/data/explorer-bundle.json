@@ -124,7 +124,7 @@
         "title": "20 t v1/DD04 site truck limit vs. 25 t DD03 assumption (+64% exact / +62% rounded truckloads)"
       },
       {
-        "delta_summary": "+24% to +31% rail tonnage when steel, cassettes, finishes & MEP pods ride the hub",
+        "delta_summary": "+22% to +31% rail tonnage when steel, cassettes, finishes & MEP pods ride the hub",
         "epistemic_label": "arithmetic pin",
         "id": "SUP-C02",
         "severity": "MEDIUM",
@@ -9634,7 +9634,7 @@
             "scaled_synthetic_cost_usd": 15720.0,
             "shuttle_part_count": 0,
             "space_time_notes": "Requires 18 x 14 m build cell and 3 m exclusion ring on site.",
-            "throughput_note": "Target 5 m2/h printed wall rate across 260 mm cavity formwork; unvalidated."
+            "throughput_note": "Target 5 m2/h printed wall rate across 312 mm wall (250 mm printed shell, 50 mm cavity, 12 mm skin); unvalidated."
           }
         ],
         "assembly_schedule_dag": {
@@ -11060,7 +11060,7 @@
           {
             "application_id": "APP-ACMS-CARRIER-8T",
             "capacity_label": "8 t payload, 8 km/h travel, +/-15 mm docking target",
-            "context_summary": "Transports 3.0 x 4.5 m cassettes (<=5.2 t) and 6 t utility modules.",
+            "context_summary": "Transports 1.2 x 2.4 m floor/roof planks (<=0.85 t) and <=5.2 t set-once utility pods (SAC-2).",
             "cycle_time_s": 240.0,
             "drive_variant": "electric_multi_axle_bogie_with_hydraulic_leveling_deck",
             "footprint_m2": 35.0,
@@ -12100,7 +12100,7 @@
           "total_effort_hours": 44.0
         },
         "assembly_steps": [
-          "Fabricate lightweight 1.06 x 0.44 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
+          "Fabricate lightweight 1.00 x 0.68 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
           "Install 48 V dock-chargeable LFP battery module (TBD indoor pack), compact low-voltage electric drive package, and SF0 holding brake",
           "Mount vertical UHMWPE mast rails, positive mechanical anti-drop latch, and cassette swap wrist carriage",
           "Wire open-source localization/twin controller, gallery proximity sensors, and SF0 E-stop chain"

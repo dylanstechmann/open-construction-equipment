@@ -560,6 +560,10 @@ BUILD_SCALES: tuple[dict[str, object], ...] = (
     },
 )
 
+# DD03 s5 pins 27.0 MW kiln thermal load (270 MW at 100k/yr) to 650 t/day blended
+# clinker (55% of 1,180 t/day cement), NOT pure 95% OPC. Anchor kiln_thermal_factor=1.00
+# to OPC_SLAG (55% clinker) so OPC (0.95/0.55 ~= 1.73), LC3 (50% clinker + 800 degC
+# clay calciner ~= 1.07), and GEOPOLYMER (~= 0.43) scale without double-discounting.
 BINDER_SYSTEMS: tuple[dict[str, object], ...] = (
     {
         "id": "OPC",
@@ -567,7 +571,7 @@ BINDER_SYSTEMS: tuple[dict[str, object], ...] = (
         "clinker_fraction": 0.95,
         "gwp_t_per_t_binder": 0.90,
         "strength_28d_mpa": "45-60 MPa at 0.45 w/b",
-        "kiln_thermal_factor": 1.00,
+        "kiln_thermal_factor": 1.73,
         "verdict": "Baseline; too carbon-heavy to scale (99 US plants, 22% imports)",
         "epistemic_label": "cited / assumption",
     },
@@ -577,7 +581,7 @@ BINDER_SYSTEMS: tuple[dict[str, object], ...] = (
         "clinker_fraction": 0.55,
         "gwp_t_per_t_binder": 0.55,
         "strength_28d_mpa": "35-50 MPa, slower early gain",
-        "kiln_thermal_factor": 0.58,
+        "kiln_thermal_factor": 1.00,
         "verdict": "Preferred where slag is local; fly ash declining as coal retires",
         "epistemic_label": "cited / assumption",
     },
@@ -587,7 +591,7 @@ BINDER_SYSTEMS: tuple[dict[str, object], ...] = (
         "clinker_fraction": 0.50,
         "gwp_t_per_t_binder": 0.425,
         "strength_28d_mpa": "40-45 MPa",
-        "kiln_thermal_factor": 0.62,
+        "kiln_thermal_factor": 1.07,
         "verdict": "Best abundance-to-carbon compromise (Scrivener et al., 2018); 800 degC calciner",
         "epistemic_label": "cited / target",
     },
@@ -597,7 +601,7 @@ BINDER_SYSTEMS: tuple[dict[str, object], ...] = (
         "clinker_fraction": 0.05,
         "gwp_t_per_t_binder": 0.30,
         "strength_28d_mpa": "40-70 MPa (heat cure often needed)",
-        "kiln_thermal_factor": 0.25,
+        "kiln_thermal_factor": 0.43,
         "verdict": "Pilot only, not baseline; shrinkage, efflorescence, sodium silicate constrained",
         "epistemic_label": "cited / assumption",
     },
@@ -621,7 +625,7 @@ SUPPLY_CONTRADICTIONS: tuple[dict[str, object], ...] = (
         "title": "Unit train demand: 1.1 vs. 0.9 trains/day (275 t full house vs. 210 t concrete)",
         "dd03_basis": "0.84 -> 0.9 unit trains/day at 10k/yr (8.4 -> 8.6 at 100k/yr) on 210 t concrete midpoint only",
         "v1_dd04_basis": "1.10 unit trains/day at 10k/yr (11.0 at 100k/yr) on full 275 t house mass (10,000 t 100-car unit train)",
-        "delta_summary": "+24% to +31% rail tonnage when steel, cassettes, finishes & MEP pods ride the hub",
+        "delta_summary": "+22% to +31% rail tonnage when steel, cassettes, finishes & MEP pods ride the hub",
         "acms_refs": ["DD03 s4.3", "DD03 s5", "ACMS-IF-003..006"],
         "epistemic_label": "arithmetic pin",
         "resolution": "Size S2 1,500 m siding dwell and Class I rail path slots on full 275 t/house kit mass (1.1 trains/day per 10k/yr), not concrete-only mass.",
@@ -736,7 +740,7 @@ EQUIPMENT_MATRIX_CLASSES: tuple[dict[str, object], ...] = (
         "stage": "S4A / S4B",
         "oce_catalog_id": "OCE-ROVER-01",
         "bunker_bf": ["BF-006"],
-        "contradictions": ["ENG-C05"],
+        "contradictions": [],
         "spec_summary": "1.1 x 0.85 x 1.45 m (1.39 m diag); datum/as-built ground proxy",
         "epistemic_label": "target / concept",
     },
@@ -1525,6 +1529,8 @@ def _build_supply_flow_matrix() -> list[dict[str, object]]:
             binder_t_day = round(hpd * float(scale["binder_t_per_home"]), 1)
             clinker_t_day = round(binder_t_day * float(binder["clinker_fraction"]), 1)
             binder_co2_t_day = round(binder_t_day * float(binder["gwp_t_per_t_binder"]), 1)
+            # DD03 s5 pins 27.0 MW (270 MW at 100k/yr) to 1,180 t/day blended binder
+            # (650 t/day clinker = 55% OPC_SLAG, kiln_thermal_factor=1.00).
             kiln_mw = round(
                 27.0 * (binder_t_day / 1180.0) * float(binder["kiln_thermal_factor"]),
                 1 if scale["mode"] == "program" else 2,
@@ -2117,6 +2123,7 @@ footer { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid var(--rule)
     display: block !important;
     content-visibility: visible !important;
   }
+  .table-wrapper { overflow: visible; }
   body { background: #fff; font-size: 9.5pt; }
   a { color: inherit; text-decoration: none; }
 }
@@ -2296,12 +2303,12 @@ SCRIPT = r"""
         svg.appendChild(svgEl('text', {
           x: cx, y: cy, 'text-anchor': 'middle', 'font-size': 10,
           'font-family': 'monospace', 'font-weight': 'bold',
-          fill: hit ? '#1f241e' : '#7a7f76'
+          fill: hit ? '#1f241e' : '#565d53'
         }, shortTitle));
         var noun = total === 1 ? 'DD03 mat' : 'DD03 mats';
         svg.appendChild(svgEl('text', {
           x: cx, y: cy + 14, 'text-anchor': 'middle', 'font-size': 8.5,
-          'font-family': 'monospace', fill: hit ? '#244b6d' : '#8a8f85'
+          'font-family': 'monospace', fill: hit ? '#244b6d' : '#565d53'
         }, matched + '/' + total + ' ' + noun));
       });
 
@@ -2446,6 +2453,7 @@ SCRIPT = r"""
   function initVisual3() {
     var svg = document.getElementById('v3-site-svg');
     var layerSel = document.getElementById('v3-layer-select');
+    var readout = document.getElementById('v3-readout');
     if (!svg || !layerSel) return;
 
     function render() {
@@ -2521,7 +2529,7 @@ SCRIPT = r"""
           fill: '#fffdf8', stroke: '#1f241e', 'stroke-width': 2
         }));
         svg.appendChild(svgEl('text', { x: sx(34), y: sy(30.6), 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'monospace', 'font-weight': 'bold', fill: '#1f241e' }, 'BUILD CELL 18 x 14 m'));
-        svg.appendChild(svgEl('text', { x: sx(34), y: sy(33.2), 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'monospace', fill: '#9b3a24' }, '3 m Excl Ring | 2.4 m Fence'));
+        svg.appendChild(svgEl('text', { x: sx(34), y: sy(33.2), 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'monospace', fill: '#9b3a24' }, '3m Excl Ring | 2.4m Fence'));
         svg.appendChild(svgEl('text', { x: sx(34), y: sy(35.8), 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'monospace', fill: '#244b6d' }, 'Crane Slew Interlock Zone'));
 
         // MC-11 Batcher + 30 t silo + 2 m3 washout at build cell edge (10 x 8 m)
@@ -2581,6 +2589,16 @@ SCRIPT = r"""
       // Bottom scale bar (75 px = 10 m exact at sc=7.5 px/m)
       svg.appendChild(svgEl('line', { x1: 26, y1: 448, x2: 101, y2: 448, stroke: '#1f241e', 'stroke-width': 2 }));
       svg.appendChild(svgEl('text', { x: 112, y: 452, 'font-size': 9.5, 'font-family': 'monospace', fill: '#1f241e' }, '10 m metric scale bar (7.5 px/m on 80 x 50 m = 0.40 ha pad); S5 cards schematic'));
+
+      if (readout) {
+        if (layer === 'build') {
+          readout.textContent = 'Focus layer: build cell (18 x 14 m + 3 m exclusion ring), 8 unobstructed survey pillars on 30 m grid, and MC-11 edge batcher (30 t silo / 2 m3 washout).';
+        } else if (layer === 'power') {
+          readout.textContent = 'Focus layer: MC-10 dual-bank microgrid (480-1,720 kWh), 6 charging bays, and 8 x 6 m maintenance bay on 80 x 50 m (0.40 ha) pad.';
+        } else {
+          readout.textContent = 'Focus layer: all site zones on 80 x 50 m (0.40 ha) pad (30 x 12 m buffer, 18 x 14 m build cell, MC-10/MC-11, 20 x 6 m cassette rack, 12 x 3 m module staging) plus S5 lifecycle ring.';
+        }
+      }
     }
 
     layerSel.addEventListener('change', render);
@@ -2702,7 +2720,7 @@ SCRIPT = r"""
         svg.appendChild(svgEl('rect', { x: 430, y: ty, width: 434, height: 28, rx: 4, fill: fillC, stroke: strokeC, 'stroke-width': isHit ? 1.5 : 1 }));
         svg.appendChild(svgEl('text', {
           x: 440, y: ty + 18, 'font-size': 9.2, 'font-family': 'monospace',
-          'font-weight': isHit ? 'bold' : 'normal', fill: isHit ? '#1f241e' : '#7a7f76'
+          'font-weight': isHit ? 'bold' : 'normal', fill: isHit ? '#1f241e' : '#565d53'
         }, tag + t.label + ' [' + t.tool_count + 'T / ' + t.part_count + 'P]'));
       });
 
@@ -3246,6 +3264,7 @@ def render_supply_equipment_html(
       </div>
       <div class="viz-box js-only-viz">
         <svg id="v3-site-svg" role="img" aria-label="True-scale 2D metric build-site layout and S5 lifecycle ring"></svg>
+        <p id="v3-readout" class="mono" aria-live="polite"></p>
       </div>
       <div tabindex="0" role="region" aria-labelledby="cap-v3" class="table-wrapper">
         <table>
@@ -3402,8 +3421,8 @@ def write_supply_equipment_studio(
     if not rendered_text.isascii():
         raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
     payload = rendered_text.encode("ascii")
-    atomic_write_bytes(target, payload, root=resolved, prefix=".oce-acms-sup-")
-    return target, len(payload), data
+    written = atomic_write_bytes(target, payload, root=resolved, prefix=".oce-acms-sup-")
+    return written, len(payload), data
 
 
 def check_supply_equipment_studio(
@@ -3487,7 +3506,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if wants_write:
             assert rendered is not None
-            atomic_write_bytes(target, rendered, root=resolved, prefix=".oce-acms-sup-")
+            target = atomic_write_bytes(target, rendered, root=resolved, prefix=".oce-acms-sup-")
             if not args.json:
                 print(f"wrote {len(rendered)} bytes to {target}")
 

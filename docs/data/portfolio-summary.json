@@ -48,19 +48,19 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "8f756df6fca1fcfd84a904cd1844a76097f3df1ac19bb151a0b84c86a0aca2e8",
-      "size_bytes": 1011419
+      "sha256": "5934d470fa005470904354e62ea6e1efcf8ddc1ec4aca9fc276c553d89bdde16",
+      "size_bytes": 1011484
     },
     "docs/index.html": {
-      "sha256": "26a9f670b5dcbe1f934f02fca854a44fe00afa3cb5439dd033ae107fb2284b2e",
-      "size_bytes": 829303
+      "sha256": "f4cec81184fa8d97e75530d5d569c9852e2e2159dce13f61f66302d332fda44c",
+      "size_bytes": 830314
     },
     "examples/analysis/synthetic-mpg001.json": {
       "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "6ab4a1d2767bacf3f7777d40bffc8979b783f656574510b35e410cb796d6ded5",
+      "sha256": "629a4db5f42166254d1bf699c5f1fde0a6566207986832000bba844480d601d6",
       "size_bytes": 23868
     },
     "examples/settlement-001/contribution.json": {
@@ -96,8 +96,8 @@
       "size_bytes": 353870
     },
     "hardware/catalog/equipment-database.json": {
-      "sha256": "33857a327799c1432a9f2f1587222a529fda54938d6528febcf1b4928922f2cd",
-      "size_bytes": 412880
+      "sha256": "0b0057e02ad256c26e15c7ac91df18e77c6e729da1dcf26f035409771fcfc2c0",
+      "size_bytes": 412945
     }
   },
   "construction_authorized": false,

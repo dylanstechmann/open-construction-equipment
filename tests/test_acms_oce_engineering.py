@@ -2453,6 +2453,19 @@ console.log('NODE_DOM_HARNESS_OK');
         self.assertFalse(tiny.is_expired(1.00004))
         self.assertGreater(tiny.expiry_s, 1.00004)
 
+        # Sub-100us timestamps must never round expiry_s UPWARD past now_s + LEASE_TTL_S.
+        arb_strict = pinch_coordination.LaneGraphArbiter()
+        strict_lease = arb_strict.grant_lease("M2-A", now_s=0.00006, ttl_s=pinch_coordination.LEASE_TTL_S)
+        self.assertLessEqual(strict_lease.expiry_s, 0.00006 + pinch_coordination.LEASE_TTL_S)
+        self.assertTrue(strict_lease.is_expired(0.00006 + pinch_coordination.LEASE_TTL_S + 1e-9))
+
+    def test_engineering_html_section13_threshold_mobile_sticky_and_pagehide(self) -> None:
+        html = engineering_sim.render_engineering_html(engineering_sim.build_engineering_bundle(ROOT), root=ROOT)
+        self.assertIn("1.20 m/s T4 ceiling; 1.67 m/s CTL-01 manual target", html)
+        self.assertNotIn("2.22 m/s manual target", html)
+        self.assertIn("thead th:first-child, tbody th { position: static; white-space: normal; }", html)
+        self.assertIn("window.addEventListener('pagehide', stopTimer)", html)
+
     def test_standalone_module_main_check_json_drift_emits_empty_stdout(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             drifted = Path(tmp) / "drifted.html"

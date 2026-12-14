@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-b2X3G4R2otI/dG3c/vhyMxDy/G8UYuyJMVdYRxDAthA='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-YksYVq0xuDL3N4yxss0O0HeyOwsSFTg4bUs1etsjJSM='; base-uri 'none'; form-action 'none'">
 <title>ACMS-01 &lt;-&gt; OCE-CTL-01 Engineering Simulation &amp; Verification</title>
 <style>
 :root {
@@ -215,6 +215,7 @@ tbody th {
 tbody tr:nth-child(even) td, tbody tr:nth-child(even) th { background: #faf7ef; }
 @container (width < 580px) {
   thead th, tbody th, tbody td { font-size: 0.78rem; padding: 0.4rem 0.5rem; }
+  thead th:first-child, tbody th { position: static; white-space: normal; }
 }
 
 .controls {
@@ -454,7 +455,7 @@ footer a { color: var(--slate); }
           <thead>
             <tr><th scope="col">TBD Input</th><th scope="col">Sweep Domain</th><th scope="col">Simulated Range</th><th scope="col">Reference Threshold</th></tr>
           </thead>
-          <tbody><tr><th scope="row">DI-BRK-001 (TBD)</th><td>Braking decel 1.5 - 4.5 m/s^2 (15% grade, 100 ms)</td><td class="mono">ODD v_max: 0.33 - 2.42 m/s</td><td>1.20 m/s T4 ceiling; 2.22 m/s manual target</td></tr><tr><th scope="row">DI-STR-001 / DI-ROC-001 (TBD)</th><td>27-case 15% downhill stability sweep (L, z_cg, overhang d)</td><td class="mono">Static SF: 1.97x - 4.91x; Dyn @ 3 m/s^2: 1.21x - 3.43x</td><td>&gt;= 2.00x min static; &gt;= 2.86x ISO CTL 35%</td></tr><tr><th scope="row">DI-HYD-002 (TBD)</th><td>Relief pressure 16.0 - 25.0 MPa @ 10 kW</td><td class="mono">Max flow: 20.40 - 31.88 L/min</td><td>No auxiliary hydraulic circuit (DI-HYD-001)</td></tr><tr><th scope="row">DI-THM-001 (TBD)</th><td>Duty 20% - 75% of 40 kW on 30 kWh pack</td><td class="mono">Runtime: 0.75 - 2.80 h/charge</td><td>1.0 h block min; 2.0 h target per charge</td></tr></tbody>
+          <tbody><tr><th scope="row">DI-BRK-001 (TBD)</th><td>Braking decel 1.5 - 4.5 m/s^2 (15% grade, 100 ms)</td><td class="mono">ODD v_max: 0.33 - 2.42 m/s</td><td>1.20 m/s T4 ceiling; 1.67 m/s CTL-01 manual target</td></tr><tr><th scope="row">DI-STR-001 / DI-ROC-001 (TBD)</th><td>27-case 15% downhill stability sweep (L, z_cg, overhang d)</td><td class="mono">Static SF: 1.97x - 4.91x; Dyn @ 3 m/s^2: 1.21x - 3.43x</td><td>&gt;= 2.00x min static; &gt;= 2.86x ISO CTL 35%</td></tr><tr><th scope="row">DI-HYD-002 (TBD)</th><td>Relief pressure 16.0 - 25.0 MPa @ 10 kW</td><td class="mono">Max flow: 20.40 - 31.88 L/min</td><td>No auxiliary hydraulic circuit (DI-HYD-001)</td></tr><tr><th scope="row">DI-THM-001 (TBD)</th><td>Duty 20% - 75% of 40 kW on 30 kWh pack</td><td class="mono">Runtime: 0.75 - 2.80 h/charge</td><td>1.0 h block min; 2.0 h target per charge</td></tr></tbody>
         </table>
       </div>
 
@@ -1376,6 +1377,9 @@ footer a { color: var(--slate); }
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) stopTimer();
       });
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', stopTimer);
     }
 
     drawFrame();

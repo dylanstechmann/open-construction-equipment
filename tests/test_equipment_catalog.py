@@ -475,6 +475,7 @@ class EquipmentCatalogTests(unittest.TestCase):
 
         # Animated keyframes across every equipment entry (all 4 MPG-01 variants and all 5 ACMS-* machines)
         # must stay above ground (min_z >= 0) and have zero vehicle-crushing or structural overlaps.
+        animated_checked: list[tuple[str, str | None]] = []
         for eq in db["equipment"]:
             variants = (
                 [app["application_id"] for app in eq["applications"]]
@@ -483,8 +484,9 @@ class EquipmentCatalogTests(unittest.TestCase):
             )
             for app_id in variants:
                 prims = resolve_equipment_primitives(eq, app_id)
-                if not any(p.get("motion") for p in prims):
+                if not any(p.get("motion_role") not in (None, "static") for p in prims):
                     continue
+                animated_checked.append((eq["equipment_id"], app_id))
                 for cyc in (0.0, 0.25, 0.5, 0.75, 1.0):
                     aabbs = [(_primitive_aabb(p, cyc), p) for p in prims]
                     min_z = min(box[4] for box, _ in aabbs)
@@ -500,6 +502,18 @@ class EquipmentCatalogTests(unittest.TestCase):
                                 vol, 0.0,
                                 f"animated overlap in {eq['equipment_id']} ({app_id}) at cyc={cyc}: {pa['id']} vs {pb['id']}",
                             )
+        self.assertGreaterEqual(len(animated_checked), 11)
+        checked_ids = {eid for eid, _ in animated_checked}
+        for acms_id in (
+            "ACMS-PRINTER-01",
+            "ACMS-BATCHER-01",
+            "ACMS-CARRIER-01",
+            "ACMS-CRAWLER-M2",
+            "ACMS-RAIL-ARM-01",
+        ):
+            self.assertIn(acms_id, checked_ids)
+        mpg_checked_variants = {aid for eid, aid in animated_checked if eid == "OCE-MPG-01"}
+        self.assertEqual(len(mpg_checked_variants), 4)
 
         # Every multi-equipment shared part is referenced in at least one equipment item's primitives or pad fallback,
         # and every primitive-referenced shared part actually exists in shared_parts.

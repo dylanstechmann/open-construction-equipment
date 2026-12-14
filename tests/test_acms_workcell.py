@@ -296,6 +296,7 @@ for (const [prefix, host, scenarioKeys, extraReadouts] of studySpecs) {
   const scenarioSel = byId.get(prefix + "-scenario");
   const timeline = byId.get(prefix + "-timeline");
   const poseSlider = byId.get(prefix + "-pose");
+  let sawMotionPose = 0;
   for (const skey of scenarioKeys) {
     scenarioSel.value = skey;
     scenarioSel.dispatch("change");
@@ -303,6 +304,11 @@ for (const [prefix, host, scenarioKeys, extraReadouts] of studySpecs) {
     for (let i = 0; i < frames.length; i++) {
       timeline.value = String(i);
       timeline.dispatch("input");
+      if (!byId.get(prefix + "-motion").hidden) {
+        poseSlider.value = "0";
+        poseSlider.dispatch("input");
+        sawMotionPose += 1;
+      }
       if (frames[i].check && frames[i].check.kind) observedCheckKinds.add(frames[i].check.kind);
       if (frames[i].coordination?.status === "quarantined" && byId.get(prefix + "-zone").textContent.includes("Quarantined")) {
         sawQuarantined = true;
@@ -312,12 +318,9 @@ for (const [prefix, host, scenarioKeys, extraReadouts] of studySpecs) {
       }
       checkReadouts(prefix, extraReadouts);
     }
-    if (!byId.get(prefix + "-motion").hidden) {
-      poseSlider.value = "0";
-      poseSlider.dispatch("input");
-    }
     for (const btn of host._viewButtons) btn.dispatch("click");
   }
+  if (sawMotionPose <= 0) throw new Error(prefix + " did not exercise motion poseSlider branch");
 }
 for (const kind of ["clearance", "alignment", "observation", "verification"]) {
   if (!observedCheckKinds.has(kind)) throw new Error("missing renderCheck branch: " + kind);
@@ -1162,6 +1165,35 @@ class WorkcellStudioTests(unittest.TestCase):
         motion = Motion(Pose((0.0, 0.0, 0.0)), Pose((1.0, 0.0, 0.0)), (Box("p", "part", (0.0, 0.0, 0.0), (0.5, 0.5, 0.5), "m"),))
         with self.assertRaises(ValueError):
             motion.check((), 0.02)
+
+    def test_rotating_motion_check_is_obstacle_order_independent(self) -> None:
+        from open_construction_equipment.acms_workcell_geometry import Box, Motion, Pose
+
+        part = Box("part", "Rotating part", (0.0, 0.0, 0.0), (0.01, 0.01, 0.1), "tool")
+        b_ref2 = Box("b_ref2", "Reference blocker", (1.033, 0.0, 0.0), (2.0, 2.0, 0.1), "wall")
+        b_diag2 = Box("b_diag2", "Diagonal blocker", (1.028, 1.028, 0.0), (2.0, 2.0, 0.1), "wall")
+        motion = Motion(Pose((0.0, 0.0, 0.0), 0.0), Pose((0.0, 0.0, 0.0), 90.0), (part,))
+
+        c_ref_first = motion.check((b_ref2, b_diag2), 0.025)
+        c_diag_first = motion.check((b_diag2, b_ref2), 0.025)
+        self.assertEqual(c_ref_first.status, "held")
+        self.assertEqual(c_diag_first.status, "held")
+        self.assertEqual(c_ref_first.blocker.id, "b_diag2")
+        self.assertEqual(c_diag_first.blocker.id, "b_diag2")
+        self.assertAlmostEqual(c_ref_first.lower_m, c_diag_first.lower_m, places=12)
+        self.assertAlmostEqual(c_ref_first.witness_m, c_diag_first.witness_m, places=12)
+
+    def test_workcell_studio_responsive_print_noscript_and_relative_out_confinement(self) -> None:
+        self.assertIn(".workcell-inputs { gap: .6rem; max-width: 100%; min-width: 0; }", self.html)
+        self.assertIn(".workcell select { max-width: 100%; min-width: 0; }", self.html)
+        self.assertIn("<noscript><style>.workcell-figure canvas{display:none!important;}</style></noscript>", self.html)
+        self.assertIn(".workcell noscript a,", self.html)
+
+        with self.assertRaises(OSError):
+            write_workcell_studio(self.corpus, out="../escaped-workcell.html")
+        ok, _, msg = check_workcell_studio(self.corpus, out="../escaped-workcell.html")
+        self.assertFalse(ok)
+        self.assertIn("escapes", msg)
 
 
 if __name__ == "__main__":

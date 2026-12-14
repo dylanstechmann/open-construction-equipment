@@ -1308,6 +1308,17 @@ process.stdout.write(JSON.stringify({
         with self.assertRaises(jsonschema.ValidationError):
             validator.validate(bad_release)
 
+    def test_explorer_html_dark_print_reset_noscript_and_individual_camera_framing(self):
+        html = (ROOT / EXPLORER_HTML_REL).read_text(encoding="ascii")
+        self.assertIn("color-scheme: light;", html)
+        self.assertIn("--text: #000;", html)
+        self.assertIn(".sr-figure .slider-row", html)
+        self.assertIn("<noscript><style>.tablist{display:none!important;}</style></noscript>", html)
+        self.assertIn("if (wz - ex[2] < minZ) { minZ = wz - ex[2]; }", html)
+        self.assertIn("Math.max(b.radius * 2.75, b.dz * 2.3)", html)
+        self.assertIn("target: [b.cx, b.cy, b.cz * 0.92]", html)
+        self.assertIn("var individualHalf = Math.max(6, Math.ceil(Math.max(activeBounds.dx, activeBounds.dy) * 0.6));", html)
+
 
 if __name__ == "__main__":
     unittest.main()

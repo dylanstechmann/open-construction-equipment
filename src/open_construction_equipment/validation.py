@@ -1596,19 +1596,18 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"offline explorer/portfolio summary: {exc}")
         try:
-            from .acms_corpus import check_corpus, load_corpus
+            from .acms_corpus import _check_corpus_with_loaded
             from .acms_engineering import check_engineering_html
             from .acms_supply_equipment import build_supply_equipment_bundle, check_supply_equipment_studio
             from .acms_workcell_studio import check_workcell_studio
 
-            acms_report = check_corpus(root)
-            if not acms_report.ok:
+            acms_report, acms_corpus = _check_corpus_with_loaded(root)
+            if not acms_report.ok or acms_corpus is None:
                 errors.extend(f"acms-01 corpus: {msg}" for msg in acms_report.errors)
             else:
                 acms_corpus_checked = 1
                 try:
-                    corpus = load_corpus(root, allow_missing_studio_html=True)
-                    ok_w, _, msg_w = check_workcell_studio(corpus)
+                    ok_w, _, msg_w = check_workcell_studio(acms_corpus)
                     if ok_w:
                         acms_studios_checked += 1
                     else:

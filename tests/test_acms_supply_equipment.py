@@ -173,6 +173,12 @@ class AcmsSupplyEquipmentDataTests(unittest.TestCase):
             )
             self.assertEqual(row["kiln_thermal_mw"], exp_kiln)
             self.assertEqual(row["plant_elec_mw"], round(6.0 * (conc_t / 8400.0), 2))
+        # DD03 s5 pins 27.0 MW (270 MW at 100k/yr) to 650 t/day blended clinker (OPC_SLAG, 55%).
+        self.assertEqual(flow[("10K_YR", "OPC_SLAG")]["kiln_thermal_mw"], 27.0)
+        self.assertEqual(flow[("100K_YR", "OPC_SLAG")]["kiln_thermal_mw"], 270.0)
+        self.assertGreater(row_10k_opc["kiln_thermal_mw"], row_10k_lc3["kiln_thermal_mw"])
+        self.assertGreater(row_10k_lc3["kiln_thermal_mw"], flow[("10K_YR", "OPC_SLAG")]["kiln_thermal_mw"])
+        self.assertGreater(flow[("10K_YR", "OPC_SLAG")]["kiln_thermal_mw"], row_10k_geo["kiln_thermal_mw"])
         for bid in ("OPC", "OPC_SLAG", "LC3", "GEOPOLYMER"):
             self.assertGreater(flow[("V2", bid)]["kiln_thermal_mw"], flow[("V1", bid)]["kiln_thermal_mw"])
             self.assertGreater(flow[("V1", bid)]["kiln_thermal_mw"], flow[("V0", bid)]["kiln_thermal_mw"])
@@ -192,6 +198,7 @@ class AcmsSupplyEquipmentDataTests(unittest.TestCase):
         self.assertIn("+62%", sup_c["SUP-C01"]["delta_summary"])
         self.assertIn("~340/day", sup_c["SUP-C01"]["delta_summary"])
         self.assertIn("1.1 vs. 0.9", sup_c["SUP-C02"]["title"])
+        self.assertIn("+22% to +31%", sup_c["SUP-C02"]["delta_summary"])
         self.assertIn("420 t", sup_c["SUP-C03"]["title"])
         self.assertIn("1.5x", sup_c["SUP-C03"]["title"])
 
@@ -206,6 +213,7 @@ class AcmsSupplyEquipmentDataTests(unittest.TestCase):
         )
         rows_by_id = {r["id"]: r for r in v4["rows"]}
         self.assertEqual(len(rows_by_id), 49)
+        self.assertEqual(rows_by_id["EQ-A05"]["contradictions"], [])
         for idx in range(1, 11):
             self.assertIn(f"P1-T{idx}", rows_by_id)
         for cat_row in ("EQ-A01", "EQ-A07", "EQ-A08", "EQ-A09", "EQ-A10", "EQ-A11"):
@@ -622,6 +630,7 @@ ensure('p', 'v2-readout');
 
 ensure('select', 'v3-layer-select');
 ensure('svg', 'v3-site-svg');
+ensure('p', 'v3-readout');
 
 ensure('select', 'v4-tier-filter');
 ensure('select', 'v4-stage-filter');
@@ -795,11 +804,14 @@ if (!byId['v2-flow-svg'].children.some(c => c.tagName === 'text' && (c.textConte
   throw new Error('V2 SVG missing SUP-C01 callout');
 }}
 
-// Visual 3: layer controls + verify pillars render only on all/build, not power
+// Visual 3: layer controls + verify pillars render only on all/build, not power, and v3-readout updates
 for (const layer of ['all', 'build', 'power']) {{
   byId['v3-layer-select'].value = layer;
   byId['v3-layer-select'].dispatch('change');
   auditSvg(byId['v3-site-svg'], 'v3-' + layer);
+  if (!byId['v3-readout'].textContent || BAD_TOK.test(byId['v3-readout'].textContent)) {{
+    throw new Error('V3 readout missing or bad token for ' + layer + ': ' + byId['v3-readout'].textContent);
+  }}
   const circles = byId['v3-site-svg'].children.filter(c => c.tagName === 'circle').length;
   if ((layer === 'all' || layer === 'build') && circles !== 8) throw new Error('V3 expected 8 pillars for ' + layer + ', got ' + circles);
   if (layer === 'power' && circles !== 0) throw new Error('V3 should hide pillars on power layer, got ' + circles);
@@ -1051,9 +1063,33 @@ console.log('NODE_SUPPLY_DOM_HARNESS_OK');
             self.assertTrue(json_out.is_file())
             self.assertEqual(json.loads(jo_proc.stdout)["verdict"], "DOES NOT SERVE")
 
-            # 4. oce acms-supply --root <symlink_prefix>/scoped_root succeeds (root forwarded to atomic write)
+            # 4. Discriminating root=target_root forwarding check under symlinked mount prefix
+            from open_construction_equipment import acms_io, cli as oce_cli
+
             sym_parent = tmp_dir / "sym_mount"
             sym_parent.symlink_to(scoped)
+            # Without explicit root=sym_parent, atomic_write_bytes rejects the symlinked parent.
+            with self.assertRaises(OSError):
+                acms_io.atomic_write_bytes(sym_parent / "docs/out.html", b"ok\n", root=None)
+            # With explicit root=sym_parent, atomic_write_bytes anchors at sym_parent and succeeds.
+            written = acms_io.atomic_write_bytes(sym_parent / "docs/out.html", b"ok\n", root=sym_parent)
+            self.assertEqual(written.read_bytes(), b"ok\n")
+            # _run_acms_studio_html_cli must forward root=target_root so a symlinked target_root succeeds.
+            rc_cli, _, written_cli = oce_cli._run_acms_studio_html_cli(
+                target_root=sym_parent,
+                default_rel="docs/out_cli.html",
+                out_arg=None,
+                check_mode=False,
+                json_mode=False,
+                label="acms-supply-test",
+                build_bundle=lambda: {"ok": True},
+                render_html=lambda _b, _p: "<html>ok</html>\n",
+                serialize_json=lambda _b: "{}\n",
+            )
+            self.assertEqual(rc_cli, 0)
+            self.assertIsNotNone(written_cli)
+            self.assertEqual((scoped / "docs/out_cli.html").read_bytes(), b"<html>ok</html>\n")
+
             sym_proc = subprocess.run(
                 [*oce_cmd, "--root", str(sym_parent)],
                 cwd=ROOT,
@@ -1064,6 +1100,14 @@ console.log('NODE_SUPPLY_DOM_HARNESS_OK');
             )
             self.assertEqual(sym_proc.returncode, 0, sym_proc.stderr)
             self.assertTrue((scoped / "docs/acms-supply-equipment.html").is_file())
+
+    def test_supply_studio_contrast_print_and_v3_readout_hygiene(self) -> None:
+        html = (ROOT / sup.SUPPLY_HTML_REL).read_text(encoding="ascii")
+        self.assertNotIn("#7a7f76", html)
+        self.assertNotIn("#8a8f85", html)
+        self.assertIn('id="v3-readout"', html)
+        self.assertIn("3m Excl Ring | 2.4m Fence", html)
+        self.assertIn(".table-wrapper { overflow: visible; }", html)
 
 
 if __name__ == "__main__":

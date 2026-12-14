@@ -771,7 +771,7 @@ class LaneGraphArbiter:
         lease_id = f"L-{self._lease_seq:03d}"
         raw_expiry = now_f + float(ttl_s)
         rounded_expiry = round(raw_expiry, 4)
-        expiry_s = rounded_expiry if rounded_expiry >= raw_expiry - 1e-12 else raw_expiry
+        expiry_s = rounded_expiry if abs(rounded_expiry - raw_expiry) <= 1e-12 else raw_expiry
         lease = MachineLease(
             machine_id=machine_id,
             lease_id=lease_id,

@@ -12025,7 +12025,7 @@
           "footprint_m2": 18.0,
           "height_m": 4.0,
           "cycle_time_s": 180.0,
-          "throughput_note": "Target 5 m2/h printed wall rate across 260 mm cavity formwork; unvalidated.",
+          "throughput_note": "Target 5 m2/h printed wall rate across 312 mm wall (250 mm printed shell, 50 mm cavity, 12 mm skin); unvalidated.",
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
@@ -13273,7 +13273,7 @@
         {
           "application_id": "APP-ACMS-CARRIER-8T",
           "name": "8 t Flatbed Cassette & Utility Module Carrier (DD04-MC-06)",
-          "context_summary": "Transports 3.0 x 4.5 m cassettes (<=5.2 t) and 6 t utility modules.",
+          "context_summary": "Transports 1.2 x 2.4 m floor/roof planks (<=0.85 t) and <=5.2 t set-once utility pods (SAC-2).",
           "drive_variant": "electric_multi_axle_bogie_with_hydraulic_leveling_deck",
           "capacity_label": "8 t payload, 8 km/h travel, +/-15 mm docking target",
           "footprint_m2": 35.0,
@@ -14053,7 +14053,7 @@
           "TOOL-ELECTRONICS-BENCH"
         ],
         "assembly_steps": [
-          "Fabricate lightweight 1.06 x 0.44 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
+          "Fabricate lightweight 1.00 x 0.68 m tubular aluminum/steel frame and narrow polymer-guided gallery crawler runners",
           "Install 48 V dock-chargeable LFP battery module (TBD indoor pack), compact low-voltage electric drive package, and SF0 holding brake",
           "Mount vertical UHMWPE mast rails, positive mechanical anti-drop latch, and cassette swap wrist carriage",
           "Wire open-source localization/twin controller, gallery proximity sensors, and SF0 E-stop chain"

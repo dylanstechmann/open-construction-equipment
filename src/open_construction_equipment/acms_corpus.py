@@ -17,6 +17,7 @@ Two primary entry points:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import csv
 import datetime
 from dataclasses import dataclass, field
@@ -267,6 +268,7 @@ ACTOR_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 INTERFACE_ID_RE = re.compile(r"^ACMS-IF-\d{3}[a-z]?$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)")
+_URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 SPDX_HEADER = "<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->"
 PY_SPDX = "# SPDX-License-Identifier: Apache-2.0"
 
@@ -1601,10 +1603,25 @@ def check_licensing(root: Path, *, verified_dirs: set[Path] | None = None) -> No
             raise CorpusError("licensing: hardware/ctl01/design-inputs.json lost its license identifier")
 
 
+def _resolve_allowed_missing_studio_rels(
+    allow_missing_studio_html: bool | Iterable[str],
+) -> frozenset[str]:
+    if isinstance(allow_missing_studio_html, bool):
+        return frozenset(GENERATED_STUDIO_HTML_RELS) if allow_missing_studio_html else frozenset()
+    items = (allow_missing_studio_html,) if isinstance(allow_missing_studio_html, str) else tuple(allow_missing_studio_html)
+    allowed: set[str] = set()
+    for raw in items:
+        rel = str(raw).replace("\\", "/").lstrip("/")
+        if rel not in GENERATED_STUDIO_HTML_RELS:
+            raise ValueError(f"unsupported studio HTML exemption: {raw!r}")
+        allowed.add(rel)
+    return frozenset(allowed)
+
+
 def check_links(
     root: Path,
     *,
-    allow_missing_studio_html: bool = False,
+    allow_missing_studio_html: bool | Iterable[str] = False,
     verified_dirs: set[Path] | None = None,
 ) -> None:
     """Verify every relative Markdown link inside ``projects/acms01/`` stays confined to ``root`` and exists."""
@@ -1612,9 +1629,10 @@ def check_links(
         verified_dirs = set()
     croot = corpus_dir(root)
     _require_regular_dir(croot, "links", root=root, verified_dirs=verified_dirs)
-    root_resolved = root.resolve()
-    studio_resolved_set = {(root_resolved / rel).resolve() for rel in GENERATED_STUDIO_HTML_RELS}
-    validated_targets: set[Path] = set()
+    allowed_missing_rels = _resolve_allowed_missing_studio_rels(allow_missing_studio_html)
+    allowed_missing_targets = {root / rel for rel in allowed_missing_rels}
+    ddnn_target = croot / "goal-checks/DDnn.md"
+    validated_links: set[tuple[Path, str]] = set()
     for path in sorted(croot.rglob("*.md")):
         if ".git" in path.parts:
             continue
@@ -1622,42 +1640,93 @@ def check_links(
             for target in LINK_RE.findall(line):
                 if target.startswith(("http://", "https://", "mailto:", "#")):
                     continue
-                relative = target.split("#")[0]
+                if _URI_SCHEME_RE.match(target):
+                    raise CorpusError(
+                        f"links: {path.relative_to(root)}:{number}: {target!r} uses an unsupported URI scheme"
+                    )
+                relative = target.split("#", 1)[0]
                 if not relative:
                     continue
-                norm_target = Path(os.path.normpath(path.parent / relative))
-                if not norm_target.is_relative_to(root):
-                    raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree")
-                _check_ancestors_no_symlink(norm_target, "links", root=root, verified_dirs=verified_dirs)
-                if "DDnn" in relative:
+                if relative.startswith(("/", "\\")) or "\\" in relative or Path(relative).is_absolute():
+                    raise CorpusError(
+                        f"links: {path.relative_to(root)}:{number}: {target!r} must be a relative path"
+                    )
+                link_key = (path.parent, relative)
+                if link_key in validated_links:
                     continue
-                if norm_target in validated_targets:
-                    continue
-                try:
-                    target_st = norm_target.lstat()
-                except FileNotFoundError:
-                    target_st = None
-                except OSError as exc:
-                    raise CorpusPathError(f"links: cannot stat {norm_target.relative_to(root).as_posix()!r}: {exc}") from exc
-                if target_st is not None:
-                    if stat.S_ISLNK(target_st.st_mode):
-                        kind = "symlink" if norm_target.exists() else "dangling symlink"
+
+                # Walk raw components BEFORE lexical normalization so <symlink_dir>/..
+                # cannot bypass symlink detection, and avoid redundant resolve()/exists()
+                # once lstat() + verified ancestors confirm a regular file/dir inside root.
+                raw_parts = [part for part in relative.split("/") if part not in ("", ".")]
+                curr = path.parent
+                missing_hit = False
+                for idx, part in enumerate(raw_parts):
+                    if part == "..":
+                        curr = curr.parent
+                        if not curr.is_relative_to(root):
+                            raise CorpusError(
+                                f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree"
+                            )
+                        continue
+                    curr = curr / part
+                    is_last = idx == len(raw_parts) - 1
+                    if not is_last and curr in verified_dirs:
+                        continue
+                    try:
+                        st = curr.lstat()
+                    except FileNotFoundError:
+                        remaining = raw_parts[idx + 1 :]
+                        if is_last:
+                            missing_hit = True
+                            break
+                        if ".." not in remaining:
+                            planned = curr.joinpath(*remaining)
+                            if planned in allowed_missing_targets or planned == ddnn_target:
+                                curr = planned
+                                missing_hit = True
+                                break
+                        raise CorpusError(
+                            f"links: {path.relative_to(root)}:{number}: {target!r} does not exist"
+                        ) from None
+                    except OSError as exc:
                         raise CorpusPathError(
-                            f"links: {path.relative_to(root)}:{number}: {target!r} targets {kind}"
-                        )
-                    if not (stat.S_ISREG(target_st.st_mode) or stat.S_ISDIR(target_st.st_mode)):
+                            f"links: cannot stat {_format_path_label(curr, root)!r}: {exc}"
+                        ) from exc
+
+                    if stat.S_ISLNK(st.st_mode):
+                        kind = "symlink" if curr.exists() else "dangling symlink"
+                        if is_last:
+                            raise CorpusPathError(
+                                f"links: {path.relative_to(root)}:{number}: {target!r} targets {kind}"
+                            )
                         raise CorpusPathError(
-                            f"links: {path.relative_to(root)}:{number}: {target!r} targets {_describe_mode(target_st.st_mode)}"
+                            f"links: {path.relative_to(root)}:{number}: {target!r} traverses {kind} "
+                            f"{_format_path_label(curr, root)!r}"
                         )
-                resolved = (path.parent / relative).resolve()
-                if not resolved.is_relative_to(root_resolved):
-                    raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree")
-                if allow_missing_studio_html and resolved in studio_resolved_set:
-                    validated_targets.add(norm_target)
-                    continue
-                if not resolved.exists():
-                    raise CorpusError(f"links: {path.relative_to(root)}:{number}: {target!r} does not exist")
-                validated_targets.add(norm_target)
+                    if is_last:
+                        if not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)):
+                            raise CorpusPathError(
+                                f"links: {path.relative_to(root)}:{number}: {target!r} targets {_describe_mode(st.st_mode)}"
+                            )
+                        if stat.S_ISDIR(st.st_mode):
+                            verified_dirs.add(curr)
+                    else:
+                        if not stat.S_ISDIR(st.st_mode):
+                            raise CorpusPathError(
+                                f"links: {path.relative_to(root)}:{number}: {target!r} traverses "
+                                f"{_describe_mode(st.st_mode)} {_format_path_label(curr, root)!r}"
+                            )
+                        verified_dirs.add(curr)
+
+                if missing_hit:
+                    if curr == ddnn_target or curr in allowed_missing_targets:
+                        validated_links.add(link_key)
+                        continue
+                    raise CorpusError(
+                        f"links: {path.relative_to(root)}:{number}: {target!r} does not exist"
+                    )
+                validated_links.add(link_key)
 
 
 def check_tokens(root: Path, *, verified_dirs: set[Path] | None = None) -> None:
@@ -1737,7 +1806,7 @@ def _prefix_error(step_name: str, message: str) -> str:
 def load_corpus(
     root: str | Path | None = None,
     *,
-    allow_missing_studio_html: bool = False,
+    allow_missing_studio_html: bool | Iterable[str] = False,
 ) -> Corpus:
     """Load and strictly validate the consolidated ACMS-01 corpus. Raises :class:`CorpusError`."""
     resolved = discover_root(root)
@@ -1846,17 +1915,17 @@ def load_corpus(
     return corpus
 
 
-def check_corpus(
+def _check_corpus_with_loaded(
     root: str | Path | None = None,
     *,
-    allow_missing_studio_html: bool = False,
-) -> CheckReport:
-    """Validate without raising; return a structured report."""
+    allow_missing_studio_html: bool | Iterable[str] = False,
+) -> tuple[CheckReport, Corpus | None]:
+    """Validate without raising; return ``(report, corpus)`` where ``corpus`` is ``None`` on error."""
     try:
         resolved = discover_root(root)
     except ConfigError as exc:
         report = CheckReport(root=str(Path(root).resolve()) if root else str(Path.cwd()), errors=[str(exc)])
-        return report
+        return report, None
     report = CheckReport(root=str(resolved))
     try:
         corpus = load_corpus(resolved, allow_missing_studio_html=allow_missing_studio_html)
@@ -1870,7 +1939,7 @@ def check_corpus(
             report.brief_sha256 = hashlib.sha256(brief_path.read_bytes()).hexdigest()
         except (CorpusError, OSError):
             pass
-        return report
+        return report, None
     report.brief_sha256 = corpus.brief_digest
     report.gate_count = len(corpus.gates)
     report.gates_signed = corpus.gate_counts.get("signed", 0)
@@ -1888,6 +1957,16 @@ def check_corpus(
     report.budget_rows = len(corpus.budget)
     report.drift_rows = len(corpus.drifts)
     report.live_oce_targets = len(corpus.live_oce_targets)
+    return report, corpus
+
+
+def check_corpus(
+    root: str | Path | None = None,
+    *,
+    allow_missing_studio_html: bool | Iterable[str] = False,
+) -> CheckReport:
+    """Validate without raising; return a structured report."""
+    report, _ = _check_corpus_with_loaded(root, allow_missing_studio_html=allow_missing_studio_html)
     return report
 
 

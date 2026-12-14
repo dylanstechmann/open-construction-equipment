@@ -639,6 +639,7 @@ tbody th {
 tbody tr:nth-child(even) td, tbody tr:nth-child(even) th { background: #faf7ef; }
 @container (width < 580px) {
   thead th, tbody th, tbody td { font-size: 0.78rem; padding: 0.4rem 0.5rem; }
+  thead th:first-child, tbody th { position: static; white-space: normal; }
 }
 
 .controls {
@@ -1512,6 +1513,9 @@ SCRIPT = r"""
         if (document.hidden) stopTimer();
       });
     }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', stopTimer);
+    }
 
     drawFrame();
     return stopTimer;
@@ -1625,18 +1629,25 @@ def render_engineering_html(
     hyd_f_max = max(float(r["max_flow_lpm"]) for r in sens_hyd)
     thm_h_min = min(float(r["estimated_runtime_h"]) for r in sens_thm)
     thm_h_max = max(float(r["estimated_runtime_h"]) for r in sens_thm)
+    sens_th = sens["thresholds"]
+    t4_max_mps = float(sens_th["t4_max_speed_mps"])
+    ctl_manual_mps = float(sens_th["ctl01_manual_speed_mps"])
+    static_min_sf = float(sens_th["static_tipping_min_sf"])
+    iso_ctl_sf = float(sens_th["iso_ctl_35pct_sf"])
+    thm_block_h = float(sens_th["thermal_block_h"])
+    thm_target_h = float(sens_th["thermal_target_h"])
     sens_summary_rows_html = (
         "<tr>"
         '<th scope="row">DI-BRK-001 (TBD)</th>'
         f"<td>Braking decel {sens_brk[0]['brake_decel_mps2']} - {sens_brk[-1]['brake_decel_mps2']} m/s^2 (15% grade, 100 ms)</td>"
         f'<td class="mono">ODD v_max: {brk_v_min:.2f} - {brk_v_max:.2f} m/s</td>'
-        "<td>1.20 m/s T4 ceiling; 2.22 m/s manual target</td>"
+        f"<td>{t4_max_mps:.2f} m/s T4 ceiling; {ctl_manual_mps:.2f} m/s CTL-01 manual target</td>"
         "</tr>"
         "<tr>"
         '<th scope="row">DI-STR-001 / DI-ROC-001 (TBD)</th>'
         f"<td>27-case 15% downhill stability sweep (L, z_cg, overhang d)</td>"
         f'<td class="mono">Static SF: {stab_s_min:.2f}x - {stab_s_max:.2f}x; Dyn @ 3 m/s^2: {stab_d_min:.2f}x - {stab_d_max:.2f}x</td>'
-        "<td>&gt;= 2.00x min static; &gt;= 2.86x ISO CTL 35%</td>"
+        f"<td>&gt;= {static_min_sf:.2f}x min static; &gt;= {iso_ctl_sf:.2f}x ISO CTL 35%</td>"
         "</tr>"
         "<tr>"
         '<th scope="row">DI-HYD-002 (TBD)</th>'
@@ -1648,7 +1659,7 @@ def render_engineering_html(
         '<th scope="row">DI-THM-001 (TBD)</th>'
         f"<td>Duty {int(round(float(sens_thm[0]['duty_fraction_of_40kw']) * 100))}% - {int(round(float(sens_thm[-1]['duty_fraction_of_40kw']) * 100))}% of 40 kW on 30 kWh pack</td>"
         f'<td class="mono">Runtime: {thm_h_min:.2f} - {thm_h_max:.2f} h/charge</td>'
-        "<td>1.0 h block min; 2.0 h target per charge</td>"
+        f"<td>{thm_block_h:.1f} h block min; {thm_target_h:.1f} h target per charge</td>"
         "</tr>"
     )
 
@@ -2330,8 +2341,8 @@ def write_engineering_html(
     if not rendered_text.isascii():
         raise ValueError("rendered acms-engineering HTML must be pure ASCII")
     payload = rendered_text.encode("ascii")
-    atomic_write_bytes(out_path, payload, root=resolved, prefix=".oce-acms-eng-")
-    return out_path, len(payload), data
+    written = atomic_write_bytes(out_path, payload, root=resolved, prefix=".oce-acms-eng-")
+    return written, len(payload), data
 
 
 def check_engineering_html(
@@ -2454,7 +2465,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.write_html:
             assert rendered is not None
-            atomic_write_bytes(out_path, rendered, root=root, prefix=".oce-acms-eng-")
+            out_path = atomic_write_bytes(out_path, rendered, root=root, prefix=".oce-acms-eng-")
             if not args.json:
                 print(f"wrote {len(rendered)} bytes to {out_path}")
 

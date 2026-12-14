@@ -8,7 +8,9 @@ import html
 import json
 import os
 from pathlib import Path
+import posixpath
 import stat
+import sys
 import tempfile
 
 
@@ -26,7 +28,17 @@ def _describe_mode(mode: int) -> str:
     return "non-regular file"
 
 
-def _trusted_anchors(root: Path | None = None, extra_bases: Iterable[Path] = ()) -> tuple[Path, ...]:
+def _dedupe_paths(candidates: Iterable[Path]) -> tuple[Path, ...]:
+    deduped: list[Path] = []
+    seen: set[Path] = set()
+    for item in candidates:
+        if item not in seen:
+            seen.add(item)
+            deduped.append(item)
+    return tuple(deduped)
+
+
+def _explicit_anchors(root: Path | None = None, extra_bases: Iterable[Path] = ()) -> tuple[Path, ...]:
     candidates: list[Path] = []
     if root is not None:
         candidates.append(root)
@@ -40,26 +52,48 @@ def _trusted_anchors(root: Path | None = None, extra_bases: Iterable[Path] = ())
             candidates.append(base.resolve())
         except OSError:
             pass
-    for std_base in (Path.cwd(), Path(tempfile.gettempdir())):
-        candidates.append(std_base)
-        try:
-            candidates.append(std_base.resolve())
-        except OSError:
-            pass
-    deduped: list[Path] = []
-    seen: set[Path] = set()
-    for item in candidates:
-        if item not in seen:
-            seen.add(item)
-            deduped.append(item)
-    return tuple(deduped)
+    return _dedupe_paths(candidates)
+
+
+def _standard_anchors() -> tuple[Path, ...]:
+    candidates: list[Path] = []
+    try:
+        candidates.append(Path.cwd().resolve())
+    except OSError:
+        candidates.append(Path.cwd())
+    try:
+        # Resolve tempfile.gettempdir() so an attacker-controlled symlinked $TMPDIR
+        # is never trusted as a raw lexical prefix.
+        candidates.append(Path(tempfile.gettempdir()).resolve())
+    except OSError:
+        pass
+    if sys.platform == "darwin":
+        # Allowlist OS-owned macOS symlink prefixes (/tmp -> /private/tmp,
+        # /var/tmp -> /private/var/tmp, /var/folders -> /private/var/folders)
+        # while still scanning every component below them.
+        candidates.extend(
+            (
+                Path("/tmp"),
+                Path("/var/tmp"),
+                Path("/var/folders"),
+                Path("/private/tmp"),
+                Path("/private/var/tmp"),
+                Path("/private/var/folders"),
+            )
+        )
+    return _dedupe_paths(candidates)
 
 
 def _scan_parent_chain(
     candidate: Path,
-    anchors: tuple[Path, ...],
+    explicit_anchors: tuple[Path, ...],
+    std_anchors: tuple[Path, ...],
 ) -> Path | None:
-    matching = [anchor for anchor in anchors if candidate.is_relative_to(anchor)]
+    # Explicit root / extra_bases always take precedence over cwd / tempdir when
+    # candidate is under an explicit anchor so cwd/TMPDIR can never outrank root.
+    matching = [anchor for anchor in explicit_anchors if candidate.is_relative_to(anchor)]
+    if not matching:
+        matching = [anchor for anchor in std_anchors if candidate.is_relative_to(anchor)]
     if matching:
         anchor = max(matching, key=lambda p: len(p.parts))
         rel_parts = candidate.relative_to(anchor).parts[:-1]
@@ -97,13 +131,14 @@ def find_symlink_parent(
     parent-symlink validation, while tolerating OS-level symlinked system
     prefixes such as ``/tmp -> /private/tmp`` on macOS.
     """
-    anchors = _trusted_anchors(root=root, extra_bases=extra_bases)
-    sym_raw = _scan_parent_chain(target, anchors)
+    explicit = _explicit_anchors(root=root, extra_bases=extra_bases)
+    standard = _standard_anchors()
+    sym_raw = _scan_parent_chain(target, explicit, standard)
     if sym_raw is not None:
         return sym_raw
     norm_target = Path(os.path.normpath(target))
     if norm_target != target:
-        return _scan_parent_chain(norm_target, anchors)
+        return _scan_parent_chain(norm_target, explicit, standard)
     return None
 
 
@@ -142,7 +177,10 @@ def validate_html_out_path(
     Returns ``None`` when safe, or a plain human-readable error string (without an
     ``ERROR: `` prefix) describing the violation.
     """
-    sym_parent = find_symlink_parent(out_path, root=root)
+    try:
+        sym_parent = find_symlink_parent(out_path, root=root)
+    except OSError as exc:
+        return f"cannot inspect parent directory for output path {out_path}: {exc}"
     if sym_parent is not None:
         return f"refusing to traverse symlink directory: {sym_parent}"
 
@@ -166,8 +204,11 @@ def validate_html_out_path(
                 return f"output path is not a regular file ({_describe_mode(st.st_mode)}): {cand}"
 
     if confine_relative_to_root and root is not None and raw_out is not None and not Path(raw_out).is_absolute():
-        resolved_root = root.resolve()
-        parent_resolved = norm_out.parent.resolve()
+        try:
+            resolved_root = root.resolve()
+            parent_resolved = norm_out.parent.resolve()
+        except OSError as exc:
+            return f"cannot resolve output path {out_path}: {exc}"
         if not parent_resolved.is_relative_to(resolved_root):
             return f"relative --out path escapes corpus root: {out_path}"
 
@@ -295,14 +336,17 @@ def docs_href(root_relative: str, resolved_root: Path, base: Path | None = None)
     ``../home/<user>/...`` leaks and Windows cross-drive ``ValueError`` when rendering
     to ``--out /tmp/...``.
     """
-    normalized = root_relative.replace("\\", "/").lstrip("/")
+    normalized = posixpath.normpath(root_relative.replace("\\", "/").lstrip("/")).lstrip("/")
+    if normalized == "docs":
+        return "."
     if normalized.startswith("docs/"):
         return normalized.removeprefix("docs/")
     if base is not None:
         try:
             root_real = resolved_root.resolve()
-            if base.resolve().is_relative_to(root_real):
-                return Path(os.path.relpath(resolved_root / normalized, base)).as_posix()
-        except ValueError:
+            base_real = base.resolve()
+            if base_real.is_relative_to(root_real):
+                return Path(os.path.relpath(root_real / normalized, base_real)).as_posix()
+        except (OSError, ValueError):
             pass
     return normalized

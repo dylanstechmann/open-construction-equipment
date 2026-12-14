@@ -105,7 +105,7 @@ def _run_acms_studio_html_cli(
         html_text = render_html(bundle, out_path)
         if not html_text.isascii():
             raise ValueError(f"rendered {label} HTML must be pure ASCII")
-        _atomic_write_bytes(out_path, html_text.encode("ascii"), root=target_root)
+        out_path = _atomic_write_bytes(out_path, html_text.encode("ascii"), root=target_root)
 
     if json_mode:
         sys.stdout.write(serialize_json(bundle))
@@ -1002,8 +1002,9 @@ def build_parser() -> argparse.ArgumentParser:
     acms_workcell.add_argument(
         "--geometry",
         type=Path,
+        metavar="PATH",
         default=None,
-        help="JSON object of geometry parameter overrides for --study service-bay",
+        help="path to a JSON file containing a geometry parameter override object for --study service-bay",
     )
     acms_workcell.add_argument(
         "--json", action="store_true",

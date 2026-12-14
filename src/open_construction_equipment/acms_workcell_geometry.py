@@ -189,16 +189,19 @@ class Motion:
             return Clearance(separation(swept, blocker), separation(witness, blocker),
                              required, witness, blocker, t)
 
-        # Evaluate single [0, 1] midpoint lower bound first; by Lipschitz continuity every
-        # subinterval's lower bound is >= this value, so pairs already provably clear and
-        # strictly worse than the current best cannot become the limiting clearance.
-        mid_gap = separation(moving, blocker)
-        mid_bound = mid_gap - speed_bound * 0.5
-        coarse = Clearance(mid_bound, mid_gap, required, moving, blocker, 0.5)
-        if coarse.status == "clear" and best is not None and (
-            best.status != "clear" or coarse.lower_m > best.lower_m
-        ):
-            return coarse
+        # When angle == 0 all candidate separating axes (*a_axes, *b_axes, z) are fixed,
+        # so separation(sample(t), blocker) is Lipschitz with constant speed_bound and
+        # every subinterval's lower bound is >= the [0, 1] midpoint bound. When angle > 0,
+        # a_axes(t) rotates so mid_gap - speed_bound * 0.5 is not a valid lower bound on
+        # separation(sample(t), blocker) and must not short-circuit subdivision.
+        if angle == 0:
+            mid_gap = separation(moving, blocker)
+            mid_bound = mid_gap - speed_bound * 0.5
+            coarse = Clearance(mid_bound, mid_gap, required, moving, blocker, 0.5)
+            if coarse.status == "clear" and best is not None and (
+                best.status != "clear" or coarse.lower_m > best.lower_m
+            ):
+                return coarse
 
         def visit(lo: float, hi: float, depth: int) -> Clearance:
             t = (lo + hi) / 2

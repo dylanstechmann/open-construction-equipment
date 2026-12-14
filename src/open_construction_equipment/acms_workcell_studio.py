@@ -14,7 +14,7 @@ import hashlib
 from pathlib import Path
 
 from . import acms_room as room
-from .acms_corpus import CheckReport, Corpus, INTERFACE_HEADER, check_corpus, discover_root, load_corpus
+from .acms_corpus import CheckReport, Corpus, INTERFACE_HEADER, _check_corpus_with_loaded, discover_root
 from .acms_io import (
     atomic_write_bytes,
     docs_href,
@@ -212,7 +212,7 @@ WORKCELL_STYLE = r"""
   flex-wrap: wrap;
   gap: .35rem;
 }
-.workcell-inputs { gap: .6rem; }
+.workcell-inputs { gap: .6rem; max-width: 100%; min-width: 0; }
 .workcell-inputs label, .workcell-controls output, .workcell-decisions label {
   color: #beccd4;
   font: .76rem/1.3 var(--mono);
@@ -227,6 +227,7 @@ WORKCELL_STYLE = r"""
   font: 650 .81rem/1.2 var(--sans);
   cursor: pointer;
 }
+.workcell select { max-width: 100%; min-width: 0; }
 .workcell button:hover:not(:disabled), .workcell select:hover { border-color: var(--aqua); }
 .workcell button[aria-pressed="true"], :is(#workcell-play, #room-assembly-play) {
   border-color: var(--aqua);
@@ -345,7 +346,7 @@ WORKCELL_STYLE = r"""
   .mast, main, footer { padding-inline: .85rem; }
   .workcell-head, .workcell-state, .workcell-controls, .workcell-decisions, .workcell-legend { padding-inline: .8rem; }
   :is(#workcell-canvas, #room-assembly-canvas) { aspect-ratio: 1.45; }
-  .workcell-decisions { grid-template-columns: 1fr; gap: .35rem; }
+  .workcell-decisions { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .workcell-controls { grid-template-columns: 3.65rem 2.75rem 2.75rem minmax(0, 1fr) 3.2rem; gap: .3rem; }
 }
 @media print {
@@ -358,10 +359,11 @@ WORKCELL_STYLE = r"""
   .workcell-legend,
   .workcell-figure figcaption,
   .workcell-figure figcaption a,
+  .workcell noscript a,
   .workcell[data-held="true"] :is(#workcell-stage, #room-assembly-stage, #workcell-clearance, #room-assembly-clearance),
   :is(#workcell-zone, #room-assembly-zone)[data-status] { color: #20251f; }
   .workcell-figure { background: #fff; border-color: #999; }
-  .workcell-controls, .workcell-inputs, .workcell-decisions, .workcell-motion { display: none; }
+  .workcell-controls, .workcell-inputs, .workcell-decisions, .workcell-motion, noscript { display: none; }
 }
 """
 
@@ -1108,6 +1110,7 @@ def render_workcell_studio(
 <meta name="description" content="{_esc(description)}">
 <style>{STYLE}
 {WORKCELL_STYLE}</style>
+<noscript><style>.workcell-figure canvas{{display:none!important;}}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1247,7 +1250,13 @@ def write_workcell_studio(
 ) -> Path:
     """Validate target path first, then render and atomically replace."""
     path = workcell_studio_path(corpus.root, out)
-    path_err = validate_html_out_path(path, root=corpus.root)
+    raw_out = None if out is None else str(out)
+    path_err = validate_html_out_path(
+        path,
+        root=corpus.root,
+        raw_out=raw_out,
+        confine_relative_to_root=out is not None and not Path(out).is_absolute(),
+    )
     if path_err is not None:
         raise OSError(path_err)
     data = render_workcell_studio(corpus, path, bundle=bundle).encode("ascii")
@@ -1262,7 +1271,13 @@ def check_workcell_studio(
 ) -> tuple[bool, Path, str]:
     """Validate path/existence first, then render and compare bytes without writing."""
     path = workcell_studio_path(corpus.root, out)
-    path_err = validate_html_out_path(path, root=corpus.root)
+    raw_out = None if out is None else str(out)
+    path_err = validate_html_out_path(
+        path,
+        root=corpus.root,
+        raw_out=raw_out,
+        confine_relative_to_root=out is not None and not Path(out).is_absolute(),
+    )
     if path_err is not None:
         return False, path, path_err
     try:
@@ -1284,7 +1299,10 @@ def check_workcell_studio(
 def check_corpus_with_studio(root: Path | None = None) -> CheckReport:
     """Check the ACMS-01 corpus and also verify the committed workcell studio HTML."""
     resolved = discover_root(root)
-    report = check_corpus(resolved, allow_missing_studio_html=True)
+    report, corpus = _check_corpus_with_loaded(
+        resolved,
+        allow_missing_studio_html=(WORKCELL_HTML_REL,),
+    )
     if report.has_path_error:
         return report
 
@@ -1304,8 +1322,7 @@ def check_corpus_with_studio(root: Path | None = None) -> CheckReport:
             errors.append(f"site: cannot stat {WORKCELL_HTML_REL}: {exc}")
             has_path_error = True
         else:
-            if not errors:
-                corpus = load_corpus(resolved, allow_missing_studio_html=True)
+            if not errors and corpus is not None:
                 actual = studio_path.read_bytes()
                 rendered = render_workcell_studio(corpus, studio_path).encode("ascii")
                 if actual != rendered:

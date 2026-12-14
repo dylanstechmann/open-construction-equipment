@@ -79,7 +79,7 @@ PYTHONPATH=src python3 -m open_construction_equipment acms-workcell --study serv
 - **Blender.** Import the GLB as named, colored meshes. The image above is an orthographic render from the withdrawal snapshot. The export converts model `(x, y, z)` to glTF `(x, z, -y)` and model Z rotation to Y rotation.
 - **OpenSCAD.** The sample model opens at the dimensioned rack section in millimetres. Set **View** to **Assembly** to see the same 3D envelopes as the replay at the exported step. The CLI defaults to the assembly view. The rack section shows the nominal seated face for the selected geometry.
 
-Use `--geometry` to run the checks with a JSON object of overrides. The trace's `parameters` object lists the editable inputs and their current values. For example, edit the opening width to see a part that fits but falls short of the 20 mm margin on each side. The event sequence holds before withdrawal.
+Use `--geometry PATH` to run the checks with a path to a JSON file containing a geometry override object. The trace's `parameters` object lists the editable inputs and their current values. For example, edit the opening width to see a part that fits but falls short of the 20 mm margin on each side. The event sequence holds before withdrawal.
 
 ```sh
 printf '%s\n' '{"opening_width_m": 0.5498}' > /tmp/narrow-opening.json

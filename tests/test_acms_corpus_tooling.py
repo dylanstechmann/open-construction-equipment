@@ -1044,6 +1044,86 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             self.assertIn("symlink", proc.stderr)
             self.assertNotIn("Traceback", proc.stderr)
 
+    def test_acms_io_anchor_precedence_not_a_directory_and_docs_href(self) -> None:
+        from unittest import mock
+        from open_construction_equipment.acms_io import (
+            atomic_write_bytes,
+            docs_href,
+            find_symlink_parent,
+            validate_html_out_path,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            outside = base / "outside"
+            repo.mkdir()
+            outside.mkdir()
+            sym_inside = repo / "sym_inside"
+            sym_inside.symlink_to(outside)
+
+            # Even if tempfile.gettempdir() points to a symlink inside repo, explicit root wins.
+            with mock.patch("open_construction_equipment.acms_io.tempfile.gettempdir", return_value=str(sym_inside)):
+                self.assertEqual(find_symlink_parent(sym_inside / "out.html", root=repo), sym_inside)
+                err = validate_html_out_path(sym_inside / "out.html", root=repo)
+                self.assertIsNotNone(err)
+                self.assertIn("symlink", str(err))
+                with self.assertRaises(OSError):
+                    atomic_write_bytes(sym_inside / "out.html", b"x", root=repo)
+
+                # Even with root=None, unresolved symlink $TMPDIR is never trusted as a raw anchor.
+                self.assertEqual(find_symlink_parent(sym_inside / "out.html", root=None), sym_inside)
+
+            # Regular file in parent chain triggers NotADirectoryError internally -> controlled error string.
+            reg_file = repo / "regular.txt"
+            reg_file.write_text("file\n", encoding="ascii")
+            nad_err = validate_html_out_path(reg_file / "sub" / "out.html", root=repo)
+            self.assertIsNotNone(nad_err)
+            self.assertIn("cannot inspect parent directory", str(nad_err))
+
+            # docs_href normalizes before docs/ check and resolves symlinked base_real cleanly.
+            (repo / "docs").mkdir()
+            sym_repo = base / "sym_repo"
+            sym_repo.symlink_to(repo)
+            self.assertEqual(docs_href("./docs/index.html", repo, repo / "docs"), "index.html")
+            self.assertEqual(docs_href("docs/../README.md", repo, sym_repo / "docs"), "../README.md")
+
+    def test_check_links_symlink_dotdot_schemes_ddnn_and_site_check_scoping(self) -> None:
+        from open_construction_equipment.acms_corpus import CorpusError, CorpusPathError, check_links
+
+        # 1. <symlink_dir>/../README.md bypass must raise CorpusPathError even if README.md is valid.
+        readme = self.root / "projects/acms01/README.md"
+        orig_readme = readme.read_text(encoding="utf-8")
+        sym_dir = self.root / "projects/acms01/sym_sub"
+        sym_dir.symlink_to(self.root / "projects/acms01/system")
+        try:
+            readme.write_text(orig_readme + "\n[escape](sym_sub/../README.md)\n", encoding="utf-8")
+            with self.assertRaises(CorpusPathError):
+                check_links(self.root)
+        finally:
+            sym_dir.unlink(missing_ok=True)
+            readme.write_text(orig_readme, encoding="utf-8")
+
+        # 2. Leading slash, unsupported URI schemes, and non-canonical DDnn paths must fail.
+        for bad_link in ("/etc/passwd", "file:///etc/passwd", "javascript:alert(1)", "system/DDnn.md"):
+            try:
+                readme.write_text(orig_readme + f"\n[bad]({bad_link})\n", encoding="utf-8")
+                with self.assertRaises(CorpusError, msg=f"expected rejection for {bad_link}"):
+                    check_links(self.root)
+            finally:
+                readme.write_text(orig_readme, encoding="utf-8")
+
+        # 3. check_corpus_with_studio exempts ONLY docs/acms-workcell.html, NOT acms-engineering.html.
+        eng_html = self.root / "docs/acms-engineering.html"
+        orig_eng = eng_html.read_bytes()
+        try:
+            eng_html.unlink()
+            rep = check_corpus_with_studio(self.root)
+            self.assertFalse(rep.ok)
+            self.assertTrue(any("acms-engineering.html" in err for err in rep.errors), rep.errors)
+        finally:
+            eng_html.write_bytes(orig_eng)
+
 
 if __name__ == "__main__":
     unittest.main()

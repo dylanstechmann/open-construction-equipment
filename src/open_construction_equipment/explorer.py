@@ -2433,7 +2433,7 @@ def _showroom_and_catalog_js() -> str:
 
         function getActiveBounds() {
           var items = buildSceneItems();
-          var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 0.0, maxZ = 0.5;
+          var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
           items.forEach(function (inst) {
             inst.primitives.forEach(function (pr) {
               var wx = inst.origin[0] + pr.center_m[0];
@@ -2444,10 +2444,11 @@ def _showroom_and_catalog_js() -> str:
               if (wx + ex[0] > maxX) { maxX = wx + ex[0]; }
               if (wy - ex[1] < minY) { minY = wy - ex[1]; }
               if (wy + ex[1] > maxY) { maxY = wy + ex[1]; }
+              if (wz - ex[2] < minZ) { minZ = wz - ex[2]; }
               if (wz + ex[2] > maxZ) { maxZ = wz + ex[2]; }
             });
           });
-          if (minX > maxX) { minX = -2; maxX = 2; minY = -2; maxY = 2; }
+          if (minX > maxX) { minX = -2; maxX = 2; minY = -2; maxY = 2; minZ = 0.0; maxZ = 0.5; }
           var cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = (minZ + maxZ) * 0.5;
           var dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
           var radius = Math.max(0.8, 0.5 * Math.sqrt(dx * dx + dy * dy + dz * dz));
@@ -2479,8 +2480,8 @@ def _showroom_and_catalog_js() -> str:
             SHOWROOM_STATE.cam = {
               yaw: 0.72,
               pitch: 0.36,
-              dist: clampDist(Math.max(b.radius * 2.25, b.dz * 2.1)),
-              target: [b.cx, b.cy, b.cz]
+              dist: clampDist(Math.max(b.radius * 2.75, b.dz * 2.3)),
+              target: [b.cx, b.cy, b.cz * 0.92]
             };
           }
         }
@@ -2835,9 +2836,10 @@ def _showroom_and_catalog_js() -> str:
             16,
             Math.ceil((Math.max(activeBounds.dx, activeBounds.dy) * 0.65) / 2) * 2
           );
+          var individualHalf = Math.max(6, Math.ceil(Math.max(activeBounds.dx, activeBounds.dy) * 0.6));
           return {
             cssW: cssW, cssH: cssH, eye: eye, fwd: fwd, rgt: rgt, cup: cup, fovScale: fovScale, project: project,
-            gridHalf: SHOWROOM_STATE.mode === "collective" ? collectiveHalf : 6,
+            gridHalf: SHOWROOM_STATE.mode === "collective" ? collectiveHalf : individualHalf,
             gridStep: SHOWROOM_STATE.mode === "collective" ? 2 : 1,
             pads: pads, drawList: drawList, clearanceBoxes: clearanceBoxes, dimensionBoxes: dimensionBoxes,
             selectedDraw: selectedDraw, labelAnchors: labelAnchors, showWireframe: SHOWROOM_STATE.showWireframe
@@ -4578,7 +4580,31 @@ def _print_and_studio_css() -> str:
       }
     }
     @media print {
-      .skip-link, .tablist, .sr-toolbar, .sr-chip-bar, .sr-cam-bar, .sr-export-bar, .slider-group, .btn, script, noscript {
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --surface: #fff;
+        --surface-alt: #f5f5f5;
+        --text: #000;
+        --muted: #333;
+        --border: #888;
+        --accent: #000;
+        --accent-contrast: #fff;
+        --accent-soft: #f0f0f0;
+        --danger-bg: #fff;
+        --danger-text: #000;
+        --danger-border: #000;
+        --warn-bg: #fff;
+        --warn-text: #000;
+        --warn-border: #666;
+        --preview-bg: #fff;
+        --preview-text: #000;
+        --preview-border: #666;
+        --chart-diy: #0f5da8;
+        --chart-rental: #b42318;
+        --chart-hybrid: #067647;
+      }
+      .skip-link, .tablist, .sr-toolbar, .sr-chip-bar, .sr-cam-bar, .sr-export-bar, .sr-figure .slider-row, .slider-group, .btn, script, noscript {
         display: none !important;
       }
       [role="tabpanel"], [role="tabpanel"][hidden] {
@@ -5080,6 +5106,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
 {showroom_css}
 {print_and_studio_css}
   </style>
+  <noscript><style>.tablist{{display:none!important;}}</style></noscript>
 </head>
 <body>
   <a href="#main-heading" class="skip-link">Skip to main content</a>
