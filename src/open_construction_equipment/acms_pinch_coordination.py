@@ -737,10 +737,6 @@ class LaneGraphArbiter:
         if float(ttl_s) <= 0.0 or float(ttl_s) > LEASE_TTL_S:
             raise ValueError(f"lease ttl {ttl_s} must be in (0, {LEASE_TTL_S}]")
         now_f = float(now_s)
-        if machine_id in self.sf0_latched_machines:
-            lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", now_f, now_f, active=False)
-            self.leases[machine_id] = lease
-            return lease
         expired: list[str] = []
         for mid in self.machine_ids:
             existing = self.leases.get(mid)
@@ -767,13 +763,20 @@ class LaneGraphArbiter:
             lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", now_f, now_f, active=False)
             self.leases[machine_id] = lease
             return lease
+        if machine_id in self.sf0_latched_machines:
+            lease = MachineLease(machine_id, "DENIED-STOP-LATCHED", now_f, now_f, active=False)
+            self.leases[machine_id] = lease
+            return lease
         self._lease_seq += 1
         lease_id = f"L-{self._lease_seq:03d}"
+        raw_expiry = now_f + float(ttl_s)
+        rounded_expiry = round(raw_expiry, 4)
+        expiry_s = rounded_expiry if rounded_expiry >= raw_expiry - 1e-12 else raw_expiry
         lease = MachineLease(
             machine_id=machine_id,
             lease_id=lease_id,
             granted_s=now_f,
-            expiry_s=round(now_f + float(ttl_s), 4),
+            expiry_s=expiry_s,
             active=True,
         )
         self.leases[machine_id] = lease

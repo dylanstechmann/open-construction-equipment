@@ -1483,7 +1483,7 @@ SCRIPT = r"""
       }
       if (prefersReducedMotion()) {
         stopTimer();
-        frameIdx = Math.min(current.frames.length - 1, frameIdx + 1);
+        frameIdx = frameIdx >= current.frames.length - 1 ? 0 : frameIdx + 1;
         drawFrame();
         return;
       }
@@ -2445,9 +2445,6 @@ def main(argv: list[str] | None = None) -> int:
         if not adr_check.get("all_clauses_aligned"):
             print("WARNING: ADR-0002 clause alignment drift detected", file=sys.stderr)
 
-        if args.json:
-            sys.stdout.write(bundle_to_json(bundle))
-
         rendered: bytes | None = None
         if args.write_html or args.check_html:
             rendered_text = render_engineering_html(bundle, root=root, out=out_path)
@@ -2473,6 +2470,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             if not args.json:
                 print(f"html output is byte-identical: {out_path}")
+
+        if args.json:
+            sys.stdout.write(bundle_to_json(bundle))
 
         if not (args.json or args.write_html or args.check_html):
             p2 = bundle["pillar_2"]

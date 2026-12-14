@@ -1001,6 +1001,70 @@ console.log('NODE_SUPPLY_DOM_HARNESS_OK');
             self.assertTrue(content.isascii())
             self.assertIn("ACMS-01 Supply", content)
 
+    def test_standalone_module_main_flag_ordering_and_symlink_root(self) -> None:
+        env = self._cli_env()
+        mod_cmd = [sys.executable, "-m", "open_construction_equipment.acms_supply_equipment"]
+        oce_cmd = [sys.executable, "-m", "open_construction_equipment", "acms-supply"]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            scoped = tmp_dir / "scoped_root"
+            _copy_scoped_supply_root(scoped)
+
+            # 1. Drifted --check --json must exit 1 with EMPTY stdout (no premature JSON dump)
+            drifted = tmp_dir / "drifted.html"
+            drifted.write_text("<html>stale</html>\n", encoding="ascii")
+            drift_proc = subprocess.run(
+                [*mod_cmd, "--root", str(scoped), "--check", "--json", "--out", str(drifted)],
+                cwd=tmp_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(drift_proc.returncode, 1, drift_proc.stderr)
+            self.assertEqual(drift_proc.stdout, "")
+
+            # 2. --write-html --check on a new file writes first and verifies byte-identical (exit 0)
+            fresh = tmp_dir / "fresh.html"
+            wc_proc = subprocess.run(
+                [*mod_cmd, "--root", str(scoped), "--write-html", "--check", "--out", str(fresh)],
+                cwd=tmp_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(wc_proc.returncode, 0, wc_proc.stderr)
+            self.assertTrue(fresh.is_file())
+
+            # 3. --json --out writes HTML AND emits canonical JSON
+            json_out = tmp_dir / "json_out.html"
+            jo_proc = subprocess.run(
+                [*mod_cmd, "--root", str(scoped), "--json", "--out", str(json_out)],
+                cwd=tmp_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(jo_proc.returncode, 0, jo_proc.stderr)
+            self.assertTrue(json_out.is_file())
+            self.assertEqual(json.loads(jo_proc.stdout)["verdict"], "DOES NOT SERVE")
+
+            # 4. oce acms-supply --root <symlink_prefix>/scoped_root succeeds (root forwarded to atomic write)
+            sym_parent = tmp_dir / "sym_mount"
+            sym_parent.symlink_to(scoped)
+            sym_proc = subprocess.run(
+                [*oce_cmd, "--root", str(sym_parent)],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(sym_proc.returncode, 0, sym_proc.stderr)
+            self.assertTrue((scoped / "docs/acms-supply-equipment.html").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

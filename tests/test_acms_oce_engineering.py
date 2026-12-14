@@ -2187,6 +2187,12 @@ if (intervalCreates !== createsBefore || activeTimers.size !== 0) {{
 if (!byId['t10-frame-output'].textContent.startsWith('2/')) {{
   throw new Error('prefers-reduced-motion play should single-step to frame 2');
 }}
+byId['t10-frame-slider'].value = byId['t10-frame-slider'].max;
+byId['t10-frame-slider'].dispatch('input');
+byId['t10-play'].dispatch('click');
+if (!byId['t10-frame-output'].textContent.startsWith('1/')) {{
+  throw new Error('prefers-reduced-motion play at last frame should wrap to frame 1');
+}}
 console.log('NODE_DOM_HARNESS_OK');
 """
             harness_path.write_text(harness_js, encoding="utf-8")
@@ -2423,6 +2429,52 @@ console.log('NODE_DOM_HARNESS_OK');
         self.assertNotIn("https://github.com/dylanstechmann/open-construction-equipment/blob/", text)
         for number, line in enumerate(text.splitlines(), 1):
             self.assertEqual(line, line.rstrip(" \t"), f"trailing whitespace on line {number}")
+
+    def test_grant_lease_checks_active_expiry_before_latched_return_and_preserves_tiny_ttl(self) -> None:
+        arb = pinch_coordination.LaneGraphArbiter()
+        machines = {
+            "M2-A": pinch_coordination.MachineRuntimeState("M2-A", "M2", 1.5, 4.6, 0.0, "REFUGE_BAY"),
+            "M2-B": pinch_coordination.MachineRuntimeState("M2-B", "M2", 12.5, 2.4, 180.0, "SOUTH_BAY"),
+        }
+        arb.trigger_simultaneous_stop(now_s=1.0, source_machine_id="M2-B", reason="FAULT", machines=machines)
+        ok, _ = arb.release_dual_stop(now_s=2.0, machines=machines, reset_verified=True, release_machines=("M2-A",))
+        self.assertTrue(ok)
+        l_a = arb.grant_lease("M2-A", now_s=2.0, ttl_s=2.0)
+        self.assertTrue(l_a.active)
+        # At t=5.0, M2-A's lease has expired; calling grant_lease on latched M2-B must latch BOTH machines.
+        l_b = arb.grant_lease("M2-B", now_s=5.0, ttl_s=2.0)
+        self.assertFalse(l_b.active)
+        self.assertEqual(arb.sf0_latched_machines, {"M2-A", "M2-B"})
+        self.assertFalse(arb.leases["M2-A"].active)
+
+        # Tiny TTL must never round expiry_s below now_s.
+        arb_tiny = pinch_coordination.LaneGraphArbiter()
+        tiny = arb_tiny.grant_lease("M2-A", now_s=1.00004, ttl_s=1e-6)
+        self.assertFalse(tiny.is_expired(1.00004))
+        self.assertGreater(tiny.expiry_s, 1.00004)
+
+    def test_standalone_module_main_check_json_drift_emits_empty_stdout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            drifted = Path(tmp) / "drifted.html"
+            drifted.write_text("<html>stale</html>\n", encoding="ascii")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "open_construction_equipment.acms_engineering",
+                    "--check",
+                    "--json",
+                    "--out",
+                    str(drifted),
+                ],
+                cwd=ROOT,
+                env=self._cli_env(),
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            self.assertEqual(proc.stdout, "")
 
 
 if __name__ == "__main__":

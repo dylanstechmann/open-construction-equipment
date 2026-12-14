@@ -17,10 +17,8 @@ from open_construction_equipment import cli
 from open_construction_equipment.explorer import (
     EXPLORER_BUNDLE_REL,
     EXPLORER_HTML_REL,
-    EXPLORER_NOJEKYLL_REL,
     PORTFOLIO_SUMMARY_REL,
     build_all_explorer_artifacts,
-    build_explorer_bundle,
     render_explorer_html,
 )
 from open_construction_equipment.validation import (

@@ -991,6 +991,59 @@ class AcmsCorpusToolingTests(unittest.TestCase):
         report = self.check()
         self.assertTrue(all(isinstance(error, str) and "Traceback" not in error for error in report.errors))
 
+    def test_acms_io_rejects_nonexistent_dotdot_symlink_bypass(self) -> None:
+        from open_construction_equipment.acms_io import atomic_write_bytes, validate_html_out_path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            outside = base / "outside"
+            repo.mkdir()
+            outside.mkdir()
+            (repo / "sym_dir").symlink_to(outside)
+            outside_file = outside / "target.html"
+            outside_file.write_text("orig\n", encoding="ascii")
+            (repo / "sym_file.html").symlink_to(outside_file)
+
+            evil_dir = repo / "nonexistent" / ".." / "sym_dir" / "pwned.html"
+            err = validate_html_out_path(evil_dir, root=repo)
+            self.assertIsNotNone(err)
+            self.assertIn("symlink", str(err))
+            with self.assertRaises(OSError):
+                atomic_write_bytes(evil_dir, b"owned", root=repo)
+            self.assertFalse((outside / "pwned.html").exists())
+            self.assertFalse((repo / "nonexistent").exists())
+
+            evil_file = repo / "nonexistent" / ".." / "sym_file.html"
+            err_file = validate_html_out_path(evil_file, root=repo)
+            self.assertIsNotNone(err_file)
+            self.assertIn("symlink", str(err_file))
+            with self.assertRaises(OSError):
+                atomic_write_bytes(evil_file, b"owned", root=repo)
+            self.assertEqual(outside_file.read_text(encoding="ascii"), "orig\n")
+
+    def test_workcell_geometry_rejects_symlink_parent_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            real_dir = base / "real_geom"
+            real_dir.mkdir()
+            (real_dir / "g.json").write_text('{"aisle_width_m": 1.45}\n', encoding="utf-8")
+            sym_dir = base / "sym_geom"
+            sym_dir.symlink_to(real_dir)
+            proc = self.run_oce(
+                "acms-workcell",
+                "--root",
+                str(self.root),
+                "--study",
+                "service-bay",
+                "--geometry",
+                str(sym_dir / "g.json"),
+                timeout=30,
+            )
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertIn("symlink", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

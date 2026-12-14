@@ -2357,7 +2357,9 @@ SCRIPT = r"""
       var trainsConcrete = row.trains_concrete_10kt;
       var trainsFull = row.trains_full_10kt;
       var truckGapPct = Math.round(((row.trucks_v1_20t_full - row.trucks_dd03_25t_concrete) / row.trucks_dd03_25t_concrete) * 100);
-      var dd03RoundedNote = row.scale_mode === 'program' ? ' (+62% vs DD03 ~340/3,400 rounded)' : '';
+      var dd03RoundedNote = sid === '10K_YR'
+        ? ' (+62% vs DD03 ~340 rounded)'
+        : (sid === '100K_YR' ? ' (+62% vs DD03 ~3,400 rounded)' : '');
 
       clearNode(svg);
       svg.setAttribute('viewBox', '0 0 860 364');
@@ -2710,10 +2712,15 @@ SCRIPT = r"""
         !(v5.unknown_tool_ids && v5.unknown_tool_ids.length) &&
         !(v5.unknown_part_ids && v5.unknown_part_ids.length);
       var covColor = fullCov ? '#245a3d' : '#7d560f';
+      var uncovAll = (v5.uncovered_tool_ids || []).concat(v5.uncovered_part_ids || []);
+      var unkAll = (v5.unknown_tool_ids || []).concat(v5.unknown_part_ids || []);
+      var gapBits = [];
+      if (uncovAll.length) gapBits.push('uncovered: ' + uncovAll.join(', '));
+      if (unkAll.length) gapBits.push('unknown: ' + unkAll.join(', '));
       var covNote = fullCov
         ? 'Coverage: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' shop tools & ' + v5.covered_part_count + '/' + v5.shared_part_count + ' shared parts mapped cleanly.'
-        : 'Coverage gap: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' tools, ' + v5.covered_part_count + '/' + v5.shared_part_count + ' parts (uncovered: ' +
-          ((v5.uncovered_tool_ids || []).concat(v5.uncovered_part_ids || []).join(', ') || 'none') + ').';
+        : 'Coverage gap: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' tools, ' + v5.covered_part_count + '/' + v5.shared_part_count + ' parts (' +
+          (gapBits.join('; ') || 'mismatch') + ').';
 
       svg.appendChild(svgEl('line', { x1: 16, y1: 382, x2: 864, y2: 382, stroke: '#c9c3b2', 'stroke-width': 1 }));
       svg.appendChild(svgEl('text', {
@@ -3455,13 +3462,14 @@ def main(argv: list[str] | None = None) -> int:
         else:
             target = resolved / SUPPLY_HTML_REL
 
-        wants_html = args.write_html or args.check_html or not args.json
+        wants_write = args.write_html or (not args.check_html and (args.out is not None or not args.json))
+        wants_html = wants_write or args.check_html
         if wants_html:
             path_err = validate_html_out_path(target, root=resolved)
             if path_err is not None:
                 print(f"ERROR: {path_err}", file=sys.stderr)
                 return 2
-        if args.check_html and not args.write_html:
+        if args.check_html and not wants_write:
             try:
                 target.lstat()
             except FileNotFoundError:
@@ -3469,30 +3477,31 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
 
         bundle = build_supply_equipment_bundle(resolved)
-        if args.json:
-            sys.stdout.write(bundle_to_json(bundle))
 
-        if args.check_html:
+        rendered: bytes | None = None
+        if wants_html:
             rendered_text = render_supply_equipment_html(bundle, root=resolved, out=target)
             if not rendered_text.isascii():
                 raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
             rendered = rendered_text.encode("ascii")
+
+        if wants_write:
+            assert rendered is not None
+            atomic_write_bytes(target, rendered, root=resolved, prefix=".oce-acms-sup-")
+            if not args.json:
+                print(f"wrote {len(rendered)} bytes to {target}")
+
+        if args.check_html:
+            assert rendered is not None
             actual = target.read_bytes()
             if actual != rendered:
                 print(f"ERROR: {html_mismatch_detail(target, actual, rendered)}", file=sys.stderr)
                 return 1
             if not args.json:
                 print(f"html output is byte-identical: {target}")
-            return 0
 
-        if args.write_html or not args.json:
-            rendered_text = render_supply_equipment_html(bundle, root=resolved, out=target)
-            if not rendered_text.isascii():
-                raise ValueError("rendered acms-supply-equipment HTML must be pure ASCII")
-            payload = rendered_text.encode("ascii")
-            atomic_write_bytes(target, payload, root=resolved, prefix=".oce-acms-sup-")
-            if not args.json:
-                print(f"wrote {len(payload)} bytes to {target}")
+        if args.json:
+            sys.stdout.write(bundle_to_json(bundle))
     except (ConfigError, CorpusError, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

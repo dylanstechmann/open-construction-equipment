@@ -28,12 +28,18 @@ def _emit(data: Any, as_json: bool) -> None:
         print(json.dumps(data, indent=2, sort_keys=True, allow_nan=False))
 
 
-def _atomic_write_bytes(target: Path, raw: bytes) -> Path:
-    return _acms_atomic_write_bytes(target, raw, prefix=".oce-cli-")
+def _atomic_write_bytes(target: Path, raw: bytes, *, root: Path | None = None) -> Path:
+    return _acms_atomic_write_bytes(target, raw, root=root, prefix=".oce-cli-")
 
 
-def _atomic_write_text(target: Path, content: str, *, encoding: str = "ascii") -> Path:
-    return _atomic_write_bytes(target, content.encode(encoding))
+def _atomic_write_text(
+    target: Path,
+    content: str,
+    *,
+    encoding: str = "ascii",
+    root: Path | None = None,
+) -> Path:
+    return _atomic_write_bytes(target, content.encode(encoding), root=root)
 
 
 def _run_acms_studio_html_cli(
@@ -99,7 +105,7 @@ def _run_acms_studio_html_cli(
         html_text = render_html(bundle, out_path)
         if not html_text.isascii():
             raise ValueError(f"rendered {label} HTML must be pure ASCII")
-        _atomic_write_bytes(out_path, html_text.encode("ascii"))
+        _atomic_write_bytes(out_path, html_text.encode("ascii"), root=target_root)
 
     if json_mode:
         sys.stdout.write(serialize_json(bundle))
@@ -2357,6 +2363,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 geometry = None
                 if args.geometry is not None:
                     geom_path = args.geometry if args.geometry.is_absolute() else Path.cwd() / args.geometry
+                    geom_err = validate_html_out_path(geom_path, root=target_root)
+                    if geom_err is not None:
+                        raise ConfigError(f"--geometry {geom_err}")
                     try:
                         geom_st = geom_path.lstat()
                     except OSError as exc:
@@ -2382,7 +2391,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ConfigError("--step requires a snapshot path (--glb or --scad) and a valid zero-based replay step")
             if args.glb is not None:
                 glb_path = args.glb if args.glb.is_absolute() else Path.cwd() / args.glb
-                _atomic_write_bytes(glb_path, acms_workcell.glb_snapshot(trace, step))
+                _atomic_write_bytes(glb_path, acms_workcell.glb_snapshot(trace, step), root=target_root)
             if args.scad is not None:
                 scad_path = args.scad if args.scad.is_absolute() else Path.cwd() / args.scad
                 scad_text = (
@@ -2390,7 +2399,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if args.study == "room-assembly"
                     else acms_workcell.scad_snapshot(trace, step)
                 )
-                _atomic_write_text(scad_path, scad_text, encoding="utf-8")
+                _atomic_write_text(scad_path, scad_text, encoding="utf-8", root=target_root)
             sys.stdout.write(
                 json.dumps(trace, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n"
             )

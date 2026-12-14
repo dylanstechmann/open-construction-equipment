@@ -156,7 +156,8 @@ class Motion:
                 candidate = self._against(part, obstacle, required_m, best=best)
                 if best is None or candidate.priority() < best.priority():
                     best = candidate
-        assert best is not None
+        if best is None:
+            raise ValueError("Motion.check() requires at least one part and one obstacle")
         return best
 
     def _against(

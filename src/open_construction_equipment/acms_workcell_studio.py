@@ -387,10 +387,11 @@ function mountReplay(id, scenarios, room) {
   let view = "cutaway";
   let timer = null;
   let resizeRaf = 0;
-  const reducedMotion = Boolean(
-    typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  const stepIntervalMs = reducedMotion ? 2800 : 1400;
+  function prefersReducedMotion() {
+    return Boolean(
+      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
   const zoneLabel = {
     available: "Available", reserved: "Reserved", quarantined: "Quarantined",
     "reset-required": "Reset required", "rearm-required": "Rearm required",
@@ -714,6 +715,12 @@ function mountReplay(id, scenarios, room) {
       pause();
       return;
     }
+    if (prefersReducedMotion()) {
+      pause();
+      step = step >= trace.frames.length - 1 ? 0 : step + 1;
+      render();
+      return;
+    }
     if (step === trace.frames.length - 1) seek(0);
     play.textContent = "Pause";
     if (typeof play.setAttribute === "function") play.setAttribute("aria-pressed", "true");
@@ -724,7 +731,7 @@ function mountReplay(id, scenarios, room) {
       step++;
       render();
       if (step === trace.frames.length - 1) pause();
-    }, stepIntervalMs);
+    }, 1400);
   });
   for (const button of buttons) {
     button.addEventListener("click", () => {

@@ -55,23 +55,14 @@ def _trusted_anchors(root: Path | None = None, extra_bases: Iterable[Path] = ())
     return tuple(deduped)
 
 
-def find_symlink_parent(
-    target: Path,
-    *,
-    root: Path | None = None,
-    extra_bases: Iterable[Path] = (),
+def _scan_parent_chain(
+    candidate: Path,
+    anchors: tuple[Path, ...],
 ) -> Path | None:
-    """Return the first symlinked parent directory under the deepest trusted anchor.
-
-    Anchoring at ``root``, ``Path.cwd()``, or ``tempfile.gettempdir()`` preserves
-    symlink protection inside the working/temp tree while tolerating OS-level
-    symlinked system prefixes such as ``/tmp -> /private/tmp`` on macOS.
-    """
-    anchors = _trusted_anchors(root=root, extra_bases=extra_bases)
-    matching = [anchor for anchor in anchors if target.is_relative_to(anchor)]
+    matching = [anchor for anchor in anchors if candidate.is_relative_to(anchor)]
     if matching:
         anchor = max(matching, key=lambda p: len(p.parts))
-        rel_parts = target.relative_to(anchor).parts[:-1]
+        rel_parts = candidate.relative_to(anchor).parts[:-1]
         curr = anchor
         for part in rel_parts:
             curr = curr / part
@@ -83,13 +74,36 @@ def find_symlink_parent(
                 return curr
         return None
 
-    for ancestor in reversed([target.parent, *target.parent.parents]):
+    for ancestor in reversed([candidate.parent, *candidate.parent.parents]):
         try:
             st = ancestor.lstat()
         except FileNotFoundError:
             continue
         if stat.S_ISLNK(st.st_mode):
             return ancestor
+    return None
+
+
+def find_symlink_parent(
+    target: Path,
+    *,
+    root: Path | None = None,
+    extra_bases: Iterable[Path] = (),
+) -> Path | None:
+    """Return the first symlinked parent directory under the deepest trusted anchor.
+
+    Inspects both the raw path and its lexically normalized form so neither
+    ``symlink_dir/../file`` nor ``nonexistent/../symlink_dir/file`` can bypass
+    parent-symlink validation, while tolerating OS-level symlinked system
+    prefixes such as ``/tmp -> /private/tmp`` on macOS.
+    """
+    anchors = _trusted_anchors(root=root, extra_bases=extra_bases)
+    sym_raw = _scan_parent_chain(target, anchors)
+    if sym_raw is not None:
+        return sym_raw
+    norm_target = Path(os.path.normpath(target))
+    if norm_target != target:
+        return _scan_parent_chain(norm_target, anchors)
     return None
 
 
@@ -100,12 +114,17 @@ def check_anchored_parent_symlinks(
     extra_bases: Iterable[Path] = (),
 ) -> None:
     """Raise ``OSError`` if ``target`` or any parent under the deepest trusted anchor is a symlink."""
-    try:
-        st = target.lstat()
-    except FileNotFoundError:
-        st = None
-    if st is not None and stat.S_ISLNK(st.st_mode):
-        raise OSError(f"refusing to write through symlink: {target}")
+    candidates = [target]
+    norm_target = Path(os.path.normpath(target))
+    if norm_target != target:
+        candidates.append(norm_target)
+    for cand in candidates:
+        try:
+            st = cand.lstat()
+        except FileNotFoundError:
+            st = None
+        if st is not None and stat.S_ISLNK(st.st_mode):
+            raise OSError(f"refusing to write through symlink: {cand}")
     sym_parent = find_symlink_parent(target, root=root, extra_bases=extra_bases)
     if sym_parent is not None:
         raise OSError(f"refusing to write under symlink parent: {sym_parent}")
@@ -123,26 +142,32 @@ def validate_html_out_path(
     Returns ``None`` when safe, or a plain human-readable error string (without an
     ``ERROR: `` prefix) describing the violation.
     """
-    try:
-        st = out_path.lstat()
-    except FileNotFoundError:
-        st = None
-    except OSError as exc:
-        return f"cannot stat output path {out_path}: {exc}"
-
-    if st is not None:
-        if stat.S_ISLNK(st.st_mode):
-            return f"refusing to use symlink output path: {out_path}"
-        if not stat.S_ISREG(st.st_mode):
-            return f"output path is not a regular file ({_describe_mode(st.st_mode)}): {out_path}"
-
     sym_parent = find_symlink_parent(out_path, root=root)
     if sym_parent is not None:
         return f"refusing to traverse symlink directory: {sym_parent}"
 
+    candidates = [out_path]
+    norm_out = Path(os.path.normpath(out_path))
+    if norm_out != out_path:
+        candidates.append(norm_out)
+
+    for cand in candidates:
+        try:
+            st = cand.lstat()
+        except FileNotFoundError:
+            st = None
+        except OSError as exc:
+            return f"cannot stat output path {cand}: {exc}"
+
+        if st is not None:
+            if stat.S_ISLNK(st.st_mode):
+                return f"refusing to use symlink output path: {cand}"
+            if not stat.S_ISREG(st.st_mode):
+                return f"output path is not a regular file ({_describe_mode(st.st_mode)}): {cand}"
+
     if confine_relative_to_root and root is not None and raw_out is not None and not Path(raw_out).is_absolute():
         resolved_root = root.resolve()
-        parent_resolved = out_path.parent.resolve()
+        parent_resolved = norm_out.parent.resolve()
         if not parent_resolved.is_relative_to(resolved_root):
             return f"relative --out path escapes corpus root: {out_path}"
 
@@ -160,8 +185,9 @@ def atomic_write_bytes(
     err = validate_html_out_path(target, root=root)
     if err is not None:
         raise OSError(err)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=str(target.parent))
+    norm_target = Path(os.path.normpath(target))
+    norm_target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=str(norm_target.parent))
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "wb") as handle:
@@ -169,14 +195,14 @@ def atomic_write_bytes(
             handle.flush()
             os.fsync(handle.fileno())
         os.chmod(tmp_path, 0o644)
-        os.replace(tmp_path, target)
+        os.replace(tmp_path, norm_target)
     except BaseException:
         try:
             tmp_path.unlink(missing_ok=True)
         except OSError:
             pass
         raise
-    return target
+    return norm_target
 
 
 def resolve_confined_file(

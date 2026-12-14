@@ -881,12 +881,14 @@ def _parse_gate_row(number: int, row: dict[str, str], croot: Path) -> Gate:
         raise CorpusError(f"{label}: acceptance path and digest do not share a canonical segment")
     path = croot / path_token
     try:
-        _require_regular_file(path, label, root=croot)
+        acceptance_bytes = _read_bytes(path, label, root=croot)
     except CorpusPathError:
         raise
     except CorpusError as exc:
-        raise CorpusError(f"{label}: acceptance file missing: {path_token!r}") from exc
-    actual = hashlib.sha256(_read_bytes(path, "gate acceptance", root=croot)).hexdigest()
+        if "missing " in str(exc):
+            raise CorpusError(f"{label}: acceptance file missing: {path_token!r}") from exc
+        raise
+    actual = hashlib.sha256(acceptance_bytes).hexdigest()
     if actual != digests[0]:
         raise CorpusError(f"{label}: acceptance SHA-256 mismatch for {path_token}")
     return Gate(
@@ -903,11 +905,17 @@ def _parse_gate_row(number: int, row: dict[str, str], croot: Path) -> Gate:
     )
 
 
-def load_gates(root: Path) -> tuple[tuple[Gate, ...], dict[str, int]]:
+def load_gates(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[tuple[Gate, ...], dict[str, int]]:
     croot = corpus_dir(root)
     path = croot / "system/gate-decision-register.csv"
-    _require_file(path, "gate register", root=root)
-    rows = _csv_rows(path, GATE_HEADER, "gate register", frozenset({"signed_by", "signed_date"}))
+    rows = _csv_rows(
+        path,
+        GATE_HEADER,
+        "gate register",
+        frozenset({"signed_by", "signed_date"}),
+        root=root,
+        verified_dirs=verified_dirs,
+    )
     if len(rows) != GATE_ROWS:
         raise CorpusError(f"gate register: {len(rows)} rows, expected {GATE_ROWS}")
     gates = [values[0] for values in rows]
@@ -925,13 +933,13 @@ def load_gates(root: Path) -> tuple[tuple[Gate, ...], dict[str, int]]:
     return parsed, counts
 
 
-def load_acceptance_store(root: Path) -> None:
+def load_acceptance_store(root: Path, *, verified_dirs: set[Path] | None = None) -> None:
     croot = corpus_dir(root)
     store = croot / "system/gate-acceptances"
-    _require_file(store / "README.md", "gate acceptance store", root=root)
+    _require_file(store / "README.md", "gate acceptance store", root=root, verified_dirs=verified_dirs)
     known_gates = {gate.lower().removeprefix("acms-") for gate in GATE_ORDER}
     for path in sorted(store.glob("*.md")):
-        _require_regular_file(path, "gate acceptance store", root=root)
+        _require_regular_file(path, "gate acceptance store", root=root, verified_dirs=verified_dirs)
         if path.name == "README.md":
             continue
         if re.fullmatch(r"[a-z0-9]+-\d{4}-\d{2}-\d{2}-[a-z][a-z0-9]*\.md", path.name) is None:
@@ -948,11 +956,10 @@ def load_acceptance_store(root: Path) -> None:
             raise CorpusError(f"gate acceptance store: non-canonical date in {path.name!r}")
 
 
-def load_interfaces(root: Path) -> tuple[Interface, ...]:
+def load_interfaces(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[Interface, ...]:
     croot = corpus_dir(root)
     path = croot / "system/interface-register.csv"
-    _require_file(path, "interface register", root=root)
-    rows = _csv_rows(path, INTERFACE_HEADER, "interface register", root=root)
+    rows = _csv_rows(path, INTERFACE_HEADER, "interface register", root=root, verified_dirs=verified_dirs)
     if len(rows) != INTERFACE_ROWS:
         raise CorpusError(f"interface register: {len(rows)} rows, expected {INTERFACE_ROWS}")
     parsed: list[Interface] = []
@@ -980,7 +987,7 @@ def load_interfaces(root: Path) -> tuple[Interface, ...]:
         if row["authority"] not in AUTHORITIES:
             raise CorpusError(f"{label}: authority {row['authority']!r} not allowed")
         if row["authority"].endswith(".md"):
-            _require_file(croot / "system" / row["authority"], label, root=root)
+            _require_file(croot / "system" / row["authority"], label, root=root, verified_dirs=verified_dirs)
         if row["owner"] not in OWNERS:
             raise CorpusError(f"{label}: owner {row['owner']!r} not allowed")
         if row["authority"] == row["owner"]:
@@ -1025,11 +1032,10 @@ def _table_cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
 
-def load_matrix(root: Path) -> tuple[tuple[MatrixRow, ...], dict[str, int], str]:
+def load_matrix(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[tuple[MatrixRow, ...], dict[str, int], str]:
     croot = corpus_dir(root)
     path = croot / "system/reference-compliance-matrix.md"
-    _require_file(path, "compliance matrix", root=root)
-    text = _read_text(path, "compliance matrix", root=root)
+    text = _read_text(path, "compliance matrix", root=root, verified_dirs=verified_dirs)
     lines = text.splitlines()
     header_index = next((index for index, line in enumerate(lines) if line.startswith("| Brief requirement")), None)
     if header_index is None:
@@ -1074,11 +1080,10 @@ def load_matrix(root: Path) -> tuple[tuple[MatrixRow, ...], dict[str, int], str]
     return tuple(rows), counts, summary
 
 
-def load_ledger(root: Path) -> tuple[LedgerEntry, ...]:
+def load_ledger(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[LedgerEntry, ...]:
     croot = corpus_dir(root)
     path = croot / "system/cost-ledger.csv"
-    _require_file(path, "cost ledger", root=root)
-    rows = _csv_rows(path, LEDGER_HEADER, "cost ledger", root=root)
+    rows = _csv_rows(path, LEDGER_HEADER, "cost ledger", root=root, verified_dirs=verified_dirs)
     if len(rows) != LEDGER_ROWS:
         raise CorpusError(f"cost ledger: {len(rows)} rows, expected {LEDGER_ROWS}")
     records = [dict(zip(LEDGER_HEADER, values)) for values in rows]
@@ -1160,11 +1165,10 @@ def load_ledger(root: Path) -> tuple[LedgerEntry, ...]:
     return parsed
 
 
-def load_inputs(root: Path) -> tuple[InputEntry, ...]:
+def load_inputs(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[InputEntry, ...]:
     croot = corpus_dir(root)
     path = croot / "system/cost-ledger-inputs.csv"
-    _require_file(path, "cost inputs", root=root)
-    rows = _csv_rows(path, INPUTS_HEADER, "cost inputs", root=root)
+    rows = _csv_rows(path, INPUTS_HEADER, "cost inputs", root=root, verified_dirs=verified_dirs)
     records = [dict(zip(INPUTS_HEADER, values)) for values in rows]
     _unique(records, ("model", "line"), "cost inputs")
     parsed = tuple(InputEntry(*(row[name] for name in INPUTS_HEADER)) for row in records)
@@ -1312,9 +1316,8 @@ def load_inputs(root: Path) -> tuple[InputEntry, ...]:
         raise CorpusError("cost inputs: carbon intensity drift")
 
     ledger_path = croot / "system/cost-ledger.csv"
-    _require_regular_file(ledger_path, "cost inputs", root=root)
-    with ledger_path.open(newline="", encoding="utf-8") as handle:
-        ledger_rows = list(csv.DictReader(handle))
+    ledger_text = _read_text(ledger_path, "cost inputs", root=root, verified_dirs=verified_dirs)
+    ledger_rows = list(csv.DictReader(io.StringIO(ledger_text, newline="")))
     ledger = {(row["column"], row["line"]): row for row in ledger_rows}
     refit_basis = index[("shared", "refit.amount_per_event")].basis
     if "years" not in refit_basis:
@@ -1362,11 +1365,10 @@ def load_inputs(root: Path) -> tuple[InputEntry, ...]:
     return parsed
 
 
-def load_baselines(root: Path) -> tuple[BaselineEntry, ...]:
+def load_baselines(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[BaselineEntry, ...]:
     croot = corpus_dir(root)
     path = croot / "system/cost-baseline-register.csv"
-    _require_file(path, "baseline register", root=root)
-    rows = _csv_rows(path, BASELINE_HEADER, "baseline register", root=root)
+    rows = _csv_rows(path, BASELINE_HEADER, "baseline register", root=root, verified_dirs=verified_dirs)
     records = [dict(zip(BASELINE_HEADER, values)) for values in rows]
     _unique(records, ("baseline_id",), "baseline register")
     parsed = tuple(BaselineEntry(*(row[name] for name in BASELINE_HEADER)) for row in records)
@@ -1382,9 +1384,10 @@ def load_baselines(root: Path) -> tuple[BaselineEntry, ...]:
     for name, keys in (("cost-ledger-inputs.csv", ("model", "line")),
                        ("cost-ledger.csv", ("column", "line"))):
         csv_path = croot / "system" / name
-        _require_regular_file(csv_path, "baseline register", root=root)
-        with csv_path.open(newline="", encoding="utf-8") as handle:
-            csv_values[name] = {(row[keys[0]], row[keys[1]]): row for row in csv.DictReader(handle)}
+        csv_text = _read_text(csv_path, "baseline register", root=root, verified_dirs=verified_dirs)
+        csv_values[name] = {
+            (row[keys[0]], row[keys[1]]): row for row in csv.DictReader(io.StringIO(csv_text, newline=""))
+        }
     for row in parsed:
         label = f"baseline register: {row.baseline_id}"
         if re.fullmatch(r"BL-(P?\d{2,3})", row.baseline_id) is None:
@@ -1441,11 +1444,10 @@ def load_baselines(root: Path) -> tuple[BaselineEntry, ...]:
     return parsed
 
 
-def load_budget(root: Path) -> tuple[BudgetEntry, ...]:
+def load_budget(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[BudgetEntry, ...]:
     croot = corpus_dir(root)
     path = croot / "system/p0-budget.csv"
-    _require_file(path, "p0 budget", root=root)
-    rows = _csv_rows(path, P0_BUDGET_HEADER, "p0 budget", root=root)
+    rows = _csv_rows(path, P0_BUDGET_HEADER, "p0 budget", root=root, verified_dirs=verified_dirs)
     if len(rows) != 25:
         raise CorpusError(f"p0 budget: {len(rows)} rows, expected 25")
     records = [dict(zip(P0_BUDGET_HEADER, values)) for values in rows]
@@ -1493,11 +1495,10 @@ def load_budget(root: Path) -> tuple[BudgetEntry, ...]:
     return tuple(parsed)
 
 
-def load_drifts(root: Path) -> tuple[DriftEntry, ...]:
+def load_drifts(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[DriftEntry, ...]:
     croot = corpus_dir(root)
     path = croot / "goal-checks/drift-register.csv"
-    _require_file(path, "drift register", root=root)
-    rows = _csv_rows(path, DRIFT_HEADER, "drift register", root=root)
+    rows = _csv_rows(path, DRIFT_HEADER, "drift register", root=root, verified_dirs=verified_dirs)
     if len(rows) != 8:
         raise CorpusError(f"drift register: {len(rows)} rows, expected 8")
     parsed = tuple(DriftEntry(*values) for values in rows)
@@ -1511,14 +1512,16 @@ def load_drifts(root: Path) -> tuple[DriftEntry, ...]:
     return parsed
 
 
-def check_live_oce_targets(root: Path) -> tuple[str, ...]:
+def check_live_oce_targets(root: Path, *, verified_dirs: set[Path] | None = None) -> tuple[str, ...]:
     """Verify live OCE CTL-01, ADR, validation crosswalk, and BUNKER-01 targets."""
+    read_targets = {"hardware/ctl01/design-inputs.json", "docs/validation-and-release.md"}
     for rel in LIVE_OCE_TARGETS:
-        _require_file(root / rel, "live oce target", root=root)
-    di_text = _read_text(root / "hardware/ctl01/design-inputs.json", "live oce target", root=root)
+        if rel not in read_targets:
+            _require_file(root / rel, "live oce target", root=root, verified_dirs=verified_dirs)
+    di_text = _read_text(root / "hardware/ctl01/design-inputs.json", "live oce target", root=root, verified_dirs=verified_dirs)
     if '"spdxLicenseIdentifier": "CERN-OHL-S-2.0"' not in di_text:
         raise CorpusError("live oce target: hardware/ctl01/design-inputs.json missing CERN-OHL-S-2.0 identifier")
-    val_text = _read_text(root / "docs/validation-and-release.md", "live oce target", root=root)
+    val_text = _read_text(root / "docs/validation-and-release.md", "live oce target", root=root, verified_dirs=verified_dirs)
     for required in ("The twelve ACMS gates", "ACMS-G0", "ACMS-G7"):
         if required not in val_text:
             raise CorpusError(f"live oce target: docs/validation-and-release.md missing {required!r}")
@@ -1756,16 +1759,16 @@ def load_corpus(
     live_targets: tuple[str, ...] = ()
     steps = (
         ("brief", lambda: load_brief(resolved, verified_dirs=verified_dirs)),
-        ("gates", lambda: load_gates(resolved)),
-        ("acceptances", lambda: load_acceptance_store(resolved)),
-        ("interfaces", lambda: load_interfaces(resolved)),
-        ("matrix", lambda: load_matrix(resolved)),
-        ("ledger", lambda: load_ledger(resolved)),
-        ("inputs", lambda: load_inputs(resolved)),
-        ("baselines", lambda: load_baselines(resolved)),
-        ("budget", lambda: load_budget(resolved)),
-        ("drifts", lambda: load_drifts(resolved)),
-        ("live_oce_targets", lambda: check_live_oce_targets(resolved)),
+        ("gates", lambda: load_gates(resolved, verified_dirs=verified_dirs)),
+        ("acceptances", lambda: load_acceptance_store(resolved, verified_dirs=verified_dirs)),
+        ("interfaces", lambda: load_interfaces(resolved, verified_dirs=verified_dirs)),
+        ("matrix", lambda: load_matrix(resolved, verified_dirs=verified_dirs)),
+        ("ledger", lambda: load_ledger(resolved, verified_dirs=verified_dirs)),
+        ("inputs", lambda: load_inputs(resolved, verified_dirs=verified_dirs)),
+        ("baselines", lambda: load_baselines(resolved, verified_dirs=verified_dirs)),
+        ("budget", lambda: load_budget(resolved, verified_dirs=verified_dirs)),
+        ("drifts", lambda: load_drifts(resolved, verified_dirs=verified_dirs)),
+        ("live_oce_targets", lambda: check_live_oce_targets(resolved, verified_dirs=verified_dirs)),
     )
     tree_steps = (
         ("licensing", lambda: check_licensing(resolved, verified_dirs=verified_dirs)),

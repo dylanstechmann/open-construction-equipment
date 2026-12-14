@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-jh8dCl7X0ZRZgq11UBpYXXggn5e5LvAxcS1ZwKu5Fr4='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-b2X3G4R2otI/dG3c/vhyMxDy/G8UYuyJMVdYRxDAthA='; base-uri 'none'; form-action 'none'">
 <title>ACMS-01 &lt;-&gt; OCE-CTL-01 Engineering Simulation &amp; Verification</title>
 <style>
 :root {
@@ -1348,7 +1348,7 @@ footer a { color: var(--slate); }
       }
       if (prefersReducedMotion()) {
         stopTimer();
-        frameIdx = Math.min(current.frames.length - 1, frameIdx + 1);
+        frameIdx = frameIdx >= current.frames.length - 1 ? 0 : frameIdx + 1;
         drawFrame();
         return;
       }

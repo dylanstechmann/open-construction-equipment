@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-n1QvoZtMe+6qzWT32Ety9hhYxnOfvqA446Kgihbc96I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-29fLCHksihbnX3uQM1EHUxRdTzMyU3OE3e96mdrEksM='; base-uri 'none'; form-action 'none'">
 <title>ACMS-01 Supply Chain, Materials &amp; Equipment Studio - Open Construction Equipment</title>
 <style>
 :root {
@@ -681,7 +681,9 @@ footer { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid var(--rule)
       var trainsConcrete = row.trains_concrete_10kt;
       var trainsFull = row.trains_full_10kt;
       var truckGapPct = Math.round(((row.trucks_v1_20t_full - row.trucks_dd03_25t_concrete) / row.trucks_dd03_25t_concrete) * 100);
-      var dd03RoundedNote = row.scale_mode === 'program' ? ' (+62% vs DD03 ~340/3,400 rounded)' : '';
+      var dd03RoundedNote = sid === '10K_YR'
+        ? ' (+62% vs DD03 ~340 rounded)'
+        : (sid === '100K_YR' ? ' (+62% vs DD03 ~3,400 rounded)' : '');
 
       clearNode(svg);
       svg.setAttribute('viewBox', '0 0 860 364');
@@ -1034,10 +1036,15 @@ footer { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid var(--rule)
         !(v5.unknown_tool_ids && v5.unknown_tool_ids.length) &&
         !(v5.unknown_part_ids && v5.unknown_part_ids.length);
       var covColor = fullCov ? '#245a3d' : '#7d560f';
+      var uncovAll = (v5.uncovered_tool_ids || []).concat(v5.uncovered_part_ids || []);
+      var unkAll = (v5.unknown_tool_ids || []).concat(v5.unknown_part_ids || []);
+      var gapBits = [];
+      if (uncovAll.length) gapBits.push('uncovered: ' + uncovAll.join(', '));
+      if (unkAll.length) gapBits.push('unknown: ' + unkAll.join(', '));
       var covNote = fullCov
         ? 'Coverage: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' shop tools & ' + v5.covered_part_count + '/' + v5.shared_part_count + ' shared parts mapped cleanly.'
-        : 'Coverage gap: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' tools, ' + v5.covered_part_count + '/' + v5.shared_part_count + ' parts (uncovered: ' +
-          ((v5.uncovered_tool_ids || []).concat(v5.uncovered_part_ids || []).join(', ') || 'none') + ').';
+        : 'Coverage gap: ' + v5.covered_tool_count + '/' + v5.tooling_count + ' tools, ' + v5.covered_part_count + '/' + v5.shared_part_count + ' parts (' +
+          (gapBits.join('; ') || 'mismatch') + ').';
 
       svg.appendChild(svgEl('line', { x1: 16, y1: 382, x2: 864, y2: 382, stroke: '#c9c3b2', 'stroke-width': 1 }));
       svg.appendChild(svgEl('text', {

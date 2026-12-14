@@ -240,9 +240,10 @@ const activeTimers = new Map();
 const intervalDurations = [];
 const winListeners = {};
 let resizeObserverCb = null;
+let reducedMotion = false;
 global.window = {
   devicePixelRatio: 1,
-  matchMedia() { return { matches: false }; },
+  matchMedia(query) { return { matches: reducedMotion && String(query || "").includes("reduced-motion") }; },
   addEventListener(type, fn) { (winListeners[type] = winListeners[type] || []).push(fn); },
   dispatch(type) { for (const fn of (winListeners[type] || [])) fn({}); },
   setInterval(cb, ms) {
@@ -360,6 +361,25 @@ for (const [prefix, host] of [["room-assembly", roomHost], ["workcell", workcell
   global.document.dispatch("visibilitychange");
   global.document.hidden = false;
   if (activeTimers.size !== 0) throw new Error(prefix + " visibilitychange did not pause playback");
+
+  // Under prefers-reduced-motion: reduce, Play single-steps without scheduling setInterval and wraps at end
+  reducedMotion = true;
+  const timelineEl = byId.get(prefix + "-timeline");
+  timelineEl.value = "0";
+  timelineEl.dispatch("input");
+  playBtn.dispatch("click");
+  if (activeTimers.size !== 0) throw new Error(prefix + " reduced-motion play must not register setInterval");
+  if (timelineEl.value !== 1 && String(timelineEl.value) !== "1") {
+    throw new Error(prefix + " reduced-motion play did not advance to step 1: " + timelineEl.value);
+  }
+  timelineEl.value = String(timelineEl.max);
+  timelineEl.dispatch("input");
+  playBtn.dispatch("click");
+  if (activeTimers.size !== 0) throw new Error(prefix + " reduced-motion wrap must not register setInterval");
+  if (timelineEl.value !== 0 && String(timelineEl.value) !== "0") {
+    throw new Error(prefix + " reduced-motion play at final frame did not wrap to 0: " + timelineEl.value);
+  }
+  reducedMotion = false;
 }
 if (resizeObserverCb) resizeObserverCb();
 if (drawOps < 500) throw new Error("expected substantial finite canvas draws, got " + drawOps);
@@ -1135,6 +1155,13 @@ class WorkcellStudioTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(dom.returncode, 0, dom.stderr)
+
+    def test_motion_check_empty_obstacles_raises_value_error(self) -> None:
+        from open_construction_equipment.acms_workcell_geometry import Box, Motion, Pose
+
+        motion = Motion(Pose((0.0, 0.0, 0.0)), Pose((1.0, 0.0, 0.0)), (Box("p", "part", (0.0, 0.0, 0.0), (0.5, 0.5, 0.5), "m"),))
+        with self.assertRaises(ValueError):
+            motion.check((), 0.02)
 
 
 if __name__ == "__main__":

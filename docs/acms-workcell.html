@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-QsLzcKCbgnCvqxbBHBAD33jUjVgNQv/CK+QL1GKxddg='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-PVcsewxcrwpmsoe/PhEE122vgHTPtER5DNUp5TCf2DU='; base-uri 'none'; form-action 'none'">
 <title>ACMS-01 Workcell &amp; Corpus Studio - Open Construction Equipment</title>
 <meta name="description" content="Concept-only, AI-assisted research index for automated end-to-end construction and maintenance. Compliance verdict: DOES NOT SERVE. All 12 ACMS gates unsigned.">
 <style>
@@ -770,10 +770,11 @@ function mountReplay(id, scenarios, room) {
   let view = "cutaway";
   let timer = null;
   let resizeRaf = 0;
-  const reducedMotion = Boolean(
-    typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  const stepIntervalMs = reducedMotion ? 2800 : 1400;
+  function prefersReducedMotion() {
+    return Boolean(
+      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
   const zoneLabel = {
     available: "Available", reserved: "Reserved", quarantined: "Quarantined",
     "reset-required": "Reset required", "rearm-required": "Rearm required",
@@ -1097,6 +1098,12 @@ function mountReplay(id, scenarios, room) {
       pause();
       return;
     }
+    if (prefersReducedMotion()) {
+      pause();
+      step = step >= trace.frames.length - 1 ? 0 : step + 1;
+      render();
+      return;
+    }
     if (step === trace.frames.length - 1) seek(0);
     play.textContent = "Pause";
     if (typeof play.setAttribute === "function") play.setAttribute("aria-pressed", "true");
@@ -1107,7 +1114,7 @@ function mountReplay(id, scenarios, room) {
       step++;
       render();
       if (step === trace.frames.length - 1) pause();
-    }, stepIntervalMs);
+    }, 1400);
   });
   for (const button of buttons) {
     button.addEventListener("click", () => {
