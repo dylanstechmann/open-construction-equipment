@@ -180,7 +180,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -201,7 +202,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -439,7 +441,7 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -481,7 +483,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -697,9 +700,7 @@
       ],
       "properties": {
         "coordinateConvention": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "const": "steady_pipe_flow_and_orifice_hydraulics_si_pa_m3s"
         },
         "pressureHierarchyVerified": {
           "type": "boolean"
@@ -815,9 +816,10 @@
                   "type": "number"
                 },
                 "flowRegime": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
+                  "enum": [
+                    "laminar",
+                    "turbulent_blasius"
+                  ]
                 },
                 "frictionFactor": {
                   "type": "number"
@@ -861,9 +863,10 @@
                   "type": "number"
                 },
                 "flowRegime": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
+                  "enum": [
+                    "laminar",
+                    "turbulent_blasius"
+                  ]
                 },
                 "frictionFactor": {
                   "type": "number"
@@ -907,9 +910,10 @@
                   "type": "number"
                 },
                 "flowRegime": {
-                  "type": "string",
-                  "minLength": 1,
-                  "pattern": "\\S"
+                  "enum": [
+                    "laminar",
+                    "turbulent_blasius"
+                  ]
                 },
                 "frictionFactor": {
                   "type": "number"
@@ -974,9 +978,7 @@
               }
             },
             "candidateDesignInputStatus": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
+              "const": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED"
             },
             "architectureSummary": {
               "type": "string",

@@ -38,6 +38,7 @@ from .acms_corpus import (
 from .acms_hardware import (
     ACMS_HARDWARE_PACKAGES,
     calculate_acms_hardware_analysis,
+    has_screen_budget_exceedance,
     load_acms_hardware_input,
 )
 from .acms_io import (
@@ -1740,6 +1741,7 @@ def _build_tier_a_hardware_summaries(root: Path) -> dict[str, dict[str, object]]
             "analysis_id": spec.analysis_id,
             "headline_metric": str(an["results"]["headlineMetric"]),
             "surfaced_contradictions": list(an["surfacedContradictions"]),
+            "screen_budget_exceeded": has_screen_budget_exceedance(an),
         }
     return out
 
@@ -2708,24 +2710,33 @@ SCRIPT = r"""
     var readout = document.getElementById('v5-readout');
     var toolsBody = document.getElementById('v5-tools-tbody');
     var partsBody = document.getElementById('v5-parts-tbody');
+    var hwBody = document.getElementById('v5-hw-tbody');
+    var hwEmpty = document.getElementById('v5-hw-empty-row');
     if (!svg || !focusSel) return;
 
     var v5 = bundle.visual_5_bootstrap_graph;
     var targets = v5.targets;
 
-    function filterSupportTable(tbody, selId) {
+    function filterSupportTable(tbody, selId, emptyRow) {
       if (!tbody) return;
       var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-targets]'));
+      var visible = 0;
       rows.forEach(function (tr) {
         var raw = tr.getAttribute('data-targets') || '';
         var list = raw ? raw.split(',') : [];
         var match = selId === 'all' || list.indexOf(selId) !== -1;
         tr.style.display = match ? '' : 'none';
+        if (match) visible += 1;
         if (tr.classList) {
           if (selId !== 'all' && match) tr.classList.add('v5-row-match');
           else tr.classList.remove('v5-row-match');
         }
       });
+      if (emptyRow) {
+        var isEmpty = rows.length > 0 && visible === 0;
+        emptyRow.hidden = !isEmpty;
+        emptyRow.style.display = isEmpty ? '' : 'none';
+      }
     }
 
     function render() {
@@ -2799,6 +2810,7 @@ SCRIPT = r"""
 
       filterSupportTable(toolsBody, selId);
       filterSupportTable(partsBody, selId);
+      filterSupportTable(hwBody, selId, hwEmpty);
 
       if (readout) {
         if (activeTarget) {
@@ -3150,10 +3162,12 @@ def render_supply_equipment_html(
         clashes = hw.get("surfaced_contradictions") or []
         if clashes:
             clash_cell = f'<span class="pill pill-crit">{_esc(", ".join(clashes))}</span>'
+        elif hw.get("screen_budget_exceeded"):
+            clash_cell = '<span class="pill pill-warn">Screen budget exceeded (R0)</span>'
         else:
-            clash_cell = '<span class="pill pill-ok">None surfaced</span>'
+            clash_cell = '<span class="pill pill-info">No gallery clash (R0 unreviewed)</span>'
         tier_a_hw_rows.append(
-            "<tr>"
+            f'<tr data-targets="{_esc(hw["equipment_id"])}">'
             f'<th scope="row" class="mono">{_esc(hw["equipment_id"])}</th>'
             f'<td class="mono">{_esc(hw["hardware_package_dir"])}</td>'
             f'<td class="mono">{_esc(hw["concept_scad_path"])}</td>'
@@ -3166,6 +3180,12 @@ def render_supply_equipment_html(
     if not tier_a_hw_rows:
         tier_a_hw_rows.append(
             '<tr><td colspan="7" class="mono">Optional Tier A synthetic analysis inputs omitted in minimal scoped checkout.</td></tr>'
+        )
+    else:
+        tier_a_hw_rows.append(
+            '<tr id="v5-hw-empty-row" class="empty-row" hidden style="display:none">'
+            '<td colspan="7">Selected target does not yet have a 12-file hardware/acms-*/ package (R0 concept target / rig). Select one of the 5 Tier A ACMS machines or "All 9" to view packages.</td>'
+            "</tr>"
         )
     tier_a_hw_rows_html = "".join(tier_a_hw_rows)
 
@@ -3422,7 +3442,7 @@ def render_supply_equipment_html(
       </div>
       <div tabindex="0" role="region" aria-labelledby="cap-v5-hw" class="table-wrapper">
         <table>
-          <caption id="cap-v5-hw">Committed 12-file Tier A ACMS hardware packages under hardware/acms-*/ (Parametric OpenSCAD CAD + SI screens)</caption>
+          <caption id="cap-v5-hw">Live 12-file Tier A ACMS hardware packages under hardware/acms-*/ (R0 concept-only OpenSCAD CAD + UNREVIEWED SI screens)</caption>
           <thead><tr><th scope="col">Equipment ID</th><th scope="col">Package Dir</th><th scope="col">OpenSCAD CAD</th><th scope="col">BOM Items</th><th scope="col">Analysis ID</th><th scope="col">SI Headline Readout</th><th scope="col">Surfaced Clashes</th></tr></thead>
           <tbody id="v5-hw-tbody">{tier_a_hw_rows_html}</tbody>
         </table>
@@ -3607,7 +3627,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.json:
             sys.stdout.write(bundle_to_json(bundle))
-    except (ConfigError, CorpusError, OSError, ValueError) as exc:
+    except (ConfigError, CorpusError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     return 0

@@ -1108,6 +1108,15 @@ console.log('NODE_SUPPLY_DOM_HARNESS_OK');
         self.assertIn('id="v3-readout"', html)
         self.assertIn("3m Excl Ring | 2.4m Fence", html)
         self.assertIn(".table-wrapper { overflow: visible; }", html)
+        self.assertIn('id="v5-hw-tbody"', html)
+        self.assertIn('id="v5-hw-empty-row"', html)
+        self.assertIn('data-targets="ACMS-PRINTER-01"', html)
+        self.assertIn("Screen budget exceeded (R0)", html)
+        self.assertIn("No gallery clash (R0 unreviewed)", html)
+        self.assertNotIn("pill-ok\">None surfaced", html)
+        self.assertNotIn("Committed 12-file Tier A", html)
+        bundle = sup.build_supply_equipment_bundle(ROOT)
+        self.assertEqual(len(bundle["visual_5_bootstrap_graph"]["tier_a_hardware_packages"]), 5)
 
 
 if __name__ == "__main__":

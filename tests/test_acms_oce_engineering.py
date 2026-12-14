@@ -2467,11 +2467,19 @@ console.log('NODE_DOM_HARNESS_OK');
         self.assertTrue(strict_lease.is_expired(0.00006 + pinch_coordination.LEASE_TTL_S + 1e-9))
 
     def test_engineering_html_section13_threshold_mobile_sticky_and_pagehide(self) -> None:
-        html = engineering_sim.render_engineering_html(engineering_sim.build_engineering_bundle(ROOT), root=ROOT)
+        bundle = engineering_sim.build_engineering_bundle(ROOT)
+        self.assertEqual(len(bundle["ctl01_tbd_sizing"]), 4)
+        self.assertEqual(len(bundle["tier_a_hardware_packages"]), 5)
+        html = engineering_sim.render_engineering_html(bundle, root=ROOT)
         self.assertIn("1.20 m/s T4 ceiling; 1.67 m/s CTL-01 manual target", html)
         self.assertNotIn("2.22 m/s manual target", html)
         self.assertIn("thead th:first-child, tbody th { position: static; white-space: normal; }", html)
+        self.assertIn("container-type: normal;", html)
         self.assertIn("window.addEventListener('pagehide', stopTimer)", html)
+        self.assertIn("6 of those rows", html)
+        self.assertIn("Screen budget exceeded (R0)", html)
+        self.assertIn("No gallery clash (R0 unreviewed)", html)
+        self.assertNotIn("pill-ok\">None surfaced", html)
 
     def test_standalone_module_main_check_json_drift_emits_empty_stdout(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

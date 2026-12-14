@@ -1084,6 +1084,10 @@ process.stdout.write(JSON.stringify({
         self.assertIn("17 classes", result["acmsPanelText"])
         self.assertIn("39 + 10", result["acmsPanelText"])
         self.assertIn("acms-supply-equipment.html", result["acmsPanelText"])
+        self.assertIn("ACMS-PRINTER-01", result["acmsPanelText"])
+        self.assertIn("Budget exceeded (R0)", result["acmsPanelText"])
+        self.assertIn("AN-BRK-001A", result["acmsPanelText"])
+        self.assertIn("TBD (UNRELEASED)", result["acmsPanelText"])
         self.assertIn("OCE-MPG-01", result["showroomInspectorText"])
         self.assertIn("4-Level", result["showroomInspectorText"])
 
@@ -1157,6 +1161,9 @@ process.stdout.write(JSON.stringify({
         self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
         self.assertIs(acms_sum["adr0002_all_clauses_aligned"], True)
         self.assertEqual(acms_sum["engineering_contradictions_failed"], 10)
+        self.assertEqual(len(acms_sum["tier_a_hardware_packages"]), 5)
+        self.assertEqual(len(acms_sum["ctl01_tbd_sizing_analyses"]), 4)
+        self.assertTrue(any(p["screen_budget_exceeded"] for p in acms_sum["tier_a_hardware_packages"]))
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
         self.assertEqual(receipt["tracked_openscad_source_count"], 18)
@@ -1255,6 +1262,16 @@ process.stdout.write(JSON.stringify({
         bad_acms_pins["acms01_summary"]["corpus_pins_matched"] = "13"
         with self.assertRaises(jsonschema.ValidationError):
             validator.validate(bad_acms_pins)
+
+        bad_acms_hw = copy.deepcopy(doc)
+        bad_acms_hw["acms01_summary"]["tier_a_hardware_packages"][0]["bom_item_count"] = 0
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_hw)
+
+        bad_acms_tbd = copy.deepcopy(doc)
+        bad_acms_tbd["acms01_summary"]["ctl01_tbd_sizing_analyses"][0]["candidate_status"] = "RELEASED"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_acms_tbd)
 
         bad_extra = copy.deepcopy(doc)
         bad_extra["unexpectedKey"] = True

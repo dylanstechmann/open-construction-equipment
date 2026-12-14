@@ -23,9 +23,16 @@ import math
 from pathlib import Path
 from typing import Any
 
-from .acms_io import atomic_write_bytes
-from .config import ConfigError, _keys, _mapping, _string, load_json
-from .ctl01_tbd_sizing import _hss_section_properties, _product, _quotient, _sum
+from .acms_io import atomic_write_bytes, resolve_confined_file
+from .config import ConfigError, _keys, _mapping, _string
+from .ctl01_tbd_sizing import (
+    _hss_section_properties,
+    _load_regular_json,
+    _normalized_int_quantity,
+    _product,
+    _quotient,
+    _sum,
+)
 from .engineering import (
     ANALYSIS_STATUS_ID,
     STANDARD_GRAVITY_MPS2,
@@ -506,12 +513,16 @@ def load_acms_hardware_input(
     *,
     expected_machine: str | None = None,
 ) -> AcmsHardwareAnalysisInput:
-    return parse_acms_hardware_input(load_json(path), expected_machine=expected_machine)
+    return parse_acms_hardware_input(_load_regular_json(path), expected_machine=expected_machine)
 
 
-def _normalize_groups(quantities: dict[str, dict[str, EngineeringValue]]) -> dict[str, Any]:
+def _normalize_groups(quantities: dict[str, dict[str, EngineeringValue]], machine_key: str) -> dict[str, Any]:
+    schema = _GROUP_SCHEMAS[machine_key]
     return {
-        gname: {fname: _normalized_quantity(q) for fname, q in gvals.items()}
+        gname: {
+            fname: (_normalized_int_quantity(q) if schema[gname][fname][4] else _normalized_quantity(q))
+            for fname, q in gvals.items()
+        }
         for gname, gvals in quantities.items()
     }
 
@@ -539,7 +550,14 @@ def _calc_printer01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
     chain_sf = _quotient("chain working load factor", dw["chainRatedWorkingLoad_N"].value, f_per_chain)
     drive_mech_w = _product("bridge travel power", f_drive, dw["maxTravelSpeed_mps"].value)
 
-    f_wind = _product("wind gust force", 0.5, dw["airDensity_kg_m3"].value, dw["windGustSpeed_mps"].value ** 2, dw["exposedWindArea_m2"].value, dw["dragCoefficient"].value)
+    f_wind = _product(
+        "wind gust force",
+        0.5,
+        dw["airDensity_kg_m3"].value,
+        _product("v_wind^2", dw["windGustSpeed_mps"].value, dw["windGustSpeed_mps"].value),
+        dw["exposedWindArea_m2"].value,
+        dw["dragCoefficient"].value,
+    )
     m_overturn = _product("wind overturning moment", f_wind, _quotient("wind lever arm", g["railHeight_m"].value, 2.0))
     m_restore = _product("gravity restoring moment", g["totalGantryMass_kg"].value, STANDARD_GRAVITY_MPS2, _quotient("half base width", g["baseWidth_m"].value, 2.0))
     wind_sf = _quotient("wind overturning safety factor", m_restore, m_overturn)
@@ -607,7 +625,14 @@ def _calc_batcher01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
     buckling_sf = _quotient("column Euler buckling factor", euler_pcr, per_col_axial)
     bearing_pa = _quotient("baseplate concrete bearing pressure", per_col_axial, s["baseplateAreaEach_m2"].value)
 
-    f_wind = _product("silo wind force", 0.5, w["airDensity_kg_m3"].value, w["windGustSpeed_mps"].value ** 2, w["siloWindArea_m2"].value, w["dragCoefficient"].value)
+    f_wind = _product(
+        "silo wind force",
+        0.5,
+        w["airDensity_kg_m3"].value,
+        _product("v_wind^2", w["windGustSpeed_mps"].value, w["windGustSpeed_mps"].value),
+        w["siloWindArea_m2"].value,
+        w["dragCoefficient"].value,
+    )
     m_wind = _product("silo wind overturning moment", f_wind, w["windCentroidHeight_m"].value)
     m_empty = _product("empty tare restoring moment", s["skidAndSiloTare_kg"].value, STANDARD_GRAVITY_MPS2, w["skidHalfWidth_m"].value)
     empty_wind_sf = _quotient("empty silo wind overturning factor", m_empty, m_wind)
@@ -618,11 +643,11 @@ def _calc_batcher01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
     pump_elec_w = _quotient("pump electrical input power", pump_hyd_w, p["pumpOverallEfficiency"].value)
     total_conn_w = _sum("total connected skid power", pump_elec_w, p["mixerPower_W"].value, p["augerAndControlsPower_W"].value)
     hose_r = _quotient("hose radius", p["deliveryHoseId_m"].value, 2.0)
-    hose_area = _finite(math.pi * hose_r * hose_r, "hose area")
+    hose_area = _product("hose area", math.pi, hose_r, hose_r)
     mortar_vel = _quotient("mortar mean velocity", q_m3_s, hose_area)
-    # Buckingham-Reiner first-order Bingham plastic screen: dP/L = (8*mu_p*v)/(R^2) + (2*tau_y)/R
-    dp_visc = _quotient("viscous Bingham drop", _product("8*mu*v*L", 8.0, p["mortarPlasticViscosity_Pa_s"].value, mortar_vel, p["deliveryHoseLength_m"].value), hose_r * hose_r)
-    dp_yield = _quotient("yield Bingham drop", _product("2*tau_y*L", 2.0, p["mortarYieldStress_Pa"].value, p["deliveryHoseLength_m"].value), hose_r)
+    # First-order Buckingham-Reiner Bingham plastic asymptote: dP/L = (8*mu_p*v)/(R^2) + (8/3)*(tau_y/R)
+    dp_visc = _quotient("viscous Bingham drop", _product("8*mu*v*L", 8.0, p["mortarPlasticViscosity_Pa_s"].value, mortar_vel, p["deliveryHoseLength_m"].value), _product("R^2", hose_r, hose_r))
+    dp_yield = _quotient("yield Bingham drop", _product("(8/3)*tau_y*L", 8.0 / 3.0, p["mortarYieldStress_Pa"].value, p["deliveryHoseLength_m"].value), hose_r)
     hose_dp = _sum("total Bingham delivery drop", dp_visc, dp_yield)
 
     results = {
@@ -781,14 +806,21 @@ def _calc_crawler_m2(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[st
     shift_energy_j = _product("shift energy", ps["averageShiftPower_W"].value, ps["shiftDuration_s"].value)
     recharge_time_s = _quotient("dock recharge duration", shift_energy_j, dock_power_w)
 
-    contradictions: list[str] = ["ENG-C03"]
+    contradictions: list[str] = []
+    if (
+        sc["dd06BaseMass_kg"].value != sc["dd02BaseMass_kg"].value
+        or sc["dd02ClimberPayload_kg"].value != sc["dd06ArmPayload_kg"].value
+    ):
+        contradictions.append("ENG-C03")
     if inner_corner_clearance_m < 0.0:
         contradictions.append("ENG-C07")
 
+    corner_tag = "CLASH" if inner_corner_clearance_m < 0.0 else "OK"
     results = {
         "headlineMetric": (
-            f"Diag {diag:.4f} m (+{pinch_margin * 1000.0:.1f} mm pinch; "
-            f"{inner_corner_clearance_m * 1000.0:.1f} mm orthogonal corner CLASH); tip SF {tip_sf_80_20:.2f} (80kg/20kg)"
+            f"Diag {diag:.4f} m ({pinch_margin * 1000.0:+.1f} mm pinch; "
+            f"{inner_corner_clearance_m * 1000.0:+.1f} mm orthogonal corner {corner_tag}); "
+            f"tip SF {tip_sf_80_20:.2f} (80kg/20kg)"
         ),
         "galleryClearance": {
             "planDiagonal_m": diag,
@@ -842,7 +874,11 @@ def _calc_rail_arm01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[st
     payload_n = _product("payload weight", r["payloadMass_kg"].value, STANDARD_GRAVITY_MPS2)
     cantilever_m = _product("cantilever overturning moment", payload_n, r["cantileverReach_m"].value)
     # Distributed across stanchions spaced at anchorPitch_m along railSpan_m (at least 2 stanchions)
-    stanchion_pairs = max(2.0, math.floor(span / aa["anchorPitch_m"].value) + 1.0)
+    span_per_pitch = _quotient("rail span / anchor pitch", span, aa["anchorPitch_m"].value)
+    try:
+        stanchion_pairs = max(2.0, float(math.floor(span_per_pitch)) + 1.0)
+    except OverflowError as exc:
+        raise ConfigError(f"rail-arm01 stanchion count overflow: {exc}") from exc
     upper_anchor_tension_n = _quotient(
         "upper M8 anchor tension",
         _quotient("moment per stanchion", cantilever_m, 2.0),
@@ -918,7 +954,7 @@ _CALCULATORS = {
 
 
 def calculate_acms_hardware_analysis(model: AcmsHardwareAnalysisInput) -> dict[str, Any]:
-    normalized = _normalize_groups(model.quantities)
+    normalized = _normalize_groups(model.quantities, model.spec.machine_key)
     results, contradictions, exclusions, limitations = _CALCULATORS[model.spec.machine_key](model.quantities)
     return {
         "analysisId": model.spec.analysis_id,
@@ -945,14 +981,67 @@ def calculate_acms_hardware_analysis(model: AcmsHardwareAnalysisInput) -> dict[s
     }
 
 
+def has_screen_budget_exceedance(result: dict[str, Any]) -> bool:
+    """Return True when an ACMS Tier A SI screen exceeds a modeled concept budget/limit."""
+    key = result.get("machineKey")
+    res = result.get("results", {})
+    if key == "printer01":
+        return bool(
+            res.get("railDeflectionAndStress", {}).get("deflectionExceedsRepeatabilityBudget")
+            or not res.get("bridgeDriveAndWind", {}).get("meetsWindOverturning1p5", True)
+            or not res.get("extrusionAndPower", {}).get("withinPeakPowerBudget", True)
+        )
+    if key == "batcher01":
+        return bool(
+            not res.get("siloAndColumns", {}).get("withinConcreteBearingLimit", True)
+            or res.get("windStability", {}).get("anchorUpliftRequiredOnEmptySilo")
+            or not res.get("pumpAndPower", {}).get("withinConnectedLoadBudget", True)
+            or not res.get("pumpAndPower", {}).get("pressureDropWithinPumpDischarge", True)
+        )
+    if key == "carrier01":
+        return bool(
+            res.get("chassisAndAxles", {}).get("spineYieldUtilization", 0.0) >= 1.0
+            or not res.get("chassisAndAxles", {}).get("withinLOver400", True)
+            or not res.get("mobilityAndEnergy", {}).get("withinTractionMotorPower", True)
+            or res.get("mobilityAndEnergy", {}).get("downhillStoppingDistance_m") is None
+        )
+    if key == "crawler-m2":
+        return bool(
+            not res.get("galleryClearance", {}).get("clearsStraightPinch", True)
+            or res.get("galleryClearance", {}).get("orthogonalCornerClash")
+        )
+    if key == "rail-arm01":
+        return bool(
+            not res.get("railBending", {}).get("withinLOver360", True)
+            or not res.get("wallAnchorsAndArrest", {}).get("meetsAnchorPulloutSF2p0", True)
+            or res.get("ceilingStackClearance", {}).get("ceilingStackClash")
+        )
+    return False
+
+
+def build_acms_hardware_suite_envelope(all_results: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "schema": "open-construction-equipment/acms-hardware-suite/1",
+        "schemaVersion": "1.0.0",
+        "analysisStatus": ANALYSIS_STATUS_ID,
+        "acceptanceStatus": "NOT_ASSESSED",
+        "reviewStatus": "UNREVIEWED",
+        "physicalValidationPerformed": False,
+        "machineCount": len(all_results),
+        "machines": all_results,
+    }
+
+
 def run_all_acms_hardware_analyses(data_root: str | Path) -> dict[str, dict[str, Any]]:
     root = Path(data_root)
-    return {
-        spec.machine_key: calculate_acms_hardware_analysis(
-            load_acms_hardware_input(root / spec.input_rel, expected_machine=spec.machine_key)
+    out: dict[str, dict[str, Any]] = {}
+    for spec in ACMS_HARDWARE_PACKAGES:
+        confined = resolve_confined_file(root, spec.input_rel, missing_ok=False)
+        assert confined is not None
+        out[spec.machine_key] = calculate_acms_hardware_analysis(
+            load_acms_hardware_input(confined, expected_machine=spec.machine_key)
         )
-        for spec in ACMS_HARDWARE_PACKAGES
-    }
+    return out
 
 
 def acms_hardware_result_json(result: dict[str, Any]) -> str:
@@ -976,7 +1065,9 @@ __all__ = [
     "AcmsHardwareAnalysisInput",
     "AcmsHardwarePackageSpec",
     "acms_hardware_result_json",
+    "build_acms_hardware_suite_envelope",
     "calculate_acms_hardware_analysis",
+    "has_screen_budget_exceedance",
     "load_acms_hardware_input",
     "parse_acms_hardware_input",
     "run_all_acms_hardware_analyses",

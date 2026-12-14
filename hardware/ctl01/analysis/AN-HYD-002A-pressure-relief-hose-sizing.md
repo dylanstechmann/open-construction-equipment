@@ -15,7 +15,7 @@ All inputs in [`examples/analysis/synthetic-hyd002.json`](../../../examples/anal
 
 ## Governing equations
 
-1. Pump delivery and geometric displacement at $10\ \mathrm{kW}$ motor envelope:
+1. Pump delivery and geometric displacement at $10\ \mathrm{kW}$ motor envelope (enforcing $\eta_{\text{tot}} \le \eta_v$):
    $$Q = \frac{P_{\text{motor}} \eta_{\text{tot}}}{P_{\text{op}}}, \qquad V_g = \frac{Q}{n \eta_v}.$$
 2. Line velocity, Reynolds number, and Darcy-Weisbach drop (laminar $64/\mathrm{Re}$ for $\mathrm{Re} < 2300$, Blasius $0.3164\,\mathrm{Re}^{-0.25}$ otherwise):
    $$v = \frac{4Q}{\pi d^2}, \qquad \mathrm{Re} = \frac{v d}{\nu}, \qquad \Delta P = f \frac{L}{d} \frac{\rho v^2}{2}.$$

@@ -29,9 +29,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import os
 from pathlib import Path
+import stat
 from typing import Any
 
+from .acms_io import resolve_confined_file
 from .config import ConfigError, _keys, _mapping, load_json
 from .engineering import (
     ANALYSIS_STATUS_ID,
@@ -414,8 +417,32 @@ def parse_brk001_input(data: dict[str, Any]) -> BrakeSizingInput:
     )
 
 
+_MAX_JSON_INPUT_BYTES = 16 * 1024 * 1024
+
+
+def _load_regular_json(path: str | Path, *, max_bytes: int = _MAX_JSON_INPUT_BYTES) -> dict[str, Any]:
+    target = Path(path)
+    try:
+        st = os.lstat(target)
+    except OSError as exc:
+        raise ConfigError(f"cannot stat JSON input {target}: {exc}") from exc
+    if stat.S_ISLNK(st.st_mode):
+        raise ConfigError(f"refusing symlink JSON input: {target}")
+    if not stat.S_ISREG(st.st_mode):
+        raise ConfigError(f"refusing non-regular JSON input: {target}")
+    if st.st_size > max_bytes:
+        raise ConfigError(f"JSON input {target} exceeds {max_bytes} byte safety cap")
+    return load_json(target)
+
+
+def _normalized_int_quantity(item: EngineeringValue) -> dict[str, Any]:
+    out = _normalized_quantity(item)
+    out["value"] = int(round(item.value))
+    return out
+
+
 def load_brk001_input(path: str | Path) -> BrakeSizingInput:
-    return parse_brk001_input(load_json(path))
+    return parse_brk001_input(_load_regular_json(path))
 
 
 def calculate_brake_architecture_sizing(model: BrakeSizingInput) -> dict[str, Any]:
@@ -431,7 +458,7 @@ def calculate_brake_architecture_sizing(model: BrakeSizingInput) -> dict[str, An
             "gearboxMechanicalEfficiency": _normalized_quantity(model.gearbox_mechanical_efficiency),
         },
         "brakes": {
-            "brakeCount": _normalized_quantity(model.brake_count),
+            "brakeCount": _normalized_int_quantity(model.brake_count),
             "perBrakeRatedStaticTorque_Nm": _normalized_quantity(model.per_brake_rated_static_torque_nm),
             "perBrakeDynamicFrictionTorque_Nm": _normalized_quantity(model.per_brake_dynamic_friction_torque_nm),
             "protectiveResponseTime_s": _normalized_quantity(model.protective_response_time_s),
@@ -467,8 +494,15 @@ def calculate_brake_architecture_sizing(model: BrakeSizingInput) -> dict[str, An
 
     per_brake_sprocket_static = _product("per-brake static sprocket torque", t_stat, ratio, eta)
     per_brake_ground_static = _quotient("per-brake static ground force", per_brake_sprocket_static, r_s)
-    total_static_ground_force = _product("total static holding force", float(n_brk), per_brake_ground_static)
-    single_fault_static_ground_force = _product("single-fault static holding force", float(n_brk - 1), per_brake_ground_static)
+    total_static_mech_force = _product("total static mechanical holding force", float(n_brk), per_brake_ground_static)
+    single_fault_static_mech_force = _product("single-fault static mechanical holding force", float(n_brk - 1), per_brake_ground_static)
+    single_fault_adhesion_max = _quotient(
+        "single-fault track adhesion bound",
+        _product("(n-1)*adhesion", float(n_brk - 1), f_adhesion_max),
+        float(n_brk),
+    )
+    total_static_ground_force = min(total_static_mech_force, f_adhesion_max)
+    single_fault_static_ground_force = min(single_fault_static_mech_force, single_fault_adhesion_max)
 
     if f_grade == 0.0:
         dual_hold_sf: float | None = None
@@ -487,7 +521,7 @@ def calculate_brake_architecture_sizing(model: BrakeSizingInput) -> dict[str, An
 
     eff_dyn_force_level = min(total_dyn_mech_force, _product("level adhesion", mu, weight))
     eff_dyn_force_down = min(total_dyn_mech_force, f_adhesion_max)
-    eff_dyn_force_single_down = min(single_fault_dyn_mech_force, f_adhesion_max)
+    eff_dyn_force_single_down = min(single_fault_dyn_mech_force, single_fault_adhesion_max)
 
     decel_level = _quotient("level deceleration", eff_dyn_force_level, m)
     decel_down = _quotient("downhill net deceleration", _sum("downhill net force", eff_dyn_force_down, -f_grade), m)
@@ -592,11 +626,19 @@ def _hss_section_properties(h: float, b: float, t: float, label: str) -> dict[st
         raise ConfigError(f"{label}: wall thickness 2*t must be strictly less than both outer height and outer width")
     hi = h - 2.0 * t
     bi = b - 2.0 * t
-    area = _finite(b * h - bi * hi, f"{label} area")
-    ix = _finite((b * (h ** 3) - bi * (hi ** 3)) / 12.0, f"{label} Ix")
-    iy = _finite((h * (b ** 3) - hi * (bi ** 3)) / 12.0, f"{label} Iy")
+    area = _sum(f"{label} area", _product(f"{label} b*h", b, h), -_product(f"{label} bi*hi", bi, hi))
+    ix = _quotient(
+        f"{label} Ix",
+        _sum(f"{label} bh^3-bihi^3", _product(f"{label} bh^3", b, h, h, h), -_product(f"{label} bihi^3", bi, hi, hi, hi)),
+        12.0,
+    )
+    iy = _quotient(
+        f"{label} Iy",
+        _sum(f"{label} hb^3-hibi^3", _product(f"{label} hb^3", h, b, b, b), -_product(f"{label} hibi^3", hi, bi, bi, bi)),
+        12.0,
+    )
     sx = _quotient(f"{label} Sx", ix, h / 2.0)
-    aw = _finite(2.0 * t * hi, f"{label} web shear area")
+    aw = _product(f"{label} web shear area", 2.0, t, hi)
     i_min = min(ix, iy)
     r_min = _finite(math.sqrt(_quotient(f"{label} r_min^2", i_min, area)), f"{label} r_min")
     return {"area_m2": area, "Ix_m4": ix, "Iy_m4": iy, "Sx_m3": sx, "webShearArea_m2": aw, "Imin_m4": i_min, "rMin_m": r_min}
@@ -666,7 +708,7 @@ def parse_str001_input(data: dict[str, Any]) -> StructureWeldScreenInput:
 
 
 def load_str001_input(path: str | Path) -> StructureWeldScreenInput:
-    return parse_str001_input(load_json(path))
+    return parse_str001_input(_load_regular_json(path))
 
 
 def calculate_chassis_structure_weld_screen(model: StructureWeldScreenInput) -> dict[str, Any]:
@@ -676,14 +718,14 @@ def calculate_chassis_structure_weld_screen(model: StructureWeldScreenInput) -> 
             "outerWidth_m": _normalized_quantity(model.chassis_outer_width_m),
             "wallThickness_m": _normalized_quantity(model.chassis_wall_thickness_m),
             "span_m": _normalized_quantity(model.chassis_span_m),
-            "railCount": _normalized_quantity(model.chassis_rail_count),
+            "railCount": _normalized_int_quantity(model.chassis_rail_count),
         },
         "liftBoom": {
             "outerHeight_m": _normalized_quantity(model.boom_outer_height_m),
             "outerWidth_m": _normalized_quantity(model.boom_outer_width_m),
             "wallThickness_m": _normalized_quantity(model.boom_wall_thickness_m),
             "armLength_m": _normalized_quantity(model.boom_arm_length_m),
-            "armCount": _normalized_quantity(model.boom_arm_count),
+            "armCount": _normalized_int_quantity(model.boom_arm_count),
         },
         "material": {
             "yieldStrength_Pa": _normalized_quantity(model.yield_strength_pa),
@@ -703,7 +745,7 @@ def calculate_chassis_structure_weld_screen(model: StructureWeldScreenInput) -> 
             "electrodeUltimateStrength_Pa": _normalized_quantity(model.electrode_ultimate_strength_pa),
         },
         "bolts": {
-            "boltCountPerSide": _normalized_quantity(model.bolt_count_per_side),
+            "boltCountPerSide": _normalized_int_quantity(model.bolt_count_per_side),
             "tensileStressArea_m2": _normalized_quantity(model.bolt_tensile_stress_area_m2),
             "proofStrength_Pa": _normalized_quantity(model.bolt_proof_strength_pa),
             "preloadFraction": _normalized_quantity(model.bolt_preload_fraction),
@@ -739,10 +781,12 @@ def calculate_chassis_structure_weld_screen(model: StructureWeldScreenInput) -> 
     bm_defl_limit = _quotient("L/360 deflection limit", bm_len, 360.0)
     bm_defl_ratio = _quotient("deflection ratio to L/360", bm_defl, bm_defl_limit)
 
+    # Fixed-free cantilever effective length factor K = 2.0 (consistent with M = F*L, delta = F*L^3 / 3EI)
+    eff_bm_len = _product("cantilever effective length K*L", 2.0, bm_len)
     euler_pcr = _quotient(
         "boom Euler critical buckling load",
         _product("pi^2*E*Imin", math.pi * math.pi, emod, bm_sec["Imin_m4"]),
-        _product("L^2", bm_len, bm_len),
+        _product("(K*L)^2", eff_bm_len, eff_bm_len),
     )
     per_arm_axial = _quotient("per-arm axial compression", model.boom_axial_compression_n.value, model.boom_arm_count.value)
     euler_sf = _quotient("boom Euler buckling factor", euler_pcr, per_arm_axial)
@@ -834,11 +878,14 @@ def calculate_chassis_structure_weld_screen(model: StructureWeldScreenInput) -> 
                 "targetDesignInputIds": ["DI-STR-001", "DI-FST-001"],
                 "candidateDesignInputStatus": CANDIDATE_DESIGN_INPUT_STATUS,
                 "architectureSummary": (
-                    f"Twin HSS {model.chassis_outer_height_m.value * 1000.0:g}x{model.chassis_outer_width_m.value * 1000.0:g}x"
-                    f"{model.chassis_wall_thickness_m.value * 1000.0:g} mm S355 chassis rails, twin HSS "
+                    f"{int(round(model.chassis_rail_count.value))}x HSS {model.chassis_outer_height_m.value * 1000.0:g}x"
+                    f"{model.chassis_outer_width_m.value * 1000.0:g}x{model.chassis_wall_thickness_m.value * 1000.0:g} mm "
+                    f"(Fy={fy / 1e6:g} MPa) chassis rails, {int(round(model.boom_arm_count.value))}x HSS "
                     f"{model.boom_outer_height_m.value * 1000.0:g}x{model.boom_outer_width_m.value * 1000.0:g}x"
                     f"{model.boom_wall_thickness_m.value * 1000.0:g} mm boom arms, {model.weld_leg_size_m.value * 1000.0:g} mm "
-                    f"E70 fillet welds, and {int(model.bolt_count_per_side.value)}x/side Class 10.9 M16 undercarriage bolts (WPS/torques TBD)"
+                    f"(Fexx={model.electrode_ultimate_strength_pa.value / 1e6:g} MPa) fillet welds, and "
+                    f"{int(round(model.bolt_count_per_side.value))}x/side (Sp={model.bolt_proof_strength_pa.value / 1e6:g} MPa, "
+                    f"At={model.bolt_tensile_stress_area_m2.value * 1e6:g} mm^2) undercarriage bolts (WPS/torques TBD)"
                 ),
             },
         },
@@ -935,6 +982,10 @@ def parse_hyd002_input(data: dict[str, Any]) -> HydraulicReliefHoseInput:
         fluid_density_kg_m3=_quantity(fl["density_kg_m3"], "inputs.fluid.density_kg_m3", "kg/m^3", HYD002_TRACE_IDS, low=0.0, strict_low=True),
         fluid_kinematic_viscosity_m2_s=_quantity(fl["kinematicViscosity_m2_s"], "inputs.fluid.kinematicViscosity_m2_s", "m^2/s", HYD002_TRACE_IDS, low=0.0, strict_low=True),
     )
+    if model.pump_overall_efficiency.value > model.pump_volumetric_efficiency.value:
+        raise ConfigError(
+            "inputs.pump.overallEfficiency must be <= volumetricEfficiency (eta_overall = eta_vol * eta_hm)"
+        )
     if not (
         model.nominal_operating_pressure_pa.value
         < model.relief_cracking_pressure_pa.value
@@ -954,7 +1005,7 @@ def parse_hyd002_input(data: dict[str, Any]) -> HydraulicReliefHoseInput:
 
 
 def load_hyd002_input(path: str | Path) -> HydraulicReliefHoseInput:
-    return parse_hyd002_input(load_json(path))
+    return parse_hyd002_input(_load_regular_json(path))
 
 
 def calculate_hydraulic_relief_hose_sizing(model: HydraulicReliefHoseInput) -> dict[str, Any]:
@@ -973,7 +1024,7 @@ def calculate_hydraulic_relief_hose_sizing(model: HydraulicReliefHoseInput) -> d
             "hoseMinBurst_Pa": _normalized_quantity(model.hose_min_burst_pressure_pa),
         },
         "loadHolding": {
-            "cylinderCount": _normalized_quantity(model.cylinder_count),
+            "cylinderCount": _normalized_int_quantity(model.cylinder_count),
             "boreDiameter_m": _normalized_quantity(model.cylinder_bore_diameter_m),
             "rodDiameter_m": _normalized_quantity(model.cylinder_rod_diameter_m),
             "maxLoadInducedPressure_Pa": _normalized_quantity(model.max_load_induced_pressure_pa),
@@ -1072,7 +1123,10 @@ def calculate_hydraulic_relief_hose_sizing(model: HydraulicReliefHoseInput) -> d
                 "architectureSummary": (
                     f"{disp_cc_rev:.2f} cm^3/rev pump ({q_lpm:.1f} L/min @ {model.nominal_operating_pressure_pa.value / 1e6:g} MPa), "
                     f"{model.relief_cracking_pressure_pa.value / 1e6:g}/{model.full_flow_relief_pressure_pa.value / 1e6:g} MPa relief, "
-                    f"{cb_setting_pa / 1e6:.2f} MPa counterbalance, 4:1 burst-rated hoses, ISO 4406 18/16/13 cleanliness target (unreleased)"
+                    f"{cb_setting_pa / 1e6:.2f} MPa counterbalance, "
+                    f"{burst_ratio_working:.2f}:1 working / {burst_ratio_full_relief:.2f}:1 relief burst hoses "
+                    f"({'meets >=4:1' if (burst_ratio_full_relief >= 4.0 and burst_ratio_working >= 4.0) else 'BELOW 4:1'}), "
+                    "ISO 4406 18/16/13 cleanliness target (unreleased)"
                 ),
             },
         },
@@ -1141,6 +1195,16 @@ def parse_thm001_input(data: dict[str, Any]) -> ThermalEnvelopeInput:
     ):
         if ceil <= t_amb:
             raise ConfigError(f"inputs.limits.{name} ({ceil}) must strictly exceed maxHotAmbient_degC ({t_amb}) for air-cooled heat rejection")
+    min_approach = min(
+        model.max_battery_cell_cont_degc.value,
+        model.max_drive_coolant_degc.value,
+        model.max_hydraulic_oil_degc.value,
+    ) - t_amb
+    if model.cooling_air_delta_t_k.value >= min_approach:
+        raise ConfigError(
+            f"inputs.coolingPackage.coolingAirDeltaT_K ({model.cooling_air_delta_t_k.value}) must be strictly less than "
+            f"minimum subsystem hot-ambient approach ({min_approach} K) to keep exit air below every fluid/cell ceiling"
+        )
     if model.battery_derate_threshold_degc.value <= model.max_battery_cell_cont_degc.value:
         raise ConfigError("inputs.limits.batteryDerateThreshold_degC must exceed maxBatteryCellCont_degC")
     if model.battery_joule_loss_peak_w.value < model.battery_joule_loss_cont_w.value:
@@ -1153,7 +1217,7 @@ def parse_thm001_input(data: dict[str, Any]) -> ThermalEnvelopeInput:
 
 
 def load_thm001_input(path: str | Path) -> ThermalEnvelopeInput:
-    return parse_thm001_input(load_json(path))
+    return parse_thm001_input(_load_regular_json(path))
 
 
 def calculate_cooling_package_envelope(model: ThermalEnvelopeInput) -> dict[str, Any]:
@@ -1195,9 +1259,17 @@ def calculate_cooling_package_envelope(model: ThermalEnvelopeInput) -> dict[str,
     q_hyd = model.hydraulic_oil_loss_cont_w.value
     q_tot = _sum("total continuous heat rejection", q_bat, q_drv, q_hyd)
 
-    ua_bat = _quotient("battery cooler UA", q_bat, _sum("battery dT", model.max_battery_cell_cont_degc.value, -t_amb))
-    ua_drv = _quotient("drive cooler UA", q_drv, _sum("drive dT", model.max_drive_coolant_degc.value, -t_amb))
-    ua_hyd = _quotient("hydraulic cooler UA", q_hyd, _sum("hydraulic dT", model.max_hydraulic_oil_degc.value, -t_amb))
+    # Exact LMTD against isothermal hot-side ceiling and air stream rising by coolingAirDeltaT_K
+    dt_air = model.cooling_air_delta_t_k.value
+
+    def _lmtd(t_hot: float, label: str) -> float:
+        dt1 = _sum(f"{label} inlet approach", t_hot, -t_amb)
+        dt2 = _sum(f"{label} outlet approach", dt1, -dt_air)
+        return _quotient(f"{label} LMTD", dt_air, _finite(math.log(_quotient(f"{label} dT ratio", dt1, dt2)), f"{label} ln(dt1/dt2)"))
+
+    ua_bat = _quotient("battery cooler UA", q_bat, _lmtd(model.max_battery_cell_cont_degc.value, "battery"))
+    ua_drv = _quotient("drive cooler UA", q_drv, _lmtd(model.max_drive_coolant_degc.value, "drive"))
+    ua_hyd = _quotient("hydraulic cooler UA", q_hyd, _lmtd(model.max_hydraulic_oil_degc.value, "hydraulic"))
 
     m_dot_air = _quotient(
         "cooling air mass flow",
@@ -1288,10 +1360,12 @@ def run_ctl01_tbd_sizing_case(case: str, input_path: str | Path) -> dict[str, An
 
 def run_all_ctl01_tbd_sizing_cases(data_root: str | Path) -> dict[str, dict[str, Any]]:
     root = Path(data_root)
-    return {
-        case: run_ctl01_tbd_sizing_case(case, root / spec["default_input"])
-        for case, spec in CTL01_TBD_CASE_SPECS.items()
-    }
+    out: dict[str, dict[str, Any]] = {}
+    for case, spec in CTL01_TBD_CASE_SPECS.items():
+        confined = resolve_confined_file(root, spec["default_input"], missing_ok=False)
+        assert confined is not None
+        out[case] = run_ctl01_tbd_sizing_case(case, confined)
+    return out
 
 
 __all__ = [

@@ -31,8 +31,8 @@ module twin_spine_chassis() {
             translate([sx * (spine_length_mm / 2 - 90) - 88, -inner_gap / 2 - 4, spine_bottom_z_mm + 4])
                 cube([176, inner_gap + 8, spine_beam_h_mm - 8]);
         }
-        // Internal transverse ladder cross-ties at bogie planes, battery bays, and equipment bay.
-        for (tx = [-5400, -2700, -2000, -750, 0, 750, 2000, 2700, 5400]) {
+        // Internal transverse ladder cross-ties at bogie planes, battery bays, and equipment bay (clear of inverters/HPU/manifold).
+        for (tx = [-5400, -2700, -2000, -1300, 0, 1300, 2000, 2700, 5400]) {
             translate([tx - 70, -inner_gap / 2 - 4, spine_bottom_z_mm + 36])
                 cube([140, inner_gap + 8, spine_beam_h_mm - 72]);
         }
@@ -182,14 +182,14 @@ module under_slung_energy_and_inverters() {
 }
 
 module hydraulic_leveling_system() {
-    // 10 kW electro-hydraulic leveling power pack seated on center-bay equipment subframe (+Y side).
+    // 10 kW electro-hydraulic leveling power pack seated on center-bay equipment subframe (+Y side, clear of tx=0 cross-tie).
     hpu_z0 = spine_bottom_z_mm + 30;
     color("Teal")
-        translate([-560 - hpu_l_mm / 2, 230 - hpu_w_mm / 2, hpu_z0])
+        translate([-620 - hpu_l_mm / 2, 230 - hpu_w_mm / 2, hpu_z0])
             cube([hpu_l_mm, hpu_w_mm, hpu_h_mm - 50]);
     // 10 kW electric pump motor housing coupled to HPU reservoir.
     color("DarkSlateGray")
-        translate([-560 - hpu_l_mm / 2 + 210, 230, hpu_z0 + 135])
+        translate([-620 - hpu_l_mm / 2 + 210, 230, hpu_z0 + 135])
             rotate([0, 90, 0])
                 cylinder(d = 210, h = 340, center = true);
 

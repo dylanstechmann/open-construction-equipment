@@ -19,9 +19,11 @@ from .acms_hardware import (
     ACMS_HW_SCHEMA_INPUT,
     ACMS_HW_SCHEMA_RESULT,
     acms_hardware_result_json,
+    build_acms_hardware_suite_envelope,
     calculate_acms_hardware_analysis,
     load_acms_hardware_input,
 )
+from .acms_io import resolve_confined_file
 from .agriculture_support import agriculture_support_json, export_agriculture_support
 from .bom import read_bom
 from .ctl01_tbd_sizing import (
@@ -533,7 +535,6 @@ def _validate_new_schema_envelopes(
         ("analysis-str001-result.schema.json", "analysis-str001"),
         ("analysis-hyd002-result.schema.json", "analysis-hyd002"),
         ("analysis-thm001-result.schema.json", "analysis-thm001"),
-        *(("acms-hardware-analysis-result.schema.json", f"acms-hw-{spec.machine_key}") for spec in ACMS_HARDWARE_PACKAGES),
         ("mpg-mechanics-result.schema.json", "mpg-mechanics"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
@@ -548,6 +549,27 @@ def _validate_new_schema_envelopes(
             or set(out_schema.get("properties", ())) != set(payload)
         ):
             raise ConfigError(f"{schema_name} top-level envelope does not match {output_key} output")
+    acms_hw_res_schema = read_cached_json(root / "schemas/acms-hardware-analysis-result.schema.json")
+    acms_hw_defs = acms_hw_res_schema.get("$defs", {})
+    single_def = acms_hw_defs.get("singleMachineResult", {})
+    suite_def = acms_hw_defs.get("suiteResult", {})
+    if single_def.get("additionalProperties") is not False or suite_def.get("additionalProperties") is not False:
+        raise ConfigError("acms-hardware-analysis-result.schema.json variants must reject additional properties")
+    for spec in ACMS_HARDWARE_PACKAGES:
+        payload = outputs.get(f"acms-hw-{spec.machine_key}")
+        if payload is not None and (
+            set(single_def.get("required", ())) != set(payload)
+            or set(single_def.get("properties", ())) != set(payload)
+        ):
+            raise ConfigError(
+                f"acms-hardware-analysis-result.schema.json singleMachineResult envelope does not match acms-hw-{spec.machine_key}"
+            )
+    suite_payload = outputs.get("acms-hw-suite")
+    if suite_payload is not None and (
+        set(suite_def.get("required", ())) != set(suite_payload)
+        or set(suite_def.get("properties", ())) != set(suite_payload)
+    ):
+        raise ConfigError("acms-hardware-analysis-result.schema.json suiteResult envelope does not match acms-hw-suite")
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
         raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
@@ -632,9 +654,9 @@ def _validate_ctl01_tbd_sizing_traces(root: Path, tbd_models: dict[str, Any]) ->
         missing = set(model.trace_ids) - available
         if missing:
             raise ConfigError(f"{case_name} TBD sizing trace IDs missing from hardware/ctl01/ registers: {', '.join(sorted(missing))}")
-        doc_path = root / CTL01_TBD_CASE_SPECS[case_name]["doc_rel"]
-        if not doc_path.is_file():
-            raise ConfigError(f"{case_name} analysis Markdown spec missing: {doc_path.relative_to(root)}")
+        doc_path = resolve_confined_file(root, CTL01_TBD_CASE_SPECS[case_name]["doc_rel"], missing_ok=False)
+        if doc_path is None or not doc_path.is_file():
+            raise ConfigError(f"{case_name} analysis Markdown spec missing: {CTL01_TBD_CASE_SPECS[case_name]['doc_rel']}")
         for lc_id in model.trace_ids:
             if lc_id.startswith("LC-"):
                 row = load_cases.get(lc_id)
@@ -654,7 +676,9 @@ def _validate_acms_hardware_packages(
         else {}
     )
     for spec in ACMS_HARDWARE_PACKAGES:
-        di = load_json(root / spec.design_inputs_rel)
+        di_path = resolve_confined_file(root, spec.design_inputs_rel, missing_ok=False)
+        assert di_path is not None
+        di = load_json(di_path)
         _validate_design_inputs(di)
         if di.get("platform") != spec.equipment_id:
             raise ConfigError(f"{spec.design_inputs_rel} platform must be {spec.equipment_id}")
@@ -662,14 +686,18 @@ def _validate_acms_hardware_packages(
             raise ConfigError(f"{spec.design_inputs_rel} evidenceRecords must remain empty in Phase 0")
         design_ids = {item["id"] for item in di["parameters"]}
 
-        ic_text = (root / spec.icd_rel).read_text(encoding="utf-8")
+        icd_path = resolve_confined_file(root, spec.icd_rel, missing_ok=False)
+        assert icd_path is not None
+        ic_text = icd_path.read_text(encoding="utf-8")
         defined_if_ids = set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text))
         if len(defined_if_ids) < spec.min_interfaces:
             raise ConfigError(
                 f"{spec.icd_rel} expected at least {spec.min_interfaces} IF-{spec.code}-* definitions, found {len(defined_if_ids)}"
             )
 
-        with (root / spec.system_breakdown_rel).open(newline="", encoding="utf-8") as handle:
+        sb_path = resolve_confined_file(root, spec.system_breakdown_rel, missing_ok=False)
+        assert sb_path is not None
+        with sb_path.open(newline="", encoding="utf-8") as handle:
             sb_rows = list(csv.DictReader(handle, strict=True))
         referenced_if_ids: set[str] = set()
         for row in sb_rows:
@@ -683,7 +711,9 @@ def _validate_acms_hardware_packages(
             raise ConfigError(f"{spec.icd_rel} missing IF-{spec.code} IDs: {', '.join(sorted(missing_if))}")
 
         def _read_rows(rel: str) -> list[dict[str, str]]:
-            with (root / rel).open(newline="", encoding="utf-8") as handle:
+            confined = resolve_confined_file(root, rel, missing_ok=False)
+            assert confined is not None
+            with confined.open(newline="", encoding="utf-8") as handle:
                 rows = list(csv.DictReader(handle, strict=True))
             if not rows:
                 raise ConfigError(f"{rel} must contain at least one row")
@@ -707,7 +737,8 @@ def _validate_acms_hardware_packages(
                 if hz_id not in hz_ids:
                     raise ConfigError(f"{spec.safety_rel} {srow['requirement_id']} references unknown hazard: {hz_id}")
 
-        if not (root / spec.analysis_doc_rel).is_file():
+        an_doc_path = resolve_confined_file(root, spec.analysis_doc_rel, missing_ok=False)
+        if an_doc_path is None or not an_doc_path.is_file():
             raise ConfigError(f"missing ACMS hardware analysis spec: {spec.analysis_doc_rel}")
         model = acms_models.get(spec.machine_key)
         if model is None:
@@ -719,9 +750,13 @@ def _validate_acms_hardware_packages(
                 f"{spec.analysis_id} traceIds missing from {spec.hardware_dir}/ registers: {', '.join(sorted(missing_traces))}"
             )
 
-        bom_rows = read_bom(root / spec.bom_rel)
-        cat_entry = catalog_by_id.get(spec.equipment_id)
-        if cat_entry is not None:
+        bom_path = resolve_confined_file(root, spec.bom_rel, missing_ok=False)
+        assert bom_path is not None
+        bom_rows = read_bom(bom_path)
+        if equipment_catalog_db is not None:
+            cat_entry = catalog_by_id.get(spec.equipment_id)
+            if cat_entry is None:
+                raise ConfigError(f"equipment-database.json missing Tier A ACMS entry: {spec.equipment_id}")
             part_usages = cat_entry.get("part_usages", ())
             if len(bom_rows) < len(part_usages):
                 raise ConfigError(
@@ -947,10 +982,13 @@ def _validate_tracked_openscad(root: Path) -> None:
     if len(sources) != 18:
         raise ConfigError(f"expected 18 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
-        text = source.read_text(encoding="utf-8")
+        rel_str = source.relative_to(root).as_posix()
+        confined = resolve_confined_file(root, rel_str, missing_ok=False)
+        assert confined is not None
+        text = confined.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
             if text.count(opening) != text.count(closing):
-                raise ConfigError(f"unbalanced OpenSCAD delimiters: {source.relative_to(root)}")
+                raise ConfigError(f"unbalanced OpenSCAD delimiters: {rel_str}")
 
 
 def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
@@ -1078,7 +1116,9 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         ("thm001", "examples/analysis/synthetic-thm001.json", load_thm001_input, calculate_cooling_package_envelope),
     ):
         try:
-            tbd_model = loader(root / rel_path)
+            confined_tbd = resolve_confined_file(root, rel_path, missing_ok=False)
+            assert confined_tbd is not None
+            tbd_model = loader(confined_tbd)
             tbd_result = evaluator(tbd_model)
             tbd_text = analysis_result_json(tbd_result)
             if (
@@ -1100,9 +1140,13 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         except (ConfigError, OSError, csv.Error, KeyError) as exc:
             errors.append(f"CTL-01 TBD sizing traces: {exc}")
     acms_hw_models: dict[str, Any] = {}
+    acms_hw_results: dict[str, dict[str, Any]] = {}
+    acms_hw_analyses_checked = 0
     for spec in ACMS_HARDWARE_PACKAGES:
         try:
-            hw_model = load_acms_hardware_input(root / spec.input_rel, expected_machine=spec.machine_key)
+            confined_hw = resolve_confined_file(root, spec.input_rel, missing_ok=False)
+            assert confined_hw is not None
+            hw_model = load_acms_hardware_input(confined_hw, expected_machine=spec.machine_key)
             hw_result = calculate_acms_hardware_analysis(hw_model)
             hw_text = acms_hardware_result_json(hw_result)
             if (
@@ -1113,10 +1157,14 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             ):
                 raise ConfigError(f"{spec.machine_key} unreviewed/ASCII invariant failed")
             acms_hw_models[spec.machine_key] = hw_model
+            acms_hw_results[spec.machine_key] = hw_result
             if full_repository:
                 extended_analysis_outputs[f"acms-hw-{spec.machine_key}"] = hw_result
+            acms_hw_analyses_checked += 1
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"ACMS hardware analysis {spec.machine_key}: {exc}")
+    if full_repository and len(acms_hw_results) == len(ACMS_HARDWARE_PACKAGES):
+        extended_analysis_outputs["acms-hw-suite"] = build_acms_hardware_suite_envelope(acms_hw_results)
     bunker_model = None
     bunker_registers = None
     bunker_result = None
@@ -1937,6 +1985,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "acmsCorpusChecked": acms_corpus_checked,
         "acmsStudiosChecked": acms_studios_checked,
         "ctl01TbdSizingChecked": ctl01_tbd_sizing_checked,
+        "acmsHardwareAnalysesChecked": acms_hw_analyses_checked,
         "acmsHardwarePackagesChecked": acms_hardware_packages_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),

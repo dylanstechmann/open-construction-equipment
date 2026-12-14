@@ -161,6 +161,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation["acmsCorpusChecked"] != 0
             or validation["acmsStudiosChecked"] != 0
             or validation["acmsHardwarePackagesChecked"] != 0
+            or validation.get("acmsHardwareAnalysesChecked") != 5
             or validation.get("ctl01TbdSizingChecked") != 4
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
@@ -309,6 +310,10 @@ def check_installed_new_commands(
         ("lc003", "AN-LC-003A"),
         ("hydraulic", "AN-HYD-001A"),
         ("electrical-thermal", "AN-ELC-001A"),
+        ("brk001", "AN-BRK-001A"),
+        ("str001", "AN-STR-001A"),
+        ("hyd002", "AN-HYD-002A"),
+        ("thm001", "AN-THM-001A"),
     ):
         report = reports[("analyze", "--case", case_name)]
         if (report["analysisId"] != expected_id
@@ -316,6 +321,17 @@ def check_installed_new_commands(
                 or report["reviewStatus"] != "UNREVIEWED"
                 or report["physicalValidationPerformed"]):
             raise RuntimeError(f"installed analyze --case {case_name} has invalid identity/status")
+    hw_suite = reports[("acms-hardware", "--machine", "all")]
+    if (hw_suite.get("schemaVersion") != "1.0.0"
+            or hw_suite.get("machineCount") != 5
+            or hw_suite.get("acceptanceStatus") != "NOT_ASSESSED"
+            or hw_suite.get("reviewStatus") != "UNREVIEWED"
+            or hw_suite.get("physicalValidationPerformed") is not False
+            or "ENG-C03" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
+            or "ENG-C07" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
+            or "ENG-C04" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]
+            or "ACC-014" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]):
+        raise RuntimeError("installed acms-hardware --machine all has invalid identity/status/contradictions")
     cad_dir = run_dir / "builds/cad"
     expected = (
         "scene.obj", "scene.mtl", "blender_scene.py", "ctl01_bunker_physics.xml",
@@ -418,8 +434,8 @@ def check_installed_new_commands(
             )
         if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
             raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
-    print("Installed extended commands: all wheel-runnable commands passed; "
-          "fab-readiness, build-explorer, portfolio-summary, and acms-* failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
+    print("Installed extended commands: all 33 wheel-runnable commands passed (incl. acms-hardware); "
+          "fab-readiness, build-explorer, portfolio-summary, and acms-{check,engineering,workcell,supply} failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -553,6 +569,20 @@ def main(argv: list[str] | None = None) -> int:
         bom = json.loads(_run([str(oce), "bom", "--json"], cwd=run_dir, env=installed_env))
         if bom["itemCount"] != 63:
             raise RuntimeError("installed BOM data is incomplete")
+        pkg_share = target / "share/open-construction-equipment"
+        for bom_rel, expected_platform, min_items in (
+            ("hardware/mpg01/bom/mpg01-bom.csv", "OCE-MPG-01", 10),
+            ("hardware/acms-printer01/bom/acms-printer01-bom.csv", "ACMS-PRINTER-01", 10),
+            ("hardware/acms-batcher01/bom/acms-batcher01-bom.csv", "ACMS-BATCHER-01", 10),
+            ("hardware/acms-carrier01/bom/acms-carrier01-bom.csv", "ACMS-CARRIER-01", 10),
+            ("hardware/acms-crawler-m2/bom/acms-crawler-m2-bom.csv", "ACMS-CRAWLER-M2", 10),
+            ("hardware/acms-rail-arm01/bom/acms-rail-arm01-bom.csv", "ACMS-RAIL-ARM-01", 10),
+        ):
+            extra_bom = json.loads(
+                _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)
+            )
+            if extra_bom.get("platform") != expected_platform or extra_bom.get("itemCount", 0) < min_items:
+                raise RuntimeError(f"installed packaged BOM check failed for {bom_rel}: {extra_bom}")
         check_installed_new_commands(run_dir, oce, installed_env, repo_root=ROOT)
         _run([str(python), "-c",
               "import importlib.util; assert all(importlib.util.find_spec(name) is None "

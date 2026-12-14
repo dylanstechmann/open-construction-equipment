@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import csv
+import importlib.util
 import io
 import json
 import math
@@ -24,15 +25,18 @@ from open_construction_equipment.acms_hardware import (
     ACMS_HARDWARE_PACKAGES,
     ACMS_HW_SCHEMA_INPUT,
     ACMS_HW_SCHEMA_RESULT,
+    build_acms_hardware_suite_envelope,
     calculate_acms_hardware_analysis,
+    has_screen_budget_exceedance,
     load_acms_hardware_input,
     parse_acms_hardware_input,
     run_all_acms_hardware_analyses,
+    write_acms_hardware_result,
 )
 from open_construction_equipment.bom import summarize_bom
 from open_construction_equipment.config import ConfigError, load_json
 from open_construction_equipment.fabrication_readiness import _audit_scad_asset
-from open_construction_equipment.validation import _false_owner_attribution, _validate_design_inputs
+from open_construction_equipment.validation import _false_owner_attribution, _validate_design_inputs, validate_repository
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -142,26 +146,77 @@ class AcmsHardwarePackagesTests(unittest.TestCase):
                     self.assertEqual(proc.returncode, 0, f"{spec.slug} ({label}) failed: {proc.stderr}")
                     self.assertEqual(proc.stderr.strip(), "", f"{spec.slug} ({label}) emitted warnings: {proc.stderr}")
                     self.assertGreater(out_csg.stat().st_size, 100)
+                # Real STL export verifies 2-manifold geometry and exact home bounding box
+                out_stl = tmp_path / f"{spec.slug}_home.stl"
+                stl_proc = subprocess.run(
+                    [openscad, "-o", str(out_stl), "-D", "visual_detail=16", str(scad_path)],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(stl_proc.returncode, 0, f"{spec.slug} STL failed: {stl_proc.stderr}")
+                self.assertNotIn("WARNING", stl_proc.stdout + stl_proc.stderr, f"{spec.slug} STL warning: {stl_proc.stderr}")
+                xs, ys, zs = [], [], []
+                for line in out_stl.read_text(encoding="ascii", errors="ignore").splitlines():
+                    s = line.strip()
+                    if s.startswith("vertex "):
+                        _, vx, vy, vz = s.split()
+                        xs.append(float(vx))
+                        ys.append(float(vy))
+                        zs.append(float(vz))
+                self.assertAlmostEqual(max(xs) - min(xs), spec.envelope_m[0] * 1000.0, delta=1.0)
+                self.assertAlmostEqual(max(ys) - min(ys), spec.envelope_m[1] * 1000.0, delta=1.0)
+                self.assertAlmostEqual(max(zs) - min(zs), spec.envelope_m[2] * 1000.0, delta=1.0)
 
     def test_si_analyzers_schemas_contradictions_and_eng_c07_parity(self) -> None:
         schema_in = load_json(ROOT / ACMS_HW_SCHEMA_INPUT)
         schema_out = load_json(ROOT / ACMS_HW_SCHEMA_RESULT)
         self.assertIs(schema_in["additionalProperties"], False)
         self.assertIs(schema_out["additionalProperties"], False)
+        single_def = schema_out["$defs"]["singleMachineResult"]
+        suite_def = schema_out["$defs"]["suiteResult"]
+        self.assertIs(single_def["additionalProperties"], False)
+        self.assertIs(suite_def["additionalProperties"], False)
 
         results = run_all_acms_hardware_analyses(ROOT)
         self.assertEqual(len(results), 5)
+        suite_doc = build_acms_hardware_suite_envelope(results)
+        self.assertEqual(set(suite_def["required"]), set(suite_doc))
+        self.assertEqual(set(suite_def["properties"]), set(suite_doc))
         for spec in ACMS_HARDWARE_PACKAGES:
             raw_in = load_json(ROOT / spec.input_rel)
             doc = results[spec.machine_key]
             self.assertEqual(set(schema_in["required"]), set(raw_in))
             self.assertEqual(set(schema_in["properties"]), set(raw_in))
-            self.assertEqual(set(schema_out["required"]), set(doc))
-            self.assertEqual(set(schema_out["properties"]), set(doc))
+            self.assertEqual(set(single_def["required"]), set(doc))
+            self.assertEqual(set(single_def["properties"]), set(doc))
             self.assertEqual(doc["analysisStatus"], "AGENT_AUTHORED_UNREVIEWED")
             self.assertEqual(doc["acceptanceStatus"], "NOT_ASSESSED")
             self.assertEqual(doc["reviewStatus"], "UNREVIEWED")
             self.assertIs(doc["physicalValidationPerformed"], False)
+            # Doc-to-code parity: worked AN-*-001A-*.md reproduces exact headlineMetric
+            an_doc_text = (ROOT / spec.analysis_doc_rel).read_text(encoding="utf-8")
+            self.assertIn(doc["results"]["headlineMetric"], an_doc_text, spec.analysis_doc_rel)
+
+        # Verify budget exceedance flags match reality
+        self.assertTrue(has_screen_budget_exceedance(results["printer01"]))
+        self.assertTrue(has_screen_budget_exceedance(results["batcher01"]))
+        self.assertFalse(has_screen_budget_exceedance(results["carrier01"]))
+        self.assertTrue(has_screen_budget_exceedance(results["crawler-m2"]))
+        self.assertTrue(has_screen_budget_exceedance(results["rail-arm01"]))
+
+        # Verify Buckingham-Reiner 8/3 Bingham yield drop on batcher01 (~8.643 MPa) and 1.42 m CAD column clear height
+        self.assertAlmostEqual(
+            results["batcher01"]["results"]["pumpAndPower"]["binghamDeliveryPressureDrop_Pa"],
+            8643220.831733482,
+            places=2,
+        )
+        self.assertAlmostEqual(
+            results["batcher01"]["normalizedInput"]["siloStructure"]["columnClearHeight_m"]["value"],
+            1.42,
+            places=6,
+        )
 
         # Verify exact ENG-C07 (-210.7 mm) algebraic parity with acms_alignment.py
         p1 = run_pillar1_analysis(ROOT)
@@ -187,14 +242,116 @@ class AcmsHardwarePackagesTests(unittest.TestCase):
     def test_cli_acms_hardware_mismatch_symlink_and_determinism(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
-            # --machine all --json
+            # --machine all --json and text mode
             out_all = io.StringIO()
             with redirect_stdout(out_all):
                 rc = cli.main(["acms-hardware", "--machine", "all", "--output-dir", str(tmp_path / "all"), "--json"])
             self.assertEqual(rc, 0)
             parsed = json.loads(out_all.getvalue())
+            self.assertEqual(parsed["schemaVersion"], "1.0.0")
             self.assertEqual(parsed["machineCount"], 5)
             self.assertEqual(out_all.getvalue(), (tmp_path / "all/result.json").read_text(encoding="ascii"))
+
+            out_all_txt = io.StringIO()
+            with redirect_stdout(out_all_txt):
+                rc_all_txt = cli.main(["acms-hardware", "--machine", "all", "--output-dir", str(tmp_path / "all_txt")])
+            self.assertEqual(rc_all_txt, 0)
+            self.assertIn("AN-APR-001A", out_all_txt.getvalue())
+
+            # All 5 single-machine CLI calls in both JSON and text modes + write_acms_hardware_result
+            for spec in ACMS_HARDWARE_PACKAGES:
+                out_m = io.StringIO()
+                with redirect_stdout(out_m):
+                    rc_m = cli.main(["acms-hardware", "--machine", spec.machine_key, "--output-dir", str(tmp_path / spec.machine_key), "--json"])
+                self.assertEqual(rc_m, 0)
+                doc_m = json.loads(out_m.getvalue())
+                self.assertEqual(doc_m["analysisId"], spec.analysis_id)
+                self.assertEqual(out_m.getvalue(), (tmp_path / spec.machine_key / "result.json").read_text(encoding="ascii"))
+                written_helper = write_acms_hardware_result(doc_m, tmp_path / f"{spec.machine_key}_helper")
+                self.assertEqual(written_helper.read_text(encoding="ascii"), out_m.getvalue())
+
+                out_m_txt = io.StringIO()
+                with redirect_stdout(out_m_txt):
+                    rc_mt = cli.main(["acms-hardware", "--machine", spec.machine_key, "--output-dir", str(tmp_path / f"{spec.machine_key}_txt")])
+                self.assertEqual(rc_mt, 0)
+                self.assertIn(spec.equipment_id, out_m_txt.getvalue())
+
+            # Malformed empty JSON, physicalValidationPerformed=true, duplicate traceIds, unknown machineKey -> exit 2, no output dir
+            for bad_name, bad_payload in (
+                ("empty.json", "{}\n"),
+                ("phys_true.json", json.dumps({**load_json(ROOT / "examples/analysis/synthetic-acms-printer01.json"), "physicalValidationPerformed": True})),
+                ("dup_trace.json", json.dumps({**load_json(ROOT / "examples/analysis/synthetic-acms-printer01.json"), "traceIds": ["LC-APR-001", "LC-APR-001"]})),
+            ):
+                bp = tmp_path / bad_name
+                bp.write_text(bad_payload, encoding="utf-8")
+                no_dir = tmp_path / f"no_out_{bad_name}"
+                err_b = io.StringIO()
+                with redirect_stderr(err_b):
+                    rc_b = cli.main(["acms-hardware", "--machine", "printer01", "--input", str(bp), "--output-dir", str(no_dir)])
+                self.assertEqual(rc_b, 2)
+                self.assertIn("ERROR:", err_b.getvalue())
+                self.assertNotIn("Traceback", err_b.getvalue())
+                self.assertFalse(no_dir.exists())
+
+            # Symlinked result.json victim-file refusal
+            victim = tmp_path / "victim_hw.txt"
+            victim.write_text("KEEP_HW\n", encoding="utf-8")
+            real_out = tmp_path / "real_hw_out"
+            real_out.mkdir()
+            (real_out / "result.json").symlink_to(victim)
+            err_rs = io.StringIO()
+            with redirect_stderr(err_rs):
+                rc_rs = cli.main(["acms-hardware", "--machine", "printer01", "--output-dir", str(real_out), "--json"])
+            self.assertEqual(rc_rs, 2)
+            self.assertEqual(victim.read_text(encoding="utf-8"), "KEEP_HW\n")
+
+            # Edge branches across all 5 machines:
+            # 1) batcher01 empty-silo uplift & bad HSS wall
+            raw_bt = load_json(ROOT / "examples/analysis/synthetic-acms-batcher01.json")
+            bad_bt = copy.deepcopy(raw_bt)
+            bad_bt["inputs"]["siloStructure"]["columnWallThickness_m"]["value"] = 0.08
+            with self.assertRaises(ConfigError):
+                parse_acms_hardware_input(bad_bt)
+            gale_bt = copy.deepcopy(raw_bt)
+            gale_bt["inputs"]["windOverturning"]["windGustSpeed_mps"]["value"] = 100.0
+            gale_res = calculate_acms_hardware_analysis(parse_acms_hardware_input(gale_bt))
+            self.assertTrue(gale_res["results"]["windStability"]["anchorUpliftRequiredOnEmptySilo"])
+            self.assertGreater(gale_res["results"]["windStability"]["estimatedWindwardUplift_N"], 0.0)
+
+            # 2) carrier01 runaway downhill branch & bad spine wall
+            raw_cr = load_json(ROOT / "examples/analysis/synthetic-acms-carrier01.json")
+            bad_cr = copy.deepcopy(raw_cr)
+            bad_cr["inputs"]["chassis"]["spineWallThickness_m"]["value"] = 0.09
+            with self.assertRaises(ConfigError):
+                parse_acms_hardware_input(bad_cr)
+            runaway_cr = copy.deepcopy(raw_cr)
+            runaway_cr["inputs"]["mobility"]["brakingDecel_mps2"]["value"] = 0.5
+            runaway_res = calculate_acms_hardware_analysis(parse_acms_hardware_input(runaway_cr))
+            self.assertIsNone(runaway_res["results"]["mobilityAndEnergy"]["downhillStoppingDistance_m"])
+            self.assertTrue(has_screen_budget_exceedance(runaway_res))
+
+            # 3) crawler-m2 remediated non-clash & unified mass removes ENG-C03/ENG-C07 and emits OK
+            raw_m2 = load_json(ROOT / "examples/analysis/synthetic-acms-crawler-m2.json")
+            rem_m2 = copy.deepcopy(raw_m2)
+            rem_m2["inputs"]["geometry"]["markedCorridorWidth_m"]["value"] = 1.8
+            rem_m2["inputs"]["stabilityAndConflict"]["dd06BaseMass_kg"]["value"] = 80.0
+            rem_m2["inputs"]["stabilityAndConflict"]["dd02ClimberPayload_kg"]["value"] = 8.0
+            rem_m2_res = calculate_acms_hardware_analysis(parse_acms_hardware_input(rem_m2))
+            self.assertEqual(rem_m2_res["surfacedContradictions"], [])
+            self.assertIn("orthogonal corner OK", rem_m2_res["results"]["headlineMetric"])
+
+            # 4) rail-arm01 remediated tall gallery & strong anchor removes ENG-C04/ACC-014
+            raw_ra = load_json(ROOT / "examples/analysis/synthetic-acms-rail-arm01.json")
+            bad_ra = copy.deepcopy(raw_ra)
+            bad_ra["inputs"]["railStructure"]["railWallThickness_m"]["value"] = 0.045
+            with self.assertRaises(ConfigError):
+                parse_acms_hardware_input(bad_ra)
+            rem_ra = copy.deepcopy(raw_ra)
+            rem_ra["inputs"]["ceilingStack"]["galleryClearHeight_m"]["value"] = 2.6
+            rem_ra["inputs"]["anchorsAndArrest"]["m8PrintedWallPulloutCapacity_N"]["value"] = 5000.0
+            rem_ra_res = calculate_acms_hardware_analysis(parse_acms_hardware_input(rem_ra))
+            self.assertEqual(rem_ra_res["surfacedContradictions"], [])
+            self.assertIn("OK", rem_ra_res["results"]["headlineMetric"])
 
             # --input with --machine all fails closed with exit 2
             err = io.StringIO()
@@ -241,6 +398,49 @@ class AcmsHardwarePackagesTests(unittest.TestCase):
                 )
                 runs.append(proc.stdout)
             self.assertEqual(runs[0], runs[1])
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema") is not None, "optional jsonschema not installed")
+    def test_optional_jsonschema_draft202012_positive_and_negative(self) -> None:
+        import jsonschema
+
+        s_in = load_json(ROOT / ACMS_HW_SCHEMA_INPUT)
+        s_out = load_json(ROOT / ACMS_HW_SCHEMA_RESULT)
+        jsonschema.Draft202012Validator.check_schema(s_in)
+        jsonschema.Draft202012Validator.check_schema(s_out)
+        v_in = jsonschema.Draft202012Validator(s_in)
+        v_out = jsonschema.Draft202012Validator(s_out)
+        results = run_all_acms_hardware_analyses(ROOT)
+        for spec in ACMS_HARDWARE_PACKAGES:
+            v_in.validate(load_json(ROOT / spec.input_rel))
+            v_out.validate(results[spec.machine_key])
+        v_out.validate(build_acms_hardware_suite_envelope(results))
+
+        # Cross-wired machine identity and non-SI unit rejected
+        bad_id = copy.deepcopy(load_json(ROOT / "examples/analysis/synthetic-acms-printer01.json"))
+        bad_id["equipmentId"] = "ACMS-BATCHER-01"
+        with self.assertRaises(jsonschema.ValidationError):
+            v_in.validate(bad_id)
+        bad_unit = copy.deepcopy(load_json(ROOT / "examples/analysis/synthetic-acms-printer01.json"))
+        bad_unit["inputs"]["gantry"]["railSpan_m"]["unit"] = "ft"
+        with self.assertRaises(jsonschema.ValidationError):
+            v_in.validate(bad_unit)
+
+    def test_validate_repository_rejects_tampered_acms_package_register(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="oce-acms-pkg-tamper-") as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                copy_root,
+                ignore=shutil.ignore_patterns(".git", "builds", "__pycache__", "*.egg-info", ".pytest_cache"),
+            )
+            lc_path = copy_root / "hardware/acms-printer01/mechanical/load-case-register.csv"
+            orig_lc = lc_path.read_text(encoding="utf-8")
+            tampered_lc = orig_lc.replace(",TBD,", ",PASSED,", 1)
+            self.assertNotEqual(tampered_lc, orig_lc)
+            lc_path.write_text(tampered_lc, encoding="utf-8")
+            report = validate_repository(copy_root)
+            self.assertEqual(report["status"], "failed")
+            self.assertTrue(any("load-case-register.csv" in err for err in report["errors"]), report["errors"])
 
 
 if __name__ == "__main__":

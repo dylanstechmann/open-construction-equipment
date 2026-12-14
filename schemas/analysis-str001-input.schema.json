@@ -491,7 +491,7 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "minimum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -725,7 +725,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"

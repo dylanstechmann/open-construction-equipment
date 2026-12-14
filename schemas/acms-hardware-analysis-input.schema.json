@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/oce-acms/acms-hardware-analysis-input.schema.json",
-  "title": "Tier A ACMS hardware package SI analysis input",
-  "description": "Strict Draft 2020-12 SI input schema shared across all 5 Tier A ACMS hardware analyzers (`oce acms-hardware`).",
+  "$id": "https://open-construction-equipment.invalid/schemas/acms-hardware-analysis-input.schema.json",
+  "title": "ACMS Tier A Hardware SI Analysis Input",
+  "description": "Strict SI input schema for the 5 Tier A ACMS hardware packages (oce acms-hardware). All values are concept-only and unreviewed.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,13 +23,19 @@
     "inputs"
   ],
   "properties": {
-    "spdxLicenseIdentifier": {
-      "const": "CERN-OHL-S-2.0"
-    },
     "schemaVersion": {
       "const": "1.0.0"
     },
     "platform": {
+      "enum": [
+        "ACMS-PRINTER-01",
+        "ACMS-BATCHER-01",
+        "ACMS-CARRIER-01",
+        "ACMS-CRAWLER-M2",
+        "ACMS-RAIL-ARM-01"
+      ]
+    },
+    "equipmentId": {
       "enum": [
         "ACMS-PRINTER-01",
         "ACMS-BATCHER-01",
@@ -45,15 +51,6 @@
         "carrier01",
         "crawler-m2",
         "rail-arm01"
-      ]
-    },
-    "equipmentId": {
-      "enum": [
-        "ACMS-PRINTER-01",
-        "ACMS-BATCHER-01",
-        "ACMS-CARRIER-01",
-        "ACMS-CRAWLER-M2",
-        "ACMS-RAIL-ARM-01"
       ]
     },
     "analysisId": {
@@ -88,11 +85,7 @@
     },
     "syntheticNotice": {
       "type": "string",
-      "minLength": 1,
-      "pattern": "\\S"
-    },
-    "unitSystem": {
-      "const": "SI"
+      "minLength": 1
     },
     "traceIds": {
       "type": "array",
@@ -100,8 +93,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "minLength": 1,
-        "pattern": "\\S"
+        "minLength": 1
       }
     },
     "inputs": {
@@ -122,8 +114,171 @@
           "$ref": "#/$defs/inputs_rail_arm01"
         }
       ]
+    },
+    "spdxLicenseIdentifier": {
+      "const": "CERN-OHL-S-2.0"
+    },
+    "unitSystem": {
+      "const": "SI"
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "machineKey": {
+            "const": "printer01"
+          }
+        },
+        "required": [
+          "machineKey"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platform": {
+            "const": "ACMS-PRINTER-01"
+          },
+          "equipmentId": {
+            "const": "ACMS-PRINTER-01"
+          },
+          "analysisId": {
+            "const": "AN-APR-001A"
+          },
+          "analysisType": {
+            "const": "PORTAL_3D_PRINTER_GANTRY_DEFLECTION_WIND_AND_EXTRUSION_SCREEN"
+          },
+          "inputs": {
+            "$ref": "#/$defs/inputs_printer01"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "machineKey": {
+            "const": "batcher01"
+          }
+        },
+        "required": [
+          "machineKey"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platform": {
+            "const": "ACMS-BATCHER-01"
+          },
+          "equipmentId": {
+            "const": "ACMS-BATCHER-01"
+          },
+          "analysisId": {
+            "const": "AN-ABT-001A"
+          },
+          "analysisType": {
+            "const": "EDGE_BATCHER_SILO_BUCKLING_MIXER_AND_MORTAR_PUMP_SCREEN"
+          },
+          "inputs": {
+            "$ref": "#/$defs/inputs_batcher01"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "machineKey": {
+            "const": "carrier01"
+          }
+        },
+        "required": [
+          "machineKey"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platform": {
+            "const": "ACMS-CARRIER-01"
+          },
+          "equipmentId": {
+            "const": "ACMS-CARRIER-01"
+          },
+          "analysisId": {
+            "const": "AN-ACR-001A"
+          },
+          "analysisType": {
+            "const": "AUTONOMOUS_FLATBED_CARRIER_AXLE_SPINE_GRADE_AND_LOCK_SCREEN"
+          },
+          "inputs": {
+            "$ref": "#/$defs/inputs_carrier01"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "machineKey": {
+            "const": "crawler-m2"
+          }
+        },
+        "required": [
+          "machineKey"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platform": {
+            "const": "ACMS-CRAWLER-M2"
+          },
+          "equipmentId": {
+            "const": "ACMS-CRAWLER-M2"
+          },
+          "analysisId": {
+            "const": "AN-AM2-001A"
+          },
+          "analysisType": {
+            "const": "RESIDENT_GALLERY_CRAWLER_PINCH_CORNER_STABILITY_AND_DOCK_SCREEN"
+          },
+          "inputs": {
+            "$ref": "#/$defs/inputs_crawler_m2"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "machineKey": {
+            "const": "rail-arm01"
+          }
+        },
+        "required": [
+          "machineKey"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platform": {
+            "const": "ACMS-RAIL-ARM-01"
+          },
+          "equipmentId": {
+            "const": "ACMS-RAIL-ARM-01"
+          },
+          "analysisId": {
+            "const": "AN-ARA-001A"
+          },
+          "analysisType": {
+            "const": "GALLERY_OVERHEAD_RAIL_ARM_BENDING_ANCHOR_AND_CEILING_STACK_SCREEN"
+          },
+          "inputs": {
+            "$ref": "#/$defs/inputs_rail_arm01"
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "provenance": {
       "type": "object",
@@ -162,28 +317,6 @@
         }
       }
     },
-    "quantity": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "value",
-        "unit",
-        "provenance"
-      ],
-      "properties": {
-        "value": {
-          "type": "number"
-        },
-        "unit": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
-        },
-        "provenance": {
-          "$ref": "#/$defs/provenance"
-        }
-      }
-    },
     "inputs_printer01": {
       "type": "object",
       "additionalProperties": false,
@@ -211,37 +344,235 @@
           ],
           "properties": {
             "railSpan_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railOuterHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railOuterWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railWallThickness_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "yieldStrength_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "elasticModulus_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "movingBridgeAndHeadMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "totalGantryMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "baseWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "repeatabilityBudget_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -261,31 +592,194 @@
           ],
           "properties": {
             "maxTravelSpeed_mps": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "targetAccel_mps2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "guideFrictionCoeff": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "chainDriveCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "chainRatedWorkingLoad_N": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "N"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "windGustSpeed_mps": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "airDensity_kg_m3": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg/m^3"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "exposedWindArea_m2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dragCoefficient": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -303,25 +797,152 @@
           ],
           "properties": {
             "wallRateTarget_m2_h": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^2/h"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "printedShellThickness_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "mortarDensity_kg_m3": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg/m^3"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "extrusionPressure_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "extruderOverallEfficiency": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "peakPowerBudget_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "auxiliaryControlsPower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         }
@@ -353,34 +974,214 @@
           ],
           "properties": {
             "binderCapacity_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "skidAndSiloTare_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "columnCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "columnOuterSize_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "columnWallThickness_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "columnClearHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "yieldStrength_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "elasticModulus_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "baseplateAreaEach_m2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "concreteBearingLimit_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -397,22 +1198,130 @@
           ],
           "properties": {
             "siloWindArea_m2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "windCentroidHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "windGustSpeed_mps": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "airDensity_kg_m3": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg/m^3"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dragCoefficient": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "skidHalfWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -433,34 +1342,215 @@
           ],
           "properties": {
             "pumpFlowTarget_m3_h": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^3/h"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "pumpDischargePressure_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "pumpOverallEfficiency": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "mixerPower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "augerAndControlsPower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "connectedLoadBudget_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "deliveryHoseId_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "deliveryHoseLength_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "mortarPlasticViscosity_Pa_s": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa*s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "mortarYieldStress_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         }
@@ -493,37 +1583,236 @@
           ],
           "properties": {
             "payloadMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "chassisTareMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "axleCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "cgOffsetRatio": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 0.45
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "deckSpan_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "spineOuterHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "spineOuterWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "spineWallThickness_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "spineCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "yieldStrength_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "elasticModulus_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -545,37 +1834,239 @@
           ],
           "properties": {
             "maxTravelSpeed_mps": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "maxSiteGradeFraction": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 0.5
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "rollingResistanceCoeff": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 0.5
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "drivetrainEfficiency": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "totalTractionMotorPower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "brakingDecel_mps2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "protectiveResponseTime_s": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "batteryEnergy_J": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "J"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "usableBatteryFraction": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "averageCyclePower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "cycleDuration_s": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -592,22 +2083,130 @@
           ],
           "properties": {
             "levelingCylinderCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "levelingCylinderBore_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "twistLockCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "twistLockShearAreaEach_m2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "twistLockAllowableShear_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "lateralRestraintAccel_g": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         }
@@ -635,22 +2234,130 @@
           ],
           "properties": {
             "length_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "width_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "height_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "pinchWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "markedCorridorWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "acc006TurnRadius_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -667,22 +2374,130 @@
           ],
           "properties": {
             "dd02BaseMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dd06BaseMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dd06ArmPayload_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dd02ClimberPayload_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "armReachFromFrontAxle_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "baseCgBehindFrontAxle_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -701,28 +2516,173 @@
           ],
           "properties": {
             "maxGallerySpeed_mps": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "sf0BrakeDecel_mps2": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m/s^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "sf0ResponseTime_s": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dockVoltage_V": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "V"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "dockCurrent_A": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "A"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "chargeEfficiency": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1.0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "shiftDuration_s": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "averageShiftPower_W": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         }
@@ -754,34 +2714,214 @@
           ],
           "properties": {
             "railSpan_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railOuterHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railOuterWidth_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railWallThickness_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railCount": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "yieldStrength_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "elasticModulus_Pa": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "payloadMass_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "trolleyAndArmTare_kg": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "cantileverReach_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -797,19 +2937,109 @@
           ],
           "properties": {
             "anchorPitch_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "stanchionVerticalAnchorSpan_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "m8PrintedWallPulloutCapacity_N": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "N"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "catchLineSlackDrop_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "catchLineStiffness_N_per_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "N/m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         },
@@ -824,16 +3054,88 @@
           ],
           "properties": {
             "galleryClearHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "tallCartridgeHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "railAndTrolleyStackHeight_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             },
             "bayOpeningClearance_m": {
-              "$ref": "#/$defs/quantity"
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
             }
           }
         }

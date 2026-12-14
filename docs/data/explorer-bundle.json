@@ -16,21 +16,21 @@
         "analysis_id": "AN-STR-001A",
         "candidate_status": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED",
         "case": "str001",
-        "summary": "Twin HSS 150x100x6.3 mm S355 chassis rails, twin HSS 140x80x6.3 mm boom arms, 6 mm E70 fillet welds, and 8x/side Class 10.9 M16 undercarriage bolts (WPS/torques TBD)",
+        "summary": "2x HSS 150x100x6.3 mm (Fy=355 MPa) chassis rails, 2x HSS 140x80x6.3 mm boom arms, 6 mm (Fexx=480 MPa) fillet welds, and 8x/side (Sp=830 MPa, At=157 mm^2) undercarriage bolts (WPS/torques TBD)",
         "target_design_inputs": "DI-STR-001,DI-FST-001"
       },
       {
         "analysis_id": "AN-HYD-002A",
         "candidate_status": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED",
         "case": "hyd002",
-        "summary": "14.51 cm^3/rev pump (24.3 L/min @ 21 MPa), 23/25 MPa relief, 21.45 MPa counterbalance, 4:1 burst-rated hoses, ISO 4406 18/16/13 cleanliness target (unreleased)",
+        "summary": "14.51 cm^3/rev pump (24.3 L/min @ 21 MPa), 23/25 MPa relief, 21.45 MPa counterbalance, 4.00:1 working / 4.48:1 relief burst hoses (meets >=4:1), ISO 4406 18/16/13 cleanliness target (unreleased)",
         "target_design_inputs": "DI-HYD-002,DI-HYD-003"
       },
       {
         "analysis_id": "AN-THM-001A",
         "candidate_status": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED",
         "case": "thm001",
-        "summary": "-20 to +40 degC ambient envelope; 6.40 kW continuous rejection (0.471 m^3/s air, 274 W fan); 1500 W LFP preheat with 0 degC charge lockout (unreleased)",
+        "summary": "-20 to +40 degC ambient envelope; 6.40 kW continuous rejection (0.706 m^3/s air, 411 W fan); 1500 W LFP preheat with 0 degC charge lockout (unreleased)",
         "target_design_inputs": "DI-THM-001"
       }
     ],
@@ -177,6 +177,7 @@
         "equipment_id": "ACMS-PRINTER-01",
         "hardware_package_dir": "hardware/acms-printer01",
         "headline_metric": "X-rail midspan deflection 3.16 mm vs +/-3.0 mm budget; wind SF 13.92",
+        "screen_budget_exceeded": true,
         "surfaced_contradictions": []
       },
       {
@@ -185,7 +186,8 @@
         "concept_scad_path": "hardware/acms-batcher01/cad/acms_batcher01_concept.scad",
         "equipment_id": "ACMS-BATCHER-01",
         "hardware_package_dir": "hardware/acms-batcher01",
-        "headline_metric": "Filled gross 36.5 t; col Euler SF 70.7; empty wind SF 10.23; load 48.6 kW",
+        "headline_metric": "Filled gross 36.5 t; col Euler SF 237.1; empty wind SF 10.23; load 48.6 kW",
+        "screen_budget_exceeded": true,
         "surfaced_contradictions": []
       },
       {
@@ -195,6 +197,7 @@
         "equipment_id": "ACMS-CARRIER-01",
         "hardware_package_dir": "hardware/acms-carrier01",
         "headline_metric": "Gross 13.2 t; spine util 0.19; uphill 59.5 kW; twist-lock SF 10.32",
+        "screen_budget_exceeded": false,
         "surfaced_contradictions": []
       },
       {
@@ -204,6 +207,7 @@
         "equipment_id": "ACMS-CRAWLER-M2",
         "hardware_package_dir": "hardware/acms-crawler-m2",
         "headline_metric": "Diag 1.3038 m (+46.2 mm pinch; -210.7 mm orthogonal corner CLASH); tip SF 2.55 (80kg/20kg)",
+        "screen_budget_exceeded": true,
         "surfaced_contradictions": [
           "ENG-C03",
           "ENG-C07"
@@ -216,6 +220,7 @@
         "equipment_id": "ACMS-RAIL-ARM-01",
         "hardware_package_dir": "hardware/acms-rail-arm01",
         "headline_metric": "Rail util 0.02; M8 anchor tension 1926 N (SF 1.30); ceiling stack margin -345 mm (CLASH ENG-C04)",
+        "screen_budget_exceeded": true,
         "surfaced_contradictions": [
           "ENG-C04",
           "ACC-014"

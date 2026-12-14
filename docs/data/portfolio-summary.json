@@ -48,19 +48,19 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "94dc41486bc02434cfcf66040b3fbe659f273384644559a281c072f99ea8b37f",
-      "size_bytes": 1018103
+      "sha256": "9e56024e51143d029225f343e1838fc1e2c3478af7b1e7569326ca3e10622834",
+      "size_bytes": 1018366
     },
     "docs/index.html": {
-      "sha256": "af1b255c2bdcef1e2eb3cb823b4d73afbad6d2df18ad25ee6c6e4f3c63c1241b",
-      "size_bytes": 837315
+      "sha256": "6b04dd5f3bc26abd1551358a653245c578b18674c369a353da64bddfd51b70ff",
+      "size_bytes": 839363
     },
     "examples/analysis/synthetic-mpg001.json": {
       "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "a3e83ab0688bfa298bc76283bd9f1fad60aa78340fdcc782bf0c0f6d31206866",
+      "sha256": "ca0bea5a6b4cc8da755ced1634c3bbb81ebd62933910e9f4ea53b615fb057085",
       "size_bytes": 37083
     },
     "examples/settlement-001/contribution.json": {

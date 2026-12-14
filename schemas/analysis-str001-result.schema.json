@@ -474,7 +474,7 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "minimum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -708,7 +708,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -754,22 +755,16 @@
       ],
       "properties": {
         "gravity_mps2": {
-          "type": "number"
+          "const": 9.80665
         },
         "coordinateConvention": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "const": "hss_beam_euler_bernoulli_si_m_pa_n"
         },
         "wpsPqrStatus": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "const": "TBD"
         },
         "fastenerTorqueStatus": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S"
+          "const": "TBD"
         }
       }
     },
@@ -990,9 +985,7 @@
               "type": "number"
             },
             "wpsPqrStatus": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
+              "const": "TBD"
             }
           }
         },
@@ -1024,9 +1017,7 @@
               "type": "number"
             },
             "fastenerTorqueStatus": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
+              "const": "TBD"
             }
           }
         },
@@ -1049,9 +1040,7 @@
               }
             },
             "candidateDesignInputStatus": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S"
+              "const": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED"
             },
             "architectureSummary": {
               "type": "string",

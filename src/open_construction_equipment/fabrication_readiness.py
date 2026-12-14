@@ -181,15 +181,29 @@ def _strip_scad_comments(text: str) -> str:
     return text
 
 
-def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | bool | list[float]:
+_SCAD_AST_MAX_DEPTH = 64
+
+
+def _eval_scad_ast(
+    node: ast.AST,
+    env: dict[str, Any],
+    label: str,
+    *,
+    depth: int = 0,
+) -> float | bool | list[float]:
+    if depth > _SCAD_AST_MAX_DEPTH:
+        raise ConfigError(f"{label}: OpenSCAD parameter expression exceeds maximum AST depth ({_SCAD_AST_MAX_DEPTH})")
     if isinstance(node, ast.Expression):
-        return _eval_scad_ast(node.body, env, label)
+        return _eval_scad_ast(node.body, env, label, depth=depth + 1)
     if isinstance(node, ast.Constant):
         if isinstance(node.value, bool):
             return node.value
         if not isinstance(node.value, (int, float)):
             raise ConfigError(f"{label}: unsupported non-numeric constant in OpenSCAD parameters")
-        value = float(node.value)
+        try:
+            value = float(node.value)
+        except OverflowError as exc:
+            raise ConfigError(f"{label}: numeric overflow in OpenSCAD parameters") from exc
         if not math.isfinite(value):
             raise ConfigError(f"{label}: non-finite constant in OpenSCAD parameters")
         return value
@@ -204,13 +218,13 @@ def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | bo
     if isinstance(node, ast.List):
         items: list[float] = []
         for elem in node.elts:
-            evaluated = _eval_scad_ast(elem, env, label)
+            evaluated = _eval_scad_ast(elem, env, label, depth=depth + 1)
             if isinstance(evaluated, (list, bool)):
                 raise ConfigError(f"{label}: nested lists or booleans in lists are unsupported in OpenSCAD parameters")
             items.append(evaluated)
         return items
     if isinstance(node, ast.UnaryOp):
-        operand = _eval_scad_ast(node.operand, env, label)
+        operand = _eval_scad_ast(node.operand, env, label, depth=depth + 1)
         if isinstance(operand, (list, bool)):
             raise ConfigError(f"{label}: unary operator on list or boolean is unsupported")
         if isinstance(node.op, ast.UAdd):
@@ -219,8 +233,8 @@ def _eval_scad_ast(node: ast.AST, env: dict[str, Any], label: str) -> float | bo
             return -operand
         raise ConfigError(f"{label}: unsupported unary operator")
     if isinstance(node, ast.BinOp):
-        left = _eval_scad_ast(node.left, env, label)
-        right = _eval_scad_ast(node.right, env, label)
+        left = _eval_scad_ast(node.left, env, label, depth=depth + 1)
+        right = _eval_scad_ast(node.right, env, label, depth=depth + 1)
         if isinstance(left, (list, bool)) or isinstance(right, (list, bool)):
             raise ConfigError(f"{label}: arithmetic on lists or booleans is unsupported")
         if isinstance(node.op, ast.Add):
@@ -254,7 +268,7 @@ def _parse_scad_parameters(text: str, label: str) -> dict[str, float | bool | li
         name, expr_src = match.group(1), match.group(2).strip()
         try:
             tree = ast.parse(expr_src, mode="eval")
-        except SyntaxError as exc:
+        except (SyntaxError, RecursionError, ValueError) as exc:
             raise ConfigError(f"{label}: cannot parse parameter {name}: {exc}") from exc
         env[name] = _eval_scad_ast(tree, env, f"{label}:{name}")
     return env
@@ -272,8 +286,13 @@ def _audit_scad_asset(
     required_param_markers: tuple[str, ...],
     required_scalars: tuple[str, ...],
 ) -> tuple[str, int, str, int, dict[str, float | list[float]]]:
-    concept_text, concept_sha, concept_size = _read_text_and_pin(root / concept_rel, concept_rel)
-    params_text, params_sha, params_size = _read_text_and_pin(root / params_rel, params_rel)
+    from .acms_io import resolve_confined_file
+
+    concept_path = resolve_confined_file(root, concept_rel, missing_ok=False)
+    params_path = resolve_confined_file(root, params_rel, missing_ok=False)
+    assert concept_path is not None and params_path is not None
+    concept_text, concept_sha, concept_size = _read_text_and_pin(concept_path, concept_rel)
+    params_text, params_sha, params_size = _read_text_and_pin(params_path, params_rel)
 
     if not _delimiters_balanced(concept_text):
         raise ConfigError(f"unbalanced OpenSCAD delimiters in {concept_rel}")

@@ -15,8 +15,8 @@ All inputs in [`examples/analysis/synthetic-thm001.json`](../../../examples/anal
 
 ## Governing equations
 
-1. Steady-state subsystem cooler conductances and total cooling airflow at $T_{\text{amb,max}}$:
-   $$UA_i = \frac{Q_i}{T_{\max,i} - T_{\text{amb,max}}}, \qquad \dot{m}_{\text{air}} = \frac{\sum Q_i}{c_p \Delta T_{\text{air}}}, \qquad P_{\text{fan,elec}} = \frac{(\dot{m}_{\text{air}}/\rho_{\text{air}}) \Delta P_{\text{fan}}}{\eta_{\text{fan}}}.$$
+1. Steady-state subsystem cooler conductances using exact log-mean temperature difference (LMTD) against cooling air rising by $\Delta T_{\text{air}} < \min_i(T_{\max,i} - T_{\text{amb,max}})$ and total cooling airflow at $T_{\text{amb,max}}$:
+   $$\Delta T_{\text{lm},i} = \frac{\Delta T_{\text{air}}}{\ln\!\left(\frac{T_{\max,i} - T_{\text{amb,max}}}{T_{\max,i} - T_{\text{amb,max}} - \Delta T_{\text{air}}}\right)}, \qquad UA_i = \frac{Q_i}{\Delta T_{\text{lm},i}}, \qquad \dot{m}_{\text{air}} = \frac{\sum Q_i}{c_p \Delta T_{\text{air}}}, \qquad P_{\text{fan,elec}} = \frac{(\dot{m}_{\text{air}}/\rho_{\text{air}}) \Delta P_{\text{fan}}}{\eta_{\text{fan}}}.$$
 2. Peak burst adiabatic battery excursion above continuous ceiling:
    $$T_{\text{peak}} = T_{\text{bat,cont}} + \frac{(Q_{\text{bat,peak}} - Q_{\text{bat,cont}}) t_{\text{burst}}}{C_{\text{th,pack}}}.$$
 3. Cold-soak pre-charge warmup (lower bound, zero ambient loss):
@@ -24,10 +24,10 @@ All inputs in [`examples/analysis/synthetic-thm001.json`](../../../examples/anal
 
 ## Worked synthetic example
 
-With $-20\ ^\circ\mathrm{C}$ to $+40\ ^\circ\mathrm{C}$ ambient envelope, continuous heat loads $1200\ \mathrm{W}$ (battery) $+ 2400\ \mathrm{W}$ (traction drives) $+ 2800\ \mathrm{W}$ (hydraulics) $= 6400\ \mathrm{W}$, ceilings $50 / 65 / 75\ ^\circ\mathrm{C}$, $\Delta T_{\text{air}} = 12\ \mathrm{K}$, $\Delta P_{\text{fan}} = 320\ \mathrm{Pa}$, $\eta_{\text{fan}} = 0.55$, $C_{\text{th,pack}} = 240\ \mathrm{kJ/K}$, and $1500\ \mathrm{W}$ preheat pad:
+With $-20\ ^\circ\mathrm{C}$ to $+40\ ^\circ\mathrm{C}$ ambient envelope, continuous heat loads $1200\ \mathrm{W}$ (battery) $+ 2400\ \mathrm{W}$ (traction drives) $+ 2800\ \mathrm{W}$ (hydraulics) $= 6400\ \mathrm{W}$, ceilings $50 / 65 / 75\ ^\circ\mathrm{C}$, $\Delta T_{\text{air}} = 8\ \mathrm{K}$ (exit air $48\ ^\circ\mathrm{C} < 50\ ^\circ\mathrm{C}$ cell ceiling), $\Delta P_{\text{fan}} = 320\ \mathrm{Pa}$, $\eta_{\text{fan}} = 0.55$, $C_{\text{th,pack}} = 240\ \mathrm{kJ/K}$, and $1500\ \mathrm{W}$ preheat pad:
 
-- Required cooler conductances: $UA_{\text{bat}} = 120.0\ \mathrm{W/K}$, $UA_{\text{drv}} = 96.0\ \mathrm{W/K}$, $UA_{\text{oil}} = 80.0\ \mathrm{W/K}$.
-- Cooling air flow: $0.531\ \mathrm{kg/s}$ ($0.471\ \mathrm{m}^3/\mathrm{s}$); fan electrical parasitic draw $= 274.0\ \mathrm{W}$.
+- Required LMTD cooler conductances: $UA_{\text{bat}} = 241.4\ \mathrm{W/K}$, $UA_{\text{drv}} = 115.7\ \mathrm{W/K}$, $UA_{\text{oil}} = 90.8\ \mathrm{W/K}$.
+- Cooling air flow: $0.796\ \mathrm{kg/s}$ ($0.706\ \mathrm{m}^3/\mathrm{s}$); fan electrical parasitic draw $= 410.9\ \mathrm{W}$.
 - 5-min peak burst ($4286\ \mathrm{W}$ battery Joule loss): $\Delta T_{\text{burst}} = 3.86\ \mathrm{K} \rightarrow 53.86\ ^\circ\mathrm{C}$ ($+1.14\ \mathrm{K}$ margin below $55\ ^\circ\mathrm{C}$ derate).
 - Cold-soak preheat ($-20 \rightarrow +5\ ^\circ\mathrm{C}$): $6.0\ \mathrm{MJ}$ over $4000\ \mathrm{s}$ ($66.7\ \mathrm{min}$), with charge inhibited below $0\ ^\circ\mathrm{C}$.
 

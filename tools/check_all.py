@@ -343,8 +343,11 @@ def main() -> int:
     if (validation_doc.get("explorerArtifactsChecked") != 1
             or validation_doc.get("portfolioSummaryChecked") != 1
             or validation_doc.get("acmsCorpusChecked") != 1
-            or validation_doc.get("acmsStudiosChecked") != 3):
-        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus, or all 3 ACMS studios")
+            or validation_doc.get("acmsStudiosChecked") != 3
+            or validation_doc.get("ctl01TbdSizingChecked") != 4
+            or validation_doc.get("acmsHardwareAnalysesChecked") != 5
+            or validation_doc.get("acmsHardwarePackagesChecked") != 5):
+        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, or Tier A ACMS hardware packages")
     acms_check_doc = json.loads(acms_check_stdout)
     if not acms_check_doc.get("ok") or acms_check_doc.get("gates_signed") != 0:
         raise RuntimeError(f"acms-check failed or unexpected signed gate count: {acms_check_doc}")
@@ -359,7 +362,9 @@ def main() -> int:
             or not acms_eng_doc.get("pillar_3", {}).get("all_scenarios_passed")
             or not acms_eng_doc.get("mpg01_summary", {}).get("available")
             or acms_eng_doc.get("mpg01_summary", {}).get("missing_files") != []
-            or not acms_eng_doc.get("catalog_summary", {}).get("available")):
+            or not acms_eng_doc.get("catalog_summary", {}).get("available")
+            or len(acms_eng_doc.get("ctl01_tbd_sizing", [])) != 4
+            or len(acms_eng_doc.get("tier_a_hardware_packages", [])) != 5):
         raise RuntimeError("acms-engineering --check --json failed invariant checks")
     acms_work_doc = json.loads(acms_work_stdout)
     if (acms_work_doc.get("status") != "DOES NOT SERVE"
@@ -377,6 +382,7 @@ def main() -> int:
             or sup_v5.get("covered_part_count") != sup_v5.get("shared_part_count")
             or sup_v5.get("unknown_tool_ids") != []
             or sup_v5.get("unknown_part_ids") != []
+            or len(sup_v5.get("tier_a_hardware_packages", [])) != 5
             or not sup_v5.get("safety_py_present")
             or not sup_v5.get("command_gate_hpp_present")):
         raise RuntimeError("acms-supply --check --json failed invariant checks")
@@ -1253,20 +1259,27 @@ process.stdout.write(JSON.stringify({
         ("analysis-hyd002", "AN-HYD-002A"),
         ("analysis-thm001", "AN-THM-001A"),
     ):
-        tbd_doc = json.loads(dual_results[tbd_label][0])
-        if (tbd_doc["analysisId"] != expected_id
+        tbd_raw = dual_results[tbd_label][0].decode("utf-8")
+        tbd_doc = json.loads(tbd_raw)
+        if (not tbd_raw.isascii()
+                or tbd_doc["analysisId"] != expected_id
                 or tbd_doc["acceptanceStatus"] != "NOT_ASSESSED"
                 or tbd_doc["reviewStatus"] != "UNREVIEWED"
                 or tbd_doc["physicalValidationPerformed"] is not False):
-            raise RuntimeError(f"{tbd_label} epistemic invariants failed")
-    hw_suite = json.loads(dual_results["acms-hardware"][0])
-    if (hw_suite["machineCount"] != 5
+            raise RuntimeError(f"{tbd_label} epistemic or ASCII invariants failed")
+    hw_raw = dual_results["acms-hardware"][0].decode("utf-8")
+    hw_suite = json.loads(hw_raw)
+    if (not hw_raw.isascii()
+            or hw_suite.get("schemaVersion") != "1.0.0"
+            or hw_suite["machineCount"] != 5
             or hw_suite["acceptanceStatus"] != "NOT_ASSESSED"
             or hw_suite["reviewStatus"] != "UNREVIEWED"
             or hw_suite["physicalValidationPerformed"] is not False
+            or "ENG-C03" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
             or "ENG-C07" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
-            or "ENG-C04" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]):
-        raise RuntimeError("acms-hardware suite epistemic or contradiction invariants failed")
+            or "ENG-C04" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]
+            or "ACC-014" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]):
+        raise RuntimeError("acms-hardware suite epistemic, ASCII, or contradiction invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"

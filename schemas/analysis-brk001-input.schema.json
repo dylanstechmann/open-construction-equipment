@@ -161,7 +161,7 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "minimum": 0
                 },
                 "unit": {
                   "const": "m/s"
@@ -182,7 +182,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "minimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -256,7 +257,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -292,7 +294,7 @@
               "properties": {
                 "value": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 2
                 },
                 "unit": {
                   "const": "1"
@@ -355,7 +357,7 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "minimum": 0
                 },
                 "unit": {
                   "const": "s"

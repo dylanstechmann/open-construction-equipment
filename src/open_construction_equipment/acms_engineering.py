@@ -30,6 +30,7 @@ from .acms_corpus import (
 from .acms_hardware import (
     ACMS_HARDWARE_PACKAGES,
     calculate_acms_hardware_analysis,
+    has_screen_budget_exceedance,
     load_acms_hardware_input,
 )
 from .acms_io import (
@@ -44,6 +45,7 @@ from .acms_io import (
 from .acms_pinch_coordination import run_pillar3_analysis
 from .acms_safety_gate import run_pillar2_analysis
 from .bom import summarize_bom
+from .config import load_json
 from .ctl01_tbd_sizing import CTL01_TBD_CASE_SPECS, run_ctl01_tbd_sizing_case
 from .equipment_catalog import (
     CATALOG_DATABASE_REL,
@@ -233,15 +235,23 @@ def _load_tier_a_hardware_packages(root: Path) -> list[dict[str, object]]:
             continue
         assert in_path is not None and di_path is not None and icd_path is not None
         assert bom_path is not None and hz_path is not None and sr_path is not None and lc_path is not None
-        di_raw = json.loads(di_path.read_text(encoding="utf-8"))
-        params = list(di_raw.get("parameters", []))
+        di_raw = load_json(di_path)
+        if not isinstance(di_raw, dict):
+            raise ConfigError(f"{spec.design_inputs_rel} must be a JSON object")
+        raw_params = di_raw.get("parameters", [])
+        if not isinstance(raw_params, list) or any(not isinstance(item, dict) for item in raw_params):
+            raise ConfigError(f"{spec.design_inputs_rel} parameters must be a list of objects")
+        params = list(raw_params)
         tbd_count = sum(1 for item in params if item.get("status") == "TBD")
         ic_text = icd_path.read_text(encoding="utf-8")
         if_count = len(set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text)))
 
         def _csv_count(path: Path) -> int:
-            with path.open(newline="", encoding="utf-8") as fh:
-                return sum(1 for _ in csv.DictReader(fh, strict=True))
+            try:
+                with path.open(newline="", encoding="utf-8") as fh:
+                    return sum(1 for _ in csv.DictReader(fh, strict=True))
+            except csv.Error as exc:
+                raise ConfigError(f"malformed CSV {path}: {exc}") from exc
 
         bom_sum = summarize_bom(bom_path)
         an = calculate_acms_hardware_analysis(
@@ -262,6 +272,7 @@ def _load_tier_a_hardware_packages(root: Path) -> list[dict[str, object]]:
             "analysis_id": spec.analysis_id,
             "headline_metric": str(an["results"]["headlineMetric"]),
             "surfaced_contradictions": list(an["surfacedContradictions"]),
+            "screen_budget_exceeded": has_screen_budget_exceedance(an),
         })
     return rows
 
@@ -819,8 +830,9 @@ footer a { color: var(--slate); }
   }
   body { background: #fff; color: #000; font-size: 10pt; }
   .wrap { max-width: none; padding: 0; }
-  .table-wrapper { max-block-size: none; overflow: visible; border: 1px solid #888; }
+  .table-wrapper { max-block-size: none; overflow: visible; container-type: normal; border: 1px solid #888; }
   thead { position: static; }
+  thead th, tbody th { white-space: normal; }
   thead th:first-child, tbody th { position: static; }
   details.data-details { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
@@ -1900,11 +1912,12 @@ def render_engineering_html(
     tier_a_pkg_rows_html: list[str] = []
     for pkg in bundle.get("tier_a_hardware_packages", []):
         contras = pkg.get("surfaced_contradictions") or []
-        contra_html = (
-            f'<span class="pill pill-fail">{_esc(", ".join(contras))}</span>'
-            if contras
-            else '<span class="pill pill-ok">None surfaced</span>'
-        )
+        if contras:
+            contra_html = f'<span class="pill pill-fail">{_esc(", ".join(contras))}</span>'
+        elif pkg.get("screen_budget_exceeded"):
+            contra_html = '<span class="pill pill-warn">Screen budget exceeded (R0)</span>'
+        else:
+            contra_html = '<span class="pill pill-info">No gallery clash (R0 unreviewed)</span>'
         tier_a_pkg_rows_html.append(
             "<tr>"
             f'<th scope="row">{_esc(pkg["equipment_id"])}</th>'
@@ -2314,10 +2327,13 @@ def render_engineering_html(
 
       <h3>1.6 OCE-CTL-01 Analytical TBD Sizing Screens &amp; 5 Tier A ACMS Hardware Packages</h3>
       <p>
-        All <code>10</code> physical-release rows in <code>hardware/ctl01/design-inputs.json</code> remain <code>TBD</code>
+        All <code>{_esc(di["status_counts"].get("TBD", 0))}</code> physical-release rows in <code>hardware/ctl01/design-inputs.json</code> remain <code>TBD</code>
         per Phase 0 governance; the four deterministic SI sizing screens below (<code>oce analyze --case brk001|str001|hyd002|thm001</code>)
-        close the analytical gap with <code>AGENT_AUTHORED_UNREVIEWED</code> candidates, while all five Tier A ACMS concept machines now have
-        complete 12-file <code>hardware/acms-*/</code> packages, parametric OpenSCAD CAD, and <code>oce acms-hardware</code> SI analyzers.
+        provide <code>AGENT_AUTHORED_UNREVIEWED</code> analytical candidates for 6 of those rows
+        (<code>DI-BRK-001</code>, <code>DI-STR-001</code>, <code>DI-FST-001</code> [grades only; WPS/torques TBD],
+        <code>DI-HYD-002</code>, <code>DI-HYD-003</code>, <code>DI-THM-001</code>), while
+        <code>DI-STR-002</code>, <code>DI-ENV-001</code>, <code>DI-MFG-001</code>, and <code>DI-SRV-001</code> remain standards/test-gated.
+        All five Tier A ACMS concept machines have complete 12-file <code>hardware/acms-*/</code> packages, parametric OpenSCAD CAD, and <code>oce acms-hardware</code> SI analyzers.
       </p>
       <div tabindex="0" role="region" aria-labelledby="cap-ctl01-tbd-sizing" class="table-wrapper">
         <table>
@@ -2655,7 +2671,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{p3['all_scenarios_passed']} ({t10_passed}/{p3['scenario_count']} scenarios); "
                 f"M2 exact diagonal={p3['geometry']['m2_exact_diagonal_m']:.4f} m"
             )
-    except (ConfigError, CorpusError, OSError, ValueError) as exc:
+    except (ConfigError, CorpusError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     return 0

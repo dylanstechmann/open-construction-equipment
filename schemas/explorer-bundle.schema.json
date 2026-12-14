@@ -1415,7 +1415,8 @@
               "bom_item_count",
               "analysis_id",
               "headline_metric",
-              "surfaced_contradictions"
+              "surfaced_contradictions",
+              "screen_budget_exceeded"
             ],
             "properties": {
               "equipment_id": {
@@ -1442,6 +1443,9 @@
                 "items": {
                   "$ref": "#/$defs/nonEmptyString"
                 }
+              },
+              "screen_budget_exceeded": {
+                "type": "boolean"
               }
             }
           }

@@ -200,11 +200,11 @@
     },
     "coolingPackage": {
       "coolingAirDeltaT_K": {
-        "value": 12.0,
+        "value": 8.0,
         "unit": "K",
         "provenance": {
           "sourceType": "SYNTHETIC_AGENT_AUTHORED",
-          "statement": "Hypothetical cooling-pack air temperature rise across heat-exchanger stack; not owner-supplied.",
+          "statement": "Hypothetical cooling-pack air temperature rise across heat-exchanger stack (strictly below 10 K battery approach so exit air stays below 50 degC cell ceiling); not owner-supplied.",
           "cadDerived": false,
           "ownerSupplied": false,
           "traceIds": [

@@ -72,7 +72,7 @@ PYTHONPATH=src python3 -m open_construction_equipment acms-supply
 PYTHONPATH=src python3 -m open_construction_equipment acms-supply --check
 ```
 
-Open [docs/acms-workcell.html](../../docs/acms-workcell.html), [docs/acms-engineering.html](../../docs/acms-engineering.html), or [docs/acms-supply-equipment.html](../../docs/acms-supply-equipment.html) directly in a browser, or serve the `docs/` directory over HTTP. All `acms-*` commands are source-checkout-only and fail closed with exit `2` in installed wheels.
+Open [docs/acms-workcell.html](../../docs/acms-workcell.html), [docs/acms-engineering.html](../../docs/acms-engineering.html), or [docs/acms-supply-equipment.html](../../docs/acms-supply-equipment.html) directly in a browser, or serve the `docs/` directory over HTTP. The four corpus/studio commands (`acms-check`, `acms-engineering`, `acms-workcell`, `acms-supply`) are source-checkout-only and fail closed with exit `2` in installed wheels, whereas `oce acms-hardware` is wheel-runnable against bundled Tier A synthetic SI inputs.
 
 [architecture-v1.md](system/architecture-v1.md) is the current integrated reference. [architecture-v0.md](system/architecture-v0.md) is superseded history. All nine deep dives are historical originals with paired goal checks whose verdict is `INTEGRATED WITH UNRESOLVED DRIFT`; the eight unresolved rows are registered `open-unaccepted`. Every review finding is dispositioned only in [review-resolution.md](system/review-resolution.md). The final return-to-goal test is [FINAL.md](goal-checks/FINAL.md).
 

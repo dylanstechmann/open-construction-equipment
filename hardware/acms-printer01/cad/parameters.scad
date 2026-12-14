@@ -27,8 +27,8 @@ bridge_travel_mm = 3800;           // Preview longitudinal X-bridge stroke cente
 
 z_mast_height_mm = 2400;           // Vertical Z-printhead mast structural height (mm)
 z_mast_width_mm = 260;             // Vertical Z-printhead mast cross-section width (mm)
-z_mast_stroke_mm = 1100;           // Preview vertical Z-mast travel stroke (mm)
-z_mast_min_bottom_mm = 650;        // Lowest Z-mast structural bottom elevation above slab (mm)
+z_mast_stroke_mm = 600;            // Preview vertical Z-mast travel stroke (home top = 4000 mm)
+z_mast_min_bottom_mm = 1000;       // Lowest Z-mast structural bottom elevation above slab (mm)
 nozzle_diameter_mm = 60;           // Conceptual concrete bead extrusion nozzle diameter (mm)
 extruder_height_mm = 340;          // Rotary concrete extruder housing height below Z-mast (mm)
 nozzle_height_mm = 180;            // Tapered printhead nozzle length below extruder (mm)

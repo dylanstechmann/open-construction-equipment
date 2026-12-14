@@ -138,7 +138,7 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, r"0 projects/acms01/"):
                 smoke.check_wheel_archive(poisoned_acms, ROOT)
 
-    def test_simulated_wheel_package_runs_all_32_commands_and_fails_closed_on_fab_readiness(self):
+    def test_simulated_wheel_package_runs_all_33_commands_and_fails_closed_on_fab_readiness(self):
         smoke = _load_wheel_smoke()
         with tempfile.TemporaryDirectory(prefix="oce-sim-wheel-") as directory:
             base = Path(directory)
@@ -176,6 +176,7 @@ class PackagingTests(unittest.TestCase):
                     ["analyze", "--case", "hyd002", "--json"],
                     ["analyze", "--case", "thm001", "--json"],
                     ["acms-hardware", "--machine", "all", "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/mpg01/bom/mpg01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-printer01/bom/acms-printer01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-batcher01/bom/acms-batcher01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-carrier01/bom/acms-carrier01-bom.csv"), "--json"],
@@ -222,6 +223,30 @@ class PackagingTests(unittest.TestCase):
                         payload = json.loads(stdout.getvalue())
                         if args == ["powertrain", "--json"]:
                             smoke._check_powertrain_closures(payload)
+                        if args[:2] == ["analyze", "--case"] and args[2] in {"brk001", "str001", "hyd002", "thm001"}:
+                            self.assertEqual(payload["acceptanceStatus"], "NOT_ASSESSED")
+                            self.assertEqual(payload["reviewStatus"], "UNREVIEWED")
+                            self.assertIs(payload["physicalValidationPerformed"], False)
+                        if args == ["acms-hardware", "--machine", "all", "--json"]:
+                            self.assertEqual(payload["schemaVersion"], "1.0.0")
+                            self.assertEqual(payload["machineCount"], 5)
+                            self.assertEqual(payload["acceptanceStatus"], "NOT_ASSESSED")
+                            self.assertEqual(payload["reviewStatus"], "UNREVIEWED")
+                            self.assertIs(payload["physicalValidationPerformed"], False)
+                        if args[0] == "bom":
+                            self.assertGreaterEqual(payload["itemCount"], 11)
+                            self.assertTrue(payload.get("platform"))
+                            if "--bom" in args:
+                                bom_name = Path(args[2]).name
+                                expected_plat = {
+                                    "mpg01-bom.csv": "OCE-MPG-01",
+                                    "acms-printer01-bom.csv": "ACMS-PRINTER-01",
+                                    "acms-batcher01-bom.csv": "ACMS-BATCHER-01",
+                                    "acms-carrier01-bom.csv": "ACMS-CARRIER-01",
+                                    "acms-crawler-m2-bom.csv": "ACMS-CRAWLER-M2",
+                                    "acms-rail-arm01-bom.csv": "ACMS-RAIL-ARM-01",
+                                }[bom_name]
+                                self.assertEqual(payload["platform"], expected_plat)
                 for source_only_args in (
                     ["fab-readiness", "--json"],
                     ["fab-readiness", "--check"],

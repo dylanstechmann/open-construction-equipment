@@ -321,6 +321,7 @@ def _build_acms01_summary(
             "analysis_id": str(hw["analysis_id"]),
             "headline_metric": str(hw["headline_metric"]),
             "surfaced_contradictions": list(hw["surfaced_contradictions"]),
+            "screen_budget_exceeded": bool(hw.get("screen_budget_exceeded", False)),
         }
         for hw in v5.get("tier_a_hardware_packages", [])
     ]
@@ -404,7 +405,11 @@ def _build_acms01_summary(
 
 
 def _repo_metadata(root: Path) -> dict[str, Any]:
-    with (root / "pyproject.toml").open("rb") as handle:
+    from .acms_io import resolve_confined_file
+
+    pyproject_path = resolve_confined_file(root, "pyproject.toml", missing_ok=False)
+    assert pyproject_path is not None
+    with pyproject_path.open("rb") as handle:
         project = tomllib.load(handle)
     deps = project.get("project", {}).get("dependencies", [])
     version = str(project.get("project", {}).get("version", "0.5.0"))
@@ -416,7 +421,7 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
             for matched in root.glob(pattern):
                 if matched.is_file() and matched.suffix.lower() == ".scad":
                     scad_in_wheel += 1
-    tracked_scad = (
+    tracked_scad_candidates = (
         sorted((root / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
         + [
@@ -427,10 +432,16 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
         + sorted((root / "projects/acms01/cad").glob("*.scad"))
     )
+    tracked_scad = [
+        resolve_confined_file(root, p.relative_to(root).as_posix(), missing_ok=False)
+        for p in tracked_scad_candidates
+    ]
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
     strict_schemas = 0
     for sp in schema_files:
-        doc = load_json(sp)
+        confined_sp = resolve_confined_file(root, sp.relative_to(root).as_posix(), missing_ok=False)
+        assert confined_sp is not None
+        doc = load_json(confined_sp)
         if doc.get("additionalProperties") is False:
             strict_schemas += 1
     return {
@@ -1280,6 +1291,9 @@ def _showroom_css() -> str:
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow-wrap: normal;
+    }
+    .table-wrap td.mono {
+      overflow-wrap: anywhere;
     }
     thead th {
       position: sticky;
@@ -4649,6 +4663,8 @@ def _print_and_studio_css() -> str:
       .shell { max-width: none; }
       .panel-inner { border: 1px solid #888; }
       .table-wrap { max-block-size: none; overflow: visible; }
+      .table-wrap th, .table-wrap td { overflow-wrap: anywhere; }
+      #content-acms tbody th.mono { white-space: normal; }
       thead th { position: static; }
       a { color: inherit; text-decoration: none; }
       .acms-studio-link {
@@ -4740,9 +4756,12 @@ def _acms_tab_js() -> str:
 
         if (acms.tier_a_hardware_packages && acms.tier_a_hardware_packages.length) {
           root.appendChild(makeTable(
-            "Tier A ACMS 12-File Hardware Packages & Parametric OpenSCAD CAD",
-            ["Equipment ID", "Package Dir", "OpenSCAD CAD", "BOM Items", "Analysis ID", "SI Readout", "Clashes"],
+            "Live 12-File Tier A ACMS Hardware Packages under hardware/acms-*/ (R0 Concept-Only OpenSCAD CAD + UNREVIEWED SI Screens)",
+            ["Equipment ID", "Package Dir", "OpenSCAD CAD", "BOM Items", "Analysis ID", "SI Readout", "Screen / Clashes"],
             acms.tier_a_hardware_packages.map(function (p) {
+              var clashLabel = (p.surfaced_contradictions && p.surfaced_contradictions.length)
+                ? p.surfaced_contradictions.join(", ")
+                : (p.screen_budget_exceeded ? "Budget exceeded (R0)" : "No gallery clash (R0)");
               return [
                 { mono: true, text: p.equipment_id },
                 { mono: true, text: p.hardware_package_dir },
@@ -4750,7 +4769,7 @@ def _acms_tab_js() -> str:
                 { mono: true, text: String(p.bom_item_count) },
                 { mono: true, text: p.analysis_id },
                 p.headline_metric,
-                { mono: true, text: (p.surfaced_contradictions && p.surfaced_contradictions.length) ? p.surfaced_contradictions.join(", ") : "None" }
+                { mono: true, text: clashLabel }
               ];
             })
           ));
@@ -4758,14 +4777,14 @@ def _acms_tab_js() -> str:
 
         if (acms.ctl01_tbd_sizing_analyses && acms.ctl01_tbd_sizing_analyses.length) {
           root.appendChild(makeTable(
-            "OCE-CTL-01 Analytical TBD Sizing Screens (Physical Release Remains TBD)",
-            ["Analysis ID", "Case", "Target DI", "Status", "Proposed Unreviewed Candidate"],
+            "OCE-CTL-01 Analytical TBD Sizing Screens (6 of 10 TBD Rows Screened; Physical Release Remains TBD)",
+            ["Analysis ID", "Case", "Target DI", "Release Status", "Proposed Unreviewed Candidate"],
             acms.ctl01_tbd_sizing_analyses.map(function (t) {
               return [
                 { mono: true, text: t.analysis_id },
                 { mono: true, text: t.case },
-                { mono: true, text: t.target_design_inputs },
-                { mono: true, text: t.candidate_status },
+                { mono: true, text: String(t.target_design_inputs || "").split(",").join(", ") },
+                { mono: true, text: "TBD (UNRELEASED)" },
                 t.summary
               ];
             })
@@ -5209,7 +5228,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview &amp; Readiness</button>
         <button type="button" role="tab" id="tab-showroom" aria-controls="panel-showroom" aria-selected="false" tabindex="-1">3D Showroom</button>
         <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">Equipment &amp; Parts DB</button>
-        <button type="button" role="tab" id="tab-analyses" aria-controls="panel-analyses" aria-selected="false" tabindex="-1">OCE-CTL-01 Analyses (5)</button>
+        <button type="button" role="tab" id="tab-analyses" aria-controls="panel-analyses" aria-selected="false" tabindex="-1">OCE-CTL-01 Analyses (9)</button>
         <button type="button" role="tab" id="tab-physics-powertrain" aria-controls="panel-physics-powertrain" aria-selected="false" tabindex="-1">Physics &amp; Powertrain</button>
         <button type="button" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false" tabindex="-1">Economics &amp; Break-Even</button>
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
@@ -5471,9 +5490,15 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         root.appendChild(el("h2", {{ textContent: "Repository Status & Concept Readiness Overview" }}));
         root.appendChild(el("p", {{ textContent: BUNDLE.notice }}));
         var inv = BUNDLE.repository_invariants;
+        var tbdCount = (BUNDLE.acms01_summary && BUNDLE.acms01_summary.ctl01_tbd_sizing_analyses)
+          ? BUNDLE.acms01_summary.ctl01_tbd_sizing_analyses.length : 0;
+        var acmsHwCount = (BUNDLE.acms01_summary && BUNDLE.acms01_summary.tier_a_hardware_packages)
+          ? BUNDLE.acms01_summary.tier_a_hardware_packages.length : 0;
+        var ctlTotal = BUNDLE.analyses.length + tbdCount;
+        var totalAnalyses = ctlTotal + 1 + acmsHwCount;
         var kpis = [
           ["Concept Readiness Cap", BUNDLE.readiness.highest_concept_readiness_level + " (R0/R1 only)"],
-          ["Synthetic Analyses", String(BUNDLE.analyses.length + 1) + " UNREVIEWED (5 CTL + MPG)"],
+          ["Synthetic Analyses", String(totalAnalyses) + " UNREVIEWED (" + ctlTotal + " CTL + 1 MPG + " + acmsHwCount + " ACMS)"],
           ["Lifecycle Gates (G0-G7)", "0 / " + BUNDLE.readiness.lifecycle_gates.length + " met"],
           ["BUNKER-01 Gates (BG)", "0 / " + BUNDLE.bunker.human_gates.length + " resolved"],
           ["Runtime Dependencies", String(inv.runtime_dependencies_count) + " (pure stdlib)"],
@@ -5523,7 +5548,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         var root = document.getElementById("content-analyses");
         root.appendChild(el("h2", {{ textContent: "OCE-CTL-01 Synthetic Concept Analyses (All UNREVIEWED / NOT_ASSESSED)" }}));
         root.appendChild(makeTable(
-          "Summary of all five deterministic SI engineering calculations",
+          "Summary of five baseline OCE-CTL-01 deterministic SI engineering calculations",
           ["Analysis ID", "CLI --case", "Title", "Acceptance", "Review", "Trace IDs", "Input SHA-256 (prefix)"],
           BUNDLE.analyses.map(function (a) {{
             return [
@@ -5537,6 +5562,21 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             ];
           }})
         ));
+        if (BUNDLE.acms01_summary && BUNDLE.acms01_summary.ctl01_tbd_sizing_analyses && BUNDLE.acms01_summary.ctl01_tbd_sizing_analyses.length) {{
+          root.appendChild(makeTable(
+            "Four OCE-CTL-01 analytical TBD sizing screens (6 of 10 TBD design-input rows screened; physical release remains TBD)",
+            ["Analysis ID", "CLI --case", "Target DI", "Release Status", "Proposed Unreviewed Candidate"],
+            BUNDLE.acms01_summary.ctl01_tbd_sizing_analyses.map(function (t) {{
+              return [
+                {{ mono: true, text: t.analysis_id }},
+                {{ mono: true, text: t.case }},
+                {{ mono: true, text: String(t.target_design_inputs || "").split(",").join(", ") }},
+                {{ mono: true, text: "TBD (UNRELEASED)" }},
+                t.summary
+              ];
+            }})
+          ));
+        }}
         var cards = el("div", {{ className: "cards-grid" }});
         BUNDLE.analyses.forEach(function (a) {{
           var metricList = el("ul");

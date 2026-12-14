@@ -1682,13 +1682,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 sys.stdout.write(canonical_readiness_json(report))
             else:
                 assets = report["assets"]
+                asset_summary = ", ".join(
+                    f"{aid}={assets[aid]['readiness_level']}"
+                    for aid in assets
+                )
                 print(
-                    f"Fabrication readiness ({report['status']}): "
-                    f"ctl01_concept={assets['ctl01_concept']['readiness_level']}, "
-                    f"bunker01_concept={assets['bunker01_concept']['readiness_level']}, "
-                    f"mpg01_concept={assets['mpg01_concept']['readiness_level']}, "
-                    f"cad_scene_obj={assets['cad_scene_obj']['readiness_level']}, "
-                    f"showroom_obj={assets['showroom_obj']['readiness_level']}; "
+                    f"Fabrication readiness ({report['status']}, {len(assets)} assets): "
+                    f"{asset_summary}; "
                     f"G0-G7 not_met; {report['bunker_human_gates']['human_gates_total']} BG gates UNRESOLVED"
                 )
                 if checked_path is not None:
@@ -2377,6 +2377,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .acms_hardware import (
                 ACMS_PACKAGES_BY_KEY,
                 acms_hardware_result_json,
+                build_acms_hardware_suite_envelope,
                 calculate_acms_hardware_analysis,
                 load_acms_hardware_input,
                 run_all_acms_hardware_analyses,
@@ -2386,15 +2387,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if args.input is not None:
                     raise ConfigError("--input cannot be combined with --machine all; select one machine key")
                 all_results = run_all_acms_hardware_analyses(data_root)
-                envelope = {
-                    "schema": "open-construction-equipment/acms-hardware-suite/1",
-                    "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
-                    "acceptanceStatus": "NOT_ASSESSED",
-                    "reviewStatus": "UNREVIEWED",
-                    "physicalValidationPerformed": False,
-                    "machineCount": len(all_results),
-                    "machines": all_results,
-                }
+                envelope = build_acms_hardware_suite_envelope(all_results)
                 out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/acms-hardware"
                 payload = acms_hardware_result_json(envelope)
                 result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
@@ -2579,57 +2572,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if out_path is not None:
                         print(f"Wrote: {out_path}")
                     print(f"CONCEPT ONLY ({verdict}) - zero external CDNs, zero physical validation.")
-            return 0
-        if args.command == "acms-hardware":
-            from .acms_hardware import (
-                ACMS_PACKAGES_BY_KEY,
-                acms_hardware_result_json,
-                calculate_acms_hardware_analysis,
-                load_acms_hardware_input,
-                run_all_acms_hardware_analyses,
-            )
-
-            if args.machine == "all":
-                if args.input is not None:
-                    raise ConfigError("--input cannot be combined with --machine all; select one machine key")
-                all_results = run_all_acms_hardware_analyses(data_root)
-                envelope = {
-                    "schema": "open-construction-equipment/acms-hardware-suite/1",
-                    "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
-                    "acceptanceStatus": "NOT_ASSESSED",
-                    "reviewStatus": "UNREVIEWED",
-                    "physicalValidationPerformed": False,
-                    "machineCount": len(all_results),
-                    "machines": all_results,
-                }
-                out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/acms-hardware"
-                payload = acms_hardware_result_json(envelope)
-                result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
-                if args.json:
-                    sys.stdout.write(payload)
-                else:
-                    print(f"ACMS Tier A hardware suite ({len(all_results)} machines, CONCEPT ONLY / UNREVIEWED):")
-                    for key, doc in all_results.items():
-                        flags = ",".join(doc["surfacedContradictions"]) if doc["surfacedContradictions"] else "none"
-                        print(f"  {doc['analysisId']} ({doc['equipmentId']}): {doc['results']['headlineMetric']} [contradictions: {flags}]")
-                    print(f"Result: {result_path}")
-                    print("UNREVIEWED synthetic SI screens only; acceptance NOT_ASSESSED; no physical validation.")
-                return 0
-            spec = ACMS_PACKAGES_BY_KEY[args.machine]
-            input_path = args.input if args.input is not None else data_root / spec.input_rel
-            out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / spec.default_output_dir
-            model = load_acms_hardware_input(input_path, expected_machine=args.machine)
-            result = calculate_acms_hardware_analysis(model)
-            payload = acms_hardware_result_json(result)
-            result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
-            if args.json:
-                sys.stdout.write(payload)
-            else:
-                flags = ",".join(result["surfacedContradictions"]) if result["surfacedContradictions"] else "none"
-                print(f"Analysis {result['analysisId']} ({result['equipmentId']}): {result['results']['headlineMetric']}")
-                print(f"Surfaced ACMS contradictions: {flags}")
-                print(f"Result: {result_path}")
-                print("UNREVIEWED synthetic SI screen only; acceptance NOT_ASSESSED; no physical validation.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

@@ -104,11 +104,11 @@
         }
       },
       "columnClearHeight_m": {
-        "value": 2.6,
+        "value": 1.42,
         "unit": "m",
         "provenance": {
           "sourceType": "SYNTHETIC_AGENT_AUTHORED",
-          "statement": "Concept unbraced silo column height; not owner-supplied.",
+          "statement": "Concept unbraced silo column clear height aligned with silo_col_h = 1420 mm in hardware/acms-batcher01/cad/parameters.scad; not owner-supplied.",
           "cadDerived": false,
           "ownerSupplied": false,
           "traceIds": [

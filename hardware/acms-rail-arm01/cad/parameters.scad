@@ -12,11 +12,11 @@ baseplate_size_mm = 210;       // Floor anchor baseplate footprint width (mm)
 baseplate_thick_mm = 20;       // Floor anchor baseplate thickness (mm)
 anchor_pitch_mm = 1000;        // ACC-014 M8 wall anchor longitudinal pitch along back wall (DI-ARA-ANC-P001)
 anchor_plate_w_mm = 180;       // M8 wall-anchor plate longitudinal width (mm)
-anchor_plate_h_mm = 240;       // M8 wall-anchor plate vertical height (mm; 200 mm bolt spacing)
+anchor_plate_h_mm = 320;       // M8 wall-anchor plate vertical height (mm; 280 mm vertical bolt spacing matching synthetic-acms-rail-arm01.json)
 
 rail_beam_h_mm = 140;          // Twin overhead longitudinal HSS rail beam depth (mm)
 rail_beam_w_mm = 90;           // Twin overhead longitudinal HSS rail beam width (mm)
-uhmwpe_strip_h_mm = 20;        // Sacrificial UHMWPE overhead linear wear strip thickness (mm)
+uhmwpe_strip_h_mm = 20;        // Recessed sacrificial UHMWPE wear strip thickness (flush in rail/trolley stack = 320 mm)
 
 trolley_length_mm = 800;       // Translating twin-beam overhead trolley longitudinal length (mm)
 trolley_travel_mm = 1200;      // Preview trolley longitudinal travel stroke along overhead rails (mm)

@@ -13,7 +13,8 @@ stanchion_x_half = overall_length_mm / 2 - baseplate_size_mm / 2;
 stanchion_y_half = overall_width_mm / 2 - baseplate_size_mm / 2;
 wall_y = overall_width_mm / 2;
 rail_y_half = stanchion_y_half;
-trolley_top_z = rail_z0 - uhmwpe_strip_h_mm;
+// Recessed UHMWPE wear strip sits flush inside the rail/trolley interface so structural stack = rail_beam_h_mm (140) + trolley_frame_h_mm (180) = 320 mm (exact ENG-C04 parity).
+trolley_top_z = rail_z0;
 trolley_bot_z = trolley_top_z - trolley_frame_h_mm;
 
 module wall_anchor_plate(ax, az) {
@@ -22,22 +23,22 @@ module wall_anchor_plate(ax, az) {
     color("SlateGray")
         translate([ax - anchor_plate_w_mm / 2, wall_y - plate_t, az - anchor_plate_h_mm / 2])
             cube([anchor_plate_w_mm, plate_t, anchor_plate_h_mm]);
-    // Four M8 anchor bolt heads at 120 mm horizontal x 200 mm vertical bolt pattern.
+    // Four M8 anchor bolt heads at 120 mm horizontal x 280 mm vertical bolt pattern (matches synthetic-acms-rail-arm01.json).
     color("Goldenrod") {
         for (bx = [-60, 60]) {
-            for (bz = [-100, 100]) {
+            for (bz = [-140, 140]) {
                 translate([ax + bx, wall_y - plate_t - 18, az + bz])
                     rotate([-90, 0, 0])
-                        cylinder(d = 22, h = 18);
+                        cylinder(d = 22, h = 20);
             }
         }
     }
-    // Standoff bracket tying back-wall anchor plate cleanly to rear overhead rail / stanchion face.
+    // Standoff bracket tying back-wall anchor plate cleanly to rear overhead rail / stanchion face (clear of inner keeper lugs).
     standoff_y = wall_y - plate_t - (rail_y_half + rail_beam_w_mm / 2);
     if (standoff_y > 0) {
         color("DimGray")
-            translate([ax - 45, rail_y_half + rail_beam_w_mm / 2, az - 55])
-                cube([90, standoff_y + 2, 110]);
+            translate([ax - 45, rail_y_half + rail_beam_w_mm / 2 - 4, az - 55])
+                cube([90, standoff_y + 8, 110]);
     }
 }
 
@@ -79,18 +80,18 @@ module overhead_rails_and_guides() {
         color("SteelBlue")
             translate([-overall_length_mm / 2, ry - rail_beam_w_mm / 2, rail_z0])
                 cube([overall_length_mm, rail_beam_w_mm, rail_beam_h_mm]);
-        // Sacrificial UHMWPE linear wear guide strips beneath both overhead rail beams.
+        // Sacrificial UHMWPE linear wear guide strips recessed flush at the rail/trolley plane.
         color("DarkOrange")
-            translate([-overall_length_mm / 2 + stanchion_size_mm, ry - 36, trolley_top_z])
+            translate([-overall_length_mm / 2 + stanchion_size_mm, ry - 36, rail_z0 - uhmwpe_strip_h_mm / 2])
                 cube([overall_length_mm - 2 * stanchion_size_mm, 72, uhmwpe_strip_h_mm]);
     }
 
-    // End and intermediate top cross tie-beams spanning cleanly between inner rail faces.
+    // End and intermediate top cross tie-beams flush with rail upper web (z >= rail_z0 + 40, strictly above all translating trolley parts).
     tie_clear_y = 2 * rail_y_half - rail_beam_w_mm;
     color("SteelBlue") {
         for (tx = [-stanchion_x_half, -anchor_pitch_mm / 2, anchor_pitch_mm / 2, stanchion_x_half]) {
-            translate([tx - 55, -tie_clear_y / 2, rail_z0 + 20])
-                cube([110, tie_clear_y, rail_beam_h_mm - 20]);
+            translate([tx - 55, -tie_clear_y / 2 - 4, rail_z0 + 40])
+                cube([110, tie_clear_y + 8, rail_beam_h_mm - 40]);
         }
     }
 
@@ -108,19 +109,19 @@ module overhead_rails_and_guides() {
                 cube([60, 160, 36]);
     }
 
-    // Overhead ANSI-80 linear drive chain channel along rear rail inner face.
+    // Overhead ANSI-80 linear drive chain channel along rear rail lower inner web (below tie-beam z = rail_z0 + 40).
     color("DimGray")
-        translate([-stanchion_x_half + 70, rail_y_half - rail_beam_w_mm / 2 - 42, rail_z0 + 35])
-            cube([2 * stanchion_x_half - 140, 42, 65]);
+        translate([-stanchion_x_half + 70, rail_y_half - rail_beam_w_mm / 2 - 42, rail_z0 - 25])
+            cube([2 * stanchion_x_half - 140, 44, 60]);
 
-    // Passive overhead steel catch-line drop-arrest rail & anchor lugs (DD06 s4.8).
+    // Passive overhead steel catch-line drop-arrest rail & anchor lugs routed below tie-beam underside (z = rail_z0 - 10).
     color("DarkRed") {
-        translate([-stanchion_x_half + 60, rail_y_half - rail_beam_w_mm / 2 - 76, rail_z0 + 100])
+        translate([-stanchion_x_half + 60, rail_y_half - rail_beam_w_mm / 2 - 76, rail_z0 - 10])
             rotate([0, 90, 0])
                 cylinder(d = 18, h = 2 * stanchion_x_half - 120);
         for (sx = [-1, 1]) {
-            translate([sx * (stanchion_x_half - 60) - 24, rail_y_half - rail_beam_w_mm / 2 - 96, rail_z0 + 70])
-                cube([48, 56, 60]);
+            translate([sx * (stanchion_x_half - 60) - 24, rail_y_half - rail_beam_w_mm / 2 - 96, rail_z0 - 38])
+                cube([48, 56, 56]);
         }
     }
 }
@@ -135,11 +136,12 @@ module translating_trolley_and_service_arm() {
         color("DeepSkyBlue")
             translate([tx + sx * end_truck_x_off - 55, -end_truck_w / 2, trolley_bot_z])
                 cube([110, end_truck_w, trolley_frame_h_mm]);
-        // Anti-derailment keeper lugs hooking around overhead rail flanges.
+        // Anti-derailment keeper lugs hooking around the INNER rail flanges (strictly clear of rear +Y wall-anchor standoffs and upper tie-beams).
         color("Crimson") {
             for (sy = [-1, 1]) {
-                translate([tx + sx * end_truck_x_off - 35, sy * rail_y_half + sy * (rail_beam_w_mm / 2 + 2) - 10, rail_z0 - 20])
-                    cube([70, 20, 75]);
+                lug_y = sy * (rail_y_half - rail_beam_w_mm / 2 - 12) - 10;
+                translate([tx + sx * end_truck_x_off - 35, lug_y, rail_z0 - 40])
+                    cube([70, 20, 72]);
             }
         }
     }
@@ -150,27 +152,27 @@ module translating_trolley_and_service_arm() {
         }
     }
 
-    // ANSI-80 drive sprocket housing and 2.2 kW geared electric trolley travel motor.
+    // ANSI-80 drive sprocket housing and 2.2 kW geared electric trolley travel motor (strictly below z = rail_z0 + 35 tie-beam clearance).
     color("DarkOrange")
-        translate([tx - end_truck_x_off - 15, rail_y_half - rail_beam_w_mm / 2 - 60, trolley_top_z - 55])
+        translate([tx - end_truck_x_off - 15, rail_y_half - rail_beam_w_mm / 2 - 60, trolley_top_z - 90])
             cube([130, 68, 120]);
     color("ForestGreen")
         translate([tx - end_truck_x_off - 20, rail_y_half - 180, trolley_bot_z - 125])
             rotate([90, 0, 0])
                 cylinder(d = 175, h = 230, center = true);
 
-    // Catch-line sliding arrestor shuttle and tether linking trolley to overhead steel catch-line.
+    // Catch-line sliding arrestor shuttle linking trolley to overhead steel catch-line (strictly below tie-beam underside z = rail_z0 + 40).
     color("DarkRed")
-        translate([tx - 32, rail_y_half - rail_beam_w_mm / 2 - 96, trolley_top_z])
-            cube([64, 42, rail_z0 + 115 - trolley_top_z]);
+        translate([tx - 32, rail_y_half - rail_beam_w_mm / 2 - 96, trolley_bot_z + 120])
+            cube([64, 42, rail_z0 + 20 - (trolley_bot_z + 120)]);
 
-    // Central service-arm azimuth hub and second 2.2 kW arm-drive motor atop trolley bridge.
+    // Central service-arm azimuth hub and underslung 2.2 kW arm-drive motor (strictly below z = rail_z0 tie-beam clearance).
     color("DimGray")
         translate([tx, 0, trolley_bot_z - 70])
-            cylinder(d = 290, h = trolley_frame_h_mm + 95);
+            cylinder(d = 290, h = trolley_frame_h_mm + 65);
     color("ForestGreen")
-        translate([tx + 120, 0, trolley_top_z - 25])
-            cylinder(d = 160, h = 155);
+        translate([tx + 125, 0, trolley_bot_z + 10])
+            cylinder(d = 155, h = trolley_frame_h_mm - 20);
 
     // Vertical articulated/telescoping service arm mast descending below trolley hub.
     mast_top_z = trolley_bot_z - 40;

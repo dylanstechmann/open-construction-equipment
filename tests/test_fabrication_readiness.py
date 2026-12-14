@@ -59,7 +59,7 @@ def _copy_package_resources(destination: Path) -> Path:
 
 
 class FabricationReadinessTests(unittest.TestCase):
-    def test_build_fabrication_readiness_audits_all_five_concept_assets(self):
+    def test_build_fabrication_readiness_audits_all_ten_concept_assets(self):
         report = build_fabrication_readiness(REPO_ROOT)
         self.assertEqual(report["schema"], FABRICATION_READINESS_SCHEMA)
         self.assertEqual(FABRICATION_READINESS_SCHEMA, "open-construction-equipment/fabrication-readiness/1")
@@ -233,6 +233,25 @@ class FabricationReadinessTests(unittest.TestCase):
         mutated_mpg_r1 = copy.deepcopy(baseline)
         mutated_mpg_r1["assets"]["mpg01_concept"]["readiness_level"] = "R1"
         self.assertTrue(validate_fabrication_readiness(mutated_mpg_r1, REPO_ROOT))
+
+        for acms_aid in (
+            "acms_printer01_concept",
+            "acms_batcher01_concept",
+            "acms_carrier01_concept",
+            "acms_crawler_m2_concept",
+            "acms_rail_arm01_concept",
+        ):
+            mutated_acms_r1 = copy.deepcopy(baseline)
+            mutated_acms_r1["assets"][acms_aid]["readiness_level"] = "R1"
+            self.assertTrue(validate_fabrication_readiness(mutated_acms_r1, REPO_ROOT), acms_aid)
+
+    def test_scad_parser_rejects_excessive_ast_depth_and_overflow(self):
+        deep_expr = "x = " + ("-" * 80) + "1;\n"
+        with self.assertRaises(ConfigError):
+            _parse_scad_parameters(deep_expr, "deep_test.scad")
+        huge_expr = "x = " + ("9" * 400) + ";\n"
+        with self.assertRaises(ConfigError):
+            _parse_scad_parameters(huge_expr, "overflow_test.scad")
 
     def test_scad_parser_supports_booleans_and_rejects_boolean_arithmetic(self):
         parsed = _parse_scad_parameters(

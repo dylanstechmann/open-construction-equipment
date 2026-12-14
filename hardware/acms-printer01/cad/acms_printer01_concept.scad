@@ -26,14 +26,14 @@ module corner_column_with_baseplate(cx, cy, sx) {
     }
     // Vertical HSS corner column seated atop baseplate up to X-rail underside.
     color("SlateGray")
-        translate([cx - column_size_mm / 2, cy - column_size_mm / 2, baseplate_thick_mm])
-            cube([column_size_mm, column_size_mm, column_clear_h]);
-    // Diagonal X-Z corner knee brace stiffening column-to-X-rail portal joint.
+        translate([cx - column_size_mm / 2, cy - column_size_mm / 2, baseplate_thick_mm - 2])
+            cube([column_size_mm, column_size_mm, column_clear_h + 6]);
+    // Diagonal X-Z corner knee brace stiffening column-to-X-rail portal joint (angled inward into span).
     color("SteelBlue")
-        translate([cx - sx * (column_size_mm / 2), cy, rail_bottom_z_mm - 480])
-            rotate([0, sx * 45, 0])
-                translate([-50, -55, 0])
-                    cube([100, 110, 680]);
+        translate([cx - sx * (column_size_mm / 2 - 6), cy, rail_bottom_z_mm - 480])
+            rotate([0, -sx * 45, 0])
+                translate([-48, -55, -10])
+                    cube([96, 110, 690]);
 }
 
 module portal_frame() {
@@ -50,8 +50,8 @@ module portal_frame() {
                 cube([overall_length_mm, rail_beam_w_mm, rail_beam_h_mm]);
         // Sacrificial UHMWPE linear wear guide strips atop each X-rail.
         color("DarkOrange")
-            translate([-(overall_length_mm - 320) / 2, ry - guide_strip_w_mm / 2, rail_bottom_z_mm + rail_beam_h_mm])
-                cube([overall_length_mm - 320, guide_strip_w_mm, guide_strip_h_mm]);
+            translate([-(overall_length_mm - 320) / 2, ry - guide_strip_w_mm / 2, rail_bottom_z_mm + rail_beam_h_mm - 2])
+                cube([overall_length_mm - 320, guide_strip_w_mm, guide_strip_h_mm + 2]);
         // ANSI-80 roller-chain drive housings along outer X-rail faces with end sprocket boxes.
         chain_y = ry + sy * (rail_beam_w_mm / 2 + chain_housing_w_mm / 2);
         color("DimGray")
@@ -78,15 +78,15 @@ module translating_x_bridge() {
     // Underslung end trucks wrapping X-rails with top UHMWPE guide shoes and dual 5.5 kW VFD gearmotors.
     for (sy = [-1, 1]) {
         ry = sy * col_y_half_mm;
-        // Top guide saddle riding on the UHMWPE strip.
+        // Top guide saddle riding on the UHMWPE strip (flush inside 4000 mm overall height).
         color("DeepSkyBlue")
-            translate([bridge_x - end_truck_len_mm / 2, ry - rail_beam_w_mm / 2 - 20, rail_bottom_z_mm + rail_beam_h_mm + 20])
-                cube([end_truck_len_mm, rail_beam_w_mm + 40, 50]);
+            translate([bridge_x - end_truck_len_mm / 2, ry - rail_beam_w_mm / 2 - 20, rail_bottom_z_mm + rail_beam_h_mm + 5])
+                cube([end_truck_len_mm, rail_beam_w_mm + 40, guide_strip_h_mm - 5]);
         // Inner vertical side cheek connecting top saddle down to twin bridge beams.
         cheek_y = ry - sy * (rail_beam_w_mm / 2 + 25);
         color("DodgerBlue")
             translate([bridge_x - end_truck_len_mm / 2, cheek_y - 25, bridge_beam_z - 10])
-                cube([end_truck_len_mm, 50, (rail_bottom_z_mm + rail_beam_h_mm + 20) - (bridge_beam_z - 10)]);
+                cube([end_truck_len_mm, 50, (rail_bottom_z_mm + rail_beam_h_mm + 12) - (bridge_beam_z - 10)]);
         // Outer chain-drive engagement bracket tying into the ANSI-80 drive housing.
         outer_y = ry + sy * (rail_beam_w_mm / 2 + 20);
         color("DodgerBlue")
@@ -117,36 +117,37 @@ module z_printhead_mast_assembly() {
     trolley_x_len = bridge_beam_pitch_mm + bridge_beam_w_mm + 40;
     trolley_y_w = z_mast_width_mm + 180;
     color("Gold")
-        translate([bridge_x - trolley_x_len / 2, -trolley_y_w / 2, bridge_beam_z - 110])
-            cube([trolley_x_len, trolley_y_w, bridge_beam_h_mm + 160]);
-    // 2.2 kW vertical Z-mast drive gearmotor with fail-safe holding brake cap.
+        translate([bridge_x - trolley_x_len / 2, -trolley_y_w / 2, bridge_beam_z - 150])
+            cube([trolley_x_len, trolley_y_w, bridge_beam_h_mm + 200]);
+    // 2.2 kW vertical Z-mast drive gearmotor with fail-safe holding brake cap (inside 4000 mm height).
     color("DarkOrange")
-        translate([bridge_x + 210, 0, bridge_beam_z + bridge_beam_h_mm + 50])
-            cylinder(d = 180, h = 290);
+        translate([bridge_x + 210, 0, bridge_beam_z + 120])
+            cylinder(d = 180, h = 260);
     color("Crimson")
-        translate([bridge_x + 210, 0, bridge_beam_z + bridge_beam_h_mm + 340])
-            cylinder(d = 190, h = 70);
-    // Translating vertical Z-printhead mast column with UHMWPE guide strips.
+        translate([bridge_x + 210, 0, bridge_beam_z + 376])
+            cylinder(d = 190, h = 74);
+    // Translating vertical Z-printhead mast column with symmetric outer UHMWPE guide strips.
     color("Goldenrod")
         translate([bridge_x - z_mast_width_mm / 2, -z_mast_width_mm / 2, z_mast_bottom_z])
             cube([z_mast_width_mm, z_mast_width_mm, z_mast_height_mm]);
     color("DarkOrange") {
         for (sy = [-1, 1]) {
-            translate([bridge_x - 35, sy * (z_mast_width_mm / 2), z_mast_bottom_z + 40])
+            strip_y = (sy > 0) ? (z_mast_width_mm / 2 - 2) : (-z_mast_width_mm / 2 - 16);
+            translate([bridge_x - 35, strip_y, z_mast_bottom_z + 40])
                 cube([70, 18, z_mast_height_mm - 80]);
         }
     }
     // Printhead rotary concrete extruder / auger housing suspended below Z-mast.
     color("DarkSlateGray")
         translate([bridge_x, 0, z_mast_bottom_z - extruder_height_mm])
-            cylinder(d = 220, h = extruder_height_mm);
+            cylinder(d = 220, h = extruder_height_mm + 6);
     color("OrangeRed")
         translate([bridge_x - 160, -85, z_mast_bottom_z - extruder_height_mm + 70])
             cube([120, 170, 200]);
     // Tapered concrete bead extrusion nozzle (60 mm nominal conceptual orifice).
     color("Silver")
         translate([bridge_x, 0, z_mast_bottom_z - extruder_height_mm - nozzle_height_mm])
-            cylinder(d1 = nozzle_diameter_mm, d2 = 150, h = nozzle_height_mm);
+            cylinder(d1 = nozzle_diameter_mm, d2 = 150, h = nozzle_height_mm + 6);
     // Bead-profile laser sensor pod mounted beside nozzle collar.
     color("ForestGreen")
         translate([bridge_x + 125, -55, z_mast_bottom_z - extruder_height_mm - 40])
@@ -175,20 +176,20 @@ module controls_umbilical_and_safety() {
             rotate([0, 60, 0])
                 cylinder(d = 95, h = 650);
     }
-    // Four perimeter E-stop and light-curtain corner posts grounded cleanly on corner plinths.
+    // Four perimeter E-stop and light-curtain corner posts grounded cleanly inside 6000x3000 clear of baseplates.
     for (sx = [-1, 1]) {
         for (sy = [-1, 1]) {
-            px = sx * (overall_length_mm / 2 - 60);
-            py = sy * (overall_width_mm / 2 - 60);
+            px = sx * (col_x_half_mm - baseplate_size_mm / 2 - 120);
+            py = sy * (overall_width_mm / 2 - 80);
             color("DimGray")
                 translate([px - 75, py - 75, 0])
                     cube([150, 150, 35]);
             color("Crimson")
-                translate([px - estop_post_size_mm / 2, py - estop_post_size_mm / 2, 35])
-                    cube([estop_post_size_mm, estop_post_size_mm, estop_post_h_mm - 35]);
+                translate([px - estop_post_size_mm / 2, py - estop_post_size_mm / 2, 30])
+                    cube([estop_post_size_mm, estop_post_size_mm, estop_post_h_mm - 30]);
             color("Gold")
-                translate([px, py, estop_post_h_mm])
-                    cylinder(d = 80, h = 65);
+                translate([px, py, estop_post_h_mm - 4])
+                    cylinder(d = 80, h = 69);
         }
     }
 }

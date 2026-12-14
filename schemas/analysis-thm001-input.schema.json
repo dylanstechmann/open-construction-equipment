@@ -146,7 +146,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": -60,
+                  "maximum": 60
                 },
                 "unit": {
                   "const": "degC"
@@ -166,7 +168,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": -40,
+                  "maximum": 70
                 },
                 "unit": {
                   "const": "degC"
@@ -316,7 +320,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 80
                 },
                 "unit": {
                   "const": "degC"
@@ -336,7 +342,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 85
                 },
                 "unit": {
                   "const": "degC"
@@ -356,7 +364,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 120
                 },
                 "unit": {
                   "const": "degC"
@@ -376,7 +386,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 120
                 },
                 "unit": {
                   "const": "degC"
@@ -494,7 +506,8 @@
               "properties": {
                 "value": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
                 },
                 "unit": {
                   "const": "1"
@@ -568,7 +581,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": -10,
+                  "maximum": 20
                 },
                 "unit": {
                   "const": "degC"
@@ -588,7 +603,9 @@
               ],
               "properties": {
                 "value": {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 35
                 },
                 "unit": {
                   "const": "degC"

@@ -384,8 +384,11 @@ def analysis_result_json(result: dict[str, Any]) -> str:
 def write_analysis_result(result: dict[str, Any], output_dir: str | Path) -> Path:
     """Write only the deterministic result artifact under the selected directory."""
 
+    from .acms_io import atomic_write_bytes
+
     destination = Path(output_dir)
-    destination.mkdir(parents=True, exist_ok=True)
-    path = destination / "result.json"
-    path.write_text(analysis_result_json(result), encoding="utf-8", newline="\n")
-    return path
+    return atomic_write_bytes(
+        destination / "result.json",
+        analysis_result_json(result).encode("utf-8"),
+        prefix=".oce-analysis-",
+    )

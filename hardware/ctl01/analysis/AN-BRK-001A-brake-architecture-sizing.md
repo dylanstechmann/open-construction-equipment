@@ -17,9 +17,9 @@ All inputs in [`examples/analysis/synthetic-brk001.json`](../../../examples/anal
 
 1. Downhill grade force and normal load at grade fraction $g_f$ ($\theta = \arctan(g_f)$):
    $$F_{\text{grade}} = m g \sin\theta, \qquad F_N = m g \cos\theta, \qquad F_{\text{adh,max}} = \mu F_N.$$
-2. Conservative brake-to-ground static holding force across $N$ motor-shaft brakes (gear ratio $G$, efficiency $\eta_g$, sprocket pitch radius $r_s$):
-   $$F_{\text{hold},1} = \frac{T_{\text{stat}} G \eta_g}{r_s}, \qquad \mathrm{SF}_{\text{dual}} = \frac{N F_{\text{hold},1}}{F_{\text{grade}}}, \qquad \mathrm{SF}_{\text{single-fault}} = \frac{(N-1) F_{\text{hold},1}}{F_{\text{grade}}}.$$
-3. Downhill mechanical emergency stop (regen excluded, bounded by $F_{\text{adh,max}}$):
+2. Conservative brake-to-ground static holding force across $N$ motor-shaft brakes (gear ratio $G$, efficiency $\eta_g$, sprocket pitch radius $r_s$), bounded by track-ground adhesion ($F_{\text{adh,max}}$ for all $N$ braked tracks and $\frac{N-1}{N} F_{\text{adh,max}}$ under a single-brake fault):
+   $$F_{\text{hold},1} = \frac{T_{\text{stat}} G \eta_g}{r_s}, \qquad \mathrm{SF}_{\text{dual}} = \frac{\min(N F_{\text{hold},1}, F_{\text{adh,max}})}{F_{\text{grade}}}, \qquad \mathrm{SF}_{\text{single-fault}} = \frac{\min((N-1) F_{\text{hold},1}, \frac{N-1}{N} F_{\text{adh,max}})}{F_{\text{grade}}}.$$
+3. Downhill mechanical emergency stop (regen excluded, bounded by $F_{\text{adh,max}}$ for dual braking and $\frac{N-1}{N} F_{\text{adh,max}}$ for single-brake fault):
    $$a_{\text{down}} = \frac{\min(N F_{\text{dyn},1}, F_{\text{adh,max}}) - F_{\text{grade}}}{m}, \qquad d_{\text{stop}} = v_0 t_{\text{resp}} + \frac{v_0^2}{2 a_{\text{down}}} \quad (a_{\text{down}} > 0).$$
 4. Single-stop energy and adiabatic rotor/disc thermal rise:
    $$E_{\text{stop}} = \tfrac{1}{2} m v_0^2 + F_{\text{grade}} d_{\text{brk}}, \qquad \Delta T_{\text{pad}} = \frac{E_{\text{stop}}}{C_{\text{th}}}.$$
