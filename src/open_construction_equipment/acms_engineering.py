@@ -27,6 +27,11 @@ from .acms_corpus import (
     discover_root,
     load_gates,
 )
+from .acms_hardware import (
+    ACMS_HARDWARE_PACKAGES,
+    calculate_acms_hardware_analysis,
+    load_acms_hardware_input,
+)
 from .acms_io import (
     atomic_write_bytes,
     docs_href,
@@ -38,6 +43,8 @@ from .acms_io import (
 )
 from .acms_pinch_coordination import run_pillar3_analysis
 from .acms_safety_gate import run_pillar2_analysis
+from .bom import summarize_bom
+from .ctl01_tbd_sizing import CTL01_TBD_CASE_SPECS, run_ctl01_tbd_sizing_case
 from .equipment_catalog import (
     CATALOG_DATABASE_REL,
     build_equipment_catalog_report,
@@ -212,6 +219,72 @@ def _load_catalog_summary(root: Path) -> dict[str, object]:
     }
 
 
+def _load_tier_a_hardware_packages(root: Path) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for spec in ACMS_HARDWARE_PACKAGES:
+        in_path = resolve_confined_file(root, spec.input_rel, missing_ok=True)
+        di_path = resolve_confined_file(root, spec.design_inputs_rel, missing_ok=True)
+        icd_path = resolve_confined_file(root, spec.icd_rel, missing_ok=True)
+        bom_path = resolve_confined_file(root, spec.bom_rel, missing_ok=True)
+        hz_path = resolve_confined_file(root, spec.hazard_rel, missing_ok=True)
+        sr_path = resolve_confined_file(root, spec.safety_rel, missing_ok=True)
+        lc_path = resolve_confined_file(root, spec.load_case_rel, missing_ok=True)
+        if None in (in_path, di_path, icd_path, bom_path, hz_path, sr_path, lc_path):
+            continue
+        assert in_path is not None and di_path is not None and icd_path is not None
+        assert bom_path is not None and hz_path is not None and sr_path is not None and lc_path is not None
+        di_raw = json.loads(di_path.read_text(encoding="utf-8"))
+        params = list(di_raw.get("parameters", []))
+        tbd_count = sum(1 for item in params if item.get("status") == "TBD")
+        ic_text = icd_path.read_text(encoding="utf-8")
+        if_count = len(set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text)))
+
+        def _csv_count(path: Path) -> int:
+            with path.open(newline="", encoding="utf-8") as fh:
+                return sum(1 for _ in csv.DictReader(fh, strict=True))
+
+        bom_sum = summarize_bom(bom_path)
+        an = calculate_acms_hardware_analysis(
+            load_acms_hardware_input(in_path, expected_machine=spec.machine_key)
+        )
+        rows.append({
+            "equipment_id": spec.equipment_id,
+            "machine_key": spec.machine_key,
+            "hardware_dir": spec.hardware_dir,
+            "concept_scad": spec.scad_concept_rel,
+            "bom_item_count": int(bom_sum["itemCount"]),
+            "design_input_count": len(params),
+            "tbd_input_count": tbd_count,
+            "interface_count": if_count,
+            "hazard_count": _csv_count(hz_path),
+            "safety_req_count": _csv_count(sr_path),
+            "load_case_count": _csv_count(lc_path),
+            "analysis_id": spec.analysis_id,
+            "headline_metric": str(an["results"]["headlineMetric"]),
+            "surfaced_contradictions": list(an["surfacedContradictions"]),
+        })
+    return rows
+
+
+def _load_ctl01_tbd_sizing_summary(root: Path) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for case, spec in CTL01_TBD_CASE_SPECS.items():
+        in_path = resolve_confined_file(root, spec["default_input"], missing_ok=True)
+        if in_path is None:
+            continue
+        doc = run_ctl01_tbd_sizing_case(case, in_path)
+        cand = doc["results"]["proposedUnreviewedCandidate"]
+        rows.append({
+            "case": case,
+            "analysis_id": spec["analysis_id"],
+            "target_design_inputs": spec["target_design_inputs"],
+            "candidate_status": str(cand["candidateDesignInputStatus"]),
+            "architecture_summary": str(cand["architectureSummary"]),
+            "doc_rel": spec["doc_rel"],
+        })
+    return rows
+
+
 def build_engineering_bundle(root: str | Path | None = None) -> dict[str, object]:
     """Run all three engineering pillars deterministically from the OCE repository root."""
     resolved = discover_root(root)
@@ -222,6 +295,8 @@ def build_engineering_bundle(root: str | Path | None = None) -> dict[str, object
     adr0002 = p1["adr0002_clause_alignment"]
     mpg01_summary = _load_mpg01_summary(resolved)
     catalog_summary = _load_catalog_summary(resolved)
+    ctl01_tbd_sizing = _load_ctl01_tbd_sizing_summary(resolved)
+    tier_a_hardware_packages = _load_tier_a_hardware_packages(resolved)
     return {
         "schema_version": "1.0.0",
         "project": "Open Construction Equipment <-> ACMS-01 (OCE-CTL-01)",
@@ -236,12 +311,14 @@ def build_engineering_bundle(root: str | Path | None = None) -> dict[str, object
             "value is target, assumption, TBD, arithmetic pin, or simulated. "
             "No physical measurement, build release, or gate signature exists. "
             "Checks execute directly against live hardware/ctl01/, hardware/mpg01/, "
-            "docs/decisions/ADR-0002, safety.py, and hardware/catalog/equipment-database.json. "
+            "hardware/acms-*/, docs/decisions/ADR-0002, safety.py, and hardware/catalog/equipment-database.json. "
             "Overall compliance verdict remains DOES NOT SERVE."
         ),
         "adr0002_alignment": adr0002,
         "mpg01_summary": mpg01_summary,
         "catalog_summary": catalog_summary,
+        "ctl01_tbd_sizing": ctl01_tbd_sizing,
+        "tier_a_hardware_packages": tier_a_hardware_packages,
         "pillar_1": p1,
         "pillar_2": p2,
         "pillar_3": p3,
@@ -1803,6 +1880,47 @@ def render_engineering_html(
             "</tr>"
         )
 
+    # Section 1.6: OCE-CTL-01 Analytical TBD Sizing Screens & 5 Tier A ACMS Hardware Packages
+    tbd_sizing_rows_html: list[str] = []
+    for item in bundle.get("ctl01_tbd_sizing", []):
+        tbd_sizing_rows_html.append(
+            "<tr>"
+            f'<th scope="row">{_esc(item["analysis_id"])}</th>'
+            f'<td class="mono">{_esc(item["case"])}</td>'
+            f'<td class="mono">{_esc(item["target_design_inputs"])}</td>'
+            '<td><span class="pill pill-warn">TBD (UNRELEASED)</span></td>'
+            f'<td>{_esc(item["architecture_summary"])}</td>'
+            f'<td class="mono">{_esc(item["doc_rel"])}</td>'
+            "</tr>"
+        )
+    if not tbd_sizing_rows_html:
+        tbd_sizing_rows_html.append(
+            '<tr><td colspan="6" class="mono">Optional synthetic TBD sizing inputs omitted in minimal scoped checkout.</td></tr>'
+        )
+    tier_a_pkg_rows_html: list[str] = []
+    for pkg in bundle.get("tier_a_hardware_packages", []):
+        contras = pkg.get("surfaced_contradictions") or []
+        contra_html = (
+            f'<span class="pill pill-fail">{_esc(", ".join(contras))}</span>'
+            if contras
+            else '<span class="pill pill-ok">None surfaced</span>'
+        )
+        tier_a_pkg_rows_html.append(
+            "<tr>"
+            f'<th scope="row">{_esc(pkg["equipment_id"])}</th>'
+            f'<td class="mono">{_esc(pkg["hardware_dir"])}</td>'
+            f'<td class="mono">{_esc(pkg["concept_scad"])}</td>'
+            f'<td class="mono">{_esc(pkg["bom_item_count"])} BOM / {_esc(pkg["interface_count"])} IF / {_esc(pkg["hazard_count"])} HZ / {_esc(pkg["safety_req_count"])} SR / {_esc(pkg["load_case_count"])} LC</td>'
+            f'<td class="mono">{_esc(pkg["analysis_id"])}</td>'
+            f'<td>{_esc(pkg["headline_metric"])}</td>'
+            f'<td>{contra_html}</td>'
+            "</tr>"
+        )
+    if not tier_a_pkg_rows_html:
+        tier_a_pkg_rows_html.append(
+            '<tr><td colspan="7" class="mono">Optional Tier A hardware packages omitted in minimal scoped checkout.</td></tr>'
+        )
+
     # Pillar 2: Fleet stopping table (15% @ a=3.0 m/s^2 reference)
     stop_rows_html: list[str] = []
     for prof in stopping["fleet_profiles"]:
@@ -2193,6 +2311,32 @@ def render_engineering_html(
           </table>
         </div>
       </details>
+
+      <h3>1.6 OCE-CTL-01 Analytical TBD Sizing Screens &amp; 5 Tier A ACMS Hardware Packages</h3>
+      <p>
+        All <code>10</code> physical-release rows in <code>hardware/ctl01/design-inputs.json</code> remain <code>TBD</code>
+        per Phase 0 governance; the four deterministic SI sizing screens below (<code>oce analyze --case brk001|str001|hyd002|thm001</code>)
+        close the analytical gap with <code>AGENT_AUTHORED_UNREVIEWED</code> candidates, while all five Tier A ACMS concept machines now have
+        complete 12-file <code>hardware/acms-*/</code> packages, parametric OpenSCAD CAD, and <code>oce acms-hardware</code> SI analyzers.
+      </p>
+      <div tabindex="0" role="region" aria-labelledby="cap-ctl01-tbd-sizing" class="table-wrapper">
+        <table>
+          <caption id="cap-ctl01-tbd-sizing">OCE-CTL-01 analytical TBD sizing screens (physical release rows remain TBD)</caption>
+          <thead>
+            <tr><th scope="col">Analysis ID</th><th scope="col">CLI Case</th><th scope="col">Target DI</th><th scope="col">Release Status</th><th scope="col">Proposed Unreviewed Candidate Summary</th><th scope="col">Spec Doc</th></tr>
+          </thead>
+          <tbody>{"".join(tbd_sizing_rows_html)}</tbody>
+        </table>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="cap-tier-a-hw" class="table-wrapper">
+        <table>
+          <caption id="cap-tier-a-hw">Live 12-file Tier A ACMS hardware packages under hardware/acms-*/ (R0 concept CAD + SI analyzers)</caption>
+          <thead>
+            <tr><th scope="col">Equipment ID</th><th scope="col">Package Dir</th><th scope="col">Parametric OpenSCAD</th><th scope="col">Registers</th><th scope="col">Analysis</th><th scope="col">SI Headline Readout</th><th scope="col">Surfaced Clashes</th></tr>
+          </thead>
+          <tbody>{"".join(tier_a_pkg_rows_html)}</tbody>
+        </table>
+      </div>
     </div>
   </div>
 

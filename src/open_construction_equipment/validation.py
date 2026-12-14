@@ -14,8 +14,27 @@ import re
 from typing import Any
 import xml.etree.ElementTree as ET
 
+from .acms_hardware import (
+    ACMS_HARDWARE_PACKAGES,
+    ACMS_HW_SCHEMA_INPUT,
+    ACMS_HW_SCHEMA_RESULT,
+    acms_hardware_result_json,
+    calculate_acms_hardware_analysis,
+    load_acms_hardware_input,
+)
 from .agriculture_support import agriculture_support_json, export_agriculture_support
 from .bom import read_bom
+from .ctl01_tbd_sizing import (
+    CTL01_TBD_CASE_SPECS,
+    calculate_brake_architecture_sizing,
+    calculate_chassis_structure_weld_screen,
+    calculate_cooling_package_envelope,
+    calculate_hydraulic_relief_hose_sizing,
+    load_brk001_input,
+    load_hyd002_input,
+    load_str001_input,
+    load_thm001_input,
+)
 from .bunker import (
     BunkerPlanInput, component_manifest_export, component_manifest_json, construction_energy_json,
     construction_resource_export, construction_resource_json, gate_evidence_ledger_export,
@@ -451,6 +470,11 @@ def _validate_new_schema_envelopes(
         ("analysis-lc003-input.schema.json", "examples/analysis/synthetic-lc003.json"),
         ("analysis-hyd001-input.schema.json", "examples/analysis/synthetic-hyd001.json"),
         ("analysis-elc001-input.schema.json", "examples/analysis/synthetic-elc001.json"),
+        ("analysis-brk001-input.schema.json", "examples/analysis/synthetic-brk001.json"),
+        ("analysis-str001-input.schema.json", "examples/analysis/synthetic-str001.json"),
+        ("analysis-hyd002-input.schema.json", "examples/analysis/synthetic-hyd002.json"),
+        ("analysis-thm001-input.schema.json", "examples/analysis/synthetic-thm001.json"),
+        *(("acms-hardware-analysis-input.schema.json", spec.input_rel) for spec in ACMS_HARDWARE_PACKAGES),
         ("portfolio-summary.schema.json", "docs/data/portfolio-summary.json"),
         ("equipment-database.schema.json", CATALOG_DATABASE_REL),
         ("mpg-mechanics-input.schema.json", MPG_INPUT_REL),
@@ -505,6 +529,11 @@ def _validate_new_schema_envelopes(
         ("analysis-lc003-result.schema.json", "analysis-lc003"),
         ("analysis-hyd001-result.schema.json", "analysis-hydraulic"),
         ("analysis-elc001-result.schema.json", "analysis-electrical-thermal"),
+        ("analysis-brk001-result.schema.json", "analysis-brk001"),
+        ("analysis-str001-result.schema.json", "analysis-str001"),
+        ("analysis-hyd002-result.schema.json", "analysis-hyd002"),
+        ("analysis-thm001-result.schema.json", "analysis-thm001"),
+        *(("acms-hardware-analysis-result.schema.json", f"acms-hw-{spec.machine_key}") for spec in ACMS_HARDWARE_PACKAGES),
         ("mpg-mechanics-result.schema.json", "mpg-mechanics"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
@@ -594,6 +623,116 @@ def _validate_mpg01_registers(root: Path, mpg_model: Any) -> None:
     missing_traces = set(mpg_model.trace_ids) - available
     if missing_traces:
         raise ConfigError(f"AN-MPG-001A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_traces))}")
+
+
+def _validate_ctl01_tbd_sizing_traces(root: Path, tbd_models: dict[str, Any]) -> None:
+    """Source-only check: verify AN-BRK/STR/HYD2/THM-001A traces, Markdown docs, and LC TBD statuses."""
+    available, load_cases = _available_hardware_trace_ids(root)
+    for case_name, model in tbd_models.items():
+        missing = set(model.trace_ids) - available
+        if missing:
+            raise ConfigError(f"{case_name} TBD sizing trace IDs missing from hardware/ctl01/ registers: {', '.join(sorted(missing))}")
+        doc_path = root / CTL01_TBD_CASE_SPECS[case_name]["doc_rel"]
+        if not doc_path.is_file():
+            raise ConfigError(f"{case_name} analysis Markdown spec missing: {doc_path.relative_to(root)}")
+        for lc_id in model.trace_ids:
+            if lc_id.startswith("LC-"):
+                row = load_cases.get(lc_id)
+                if row is None or row["status"] != "TBD":
+                    raise ConfigError(f"{lc_id} overall status must remain TBD")
+
+
+def _validate_acms_hardware_packages(
+    root: Path,
+    acms_models: dict[str, Any],
+    equipment_catalog_db: dict[str, Any] | None,
+) -> None:
+    """Source-only check: verify all 5 hardware/acms-*/ packages, registers, BOM coverage, and AN-*-001A traces."""
+    catalog_by_id = (
+        {entry["equipment_id"]: entry for entry in equipment_catalog_db.get("equipment", ())}
+        if equipment_catalog_db is not None
+        else {}
+    )
+    for spec in ACMS_HARDWARE_PACKAGES:
+        di = load_json(root / spec.design_inputs_rel)
+        _validate_design_inputs(di)
+        if di.get("platform") != spec.equipment_id:
+            raise ConfigError(f"{spec.design_inputs_rel} platform must be {spec.equipment_id}")
+        if di.get("evidenceRecords") != []:
+            raise ConfigError(f"{spec.design_inputs_rel} evidenceRecords must remain empty in Phase 0")
+        design_ids = {item["id"] for item in di["parameters"]}
+
+        ic_text = (root / spec.icd_rel).read_text(encoding="utf-8")
+        defined_if_ids = set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text))
+        if len(defined_if_ids) < spec.min_interfaces:
+            raise ConfigError(
+                f"{spec.icd_rel} expected at least {spec.min_interfaces} IF-{spec.code}-* definitions, found {len(defined_if_ids)}"
+            )
+
+        with (root / spec.system_breakdown_rel).open(newline="", encoding="utf-8") as handle:
+            sb_rows = list(csv.DictReader(handle, strict=True))
+        referenced_if_ids: set[str] = set()
+        for row in sb_rows:
+            if "key_interfaces" not in row:
+                raise ConfigError(f"{spec.system_breakdown_rel} missing key_interfaces column")
+            referenced_if_ids.update(re.findall(rf"IF-{spec.code}-[A-Z]+-\d{{3}}", row["key_interfaces"]))
+        if not referenced_if_ids:
+            raise ConfigError(f"{spec.system_breakdown_rel} references zero IF-{spec.code}-* IDs")
+        missing_if = referenced_if_ids - defined_if_ids
+        if missing_if:
+            raise ConfigError(f"{spec.icd_rel} missing IF-{spec.code} IDs: {', '.join(sorted(missing_if))}")
+
+        def _read_rows(rel: str) -> list[dict[str, str]]:
+            with (root / rel).open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle, strict=True))
+            if not rows:
+                raise ConfigError(f"{rel} must contain at least one row")
+            return rows
+
+        hz_rows = _read_rows(spec.hazard_rel)
+        sr_rows = _read_rows(spec.safety_rel)
+        lc_rows = _read_rows(spec.load_case_rel)
+        hz_ids = {r["hazard_id"] for r in hz_rows}
+        sr_ids = {r["requirement_id"] for r in sr_rows}
+        lc_ids = {r["load_case_id"] for r in lc_rows}
+        for row in lc_rows:
+            if row.get("status") != "TBD":
+                raise ConfigError(f"{spec.load_case_rel} {row.get('load_case_id')} status must remain TBD")
+        for hrow in hz_rows:
+            for req_id in re.findall(rf"SR-{spec.code}-\d{{3}}", hrow.get("linked_requirements", "")):
+                if req_id not in sr_ids:
+                    raise ConfigError(f"{spec.hazard_rel} {hrow['hazard_id']} references unknown requirement: {req_id}")
+        for srow in sr_rows:
+            for hz_id in re.findall(rf"HZ-{spec.code}-\d{{3}}", srow.get("linked_hazards", "")):
+                if hz_id not in hz_ids:
+                    raise ConfigError(f"{spec.safety_rel} {srow['requirement_id']} references unknown hazard: {hz_id}")
+
+        if not (root / spec.analysis_doc_rel).is_file():
+            raise ConfigError(f"missing ACMS hardware analysis spec: {spec.analysis_doc_rel}")
+        model = acms_models.get(spec.machine_key)
+        if model is None:
+            raise ConfigError(f"missing loaded ACMS hardware analysis model for {spec.machine_key}")
+        available = design_ids | defined_if_ids | hz_ids | sr_ids | lc_ids
+        missing_traces = set(model.trace_ids) - available
+        if missing_traces:
+            raise ConfigError(
+                f"{spec.analysis_id} traceIds missing from {spec.hardware_dir}/ registers: {', '.join(sorted(missing_traces))}"
+            )
+
+        bom_rows = read_bom(root / spec.bom_rel)
+        cat_entry = catalog_by_id.get(spec.equipment_id)
+        if cat_entry is not None:
+            part_usages = cat_entry.get("part_usages", ())
+            if len(bom_rows) < len(part_usages):
+                raise ConfigError(
+                    f"{spec.bom_rel} item count {len(bom_rows)} < catalog part_usages count {len(part_usages)}"
+                )
+            cat_subs = {p["subsystem"] for p in part_usages}
+            bom_subs = {r["subsystem"] for r in bom_rows}
+            if not cat_subs.issubset(bom_subs):
+                raise ConfigError(
+                    f"{spec.bom_rel} missing catalog subsystems: {', '.join(sorted(cat_subs - bom_subs))}"
+                )
 
 
 def _aabb_overlap_3d(a: tuple[float, float, float, float, float, float], b: tuple[float, float, float, float, float, float], eps: float = 1e-4) -> bool:
@@ -790,15 +929,23 @@ def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> 
     )
 
 
+_TRACKED_OPENSCAD_DIRS = (
+    "hardware/ctl01/cad",
+    "hardware/mpg01/cad",
+    *(f"{spec.hardware_dir}/cad" for spec in ACMS_HARDWARE_PACKAGES),
+    "projects/bunker01/cad",
+    "projects/acms01/cad",
+)
+
+
 def _validate_tracked_openscad(root: Path) -> None:
-    sources = (
-        sorted((root / "hardware/ctl01/cad").glob("*.scad"))
-        + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
-        + sorted((root / "projects/bunker01/cad").glob("*.scad"))
-        + sorted((root / "projects/acms01/cad").glob("*.scad"))
-    )
-    if len(sources) != 8:
-        raise ConfigError(f"expected eight tracked OpenSCAD sources, found {len(sources)}")
+    sources = [
+        path
+        for folder in _TRACKED_OPENSCAD_DIRS
+        for path in sorted((root / folder).glob("*.scad"))
+    ]
+    if len(sources) != 18:
+        raise ConfigError(f"expected 18 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -827,7 +974,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 provenance_attribution[path] = _false_owner_attribution(raw_text)
             value = parse_json_text(raw_text, path)
             parsed_json[path] = value
-            if path in (root / "hardware/ctl01/design-inputs.json", root / "hardware/mpg01/design-inputs.json"):
+            design_input_paths = {
+                root / "hardware/ctl01/design-inputs.json",
+                root / "hardware/mpg01/design-inputs.json",
+                *(root / spec.design_inputs_rel for spec in ACMS_HARDWARE_PACKAGES),
+            }
+            if path in design_input_paths:
                 _validate_design_inputs(value)
         except (ConfigError, OSError, ValueError) as exc:
             errors.append(f"{path.relative_to(root)}: {exc}")
@@ -917,6 +1069,54 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             validate_extended_analysis_source_traces(root, extended_analysis_models)
         except (ConfigError, OSError, csv.Error, KeyError) as exc:
             errors.append(f"extended analysis source traces: {exc}")
+    ctl01_tbd_models: dict[str, Any] = {}
+    ctl01_tbd_sizing_checked = 0
+    for case_key, rel_path, loader, evaluator in (
+        ("brk001", "examples/analysis/synthetic-brk001.json", load_brk001_input, calculate_brake_architecture_sizing),
+        ("str001", "examples/analysis/synthetic-str001.json", load_str001_input, calculate_chassis_structure_weld_screen),
+        ("hyd002", "examples/analysis/synthetic-hyd002.json", load_hyd002_input, calculate_hydraulic_relief_hose_sizing),
+        ("thm001", "examples/analysis/synthetic-thm001.json", load_thm001_input, calculate_cooling_package_envelope),
+    ):
+        try:
+            tbd_model = loader(root / rel_path)
+            tbd_result = evaluator(tbd_model)
+            tbd_text = analysis_result_json(tbd_result)
+            if (
+                tbd_result["acceptanceStatus"] != "NOT_ASSESSED"
+                or tbd_result["reviewStatus"] != "UNREVIEWED"
+                or tbd_result["physicalValidationPerformed"] is not False
+                or not tbd_text.isascii()
+            ):
+                raise ConfigError(f"{case_key} unreviewed/ASCII invariant failed")
+            ctl01_tbd_models[case_key] = tbd_model
+            if full_repository:
+                extended_analysis_outputs[f"analysis-{case_key}"] = tbd_result
+            ctl01_tbd_sizing_checked += 1
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"CTL-01 TBD sizing {case_key}: {exc}")
+    if full_repository and ctl01_tbd_models:
+        try:
+            _validate_ctl01_tbd_sizing_traces(root, ctl01_tbd_models)
+        except (ConfigError, OSError, csv.Error, KeyError) as exc:
+            errors.append(f"CTL-01 TBD sizing traces: {exc}")
+    acms_hw_models: dict[str, Any] = {}
+    for spec in ACMS_HARDWARE_PACKAGES:
+        try:
+            hw_model = load_acms_hardware_input(root / spec.input_rel, expected_machine=spec.machine_key)
+            hw_result = calculate_acms_hardware_analysis(hw_model)
+            hw_text = acms_hardware_result_json(hw_result)
+            if (
+                hw_result["acceptanceStatus"] != "NOT_ASSESSED"
+                or hw_result["reviewStatus"] != "UNREVIEWED"
+                or hw_result["physicalValidationPerformed"] is not False
+                or not hw_text.isascii()
+            ):
+                raise ConfigError(f"{spec.machine_key} unreviewed/ASCII invariant failed")
+            acms_hw_models[spec.machine_key] = hw_model
+            if full_repository:
+                extended_analysis_outputs[f"acms-hw-{spec.machine_key}"] = hw_result
+        except (ConfigError, OSError, ValueError, OverflowError) as exc:
+            errors.append(f"ACMS hardware analysis {spec.machine_key}: {exc}")
     bunker_model = None
     bunker_registers = None
     bunker_result = None
@@ -1529,8 +1729,14 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     portfolio_summary_checked = 0
     acms_corpus_checked = 0
     acms_studios_checked = 0
+    acms_hardware_packages_checked = 0
     expected_readiness = None
     if full_repository:
+        try:
+            _validate_acms_hardware_packages(root, acms_hw_models, equipment_catalog_db)
+            acms_hardware_packages_checked = len(ACMS_HARDWARE_PACKAGES)
+        except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
+            errors.append(f"ACMS hardware packages: {exc}")
         try:
             _validate_new_schema_envelopes(
                 root,
@@ -1643,7 +1849,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             readiness_doc = cached_json(root / "examples/fabrication-readiness/readiness.json")
             tracked_scad = sorted(
                 path.relative_to(root).as_posix()
-                for folder in ("hardware/ctl01/cad", "hardware/mpg01/cad", "projects/bunker01/cad", "projects/acms01/cad")
+                for folder in _TRACKED_OPENSCAD_DIRS
                 for path in (root / folder).glob("*.scad")
             )
             if portfolio_doc.get("tracked_openscad_source_count") != len(tracked_scad):
@@ -1665,6 +1871,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     try:
         read_bom(root / "hardware/ctl01/bom/ctl01-bom.csv")
         read_bom(root / "hardware/mpg01/bom/mpg01-bom.csv")
+        for spec in ACMS_HARDWARE_PACKAGES:
+            read_bom(root / spec.bom_rel)
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
@@ -1728,6 +1936,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "portfolioSummaryChecked": portfolio_summary_checked,
         "acmsCorpusChecked": acms_corpus_checked,
         "acmsStudiosChecked": acms_studios_checked,
+        "ctl01TbdSizingChecked": ctl01_tbd_sizing_checked,
+        "acmsHardwarePackagesChecked": acms_hardware_packages_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

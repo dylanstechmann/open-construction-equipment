@@ -85,11 +85,16 @@ def static_openscad_check() -> str:
     sources = (
         sorted((ROOT / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/mpg01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-printer01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-batcher01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-carrier01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-crawler-m2/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-rail-arm01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 8:
-        raise RuntimeError(f"expected eight tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 18:
+        raise RuntimeError(f"expected 18 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -294,6 +299,11 @@ def main() -> int:
         ),
         "mpg-analyze": ([*cli_base, "mpg-analyze", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-hyd002": ([*cli_base, "analyze", "--case", "hyd002", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "analysis-thm001": ([*cli_base, "analyze", "--case", "thm001", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-hardware": ([*cli_base, "acms-hardware", "--machine", "all", "--output-dir", "{output}", "--json"], ("result.json",)),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -1237,6 +1247,26 @@ process.stdout.write(JSON.stringify({
             or mpg_doc["results"]["hydraulicLift"]["rodEulerBucklingRatio"] <= 4.0
             or mpg_doc["results"]["hydraulicLift"]["loweringPotentialEnergy_kJ"] <= 50.0):
         raise RuntimeError("AN-MPG-001A physics or epistemic invariants failed")
+    for tbd_label, expected_id in (
+        ("analysis-brk001", "AN-BRK-001A"),
+        ("analysis-str001", "AN-STR-001A"),
+        ("analysis-hyd002", "AN-HYD-002A"),
+        ("analysis-thm001", "AN-THM-001A"),
+    ):
+        tbd_doc = json.loads(dual_results[tbd_label][0])
+        if (tbd_doc["analysisId"] != expected_id
+                or tbd_doc["acceptanceStatus"] != "NOT_ASSESSED"
+                or tbd_doc["reviewStatus"] != "UNREVIEWED"
+                or tbd_doc["physicalValidationPerformed"] is not False):
+            raise RuntimeError(f"{tbd_label} epistemic invariants failed")
+    hw_suite = json.loads(dual_results["acms-hardware"][0])
+    if (hw_suite["machineCount"] != 5
+            or hw_suite["acceptanceStatus"] != "NOT_ASSESSED"
+            or hw_suite["reviewStatus"] != "UNREVIEWED"
+            or hw_suite["physicalValidationPerformed"] is not False
+            or "ENG-C07" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
+            or "ENG-C04" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]):
+        raise RuntimeError("acms-hardware suite epistemic or contradiction invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"

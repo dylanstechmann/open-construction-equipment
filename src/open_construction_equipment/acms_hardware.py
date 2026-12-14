@@ -23,6 +23,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .acms_io import atomic_write_bytes
 from .config import ConfigError, _keys, _mapping, _string, load_json
 from .ctl01_tbd_sizing import _hss_section_properties, _product, _quotient, _sum
 from .engineering import (
@@ -960,10 +961,10 @@ def acms_hardware_result_json(result: dict[str, Any]) -> str:
 
 def write_acms_hardware_result(result: dict[str, Any], output_dir: str | Path) -> Path:
     destination = Path(output_dir)
-    destination.mkdir(parents=True, exist_ok=True)
-    path = destination / "result.json"
-    path.write_text(acms_hardware_result_json(result), encoding="ascii", newline="\n")
-    return path
+    return atomic_write_bytes(
+        destination / "result.json",
+        acms_hardware_result_json(result).encode("ascii"),
+    )
 
 
 __all__ = [

@@ -35,6 +35,11 @@ from .acms_corpus import (
     discover_root,
     load_gates,
 )
+from .acms_hardware import (
+    ACMS_HARDWARE_PACKAGES,
+    calculate_acms_hardware_analysis,
+    load_acms_hardware_input,
+)
 from .acms_io import (
     atomic_write_bytes,
     docs_href,
@@ -44,6 +49,7 @@ from .acms_io import (
     safe_inline_json,
     validate_html_out_path,
 )
+from .bom import summarize_bom
 from .bunker import FleetEntry, load_fleet_register
 from .equipment_catalog import (
     CATALOG_DATABASE_REL,
@@ -1714,7 +1720,35 @@ def _build_live_bootstrap_graph(
     }
 
 
-def _build_equipment_matrix(bootstrap: dict[str, object], bunker_fleet: list[dict[str, str]]) -> dict[str, object]:
+def _build_tier_a_hardware_summaries(root: Path) -> dict[str, dict[str, object]]:
+    out: dict[str, dict[str, object]] = {}
+    for spec in ACMS_HARDWARE_PACKAGES:
+        in_path = resolve_confined_file(root, spec.input_rel, missing_ok=True)
+        bom_path = resolve_confined_file(root, spec.bom_rel, missing_ok=True)
+        if in_path is None or bom_path is None:
+            continue
+        bom_sum = summarize_bom(bom_path)
+        an = calculate_acms_hardware_analysis(
+            load_acms_hardware_input(in_path, expected_machine=spec.machine_key)
+        )
+        out[spec.equipment_id] = {
+            "equipment_id": spec.equipment_id,
+            "machine_key": spec.machine_key,
+            "hardware_package_dir": spec.hardware_dir,
+            "concept_scad_path": spec.scad_concept_rel,
+            "bom_item_count": int(bom_sum["itemCount"]),
+            "analysis_id": spec.analysis_id,
+            "headline_metric": str(an["results"]["headlineMetric"]),
+            "surfaced_contradictions": list(an["surfacedContradictions"]),
+        }
+    return out
+
+
+def _build_equipment_matrix(
+    bootstrap: dict[str, object],
+    bunker_fleet: list[dict[str, str]],
+    tier_a_hw: dict[str, dict[str, object]],
+) -> dict[str, object]:
     """Combine 39 equipment/plant classes + 10 P-1 rigs with live catalog & BUNKER-01 overlap."""
     live_status_by_id = dict(bootstrap.get("live_equipment_status", {}))
     bf_by_id = {row["fleetId"]: row for row in bunker_fleet}
@@ -1723,6 +1757,7 @@ def _build_equipment_matrix(bootstrap: dict[str, object], bunker_fleet: list[dic
     for item in [*EQUIPMENT_MATRIX_CLASSES, *P1_VERIFICATION_RIGS]:
         cat_id = item.get("oce_catalog_id")
         group = item.get("oce_catalog_group")
+        hw_info = tier_a_hw.get(str(cat_id)) if cat_id else None
         if cat_id and str(cat_id) in live_status_by_id:
             raw_status = live_status_by_id[str(cat_id)]
             status = f"{raw_status} ({len(group)} SKUs)" if group else raw_status
@@ -1735,12 +1770,20 @@ def _build_equipment_matrix(bootstrap: dict[str, object], bunker_fleet: list[dic
             f"{bf} ({bf_by_id[bf]['availability']})" if bf in bf_by_id else bf
             for bf in item["bunker_bf"]
         ]
-        all_rows.append({
+        row_obj: dict[str, object] = {
             **item,
             "oce_catalog_status": status,
             "in_live_oce_catalog": bool(cat_id and str(cat_id) in live_status_by_id),
             "bunker_overlap_labels": bf_notes,
-        })
+        }
+        if hw_info is not None:
+            row_obj["hardware_package_dir"] = hw_info["hardware_package_dir"]
+            row_obj["concept_scad_path"] = hw_info["concept_scad_path"]
+            row_obj["bom_item_count"] = hw_info["bom_item_count"]
+            row_obj["analysis_id"] = hw_info["analysis_id"]
+            row_obj["headline_metric"] = hw_info["headline_metric"]
+            row_obj["surfaced_contradictions"] = hw_info["surfaced_contradictions"]
+        all_rows.append(row_obj)
 
     tier_counts = {
         "Tier A": sum(1 for r in EQUIPMENT_MATRIX_CLASSES if r["tier"] == "Tier A"),
@@ -1773,7 +1816,13 @@ def build_supply_equipment_bundle(
         equipment_database=equipment_database,
         equipment_catalog_report=equipment_catalog_report,
     )
-    matrix = _build_equipment_matrix(bootstrap, fleet_rows)
+    tier_a_hw = _build_tier_a_hardware_summaries(resolved)
+    bootstrap["tier_a_hardware_packages"] = [
+        tier_a_hw[s.equipment_id]
+        for s in ACMS_HARDWARE_PACKAGES
+        if s.equipment_id in tier_a_hw
+    ]
+    matrix = _build_equipment_matrix(bootstrap, fleet_rows, tier_a_hw)
     flow_matrix = _build_supply_flow_matrix()
 
     return {
@@ -3040,7 +3089,13 @@ def render_supply_equipment_html(
             f'<td><span class="pill pill-info">{_esc(r["tier"])}</span></td>'
             f'<td class="mono">{_esc(r["stage"])}</td>'
             f'<td><strong>{_esc(r["name"])}</strong><br><span class="mono">{_esc(r["spec_summary"])}</span></td>'
-            f'<td><span class="pill {st_cls}">{_esc(st)}</span></td>'
+            f'<td><span class="pill {st_cls}">{_esc(st)}</span>'
+            + (
+                f'<br><span class="mono">{_esc(r["hardware_package_dir"])} ({_esc(r["bom_item_count"])} BOM, OpenSCAD)</span>'
+                if r.get("hardware_package_dir")
+                else ""
+            )
+            + '</td>'
             f'<td class="mono">{_esc(bf_txt)}</td>'
             f'<td class="mono">{_esc(c_txt)}</td>'
             f'<td><span class="pill pill-warn">{_esc(r["epistemic_label"])}</span></td>'
@@ -3089,6 +3144,30 @@ def render_supply_equipment_html(
         "</tr>"
         for p in v5["shared_parts"]
     )
+
+    tier_a_hw_rows: list[str] = []
+    for hw in v5.get("tier_a_hardware_packages", []):
+        clashes = hw.get("surfaced_contradictions") or []
+        if clashes:
+            clash_cell = f'<span class="pill pill-crit">{_esc(", ".join(clashes))}</span>'
+        else:
+            clash_cell = '<span class="pill pill-ok">None surfaced</span>'
+        tier_a_hw_rows.append(
+            "<tr>"
+            f'<th scope="row" class="mono">{_esc(hw["equipment_id"])}</th>'
+            f'<td class="mono">{_esc(hw["hardware_package_dir"])}</td>'
+            f'<td class="mono">{_esc(hw["concept_scad_path"])}</td>'
+            f'<td class="mono">{_esc(hw["bom_item_count"])}</td>'
+            f'<td class="mono">{_esc(hw["analysis_id"])}</td>'
+            f'<td>{_esc(hw["headline_metric"])}</td>'
+            f"<td>{clash_cell}</td>"
+            "</tr>"
+        )
+    if not tier_a_hw_rows:
+        tier_a_hw_rows.append(
+            '<tr><td colspan="7" class="mono">Optional Tier A synthetic analysis inputs omitted in minimal scoped checkout.</td></tr>'
+        )
+    tier_a_hw_rows_html = "".join(tier_a_hw_rows)
 
     # Visual 6 machine envelope rows
     v6_rows_html = "".join(
@@ -3339,6 +3418,13 @@ def render_supply_equipment_html(
           <caption id="cap-parts">All {_esc(v5["shared_part_count"])} shared parts from hardware/catalog/equipment-database.json</caption>
           <thead><tr><th scope="col">Part ID</th><th scope="col">Name</th><th scope="col">Subsystem</th><th scope="col">Material</th><th scope="col">Unit Mass</th><th scope="col">ACMS Targets Bootstrapped</th></tr></thead>
           <tbody id="v5-parts-tbody">{part_rows_html}</tbody>
+        </table>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="cap-v5-hw" class="table-wrapper">
+        <table>
+          <caption id="cap-v5-hw">Committed 12-file Tier A ACMS hardware packages under hardware/acms-*/ (Parametric OpenSCAD CAD + SI screens)</caption>
+          <thead><tr><th scope="col">Equipment ID</th><th scope="col">Package Dir</th><th scope="col">OpenSCAD CAD</th><th scope="col">BOM Items</th><th scope="col">Analysis ID</th><th scope="col">SI Headline Readout</th><th scope="col">Surfaced Clashes</th></tr></thead>
+          <tbody id="v5-hw-tbody">{tier_a_hw_rows_html}</tbody>
         </table>
       </div>
     </div>

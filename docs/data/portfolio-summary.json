@@ -48,20 +48,20 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "5934d470fa005470904354e62ea6e1efcf8ddc1ec4aca9fc276c553d89bdde16",
-      "size_bytes": 1011484
+      "sha256": "94dc41486bc02434cfcf66040b3fbe659f273384644559a281c072f99ea8b37f",
+      "size_bytes": 1018103
     },
     "docs/index.html": {
-      "sha256": "f4cec81184fa8d97e75530d5d569c9852e2e2159dce13f61f66302d332fda44c",
-      "size_bytes": 830314
+      "sha256": "af1b255c2bdcef1e2eb3cb823b4d73afbad6d2df18ad25ee6c6e4f3c63c1241b",
+      "size_bytes": 837315
     },
     "examples/analysis/synthetic-mpg001.json": {
       "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "629a4db5f42166254d1bf699c5f1fde0a6566207986832000bba844480d601d6",
-      "size_bytes": 23868
+      "sha256": "a3e83ab0688bfa298bc76283bd9f1fad60aa78340fdcc782bf0c0f6d31206866",
+      "size_bytes": 37083
     },
     "examples/settlement-001/contribution.json": {
       "sha256": "12ecab632b3105eb03a3e8ae3d1952c0a1f88811522ba7bb356bd9d53c7c939d",
@@ -96,8 +96,8 @@
       "size_bytes": 353870
     },
     "hardware/catalog/equipment-database.json": {
-      "sha256": "0b0057e02ad256c26e15c7ac91df18e77c6e729da1dcf26f035409771fcfc2c0",
-      "size_bytes": 412945
+      "sha256": "161889fe65c71b69eed2c36b718d376f8bac43c77f2d19e8ee0360233ddcd5a7",
+      "size_bytes": 414582
     }
   },
   "construction_authorized": false,
@@ -129,8 +129,8 @@
   "scad_in_src_or_wheel": 0,
   "schema": "open-construction-equipment/portfolio-summary/1",
   "schema_inventory": {
-    "strict_additional_properties_false": 41,
-    "total": 42
+    "strict_additional_properties_false": 51,
+    "total": 52
   },
   "schema_version": "1.0.0",
   "settlement_007_summary": {
@@ -142,5 +142,5 @@
   "simulation_only": true,
   "status": "SIMULATED_UNREVIEWED",
   "synthetic": true,
-  "tracked_openscad_source_count": 8
+  "tracked_openscad_source_count": 18
 }

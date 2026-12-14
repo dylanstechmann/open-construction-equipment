@@ -160,6 +160,8 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation["portfolioSummaryChecked"] != 0
             or validation["acmsCorpusChecked"] != 0
             or validation["acmsStudiosChecked"] != 0
+            or validation["acmsHardwarePackagesChecked"] != 0
+            or validation.get("ctl01TbdSizingChecked") != 4
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
             or validation["errors"]):
@@ -288,6 +290,11 @@ def check_installed_new_commands(
         (("showroom-export",), "builds/showroom/result.json"),
         (("mpg-analyze",), "builds/analysis/mpg001/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
+        (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
+        (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
+        (("analyze", "--case", "hyd002"), "builds/analysis/hyd002/result.json"),
+        (("analyze", "--case", "thm001"), "builds/analysis/thm001/result.json"),
+        (("acms-hardware", "--machine", "all"), "builds/analysis/acms-hardware/result.json"),
     )
     reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:

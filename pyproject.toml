@@ -40,6 +40,15 @@ include = ["open_construction_equipment*"]
   "examples/analysis/synthetic-hyd001.json",
   "examples/analysis/synthetic-elc001.json",
   "examples/analysis/synthetic-mpg001.json",
+  "examples/analysis/synthetic-brk001.json",
+  "examples/analysis/synthetic-str001.json",
+  "examples/analysis/synthetic-hyd002.json",
+  "examples/analysis/synthetic-thm001.json",
+  "examples/analysis/synthetic-acms-printer01.json",
+  "examples/analysis/synthetic-acms-batcher01.json",
+  "examples/analysis/synthetic-acms-carrier01.json",
+  "examples/analysis/synthetic-acms-crawler-m2.json",
+  "examples/analysis/synthetic-acms-rail-arm01.json",
 ]
 "share/open-construction-equipment/examples/bunker" = [
   "examples/bunker/synthetic-bunker01.json",
@@ -116,4 +125,9 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/maintenance/ctl01/procedures" = ["maintenance/ctl01/procedures/*.md"]
 "share/open-construction-equipment/hardware/ctl01/bom" = ["hardware/ctl01/bom/ctl01-bom.csv"]
 "share/open-construction-equipment/hardware/mpg01/bom" = ["hardware/mpg01/bom/mpg01-bom.csv"]
+"share/open-construction-equipment/hardware/acms-printer01/bom" = ["hardware/acms-printer01/bom/acms-printer01-bom.csv"]
+"share/open-construction-equipment/hardware/acms-batcher01/bom" = ["hardware/acms-batcher01/bom/acms-batcher01-bom.csv"]
+"share/open-construction-equipment/hardware/acms-carrier01/bom" = ["hardware/acms-carrier01/bom/acms-carrier01-bom.csv"]
+"share/open-construction-equipment/hardware/acms-crawler-m2/bom" = ["hardware/acms-crawler-m2/bom/acms-crawler-m2-bom.csv"]
+"share/open-construction-equipment/hardware/acms-rail-arm01/bom" = ["hardware/acms-rail-arm01/bom/acms-rail-arm01-bom.csv"]
 "share/open-construction-equipment/hardware/catalog" = ["hardware/catalog/equipment-database.json"]

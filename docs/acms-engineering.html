@@ -503,6 +503,32 @@ footer a { color: var(--slate); }
           </table>
         </div>
       </details>
+
+      <h3>1.6 OCE-CTL-01 Analytical TBD Sizing Screens &amp; 5 Tier A ACMS Hardware Packages</h3>
+      <p>
+        All <code>10</code> physical-release rows in <code>hardware/ctl01/design-inputs.json</code> remain <code>TBD</code>
+        per Phase 0 governance; the four deterministic SI sizing screens below (<code>oce analyze --case brk001|str001|hyd002|thm001</code>)
+        close the analytical gap with <code>AGENT_AUTHORED_UNREVIEWED</code> candidates, while all five Tier A ACMS concept machines now have
+        complete 12-file <code>hardware/acms-*/</code> packages, parametric OpenSCAD CAD, and <code>oce acms-hardware</code> SI analyzers.
+      </p>
+      <div tabindex="0" role="region" aria-labelledby="cap-ctl01-tbd-sizing" class="table-wrapper">
+        <table>
+          <caption id="cap-ctl01-tbd-sizing">OCE-CTL-01 analytical TBD sizing screens (physical release rows remain TBD)</caption>
+          <thead>
+            <tr><th scope="col">Analysis ID</th><th scope="col">CLI Case</th><th scope="col">Target DI</th><th scope="col">Release Status</th><th scope="col">Proposed Unreviewed Candidate Summary</th><th scope="col">Spec Doc</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">AN-BRK-001A</th><td class="mono">brk001</td><td class="mono">DI-BRK-001</td><td><span class="pill pill-warn">TBD (UNRELEASED)</span></td><td>2x spring-applied fail-safe motor-shaft holding/emergency brakes (65 N*m static / 55 N*m dynamic each, regen excluded from holding)</td><td class="mono">hardware/ctl01/analysis/AN-BRK-001A-brake-architecture-sizing.md</td></tr><tr><th scope="row">AN-STR-001A</th><td class="mono">str001</td><td class="mono">DI-STR-001,DI-FST-001</td><td><span class="pill pill-warn">TBD (UNRELEASED)</span></td><td>Twin HSS 150x100x6.3 mm S355 chassis rails, twin HSS 140x80x6.3 mm boom arms, 6 mm E70 fillet welds, and 8x/side Class 10.9 M16 undercarriage bolts (WPS/torques TBD)</td><td class="mono">hardware/ctl01/analysis/AN-STR-001A-chassis-structure-weld-screen.md</td></tr><tr><th scope="row">AN-HYD-002A</th><td class="mono">hyd002</td><td class="mono">DI-HYD-002,DI-HYD-003</td><td><span class="pill pill-warn">TBD (UNRELEASED)</span></td><td>14.51 cm^3/rev pump (24.3 L/min @ 21 MPa), 23/25 MPa relief, 21.45 MPa counterbalance, 4:1 burst-rated hoses, ISO 4406 18/16/13 cleanliness target (unreleased)</td><td class="mono">hardware/ctl01/analysis/AN-HYD-002A-pressure-relief-hose-sizing.md</td></tr><tr><th scope="row">AN-THM-001A</th><td class="mono">thm001</td><td class="mono">DI-THM-001</td><td><span class="pill pill-warn">TBD (UNRELEASED)</span></td><td>-20 to +40 degC ambient envelope; 6.40 kW continuous rejection (0.471 m^3/s air, 274 W fan); 1500 W LFP preheat with 0 degC charge lockout (unreleased)</td><td class="mono">hardware/ctl01/analysis/AN-THM-001A-cooling-package-ambient-envelope.md</td></tr></tbody>
+        </table>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="cap-tier-a-hw" class="table-wrapper">
+        <table>
+          <caption id="cap-tier-a-hw">Live 12-file Tier A ACMS hardware packages under hardware/acms-*/ (R0 concept CAD + SI analyzers)</caption>
+          <thead>
+            <tr><th scope="col">Equipment ID</th><th scope="col">Package Dir</th><th scope="col">Parametric OpenSCAD</th><th scope="col">Registers</th><th scope="col">Analysis</th><th scope="col">SI Headline Readout</th><th scope="col">Surfaced Clashes</th></tr>
+          </thead>
+          <tbody><tr><th scope="row">ACMS-PRINTER-01</th><td class="mono">hardware/acms-printer01</td><td class="mono">hardware/acms-printer01/cad/acms_printer01_concept.scad</td><td class="mono">12 BOM / 10 IF / 8 HZ / 10 SR / 6 LC</td><td class="mono">AN-APR-001A</td><td>X-rail midspan deflection 3.16 mm vs +/-3.0 mm budget; wind SF 13.92</td><td><span class="pill pill-ok">None surfaced</span></td></tr><tr><th scope="row">ACMS-BATCHER-01</th><td class="mono">hardware/acms-batcher01</td><td class="mono">hardware/acms-batcher01/cad/acms_batcher01_concept.scad</td><td class="mono">13 BOM / 10 IF / 8 HZ / 10 SR / 6 LC</td><td class="mono">AN-ABT-001A</td><td>Filled gross 36.5 t; col Euler SF 70.7; empty wind SF 10.23; load 48.6 kW</td><td><span class="pill pill-ok">None surfaced</span></td></tr><tr><th scope="row">ACMS-CARRIER-01</th><td class="mono">hardware/acms-carrier01</td><td class="mono">hardware/acms-carrier01/cad/acms_carrier01_concept.scad</td><td class="mono">14 BOM / 12 IF / 8 HZ / 10 SR / 6 LC</td><td class="mono">AN-ACR-001A</td><td>Gross 13.2 t; spine util 0.19; uphill 59.5 kW; twist-lock SF 10.32</td><td><span class="pill pill-ok">None surfaced</span></td></tr><tr><th scope="row">ACMS-CRAWLER-M2</th><td class="mono">hardware/acms-crawler-m2</td><td class="mono">hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad</td><td class="mono">11 BOM / 10 IF / 8 HZ / 10 SR / 6 LC</td><td class="mono">AN-AM2-001A</td><td>Diag 1.3038 m (+46.2 mm pinch; -210.7 mm orthogonal corner CLASH); tip SF 2.55 (80kg/20kg)</td><td><span class="pill pill-fail">ENG-C03, ENG-C07</span></td></tr><tr><th scope="row">ACMS-RAIL-ARM-01</th><td class="mono">hardware/acms-rail-arm01</td><td class="mono">hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad</td><td class="mono">12 BOM / 10 IF / 8 HZ / 10 SR / 6 LC</td><td class="mono">AN-ARA-001A</td><td>Rail util 0.02; M8 anchor tension 1926 N (SF 1.30); ceiling stack margin -345 mm (CLASH ENG-C04)</td><td><span class="pill pill-fail">ENG-C04, ACC-014</span></td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 

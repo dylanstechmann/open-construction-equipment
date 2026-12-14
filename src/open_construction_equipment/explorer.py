@@ -27,8 +27,10 @@ from typing import Any
 
 from .acms_alignment import run_pillar1_analysis
 from .acms_corpus import load_gates, load_interfaces, load_matrix
+from .acms_hardware import ACMS_HARDWARE_PACKAGES
 from .acms_io import check_anchored_parent_symlinks
 from .acms_supply_equipment import build_supply_equipment_bundle
+from .ctl01_tbd_sizing import CTL01_TBD_CASE_SPECS, run_all_ctl01_tbd_sizing_cases
 from .bunker import (
     load_bunker_input,
     load_bunker_registers,
@@ -92,6 +94,7 @@ _REQUIRED_SOURCE_FILES = (
     "hardware/ctl01/cad/parameters.scad",
     "hardware/mpg01/cad/mpg01_concept.scad",
     "hardware/mpg01/cad/parameters.scad",
+    *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
     "projects/acms01/BRIEF.md",
@@ -298,6 +301,29 @@ def _build_acms01_summary(
         for item in v2["contradictions"]
     ]
     tier_counts = dict(v4["tier_counts"])
+    tbd_all = run_all_ctl01_tbd_sizing_cases(root)
+    ctl01_tbd_rows = [
+        {
+            "case": case,
+            "analysis_id": spec["analysis_id"],
+            "target_design_inputs": spec["target_design_inputs"],
+            "candidate_status": str(tbd_all[case]["results"]["proposedUnreviewedCandidate"]["candidateDesignInputStatus"]),
+            "summary": str(tbd_all[case]["results"]["proposedUnreviewedCandidate"]["architectureSummary"]),
+        }
+        for case, spec in CTL01_TBD_CASE_SPECS.items()
+    ]
+    tier_a_pkg_rows = [
+        {
+            "equipment_id": str(hw["equipment_id"]),
+            "hardware_package_dir": str(hw["hardware_package_dir"]),
+            "concept_scad_path": str(hw["concept_scad_path"]),
+            "bom_item_count": int(hw["bom_item_count"]),
+            "analysis_id": str(hw["analysis_id"]),
+            "headline_metric": str(hw["headline_metric"]),
+            "surfaced_contradictions": list(hw["surfaced_contradictions"]),
+        }
+        for hw in v5.get("tier_a_hardware_packages", [])
+    ]
     return {
         "verdict": str(supply_bundle["verdict"]),
         "bunker_habitable": False,
@@ -337,6 +363,8 @@ def _build_acms01_summary(
         "live_shop_tools_count": int(v5["tooling_count"]),
         "live_shared_parts_count": int(v5["shared_part_count"]),
         "usgs_archetype_banner": str(supply_bundle["usgs_archetype_banner"]),
+        "ctl01_tbd_sizing_analyses": ctl01_tbd_rows,
+        "tier_a_hardware_packages": tier_a_pkg_rows,
         "studio_links": [
             {
                 "id": "supply",
@@ -391,6 +419,11 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
     tracked_scad = (
         sorted((root / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
+        + [
+            path
+            for spec in ACMS_HARDWARE_PACKAGES
+            for path in sorted((root / spec.hardware_dir / "cad").glob("*.scad"))
+        ]
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
         + sorted((root / "projects/acms01/cad").glob("*.scad"))
     )
@@ -4704,6 +4737,40 @@ def _acms_tab_js() -> str:
             ];
           })
         ));
+
+        if (acms.tier_a_hardware_packages && acms.tier_a_hardware_packages.length) {
+          root.appendChild(makeTable(
+            "Tier A ACMS 12-File Hardware Packages & Parametric OpenSCAD CAD",
+            ["Equipment ID", "Package Dir", "OpenSCAD CAD", "BOM Items", "Analysis ID", "SI Readout", "Clashes"],
+            acms.tier_a_hardware_packages.map(function (p) {
+              return [
+                { mono: true, text: p.equipment_id },
+                { mono: true, text: p.hardware_package_dir },
+                { mono: true, text: p.concept_scad_path },
+                { mono: true, text: String(p.bom_item_count) },
+                { mono: true, text: p.analysis_id },
+                p.headline_metric,
+                { mono: true, text: (p.surfaced_contradictions && p.surfaced_contradictions.length) ? p.surfaced_contradictions.join(", ") : "None" }
+              ];
+            })
+          ));
+        }
+
+        if (acms.ctl01_tbd_sizing_analyses && acms.ctl01_tbd_sizing_analyses.length) {
+          root.appendChild(makeTable(
+            "OCE-CTL-01 Analytical TBD Sizing Screens (Physical Release Remains TBD)",
+            ["Analysis ID", "Case", "Target DI", "Status", "Proposed Unreviewed Candidate"],
+            acms.ctl01_tbd_sizing_analyses.map(function (t) {
+              return [
+                { mono: true, text: t.analysis_id },
+                { mono: true, text: t.case },
+                { mono: true, text: t.target_design_inputs },
+                { mono: true, text: t.candidate_status },
+                t.summary
+              ];
+            })
+          ));
+        }
       }
 """
 

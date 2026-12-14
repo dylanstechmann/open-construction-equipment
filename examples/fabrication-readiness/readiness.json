@@ -1,5 +1,322 @@
 {
   "assets": {
+    "acms_batcher01_concept": {
+      "asset_id": "acms_batcher01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 3600.0,
+        "length_mm": 4200.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-BATCHER-01 only (external OpenSCAD binary not invoked); full-scale 4200x2200x3600 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "column_size_mm": 160.0,
+        "mixer_diameter_mm": 760.0,
+        "mixer_length_mm": 1300.0,
+        "overall_height_mm": 3600.0,
+        "overall_length_mm": 4200.0,
+        "overall_width_mm": 2200.0,
+        "pump_block_length_mm": 1100.0,
+        "silo_cone_height_mm": 800.0,
+        "silo_cyl_height_mm": 1850.0,
+        "silo_diameter_mm": 1700.0,
+        "skid_height_mm": 240.0,
+        "visual_detail": 24.0,
+        "water_tank_length_mm": 900.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-batcher01/cad/acms_batcher01_concept.scad",
+        "hardware/acms-batcher01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-batcher01/cad/acms_batcher01_concept.scad": "45eb75e909b5257c5f7691baf9963bf2b8573c7493cb7025d9d2a024499fd727",
+        "hardware/acms-batcher01/cad/parameters.scad": "de2bcccbe2e14e4b8e58dac8ebca8464a93c076d1b2cdea1ee8840d59a98a7da"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-BATCHER-01 Tier A ACMS concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_carrier01_concept": {
+      "asset_id": "acms_carrier01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 1100.0,
+        "length_mm": 14000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2500.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-CARRIER-01 only (external OpenSCAD binary not invoked); full-scale 14000x2500x1100 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "axle_count": 4.0,
+        "battery_box_h_mm": 340.0,
+        "battery_box_l_mm": 1800.0,
+        "battery_box_w_mm": 820.0,
+        "deck_lift_stroke_mm": 100.0,
+        "deck_thick_mm": 160.0,
+        "overall_height_mm": 1100.0,
+        "overall_length_mm": 14000.0,
+        "overall_width_mm": 2500.0,
+        "spine_beam_h_mm": 280.0,
+        "spine_beam_w_mm": 180.0,
+        "visual_detail": 24.0,
+        "wheel_diameter_mm": 580.0,
+        "wheel_width_mm": 240.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-carrier01/cad/acms_carrier01_concept.scad",
+        "hardware/acms-carrier01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-carrier01/cad/acms_carrier01_concept.scad": "a3ff509d3dbe85f1bb93a8c92e06c61becabddb39d0defc94d6be704a6f278e6",
+        "hardware/acms-carrier01/cad/parameters.scad": "b145bc1dd7f3b18c2f8121153029cc560ba68d0fa96022bc8e8c9cfee4c07a1e"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-CARRIER-01 Tier A ACMS concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_crawler_m2_concept": {
+      "asset_id": "acms_crawler_m2_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 1450.0,
+        "length_mm": 1100.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 700.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-CRAWLER-M2 only (external OpenSCAD binary not invoked); full-scale 1100x700x1450 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "battery_bay_l_mm": 420.0,
+        "carriage_height_mm": 240.0,
+        "chassis_height_mm": 260.0,
+        "coupler_reach_mm": 260.0,
+        "mast_column_w_mm": 70.0,
+        "mast_height_mm": 1180.0,
+        "mast_stroke_mm": 320.0,
+        "overall_height_mm": 1450.0,
+        "overall_length_mm": 1100.0,
+        "overall_width_mm": 700.0,
+        "visual_detail": 24.0,
+        "wheel_diameter_mm": 200.0,
+        "wheel_width_mm": 80.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad",
+        "hardware/acms-crawler-m2/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad": "f7b8aafa9b67087ef7fa31bad80d1eed588efc723826df70a7e1794aa24ee689",
+        "hardware/acms-crawler-m2/cad/parameters.scad": "eaf9140a6bc14df1054891cfe9298d88a87dd57241357a6a9da6665a41ac7be0"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-CRAWLER-M2 Tier A ACMS concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_printer01_concept": {
+      "asset_id": "acms_printer01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 4000.0,
+        "length_mm": 6000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 3000.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-PRINTER-01 only (external OpenSCAD binary not invoked); full-scale 6000x3000x4000 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "baseplate_size_mm": 360.0,
+        "baseplate_thick_mm": 25.0,
+        "bridge_beam_h_mm": 180.0,
+        "bridge_span_mm": 2820.0,
+        "column_size_mm": 180.0,
+        "nozzle_diameter_mm": 60.0,
+        "overall_height_mm": 4000.0,
+        "overall_length_mm": 6000.0,
+        "overall_width_mm": 3000.0,
+        "rail_beam_h_mm": 220.0,
+        "rail_beam_w_mm": 160.0,
+        "visual_detail": 24.0,
+        "z_mast_height_mm": 2400.0,
+        "z_mast_width_mm": 260.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-printer01/cad/acms_printer01_concept.scad",
+        "hardware/acms-printer01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-printer01/cad/acms_printer01_concept.scad": "3d1a7824c0bf07f7dda0cc71fc6bd40bc88ffbc3fb0b01db9cf9d52d93283c04",
+        "hardware/acms-printer01/cad/parameters.scad": "6704e1f9ed8fdcb8f6e450c8968426e796dd604b45bd424848109e973b52d8a1"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-PRINTER-01 Tier A ACMS concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_rail_arm01_concept": {
+      "asset_id": "acms_rail_arm01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2100.0,
+        "length_mm": 3200.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 1200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-RAIL-ARM-01 only (external OpenSCAD binary not invoked); full-scale 3200x1200x2100 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "anchor_pitch_mm": 1000.0,
+        "arm_mast_length_mm": 840.0,
+        "arm_reach_mm": 1100.0,
+        "overall_height_mm": 2100.0,
+        "overall_length_mm": 3200.0,
+        "overall_width_mm": 1200.0,
+        "rail_beam_h_mm": 140.0,
+        "rail_beam_w_mm": 90.0,
+        "stanchion_size_mm": 110.0,
+        "trolley_length_mm": 800.0,
+        "trolley_travel_mm": 1200.0,
+        "visual_detail": 24.0,
+        "wrist_width_mm": 240.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad",
+        "hardware/acms-rail-arm01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad": "e6555c566c4abc3f064036933e49bfec26c258cd189b2e9a92101c3d002f7baf",
+        "hardware/acms-rail-arm01/cad/parameters.scad": "9b233bc871ec53420dc375b6cb9a5448f795cb53db8f44ba1f07f8c4af0274ff"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-RAIL-ARM-01 Tier A ACMS concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "bunker01_concept": {
       "asset_id": "bunker01_concept",
       "blocked_by_bunker_gates": [
@@ -445,7 +762,7 @@
         "hardware/catalog/equipment-database.json"
       ],
       "source_sha256": {
-        "hardware/catalog/equipment-database.json": "0b0057e02ad256c26e15c7ac91df18e77c6e729da1dcf26f035409771fcfc2c0"
+        "hardware/catalog/equipment-database.json": "161889fe65c71b69eed2c36b718d376f8bac43c77f2d19e8ee0360233ddcd5a7"
       },
       "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh"
     }
@@ -676,10 +993,60 @@
       "sha256": "73e1aa9e712848a0101991ff322c923064cea1072d6c31f90cf06e78291c5f38",
       "size_bytes": 5117
     },
+    "hardware/acms-batcher01/cad/acms_batcher01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "45eb75e909b5257c5f7691baf9963bf2b8573c7493cb7025d9d2a024499fd727",
+      "size_bytes": 12185
+    },
+    "hardware/acms-batcher01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "de2bcccbe2e14e4b8e58dac8ebca8464a93c076d1b2cdea1ee8840d59a98a7da",
+      "size_bytes": 4095
+    },
+    "hardware/acms-carrier01/cad/acms_carrier01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "a3ff509d3dbe85f1bb93a8c92e06c61becabddb39d0defc94d6be704a6f278e6",
+      "size_bytes": 17785
+    },
+    "hardware/acms-carrier01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "b145bc1dd7f3b18c2f8121153029cc560ba68d0fa96022bc8e8c9cfee4c07a1e",
+      "size_bytes": 5898
+    },
+    "hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "f7b8aafa9b67087ef7fa31bad80d1eed588efc723826df70a7e1794aa24ee689",
+      "size_bytes": 10966
+    },
+    "hardware/acms-crawler-m2/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "eaf9140a6bc14df1054891cfe9298d88a87dd57241357a6a9da6665a41ac7be0",
+      "size_bytes": 2464
+    },
+    "hardware/acms-printer01/cad/acms_printer01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "3d1a7824c0bf07f7dda0cc71fc6bd40bc88ffbc3fb0b01db9cf9d52d93283c04",
+      "size_bytes": 9736
+    },
+    "hardware/acms-printer01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "6704e1f9ed8fdcb8f6e450c8968426e796dd604b45bd424848109e973b52d8a1",
+      "size_bytes": 3537
+    },
+    "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "e6555c566c4abc3f064036933e49bfec26c258cd189b2e9a92101c3d002f7baf",
+      "size_bytes": 10525
+    },
+    "hardware/acms-rail-arm01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "9b233bc871ec53420dc375b6cb9a5448f795cb53db8f44ba1f07f8c4af0274ff",
+      "size_bytes": 2500
+    },
     "hardware/catalog/equipment-database.json": {
       "license": "CC-BY-SA-4.0",
-      "sha256": "0b0057e02ad256c26e15c7ac91df18e77c6e729da1dcf26f035409771fcfc2c0",
-      "size_bytes": 412945
+      "sha256": "161889fe65c71b69eed2c36b718d376f8bac43c77f2d19e8ee0360233ddcd5a7",
+      "size_bytes": 414582
     },
     "hardware/ctl01/cad/ctl01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

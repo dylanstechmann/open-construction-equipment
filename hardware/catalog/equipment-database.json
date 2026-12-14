@@ -11908,10 +11908,13 @@
       "readiness": "R0",
       "actuation_family": "portal_x_bridge_shuttle_and_z_printhead_mast",
       "source_refs": [
+        "hardware/acms-printer01/README.md",
+        "hardware/acms-printer01/design-inputs.json",
+        "hardware/acms-printer01/cad/acms_printer01_concept.scad",
         "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md",
         "projects/acms01/system/architecture-v1.md"
       ],
-      "cad_workflow": "Conceptual Tier A ACMS gantry primitive model in hardware/catalog/equipment-database.json; full parametric OpenSCAD/FEA TBD.",
+      "cad_workflow": "Parametric CERN-OHL-S-2.0 OpenSCAD concept model in hardware/acms-printer01/cad/acms_printer01_concept.scad (parameters in hardware/acms-printer01/cad/parameters.scad) paired with 3D Showroom primitives in hardware/catalog/equipment-database.json; detailed manufacturing CAD/FEA TBD.",
       "summary": "Compact 6.0 x 3.0 x 4.0 m portal 3D concrete printer gantry concept (DD04-MC-03) with bolted HSS columns, dual overhead X-rails, translating X-bridge carriage, and vertical Z-printhead nozzle mast.",
       "engineering_notes": "Concept-only R0 envelope; +/-3 mm gantry repeatability, wind/thermal drift, concrete bead pump synchronization, and structural PE review remain TBD.",
       "dimensions_m": {
@@ -12631,11 +12634,14 @@
       "readiness": "R0",
       "actuation_family": "electric_silo_auger_paddle_mixer_and_concrete_pump",
       "source_refs": [
+        "hardware/acms-batcher01/README.md",
+        "hardware/acms-batcher01/design-inputs.json",
+        "hardware/acms-batcher01/cad/acms_batcher01_concept.scad",
         "projects/acms01/system/architecture-v1.md",
         "projects/acms01/deep-dives/03-materials-processing-and-logistics.md",
         "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md"
       ],
-      "cad_workflow": "Conceptual Tier A ACMS skid primitive model in hardware/catalog/equipment-database.json; detailed silo/mixer CAD TBD.",
+      "cad_workflow": "Parametric CERN-OHL-S-2.0 OpenSCAD concept model in hardware/acms-batcher01/cad/acms_batcher01_concept.scad (parameters in hardware/acms-batcher01/cad/parameters.scad) paired with 3D Showroom primitives in hardware/catalog/equipment-database.json; detailed manufacturing CAD/FEA TBD.",
       "summary": "4.2 x 2.2 x 3.6 m integrated edge concrete batching, mixing, and pumping skid (DD04-MC-11) combining a 30 t vertical binder silo frame, paddle mixer, 20 m3/h pump pack, and 2 m3 washout bay.",
       "engineering_notes": "Concept-only R0 envelope; 45 kW connected load, SAC-2 mortar rheology dosing, structural silo wind/seismic anchoring, and pump pressure relief remain TBD.",
       "dimensions_m": {
@@ -13148,10 +13154,13 @@
       "readiness": "R0",
       "actuation_family": "multi_axle_electric_bogie_and_hydraulic_twistlock_deck",
       "source_refs": [
+        "hardware/acms-carrier01/README.md",
+        "hardware/acms-carrier01/design-inputs.json",
+        "hardware/acms-carrier01/cad/acms_carrier01_concept.scad",
         "projects/acms01/deep-dives/04-construction-machine-suite-and-site-process.md",
         "projects/acms01/system/architecture-v1.md"
       ],
-      "cad_workflow": "Conceptual Tier A ACMS flatbed carrier primitive model in hardware/catalog/equipment-database.json; steering/bogie CAD TBD.",
+      "cad_workflow": "Parametric CERN-OHL-S-2.0 OpenSCAD concept model in hardware/acms-carrier01/cad/acms_carrier01_concept.scad (parameters in hardware/acms-carrier01/cad/parameters.scad) paired with 3D Showroom primitives in hardware/catalog/equipment-database.json; detailed manufacturing CAD/FEA TBD.",
       "summary": "14.0 x 2.5 x 1.1 m autonomous 8 t flatbed cassette and utility-module carrier concept (DD04-MC-06) with 4 electric bogie axles, 40-60 kWh LFP under-deck energy storage, and hydraulic leveling/twist-lock deck.",
       "engineering_notes": "Concept-only R0 envelope; +/-15 mm docking metrology, crane-slew interlocks, braking stability on site grades, and carrier steering kinematics remain TBD.",
       "dimensions_m": {
@@ -14030,11 +14039,14 @@
       "readiness": "R0",
       "actuation_family": "compact_electric_crawler_and_manipulator_mast",
       "source_refs": [
+        "hardware/acms-crawler-m2/README.md",
+        "hardware/acms-crawler-m2/design-inputs.json",
+        "hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad",
         "projects/acms01/system/architecture-v1.md",
         "projects/acms01/deep-dives/02-building-product-architecture.md",
         "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md"
       ],
-      "cad_workflow": "Conceptual Tier A M2 gallery crawler primitive model in hardware/catalog/equipment-database.json; manipulator kinematics TBD.",
+      "cad_workflow": "Parametric CERN-OHL-S-2.0 OpenSCAD concept model in hardware/acms-crawler-m2/cad/acms_crawler_m2_concept.scad (parameters in hardware/acms-crawler-m2/cad/parameters.scad) paired with 3D Showroom primitives in hardware/catalog/equipment-database.json; detailed manufacturing CAD/FEA TBD.",
       "summary": "Resident 1.10 x 0.70 x 1.45 m narrow-gallery mobile manipulator concept (M2 / DD06-FLT-002; 1.3038 m diagonal, 80-150 kg indoor target envelope) with 48 V dock-charged LFP power, vertical mast slide, and mechanical cassette swap lock.",
       "engineering_notes": "Concept-only R0 envelope; 1.35 m pinch clearance (46.2 mm exact diagonal margin), 8 kg vs 20 kg arm mismatch (ENG-C03), compact 48 V LFP pack & lightweight frame TBD, and SF0 holding-brake / LOTO zero-energy rules remain open.",
       "dimensions_m": {
@@ -14448,10 +14460,13 @@
       "readiness": "R0",
       "actuation_family": "overhead_rail_trolley_and_articulated_service_arm",
       "source_refs": [
+        "hardware/acms-rail-arm01/README.md",
+        "hardware/acms-rail-arm01/design-inputs.json",
+        "hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad",
         "projects/acms01/deep-dives/06-autonomous-maintenance-and-repair.md",
         "projects/acms01/system/architecture-v1.md"
       ],
-      "cad_workflow": "Conceptual Tier A gallery rail-arm primitive model in hardware/catalog/equipment-database.json; detailed wrist/tool-magazine CAD TBD.",
+      "cad_workflow": "Parametric CERN-OHL-S-2.0 OpenSCAD concept model in hardware/acms-rail-arm01/cad/acms_rail_arm01_concept.scad (parameters in hardware/acms-rail-arm01/cad/parameters.scad) paired with 3D Showroom primitives in hardware/catalog/equipment-database.json; detailed manufacturing CAD/FEA TBD.",
       "summary": "3.2 x 1.2 x 2.1 m overhead gallery rail-arm service unit concept (DD06-FLT-005) with M8-anchored HSS stanchions, UHMWPE-guided trolley, 100 kg capacity / 1.1 m reach arm, and quick-change tool wrist.",
       "engineering_notes": "Concept-only R0 envelope; rail anchor pullout in printed cavity walls (ACC-014), catch-line drop arrest, and tool-magazine changeover kinematics remain TBD.",
       "dimensions_m": {

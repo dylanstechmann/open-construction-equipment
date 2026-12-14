@@ -77,8 +77,22 @@ class FabricationReadinessTests(unittest.TestCase):
         assets = report["assets"]
         self.assertEqual(
             set(assets),
-            {"ctl01_concept", "bunker01_concept", "mpg01_concept", "cad_scene_obj", "showroom_obj"},
+            {
+                "ctl01_concept", "bunker01_concept", "mpg01_concept",
+                "acms_printer01_concept", "acms_batcher01_concept", "acms_carrier01_concept",
+                "acms_crawler_m2_concept", "acms_rail_arm01_concept",
+                "cad_scene_obj", "showroom_obj",
+            },
         )
+        for acms_aid in (
+            "acms_printer01_concept", "acms_batcher01_concept", "acms_carrier01_concept",
+            "acms_crawler_m2_concept", "acms_rail_arm01_concept",
+        ):
+            self.assertEqual(assets[acms_aid]["readiness_level"], "R0")
+            self.assertEqual(assets[acms_aid]["max_allowed_readiness_level"], "R0")
+            self.assertEqual(assets[acms_aid]["printability"], "non_printable_full_scale_concept")
+            self.assertIs(assets[acms_aid]["slicing_applicable"], False)
+            self.assertIs(assets[acms_aid]["envelope_mm"]["exceeds_reference_bed_mm"], True)
 
         ctl01 = assets["ctl01_concept"]
         self.assertEqual(ctl01["readiness_level"], "R0")

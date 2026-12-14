@@ -98,7 +98,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertNotIn("'unsafe-inline'", script_src_part)
 
         # Compact acms01_summary & Study 1-2 ~1.05 MB trace exclusion in explorer-bundle.json.
-        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 8)
+        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 18)
         for trace_token in (
             "material-to-mansion/service-bay/1",
             "material-to-mansion/room-assembly/1",
@@ -1159,7 +1159,7 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(acms_sum["engineering_contradictions_failed"], 10)
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
-        self.assertEqual(receipt["tracked_openscad_source_count"], 8)
+        self.assertEqual(receipt["tracked_openscad_source_count"], 18)
         self.assertIs(receipt["physical_validation_performed"], False)
         self.assertIs(receipt["construction_authorized"], False)
         self.assertIs(receipt["fabrication_release"], False)

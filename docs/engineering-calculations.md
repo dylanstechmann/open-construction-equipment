@@ -3,7 +3,7 @@
 
 ## Current scope and evidence boundary
 
-The repository contains six executable engineering-arithmetic slices under `oce analyze --case` (five for `OCE-CTL-01` plus `--case mpg001` aliasing standalone `oce mpg-analyze` for `OCE-MPG-01`):
+The repository contains ten executable engineering-arithmetic slices under `oce analyze --case` (nine for `OCE-CTL-01` — five Phase 2 baseline slices plus four analytical TBD sizing screens — and `--case mpg001` aliasing standalone `oce mpg-analyze` for `OCE-MPG-01`), plus five Tier A ACMS hardware package SI screens under `oce acms-hardware`:
 
 - **`lc001` / `AN-LC-001A`** (default): static longitudinal load-moment calculation using three synthetic point masses and two ideal level supports ([AN-LC-001A](../hardware/ctl01/analysis/AN-LC-001A-static-longitudinal.md), partial unreviewed screen linked to `LC-001`).
 - **`lc002` / `AN-LC-002A`**: forward braking and dynamic longitudinal load-transfer screen separating supplied deceleration kinematics from the adhesion-limited deceleration bound ([AN-LC-002A](../hardware/ctl01/analysis/AN-LC-002A-forward-braking.md), partial unreviewed screen linked to `LC-002`).
@@ -11,6 +11,8 @@ The repository contains six executable engineering-arithmetic slices under `oce 
 - **`hydraulic` / `AN-HYD-001A`**: hydraulic concept power, single-pass volumetric-efficiency flow, cylinder force/speed envelope, and separated electric-motor vs hydraulic-oil thermal screen ([AN-HYD-001A](../hardware/ctl01/analysis/AN-HYD-001A-hydraulic-power-thermal.md), partial unreviewed hydraulic screen linked to `LC-004`, with no lift-arm structural FEA).
 - **`electrical-thermal` / `AN-ELC-001A`**: 96 V / 30 kWh LFP electrical-thermal screen using the lower stable physical quadratic root for pack current, exact finite-fraction precharge resistor energy, guarded bleed discharge time (`V_safe >= V_init -> 0.0 s`), and adiabatic $I^2R$ rise with `protectionSettingsStatus: "TBD"` ([AN-ELC-001A](../hardware/ctl01/analysis/AN-ELC-001A-electrical-thermal.md)).
 - **`mpg001` / `AN-MPG-001A` v2** (also runnable as standalone `oce mpg-analyze`): `OCE-MPG-01` miniature automated parking garage structural, 5-way lift-drive comparison (2:1 chain-over-sheave hydraulic baseline, 1:1 direct-acting hydraulic, ANSI-80 roller-chain hoist, wire-rope winch, self-locking trapezoidal screw jack), AISC E3 inelastic column buckling, 3-bay shared-HPU interlock/thermal screen, horizontal shuttle & UHMWPE `PV` tribology, pallet/header `L/360` deflection, `LC-MPG-007` drop-latch arrest, `LC-MPG-008` foundation bearing/overturning, and 1/10/100-unit shop-floor amortization ([AN-MPG-001A](../hardware/mpg01/analysis/AN-MPG-001A-mechanics-hydraulics-chain.md)).
+- **`brk001` / `AN-BRK-001A`**, **`str001` / `AN-STR-001A`**, **`hyd002` / `AN-HYD-002A`**, and **`thm001` / `AN-THM-001A`**: four deterministic `OCE-CTL-01` analytical TBD sizing screens closing the sizing gap for `DI-BRK-001`, `DI-STR-001` (+ `DI-FST-001`), `DI-HYD-002` + `DI-HYD-003`, and `DI-THM-001` (`candidateDesignInputStatus: PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED`) while keeping all 10 physical-release rows in `hardware/ctl01/design-inputs.json` `TBD`.
+- **`oce acms-hardware` (`AN-APR-001A`, `AN-ABT-001A`, `AN-ACR-001A`, `AN-AM2-001A`, `AN-ARA-001A`)**: deterministic SI mechanics/kinematics/safety screens across the 5 Tier A ACMS 12-file hardware packages under `hardware/acms-*/` (`--machine {all,printer01,batcher01,carrier01,crawler-m2,rail-arm01}`).
 
 Every slice is partial, agent-authored, and **UNREVIEWED**; acceptance is **NOT_ASSESSED**, no physical validation was performed, and all entries in [load-case-register.csv](../hardware/ctl01/mechanical/load-case-register.csv) remain **TBD**.
 
@@ -35,10 +37,15 @@ PYTHONPATH=src python3 -m open_construction_equipment analyze --case lc003 --jso
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case hydraulic --json
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case electrical-thermal --json
 PYTHONPATH=src python3 -m open_construction_equipment analyze --case mpg001 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case brk001 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case str001 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case hyd002 --json
+PYTHONPATH=src python3 -m open_construction_equipment analyze --case thm001 --json
 PYTHONPATH=src python3 -m open_construction_equipment mpg-analyze --json
+PYTHONPATH=src python3 -m open_construction_equipment acms-hardware --machine all --json
 ```
 
-Passing an input file that does not match the selected `--case` fails closed with exit `2`. After a non-editable wheel installation, all six `oce analyze --case` modes (and `oce mpg-analyze`) use bundled synthetic SI examples and work outside the source checkout. Outputs go under ignored `builds/analysis/<case>/result.json`, and `--json` stdout matches the written `result.json` byte-for-byte.
+Passing an input file that does not match the selected `--case` fails closed with exit `2`. After a non-editable wheel installation, all ten `oce analyze --case` modes, `oce mpg-analyze`, and `oce acms-hardware` use bundled synthetic SI examples and work outside the source checkout. Outputs go under ignored `builds/analysis/<case>/result.json`, and `--json` stdout matches the written `result.json` byte-for-byte.
 
 The result includes the full normalized input and its SHA-256 hash, `acceptanceStatus: NOT_ASSESSED`, `reviewStatus: UNREVIEWED`, `physicalValidationPerformed: false`, exclusions, and limitations. Deterministic JSON is emitted with sorted keys and no timestamps. The unified check runs it twice and compares output bytes.
 

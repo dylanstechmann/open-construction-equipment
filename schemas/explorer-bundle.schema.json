@@ -1367,6 +1367,84 @@
               }
             }
           }
+        },
+        "ctl01_tbd_sizing_analyses": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case",
+              "analysis_id",
+              "target_design_inputs",
+              "candidate_status",
+              "summary"
+            ],
+            "properties": {
+              "case": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "analysis_id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "target_design_inputs": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "candidate_status": {
+                "const": "PROPOSED_UNREVIEWED_CANDIDATE_TBD_UNRELEASED"
+              },
+              "summary": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        "tier_a_hardware_packages": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipment_id",
+              "hardware_package_dir",
+              "concept_scad_path",
+              "bom_item_count",
+              "analysis_id",
+              "headline_metric",
+              "surfaced_contradictions"
+            ],
+            "properties": {
+              "equipment_id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "hardware_package_dir": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "concept_scad_path": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "bom_item_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "analysis_id": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "headline_metric": {
+                "$ref": "#/$defs/nonEmptyString"
+              },
+              "surfaced_contradictions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmptyString"
+                }
+              }
+            }
+          }
         }
       }
     },

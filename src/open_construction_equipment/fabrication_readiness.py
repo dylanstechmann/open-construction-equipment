@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from .acms_hardware import ACMS_HARDWARE_PACKAGES, AcmsHardwarePackageSpec
 from .bunker import load_bunker_registers
 from .cad_blender import export_wavefront, load_cad_scene
 from .config import ConfigError
@@ -51,6 +52,7 @@ REQUIRED_SCAD_FILES = (
     BUNKER01_PARAMETERS_SCAD,
     MPG01_CONCEPT_SCAD,
     MPG01_PARAMETERS_SCAD,
+    *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
 )
 
 CAD_SCENE_PATH = "examples/cad/synthetic-scene.json"
@@ -59,11 +61,19 @@ WORK_BREAKDOWN_PATH = "projects/bunker01/construction/work-breakdown.csv"
 QUALITY_GATES_PATH = "projects/bunker01/construction/quality-gates.csv"
 FLEET_REGISTER_PATH = "projects/bunker01/construction/fleet-register.csv"
 
-EXPECTED_ASSET_IDS = ("ctl01_concept", "bunker01_concept", "mpg01_concept", "cad_scene_obj", "showroom_obj")
+EXPECTED_ASSET_IDS = (
+    "ctl01_concept",
+    "bunker01_concept",
+    "mpg01_concept",
+    *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
+    "cad_scene_obj",
+    "showroom_obj",
+)
 EXPECTED_ASSET_MAX_LEVELS = {
     "ctl01_concept": "R0",
     "bunker01_concept": "R0",
     "mpg01_concept": "R0",
+    **{spec.asset_id: "R0" for spec in ACMS_HARDWARE_PACKAGES},
     "cad_scene_obj": "R1",
     "showroom_obj": "R1",
 }
@@ -648,6 +658,88 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     return asset, pins
 
 
+def _build_acms_scad_asset(root: Path, spec: AcmsHardwarePackageSpec) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
+        root,
+        spec.scad_concept_rel,
+        spec.scad_params_rel,
+        ("NOT fabrication CAD",),
+        ("NOT fabrication dimensions",),
+        spec.required_scad_scalars,
+    )
+    for frac_key in spec.kinematic_scad_fracs:
+        frac_val = params.get(frac_key)
+        if isinstance(frac_val, bool) or not isinstance(frac_val, float) or not (0.0 <= frac_val <= 1.0):
+            raise ConfigError(f"{spec.scad_params_rel}: {frac_key} must be in [0.0, 1.0]")
+
+    length_mm = round(float(params["overall_length_mm"]), 6)
+    width_mm = round(float(params["overall_width_mm"]), 6)
+    height_mm = round(float(params["overall_height_mm"]), 6)
+    expected_dims = tuple(round(v * 1000.0, 6) for v in spec.envelope_m)
+    if not (
+        math.isclose(length_mm, expected_dims[0], abs_tol=1e-6)
+        and math.isclose(width_mm, expected_dims[1], abs_tol=1e-6)
+        and math.isclose(height_mm, expected_dims[2], abs_tol=1e-6)
+    ):
+        raise ConfigError(
+            f"{spec.scad_params_rel}: overall envelope ({length_mm}, {width_mm}, {height_mm}) mm "
+            f"does not match catalog/design-input target {expected_dims} mm"
+        )
+    exceeds_bed = _exceeds_reference_bed((length_mm, width_mm, height_mm))
+    if not exceeds_bed:
+        raise ConfigError(f"{spec.equipment_id} concept envelope unexpectedly fits reference print bed")
+
+    asset = {
+        "asset_id": spec.asset_id,
+        "title": f"{spec.equipment_id} Tier A ACMS concept OpenSCAD envelope",
+        "readiness_level": "R0",
+        "max_allowed_readiness_level": "R0",
+        "printability": NON_PRINTABLE_PRINTABILITY,
+        "slicing_applicable": False,
+        "license": "CERN-OHL-S-2.0",
+        "source_files": [spec.scad_concept_rel, spec.scad_params_rel],
+        "source_sha256": {
+            spec.scad_concept_rel: concept_sha,
+            spec.scad_params_rel: params_sha,
+        },
+        "static_checks": {
+            "spdx_cern_ohl_s_2_0": True,
+            "concept_disclaimer_present": True,
+            "delimiters_balanced": True,
+            "includes_parameters_scad": True,
+            "external_openscad_executed": False,
+        },
+        "units": "mm",
+        "parameters_mm": {
+            key: round(float(params[key]), 6)
+            for key in spec.required_scad_scalars
+        },
+        "envelope_mm": {
+            "length_mm": length_mm,
+            "width_mm": width_mm,
+            "height_mm": height_mm,
+            "exceeds_reference_bed_mm": exceeds_bed,
+            "reference_bed_mm": {
+                "x_mm": REFERENCE_PRINT_BED_MM[0],
+                "y_mm": REFERENCE_PRINT_BED_MM[1],
+                "z_mm": REFERENCE_PRINT_BED_MM[2],
+            },
+        },
+        "mesh_verified": False,
+        "blocked_by_gates": [gate_id for gate_id, _, _ in LIFECYCLE_GATES],
+        "notes": (
+            f"OpenSCAD concept envelope for {spec.equipment_id} only (external OpenSCAD binary not invoked); "
+            f"full-scale {length_mm:g}x{width_mm:g}x{height_mm:g} mm envelope exceeds 220x220x250 mm desktop bed "
+            "and is non-printable."
+        ),
+    }
+    pins = {
+        spec.scad_concept_rel: {"sha256": concept_sha, "size_bytes": concept_size, "license": "CERN-OHL-S-2.0"},
+        spec.scad_params_rel: {"sha256": params_sha, "size_bytes": params_size, "license": "CERN-OHL-S-2.0"},
+    }
+    return asset, pins
+
+
 def _parse_obj_vertex_index(token: str, vertex_count: int) -> int:
     head = token.split("/")[0]
     try:
@@ -1020,6 +1112,12 @@ def _build_report_core(root: Path) -> dict[str, Any]:
     ctl01_asset, ctl01_pins = _build_ctl01_asset(root)
     bunker01_asset, bunker01_pins = _build_bunker01_asset(root)
     mpg01_asset, mpg01_pins = _build_mpg01_asset(root)
+    acms_assets: dict[str, dict[str, Any]] = {}
+    acms_pins: dict[str, dict[str, Any]] = {}
+    for spec in ACMS_HARDWARE_PACKAGES:
+        a_doc, a_pin = _build_acms_scad_asset(root, spec)
+        acms_assets[spec.asset_id] = a_doc
+        acms_pins.update(a_pin)
     cad_scene_asset, cad_scene_pins = _build_cad_scene_asset(root)
     showroom_asset, showroom_pins = _build_showroom_obj_asset(root)
     bunker_gates, gate_pins = _build_bunker_human_gates(root)
@@ -1028,6 +1126,7 @@ def _build_report_core(root: Path) -> dict[str, Any]:
     source_pins.update(ctl01_pins)
     source_pins.update(bunker01_pins)
     source_pins.update(mpg01_pins)
+    source_pins.update(acms_pins)
     source_pins.update(cad_scene_pins)
     source_pins.update(showroom_pins)
     source_pins.update(gate_pins)
@@ -1079,6 +1178,7 @@ def _build_report_core(root: Path) -> dict[str, Any]:
             "ctl01_concept": ctl01_asset,
             "bunker01_concept": bunker01_asset,
             "mpg01_concept": mpg01_asset,
+            **acms_assets,
             "cad_scene_obj": cad_scene_asset,
             "showroom_obj": showroom_asset,
         },
@@ -1273,7 +1373,12 @@ def validate_fabrication_readiness(
 
     assets = report.get("assets")
     if isinstance(assets, dict):
-        for scad_asset_id in ("ctl01_concept", "bunker01_concept", "mpg01_concept"):
+        for scad_asset_id in (
+            "ctl01_concept",
+            "bunker01_concept",
+            "mpg01_concept",
+            *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
+        ):
             actual_asset = assets.get(scad_asset_id)
             expected_asset = expected["assets"][scad_asset_id]
             if isinstance(actual_asset, dict):
