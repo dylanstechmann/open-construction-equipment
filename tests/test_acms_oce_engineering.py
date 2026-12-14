@@ -2041,10 +2041,13 @@ global.clearInterval = function(tid) {{
   activeTimers.delete(tid);
 }};
 let reducedMotion = false;
+const winListeners = {{}};
 global.window = {{
   matchMedia(q) {{
     return {{ matches: reducedMotion && q.includes('prefers-reduced-motion') }};
-  }}
+  }},
+  addEventListener(ev, fn) {{ (winListeners[ev] = winListeners[ev] || []).push(fn); }},
+  dispatch(ev) {{ (winListeners[ev] || []).forEach(fn => fn({{}})); }}
 }};
 const docListeners = {{}};
 global.document = {{
@@ -2176,6 +2179,10 @@ global.document.dispatch('visibilitychange');
 if (activeTimers.size !== 0) throw new Error('visibilitychange did not stop replay timer');
 
 global.document.hidden = false;
+byId['t10-play'].dispatch('click');
+if (activeTimers.size !== 1) throw new Error('timer did not start before pagehide');
+global.window.dispatch('pagehide');
+if (activeTimers.size !== 0) throw new Error('pagehide did not stop replay timer');
 const createsBefore = intervalCreates;
 reducedMotion = true;
 byId['t10-scenario-select'].value = 'T10-S1';

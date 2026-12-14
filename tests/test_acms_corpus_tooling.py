@@ -1088,7 +1088,39 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             self.assertEqual(docs_href("./docs/index.html", repo, repo / "docs"), "index.html")
             self.assertEqual(docs_href("docs/../README.md", repo, sym_repo / "docs"), "../README.md")
 
+            # Mocked macOS (darwin) branch: allowlist /tmp, /var/tmp, /var/folders while
+            # still rejecting symlinks inside /tmp and never trusting a raw symlinked $TMPDIR.
+            from open_construction_equipment.acms_io import _standard_anchors
+
+            with mock.patch("open_construction_equipment.acms_io.sys.platform", "darwin"):
+                darwin_anchors = _standard_anchors()
+                for expected_anchor in (
+                    Path("/tmp"),
+                    Path("/var/tmp"),
+                    Path("/var/folders"),
+                    Path("/private/tmp"),
+                    Path("/private/var/tmp"),
+                    Path("/private/var/folders"),
+                ):
+                    self.assertIn(expected_anchor, darwin_anchors)
+                tmp_sub = Path(tempfile.mkdtemp(dir="/tmp", prefix="oce-darwin-anchor-"))
+                evil_link = tmp_sub / "evil_link"
+                try:
+                    evil_link.symlink_to(outside)
+                    self.assertIsNone(find_symlink_parent(tmp_sub / "out.html", root=repo))
+                    self.assertEqual(find_symlink_parent(evil_link / "out.html", root=repo), evil_link)
+                    with mock.patch(
+                        "open_construction_equipment.acms_io.tempfile.gettempdir",
+                        return_value=str(evil_link),
+                    ):
+                        self.assertEqual(find_symlink_parent(evil_link / "out.html", root=None), evil_link)
+                finally:
+                    evil_link.unlink(missing_ok=True)
+                    tmp_sub.rmdir()
+
     def test_check_links_symlink_dotdot_schemes_ddnn_and_site_check_scoping(self) -> None:
+        from unittest import mock
+        from open_construction_equipment import acms_corpus
         from open_construction_equipment.acms_corpus import CorpusError, CorpusPathError, check_links
 
         # 1. <symlink_dir>/../README.md bypass must raise CorpusPathError even if README.md is valid.
@@ -1104,8 +1136,19 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             sym_dir.unlink(missing_ok=True)
             readme.write_text(orig_readme, encoding="utf-8")
 
-        # 2. Leading slash, unsupported URI schemes, and non-canonical DDnn paths must fail.
-        for bad_link in ("/etc/passwd", "file:///etc/passwd", "javascript:alert(1)", "system/DDnn.md"):
+        # 2. Leading slash, unsupported URI schemes, Windows drive letters, non-canonical DDnn,
+        # missing/../README.md, and trailing slash / /. on regular or exempted files must fail.
+        for bad_link in (
+            "/etc/passwd",
+            "//evil.example/a",
+            "file:///etc/passwd",
+            "FILE:///etc/passwd",
+            "javascript:alert(1)",
+            "C:/Windows/win.ini",
+            "system/DDnn.md",
+            "missing/../README.md",
+            "goal-checks/DDnn.md/",
+        ):
             try:
                 readme.write_text(orig_readme + f"\n[bad]({bad_link})\n", encoding="utf-8")
                 with self.assertRaises(CorpusError, msg=f"expected rejection for {bad_link}"):
@@ -1113,7 +1156,61 @@ class AcmsCorpusToolingTests(unittest.TestCase):
             finally:
                 readme.write_text(orig_readme, encoding="utf-8")
 
-        # 3. check_corpus_with_studio exempts ONLY docs/acms-workcell.html, NOT acms-engineering.html.
+        for bad_file_dir_link in ("README.md/", "README.md/.", "README.md/../README.md"):
+            try:
+                readme.write_text(orig_readme + f"\n[bad]({bad_file_dir_link})\n", encoding="utf-8")
+                with self.assertRaises(CorpusPathError, msg=f"expected CorpusPathError for {bad_file_dir_link}") as ctx:
+                    check_links(self.root)
+                self.assertIn("regular file", str(ctx.exception))
+                self.assertNotIn("non-regular file", str(ctx.exception))
+            finally:
+                readme.write_text(orig_readme, encoding="utf-8")
+
+        # 2b. RFC 3986 case-insensitive external scheme (HTTPS://) is accepted.
+        try:
+            readme.write_text(orig_readme + "\n[ok](HTTPS://example.com/path)\n", encoding="utf-8")
+            check_links(self.root)
+        finally:
+            readme.write_text(orig_readme, encoding="utf-8")
+
+        # 2c. Relative root=Path('.') must still catch ../../../ escapes above root.
+        orig_cwd = os.getcwd()
+        try:
+            readme.write_text(orig_readme + "\n[escape](../../../README.md)\n", encoding="utf-8")
+            os.chdir(self.root)
+            with self.assertRaises(CorpusError):
+                check_links(Path("."))
+        finally:
+            os.chdir(orig_cwd)
+            readme.write_text(orig_readme, encoding="utf-8")
+
+        # 2d. Trailing slash on an exempted missing studio HTML file must still fail.
+        wc_html = self.root / "docs/acms-workcell.html"
+        orig_wc = wc_html.read_bytes()
+        try:
+            wc_html.unlink()
+            readme.write_text(orig_readme + "\n[bad](../../docs/acms-workcell.html/)\n", encoding="utf-8")
+            with self.assertRaises(CorpusError):
+                check_links(self.root, allow_missing_studio_html=("docs/acms-workcell.html",))
+        finally:
+            wc_html.write_bytes(orig_wc)
+            readme.write_text(orig_readme, encoding="utf-8")
+
+        # 3. check_corpus_with_studio exempts ONLY docs/acms-workcell.html, NOT acms-engineering.html,
+        # and loads the corpus exactly once on the happy path.
+        orig_load = acms_corpus.load_corpus
+        load_calls = 0
+
+        def _counting_load(*args, **kwargs):
+            nonlocal load_calls
+            load_calls += 1
+            return orig_load(*args, **kwargs)
+
+        with mock.patch("open_construction_equipment.acms_corpus.load_corpus", side_effect=_counting_load):
+            rep_ok = check_corpus_with_studio(self.root)
+            self.assertTrue(rep_ok.ok, rep_ok.errors)
+        self.assertEqual(load_calls, 1)
+
         eng_html = self.root / "docs/acms-engineering.html"
         orig_eng = eng_html.read_bytes()
         try:

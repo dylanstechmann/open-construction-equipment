@@ -342,13 +342,13 @@ def main() -> int:
     if (acms_eng_doc.get("verdict") != "DOES NOT SERVE"
             or acms_eng_doc.get("gates_signed") != 0
             or not acms_eng_doc.get("pillar_1", {}).get("corpus_pin_verification", {}).get("all_matched")
-            or acms_eng_doc.get("pillar_1", {}).get("corpus_pin_verification", {}).get("missing_clauses")
+            or acms_eng_doc.get("pillar_1", {}).get("corpus_pin_verification", {}).get("missing_clauses") != []
             or not acms_eng_doc.get("adr0002_alignment", {}).get("all_clauses_aligned")
             or not acms_eng_doc.get("pillar_2", {}).get("sf1_contract", {}).get("sf1_parity_verified")
             or not acms_eng_doc.get("pillar_2", {}).get("t4_fault_injection_suite", {}).get("all_fail_closed")
             or not acms_eng_doc.get("pillar_3", {}).get("all_scenarios_passed")
             or not acms_eng_doc.get("mpg01_summary", {}).get("available")
-            or acms_eng_doc.get("mpg01_summary", {}).get("missing_files")
+            or acms_eng_doc.get("mpg01_summary", {}).get("missing_files") != []
             or not acms_eng_doc.get("catalog_summary", {}).get("available")):
         raise RuntimeError("acms-engineering --check --json failed invariant checks")
     acms_work_doc = json.loads(acms_work_stdout)
@@ -365,8 +365,8 @@ def main() -> int:
             or acms_supply_doc.get("gates_unsigned") != acms_supply_doc.get("gates_total")
             or sup_v5.get("covered_tool_count") != sup_v5.get("tooling_count")
             or sup_v5.get("covered_part_count") != sup_v5.get("shared_part_count")
-            or sup_v5.get("unknown_tool_ids")
-            or sup_v5.get("unknown_part_ids")
+            or sup_v5.get("unknown_tool_ids") != []
+            or sup_v5.get("unknown_part_ids") != []
             or not sup_v5.get("safety_py_present")
             or not sup_v5.get("command_gate_hpp_present")):
         raise RuntimeError("acms-supply --check --json failed invariant checks")

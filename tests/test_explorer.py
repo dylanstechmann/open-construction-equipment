@@ -1309,6 +1309,15 @@ process.stdout.write(JSON.stringify({
             validator.validate(bad_release)
 
     def test_explorer_html_dark_print_reset_noscript_and_individual_camera_framing(self):
+        import math
+        import re
+        from open_construction_equipment.equipment_catalog import (
+            CATALOG_DATABASE_REL,
+            _primitive_aabb,
+            load_equipment_database,
+            resolve_equipment_primitives,
+        )
+
         html = (ROOT / EXPLORER_HTML_REL).read_text(encoding="ascii")
         self.assertIn("color-scheme: light;", html)
         self.assertIn("--text: #000;", html)
@@ -1318,6 +1327,72 @@ process.stdout.write(JSON.stringify({
         self.assertIn("Math.max(b.radius * 2.75, b.dz * 2.3)", html)
         self.assertIn("target: [b.cx, b.cy, b.cz * 0.92]", html)
         self.assertIn("var individualHalf = Math.max(6, Math.ceil(Math.max(activeBounds.dx, activeBounds.dy) * 0.6));", html)
+
+        # Cascade check: @media print must follow @media (prefers-color-scheme: dark) and
+        # reset every custom property overridden in dark mode.
+        dark_idx = html.index("@media (prefers-color-scheme: dark)")
+        print_idx = html.index("@media print")
+        self.assertGreater(print_idx, dark_idx)
+        dark_block = html[dark_idx : html.index("    * { box-sizing: border-box; }", dark_idx)]
+        print_block = html[print_idx : html.index("  </style>", print_idx)]
+        dark_vars = set(re.findall(r"(--[a-z0-9-]+)\s*:", dark_block))
+        print_vars = set(re.findall(r"(--[a-z0-9-]+)\s*:", print_block))
+        self.assertTrue(dark_vars)
+        self.assertTrue(dark_vars.issubset(print_vars), f"unreset dark vars in @media print: {sorted(dark_vars - print_vars)}")
+
+        # Geometric framing check: individual fitCamera() must keep every AABB corner of
+        # every equipment entry and application variant strictly inside the 16:9 viewport.
+        db = load_equipment_database(ROOT / CATALOG_DATABASE_REL)
+        css_w, css_h = 960.0, 540.0
+        fov_scale = css_h * 1.15
+        checked_variants = 0
+        for eq in db["equipment"]:
+            apps = [a["application_id"] for a in eq.get("applications", [])] or [None]
+            for app_id in apps:
+                checked_variants += 1
+                prims = resolve_equipment_primitives(eq, app_id)
+                boxes = [_primitive_aabb(pr, 0.0) for pr in prims]
+                min_x = min(b[0] for b in boxes)
+                max_x = max(b[1] for b in boxes)
+                min_y = min(b[2] for b in boxes)
+                max_y = max(b[3] for b in boxes)
+                min_z = min(b[4] for b in boxes)
+                max_z = max(b[5] for b in boxes)
+                cx, cy, cz = (min_x + max_x) * 0.5, (min_y + max_y) * 0.5, (min_z + max_z) * 0.5
+                dx, dy, dz = max_x - min_x, max_y - min_y, max_z - min_z
+                radius = max(0.8, 0.5 * math.sqrt(dx * dx + dy * dy + dz * dz))
+                yaw, pitch = 0.72, 0.36
+                dist = max(max(1.2, radius * 0.55), min(max(40.0, radius * 6.5), max(radius * 2.75, dz * 2.3)))
+                target = (cx, cy, cz * 0.92)
+                eye = (
+                    target[0] + dist * math.cos(pitch) * math.cos(yaw),
+                    target[1] + dist * math.cos(pitch) * math.sin(yaw),
+                    target[2] + dist * math.sin(pitch),
+                )
+                fwd = [target[i] - eye[i] for i in range(3)]
+                flen = math.sqrt(sum(v * v for v in fwd))
+                fwd = [v / flen for v in fwd]
+                rgt = [fwd[1], -fwd[0], 0.0]
+                rlen = math.sqrt(rgt[0] ** 2 + rgt[1] ** 2)
+                rgt = [rgt[0] / rlen, rgt[1] / rlen, 0.0]
+                cup = [
+                    rgt[1] * fwd[2] - rgt[2] * fwd[1],
+                    rgt[2] * fwd[0] - rgt[0] * fwd[2],
+                    rgt[0] * fwd[1] - rgt[1] * fwd[0],
+                ]
+                for px in (min_x, max_x):
+                    for py in (min_y, max_y):
+                        for pz in (min_z, max_z):
+                            vx, vy, vz = px - eye[0], py - eye[1], pz - eye[2]
+                            czp = vx * fwd[0] + vy * fwd[1] + vz * fwd[2]
+                            self.assertGreater(czp, 0.25, f"{eq['equipment_id']} ({app_id}) behind near plane")
+                            sx = css_w * 0.5 + ((vx * rgt[0] + vy * rgt[1] + vz * rgt[2]) / czp) * fov_scale
+                            sy = css_h * 0.54 - ((vx * cup[0] + vy * cup[1] + vz * cup[2]) / czp) * fov_scale
+                            self.assertGreaterEqual(sx, 0.0, f"{eq['equipment_id']} ({app_id}) clipped left")
+                            self.assertLessEqual(sx, css_w, f"{eq['equipment_id']} ({app_id}) clipped right")
+                            self.assertGreaterEqual(sy, 0.0, f"{eq['equipment_id']} ({app_id}) clipped top")
+                            self.assertLessEqual(sy, css_h, f"{eq['equipment_id']} ({app_id}) clipped bottom")
+        self.assertGreaterEqual(checked_variants, 25)
 
 
 if __name__ == "__main__":

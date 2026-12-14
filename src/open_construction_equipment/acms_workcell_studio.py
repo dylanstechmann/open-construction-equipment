@@ -162,6 +162,7 @@ footer a { color: inherit; }
 @media print {
   .skip, script { display: none; }
   body { background: #fff; font-size: 10pt; }
+  .table-wrap { overflow: visible; }
   thead th { position: static; }
   a { color: inherit; text-decoration: none; }
 }
@@ -263,7 +264,7 @@ WORKCELL_STYLE = r"""
 }
 .workcell-motion input { width: 100%; min-width: 0; margin: 0; accent-color: var(--aqua); }
 .workcell-motion output { text-align: right; }
-.workcell-state { padding: 1.15rem 1.25rem; }
+.workcell-state { min-width: 0; padding: 1.15rem 1.25rem; }
 .workcell-current { min-height: 8.6rem; }
 .workcell-current p:first-child {
   margin: 0 0 .45rem;
@@ -338,7 +339,7 @@ WORKCELL_STYLE = r"""
   white-space: nowrap;
 }
 @media (max-width: 780px) {
-  .workcell-layout { grid-template-columns: 1fr; }
+  .workcell-layout { grid-template-columns: minmax(0, 1fr); }
   .workcell-figure { border-right: 0; border-bottom: 1px solid var(--line); }
   .workcell-current { min-height: 0; }
 }

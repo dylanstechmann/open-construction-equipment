@@ -600,6 +600,8 @@ def _describe_mode(mode: int) -> str:
         return "symlink"
     if stat.S_ISDIR(mode):
         return "directory"
+    if stat.S_ISREG(mode):
+        return "regular file"
     if stat.S_ISFIFO(mode):
         return "FIFO"
     if stat.S_ISSOCK(mode):
@@ -1638,7 +1640,7 @@ def check_links(
             continue
         for number, line in enumerate(_read_text(path, "links", root=root, verified_dirs=verified_dirs).splitlines(), 1):
             for target in LINK_RE.findall(line):
-                if target.startswith(("http://", "https://", "mailto:", "#")):
+                if target.startswith("#") or target.lower().startswith(("http://", "https://", "mailto:")):
                     continue
                 if _URI_SCHEME_RE.match(target):
                     raise CorpusError(
@@ -1658,11 +1660,17 @@ def check_links(
                 # Walk raw components BEFORE lexical normalization so <symlink_dir>/..
                 # cannot bypass symlink detection, and avoid redundant resolve()/exists()
                 # once lstat() + verified ancestors confirm a regular file/dir inside root.
-                raw_parts = [part for part in relative.split("/") if part not in ("", ".")]
+                raw_segments = relative.split("/")
+                must_be_dir = raw_segments[-1] in ("", ".")
+                raw_parts = [part for part in raw_segments if part not in ("", ".")]
                 curr = path.parent
                 missing_hit = False
                 for idx, part in enumerate(raw_parts):
                     if part == "..":
+                        if curr == root:
+                            raise CorpusError(
+                                f"links: {path.relative_to(root)}:{number}: {target!r} escapes the tree"
+                            )
                         curr = curr.parent
                         if not curr.is_relative_to(root):
                             raise CorpusError(
@@ -1680,7 +1688,7 @@ def check_links(
                         if is_last:
                             missing_hit = True
                             break
-                        if ".." not in remaining:
+                        if not must_be_dir and ".." not in remaining:
                             planned = curr.joinpath(*remaining)
                             if planned in allowed_missing_targets or planned == ddnn_target:
                                 curr = planned
@@ -1696,7 +1704,7 @@ def check_links(
 
                     if stat.S_ISLNK(st.st_mode):
                         kind = "symlink" if curr.exists() else "dangling symlink"
-                        if is_last:
+                        if is_last and not must_be_dir:
                             raise CorpusPathError(
                                 f"links: {path.relative_to(root)}:{number}: {target!r} targets {kind}"
                             )
@@ -1704,7 +1712,7 @@ def check_links(
                             f"links: {path.relative_to(root)}:{number}: {target!r} traverses {kind} "
                             f"{_format_path_label(curr, root)!r}"
                         )
-                    if is_last:
+                    if is_last and not must_be_dir:
                         if not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)):
                             raise CorpusPathError(
                                 f"links: {path.relative_to(root)}:{number}: {target!r} targets {_describe_mode(st.st_mode)}"
@@ -1720,7 +1728,7 @@ def check_links(
                         verified_dirs.add(curr)
 
                 if missing_hit:
-                    if curr == ddnn_target or curr in allowed_missing_targets:
+                    if not must_be_dir and (curr == ddnn_target or curr in allowed_missing_targets):
                         validated_links.add(link_key)
                         continue
                     raise CorpusError(

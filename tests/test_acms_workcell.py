@@ -1186,6 +1186,9 @@ class WorkcellStudioTests(unittest.TestCase):
     def test_workcell_studio_responsive_print_noscript_and_relative_out_confinement(self) -> None:
         self.assertIn(".workcell-inputs { gap: .6rem; max-width: 100%; min-width: 0; }", self.html)
         self.assertIn(".workcell select { max-width: 100%; min-width: 0; }", self.html)
+        self.assertIn(".workcell-state { min-width: 0; padding: 1.15rem 1.25rem; }", self.html)
+        self.assertIn(".workcell-layout { grid-template-columns: minmax(0, 1fr); }", self.html)
+        self.assertIn(".table-wrap { overflow: visible; }", self.html)
         self.assertIn("<noscript><style>.workcell-figure canvas{display:none!important;}</style></noscript>", self.html)
         self.assertIn(".workcell noscript a,", self.html)
 
