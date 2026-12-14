@@ -55,6 +55,16 @@ def read_bom(path: str | Path) -> list[dict[str, str]]:
 def _detect_bom_platform(path: str | Path, rows: list[dict[str, str]]) -> str:
     lower_path = str(path).lower()
     item_ids = [r["item_id"].strip().upper() for r in rows]
+    acms_platforms = (
+        ("acms-printer01", "-APR-", "ACMS-PRINTER-01"),
+        ("acms-batcher01", "-ABT-", "ACMS-BATCHER-01"),
+        ("acms-carrier01", "-ACR-", "ACMS-CARRIER-01"),
+        ("acms-crawler-m2", "-AM2-", "ACMS-CRAWLER-M2"),
+        ("acms-rail-arm01", "-ARA-", "ACMS-RAIL-ARM-01"),
+    )
+    for slug, code_token, platform_id in acms_platforms:
+        if slug in lower_path or (item_ids and all(code_token in iid for iid in item_ids)):
+            return platform_id
     if "mpg01" in lower_path or (item_ids and all("-MPG-" in iid or iid.startswith("MPG-") for iid in item_ids)):
         return "OCE-MPG-01"
     if "bunker01" in lower_path or (item_ids and all("-BNK-" in iid or iid.startswith("BNK-") for iid in item_ids)):

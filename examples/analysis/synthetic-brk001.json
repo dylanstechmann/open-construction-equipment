@@ -1,0 +1,227 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-BRK-001A",
+  "analysisType": "SPRING_APPLIED_SERVICE_PARKING_EMERGENCY_BRAKE_SIZING",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept sizing arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released. Physical hardware settings remain TBD.",
+  "unitSystem": "SI",
+  "coordinateConvention": "grade_fraction_positive_downhill_torque_si_nm",
+  "traceIds": [
+    "LC-002",
+    "LC-003",
+    "DI-BRK-001",
+    "DI-MASS-001",
+    "DI-ROC-001",
+    "DI-SPD-001",
+    "SR-002",
+    "SR-003",
+    "SR-004",
+    "HZ-001",
+    "HZ-002",
+    "IF-MEC-001",
+    "IF-HV-002",
+    "IF-SAF-002"
+  ],
+  "inputs": {
+    "vehicle": {
+      "grossLoadedMass_kg": {
+        "value": 2700.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical loaded CTL-01 mass envelope (2200 kg operating + 500 kg ROC target); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-MASS-001",
+            "DI-ROC-001",
+            "LC-002"
+          ]
+        }
+      },
+      "nominalTravelSpeed_mps": {
+        "value": 1.6667,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 6.0 km/h maximum manual travel speed target in SI m/s; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-SPD-001",
+            "LC-002"
+          ]
+        }
+      },
+      "maxOddGradeFraction": {
+        "value": 0.15,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 15% maximum ODD slope grade fraction; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-002",
+            "LC-003",
+            "HZ-002"
+          ]
+        }
+      }
+    },
+    "drivetrain": {
+      "sprocketPitchRadius_m": {
+        "value": 0.165,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical drive sprocket pitch radius for brake torque conversion; not CAD-derived and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-MEC-001",
+            "DI-BRK-001"
+          ]
+        }
+      },
+      "finalDriveGearRatio": {
+        "value": 18.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical planetary final-drive reduction ratio between motor shaft and sprocket; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-HV-002",
+            "DI-BRK-001"
+          ]
+        }
+      },
+      "gearboxMechanicalEfficiency": {
+        "value": 0.92,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative mechanical gearbox efficiency applied to brake torque path; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BRK-001",
+            "SR-003"
+          ]
+        }
+      }
+    },
+    "brakes": {
+      "brakeCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Dual independent spring-applied motor-shaft brakes (one per track drive); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BRK-001",
+            "SR-003",
+            "SR-004"
+          ]
+        }
+      },
+      "perBrakeRatedStaticTorque_Nm": {
+        "value": 65.0,
+        "unit": "N*m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical per-brake static holding torque at motor shaft; not a released specification and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BRK-001",
+            "SR-003",
+            "HZ-002"
+          ]
+        }
+      },
+      "perBrakeDynamicFrictionTorque_Nm": {
+        "value": 55.0,
+        "unit": "N*m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical per-brake dynamic emergency stopping torque at motor shaft; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BRK-001",
+            "SR-002",
+            "SR-003"
+          ]
+        }
+      },
+      "protectiveResponseTime_s": {
+        "value": 0.1,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical protective stop actuation latency aligned with ACMS T4 0.10 s budget; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-SAF-002",
+            "SR-002",
+            "HZ-001"
+          ]
+        }
+      },
+      "t4UsableClearance_m": {
+        "value": 1.2,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical usable stopping clearance envelope (1.35 m detection zone minus 0.15 m margin); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "SR-003",
+            "HZ-001",
+            "HZ-002"
+          ]
+        }
+      },
+      "trackGroundAdhesionCoeff": {
+        "value": 0.65,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical dry compacted-surface track adhesion bound; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-002",
+            "HZ-002"
+          ]
+        }
+      },
+      "brakeThermalMass_J_per_K": {
+        "value": 8400.0,
+        "unit": "J/K",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined dual-brake rotor/disc thermal capacitance for single-stop rise; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BRK-001",
+            "HZ-002"
+          ]
+        }
+      }
+    }
+  }
+}

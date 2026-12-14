@@ -1,0 +1,330 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-THM-001A",
+  "analysisType": "AMBIENT_COOLING_PACKAGE_AND_COLD_SOAK_ENVELOPE_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept sizing arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released. Physical hardware settings remain TBD.",
+  "unitSystem": "SI",
+  "coordinateConvention": "steady_and_lumped_thermal_balance_si_degc_w_k",
+  "traceIds": [
+    "DI-THM-001",
+    "DI-BAT-V001",
+    "DI-BAT-E001",
+    "DI-BAT-C001",
+    "DI-TRAC-P001",
+    "DI-HYD-P001",
+    "SR-010",
+    "SR-013",
+    "SR-025",
+    "HZ-008",
+    "HZ-019",
+    "IF-HV-001",
+    "IF-HV-002",
+    "IF-HV-003",
+    "IF-HYD-001",
+    "IF-THM-001"
+  ],
+  "inputs": {
+    "ambient": {
+      "minColdAmbient_degC": {
+        "value": -20.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical cold-soak ODD ambient floor (-20 degC); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "SR-025"
+          ]
+        }
+      },
+      "maxHotAmbient_degC": {
+        "value": 40.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical continuous hot ambient ceiling (+40 degC); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "SR-025",
+            "HZ-019"
+          ]
+        }
+      }
+    },
+    "heatLoads": {
+      "batteryJouleLossCont_W": {
+        "value": 1200.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical continuous 96 V LFP pack I^2*R heat load synced with AN-ELC-001A; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-V001",
+            "DI-BAT-E001",
+            "IF-HV-001"
+          ]
+        }
+      },
+      "batteryJouleLossPeak_W": {
+        "value": 4286.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical peak 32 kW LFP pack I^2*R heat load synced with AN-ELC-001A; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-V001",
+            "HZ-008",
+            "SR-010"
+          ]
+        }
+      },
+      "peakBurstDuration_s": {
+        "value": 300.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 5-minute peak burst duration above continuous cooling capacity; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "SR-025"
+          ]
+        }
+      },
+      "tractionDriveLossCont_W": {
+        "value": 2400.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined dual 15 kW traction motor/inverter continuous loss; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-TRAC-P001",
+            "IF-HV-002",
+            "IF-THM-001"
+          ]
+        }
+      },
+      "hydraulicOilLossCont_W": {
+        "value": 2800.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical continuous hydraulic circuit and valve-throttling heat load; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-P001",
+            "IF-HV-003",
+            "IF-HYD-001"
+          ]
+        }
+      }
+    },
+    "limits": {
+      "maxBatteryCellCont_degC": {
+        "value": 50.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical LFP continuous cell operating target ceiling; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-C001",
+            "SR-010",
+            "HZ-008"
+          ]
+        }
+      },
+      "batteryDerateThreshold_degC": {
+        "value": 55.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical LFP thermal derating trigger ceiling; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-C001",
+            "SR-013",
+            "SR-025"
+          ]
+        }
+      },
+      "maxDriveCoolant_degC": {
+        "value": 65.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical inverter/motor liquid or air coolant outlet ceiling; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "IF-THM-001"
+          ]
+        }
+      },
+      "maxHydraulicOil_degC": {
+        "value": 75.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical ISO VG 46 hydraulic reservoir ceiling; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "HZ-019",
+            "IF-HYD-001"
+          ]
+        }
+      }
+    },
+    "coolingPackage": {
+      "coolingAirDeltaT_K": {
+        "value": 12.0,
+        "unit": "K",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical cooling-pack air temperature rise across heat-exchanger stack; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "IF-THM-001"
+          ]
+        }
+      },
+      "airSpecificHeat_J_kgK": {
+        "value": 1005.0,
+        "unit": "J/(kg*K)",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard dry air constant-pressure specific heat; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001"
+          ]
+        }
+      },
+      "airDensity_kg_m3": {
+        "value": 1.127,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard sea-level dry air density at +40 degC; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001"
+          ]
+        }
+      },
+      "fanPressureRise_Pa": {
+        "value": 320.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical shrouded radiator/cooler core static pressure drop; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "IF-THM-001"
+          ]
+        }
+      },
+      "fanTotalEfficiency": {
+        "value": 0.55,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical axial electric cooling fan total-to-static efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001"
+          ]
+        }
+      }
+    },
+    "coldSoak": {
+      "packThermalCapacitance_J_K": {
+        "value": 240000.0,
+        "unit": "J/K",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 30 kWh LFP pack thermal capacitance synced with AN-ELC-001A; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-E001",
+            "DI-BAT-C001"
+          ]
+        }
+      },
+      "coldSoakHeaterPower_W": {
+        "value": 1500.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical resistive battery preheat pad power during cold-soak charge prep; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "SR-013"
+          ]
+        }
+      },
+      "lfpChargeLockout_degC": {
+        "value": 0.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical LFP lithium-plating charge-inhibit threshold (0 degC); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-BAT-C001",
+            "SR-010",
+            "SR-013"
+          ]
+        }
+      },
+      "coldWarmupTarget_degC": {
+        "value": 5.0,
+        "unit": "degC",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical target pack temperature before enabling charge current (+5 degC); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-THM-001",
+            "SR-013"
+          ]
+        }
+      }
+    }
+  }
+}

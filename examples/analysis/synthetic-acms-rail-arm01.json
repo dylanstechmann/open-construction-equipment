@@ -1,0 +1,306 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-RAIL-ARM-01",
+  "machineKey": "rail-arm01",
+  "equipmentId": "ACMS-RAIL-ARM-01",
+  "analysisId": "AN-ARA-001A",
+  "analysisType": "GALLERY_OVERHEAD_RAIL_ARM_BENDING_ANCHOR_AND_CEILING_STACK_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "traceIds": [
+    "DI-ARA-ENV-L001",
+    "DI-ARA-ENV-W001",
+    "DI-ARA-ENV-H001",
+    "DI-ARA-PAY-001",
+    "DI-ARA-RCH-001",
+    "DI-ARA-ANC-P001",
+    "DI-ARA-ANC-001",
+    "DI-ARA-STR-001",
+    "DI-ARA-CLR-001",
+    "LC-ARA-001",
+    "LC-ARA-002",
+    "LC-ARA-003",
+    "HZ-ARA-001",
+    "HZ-ARA-002",
+    "SR-ARA-001",
+    "SR-ARA-002",
+    "IF-ARA-MEC-001",
+    "IF-ARA-MEC-002",
+    "IF-ARA-SAF-001"
+  ],
+  "inputs": {
+    "railStructure": {
+      "railSpan_m": {
+        "value": 3.2,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 3.2 m gallery service rail module length; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-ENV-L001",
+            "LC-ARA-001"
+          ]
+        }
+      },
+      "railOuterHeight_m": {
+        "value": 0.14,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 140x90x6.3 mm overhead rail beam height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001",
+            "IF-ARA-MEC-001"
+          ]
+        }
+      },
+      "railOuterWidth_m": {
+        "value": 0.09,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 140x90x6.3 mm overhead rail beam width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001",
+            "IF-ARA-MEC-001"
+          ]
+        }
+      },
+      "railWallThickness_m": {
+        "value": 0.0063,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 6.3 mm HSS rail wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001"
+          ]
+        }
+      },
+      "railCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Twin parallel overhead guide rails; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001"
+          ]
+        }
+      },
+      "yieldStrength_Pa": {
+        "value": 355000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal S355 structural steel yield strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001"
+          ]
+        }
+      },
+      "elasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal steel elastic modulus; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-STR-001"
+          ]
+        }
+      },
+      "payloadMass_kg": {
+        "value": 100.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06-FLT-005 100 kg rail-arm payload capacity target; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-PAY-001",
+            "LC-ARA-001"
+          ]
+        }
+      },
+      "trolleyAndArmTare_kg": {
+        "value": 95.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical overhead trolley, drive, and articulated service-arm tare mass; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ARA-001",
+            "IF-ARA-MEC-002"
+          ]
+        }
+      },
+      "cantileverReach_m": {
+        "value": 1.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06-FLT-005 1.1 m horizontal service arm reach target; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-RCH-001",
+            "LC-ARA-002"
+          ]
+        }
+      }
+    },
+    "anchorsAndArrest": {
+      "anchorPitch_m": {
+        "value": 1.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06-ACC-007 1.0 m wall anchor spacing; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-ANC-P001",
+            "IF-ARA-MEC-001"
+          ]
+        }
+      },
+      "stanchionVerticalAnchorSpan_m": {
+        "value": 0.28,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical vertical lever arm between upper/lower M8 wall bolts on stanchion plate; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-ANC-001",
+            "LC-ARA-002"
+          ]
+        }
+      },
+      "m8PrintedWallPulloutCapacity_N": {
+        "value": 2500.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative unverified M8 pullout capacity in printed cavity shell (ACC-014); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-ANC-001",
+            "HZ-ARA-001"
+          ]
+        }
+      },
+      "catchLineSlackDrop_m": {
+        "value": 0.025,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25 mm passive catch-line free-drop engagement slack; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ARA-003",
+            "IF-ARA-SAF-001",
+            "SR-ARA-001"
+          ]
+        }
+      },
+      "catchLineStiffness_N_per_m": {
+        "value": 180000.0,
+        "unit": "N/m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical steel catch-line + bracket axial stiffness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ARA-003",
+            "HZ-ARA-002"
+          ]
+        }
+      }
+    },
+    "ceilingStack": {
+      "galleryClearHeight_m": {
+        "value": 2.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACMS gallery clear ceiling height (2100 mm, surfaces ENG-C04); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-ENV-H001",
+            "DI-ARA-CLR-001"
+          ]
+        }
+      },
+      "tallCartridgeHeight_m": {
+        "value": 2.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD02 CT-02 AHU/ERV and CT-06 battery cartridge height (2100 mm, surfaces ENG-C04); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-CLR-001",
+            "SR-ARA-002"
+          ]
+        }
+      },
+      "railAndTrolleyStackHeight_m": {
+        "value": 0.32,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept overhead rail beam + trolley + hoist vertical stack height (320 mm); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-CLR-001",
+            "IF-ARA-MEC-002"
+          ]
+        }
+      },
+      "bayOpeningClearance_m": {
+        "value": 0.025,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Architecture-v1 25 mm cartridge bay opening clearance; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ARA-CLR-001"
+          ]
+        }
+      }
+    }
+  }
+}

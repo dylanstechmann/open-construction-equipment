@@ -1,0 +1,397 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-BATCHER-01",
+  "machineKey": "batcher01",
+  "equipmentId": "ACMS-BATCHER-01",
+  "analysisId": "AN-ABT-001A",
+  "analysisType": "EDGE_BATCHER_SILO_BUCKLING_MIXER_AND_MORTAR_PUMP_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "traceIds": [
+    "DI-ABT-ENV-L001",
+    "DI-ABT-ENV-W001",
+    "DI-ABT-ENV-H001",
+    "DI-ABT-SILO-001",
+    "DI-ABT-PMP-Q001",
+    "DI-ABT-PWR-001",
+    "DI-ABT-STR-001",
+    "DI-ABT-RHE-001",
+    "DI-ABT-HYD-001",
+    "LC-ABT-001",
+    "LC-ABT-002",
+    "LC-ABT-003",
+    "HZ-ABT-001",
+    "HZ-ABT-002",
+    "SR-ABT-001",
+    "SR-ABT-002",
+    "IF-ABT-MEC-001",
+    "IF-ABT-HYD-001",
+    "IF-ABT-ELC-001"
+  ],
+  "inputs": {
+    "siloStructure": {
+      "binderCapacity_kg": {
+        "value": 30000.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 30 t binder silo target mass (DD04-MC-11); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-SILO-001",
+            "LC-ABT-001"
+          ]
+        }
+      },
+      "skidAndSiloTare_kg": {
+        "value": 6500.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical steel skid, silo shell, mixer, pump, and empty tank tare mass; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001",
+            "LC-ABT-001"
+          ]
+        }
+      },
+      "columnCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four HSS vertical silo support columns; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001",
+            "IF-ABT-MEC-001"
+          ]
+        }
+      },
+      "columnOuterSize_m": {
+        "value": 0.16,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 160x160x9.5 mm square column width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001"
+          ]
+        }
+      },
+      "columnWallThickness_m": {
+        "value": 0.0095,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 9.5 mm HSS column wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001"
+          ]
+        }
+      },
+      "columnClearHeight_m": {
+        "value": 2.6,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept unbraced silo column height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-ENV-H001",
+            "LC-ABT-001"
+          ]
+        }
+      },
+      "yieldStrength_Pa": {
+        "value": 355000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal S355 structural steel yield strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001"
+          ]
+        }
+      },
+      "elasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal steel elastic modulus; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-STR-001"
+          ]
+        }
+      },
+      "baseplateAreaEach_m2": {
+        "value": 0.1225,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 350x350 mm column baseplate bearing pad area; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ABT-MEC-001"
+          ]
+        }
+      },
+      "concreteBearingLimit_Pa": {
+        "value": 12000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative unreinforced pad bearing stress screen (12 MPa); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ABT-MEC-001",
+            "LC-ABT-001"
+          ]
+        }
+      }
+    },
+    "windOverturning": {
+      "siloWindArea_m2": {
+        "value": 6.8,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical projected vertical silo and skid wind area; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ABT-002",
+            "DI-ABT-ENV-H001"
+          ]
+        }
+      },
+      "windCentroidHeight_m": {
+        "value": 2.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical wind pressure centroid elevation above skid base; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ABT-002"
+          ]
+        }
+      },
+      "windGustSpeed_mps": {
+        "value": 28.0,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 28 m/s (~100 km/h) parked storm wind gust screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ABT-002",
+            "HZ-ABT-001"
+          ]
+        }
+      },
+      "airDensity_kg_m3": {
+        "value": 1.225,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard sea-level air density; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ABT-002"
+          ]
+        }
+      },
+      "dragCoefficient": {
+        "value": 1.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative cylindrical silo + skid frame drag factor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ABT-002"
+          ]
+        }
+      },
+      "skidHalfWidth_m": {
+        "value": 1.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Half of 2.2 m skid width restoring lever arm; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-ENV-W001",
+            "LC-ABT-002"
+          ]
+        }
+      }
+    },
+    "processAndPump": {
+      "pumpFlowTarget_m3_h": {
+        "value": 20.0,
+        "unit": "m^3/h",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 20 m^3/h mortar pump capacity target (DD04-MC-11); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-PMP-Q001",
+            "LC-ABT-003"
+          ]
+        }
+      },
+      "pumpDischargePressure_Pa": {
+        "value": 4500000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4.5 MPa mortar pump discharge ceiling; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-HYD-001",
+            "IF-ABT-HYD-001",
+            "HZ-ABT-002"
+          ]
+        }
+      },
+      "pumpOverallEfficiency": {
+        "value": 0.78,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical hydraulic-to-mortar pumping efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-HYD-001"
+          ]
+        }
+      },
+      "mixerPower_W": {
+        "value": 11000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical twin-shaft paddle mixer continuous draw; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-PWR-001",
+            "IF-ABT-ELC-001"
+          ]
+        }
+      },
+      "augerAndControlsPower_W": {
+        "value": 5500.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical binder auger, water dosing, and PLC draw; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-PWR-001",
+            "SR-ABT-001"
+          ]
+        }
+      },
+      "connectedLoadBudget_W": {
+        "value": 45000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 45 kW site connected load envelope (DD04-MC-11); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-PWR-001",
+            "SR-ABT-002"
+          ]
+        }
+      },
+      "deliveryHoseId_m": {
+        "value": 0.065,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 65 mm ID flexible concrete delivery hose; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-RHE-001",
+            "IF-ABT-HYD-001"
+          ]
+        }
+      },
+      "deliveryHoseLength_m": {
+        "value": 25.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25 m batcher-to-printer delivery hose run; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-RHE-001"
+          ]
+        }
+      },
+      "mortarPlasticViscosity_Pa_s": {
+        "value": 25.0,
+        "unit": "Pa*s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical printable mortar Bingham plastic viscosity; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-RHE-001"
+          ]
+        }
+      },
+      "mortarYieldStress_Pa": {
+        "value": 350.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical printable mortar Bingham yield stress; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ABT-RHE-001"
+          ]
+        }
+      }
+    }
+  }
+}

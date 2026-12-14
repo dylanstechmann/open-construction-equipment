@@ -1,0 +1,1065 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-hyd002-result.schema.json",
+  "title": "AN-HYD-002A synthetic OCE-CTL-01 TBD analytical sizing result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case hyd002` (AN-HYD-002A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": {
+      "const": "AN-HYD-002A"
+    },
+    "analysisType": {
+      "const": "HYDRAULIC_PRESSURE_RELIEF_LOAD_HOLDING_AND_HOSE_SCREEN"
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        {
+          "const": "LC-004"
+        },
+        {
+          "const": "DI-HYD-001"
+        },
+        {
+          "const": "DI-HYD-002"
+        },
+        {
+          "const": "DI-HYD-003"
+        },
+        {
+          "const": "DI-HYD-P001"
+        },
+        {
+          "const": "DI-ROC-001"
+        },
+        {
+          "const": "SR-005"
+        },
+        {
+          "const": "SR-006"
+        },
+        {
+          "const": "SR-011"
+        },
+        {
+          "const": "SR-014"
+        },
+        {
+          "const": "SR-015"
+        },
+        {
+          "const": "HZ-003"
+        },
+        {
+          "const": "HZ-010"
+        },
+        {
+          "const": "HZ-011"
+        },
+        {
+          "const": "IF-HV-003"
+        },
+        {
+          "const": "IF-HYD-001"
+        },
+        {
+          "const": "IF-HYD-002"
+        },
+        {
+          "const": "IF-HYD-003"
+        }
+      ]
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pump",
+        "pressures",
+        "loadHolding",
+        "hoses",
+        "fluid"
+      ],
+      "properties": {
+        "pump": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "motorPower_W",
+            "speed_rev_s",
+            "volumetricEfficiency",
+            "overallEfficiency"
+          ],
+          "properties": {
+            "motorPower_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "speed_rev_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "volumetricEfficiency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "overallEfficiency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "pressures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominalOperating_Pa",
+            "reliefCracking_Pa",
+            "fullFlowRelief_Pa",
+            "hoseRatedWorking_Pa",
+            "hoseMinBurst_Pa"
+          ],
+          "properties": {
+            "nominalOperating_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "reliefCracking_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "fullFlowRelief_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "hoseRatedWorking_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "hoseMinBurst_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "loadHolding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cylinderCount",
+            "boreDiameter_m",
+            "rodDiameter_m",
+            "maxLoadInducedPressure_Pa",
+            "counterbalanceRatio",
+            "faultOrificeArea_m2",
+            "orificeDischargeCoeff"
+          ],
+          "properties": {
+            "cylinderCount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "boreDiameter_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "rodDiameter_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "maxLoadInducedPressure_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "counterbalanceRatio": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "faultOrificeArea_m2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "orificeDischargeCoeff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "hoses": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suctionId_m",
+            "suctionLength_m",
+            "pressureId_m",
+            "pressureLength_m",
+            "returnId_m",
+            "returnLength_m"
+          ],
+          "properties": {
+            "suctionId_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "suctionLength_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "pressureId_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "pressureLength_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "returnId_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "returnLength_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "fluid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "density_kg_m3",
+            "kinematicViscosity_m2_s"
+          ],
+          "properties": {
+            "density_kg_m3": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "kg/m^3"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "kinematicViscosity_m2_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m^2/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinateConvention",
+        "pressureHierarchyVerified",
+        "cleanlinessCandidateCode"
+      ],
+      "properties": {
+        "coordinateConvention": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "pressureHierarchyVerified": {
+          "type": "boolean"
+        },
+        "cleanlinessCandidateCode": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pumpSizing",
+        "pressureAndBurst",
+        "hoseLines",
+        "loadHoldingAndFaultDescent",
+        "proposedUnreviewedCandidate"
+      ],
+      "properties": {
+        "pumpSizing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hydraulicOutputPower_W",
+            "deliveredFlow_m3_s",
+            "deliveredFlow_L_per_min",
+            "geometricDisplacement_m3_rev",
+            "geometricDisplacement_cm3_rev"
+          ],
+          "properties": {
+            "hydraulicOutputPower_W": {
+              "type": "number"
+            },
+            "deliveredFlow_m3_s": {
+              "type": "number"
+            },
+            "deliveredFlow_L_per_min": {
+              "type": "number"
+            },
+            "geometricDisplacement_m3_rev": {
+              "type": "number"
+            },
+            "geometricDisplacement_cm3_rev": {
+              "type": "number"
+            }
+          }
+        },
+        "pressureAndBurst": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hoseBurstSafetyFactorVsFullRelief",
+            "hoseBurstSafetyFactorVsWorking",
+            "meetsFourToOneBurstRatio"
+          ],
+          "properties": {
+            "hoseBurstSafetyFactorVsFullRelief": {
+              "type": "number"
+            },
+            "hoseBurstSafetyFactorVsWorking": {
+              "type": "number"
+            },
+            "meetsFourToOneBurstRatio": {
+              "type": "boolean"
+            }
+          }
+        },
+        "hoseLines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "suction",
+            "pressure",
+            "return",
+            "totalLinePressureDrop_Pa",
+            "allLinesWithinVelocityLimits"
+          ],
+          "properties": {
+            "suction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "innerDiameter_m",
+                "length_m",
+                "velocity_mps",
+                "recommendedMaxVelocity_mps",
+                "withinVelocityLimit",
+                "reynoldsNumber",
+                "flowRegime",
+                "frictionFactor",
+                "pressureDrop_Pa"
+              ],
+              "properties": {
+                "innerDiameter_m": {
+                  "type": "number"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "velocity_mps": {
+                  "type": "number"
+                },
+                "recommendedMaxVelocity_mps": {
+                  "type": "number"
+                },
+                "withinVelocityLimit": {
+                  "type": "boolean"
+                },
+                "reynoldsNumber": {
+                  "type": "number"
+                },
+                "flowRegime": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "frictionFactor": {
+                  "type": "number"
+                },
+                "pressureDrop_Pa": {
+                  "type": "number"
+                }
+              }
+            },
+            "pressure": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "innerDiameter_m",
+                "length_m",
+                "velocity_mps",
+                "recommendedMaxVelocity_mps",
+                "withinVelocityLimit",
+                "reynoldsNumber",
+                "flowRegime",
+                "frictionFactor",
+                "pressureDrop_Pa"
+              ],
+              "properties": {
+                "innerDiameter_m": {
+                  "type": "number"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "velocity_mps": {
+                  "type": "number"
+                },
+                "recommendedMaxVelocity_mps": {
+                  "type": "number"
+                },
+                "withinVelocityLimit": {
+                  "type": "boolean"
+                },
+                "reynoldsNumber": {
+                  "type": "number"
+                },
+                "flowRegime": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "frictionFactor": {
+                  "type": "number"
+                },
+                "pressureDrop_Pa": {
+                  "type": "number"
+                }
+              }
+            },
+            "return": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "innerDiameter_m",
+                "length_m",
+                "velocity_mps",
+                "recommendedMaxVelocity_mps",
+                "withinVelocityLimit",
+                "reynoldsNumber",
+                "flowRegime",
+                "frictionFactor",
+                "pressureDrop_Pa"
+              ],
+              "properties": {
+                "innerDiameter_m": {
+                  "type": "number"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "velocity_mps": {
+                  "type": "number"
+                },
+                "recommendedMaxVelocity_mps": {
+                  "type": "number"
+                },
+                "withinVelocityLimit": {
+                  "type": "boolean"
+                },
+                "reynoldsNumber": {
+                  "type": "number"
+                },
+                "flowRegime": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "frictionFactor": {
+                  "type": "number"
+                },
+                "pressureDrop_Pa": {
+                  "type": "number"
+                }
+              }
+            },
+            "totalLinePressureDrop_Pa": {
+              "type": "number"
+            },
+            "allLinesWithinVelocityLimits": {
+              "type": "boolean"
+            }
+          }
+        },
+        "loadHoldingAndFaultDescent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counterbalanceSetting_Pa",
+            "marginBelowReliefCracking_Pa",
+            "counterbalanceBelowReliefCrack",
+            "faultOrificeFlow_m3_s",
+            "boundedHoseBurstDescentVelocity_mps"
+          ],
+          "properties": {
+            "counterbalanceSetting_Pa": {
+              "type": "number"
+            },
+            "marginBelowReliefCracking_Pa": {
+              "type": "number"
+            },
+            "counterbalanceBelowReliefCrack": {
+              "type": "boolean"
+            },
+            "faultOrificeFlow_m3_s": {
+              "type": "number"
+            },
+            "boundedHoseBurstDescentVelocity_mps": {
+              "type": "number"
+            }
+          }
+        },
+        "proposedUnreviewedCandidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "targetDesignInputIds",
+            "candidateDesignInputStatus",
+            "architectureSummary"
+          ],
+          "properties": {
+            "targetDesignInputIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "candidateDesignInputStatus": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "architectureSummary": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-004",
+              "DI-HYD-001",
+              "DI-HYD-002",
+              "DI-HYD-003",
+              "DI-HYD-P001",
+              "DI-ROC-001",
+              "SR-005",
+              "SR-006",
+              "SR-011",
+              "SR-014",
+              "SR-015",
+              "HZ-003",
+              "HZ-010",
+              "HZ-011",
+              "IF-HV-003",
+              "IF-HYD-001",
+              "IF-HYD-002",
+              "IF-HYD-003"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

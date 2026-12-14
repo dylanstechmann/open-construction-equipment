@@ -1,0 +1,424 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-CARRIER-01",
+  "machineKey": "carrier01",
+  "equipmentId": "ACMS-CARRIER-01",
+  "analysisId": "AN-ACR-001A",
+  "analysisType": "AUTONOMOUS_FLATBED_CARRIER_AXLE_SPINE_GRADE_AND_LOCK_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "traceIds": [
+    "DI-ACR-ENV-L001",
+    "DI-ACR-ENV-W001",
+    "DI-ACR-ENV-H001",
+    "DI-ACR-PAY-001",
+    "DI-ACR-SPD-001",
+    "DI-ACR-BAT-E001",
+    "DI-ACR-STR-001",
+    "DI-ACR-BRK-001",
+    "DI-ACR-STEER-001",
+    "LC-ACR-001",
+    "LC-ACR-002",
+    "LC-ACR-003",
+    "HZ-ACR-001",
+    "HZ-ACR-002",
+    "SR-ACR-001",
+    "SR-ACR-002",
+    "IF-ACR-MEC-001",
+    "IF-ACR-MEC-002",
+    "IF-ACR-ELC-001",
+    "IF-ACR-HYD-001",
+    "IF-ACR-SAF-001"
+  ],
+  "inputs": {
+    "chassis": {
+      "payloadMass_kg": {
+        "value": 8000.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 8 t cassette/module payload target (DD04-MC-06); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-PAY-001",
+            "LC-ACR-001"
+          ]
+        }
+      },
+      "chassisTareMass_kg": {
+        "value": 5200.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 14 m carrier steel spine, 4 electric bogies, and LFP pack tare; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001",
+            "LC-ACR-001"
+          ]
+        }
+      },
+      "axleCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four steerable electric bogie axles; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STEER-001",
+            "IF-ACR-MEC-001"
+          ]
+        }
+      },
+      "cgOffsetRatio": {
+        "value": 0.15,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 15% longitudinal eccentric cassette CG axle-load skew; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-001"
+          ]
+        }
+      },
+      "deckSpan_m": {
+        "value": 14.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 14.0 m flatbed deck overall length; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-ENV-L001",
+            "LC-ACR-001"
+          ]
+        }
+      },
+      "spineOuterHeight_m": {
+        "value": 0.28,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 280x180x12.7 mm longitudinal main spine height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      },
+      "spineOuterWidth_m": {
+        "value": 0.18,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 280x180x12.7 mm longitudinal main spine width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      },
+      "spineWallThickness_m": {
+        "value": 0.0127,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 12.7 mm spine wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      },
+      "spineCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Twin parallel main longitudinal HSS spine beams; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      },
+      "yieldStrength_Pa": {
+        "value": 355000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal S355 structural steel yield strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      },
+      "elasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal structural steel elastic modulus; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-STR-001"
+          ]
+        }
+      }
+    },
+    "mobility": {
+      "maxTravelSpeed_mps": {
+        "value": 2.2222,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 8.0 km/h travel speed target in SI m/s (DD04-MC-06); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-SPD-001",
+            "LC-ACR-002"
+          ]
+        }
+      },
+      "maxSiteGradeFraction": {
+        "value": 0.15,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 15% maximum ODD site grade; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-002",
+            "DI-ACR-BRK-001"
+          ]
+        }
+      },
+      "rollingResistanceCoeff": {
+        "value": 0.03,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative compacted-gravel tire rolling resistance coefficient; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-002",
+            "IF-ACR-MEC-001"
+          ]
+        }
+      },
+      "drivetrainEfficiency": {
+        "value": 0.86,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 96 V inverter + 4x 15 kW traction drivetrain efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-ELC-001"
+          ]
+        }
+      },
+      "totalTractionMotorPower_W": {
+        "value": 60000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Combined 4x 15 kW shared OCE traction motor power envelope; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-ELC-001",
+            "LC-ACR-002"
+          ]
+        }
+      },
+      "brakingDecel_mps2": {
+        "value": 3.0,
+        "unit": "m/s^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical mechanical spring-applied emergency braking deceleration; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-BRK-001",
+            "SR-ACR-001",
+            "HZ-ACR-001"
+          ]
+        }
+      },
+      "protectiveResponseTime_s": {
+        "value": 0.1,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical independent safety-chain stop response latency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-SAF-001",
+            "SR-ACR-002"
+          ]
+        }
+      },
+      "batteryEnergy_J": {
+        "value": 216000000.0,
+        "unit": "J",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 60 kWh (2x 30 kWh shared LFP packs) nominal energy in joules; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-BAT-E001"
+          ]
+        }
+      },
+      "usableBatteryFraction": {
+        "value": 0.8,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative 80% usable SOC window; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-BAT-E001"
+          ]
+        }
+      },
+      "averageCyclePower_W": {
+        "value": 14000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical average loaded shuttle/docking electrical draw; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-BAT-E001"
+          ]
+        }
+      },
+      "cycleDuration_s": {
+        "value": 240.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 240 s cassette shuttle cycle duration from catalog profile; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ACR-BAT-E001"
+          ]
+        }
+      }
+    },
+    "deckLocks": {
+      "levelingCylinderCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four corner hydraulic deck-leveling lift cylinders; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-HYD-001"
+          ]
+        }
+      },
+      "levelingCylinderBore_m": {
+        "value": 0.08,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 80 mm hydraulic leveling cylinder bore; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-HYD-001"
+          ]
+        }
+      },
+      "twistLockCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Four corner mechanical twist-lock / drop-latch retention blocks; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-ACR-MEC-002",
+            "HZ-ACR-002"
+          ]
+        }
+      },
+      "twistLockShearAreaEach_m2": {
+        "value": 0.0009,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 900 mm^2 alloy steel lock-pin shear section each; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-003",
+            "IF-ACR-MEC-002"
+          ]
+        }
+      },
+      "twistLockAllowableShear_Pa": {
+        "value": 180000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative allowable shear stress on alloy steel lock pin; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-003"
+          ]
+        }
+      },
+      "lateralRestraintAccel_g": {
+        "value": 0.8,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative 0.8 g braking/lateral tie-down restraint factor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-ACR-003",
+            "HZ-ACR-002"
+          ]
+        }
+      }
+    }
+  }
+}

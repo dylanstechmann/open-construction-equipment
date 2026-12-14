@@ -1,0 +1,320 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-CRAWLER-M2",
+  "machineKey": "crawler-m2",
+  "equipmentId": "ACMS-CRAWLER-M2",
+  "analysisId": "AN-AM2-001A",
+  "analysisType": "RESIDENT_GALLERY_CRAWLER_PINCH_CORNER_STABILITY_AND_DOCK_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "traceIds": [
+    "DI-AM2-ENV-L001",
+    "DI-AM2-ENV-W001",
+    "DI-AM2-ENV-H001",
+    "DI-AM2-MASS-001",
+    "DI-AM2-PAY-001",
+    "DI-AM2-SPD-001",
+    "DI-AM2-BAT-V001",
+    "DI-AM2-BRK-001",
+    "DI-AM2-TURN-001",
+    "LC-AM2-001",
+    "LC-AM2-002",
+    "LC-AM2-003",
+    "HZ-AM2-001",
+    "HZ-AM2-002",
+    "SR-AM2-001",
+    "SR-AM2-002",
+    "IF-AM2-MEC-001",
+    "IF-AM2-ELC-001",
+    "IF-AM2-SAF-001"
+  ],
+  "inputs": {
+    "geometry": {
+      "length_m": {
+        "value": 1.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Faithful R0 M2 chassis length from DD02 s4.13; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-ENV-L001",
+            "DI-AM2-TURN-001"
+          ]
+        }
+      },
+      "width_m": {
+        "value": 0.7,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Faithful R0 M2 chassis width from DD02 s4.13; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-ENV-W001",
+            "DI-AM2-TURN-001"
+          ]
+        }
+      },
+      "height_m": {
+        "value": 1.45,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Faithful R0 M2 overall mast height envelope; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-ENV-H001"
+          ]
+        }
+      },
+      "pinchWidth_m": {
+        "value": 1.35,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACMS gallery straight pinch width (architecture-v1 s6); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-TURN-001",
+            "LC-AM2-001"
+          ]
+        }
+      },
+      "markedCorridorWidth_m": {
+        "value": 0.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACC-006 marked route width (900 mm, surfaces ENG-C07); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-TURN-001",
+            "LC-AM2-001"
+          ]
+        }
+      },
+      "acc006TurnRadius_m": {
+        "value": 1.2,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACC-006 1.20 m turn spec centerline radius (surfaces -210.7 mm ENG-C07 clash); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-TURN-001",
+            "HZ-AM2-001"
+          ]
+        }
+      }
+    },
+    "stabilityAndConflict": {
+      "dd02BaseMass_kg": {
+        "value": 80.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD02 s4.13 M2 target base mass (80 kg, surfaces ENG-C03 vs 150 kg); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-MASS-001",
+            "LC-AM2-002"
+          ]
+        }
+      },
+      "dd06BaseMass_kg": {
+        "value": 150.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06 s4.1 FLT-002 floor crawler mass (150 kg, surfaces ENG-C03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-MASS-001",
+            "LC-AM2-002"
+          ]
+        }
+      },
+      "dd06ArmPayload_kg": {
+        "value": 8.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06 s4.1 FLT-002 8 kg arm payload (surfaces ENG-C03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-PAY-001",
+            "LC-AM2-002"
+          ]
+        }
+      },
+      "dd02ClimberPayload_kg": {
+        "value": 20.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06 FLT-003 / cartridge module 20 kg reference payload (surfaces ENG-C03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-PAY-001",
+            "LC-AM2-002"
+          ]
+        }
+      },
+      "armReachFromFrontAxle_m": {
+        "value": 0.55,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical manipulator payload overhang forward of front roller axle; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-AM2-002",
+            "IF-AM2-MEC-001"
+          ]
+        }
+      },
+      "baseCgBehindFrontAxle_m": {
+        "value": 0.35,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical crawler CG setback behind front roller tipping fulcrum; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-AM2-002"
+          ]
+        }
+      }
+    },
+    "powerAndSafety": {
+      "maxGallerySpeed_mps": {
+        "value": 0.6,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD02/DD06 0.60 m/s indoor gallery speed limit; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-SPD-001",
+            "SR-AM2-001"
+          ]
+        }
+      },
+      "sf0BrakeDecel_mps2": {
+        "value": 2.5,
+        "unit": "m/s^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical SF0 spring-applied holding brake stopping deceleration; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-BRK-001",
+            "IF-AM2-SAF-001",
+            "HZ-AM2-002"
+          ]
+        }
+      },
+      "sf0ResponseTime_s": {
+        "value": 0.1,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical independent SF0 bumper/E-stop response latency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-AM2-SAF-001",
+            "SR-AM2-002"
+          ]
+        }
+      },
+      "dockVoltage_V": {
+        "value": 48.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACMS gallery maintenance dock 48 V DC nominal voltage; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-AM2-BAT-V001",
+            "IF-AM2-ELC-001"
+          ]
+        }
+      },
+      "dockCurrent_A": {
+        "value": 10.0,
+        "unit": "A",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "ACMS gallery maintenance dock 10 A charge limit; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-AM2-ELC-001",
+            "LC-AM2-003"
+          ]
+        }
+      },
+      "chargeEfficiency": {
+        "value": 0.9,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 48 V LFP dock charger conversion efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-AM2-ELC-001"
+          ]
+        }
+      },
+      "shiftDuration_s": {
+        "value": 21600.0,
+        "unit": "s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "DD06 6-hour continuous gallery duty cycle (21600 s); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-AM2-003"
+          ]
+        }
+      },
+      "averageShiftPower_W": {
+        "value": 180.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical average indoor patrol and manipulation electrical load; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-AM2-003"
+          ]
+        }
+      }
+    }
+  }
+}

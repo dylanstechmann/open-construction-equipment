@@ -1,0 +1,415 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-PRINTER-01",
+  "machineKey": "printer01",
+  "equipmentId": "ACMS-PRINTER-01",
+  "analysisId": "AN-APR-001A",
+  "analysisType": "PORTAL_3D_PRINTER_GANTRY_DEFLECTION_WIND_AND_EXTRUSION_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept screening arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released.",
+  "unitSystem": "SI",
+  "traceIds": [
+    "DI-APR-ENV-L001",
+    "DI-APR-ENV-W001",
+    "DI-APR-ENV-H001",
+    "DI-APR-PWR-001",
+    "DI-APR-SPD-001",
+    "DI-APR-ACC-001",
+    "DI-APR-RATE-001",
+    "DI-APR-STR-001",
+    "DI-APR-PMP-001",
+    "DI-APR-WND-001",
+    "LC-APR-001",
+    "LC-APR-002",
+    "LC-APR-003",
+    "HZ-APR-001",
+    "HZ-APR-002",
+    "SR-APR-001",
+    "SR-APR-002",
+    "IF-APR-MEC-001",
+    "IF-APR-MEC-002",
+    "IF-APR-ELC-001",
+    "IF-APR-HYD-001"
+  ],
+  "inputs": {
+    "gantry": {
+      "railSpan_m": {
+        "value": 6.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 6.0 m portal X-rail span; not CAD-derived and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-ENV-L001",
+            "LC-APR-001"
+          ]
+        }
+      },
+      "railHeight_m": {
+        "value": 4.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 4.0 m portal height envelope; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-ENV-H001",
+            "LC-APR-002"
+          ]
+        }
+      },
+      "railOuterHeight_m": {
+        "value": 0.22,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 220x160x8.0 mm overhead X-rail height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-STR-001",
+            "IF-APR-MEC-002"
+          ]
+        }
+      },
+      "railOuterWidth_m": {
+        "value": 0.16,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept HSS 220x160x8.0 mm overhead X-rail width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-STR-001",
+            "IF-APR-MEC-002"
+          ]
+        }
+      },
+      "railWallThickness_m": {
+        "value": 0.008,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 8.0 mm HSS X-rail wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-STR-001"
+          ]
+        }
+      },
+      "yieldStrength_Pa": {
+        "value": 355000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal S355 structural steel yield strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-STR-001"
+          ]
+        }
+      },
+      "elasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal structural steel Young modulus; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-STR-001"
+          ]
+        }
+      },
+      "movingBridgeAndHeadMass_kg": {
+        "value": 1150.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical moving twin-beam X-bridge, Z-mast, and loaded printhead mass; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-APR-001",
+            "IF-APR-MEC-002"
+          ]
+        }
+      },
+      "totalGantryMass_kg": {
+        "value": 4800.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical complete portal gantry structural and drive tare mass; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-APR-002",
+            "IF-APR-MEC-001"
+          ]
+        }
+      },
+      "baseWidth_m": {
+        "value": 3.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 3.0 m gantry base track width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-ENV-W001",
+            "LC-APR-002"
+          ]
+        }
+      },
+      "repeatabilityBudget_m": {
+        "value": 0.003,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept +/-3 mm printhead repeatability budget (DD04-MC-03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-ACC-001",
+            "LC-APR-001"
+          ]
+        }
+      }
+    },
+    "driveAndWind": {
+      "maxTravelSpeed_mps": {
+        "value": 1.2,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 1.2 m/s X-bridge travel speed target (DD04-MC-03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-SPD-001",
+            "SR-APR-001"
+          ]
+        }
+      },
+      "targetAccel_mps2": {
+        "value": 0.8,
+        "unit": "m/s^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical X-bridge travel acceleration target; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-APR-003",
+            "IF-APR-ELC-001"
+          ]
+        }
+      },
+      "guideFrictionCoeff": {
+        "value": 0.12,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative UHMWPE-on-steel sliding guide friction coefficient; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-APR-MEC-002"
+          ]
+        }
+      },
+      "chainDriveCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Dual ANSI-80 X-bridge roller-chain drive loops; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "IF-APR-MEC-002"
+          ]
+        }
+      },
+      "chainRatedWorkingLoad_N": {
+        "value": 14500.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept ANSI-80 roller-chain working tension envelope; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-APR-003",
+            "HZ-APR-001"
+          ]
+        }
+      },
+      "windGustSpeed_mps": {
+        "value": 15.0,
+        "unit": "m/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 15 m/s operational gust wind check (DD04-WX); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-WND-001",
+            "LC-APR-002",
+            "HZ-APR-002"
+          ]
+        }
+      },
+      "airDensity_kg_m3": {
+        "value": 1.225,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard sea-level air density; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-WND-001"
+          ]
+        }
+      },
+      "exposedWindArea_m2": {
+        "value": 11.5,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical projected structural + bridge wind drag area; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-WND-001",
+            "LC-APR-002"
+          ]
+        }
+      },
+      "dragCoefficient": {
+        "value": 1.6,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative bluff rectangular truss drag coefficient; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-WND-001"
+          ]
+        }
+      }
+    },
+    "extrusion": {
+      "wallRateTarget_m2_h": {
+        "value": 5.0,
+        "unit": "m^2/h",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 5 m^2/h printed wall throughput target; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-RATE-001",
+            "DI-APR-PMP-001"
+          ]
+        }
+      },
+      "printedShellThickness_m": {
+        "value": 0.25,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 250 mm printed structural concrete shell thickness (v1 wall); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-RATE-001"
+          ]
+        }
+      },
+      "mortarDensity_kg_m3": {
+        "value": 2200.0,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal wet printable concrete mortar density; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-PMP-001"
+          ]
+        }
+      },
+      "extrusionPressure_Pa": {
+        "value": 2500000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2.5 MPa printhead auger extrusion pressure; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-PMP-001",
+            "IF-APR-HYD-001"
+          ]
+        }
+      },
+      "extruderOverallEfficiency": {
+        "value": 0.65,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical printhead drive and mortar shear overall efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-PMP-001"
+          ]
+        }
+      },
+      "peakPowerBudget_W": {
+        "value": 30000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Concept 30 kW peak electrical draw target (DD04-MC-03); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-PWR-001",
+            "IF-APR-ELC-001"
+          ]
+        }
+      },
+      "auxiliaryControlsPower_W": {
+        "value": 3500.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical PLC, laser profile sensors, Z-mast, and lighting draw; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-APR-PWR-001",
+            "SR-APR-002"
+          ]
+        }
+      }
+    }
+  }
+}

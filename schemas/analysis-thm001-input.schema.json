@@ -1,0 +1,660 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-thm001-input.schema.json",
+  "title": "AN-THM-001A synthetic OCE-CTL-01 TBD analytical sizing input",
+  "description": "Strict Draft 2020-12 SI input schema for `oce analyze --case thm001` (AN-THM-001A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "const": "CERN-OHL-S-2.0"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "platform": {
+      "const": "OCE-CTL-01"
+    },
+    "analysisId": {
+      "const": "AN-THM-001A"
+    },
+    "analysisType": {
+      "const": "AMBIENT_COOLING_PACKAGE_AND_COLD_SOAK_ENVELOPE_SCREEN"
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "syntheticNotice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "unitSystem": {
+      "const": "SI"
+    },
+    "coordinateConvention": {
+      "const": "steady_and_lumped_thermal_balance_si_degc_w_k"
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        {
+          "const": "DI-THM-001"
+        },
+        {
+          "const": "DI-BAT-V001"
+        },
+        {
+          "const": "DI-BAT-E001"
+        },
+        {
+          "const": "DI-BAT-C001"
+        },
+        {
+          "const": "DI-TRAC-P001"
+        },
+        {
+          "const": "DI-HYD-P001"
+        },
+        {
+          "const": "SR-010"
+        },
+        {
+          "const": "SR-013"
+        },
+        {
+          "const": "SR-025"
+        },
+        {
+          "const": "HZ-008"
+        },
+        {
+          "const": "HZ-019"
+        },
+        {
+          "const": "IF-HV-001"
+        },
+        {
+          "const": "IF-HV-002"
+        },
+        {
+          "const": "IF-HV-003"
+        },
+        {
+          "const": "IF-HYD-001"
+        },
+        {
+          "const": "IF-THM-001"
+        }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambient",
+        "heatLoads",
+        "limits",
+        "coolingPackage",
+        "coldSoak"
+      ],
+      "properties": {
+        "ambient": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minColdAmbient_degC",
+            "maxHotAmbient_degC"
+          ],
+          "properties": {
+            "minColdAmbient_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "maxHotAmbient_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "heatLoads": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batteryJouleLossCont_W",
+            "batteryJouleLossPeak_W",
+            "peakBurstDuration_s",
+            "tractionDriveLossCont_W",
+            "hydraulicOilLossCont_W"
+          ],
+          "properties": {
+            "batteryJouleLossCont_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "batteryJouleLossPeak_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "peakBurstDuration_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "tractionDriveLossCont_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "hydraulicOilLossCont_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxBatteryCellCont_degC",
+            "batteryDerateThreshold_degC",
+            "maxDriveCoolant_degC",
+            "maxHydraulicOil_degC"
+          ],
+          "properties": {
+            "maxBatteryCellCont_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "batteryDerateThreshold_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "maxDriveCoolant_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "maxHydraulicOil_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "coolingPackage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coolingAirDeltaT_K",
+            "airSpecificHeat_J_kgK",
+            "airDensity_kg_m3",
+            "fanPressureRise_Pa",
+            "fanTotalEfficiency"
+          ],
+          "properties": {
+            "coolingAirDeltaT_K": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "K"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "airSpecificHeat_J_kgK": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "J/(kg*K)"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "airDensity_kg_m3": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "kg/m^3"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "fanPressureRise_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "fanTotalEfficiency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "coldSoak": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "packThermalCapacitance_J_K",
+            "coldSoakHeaterPower_W",
+            "lfpChargeLockout_degC",
+            "coldWarmupTarget_degC"
+          ],
+          "properties": {
+            "packThermalCapacitance_J_K": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "J/K"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "coldSoakHeaterPower_W": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "W"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "lfpChargeLockout_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "coldWarmupTarget_degC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "const": "degC"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "DI-THM-001",
+              "DI-BAT-V001",
+              "DI-BAT-E001",
+              "DI-BAT-C001",
+              "DI-TRAC-P001",
+              "DI-HYD-P001",
+              "SR-010",
+              "SR-013",
+              "SR-025",
+              "HZ-008",
+              "HZ-019",
+              "IF-HV-001",
+              "IF-HV-002",
+              "IF-HV-003",
+              "IF-HYD-001",
+              "IF-THM-001"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,821 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-str001-input.schema.json",
+  "title": "AN-STR-001A synthetic OCE-CTL-01 TBD analytical sizing input",
+  "description": "Strict Draft 2020-12 SI input schema for `oce analyze --case str001` (AN-STR-001A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "traceIds",
+    "inputs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "const": "CERN-OHL-S-2.0"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "platform": {
+      "const": "OCE-CTL-01"
+    },
+    "analysisId": {
+      "const": "AN-STR-001A"
+    },
+    "analysisType": {
+      "const": "CHASSIS_LIFT_ARM_HSS_WELD_AND_FASTENER_SCREEN"
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "syntheticNotice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "unitSystem": {
+      "const": "SI"
+    },
+    "coordinateConvention": {
+      "const": "hss_beam_euler_bernoulli_si_m_pa_n"
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 19,
+      "maxItems": 19,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        {
+          "const": "LC-001"
+        },
+        {
+          "const": "LC-004"
+        },
+        {
+          "const": "LC-009"
+        },
+        {
+          "const": "LC-010"
+        },
+        {
+          "const": "DI-STR-001"
+        },
+        {
+          "const": "DI-FST-001"
+        },
+        {
+          "const": "DI-MASS-001"
+        },
+        {
+          "const": "DI-ROC-001"
+        },
+        {
+          "const": "SR-006"
+        },
+        {
+          "const": "SR-019"
+        },
+        {
+          "const": "SR-020"
+        },
+        {
+          "const": "SR-026"
+        },
+        {
+          "const": "HZ-003"
+        },
+        {
+          "const": "HZ-005"
+        },
+        {
+          "const": "HZ-014"
+        },
+        {
+          "const": "HZ-020"
+        },
+        {
+          "const": "IF-MEC-001"
+        },
+        {
+          "const": "IF-MEC-002"
+        },
+        {
+          "const": "IF-MEC-005"
+        }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chassisRail",
+        "liftBoom",
+        "material",
+        "loads",
+        "weld",
+        "bolts"
+      ],
+      "properties": {
+        "chassisRail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outerHeight_m",
+            "outerWidth_m",
+            "wallThickness_m",
+            "span_m",
+            "railCount"
+          ],
+          "properties": {
+            "outerHeight_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "outerWidth_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "wallThickness_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "span_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "railCount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "liftBoom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outerHeight_m",
+            "outerWidth_m",
+            "wallThickness_m",
+            "armLength_m",
+            "armCount"
+          ],
+          "properties": {
+            "outerHeight_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "outerWidth_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "wallThickness_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "armLength_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "armCount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "material": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "yieldStrength_Pa",
+            "elasticModulus_Pa"
+          ],
+          "properties": {
+            "yieldStrength_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "elasticModulus_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "loads": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "staticGrossMass_kg",
+            "ratedTipLoad_kg",
+            "dynamicShockFactor",
+            "hydraulicStallTipForce_N",
+            "boomAxialCompression_N",
+            "trackGroundAdhesionCoeff"
+          ],
+          "properties": {
+            "staticGrossMass_kg": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "ratedTipLoad_kg": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "dynamicShockFactor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "hydraulicStallTipForce_N": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "N"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "boomAxialCompression_N": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "N"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "trackGroundAdhesionCoeff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "weld": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "legSize_m",
+            "effectiveLengthPerJoint_m",
+            "electrodeUltimateStrength_Pa"
+          ],
+          "properties": {
+            "legSize_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "effectiveLengthPerJoint_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "electrodeUltimateStrength_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "bolts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boltCountPerSide",
+            "tensileStressArea_m2",
+            "proofStrength_Pa",
+            "preloadFraction",
+            "slipFrictionCoeff"
+          ],
+          "properties": {
+            "boltCountPerSide": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "tensileStressArea_m2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m^2"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "proofStrength_Pa": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "Pa"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "preloadFraction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "slipFrictionCoeff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-001",
+              "LC-004",
+              "LC-009",
+              "LC-010",
+              "DI-STR-001",
+              "DI-FST-001",
+              "DI-MASS-001",
+              "DI-ROC-001",
+              "SR-006",
+              "SR-019",
+              "SR-020",
+              "SR-026",
+              "HZ-003",
+              "HZ-005",
+              "HZ-014",
+              "HZ-020",
+              "IF-MEC-001",
+              "IF-MEC-002",
+              "IF-MEC-005"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

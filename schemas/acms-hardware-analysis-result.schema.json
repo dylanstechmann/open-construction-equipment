@@ -1,0 +1,1571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-acms/acms-hardware-analysis-result.schema.json",
+  "title": "Tier A ACMS hardware package SI analysis result",
+  "description": "Strict Draft 2020-12 SI output schema shared across all 5 Tier A ACMS hardware analyzers (`oce acms-hardware`).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "equipmentId",
+    "machineKey",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "surfacedContradictions",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": {
+      "enum": [
+        "AN-APR-001A",
+        "AN-ABT-001A",
+        "AN-ACR-001A",
+        "AN-AM2-001A",
+        "AN-ARA-001A"
+      ]
+    },
+    "equipmentId": {
+      "enum": [
+        "ACMS-PRINTER-01",
+        "ACMS-BATCHER-01",
+        "ACMS-CARRIER-01",
+        "ACMS-CRAWLER-M2",
+        "ACMS-RAIL-ARM-01"
+      ]
+    },
+    "machineKey": {
+      "enum": [
+        "printer01",
+        "batcher01",
+        "carrier01",
+        "crawler-m2",
+        "rail-arm01"
+      ]
+    },
+    "analysisType": {
+      "enum": [
+        "PORTAL_3D_PRINTER_GANTRY_DEFLECTION_WIND_AND_EXTRUSION_SCREEN",
+        "EDGE_BATCHER_SILO_BUCKLING_MIXER_AND_MORTAR_PUMP_SCREEN",
+        "AUTONOMOUS_FLATBED_CARRIER_AXLE_SPINE_GRADE_AND_LOCK_SCREEN",
+        "RESIDENT_GALLERY_CRAWLER_PINCH_CORNER_STABILITY_AND_DOCK_SCREEN",
+        "GALLERY_OVERHEAD_RAIL_ARM_BENDING_ANCHOR_AND_CEILING_STACK_SCREEN"
+      ]
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "normalizedInput": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/inputs_printer01"
+        },
+        {
+          "$ref": "#/$defs/inputs_batcher01"
+        },
+        {
+          "$ref": "#/$defs/inputs_carrier01"
+        },
+        {
+          "$ref": "#/$defs/inputs_crawler_m2"
+        },
+        {
+          "$ref": "#/$defs/inputs_rail_arm01"
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity_mps2",
+        "hardwarePackageDir",
+        "conceptScadPath",
+        "bomPath"
+      ],
+      "properties": {
+        "gravity_mps2": {
+          "const": 9.80665
+        },
+        "hardwarePackageDir": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "conceptScadPath": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "bomPath": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "results": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/results_printer01"
+        },
+        {
+          "$ref": "#/$defs/results_batcher01"
+        },
+        {
+          "$ref": "#/$defs/results_carrier01"
+        },
+        {
+          "$ref": "#/$defs/results_crawler_m2"
+        },
+        {
+          "$ref": "#/$defs/results_rail_arm01"
+        }
+      ]
+    },
+    "surfacedContradictions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "provenance"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "inputs_printer01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gantry",
+        "driveAndWind",
+        "extrusion"
+      ],
+      "properties": {
+        "gantry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "railSpan_m",
+            "railHeight_m",
+            "railOuterHeight_m",
+            "railOuterWidth_m",
+            "railWallThickness_m",
+            "yieldStrength_Pa",
+            "elasticModulus_Pa",
+            "movingBridgeAndHeadMass_kg",
+            "totalGantryMass_kg",
+            "baseWidth_m",
+            "repeatabilityBudget_m"
+          ],
+          "properties": {
+            "railSpan_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railOuterHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railOuterWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railWallThickness_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "yieldStrength_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "elasticModulus_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "movingBridgeAndHeadMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "totalGantryMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "baseWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "repeatabilityBudget_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "driveAndWind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxTravelSpeed_mps",
+            "targetAccel_mps2",
+            "guideFrictionCoeff",
+            "chainDriveCount",
+            "chainRatedWorkingLoad_N",
+            "windGustSpeed_mps",
+            "airDensity_kg_m3",
+            "exposedWindArea_m2",
+            "dragCoefficient"
+          ],
+          "properties": {
+            "maxTravelSpeed_mps": {
+              "$ref": "#/$defs/quantity"
+            },
+            "targetAccel_mps2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "guideFrictionCoeff": {
+              "$ref": "#/$defs/quantity"
+            },
+            "chainDriveCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "chainRatedWorkingLoad_N": {
+              "$ref": "#/$defs/quantity"
+            },
+            "windGustSpeed_mps": {
+              "$ref": "#/$defs/quantity"
+            },
+            "airDensity_kg_m3": {
+              "$ref": "#/$defs/quantity"
+            },
+            "exposedWindArea_m2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dragCoefficient": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "extrusion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wallRateTarget_m2_h",
+            "printedShellThickness_m",
+            "mortarDensity_kg_m3",
+            "extrusionPressure_Pa",
+            "extruderOverallEfficiency",
+            "peakPowerBudget_W",
+            "auxiliaryControlsPower_W"
+          ],
+          "properties": {
+            "wallRateTarget_m2_h": {
+              "$ref": "#/$defs/quantity"
+            },
+            "printedShellThickness_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "mortarDensity_kg_m3": {
+              "$ref": "#/$defs/quantity"
+            },
+            "extrusionPressure_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "extruderOverallEfficiency": {
+              "$ref": "#/$defs/quantity"
+            },
+            "peakPowerBudget_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "auxiliaryControlsPower_W": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "inputs_batcher01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "siloStructure",
+        "windOverturning",
+        "processAndPump"
+      ],
+      "properties": {
+        "siloStructure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binderCapacity_kg",
+            "skidAndSiloTare_kg",
+            "columnCount",
+            "columnOuterSize_m",
+            "columnWallThickness_m",
+            "columnClearHeight_m",
+            "yieldStrength_Pa",
+            "elasticModulus_Pa",
+            "baseplateAreaEach_m2",
+            "concreteBearingLimit_Pa"
+          ],
+          "properties": {
+            "binderCapacity_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "skidAndSiloTare_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "columnCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "columnOuterSize_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "columnWallThickness_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "columnClearHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "yieldStrength_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "elasticModulus_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "baseplateAreaEach_m2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "concreteBearingLimit_Pa": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "windOverturning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "siloWindArea_m2",
+            "windCentroidHeight_m",
+            "windGustSpeed_mps",
+            "airDensity_kg_m3",
+            "dragCoefficient",
+            "skidHalfWidth_m"
+          ],
+          "properties": {
+            "siloWindArea_m2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "windCentroidHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "windGustSpeed_mps": {
+              "$ref": "#/$defs/quantity"
+            },
+            "airDensity_kg_m3": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dragCoefficient": {
+              "$ref": "#/$defs/quantity"
+            },
+            "skidHalfWidth_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "processAndPump": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pumpFlowTarget_m3_h",
+            "pumpDischargePressure_Pa",
+            "pumpOverallEfficiency",
+            "mixerPower_W",
+            "augerAndControlsPower_W",
+            "connectedLoadBudget_W",
+            "deliveryHoseId_m",
+            "deliveryHoseLength_m",
+            "mortarPlasticViscosity_Pa_s",
+            "mortarYieldStress_Pa"
+          ],
+          "properties": {
+            "pumpFlowTarget_m3_h": {
+              "$ref": "#/$defs/quantity"
+            },
+            "pumpDischargePressure_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "pumpOverallEfficiency": {
+              "$ref": "#/$defs/quantity"
+            },
+            "mixerPower_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "augerAndControlsPower_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "connectedLoadBudget_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "deliveryHoseId_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "deliveryHoseLength_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "mortarPlasticViscosity_Pa_s": {
+              "$ref": "#/$defs/quantity"
+            },
+            "mortarYieldStress_Pa": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "inputs_carrier01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chassis",
+        "mobility",
+        "deckLocks"
+      ],
+      "properties": {
+        "chassis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payloadMass_kg",
+            "chassisTareMass_kg",
+            "axleCount",
+            "cgOffsetRatio",
+            "deckSpan_m",
+            "spineOuterHeight_m",
+            "spineOuterWidth_m",
+            "spineWallThickness_m",
+            "spineCount",
+            "yieldStrength_Pa",
+            "elasticModulus_Pa"
+          ],
+          "properties": {
+            "payloadMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "chassisTareMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "axleCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "cgOffsetRatio": {
+              "$ref": "#/$defs/quantity"
+            },
+            "deckSpan_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "spineOuterHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "spineOuterWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "spineWallThickness_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "spineCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "yieldStrength_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "elasticModulus_Pa": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "mobility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxTravelSpeed_mps",
+            "maxSiteGradeFraction",
+            "rollingResistanceCoeff",
+            "drivetrainEfficiency",
+            "totalTractionMotorPower_W",
+            "brakingDecel_mps2",
+            "protectiveResponseTime_s",
+            "batteryEnergy_J",
+            "usableBatteryFraction",
+            "averageCyclePower_W",
+            "cycleDuration_s"
+          ],
+          "properties": {
+            "maxTravelSpeed_mps": {
+              "$ref": "#/$defs/quantity"
+            },
+            "maxSiteGradeFraction": {
+              "$ref": "#/$defs/quantity"
+            },
+            "rollingResistanceCoeff": {
+              "$ref": "#/$defs/quantity"
+            },
+            "drivetrainEfficiency": {
+              "$ref": "#/$defs/quantity"
+            },
+            "totalTractionMotorPower_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "brakingDecel_mps2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "protectiveResponseTime_s": {
+              "$ref": "#/$defs/quantity"
+            },
+            "batteryEnergy_J": {
+              "$ref": "#/$defs/quantity"
+            },
+            "usableBatteryFraction": {
+              "$ref": "#/$defs/quantity"
+            },
+            "averageCyclePower_W": {
+              "$ref": "#/$defs/quantity"
+            },
+            "cycleDuration_s": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "deckLocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "levelingCylinderCount",
+            "levelingCylinderBore_m",
+            "twistLockCount",
+            "twistLockShearAreaEach_m2",
+            "twistLockAllowableShear_Pa",
+            "lateralRestraintAccel_g"
+          ],
+          "properties": {
+            "levelingCylinderCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "levelingCylinderBore_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "twistLockCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "twistLockShearAreaEach_m2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "twistLockAllowableShear_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "lateralRestraintAccel_g": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "inputs_crawler_m2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "geometry",
+        "stabilityAndConflict",
+        "powerAndSafety"
+      ],
+      "properties": {
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "length_m",
+            "width_m",
+            "height_m",
+            "pinchWidth_m",
+            "markedCorridorWidth_m",
+            "acc006TurnRadius_m"
+          ],
+          "properties": {
+            "length_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "width_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "height_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "pinchWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "markedCorridorWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "acc006TurnRadius_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "stabilityAndConflict": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dd02BaseMass_kg",
+            "dd06BaseMass_kg",
+            "dd06ArmPayload_kg",
+            "dd02ClimberPayload_kg",
+            "armReachFromFrontAxle_m",
+            "baseCgBehindFrontAxle_m"
+          ],
+          "properties": {
+            "dd02BaseMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dd06BaseMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dd06ArmPayload_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dd02ClimberPayload_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "armReachFromFrontAxle_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "baseCgBehindFrontAxle_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "powerAndSafety": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxGallerySpeed_mps",
+            "sf0BrakeDecel_mps2",
+            "sf0ResponseTime_s",
+            "dockVoltage_V",
+            "dockCurrent_A",
+            "chargeEfficiency",
+            "shiftDuration_s",
+            "averageShiftPower_W"
+          ],
+          "properties": {
+            "maxGallerySpeed_mps": {
+              "$ref": "#/$defs/quantity"
+            },
+            "sf0BrakeDecel_mps2": {
+              "$ref": "#/$defs/quantity"
+            },
+            "sf0ResponseTime_s": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dockVoltage_V": {
+              "$ref": "#/$defs/quantity"
+            },
+            "dockCurrent_A": {
+              "$ref": "#/$defs/quantity"
+            },
+            "chargeEfficiency": {
+              "$ref": "#/$defs/quantity"
+            },
+            "shiftDuration_s": {
+              "$ref": "#/$defs/quantity"
+            },
+            "averageShiftPower_W": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "inputs_rail_arm01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "railStructure",
+        "anchorsAndArrest",
+        "ceilingStack"
+      ],
+      "properties": {
+        "railStructure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "railSpan_m",
+            "railOuterHeight_m",
+            "railOuterWidth_m",
+            "railWallThickness_m",
+            "railCount",
+            "yieldStrength_Pa",
+            "elasticModulus_Pa",
+            "payloadMass_kg",
+            "trolleyAndArmTare_kg",
+            "cantileverReach_m"
+          ],
+          "properties": {
+            "railSpan_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railOuterHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railOuterWidth_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railWallThickness_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railCount": {
+              "$ref": "#/$defs/quantity"
+            },
+            "yieldStrength_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "elasticModulus_Pa": {
+              "$ref": "#/$defs/quantity"
+            },
+            "payloadMass_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "trolleyAndArmTare_kg": {
+              "$ref": "#/$defs/quantity"
+            },
+            "cantileverReach_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "anchorsAndArrest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anchorPitch_m",
+            "stanchionVerticalAnchorSpan_m",
+            "m8PrintedWallPulloutCapacity_N",
+            "catchLineSlackDrop_m",
+            "catchLineStiffness_N_per_m"
+          ],
+          "properties": {
+            "anchorPitch_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "stanchionVerticalAnchorSpan_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "m8PrintedWallPulloutCapacity_N": {
+              "$ref": "#/$defs/quantity"
+            },
+            "catchLineSlackDrop_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "catchLineStiffness_N_per_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        },
+        "ceilingStack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "galleryClearHeight_m",
+            "tallCartridgeHeight_m",
+            "railAndTrolleyStackHeight_m",
+            "bayOpeningClearance_m"
+          ],
+          "properties": {
+            "galleryClearHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "tallCartridgeHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "railAndTrolleyStackHeight_m": {
+              "$ref": "#/$defs/quantity"
+            },
+            "bayOpeningClearance_m": {
+              "$ref": "#/$defs/quantity"
+            }
+          }
+        }
+      }
+    },
+    "results_printer01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headlineMetric",
+        "railDeflectionAndStress",
+        "bridgeDriveAndWind",
+        "extrusionAndPower"
+      ],
+      "properties": {
+        "headlineMetric": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "railDeflectionAndStress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "perRailMovingLoad_N",
+            "midspanBendingMoment_Nm",
+            "bendingStress_Pa",
+            "yieldUtilization",
+            "midspanDeflection_m",
+            "repeatabilityBudget_m",
+            "deflectionExceedsRepeatabilityBudget"
+          ],
+          "properties": {
+            "section": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "area_m2",
+                "Ix_m4",
+                "Iy_m4",
+                "Sx_m3",
+                "webShearArea_m2",
+                "Imin_m4",
+                "rMin_m"
+              ],
+              "properties": {
+                "area_m2": {
+                  "type": "number"
+                },
+                "Ix_m4": {
+                  "type": "number"
+                },
+                "Iy_m4": {
+                  "type": "number"
+                },
+                "Sx_m3": {
+                  "type": "number"
+                },
+                "webShearArea_m2": {
+                  "type": "number"
+                },
+                "Imin_m4": {
+                  "type": "number"
+                },
+                "rMin_m": {
+                  "type": "number"
+                }
+              }
+            },
+            "perRailMovingLoad_N": {
+              "type": "number"
+            },
+            "midspanBendingMoment_Nm": {
+              "type": "number"
+            },
+            "bendingStress_Pa": {
+              "type": "number"
+            },
+            "yieldUtilization": {
+              "type": "number"
+            },
+            "midspanDeflection_m": {
+              "type": "number"
+            },
+            "repeatabilityBudget_m": {
+              "type": "number"
+            },
+            "deflectionExceedsRepeatabilityBudget": {
+              "type": "boolean"
+            }
+          }
+        },
+        "bridgeDriveAndWind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalBridgeDriveForce_N",
+            "perChainTension_N",
+            "chainWorkingLoadSafetyFactor",
+            "peakBridgeMechanicalPower_W",
+            "windGustForce_N",
+            "windOverturningSafetyFactor",
+            "meetsWindOverturning1p5"
+          ],
+          "properties": {
+            "totalBridgeDriveForce_N": {
+              "type": "number"
+            },
+            "perChainTension_N": {
+              "type": "number"
+            },
+            "chainWorkingLoadSafetyFactor": {
+              "type": "number"
+            },
+            "peakBridgeMechanicalPower_W": {
+              "type": "number"
+            },
+            "windGustForce_N": {
+              "type": "number"
+            },
+            "windOverturningSafetyFactor": {
+              "type": "number"
+            },
+            "meetsWindOverturning1p5": {
+              "type": "boolean"
+            }
+          }
+        },
+        "extrusionAndPower": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mortarVolumetricFlow_m3_s",
+            "mortarVolumetricFlow_L_per_min",
+            "mortarMassThroughput_kg_h",
+            "extruderElectricalPower_W",
+            "estimatedTotalPower_W",
+            "withinPeakPowerBudget"
+          ],
+          "properties": {
+            "mortarVolumetricFlow_m3_s": {
+              "type": "number"
+            },
+            "mortarVolumetricFlow_L_per_min": {
+              "type": "number"
+            },
+            "mortarMassThroughput_kg_h": {
+              "type": "number"
+            },
+            "extruderElectricalPower_W": {
+              "type": "number"
+            },
+            "estimatedTotalPower_W": {
+              "type": "number"
+            },
+            "withinPeakPowerBudget": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "results_batcher01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headlineMetric",
+        "siloAndColumns",
+        "windStability",
+        "pumpAndPower"
+      ],
+      "properties": {
+        "headlineMetric": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "siloAndColumns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "filledGrossMass_kg",
+            "perColumnAxialLoad_N",
+            "columnAxialStress_Pa",
+            "columnYieldUtilization",
+            "columnEulerCriticalLoad_N",
+            "columnEulerBucklingSF",
+            "baseplateBearingPressure_Pa",
+            "withinConcreteBearingLimit"
+          ],
+          "properties": {
+            "filledGrossMass_kg": {
+              "type": "number"
+            },
+            "perColumnAxialLoad_N": {
+              "type": "number"
+            },
+            "columnAxialStress_Pa": {
+              "type": "number"
+            },
+            "columnYieldUtilization": {
+              "type": "number"
+            },
+            "columnEulerCriticalLoad_N": {
+              "type": "number"
+            },
+            "columnEulerBucklingSF": {
+              "type": "number"
+            },
+            "baseplateBearingPressure_Pa": {
+              "type": "number"
+            },
+            "withinConcreteBearingLimit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "windStability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "windGustForce_N",
+            "windOverturningMoment_Nm",
+            "emptySiloRestoringMoment_Nm",
+            "emptySiloOverturningSF",
+            "anchorUpliftRequiredOnEmptySilo",
+            "estimatedWindwardUplift_N"
+          ],
+          "properties": {
+            "windGustForce_N": {
+              "type": "number"
+            },
+            "windOverturningMoment_Nm": {
+              "type": "number"
+            },
+            "emptySiloRestoringMoment_Nm": {
+              "type": "number"
+            },
+            "emptySiloOverturningSF": {
+              "type": "number"
+            },
+            "anchorUpliftRequiredOnEmptySilo": {
+              "type": "boolean"
+            },
+            "estimatedWindwardUplift_N": {
+              "type": "number"
+            }
+          }
+        },
+        "pumpAndPower": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pumpFlow_m3_s",
+            "pumpHydraulicPower_W",
+            "pumpElectricalPower_W",
+            "estimatedConnectedPower_W",
+            "withinConnectedLoadBudget",
+            "mortarHoseVelocity_mps",
+            "binghamDeliveryPressureDrop_Pa",
+            "pressureDropWithinPumpDischarge"
+          ],
+          "properties": {
+            "pumpFlow_m3_s": {
+              "type": "number"
+            },
+            "pumpHydraulicPower_W": {
+              "type": "number"
+            },
+            "pumpElectricalPower_W": {
+              "type": "number"
+            },
+            "estimatedConnectedPower_W": {
+              "type": "number"
+            },
+            "withinConnectedLoadBudget": {
+              "type": "boolean"
+            },
+            "mortarHoseVelocity_mps": {
+              "type": "number"
+            },
+            "binghamDeliveryPressureDrop_Pa": {
+              "type": "number"
+            },
+            "pressureDropWithinPumpDischarge": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "results_carrier01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headlineMetric",
+        "chassisAndAxles",
+        "mobilityAndEnergy",
+        "deckLevelingAndLocks"
+      ],
+      "properties": {
+        "headlineMetric": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "chassisAndAxles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grossMass_kg",
+            "averageAxleLoad_N",
+            "peakEccentricAxleLoad_N",
+            "effectiveInterBogieSpan_m",
+            "spineBendingStress_Pa",
+            "spineYieldUtilization",
+            "spineMidspanDeflection_m",
+            "lOver400Limit_m",
+            "withinLOver400"
+          ],
+          "properties": {
+            "grossMass_kg": {
+              "type": "number"
+            },
+            "averageAxleLoad_N": {
+              "type": "number"
+            },
+            "peakEccentricAxleLoad_N": {
+              "type": "number"
+            },
+            "effectiveInterBogieSpan_m": {
+              "type": "number"
+            },
+            "spineBendingStress_Pa": {
+              "type": "number"
+            },
+            "spineYieldUtilization": {
+              "type": "number"
+            },
+            "spineMidspanDeflection_m": {
+              "type": "number"
+            },
+            "lOver400Limit_m": {
+              "type": "number"
+            },
+            "withinLOver400": {
+              "type": "boolean"
+            }
+          }
+        },
+        "mobilityAndEnergy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uphillTractionForce_N",
+            "uphillElectricalPower_W",
+            "withinTractionMotorPower",
+            "downhillNetDeceleration_mps2",
+            "downhillStoppingDistance_m",
+            "estimatedCyclesPerCharge"
+          ],
+          "properties": {
+            "uphillTractionForce_N": {
+              "type": "number"
+            },
+            "uphillElectricalPower_W": {
+              "type": "number"
+            },
+            "withinTractionMotorPower": {
+              "type": "boolean"
+            },
+            "downhillNetDeceleration_mps2": {
+              "type": "number"
+            },
+            "downhillStoppingDistance_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "estimatedCyclesPerCharge": {
+              "type": "number"
+            }
+          }
+        },
+        "deckLevelingAndLocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "levelingPressure_Pa",
+            "lateralRestraintForce_N",
+            "twistLockShearStress_Pa",
+            "twistLockShearSafetyFactor"
+          ],
+          "properties": {
+            "levelingPressure_Pa": {
+              "type": "number"
+            },
+            "lateralRestraintForce_N": {
+              "type": "number"
+            },
+            "twistLockShearStress_Pa": {
+              "type": "number"
+            },
+            "twistLockShearSafetyFactor": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "results_crawler_m2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headlineMetric",
+        "galleryClearance",
+        "stabilityAndMassConflict",
+        "powerAndSafety"
+      ],
+      "properties": {
+        "headlineMetric": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "galleryClearance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planDiagonal_m",
+            "straightPinchClearance_m",
+            "clearsStraightPinch",
+            "sweptInnerArcRadius_m",
+            "sweptOuterArcRadius_m",
+            "orthogonalInnerCornerRadius_m",
+            "orthogonalInnerCornerClearance_m",
+            "orthogonalCornerClash"
+          ],
+          "properties": {
+            "planDiagonal_m": {
+              "type": "number"
+            },
+            "straightPinchClearance_m": {
+              "type": "number"
+            },
+            "clearsStraightPinch": {
+              "type": "boolean"
+            },
+            "sweptInnerArcRadius_m": {
+              "type": "number"
+            },
+            "sweptOuterArcRadius_m": {
+              "type": "number"
+            },
+            "orthogonalInnerCornerRadius_m": {
+              "type": "number"
+            },
+            "orthogonalInnerCornerClearance_m": {
+              "type": "number"
+            },
+            "orthogonalCornerClash": {
+              "type": "boolean"
+            }
+          }
+        },
+        "stabilityAndMassConflict": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseMassDiscrepancy_kg",
+            "payloadDiscrepancy_kg",
+            "tipSafetyFactor_80kgBase_8kgArm",
+            "tipSafetyFactor_80kgBase_20kgArm",
+            "tipSafetyFactor_150kgBase_8kgArm",
+            "tipSafetyFactor_150kgBase_20kgArm"
+          ],
+          "properties": {
+            "baseMassDiscrepancy_kg": {
+              "type": "number"
+            },
+            "payloadDiscrepancy_kg": {
+              "type": "number"
+            },
+            "tipSafetyFactor_80kgBase_8kgArm": {
+              "type": "number"
+            },
+            "tipSafetyFactor_80kgBase_20kgArm": {
+              "type": "number"
+            },
+            "tipSafetyFactor_150kgBase_8kgArm": {
+              "type": "number"
+            },
+            "tipSafetyFactor_150kgBase_20kgArm": {
+              "type": "number"
+            }
+          }
+        },
+        "powerAndSafety": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sf0StoppingDistance_m",
+            "effectiveDockChargePower_W",
+            "shiftEnergyDemand_J",
+            "fullDockRechargeTime_s"
+          ],
+          "properties": {
+            "sf0StoppingDistance_m": {
+              "type": "number"
+            },
+            "effectiveDockChargePower_W": {
+              "type": "number"
+            },
+            "shiftEnergyDemand_J": {
+              "type": "number"
+            },
+            "fullDockRechargeTime_s": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "results_rail_arm01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headlineMetric",
+        "railBending",
+        "wallAnchorsAndArrest",
+        "ceilingStackClearance"
+      ],
+      "properties": {
+        "headlineMetric": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "railBending": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "totalSuspendedLoad_N",
+            "midspanBendingMoment_Nm",
+            "bendingStress_Pa",
+            "yieldUtilization",
+            "midspanDeflection_m",
+            "lOver360Limit_m",
+            "withinLOver360"
+          ],
+          "properties": {
+            "section": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "area_m2",
+                "Ix_m4",
+                "Iy_m4",
+                "Sx_m3",
+                "webShearArea_m2",
+                "Imin_m4",
+                "rMin_m"
+              ],
+              "properties": {
+                "area_m2": {
+                  "type": "number"
+                },
+                "Ix_m4": {
+                  "type": "number"
+                },
+                "Iy_m4": {
+                  "type": "number"
+                },
+                "Sx_m3": {
+                  "type": "number"
+                },
+                "webShearArea_m2": {
+                  "type": "number"
+                },
+                "Imin_m4": {
+                  "type": "number"
+                },
+                "rMin_m": {
+                  "type": "number"
+                }
+              }
+            },
+            "totalSuspendedLoad_N": {
+              "type": "number"
+            },
+            "midspanBendingMoment_Nm": {
+              "type": "number"
+            },
+            "bendingStress_Pa": {
+              "type": "number"
+            },
+            "yieldUtilization": {
+              "type": "number"
+            },
+            "midspanDeflection_m": {
+              "type": "number"
+            },
+            "lOver360Limit_m": {
+              "type": "number"
+            },
+            "withinLOver360": {
+              "type": "boolean"
+            }
+          }
+        },
+        "wallAnchorsAndArrest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stanchionCountAlongSpan",
+            "cantileverOverturningMoment_Nm",
+            "upperM8AnchorTension_N",
+            "anchorPulloutSafetyFactor",
+            "meetsAnchorPulloutSF2p0",
+            "catchLineDynamicAmplification",
+            "catchLinePeakArrestLoad_N"
+          ],
+          "properties": {
+            "stanchionCountAlongSpan": {
+              "type": "integer"
+            },
+            "cantileverOverturningMoment_Nm": {
+              "type": "number"
+            },
+            "upperM8AnchorTension_N": {
+              "type": "number"
+            },
+            "anchorPulloutSafetyFactor": {
+              "type": "number"
+            },
+            "meetsAnchorPulloutSF2p0": {
+              "type": "boolean"
+            },
+            "catchLineDynamicAmplification": {
+              "type": "number"
+            },
+            "catchLinePeakArrestLoad_N": {
+              "type": "number"
+            }
+          }
+        },
+        "ceilingStackClearance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "galleryClearHeight_m",
+            "requiredStackHeight_m",
+            "verticalClearanceMargin_m",
+            "ceilingStackClash"
+          ],
+          "properties": {
+            "galleryClearHeight_m": {
+              "type": "number"
+            },
+            "requiredStackHeight_m": {
+              "type": "number"
+            },
+            "verticalClearanceMargin_m": {
+              "type": "number"
+            },
+            "ceilingStackClash": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-PRINTER-01",
+  "title": "Concept design inputs for portal 3D concrete printer gantry (DD04-MC-03); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity, deflection compliance, or wind/seismic rating from OpenSCAD geometry.",
+    "No certified +/-3 mm repeatability, concrete print quality, or PLr d safety performance from a target.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-APR-ENV-L001",
+      "name": "Portal gantry overall length (X)",
+      "value": 6.0,
+      "unit": "m",
+      "qualifier": "compact DD04-MC-03 print cell gantry envelope along longitudinal X-rails",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Clear print-bed length, end-truck over-travel, hard-stop clearance, and rail-kerb foundation layout"
+    },
+    {
+      "id": "DI-APR-ENV-W001",
+      "name": "Portal gantry overall width (Y)",
+      "value": 3.0,
+      "unit": "m",
+      "qualifier": "compact DD04-MC-03 portal span across twin overhead X-rails",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Bridge span stiffness, Z-mast carriage clearance, column section sizing, and build-cell exclusion ring"
+    },
+    {
+      "id": "DI-APR-ENV-H001",
+      "name": "Portal gantry overall height (Z)",
+      "value": 4.0,
+      "unit": "m",
+      "qualifier": "compact DD04-MC-03 overall portal height including overhead X-rails and UHMWPE guide strips",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Clear wall print height (2.9 m storey target), Z-mast stroke, umbilical loop clearance, and overhead tie-beam depth"
+    },
+    {
+      "id": "DI-APR-PWR-001",
+      "name": "Peak connected electrical power draw",
+      "value": 30,
+      "unit": "kW",
+      "qualifier": "DD04-MC-03 peak connected electrical envelope across X/Z VFDs, rotary extruder, and controls",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Duty-cycle motor load curves, VFD regenerative braking, inrush coordination, and site ACMS-IF-014a supply sizing"
+    },
+    {
+      "id": "DI-APR-SPD-001",
+      "name": "Maximum gantry printhead travel speed",
+      "value": 1.2,
+      "unit": "m/s",
+      "qualifier": "DD04-MC-03 maximum slewing/repositioning speed and ACMS-IF-036 T4 stop-matrix upper speed point",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Measured stop distance within 1.20 m usable clearance of 1.35 m detection zone, chain tension, and vibration damping"
+    },
+    {
+      "id": "DI-APR-ACC-001",
+      "name": "Gantry positioning repeatability target",
+      "value": 3.0,
+      "unit": "mm",
+      "qualifier": "symmetric +/-3.0 mm target aligned with DD04-MC-03 and DD04-MET-04/05 tolerance stack",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-03; owner review pending",
+      "verificationRequired": "Combined X-rail/bridge elastic deflection, backlash, thermal drift over 5-32 C, and laser-tracker calibration"
+    },
+    {
+      "id": "DI-APR-RATE-001",
+      "name": "Target printed cavity-wall area rate",
+      "value": 5.0,
+      "unit": "m^2/h",
+      "qualifier": "unvalidated wall deposition rate across 312 mm nominal wall (250 mm printed shell, 50 mm cavity, 12 mm skin)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04 section 4.1; owner review pending",
+      "verificationRequired": "Concrete buildability, layer open-time, ASTM C1074 maturity curve, and batcher-to-nozzle pump synchronization"
+    },
+    {
+      "id": "DI-APR-ACT-001",
+      "name": "Primary portal actuation topology",
+      "value": "dual 5.5 kW VFD ANSI-80 roller-chain X-bridge travel drive with UHMWPE linear guides, 2.2 kW vertical Z-printhead mast, and rotary concrete extruder nozzle",
+      "unit": null,
+      "qualifier": "shared OCE mechanical-drive and electric-motor part family; alternative rack-and-pinion or ball-screw drives deferred to Phase 1",
+      "status": "assumption",
+      "source": "Concept engineering architecture synchronized with hardware/catalog/equipment-database.json",
+      "verificationRequired": "Chain backlash under +/-3 mm target, UHMWPE wear in cementitious dust, Z-mast holding brake sizing, and extruder torque"
+    },
+    {
+      "id": "DI-APR-SAF-001",
+      "name": "Protective stop and exclusion architecture",
+      "value": "hardwired perimeter light-curtain and dual-channel E-stop safety relay chain (PLr d target, 1.35 m detection zone, 0.15 m margin) plus fail-safe Z-mast mechanical holding brake",
+      "unit": null,
+      "qualifier": "strictly independent of gantry sequencing PLC, metrology software, or site orchestrator",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002 and ACMS-IF-036",
+      "verificationRequired": "ISO 13849-1 category/MTTFd/DCavg calculation, <=100 ms stop latency measurement, and seeded-fault T4 validation"
+    },
+    {
+      "id": "DI-APR-STR-001",
+      "name": "Column, X-rail, bridge beam, baseplate, anchor, and weld specifications",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "Structural steel grade, deflection stiffening for +/-3 mm budget, AISC/Eurocode buckling, weld WPS/NDT, rail kerb settlement <=2 mm, and signed PE review"
+    },
+    {
+      "id": "DI-APR-PMP-001",
+      "name": "Concrete mix rheology coupling, umbilical pressure rating, and flush-cycle specification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released print-mix or concrete-delivery specification",
+      "verificationRequired": "ACMS-IF-031 slump/flow envelope, umbilical burst/whip restraint, extruder-to-batcher closed-loop flow sync, and 2 m^3 washout containment"
+    },
+    {
+      "id": "DI-APR-WND-001",
+      "name": "Outdoor wind overturning, weather hold interlock, and thermal drift compensation specification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released environmental or wind-load calculation",
+      "verificationRequired": "10 m/s operational print hold (DD04-WX-01), 15 m/s parked gust stability, 5-32 C steel thermal growth mitigation, and anchor uplift pull tests"
+    }
+  ],
+  "evidenceRecords": []
+}

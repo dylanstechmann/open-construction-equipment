@@ -1,0 +1,144 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-CRAWLER-M2",
+  "title": "Concept design inputs for ACMS resident gallery mobile manipulator (M2 / DD06-FLT-002); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity, tip-over stability certification, or pinch-clearance proof from OpenSCAD geometry.",
+    "No physical autonomy authorization or occupied-gallery PLr c/d safety claim from a concept target.",
+    "No manufacturing release from generic BOM categories or catalog placeholder mass assumptions.",
+    "No resolution of surfaced R0 corpus contradictions ENG-C03 or ENG-C07 without signed engineering change control.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-AM2-ENV-L001",
+      "name": "Resident gallery crawler overall length (X)",
+      "value": 1.1,
+      "unit": "m",
+      "qualifier": "normative M2 footprint length including wrap-around SF0 E-stop bumper ring (exact diagonal 1.30384 m with 0.70 m width)",
+      "status": "target",
+      "source": "ACMS architecture-v1.md s6 / DD02 s4.13; initial AI-authored concept target with owner review pending",
+      "verificationRequired": "Measured outer bumper envelope, coupler retraction datum, and T2 100-passage gallery clearance trial"
+    },
+    {
+      "id": "DI-AM2-ENV-W001",
+      "name": "Resident gallery crawler overall width (Y)",
+      "value": 0.7,
+      "unit": "m",
+      "qualifier": "normative M2 width yielding 325 mm per-side straight clearance in 1.35 m pinch and 100 mm per side in 0.90 m terminal alcove",
+      "status": "target",
+      "source": "ACMS architecture-v1.md s6 / DD02 s4.13; initial AI-authored concept target with owner review pending",
+      "verificationRequired": "Track outer width, bumper deflection margin, lateral wall-sensor offset, and T2 pinch passage test"
+    },
+    {
+      "id": "DI-AM2-ENV-H001",
+      "name": "Resident gallery crawler overall height (Z)",
+      "value": 1.45,
+      "unit": "m",
+      "qualifier": "retracted mast envelope clearing 2.10 m permanent gallery ceiling (650 mm static overhead margin)",
+      "status": "target",
+      "source": "OCE equipment-database.json ACMS-CRAWLER-M2 concept; owner review pending",
+      "verificationRequired": "Retracted and full-stroke mast height vs gallery ceiling utilities, overhead rail arm envelope, and cassette bay height"
+    },
+    {
+      "id": "DI-AM2-MASS-001",
+      "name": "Indoor crawler operating body mass target",
+      "value": 150,
+      "unit": "kg",
+      "qualifier": "UNRESOLVED CONTRADICTION ENG-C03: DD06-FLT-002 specifies 150 kg while DD02 M2 specifies 80 kg; R0 corpus preserved unmodified pending unified indoor mass spec",
+      "status": "target",
+      "source": "ACMS DD06-FLT-002 (150 kg) vs DD02 M2 (80 kg) contradiction ENG-C03; owner review pending",
+      "verificationRequired": "Mass budget rollup of lightweight indoor chassis, 48 V LFP pack, mast, and stability reconciliation for ENG-C03"
+    },
+    {
+      "id": "DI-AM2-PAY-001",
+      "name": "Manipulator arm nominal payload target",
+      "value": 8,
+      "unit": "kg",
+      "qualifier": "UNRESOLVED CONTRADICTION ENG-C03: DD06-FLT-002 states 8 kg arm vs 20 kg routine module (DD06-AS-03, -12 kg shortfall), 35-70 kg typical cartridges, and 250 kg bay cap (ACMS-IF-011)",
+      "status": "target",
+      "source": "ACMS DD06-FLT-002 (8 kg) vs DD06-AS-03 (20 kg) contradiction ENG-C03; owner review pending",
+      "verificationRequired": "Unified >=25 kg arm vs bay-integrated lift-assist split, coupler load-limit protection, and tip-over test"
+    },
+    {
+      "id": "DI-AM2-SPD-001",
+      "name": "Maximum gallery travel speed target",
+      "value": 0.6,
+      "unit": "m/s",
+      "qualifier": "matches P-1 T4 proxy-high / M2 speed cap (limp mode 0.30 m/s, tow mode 0.15 m/s) inside 1.35 m detection zone",
+      "status": "target",
+      "source": "ACMS-IF-036 / P-1 T4 / DD02 M2 concept target; owner review pending",
+      "verificationRequired": "Measured T4 stopping distance <=1.20 m usable clearance and <=100 ms response on worst-case gallery floor"
+    },
+    {
+      "id": "DI-AM2-BAT-V001",
+      "name": "Onboard LFP battery and dock charging nominal voltage",
+      "value": 48,
+      "unit": "V",
+      "qualifier": "paired with DD06-ACC-004 48 V / 10 A (480 W nominal) depot dock pad and 6 h shift target; excludes 96 V OCE-CTL-01 pack",
+      "status": "target",
+      "source": "ACMS DD06-ACC-004 / DD06 s4.2 / ACMS-IF-042; owner review pending",
+      "verificationRequired": "Pack Wh sizing for 6 h duty, 48 V / 10 A recharge duration vs 32-min analogue, BMS protection, and thermal containment"
+    },
+    {
+      "id": "DI-AM2-ACT-001",
+      "name": "Primary traction and manipulator actuation topology",
+      "value": "Compact 48 V low-voltage electric crawler traction with UHMWPE-guided vertical manipulator mast, extending cassette coupler fork, and mechanical drop-latch pawl",
+      "unit": null,
+      "qualifier": "indoor clean-gallery electric architecture; excludes 2.2 t tracked hydraulic CTL-01 subsystems",
+      "status": "assumption",
+      "source": "Concept engineering architecture synced with equipment-database.json ACMS-CRAWLER-M2",
+      "verificationRequired": "Traction torque, mast leadscrew/belt drive duty, blind-mate 120 N coupler engagement force, and wear-rail life"
+    },
+    {
+      "id": "DI-AM2-SAF-001",
+      "name": "Independent protective stop and load-holding architecture",
+      "value": "Hardwired SF0 safety relay chain with dual E-stops, wrap-around <=5 N E-stop bumper ring, fail-safe spring-applied holding brakes, positive mechanical mast anti-drop latch, and ADR-0002 separation from SF1/autonomy",
+      "unit": null,
+      "qualifier": "ordinary SF1 controller, orchestrator, and T10 lease software never sole protective function",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002, ACMS-IF-036, and ACMS-IF-037",
+      "verificationRequired": "Fault-tree analysis, PLr d/c architecture validation, brake drop-out timing, and latch shear bench tests"
+    },
+    {
+      "id": "DI-AM2-STR-001",
+      "name": "Lightweight indoor chassis, mast column, coupler fork, and weld specifications",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation; gated by ENG-C03 mass/payload unification",
+      "verificationRequired": "Material selection, weld WPS/NDT, mast cantilever FEA, drop-latch shear rating, and tip-over validation"
+    },
+    {
+      "id": "DI-AM2-BRK-001",
+      "name": "SF0 spring-applied holding brake torque, response latency, and wet-floor stopping distance",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released braking or T4 physical stop-matrix evidence",
+      "verificationRequired": "Brake torque sizing on level and 2% sloped wet gallery concrete, <=100 ms latency proof, and T4 stopping test"
+    },
+    {
+      "id": "DI-AM2-TURN-001",
+      "name": "Gallery turning geometry, steering kinematics, and ENG-C07 inner-corner clash resolution",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Surfaced contradiction ENG-C07 (-210.7 mm inner-corner clash at R_c=1.20 m in 0.90 m ACC-006 corridor vs 1.80 m turn-node rule)",
+      "verificationRequired": "Formal ACC-006 resolution restricting turns to >=1.80 m nodes, T10 pinch lease verification, and T2 100-passage trial"
+    }
+  ],
+  "evidenceRecords": []
+}

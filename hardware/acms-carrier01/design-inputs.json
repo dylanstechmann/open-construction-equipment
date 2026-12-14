@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-CARRIER-01",
+  "title": "Concept design inputs for autonomous 8 t flatbed cassette and utility-module carrier (DD04-MC-06); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity, spine fatigue life, or splice rating from OpenSCAD geometry.",
+    "No certified stopping distance, grade stability, or docking accuracy from a target.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No physical measurement review, road approval, or autonomous operation approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-ACR-ENV-L001",
+      "name": "Overall flatbed carrier length (X)",
+      "value": 14.0,
+      "unit": "m",
+      "qualifier": "approximate overall envelope including front and rear hardwired E-stop bumpers (DD04-MC-06)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "Turning-envelope sweep, cassette overhang clearance, and splice joint tolerance stack"
+    },
+    {
+      "id": "DI-ACR-ENV-W001",
+      "name": "Overall flatbed carrier width (Y)",
+      "value": 2.5,
+      "unit": "m",
+      "qualifier": "approximate overall deck and rub-rail width matching site lane envelope (DD04-MC-06)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "Wheel-track stability, steered tire swing clearance, and staging-rack lane clearance"
+    },
+    {
+      "id": "DI-ACR-ENV-H001",
+      "name": "Nominal stowed flatbed carrier height (Z)",
+      "value": 1.1,
+      "unit": "m",
+      "qualifier": "approximate stowed height from ground plane to top of corner twist-lock blocks at deck_lift_frac=0 (DD04-MC-06)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "Ground clearance over site ramps, bogie suspension travel, and crane hook clearance"
+    },
+    {
+      "id": "DI-ACR-PAY-001",
+      "name": "Rated flatbed cassette and utility-module payload",
+      "value": 8000,
+      "unit": "kg",
+      "qualifier": "unvalidated 8 t payload target covering floor/roof planks (<=0.85 t), cassettes (<=5.2 t), and SAC-2 utility pods (DD04-MC-06)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "4-axle eccentric CG load sharing, twin-spine FEA, dynamic road factors, and proof load test"
+    },
+    {
+      "id": "DI-ACR-SPD-001",
+      "name": "Nominal site travel speed target (8 km/h)",
+      "value": 2.2222,
+      "unit": "m/s",
+      "qualifier": "unvalidated flat-pad 8 km/h ceiling (DD04-MC-06); must be derated on downhill site grades per ENG-C02 and ACMS-IF-036",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "Grade-dependent ODD speed caps, measured stopping distance, and person-detection zone sizing"
+    },
+    {
+      "id": "DI-ACR-BAT-E001",
+      "name": "Installed under-deck LFP battery energy capacity",
+      "value": 60,
+      "unit": "kWh",
+      "qualifier": "2x 30 kWh shared 96 V LFP packs (PART-BAT-LFP-PACK) providing 20 kWh margin above the 40 kWh DD04-MC-06 floor",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with equipment-database.json; owner review pending",
+      "verificationRequired": "Shift shuttle energy balance, peak 15% grade C-rate thermal rise, and depot charging cycle"
+    },
+    {
+      "id": "DI-ACR-DOCK-001",
+      "name": "Lateral and longitudinal docking repeatability target",
+      "value": 15,
+      "unit": "mm",
+      "qualifier": "unvalidated +/-15 mm docking target at staging racks and build-cell crane pickup bay (DD04-MC-06)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-06; owner review pending",
+      "verificationRequired": "Docking sensor metrology calibration, low-speed steering deadband, and survey datum check (ACMS-IF-009)"
+    },
+    {
+      "id": "DI-ACR-ACT-001",
+      "name": "Primary traction, leveling, and payload-retention actuation topology",
+      "value": "4x 15 kW steerable electric bogie traction drives (dual 96 V inverters) with 10 kW electro-hydraulic 4-corner leveling deck (100 mm stroke) and 4 positive mechanical twist-lock drop latches",
+      "unit": null,
+      "qualifier": "shared modular drivetrain and HPU components with OCE catalog platforms",
+      "status": "assumption",
+      "source": "Concept engineering architecture aligned with hardware/catalog/equipment-database.json",
+      "verificationRequired": "Bogie load-equalization mechanics, 15% grade thermal duty, leveling sync, and twist-lock retention FMEA"
+    },
+    {
+      "id": "DI-ACR-SAF-001",
+      "name": "Independent protective stop, load-holding, and crane-slew exclusion boundary",
+      "value": "Hardwired dual-channel perimeter E-stop bumpers, spring-applied fail-safe axle brakes, hardware crane-slew zone exclusion interlock, pilot-operated hydraulic load-holding valves, and positive mechanical twist-lock switches independent of autonomy software",
+      "unit": null,
+      "qualifier": "independent of drive-by-wire PLC, orchestrator software, and research autonomy per ADR-0002",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002, ACMS-IF-007, ACMS-IF-035, and ACMS-IF-036",
+      "verificationRequired": "Safety-chain FMEA, PLr d stopping verification, crane-slew interlock fault injection, and zero-energy LOTO"
+    },
+    {
+      "id": "DI-ACR-STR-001",
+      "name": "Twin HSS spine section, deck splice weldments, bogie bolsters, and structural fastener grades",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "3D FEA of 14 m chassis under eccentric 8 t and uneven-pad dip-bridging loads, fatigue life, WPS/PQR, NDT, and signed PE review"
+    },
+    {
+      "id": "DI-ACR-BRK-001",
+      "name": "Spring-applied axle brake torque, wet-surface friction bounds, and 15% grade ODD speed caps",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released braking or stopping-distance validation (ENG-C02 open)",
+      "verificationRequired": "Measured brake deceleration on wet concrete/gravel, thermal fade test, static 15% grade hold proof, and ACMS-IF-036 stop-matrix closure"
+    },
+    {
+      "id": "DI-ACR-STEER-001",
+      "name": "4-axle steering bogie Ackermann/crab kinematics, kingpin/slew-bearing loads, and steering actuators",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released bogie steering CAD or kinematic analysis",
+      "verificationRequired": "Multi-axle steering linkage geometry, tire scrub torque under 8 t load, kingpin bearing FEA, and +/-15 mm docking servo stability"
+    }
+  ],
+  "evidenceRecords": []
+}

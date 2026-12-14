@@ -1,0 +1,417 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-STR-001A",
+  "analysisType": "CHASSIS_LIFT_ARM_HSS_WELD_AND_FASTENER_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept sizing arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released. Physical hardware settings remain TBD.",
+  "unitSystem": "SI",
+  "coordinateConvention": "hss_beam_euler_bernoulli_si_m_pa_n",
+  "traceIds": [
+    "LC-001",
+    "LC-004",
+    "LC-009",
+    "LC-010",
+    "DI-STR-001",
+    "DI-FST-001",
+    "DI-MASS-001",
+    "DI-ROC-001",
+    "SR-006",
+    "SR-019",
+    "SR-020",
+    "SR-026",
+    "HZ-003",
+    "HZ-005",
+    "HZ-014",
+    "HZ-020",
+    "IF-MEC-001",
+    "IF-MEC-002",
+    "IF-MEC-005"
+  ],
+  "inputs": {
+    "chassisRail": {
+      "outerHeight_m": {
+        "value": 0.15,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical HSS 150x100x6.3 chassis main rail outer height; not CAD-derived and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-001"
+          ]
+        }
+      },
+      "outerWidth_m": {
+        "value": 0.1,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical HSS 150x100x6.3 chassis main rail outer width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-001"
+          ]
+        }
+      },
+      "wallThickness_m": {
+        "value": 0.0063,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 6.3 mm structural HSS wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-019"
+          ]
+        }
+      },
+      "span_m": {
+        "value": 1.65,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical chassis rail clear bending span between undercarriage mounts; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-001",
+            "LC-010",
+            "IF-MEC-001"
+          ]
+        }
+      },
+      "railCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Twin parallel chassis longitudinal rails; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-005"
+          ]
+        }
+      }
+    },
+    "liftBoom": {
+      "outerHeight_m": {
+        "value": 0.14,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical HSS 140x80x6.3 lift-arm boom outer height; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-002"
+          ]
+        }
+      },
+      "outerWidth_m": {
+        "value": 0.08,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical HSS 140x80x6.3 lift-arm boom outer width; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-002"
+          ]
+        }
+      },
+      "wallThickness_m": {
+        "value": 0.0063,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 6.3 mm boom wall thickness; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-006"
+          ]
+        }
+      },
+      "armLength_m": {
+        "value": 1.85,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical effective cantilever boom reach from rear pivot to coupler; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-004",
+            "IF-MEC-002"
+          ]
+        }
+      },
+      "armCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Twin symmetrical lift arms; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "IF-MEC-002"
+          ]
+        }
+      }
+    },
+    "material": {
+      "yieldStrength_Pa": {
+        "value": 355000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical S355 / ASTM A500 Gr C structural steel yield strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-019"
+          ]
+        }
+      },
+      "elasticModulus_Pa": {
+        "value": 200000000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard structural steel Young modulus for elastic deflection/buckling screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001"
+          ]
+        }
+      }
+    },
+    "loads": {
+      "staticGrossMass_kg": {
+        "value": 2700.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical loaded machine gross mass envelope (2200 + 500 kg); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-MASS-001",
+            "DI-ROC-001",
+            "LC-001"
+          ]
+        }
+      },
+      "ratedTipLoad_kg": {
+        "value": 500.0,
+        "unit": "kg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical target rated operating capacity at coupler; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-ROC-001",
+            "SR-006",
+            "HZ-005"
+          ]
+        }
+      },
+      "dynamicShockFactor": {
+        "value": 2.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2.0x terrain/transport dynamic load factor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-009",
+            "LC-010",
+            "HZ-020"
+          ]
+        }
+      },
+      "hydraulicStallTipForce_N": {
+        "value": 18500.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical twin-arm hydraulic lift stall force at bucket tip; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-004",
+            "HZ-003",
+            "SR-006"
+          ]
+        }
+      },
+      "boomAxialCompression_N": {
+        "value": 37000.0,
+        "unit": "N",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical total twin-arm axial compressive cylinder thrust at stall; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-004",
+            "IF-MEC-002"
+          ]
+        }
+      },
+      "trackGroundAdhesionCoeff": {
+        "value": 0.65,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical peak track-ground traction shear coefficient for undercarriage bolt screen; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-001",
+            "IF-MEC-001"
+          ]
+        }
+      }
+    },
+    "weld": {
+      "legSize_m": {
+        "value": 0.006,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 6 mm fillet weld leg candidate (WPS/PQR remains TBD); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-020",
+            "HZ-014"
+          ]
+        }
+      },
+      "effectiveLengthPerJoint_m": {
+        "value": 0.36,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical continuous perimeter fillet weld length per boom pivot boss; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-020"
+          ]
+        }
+      },
+      "electrodeUltimateStrength_Pa": {
+        "value": 480000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical E70XX (480 MPa) filler metal nominal ultimate strength; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-STR-001",
+            "SR-020"
+          ]
+        }
+      }
+    },
+    "bolts": {
+      "boltCountPerSide": {
+        "value": 8,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 8x undercarriage mounting bolts per track frame side; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-FST-001",
+            "IF-MEC-001",
+            "SR-026"
+          ]
+        }
+      },
+      "tensileStressArea_m2": {
+        "value": 0.000157,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal M16 coarse-thread tensile stress area (157 mm^2); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-FST-001"
+          ]
+        }
+      },
+      "proofStrength_Pa": {
+        "value": 830000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal ISO 898-1 Property Class 10.9 proof strength (830 MPa); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-FST-001",
+            "SR-019"
+          ]
+        }
+      },
+      "preloadFraction": {
+        "value": 0.7,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 70% proof-load installation preload target (torques remain TBD); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-FST-001"
+          ]
+        }
+      },
+      "slipFrictionCoeff": {
+        "value": 0.3,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conservative clean-blasted steel faying surface friction coefficient; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-FST-001",
+            "IF-MEC-001"
+          ]
+        }
+      }
+    }
+  }
+}

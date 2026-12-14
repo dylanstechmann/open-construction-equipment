@@ -1,0 +1,153 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-BATCHER-01",
+  "title": "Concept design inputs for edge batcher, mixer, and concrete pump skid (DD04-MC-11); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural silo capacity, shell thickness, or wind/seismic rating from OpenSCAD geometry.",
+    "No certified concrete pumping throughput, print-mix compliance, or washout discharge permit from a target.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-ABT-ENV-L001",
+      "name": "Batcher skid overall length (X)",
+      "value": 4.2,
+      "unit": "m",
+      "qualifier": "DD04-MC-11 heavy steel skid deck length across silo, mixer/pump, and washout/controls zones",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-11; owner review pending",
+      "verificationRequired": "Transport envelope, maintenance aisle clearance, chute swing radius, and 14.0 m^2 edge-pad layout"
+    },
+    {
+      "id": "DI-ABT-ENV-W001",
+      "name": "Batcher skid overall width (Y)",
+      "value": 2.2,
+      "unit": "m",
+      "qualifier": "DD04-MC-11 heavy steel skid width compatible with standard road-freight container/flatbed envelopes",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-11; owner review pending",
+      "verificationRequired": "Lateral overturning stability under full/empty silo wind loads and side-mounted motor service access"
+    },
+    {
+      "id": "DI-ABT-ENV-H001",
+      "name": "Batcher skid overall height (Z)",
+      "value": 3.6,
+      "unit": "m",
+      "qualifier": "DD04-MC-11 transportable skid envelope height to top of day-bin silo and level sensor pack",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DD04-MC-11; owner review pending",
+      "verificationRequired": "Volumetric reconciliation between transportable day-bin height and full 30 t on-site binder storage"
+    },
+    {
+      "id": "DI-ABT-SILO-001",
+      "name": "Vertical binder silo nominal capacity",
+      "value": 30000,
+      "unit": "kg",
+      "qualifier": "DD04-MC-11 30 t dry cementitious binder inventory target bridging S2/S3 bulk delivery to MC-03",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with architecture-v1 section 8; owner review pending",
+      "verificationRequired": "Bulk density range, Janssen wall pressure, full-30 t extension or nurse-silo geometry, and load-cell sizing"
+    },
+    {
+      "id": "DI-ABT-PMP-Q001",
+      "name": "Concrete pump continuous volumetric output",
+      "value": 20,
+      "unit": "m^3/h",
+      "qualifier": "DD04-MC-11 peak continuous concrete batching and pumping output rating (turndown serves 0.6-1.25 m^3/h printer demand)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with architecture-v1 section 8; owner review pending",
+      "verificationRequired": "S-valve stroke rate, maximum line pressure vs. 15 kW motor torque, pulsation damping, and slump-flow stability"
+    },
+    {
+      "id": "DI-ABT-PWR-001",
+      "name": "Total connected electrical load",
+      "value": 45,
+      "unit": "kW",
+      "qualifier": "DD04-MC-11 site electrical service target covering mixer, pump, auger, 10 kW HPU, and PLC",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with architecture-v1 section 8; owner review pending",
+      "verificationRequired": "Staggered VFD start sequencing, continuous vs. peak motor draw, short-circuit AIC, and ACMS-IF-014a coordination"
+    },
+    {
+      "id": "DI-ABT-WAT-001",
+      "name": "Process batching water tank capacity",
+      "value": 3.0,
+      "unit": "m^3",
+      "qualifier": "DD04-MC-11 on-skid/adjacent process water reserve isolated from potable supply via backflow assembly",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with architecture-v1 section 8; owner review pending",
+      "verificationRequired": "Metered water-to-binder dosing accuracy, freeze protection, and ACMS-IF-024 backflow prevention"
+    },
+    {
+      "id": "DI-ABT-WSH-001",
+      "name": "Enclosed washout settling bay capacity",
+      "value": 2.0,
+      "unit": "m^3",
+      "qualifier": "DD04-MC-11 enclosed alkaline concrete washout and solids settling tank with pH verification prior to permitted discharge",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with architecture-v1 section 8; owner review pending",
+      "verificationRequired": "Solids settling residence time, secondary spill tray volume, pH neutralization, and ACMS-IF-019b discharge permit"
+    },
+    {
+      "id": "DI-ABT-ACT-001",
+      "name": "Primary batching, mixing, and pumping actuation topology",
+      "value": "5.5 kW binder screw-auger feeder, 15 kW continuous paddle mixer with AR400 wear liners, 15 kW concrete pump drive, and 10 kW hydraulic S-valve / hopper agitator HPU",
+      "unit": null,
+      "qualifier": "shared OCE electric motor and 10 kW hydraulic power-pack part family",
+      "status": "assumption",
+      "source": "Concept engineering architecture synchronized with hardware/catalog/equipment-database.json",
+      "verificationRequired": "Mixer torque under low-slump print mortar, AR400 wear interval, auger bridging prevention, and S-valve seal life"
+    },
+    {
+      "id": "DI-ABT-SAF-001",
+      "name": "Protective interlock and energy-isolation architecture",
+      "value": "hardwired hopper-grate interlock switches, dual-channel E-stop safety relay chain, mechanical silo overpressure relief, and hydraulic/concrete line pressure cut-outs",
+      "unit": null,
+      "qualifier": "strictly independent of gravimetric batching PLC or site orchestrator",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002 and ACMS-IF-036",
+      "verificationRequired": "ISO 13849-1 performance level calculation, grate-open stopping time, LOTO prove-dead checklist, and fault injection"
+    },
+    {
+      "id": "DI-ABT-STR-001",
+      "name": "Silo shell wall thickness, hopper cone weld seams, 4-post support columns, skid frame, and pad anchors",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural or silo calculation",
+      "verificationRequired": "Janssen bulk-solids wall pressure, full 30 t storage shell/nurse-silo design, column buckling, WPS/NDT welds, wind/seismic overturning, and PE signoff"
+    },
+    {
+      "id": "DI-ABT-RHE-001",
+      "name": "SAC-2 print-mix rheology recipe, gravimetric load-cell accuracy, admixture dosing, and slump-flow protocol",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released concrete mix or rheology specification",
+      "verificationRequired": "ACMS-IF-031 slump-flow and pumpability envelope, open-time vs. buildability trials, and ASTM C1074 maturity curve"
+    },
+    {
+      "id": "DI-ABT-HYD-001",
+      "name": "Concrete pump S-valve operating pressure, hydraulic relief settings, hose burst rating, and oil thermal cooling duty",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released hydraulic or concrete-pumping circuit calculation",
+      "verificationRequired": "Relief cracking pressure, concrete line blockage pressure limit, hose proof/burst audit, and 10 kW HPU thermal balance"
+    }
+  ],
+  "evidenceRecords": []
+}

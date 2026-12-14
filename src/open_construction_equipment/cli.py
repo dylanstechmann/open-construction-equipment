@@ -176,9 +176,9 @@ def build_parser() -> argparse.ArgumentParser:
     analyze = subcommands.add_parser("analyze", help="run unreviewed synthetic OCE-CTL-01 or OCE-MPG-01 engineering calculations")
     analyze.add_argument(
         "--case",
-        choices=("lc001", "lc002", "lc003", "hydraulic", "electrical-thermal", "mpg001"),
+        choices=("lc001", "lc002", "lc003", "hydraulic", "electrical-thermal", "mpg001", "brk001", "str001", "hyd002", "thm001"),
         default="lc001",
-        help="synthetic analysis case (default: lc001; mpg001 aliases oce mpg-analyze)",
+        help="synthetic analysis case (default: lc001; mpg001 aliases oce mpg-analyze; brk001/str001/hyd002/thm001 are CTL-01 TBD analytical sizing screens)",
     )
     analyze.add_argument(
         "--input",
@@ -1030,6 +1030,32 @@ def build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true",
         help="emit canonical JSON supply & equipment bundle to stdout",
     )
+    acms_hw = subcommands.add_parser(
+        "acms-hardware",
+        help="run deterministic SI mechanics/kinematics/safety screens for the 5 Tier A ACMS hardware packages (simulation only)",
+    )
+    acms_hw.add_argument(
+        "--machine",
+        choices=("all", "printer01", "batcher01", "carrier01", "crawler-m2", "rail-arm01"),
+        default="all",
+        help="Tier A ACMS machine key to evaluate (default: all)",
+    )
+    acms_hw.add_argument(
+        "--input",
+        type=Path,
+        default=None,
+        help="optional strict SI synthetic input JSON (only valid when --machine is a single machine key)",
+    )
+    acms_hw.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="output directory for result.json (default: builds/analysis/acms-hardware or machine-specific subfolder)",
+    )
+    acms_hw.add_argument(
+        "--json", action="store_true",
+        help="emit canonical deterministic JSON result to stdout",
+    )
     return parser
 
 
@@ -1080,6 +1106,60 @@ def main(argv: Sequence[str] | None = None) -> int:
                 input_path = args.input if args.input is not None else data_root / "examples/analysis/synthetic-mpg001.json"
                 output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/mpg001"
                 return _run_mpg_analyze_cli(input_path, output_dir, args.json)
+            if args.case in ("brk001", "str001", "hyd002", "thm001"):
+                from .ctl01_tbd_sizing import (
+                    CTL01_TBD_CASE_SPECS,
+                    analysis_result_json,
+                    run_ctl01_tbd_sizing_case,
+                )
+
+                spec = CTL01_TBD_CASE_SPECS[args.case]
+                input_path = args.input if args.input is not None else data_root / spec["default_input"]
+                output_dir = args.output_dir if args.output_dir is not None else Path.cwd() / spec["default_output_dir"]
+                result = run_ctl01_tbd_sizing_case(args.case, input_path)
+                payload = analysis_result_json(result)
+                result_path = _atomic_write_text(output_dir / "result.json", payload, encoding="ascii")
+                if args.json:
+                    sys.stdout.write(payload)
+                else:
+                    values = result["results"]
+                    if args.case == "brk001":
+                        sh = values["staticHolding"]
+                        ds = values["dynamicStopping"]
+                        dual_sf = "n/a" if sh["dualBrakeHoldingSafetyFactor"] is None else f"{sh['dualBrakeHoldingSafetyFactor']:.2f}"
+                        single_sf = "n/a" if sh["singleFaultHoldingSafetyFactor"] is None else f"{sh['singleFaultHoldingSafetyFactor']:.2f}"
+                        down_stop = "unachievable" if ds["downhillStoppingDistance_m"] is None else f"{ds['downhillStoppingDistance_m']:.3f} m"
+                        print(
+                            f"Analysis {result['analysisId']}: dual hold SF {dual_sf}, "
+                            f"single-fault SF {single_sf}; "
+                            f"downhill stop {down_stop} (T4 met: {ds['t4ClearanceMet']})"
+                        )
+                    elif args.case == "str001":
+                        print(
+                            f"Analysis {result['analysisId']}: chassis util {values['chassisRails']['yieldUtilization']:.3f}; "
+                            f"boom util {values['liftBoom']['yieldUtilization']:.3f} (L/360 ratio {values['liftBoom']['deflectionToLOver360Ratio']:.2f}); "
+                            f"weld util {values['filletWeldScreen']['weldUtilization']:.3f}; bolt slip SF {values['boltedJointScreen']['slipSafetyFactor']:.2f}"
+                        )
+                    elif args.case == "hyd002":
+                        ps = values["pumpSizing"]
+                        pb = values["pressureAndBurst"]
+                        lh = values["loadHoldingAndFaultDescent"]
+                        print(
+                            f"Analysis {result['analysisId']}: {ps['geometricDisplacement_cm3_rev']:.2f} cm^3/rev ({ps['deliveredFlow_L_per_min']:.1f} L/min); "
+                            f"burst SF {pb['hoseBurstSafetyFactorVsFullRelief']:.2f}; CB {lh['counterbalanceSetting_Pa'] / 1e6:.2f} MPa; "
+                            f"fault descent {lh['boundedHoseBurstDescentVelocity_mps']:.3f} m/s"
+                        )
+                    else:
+                        hc = values["hotAmbientCooling"]
+                        cs = values["coldSoakPreheat"]
+                        print(
+                            f"Analysis {result['analysisId']}: {hc['totalContinuousHeatRejection_W']:.0f} W rejection "
+                            f"({hc['coolingAirVolumetricFlow_m3_s']:.3f} m^3/s, {hc['fanElectricalParasiticPower_W']:.0f} W fan); "
+                            f"cold warmup {cs['warmupDuration_s']:.0f} s"
+                        )
+                    print(f"Result: {result_path}")
+                    print("UNREVIEWED synthetic TBD analytical candidate only; acceptance NOT_ASSESSED; design-inputs.json remains TBD.")
+                return 0
             from .engineering_cases import (
                 ANALYSIS_CASE_SPECS,
                 analysis_result_json,
@@ -2293,6 +2373,57 @@ def main(argv: Sequence[str] | None = None) -> int:
                         print(f"Wrote: {out_path}")
                     print(f"CONCEPT ONLY ({verdict}) - zero external CDNs, zero physical validation.")
             return 0
+        if args.command == "acms-hardware":
+            from .acms_hardware import (
+                ACMS_PACKAGES_BY_KEY,
+                acms_hardware_result_json,
+                calculate_acms_hardware_analysis,
+                load_acms_hardware_input,
+                run_all_acms_hardware_analyses,
+            )
+
+            if args.machine == "all":
+                if args.input is not None:
+                    raise ConfigError("--input cannot be combined with --machine all; select one machine key")
+                all_results = run_all_acms_hardware_analyses(data_root)
+                envelope = {
+                    "schema": "open-construction-equipment/acms-hardware-suite/1",
+                    "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+                    "acceptanceStatus": "NOT_ASSESSED",
+                    "reviewStatus": "UNREVIEWED",
+                    "physicalValidationPerformed": False,
+                    "machineCount": len(all_results),
+                    "machines": all_results,
+                }
+                out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/acms-hardware"
+                payload = acms_hardware_result_json(envelope)
+                result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+                if args.json:
+                    sys.stdout.write(payload)
+                else:
+                    print(f"ACMS Tier A hardware suite ({len(all_results)} machines, CONCEPT ONLY / UNREVIEWED):")
+                    for key, doc in all_results.items():
+                        flags = ",".join(doc["surfacedContradictions"]) if doc["surfacedContradictions"] else "none"
+                        print(f"  {doc['analysisId']} ({doc['equipmentId']}): {doc['results']['headlineMetric']} [contradictions: {flags}]")
+                    print(f"Result: {result_path}")
+                    print("UNREVIEWED synthetic SI screens only; acceptance NOT_ASSESSED; no physical validation.")
+                return 0
+            spec = ACMS_PACKAGES_BY_KEY[args.machine]
+            input_path = args.input if args.input is not None else data_root / spec.input_rel
+            out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / spec.default_output_dir
+            model = load_acms_hardware_input(input_path, expected_machine=args.machine)
+            result = calculate_acms_hardware_analysis(model)
+            payload = acms_hardware_result_json(result)
+            result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                flags = ",".join(result["surfacedContradictions"]) if result["surfacedContradictions"] else "none"
+                print(f"Analysis {result['analysisId']} ({result['equipmentId']}): {result['results']['headlineMetric']}")
+                print(f"Surfaced ACMS contradictions: {flags}")
+                print(f"Result: {result_path}")
+                print("UNREVIEWED synthetic SI screen only; acceptance NOT_ASSESSED; no physical validation.")
+            return 0
         if args.command == "acms-workcell":
             from . import acms_room, acms_workcell
             from .acms_corpus import discover_root, load_corpus
@@ -2448,6 +2579,57 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if out_path is not None:
                         print(f"Wrote: {out_path}")
                     print(f"CONCEPT ONLY ({verdict}) - zero external CDNs, zero physical validation.")
+            return 0
+        if args.command == "acms-hardware":
+            from .acms_hardware import (
+                ACMS_PACKAGES_BY_KEY,
+                acms_hardware_result_json,
+                calculate_acms_hardware_analysis,
+                load_acms_hardware_input,
+                run_all_acms_hardware_analyses,
+            )
+
+            if args.machine == "all":
+                if args.input is not None:
+                    raise ConfigError("--input cannot be combined with --machine all; select one machine key")
+                all_results = run_all_acms_hardware_analyses(data_root)
+                envelope = {
+                    "schema": "open-construction-equipment/acms-hardware-suite/1",
+                    "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+                    "acceptanceStatus": "NOT_ASSESSED",
+                    "reviewStatus": "UNREVIEWED",
+                    "physicalValidationPerformed": False,
+                    "machineCount": len(all_results),
+                    "machines": all_results,
+                }
+                out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/analysis/acms-hardware"
+                payload = acms_hardware_result_json(envelope)
+                result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+                if args.json:
+                    sys.stdout.write(payload)
+                else:
+                    print(f"ACMS Tier A hardware suite ({len(all_results)} machines, CONCEPT ONLY / UNREVIEWED):")
+                    for key, doc in all_results.items():
+                        flags = ",".join(doc["surfacedContradictions"]) if doc["surfacedContradictions"] else "none"
+                        print(f"  {doc['analysisId']} ({doc['equipmentId']}): {doc['results']['headlineMetric']} [contradictions: {flags}]")
+                    print(f"Result: {result_path}")
+                    print("UNREVIEWED synthetic SI screens only; acceptance NOT_ASSESSED; no physical validation.")
+                return 0
+            spec = ACMS_PACKAGES_BY_KEY[args.machine]
+            input_path = args.input if args.input is not None else data_root / spec.input_rel
+            out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / spec.default_output_dir
+            model = load_acms_hardware_input(input_path, expected_machine=args.machine)
+            result = calculate_acms_hardware_analysis(model)
+            payload = acms_hardware_result_json(result)
+            result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                flags = ",".join(result["surfacedContradictions"]) if result["surfacedContradictions"] else "none"
+                print(f"Analysis {result['analysisId']} ({result['equipmentId']}): {result['results']['headlineMetric']}")
+                print(f"Surfaced ACMS contradictions: {flags}")
+                print(f"Result: {result_path}")
+                print("UNREVIEWED synthetic SI screen only; acceptance NOT_ASSESSED; no physical validation.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

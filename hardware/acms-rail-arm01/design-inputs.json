@@ -1,0 +1,134 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-RAIL-ARM-01",
+  "title": "Concept design inputs for ACMS overhead gallery rail-arm service unit (DD06-FLT-005); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural beam capacity, M8 anchor pullout rating, or overhead hoist certification from OpenSCAD geometry.",
+    "No gallery ceiling headroom clearance claim while ENG-C04 remains unresolved.",
+    "No manufacturing release from generic BOM categories or catalog placeholder mass assumptions.",
+    "No resolution of surfaced R0 corpus contradictions ENG-C04 or ACC-014 without signed structural engineering review.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-ARA-ENV-L001",
+      "name": "Overhead rail-arm bay module length (X)",
+      "value": 3.2,
+      "unit": "m",
+      "qualifier": "modular gallery service rail span covering two cartridge bay pitches plus end-stop allowance (3.4176 m plan diagonal)",
+      "status": "target",
+      "source": "OCE equipment-database.json ACMS-RAIL-ARM-01 concept; owner review pending",
+      "verificationRequired": "Bay-to-bay rail splice alignment, continuous rail datum survey, and end-stop travel clearance"
+    },
+    {
+      "id": "DI-ARA-ENV-W001",
+      "name": "Overhead rail-arm frame transverse width (Y)",
+      "value": 1.2,
+      "unit": "m",
+      "qualifier": "fits inside 1.80 m primary gallery while leaving lateral access envelope; conflicts with 1.35 m pinch corridor if continuous",
+      "status": "target",
+      "source": "OCE equipment-database.json ACMS-RAIL-ARM-01 concept; owner review pending",
+      "verificationRequired": "Gallery aisle clearance above resident M2 crawler and wall-bracket standoff dimensioning"
+    },
+    {
+      "id": "DI-ARA-ENV-H001",
+      "name": "Overhead rail-arm maximum gallery ceiling envelope height (Z)",
+      "value": 2.1,
+      "unit": "m",
+      "qualifier": "UNRESOLVED CONTRADICTION ENG-C04: 2,100 mm ACMS-IF-015 gallery ceiling vs 2,100 mm CT-02/CT-06 cartridges (2,125 mm bay opening) plus 140+180 mm rail/trolley stack (-320 to -345 mm deficit); R0 corpus preserved unmodified",
+      "status": "target",
+      "source": "ACMS-IF-015 / ENG-C04 / equipment-database.json ACMS-RAIL-ARM-01; owner review pending",
+      "verificationRequired": "Vertical stack reconciliation capping cartridges <=1,800 mm or raising gallery clear height >=2,500 mm"
+    },
+    {
+      "id": "DI-ARA-PAY-001",
+      "name": "Overhead service-arm nominal lifting payload capacity",
+      "value": 100,
+      "unit": "kg",
+      "qualifier": "covers 5-70 kg routine/medium cartridges and tool-magazine operations; below 180 kg CT-02 and 220 kg CT-06 full cartridges",
+      "status": "target",
+      "source": "ACMS DD06-FLT-005 (100 kg; 1.1 m reach); initial AI-authored concept target with owner review pending",
+      "verificationRequired": "Dynamic load factor, eccentric trolley/rail loading, arm mast bending, and wrist coupler proof test"
+    },
+    {
+      "id": "DI-ARA-RCH-001",
+      "name": "Articulated service-arm horizontal reach target",
+      "value": 1.1,
+      "unit": "m",
+      "qualifier": "cantilevered reach from rail centerline into high gallery bays and overhead utility manifolds",
+      "status": "target",
+      "source": "ACMS DD06-FLT-005 (100 kg; 1.1 m reach); initial AI-authored concept target with owner review pending",
+      "verificationRequired": "Cantilever overturning moment on wall anchors, arm deflection under 100 kg load, and collision envelope"
+    },
+    {
+      "id": "DI-ARA-ANC-P001",
+      "name": "Wall-mounted rail anchor longitudinal pitch",
+      "value": 1.0,
+      "unit": "m",
+      "qualifier": "ACC-014 / DD06-ACC-007 M8 rail anchor spacing (150 kg anchor reaction datum); printed cavity-wall pullout remains unverified",
+      "status": "target",
+      "source": "ACMS architecture-v1.md s9 ACC-014 / DD06-ACC-007; owner review pending",
+      "verificationRequired": "Continuous rail datum alignment, backing-channel load sharing, and ACMS-G3 anchor pullout tests"
+    },
+    {
+      "id": "DI-ARA-ACT-001",
+      "name": "Primary overhead rail and arm actuation topology",
+      "value": "Wall-anchored HSS twin overhead rail frame with UHMWPE linear wear rails, ANSI-80 roller-chain trolley travel drive, dual 2.2 kW geared electric drives, articulated/telescoping service arm mast, and quick-change tool wrist",
+      "unit": null,
+      "qualifier": "all-electric mechanical rail drive eliminating overhead hydraulic fluid leaks above utility corridors",
+      "status": "assumption",
+      "source": "Concept engineering architecture synced with equipment-database.json ACMS-RAIL-ARM-01",
+      "verificationRequired": "ANSI-80 chain fatigue and 2.0% elongation retirement, UHMWPE PV wear rate, and 30 s tool-magazine changeover"
+    },
+    {
+      "id": "DI-ARA-SAF-001",
+      "name": "Independent overhead safety and drop-arrest architecture",
+      "value": "Independent hardwired SF0 E-stop and safety-relay chain with passive overhead steel catch-line drop arrestor, fail-safe spring holding brakes, anti-derailment keeper lugs, dual hardware end-stops, and ADR-0002 separation from SF1 controls",
+      "unit": null,
+      "qualifier": "ordinary PLC sequencing and orchestrator commands never sole protective function",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002, DD06 s4.8, ACMS-IF-036, and ACMS-IF-037",
+      "verificationRequired": "Catch-line dynamic arrest test, wrist lock-state fault analysis, PLr d/c safety circuit review, and LOTO audit"
+    },
+    {
+      "id": "DI-ARA-ANC-001",
+      "name": "ACC-014 M8 wall-anchor pullout, concrete cone breakout, and embedment specification in printed cavity walls",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Unresolved ACC-014 printed-wall anchor pullout risk under eccentric 100 kg x 1.1 m cantilevered demand",
+      "verificationRequired": "Printed concrete interlayer tensile testing, steel embed/backing channel design, signed PE calc, and ACMS-G3 pullout tests"
+    },
+    {
+      "id": "DI-ARA-STR-001",
+      "name": "HSS stanchion, overhead rail beam, trolley weldment, arm mast, and catch-line structural specifications",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural or lifting-equipment calculation",
+      "verificationRequired": "Steel grade traceability, WPS/PQR weld NDT, eccentric rail torsion/L/360 FEA, wrist coupler rating, and PE sign-off"
+    },
+    {
+      "id": "DI-ARA-CLR-001",
+      "name": "ENG-C04 vertical headroom stack reconciliation for 2,100 mm gallery ceiling vs. full-height cartridges and rail/trolley",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Surfaced contradiction ENG-C04 (-320 mm vs 2,100 mm CT-02/CT-06 cartridges; -345 mm vs 2,125 mm bay opening)",
+      "verificationRequired": "Formal architectural change capping cartridges <=1,800 mm or raising gallery clear height >=2,500 mm"
+    }
+  ],
+  "evidenceRecords": []
+}

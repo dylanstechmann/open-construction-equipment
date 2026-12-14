@@ -1,0 +1,388 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-CTL-01",
+  "analysisId": "AN-HYD-002A",
+  "analysisType": "HYDRAULIC_PRESSURE_RELIEF_LOAD_HOLDING_AND_HOSE_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "syntheticNotice": "Every numeric engineering input is hypothetical and agent-authored in strict SI units for concept sizing arithmetic only; values are not extracted from OpenSCAD, not measured, not owner-supplied, and not released. Physical hardware settings remain TBD.",
+  "unitSystem": "SI",
+  "coordinateConvention": "steady_pipe_flow_and_orifice_hydraulics_si_pa_m3s",
+  "traceIds": [
+    "LC-004",
+    "DI-HYD-001",
+    "DI-HYD-002",
+    "DI-HYD-003",
+    "DI-HYD-P001",
+    "DI-ROC-001",
+    "SR-005",
+    "SR-006",
+    "SR-011",
+    "SR-014",
+    "SR-015",
+    "HZ-003",
+    "HZ-010",
+    "HZ-011",
+    "IF-HV-003",
+    "IF-HYD-001",
+    "IF-HYD-002",
+    "IF-HYD-003"
+  ],
+  "inputs": {
+    "pump": {
+      "motorPower_W": {
+        "value": 10000.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 10 kW hydraulic pump motor power target (DI-HYD-P001); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-P001",
+            "IF-HV-003"
+          ]
+        }
+      },
+      "speed_rev_s": {
+        "value": 30.0,
+        "unit": "1/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1800 rpm (30 rev/s) electric pump drive speed; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "IF-HYD-001"
+          ]
+        }
+      },
+      "volumetricEfficiency": {
+        "value": 0.93,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical gear/piston pump volumetric efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002"
+          ]
+        }
+      },
+      "overallEfficiency": {
+        "value": 0.85,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical combined pump overall mechanical*volumetric efficiency; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "IF-HYD-001"
+          ]
+        }
+      }
+    },
+    "pressures": {
+      "nominalOperating_Pa": {
+        "value": 21000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 21.0 MPa nominal working pressure candidate (DI-HYD-002 remains TBD); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "LC-004",
+            "SR-006"
+          ]
+        }
+      },
+      "reliefCracking_Pa": {
+        "value": 23000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 23.0 MPa main relief cracking setting candidate; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "SR-014",
+            "HZ-010"
+          ]
+        }
+      },
+      "fullFlowRelief_Pa": {
+        "value": 25000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25.0 MPa full-flow relief pressure ceiling candidate; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "SR-014",
+            "HZ-010"
+          ]
+        }
+      },
+      "hoseRatedWorking_Pa": {
+        "value": 28000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 28.0 MPa hose working pressure class (SAE 100R12/EN 856 class); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "SR-014",
+            "HZ-010"
+          ]
+        }
+      },
+      "hoseMinBurst_Pa": {
+        "value": 112000000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 112.0 MPa minimum hose burst rating (4:1 ratio); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "SR-014",
+            "HZ-010"
+          ]
+        }
+      }
+    },
+    "loadHolding": {
+      "cylinderCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Twin parallel lift cylinders; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-001",
+            "IF-HYD-002"
+          ]
+        }
+      },
+      "boreDiameter_m": {
+        "value": 0.063,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 63 mm lift cylinder bore diameter; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "IF-HYD-002"
+          ]
+        }
+      },
+      "rodDiameter_m": {
+        "value": 0.036,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 36 mm lift cylinder rod diameter; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-002",
+            "IF-HYD-002"
+          ]
+        }
+      },
+      "maxLoadInducedPressure_Pa": {
+        "value": 16500000.0,
+        "unit": "Pa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical peak static load-induced cylinder cap pressure; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "LC-004",
+            "DI-ROC-001",
+            "SR-005"
+          ]
+        }
+      },
+      "counterbalanceRatio": {
+        "value": 1.3,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.3x pilot-operated counterbalance load-holding setting factor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "SR-005",
+            "HZ-003",
+            "HZ-011"
+          ]
+        }
+      },
+      "faultOrificeArea_m2": {
+        "value": 1.25e-05,
+        "unit": "m^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4.0 mm velocity-fuse/orifice effective flow area on hose rupture; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "SR-005",
+            "SR-011",
+            "HZ-003"
+          ]
+        }
+      },
+      "orificeDischargeCoeff": {
+        "value": 0.62,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Standard sharp-edged hydraulic orifice discharge coefficient; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "SR-005",
+            "IF-HYD-002"
+          ]
+        }
+      }
+    },
+    "hoses": {
+      "suctionId_m": {
+        "value": 0.025,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25 mm ID suction line; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "IF-HYD-001"
+          ]
+        }
+      },
+      "suctionLength_m": {
+        "value": 1.2,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.2 m suction line run; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "IF-HYD-001"
+          ]
+        }
+      },
+      "pressureId_m": {
+        "value": 0.0127,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 12.7 mm (1/2 in) ID high-pressure supply hose; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "IF-HYD-002",
+            "IF-HYD-003"
+          ]
+        }
+      },
+      "pressureLength_m": {
+        "value": 3.8,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 3.8 m pressure hose run to boom valve and cylinders; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "SR-015"
+          ]
+        }
+      },
+      "returnId_m": {
+        "value": 0.019,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 19 mm (3/4 in) ID tank return line; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "IF-HYD-001"
+          ]
+        }
+      },
+      "returnLength_m": {
+        "value": 3.2,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 3.2 m tank return line run; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003",
+            "IF-HYD-001"
+          ]
+        }
+      }
+    },
+    "fluid": {
+      "density_kg_m3": {
+        "value": 870.0,
+        "unit": "kg/m^3",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal ISO VG 46 mineral hydraulic oil density at 40 degC; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003"
+          ]
+        }
+      },
+      "kinematicViscosity_m2_s": {
+        "value": 4.6e-05,
+        "unit": "m^2/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Nominal ISO VG 46 kinematic viscosity (46 cSt at 40 degC); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": [
+            "DI-HYD-003"
+          ]
+        }
+      }
+    }
+  }
+}

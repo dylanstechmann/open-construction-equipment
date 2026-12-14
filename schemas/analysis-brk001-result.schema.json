@@ -1,0 +1,713 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-ctl-01/analysis-brk001-result.schema.json",
+  "title": "AN-BRK-001A synthetic OCE-CTL-01 TBD analytical sizing result",
+  "description": "Strict Draft 2020-12 output schema for `oce analyze --case brk001` (AN-BRK-001A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "traceIds",
+    "inputSha256",
+    "normalizedInput",
+    "model",
+    "results",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "analysisId": {
+      "const": "AN-BRK-001A"
+    },
+    "analysisType": {
+      "const": "SPRING_APPLIED_SERVICE_PARKING_EMERGENCY_BRAKE_SIZING"
+    },
+    "analysisStatus": {
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "const": false
+    },
+    "traceIds": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": false,
+      "prefixItems": [
+        {
+          "const": "LC-002"
+        },
+        {
+          "const": "LC-003"
+        },
+        {
+          "const": "DI-BRK-001"
+        },
+        {
+          "const": "DI-MASS-001"
+        },
+        {
+          "const": "DI-ROC-001"
+        },
+        {
+          "const": "DI-SPD-001"
+        },
+        {
+          "const": "SR-002"
+        },
+        {
+          "const": "SR-003"
+        },
+        {
+          "const": "SR-004"
+        },
+        {
+          "const": "HZ-001"
+        },
+        {
+          "const": "HZ-002"
+        },
+        {
+          "const": "IF-MEC-001"
+        },
+        {
+          "const": "IF-HV-002"
+        },
+        {
+          "const": "IF-SAF-002"
+        }
+      ]
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "normalizedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vehicle",
+        "drivetrain",
+        "brakes"
+      ],
+      "properties": {
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grossLoadedMass_kg",
+            "nominalTravelSpeed_mps",
+            "maxOddGradeFraction"
+          ],
+          "properties": {
+            "grossLoadedMass_kg": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "kg"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "nominalTravelSpeed_mps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m/s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "maxOddGradeFraction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "drivetrain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sprocketPitchRadius_m",
+            "finalDriveGearRatio",
+            "gearboxMechanicalEfficiency"
+          ],
+          "properties": {
+            "sprocketPitchRadius_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "finalDriveGearRatio": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "gearboxMechanicalEfficiency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        },
+        "brakes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "brakeCount",
+            "perBrakeRatedStaticTorque_Nm",
+            "perBrakeDynamicFrictionTorque_Nm",
+            "protectiveResponseTime_s",
+            "t4UsableClearance_m",
+            "trackGroundAdhesionCoeff",
+            "brakeThermalMass_J_per_K"
+          ],
+          "properties": {
+            "brakeCount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "perBrakeRatedStaticTorque_Nm": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "N*m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "perBrakeDynamicFrictionTorque_Nm": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "N*m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "protectiveResponseTime_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "s"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "t4UsableClearance_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "trackGroundAdhesionCoeff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "1"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            },
+            "brakeThermalMass_J_per_K": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "provenance"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "J/K"
+                },
+                "provenance": {
+                  "$ref": "#/$defs/provenance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity_mps2",
+        "coordinateConvention",
+        "regenExcludedFromHolding",
+        "gearboxEfficiencyAppliedConservatively"
+      ],
+      "properties": {
+        "gravity_mps2": {
+          "type": "number"
+        },
+        "coordinateConvention": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "regenExcludedFromHolding": {
+          "type": "boolean"
+        },
+        "gearboxEfficiencyAppliedConservatively": {
+          "type": "boolean"
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gradeAngle_rad",
+        "downhillGradeForce_N",
+        "normalForceOnGrade_N",
+        "maxAdhesionForceOnGrade_N",
+        "staticHolding",
+        "dynamicStopping",
+        "thermalEnergy",
+        "proposedUnreviewedCandidate"
+      ],
+      "properties": {
+        "gradeAngle_rad": {
+          "type": "number"
+        },
+        "downhillGradeForce_N": {
+          "type": "number"
+        },
+        "normalForceOnGrade_N": {
+          "type": "number"
+        },
+        "maxAdhesionForceOnGrade_N": {
+          "type": "number"
+        },
+        "staticHolding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requiredSprocketTorque_Nm",
+            "requiredTotalMotorShaftTorque_Nm",
+            "dualBrakeGroundHoldingForce_N",
+            "singleFaultGroundHoldingForce_N",
+            "dualBrakeHoldingSafetyFactor",
+            "singleFaultHoldingSafetyFactor",
+            "meetsDualHoldingTarget1p5",
+            "meetsSingleFaultHoldingTarget1p0",
+            "regenExcludedFromHolding"
+          ],
+          "properties": {
+            "requiredSprocketTorque_Nm": {
+              "type": "number"
+            },
+            "requiredTotalMotorShaftTorque_Nm": {
+              "type": "number"
+            },
+            "dualBrakeGroundHoldingForce_N": {
+              "type": "number"
+            },
+            "singleFaultGroundHoldingForce_N": {
+              "type": "number"
+            },
+            "dualBrakeHoldingSafetyFactor": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "singleFaultHoldingSafetyFactor": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "meetsDualHoldingTarget1p5": {
+              "type": "boolean"
+            },
+            "meetsSingleFaultHoldingTarget1p0": {
+              "type": "boolean"
+            },
+            "regenExcludedFromHolding": {
+              "type": "boolean"
+            }
+          }
+        },
+        "dynamicStopping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalMechanicalBrakingForce_N",
+            "adhesionLimitedOnGrade",
+            "levelDeceleration_mps2",
+            "levelStoppingDistance_m",
+            "downhillNetDeceleration_mps2",
+            "downhillDecelerationPositive",
+            "downhillBrakingDistance_m",
+            "downhillStoppingDistance_m",
+            "t4UsableClearance_m",
+            "t4ClearanceMargin_m",
+            "t4ClearanceMet",
+            "singleFaultDownhillNetDeceleration_mps2",
+            "singleFaultDownhillStoppingDistance_m"
+          ],
+          "properties": {
+            "totalMechanicalBrakingForce_N": {
+              "type": "number"
+            },
+            "adhesionLimitedOnGrade": {
+              "type": "boolean"
+            },
+            "levelDeceleration_mps2": {
+              "type": "number"
+            },
+            "levelStoppingDistance_m": {
+              "type": "number"
+            },
+            "downhillNetDeceleration_mps2": {
+              "type": "number"
+            },
+            "downhillDecelerationPositive": {
+              "type": "boolean"
+            },
+            "downhillBrakingDistance_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "downhillStoppingDistance_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "t4UsableClearance_m": {
+              "type": "number"
+            },
+            "t4ClearanceMargin_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "t4ClearanceMet": {
+              "type": "boolean"
+            },
+            "singleFaultDownhillNetDeceleration_mps2": {
+              "type": "number"
+            },
+            "singleFaultDownhillStoppingDistance_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "thermalEnergy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "downhillStopEnergy_J",
+            "adiabaticSingleStopTempRise_K"
+          ],
+          "properties": {
+            "downhillStopEnergy_J": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "adiabaticSingleStopTempRise_K": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "proposedUnreviewedCandidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "targetDesignInputId",
+            "candidateDesignInputStatus",
+            "architectureSummary"
+          ],
+          "properties": {
+            "targetDesignInputId": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "candidateDesignInputStatus": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "architectureSummary": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceType",
+        "statement",
+        "cadDerived",
+        "ownerSupplied",
+        "traceIds"
+      ],
+      "properties": {
+        "sourceType": {
+          "const": "SYNTHETIC_AGENT_AUTHORED"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cadDerived": {
+          "const": false
+        },
+        "ownerSupplied": {
+          "const": false
+        },
+        "traceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "LC-002",
+              "LC-003",
+              "DI-BRK-001",
+              "DI-MASS-001",
+              "DI-ROC-001",
+              "DI-SPD-001",
+              "SR-002",
+              "SR-003",
+              "SR-004",
+              "HZ-001",
+              "HZ-002",
+              "IF-MEC-001",
+              "IF-HV-002",
+              "IF-SAF-002"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
