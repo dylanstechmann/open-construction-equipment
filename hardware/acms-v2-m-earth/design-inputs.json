@@ -1,0 +1,163 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-M-EARTH",
+  "title": "Concept design inputs for ACMS-V2-M-EARTH autonomous site-prep, helical-pile, and soil-assay crawler; never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity, boom tip rating, or ROPS/FOPS compliance from OpenSCAD geometry.",
+    "No certified ISO 10265 / ISO 3450 braking performance or PLr d safety level from analytical screening.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2E-ENV-L001",
+      "name": "Machine overall length (X)",
+      "value": 3.4,
+      "unit": "m",
+      "qualifier": "overall stowed concept envelope including rear soil-assay crusher hopper and front helical-pile driver carriage",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-EARTH physics suite; owner review pending",
+      "verificationRequired": "Implement sweep clearances, track departure/approach angles, trailer tie-down envelope, and transport height check"
+    },
+    {
+      "id": "DI-V2E-ENV-W001",
+      "name": "Machine overall width (Y)",
+      "value": 1.8,
+      "unit": "m",
+      "qualifier": "outer track-to-track overall stance replacing 1.5 m OCE-CTL-01 for 900 kg ROC lateral stability",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-EARTH physics suite; owner review pending",
+      "verificationRequired": "Cross-slope static/dynamic rollover stability on 15% grade, gate clearance, and track ground pressure calculation"
+    },
+    {
+      "id": "DI-V2E-ENV-H001",
+      "name": "Machine overall height (Z)",
+      "value": 2.2,
+      "unit": "m",
+      "qualifier": "stowed concept height to top of dual-LiDAR and survey-truth sensor mast",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-EARTH physics suite; owner review pending",
+      "verificationRequired": "Sensor field-of-view occlusion audit, overhead transport clearance, and protective arch structural rating"
+    },
+    {
+      "id": "DI-V2E-ROC-001",
+      "name": "Rated operating capacity (ROC)",
+      "value": 900.0,
+      "unit": "kg",
+      "qualifier": "upgraded front boom lift/carry target closing ENG-C01 (vs. 500 kg legacy OCE-CTL-01)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2E-001A; owner review pending",
+      "verificationRequired": "ISO 14397-1 tipping-load test at defined load center, twin HSS 180x100x8 mm boom FEA, and hydraulic lift cylinder sizing"
+    },
+    {
+      "id": "DI-V2E-BAT-001",
+      "name": "Nominal traction battery energy and modular brick topology",
+      "value": 45.0,
+      "unit": "kWh",
+      "qualifier": "8x fleet-unified 48 V / 5 kWh (30 kg) LFP bricks in 4x 2S / 96 V traction strings (40 kWh) + 1x 48 V / 5 kWh controls/aux brick = 45.0 kWh closing ENG-C01 and ENG-C10",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2E-001A; owner review pending",
+      "verificationRequired": "2S string balancing / 9th-brick DC-DC bus topology, BMS thermal propagation testing, IP67 sealing, and 10 kW fast-dock swap latches"
+    },
+    {
+      "id": "DI-V2E-BRK-001",
+      "name": "3-circuit redundant spring-applied braking deceleration per circuit",
+      "value": 1.75,
+      "unit": "m/s^2",
+      "qualifier": "three independent spring-applied circuits yielding 3.50 m/s^2 single-fault gross decel (0.980 m @ 1.67 m/s, 0.504 m @ 1.11 m/s on 15% downhill with freewheel latency <= 1.20 m T4 limit)",
+      "status": "target",
+      "source": "Initial AI-authored concept target closing ENG-C02 in AN-V2E-001A; owner review pending",
+      "verificationRequired": "Independent circuit mechanical/hydraulic separation, <=100 ms brake apply latency, wet-fade dynamometer test, and ISO 10265 compliance"
+    },
+    {
+      "id": "DI-V2E-SPD-001",
+      "name": "Maximum manual and autonomous travel speed ceilings",
+      "value": 1.67,
+      "unit": "m/s",
+      "qualifier": "1.67 m/s (6 km/h) manual ceiling and 1.11 m/s (4 km/h) autonomous ceiling on grades up to 15%",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2E-001A and ACMS-IF-036; owner review pending",
+      "verificationRequired": "Hardware speed-limiter plausibility, T4 seeded single-brake fault stopping trials at both speed ceilings"
+    },
+    {
+      "id": "DI-V2E-HYD-001",
+      "name": "Auxiliary high-flow hydraulic work circuit flow rate",
+      "value": 45.0,
+      "unit": "L/min",
+      "qualifier": "at 21.0 MPa nominal relief pressure (15.75 kW hydraulic work / 18.53 kW electrical input @ 0.85 efficiency) closing ENG-C01",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2E-001A; owner review pending",
+      "verificationRequired": "Variable-displacement pump curve, 4:1 hose burst ratio, oil-cooler heat rejection at 45 C ambient, and flat-face coupler pressure-relief"
+    },
+    {
+      "id": "DI-V2E-PTO-001",
+      "name": "Auxiliary electric rotary implement PTO power",
+      "value": 15.0,
+      "unit": "kW",
+      "qualifier": "dedicated 96 V DC-AC electric PTO feeding helical-pile rotary head, earth auger, compaction roller, and soil-assay crusher",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2E-001A; owner review pending",
+      "verificationRequired": "Stall torque limiting, wet-mud IP67 HV connector interlocks, ground-fault monitoring, and thermal duty cycle"
+    },
+    {
+      "id": "DI-V2E-BOM-001",
+      "name": "Twin lift-arm boom structural section and cantilever span",
+      "value": "Twin HSS 180x100x8 mm over 1.85 m cantilever (static tip deflection 2.628 mm <= L/360 = 5.139 mm at 900 kg ROC)",
+      "unit": null,
+      "qualifier": "preliminary Euler-Bernoulli stiffness assumption; pin-boss local stresses, buckling, and cyclic weld fatigue remain unverified",
+      "status": "assumption",
+      "source": "Concept engineering architecture aligned with AN-V2E-001A",
+      "verificationRequired": "3D nonlinear FEA under eccentric digging/piling shock, WPS/PQR weld NDT, pin bearing stress, and physical proof-load testing"
+    },
+    {
+      "id": "DI-V2E-ASY-001",
+      "name": "Inline NIR/XRF soil-assay crusher and helical-pile driver architecture",
+      "value": "rear-mounted 0.96 m jaw/hammer size-reduction crusher with inline NIR moisture/clay and XRF elemental screening plus front quick-attach helical-pile rotary driver",
+      "unit": null,
+      "qualifier": "unifies site preparation, foundation anchor installation, and M-PRESS local mineral feedstock qualification",
+      "status": "assumption",
+      "source": "Concept engineering architecture synchronized with ACMS-V2 platform solver",
+      "verificationRequired": "XRF radiation shutter/interlock compliance, NIR calibration across clay/sand/silt mineralogies, crusher particle-size distribution, and pile torque metrology"
+    },
+    {
+      "id": "DI-V2E-STR-001",
+      "name": "Chassis weldment, undercarriage bolts, boom pin bosses, and protective arch specifications",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "Steel mill certs, Class 10.9 undercarriage slip-joint sizing, fatigue S-N life under digging/piling cycles, and signed PE review"
+    },
+    {
+      "id": "DI-V2E-SAF-001",
+      "name": "3-circuit brake qualification, XRF safety interlock, and ISO 13849-1 PLr d safety validation",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released functional safety or radiation safety assessment",
+      "verificationRequired": "ISO 13849-1 MTTFd/DCavg proof, <=100 ms STO latency measurement, seeded-fault T4 grade stopping tests, and XRF shutter interlock certification"
+    },
+    {
+      "id": "DI-V2E-THM-001",
+      "name": "Hot-ambient cooling package and cold-soak LFP battery preheat envelope",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released coupled thermal simulation or environmental test",
+      "verificationRequired": "Combined traction + 18.53 kW aux hydraulic + 15 kW PTO heat rejection at max hot ambient, radiator dust-fouling margin, and LFP <0 C charge lockout"
+    }
+  ],
+  "evidenceRecords": []
+}

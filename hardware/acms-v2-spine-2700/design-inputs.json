@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-SPINE-2700",
+  "title": "Concept design inputs for 2.70 m modular internal structural service spine bay (ACMS-V2); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural steel capacity, seismic drift approval, or building-code compliance from OpenSCAD geometry.",
+    "No UL/EN 60-minute fire-resistance rating or smoke-damper listing from conceptual shutter thickness.",
+    "No UL/IEC switchgear certification for SSCB cartridges or DC busway from generic BOM entries.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2B-ENV-L001",
+      "name": "Modular structural spine bay section length (X)",
+      "value": 2.4,
+      "unit": "m",
+      "qualifier": "repeatable two-bay spine structural module length matching ACMS_V2_HARDWARE_PACKAGES envelope_m[0]",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Bay-to-bay splice bolting, 2x 1.0 m cartridge clearances, and multi-storey V4 vertical stacking alignment"
+    },
+    {
+      "id": "DI-V2B-ENV-W001",
+      "name": "Modular structural spine total width (Y)",
+      "value": 2.2,
+      "unit": "m",
+      "qualifier": "0.10 m steel spine channel + 0.60 m internal MEP bay + 1.50 m clear aisle matching envelope_m[1]",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Architectural core footprint allocation across V0-V4 floorplans and zero exterior wall intrusion"
+    },
+    {
+      "id": "DI-V2B-ENV-H001",
+      "name": "Spine clear internal floor-to-ceiling height (Z)",
+      "value": 2.7,
+      "unit": "m",
+      "qualifier": "full storey clear spine height delivering +405 mm overhead margin over 1.80 m blades (+255 mm over legacy 2.10 m) closing ENG-C04",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Overhead hoist/rail stack (0.495 m), segregated utility lane clearance, and V4 floor-to-floor slab interface"
+    },
+    {
+      "id": "DI-V2B-AIS-001",
+      "name": "Unobstructed clear service aisle width",
+      "value": 1.5,
+      "unit": "m",
+      "qualifier": "column-free aisle supporting M-SERVE side-approach extraction (1.20 m envelope -> +300 mm margin) closing ENG-C06 and STUDY12-GEOM-DRIFT",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Rig 4 M-SERVE 50-250 kg side-approach swap trial, zero-radius turn check, and human egress audit"
+    },
+    {
+      "id": "DI-V2B-BAY-001",
+      "name": "Internal MEP cartridge bay depth and exterior wall recess",
+      "value": 0.6,
+      "unit": "m",
+      "qualifier": "0.60 m internal bay depth housing modular cartridges and ACMS-V2-MANIFOLD-6S with 0.0 m exterior wall recess closing ENG-C06",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Cartridge rear manifold clearance, telescopic slide stroke, and 60-min shutter front lip geometry"
+    },
+    {
+      "id": "DI-V2B-BLD-001",
+      "name": "Maximum modular MEP blade cartridge height",
+      "value": 1.8,
+      "unit": "m",
+      "qualifier": "standardized 0.60 x 0.60 x 1.80 m maximum modular blade envelope (e.g., <150 g R290/CO2 thermal+ERV blade)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Thermal/ERV heat-exchanger packaging, lifting pocket CG balance, and +405 mm overhead lift clearance"
+    },
+    {
+      "id": "DI-V2B-ANC-001",
+      "name": "Through-bolted M12 Grade 8.8 steel channel bolt tensile capacity",
+      "value": 29000.0,
+      "unit": "N",
+      "qualifier": "proof-rated single M12 Gr 8.8 through-bolt capacity yielding SF = 9.86 >= 4.0 vs 2942 N demand under 250 kg cartridge at 0.60 m cantilever across 0.50 m bolt spacing closing ACC-014",
+      "status": "assumption",
+      "source": "Concept structural screen synchronized with src/open_construction_equipment/acms_v2_physics.py",
+      "verificationRequired": "AISC/Eurocode bolt shear-tension interaction, steel channel web bearing/crippling, and Rig 4 static proof load"
+    },
+    {
+      "id": "DI-V2B-REF-001",
+      "name": "Maximum hermetic thermal blade refrigerant charge",
+      "value": 150.0,
+      "unit": "g",
+      "qualifier": "factory-sealed R290/CO2 monobloc blade ceiling (EPA-608 exempt class) with zero indoor F-REF field couplings",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "UL 60335-2-40 / IEC 60335-2-40 A3 charge-limit compliance, bay ventilation airflow, and leak detection review"
+    },
+    {
+      "id": "DI-V2B-FIR-001",
+      "name": "Bay fire compartmentation and utility segregation architecture",
+      "value": "60-minute fire-rated hinged bay shutters (60 mm insulated core + intumescent seals) with fail-safe smoke-alarm close, motorized combination fire/smoke damper on F-AIR trunk (ACMS-IF-023), overhead utility lanes >=200 mm apart with water below power, and 2% drained floor spill trench",
+      "unit": null,
+      "qualifier": "prevents fire/smoke spread between spine bays and occupied rooms and prevents wet-over-electrical faults",
+      "status": "assumption",
+      "source": "Concept architecture aligned with ACMS-IF-023 and acms_v2_physics.py",
+      "verificationRequired": "Accredited 60-min furnace fire test, UL 555S damper listing, and AHJ fire-final sign-off"
+    },
+    {
+      "id": "DI-V2B-STR-001",
+      "name": "Steel spine stanchion grade, weld WPS/NDT, floor/ceiling anchors, and V4 seismic multi-storey drift",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural PE calculation",
+      "verificationRequired": "Signed PE structural FEA for HSS 100x100x6 mm (or deeper) C-frame, seismic inter-storey drift, and slab anchor pull tests"
+    },
+    {
+      "id": "DI-V2B-ELC-001",
+      "name": "Self-testing SSCB short-circuit interrupting rating, Al DC busway ampacity, and 10 kW fast-dock coordination",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released switchgear or electrical design",
+      "verificationRequired": "UL 489I / IEC solid-state circuit breaker testing, galvanic air-gap disconnect verification, AIC study, and NEC/IEC compliance"
+    },
+    {
+      "id": "DI-V2B-RIG-001",
+      "name": "Rig 4 full-scale 2.70 x 1.50 m mock-bay integration and M-SERVE swap qualification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No physical prototype built or tested",
+      "verificationRequired": "Rig 4 physical mock-bay execution covering 50-250 kg blade swaps, SSCB self-test, DN 40 drain jetting, and T10 recovery tow"
+    }
+  ],
+  "evidenceRecords": []
+}

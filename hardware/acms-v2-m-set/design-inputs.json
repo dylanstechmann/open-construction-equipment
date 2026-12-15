@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-M-SET",
+  "title": "Concept design inputs for ACMS-V2 open-web triangular truss gantry and robotic setter (V2S); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural capacity, truss buckling rating, climbing-mast certification, or wind/seismic compliance from OpenSCAD geometry.",
+    "No certified <=0.5 mm laser-tracker Z-servo repeatability, 2.5 t hoist rating, or PLr d safety performance from a target.",
+    "No manufacturing release from generic BOM categories or synthetic assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2S-ENV-L001",
+      "name": "Baseline house-span gantry overall length (X)",
+      "value": 15.0,
+      "unit": "m",
+      "qualifier": "baseline V0/V1 house-span twin-truss bridge envelope (modularly extensible to 22.0 m V2 mansion span at h = 1.6 m)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Clear structural span, mast baseplate overhang, trolley end-stop buffers, and V3 excavation kerb clearance"
+    },
+    {
+      "id": "DI-V2S-ENV-W001",
+      "name": "Gantry overall width (Y)",
+      "value": 4.0,
+      "unit": "m",
+      "qualifier": "transverse width across twin open-web triangular trusses and four corner climbing mast baseplates",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Central trolley slot clearance for 2.0-2.5 t cassettes, transverse sway stiffness, and mast tie-in spacing"
+    },
+    {
+      "id": "DI-V2S-ENV-H001",
+      "name": "Baseline parked gantry overall height (Z)",
+      "value": 5.2,
+      "unit": "m",
+      "qualifier": "single-storey baseline height over slab datum prior to V4 multi-storey core climbing extensions",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Clear lift height above storey cassettes, truss depth (1.0 m / 1.6 m), and V4 mast climbing step pitch"
+    },
+    {
+      "id": "DI-V2S-TRS-001",
+      "name": "Open-web triangular truss chord section and linear mass",
+      "value": 41.899,
+      "unit": "kg/m",
+      "qualifier": "3x CHS 88.9 x 5.0 mm S355 steel chords plus 35% tubular lacing mass factor (8.35% lighter than legacy HSS 220x160x8 mm)",
+      "status": "assumption",
+      "source": "Derived from solve_m_set_truss_vs_cdpr() in acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Full 3D truss FEA including K-joint weld fatigue, local chord buckling, bolted splice slip, and mill-cert verification"
+    },
+    {
+      "id": "DI-V2S-PAY-001",
+      "name": "Baseline 15 m twin-truss rated cassette payload",
+      "value": 2000.0,
+      "unit": "kg",
+      "qualifier": "2.0 t midspan structural cassette / service-spine lift at h = 1.0 m (2.5 t at 22 m mansion span with h = 1.6 m)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with solve_m_set_truss_vs_cdpr(); owner review pending",
+      "verificationRequired": "Dynamic amplification factor, eccentric pick loading, dual-fall hoist proof-load test (125% WLL), and PE crane review"
+    },
+    {
+      "id": "DI-V2S-ACC-001",
+      "name": "Active dual total-station / laser-tracker Z-servo closed-loop residual",
+      "value": 0.5,
+      "unit": "mm",
+      "qualifier": "maximum closed-loop residual error compensating elastic truss deflection (3.91 mm @ 15 m, 6.04 mm @ 22 m) with AprilTag/F-T closing",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py Rig 3 proof specification; owner review pending",
+      "verificationRequired": "Rig 3 physical 50-trial convergence test (+/-20 mm -> +/-0.2 mm), line-of-sight occlusion handling, and vibration rejection"
+    },
+    {
+      "id": "DI-V2S-HED-001",
+      "name": "Standardized quick-change robotic head suite",
+      "value": "4 quick-change heads: (1) dry-stack block/voussoir vacuum-mechanical setter, (2) 2.0-2.5 t structural cassette spreader, (3) recycled EAF 1,860 MPa PT strand threader/jack with downward truss reaction, (4) 3 mm integral mineral-burnish / dry-gasket / laser-QA head",
+      "unit": null,
+      "qualifier": "eliminates wet 3D concrete printing mortar hoses and consolidates legacy ACMS-PRINTER-01, MC-03, MC-04, MC-05, and MC-08",
+      "status": "assumption",
+      "source": "Concept engineering architecture aligned with ACMS-V2 Super-Machine consolidation; owner review pending",
+      "verificationRequired": "ISO/blind-mate quick-changer lock retention under power loss, head mass budget, PT jack reaction load path, and F-T control stability"
+    },
+    {
+      "id": "DI-V2S-CLB-001",
+      "name": "V4 multi-storey core-climbing mast capability",
+      "value": 6,
+      "unit": "storeys",
+      "qualifier": "4-8 storey climbing apartment target (V4 reference 6 storeys, 2,400 m^2 gross) with V3 bunker excavation bridging",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with solve_variant_thermodynamics_and_cycle(); owner review pending",
+      "verificationRequired": "Hydraulic climbing-collar sync tolerance, positive mechanical pawl fail-safe test, core tie-in anchor shear/tension, and wind drift study"
+    },
+    {
+      "id": "DI-V2S-SAF-001",
+      "name": "Independent protective stop, anti-drop, and weather-hold boundary",
+      "value": "hardwired dual-channel E-stop and perimeter light-curtain safety relay chain (PLr d target), independent hoist load-cell overload trip, fail-safe Z-hoist brake, mechanical mast climbing pawls, and anemometer wind-hold interlock",
+      "unit": null,
+      "qualifier": "strictly independent of motion PLC, laser-tracker servo software, or site orchestrator per ADR-0002",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002 and ACMS-IF-036; owner review pending",
+      "verificationRequired": "ISO 13849-1 PLr d calculation, <=100 ms STO latency measurement, seeded-fault overload/drop tests, and wind-hold verification"
+    },
+    {
+      "id": "DI-V2S-STR-001",
+      "name": "Truss K-joint weld schedule, bolted splice preloads, mast section sizing, and foundation anchor design",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "AISC/Eurocode 3 tubular K-joint fatigue and buckling design, WPS/NDT weld inspection plan, mast tie-in PE calcs, and anchor pull tests"
+    },
+    {
+      "id": "DI-V2S-PWR-001",
+      "name": "Site 384 V DC dual-bank microgrid / 3-phase power feed, regen braking, and arc-flash coordination",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released electrical power schematic",
+      "verificationRequired": "Peak simultaneous trolley/hoist/PT-jack load roster, VFD regen resistor sizing, AIC short-circuit study, and LOTO prove-dead procedures"
+    },
+    {
+      "id": "DI-V2S-WND-001",
+      "name": "Operational wind-hold, stowed gust survival, seismic tie-in, and 5-40 C steel thermal compensation",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released aerodynamic or environmental calculation",
+      "verificationRequired": "Sail-area drag study on open-web truss + suspended 2.5 t cassette, climbing-height gust factors, storm tie-down anchors, and thermal metrology calibration"
+    }
+  ],
+  "evidenceRecords": []
+}

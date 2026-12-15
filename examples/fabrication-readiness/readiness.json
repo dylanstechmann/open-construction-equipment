@@ -317,6 +317,366 @@
       "title": "ACMS-RAIL-ARM-01 Tier A ACMS concept OpenSCAD envelope",
       "units": "mm"
     },
+    "acms_v2_m_earth_concept": {
+      "asset_id": "acms_v2_m_earth_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2200.0,
+        "length_mm": 3400.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 1800.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-M-EARTH only (external OpenSCAD binary not invoked); full-scale 3400x1800x2200 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "auger_length_mm": 1150.0,
+        "boom_length_mm": 1850.0,
+        "chassis_height_mm": 420.0,
+        "hopper_length_mm": 960.0,
+        "overall_height_mm": 2200.0,
+        "overall_length_mm": 3400.0,
+        "overall_width_mm": 1800.0,
+        "track_height_mm": 640.0,
+        "track_length_mm": 2150.0,
+        "track_width_mm": 340.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-m-earth/cad/acms_v2_m_earth_concept.scad",
+        "hardware/acms-v2-m-earth/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-m-earth/cad/acms_v2_m_earth_concept.scad": "498eff0a0a2ee082325594c509fcd79b07e1232003f791ebd4a5d0f5348f58e8",
+        "hardware/acms-v2-m-earth/cad/parameters.scad": "002e27d550b46816769b720b739851e86b08a44526f98aa2a58b9096437ba406"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-M-EARTH ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_m_press_concept": {
+      "asset_id": "acms_v2_m_press_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2890.0,
+        "length_mm": 6060.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2440.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-M-PRESS only (external OpenSCAD binary not invoked); full-scale 6060x2440x2890 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "conveyor_length_mm": 1550.0,
+        "cylinder_od_mm": 460.0,
+        "frame_post_mm": 200.0,
+        "hopper_width_mm": 1650.0,
+        "overall_height_mm": 2890.0,
+        "overall_length_mm": 6060.0,
+        "overall_width_mm": 2440.0,
+        "platen_length_mm": 1700.0,
+        "platen_width_mm": 900.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-m-press/cad/acms_v2_m_press_concept.scad",
+        "hardware/acms-v2-m-press/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-m-press/cad/acms_v2_m_press_concept.scad": "810f152e153d0174bd40c7492ddd50a055bda2514fbb5fdffa60b079c28f34df",
+        "hardware/acms-v2-m-press/cad/parameters.scad": "2cc0af4c3974bf9f95e1d36319c3de3e6d0f84f553dac512ac47f1d18ff753ed"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-M-PRESS ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_m_serve_concept": {
+      "asset_id": "acms_v2_m_serve_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 1400.0,
+        "length_mm": 850.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 600.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-M-SERVE only (external OpenSCAD binary not invoked); full-scale 850x600x1400 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "chassis_height_mm": 260.0,
+        "outrigger_extend_mm": 450.0,
+        "overall_height_mm": 1400.0,
+        "overall_length_mm": 850.0,
+        "overall_width_mm": 600.0,
+        "scissor_max_lift_mm": 950.0,
+        "visual_detail": 24.0,
+        "wheel_diameter_mm": 160.0,
+        "wheel_width_mm": 65.0,
+        "wrist_width_mm": 320.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-m-serve/cad/acms_v2_m_serve_concept.scad",
+        "hardware/acms-v2-m-serve/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-m-serve/cad/acms_v2_m_serve_concept.scad": "6c898281ae1e3d51f78764205614c96f189cdf132408d2ee1c3ba7372d3d4eb2",
+        "hardware/acms-v2-m-serve/cad/parameters.scad": "39ff0d6e555f315fbd46d46aa84dfc15eb77fd7d557eb80389cb7d1ba7789b0a"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-M-SERVE ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_m_set_concept": {
+      "asset_id": "acms_v2_m_set_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 5200.0,
+        "length_mm": 15000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 4000.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-M-SET only (external OpenSCAD binary not invoked); full-scale 15000x4000x5200 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "chord_od_mm": 88.9,
+        "head_height_mm": 1450.0,
+        "mast_size_mm": 320.0,
+        "overall_height_mm": 5200.0,
+        "overall_length_mm": 15000.0,
+        "overall_width_mm": 4000.0,
+        "trolley_length_mm": 1800.0,
+        "truss_depth_mm": 1000.0,
+        "truss_width_mm": 900.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-m-set/cad/acms_v2_m_set_concept.scad",
+        "hardware/acms-v2-m-set/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-m-set/cad/acms_v2_m_set_concept.scad": "a085be58c3eb409d6d8f76c5134a4afa9522a9ee907f46e6eeec1cee835bc055",
+        "hardware/acms-v2-m-set/cad/parameters.scad": "f7b0742125ec662468d12d34acece0faee4d59859c9acabe22b16dc658cbe62b"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-M-SET ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_manifold_6s_concept": {
+      "asset_id": "acms_v2_manifold_6s_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 140.0,
+        "length_mm": 400.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 300.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-MANIFOLD-6S only (external OpenSCAD binary not invoked); full-scale 400x300x140 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "cam_lever_len_mm": 170.0,
+        "cone_base_dia_mm": 36.0,
+        "cone_height_mm": 32.0,
+        "coupler_dia_mm": 42.0,
+        "overall_height_mm": 140.0,
+        "overall_length_mm": 400.0,
+        "overall_width_mm": 300.0,
+        "plate_thick_mm": 18.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-manifold-6s/cad/acms_v2_manifold_6s_concept.scad",
+        "hardware/acms-v2-manifold-6s/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-manifold-6s/cad/acms_v2_manifold_6s_concept.scad": "9fd8e94e3f129bcd706479b62c0c1550833d922cf9067fddaea70f448760b8ac",
+        "hardware/acms-v2-manifold-6s/cad/parameters.scad": "9661ba4b5a16d254dbb1f5e811aaa0f0d7d6580148d88e4313017d2da88af40b"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-MANIFOLD-6S ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_spine_2700_concept": {
+      "asset_id": "acms_v2_spine_2700_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2700.0,
+        "length_mm": 2400.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-SPINE-2700 only (external OpenSCAD binary not invoked); full-scale 2400x2200x2700 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "aisle_width_mm": 1500.0,
+        "bay_depth_mm": 600.0,
+        "bay_width_mm": 1000.0,
+        "cartridge_height_mm": 1800.0,
+        "channel_depth_mm": 100.0,
+        "overall_height_mm": 2700.0,
+        "overall_length_mm": 2400.0,
+        "overall_width_mm": 2200.0,
+        "shutter_thick_mm": 60.0,
+        "visual_detail": 24.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-spine-2700/cad/acms_v2_spine_2700_concept.scad",
+        "hardware/acms-v2-spine-2700/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-spine-2700/cad/acms_v2_spine_2700_concept.scad": "0a03784ca8aefbc5c4857ed528644d4de3e43dc24f63386f64896f228de91ac2",
+        "hardware/acms-v2-spine-2700/cad/parameters.scad": "c2667b1285cebcbaece75fef2517563408e9368170cb9d6b5ed6b2a0b857cae4"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-SPINE-2700 ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "bunker01_concept": {
       "asset_id": "bunker01_concept",
       "blocked_by_bunker_gates": [
@@ -1042,6 +1402,66 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "b077c50fdd0589f723d235719a21bff27048f9211d178695e5e0a79e71e96062",
       "size_bytes": 2576
+    },
+    "hardware/acms-v2-m-earth/cad/acms_v2_m_earth_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "498eff0a0a2ee082325594c509fcd79b07e1232003f791ebd4a5d0f5348f58e8",
+      "size_bytes": 16621
+    },
+    "hardware/acms-v2-m-earth/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "002e27d550b46816769b720b739851e86b08a44526f98aa2a58b9096437ba406",
+      "size_bytes": 3863
+    },
+    "hardware/acms-v2-m-press/cad/acms_v2_m_press_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "810f152e153d0174bd40c7492ddd50a055bda2514fbb5fdffa60b079c28f34df",
+      "size_bytes": 15495
+    },
+    "hardware/acms-v2-m-press/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "2cc0af4c3974bf9f95e1d36319c3de3e6d0f84f553dac512ac47f1d18ff753ed",
+      "size_bytes": 3345
+    },
+    "hardware/acms-v2-m-serve/cad/acms_v2_m_serve_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "6c898281ae1e3d51f78764205614c96f189cdf132408d2ee1c3ba7372d3d4eb2",
+      "size_bytes": 17178
+    },
+    "hardware/acms-v2-m-serve/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "39ff0d6e555f315fbd46d46aa84dfc15eb77fd7d557eb80389cb7d1ba7789b0a",
+      "size_bytes": 3110
+    },
+    "hardware/acms-v2-m-set/cad/acms_v2_m_set_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "a085be58c3eb409d6d8f76c5134a4afa9522a9ee907f46e6eeec1cee835bc055",
+      "size_bytes": 14246
+    },
+    "hardware/acms-v2-m-set/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "f7b0742125ec662468d12d34acece0faee4d59859c9acabe22b16dc658cbe62b",
+      "size_bytes": 3652
+    },
+    "hardware/acms-v2-manifold-6s/cad/acms_v2_manifold_6s_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "9fd8e94e3f129bcd706479b62c0c1550833d922cf9067fddaea70f448760b8ac",
+      "size_bytes": 14918
+    },
+    "hardware/acms-v2-manifold-6s/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "9661ba4b5a16d254dbb1f5e811aaa0f0d7d6580148d88e4313017d2da88af40b",
+      "size_bytes": 3733
+    },
+    "hardware/acms-v2-spine-2700/cad/acms_v2_spine_2700_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "0a03784ca8aefbc5c4857ed528644d4de3e43dc24f63386f64896f228de91ac2",
+      "size_bytes": 16340
+    },
+    "hardware/acms-v2-spine-2700/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "c2667b1285cebcbaece75fef2517563408e9368170cb9d6b5ed6b2a0b857cae4",
+      "size_bytes": 2954
     },
     "hardware/catalog/equipment-database.json": {
       "license": "CC-BY-SA-4.0",

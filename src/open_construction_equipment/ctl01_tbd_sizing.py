@@ -1374,6 +1374,113 @@ def run_all_ctl01_tbd_sizing_cases(data_root: str | Path) -> dict[str, dict[str,
     return out
 
 
+def evaluate_redundant_3circuit_braking(
+    *,
+    speed_mps: float,
+    grade_fraction: float = 0.15,
+    per_circuit_decel_mps2: float = 1.75,
+    circuit_count: int = 3,
+    response_time_s: float = 0.10,
+    t4_clearance_m: float = 1.20,
+    adhesion_coeff: float = 0.65,
+) -> dict[str, Any]:
+    """Evaluate N-circuit independent spring-applied braking with N-1 single-fault survival.
+
+    Uses physically conservative freewheel acceleration during protective response latency:
+    ``v1 = v0 + g*sin(theta)*t_resp``, ``d = v0*t_resp + 0.5*g*sin(theta)*t_resp^2 + v1^2 / (2*a_net)``.
+    """
+    if isinstance(circuit_count, bool) or not isinstance(circuit_count, int) or circuit_count < 2:
+        raise ConfigError("circuit_count must be an integer >= 2 for single-fault braking redundancy")
+    for label, val, strict_pos in (
+        ("speed_mps", speed_mps, True),
+        ("grade_fraction", grade_fraction, False),
+        ("per_circuit_decel_mps2", per_circuit_decel_mps2, True),
+        ("response_time_s", response_time_s, False),
+        ("t4_clearance_m", t4_clearance_m, True),
+        ("adhesion_coeff", adhesion_coeff, True),
+    ):
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+            raise ConfigError(f"{label} must be a finite real number")
+        if strict_pos and float(val) <= 0.0:
+            raise ConfigError(f"{label} must be strictly positive")
+        if not strict_pos and float(val) < 0.0:
+            raise ConfigError(f"{label} must be non-negative")
+    theta = _finite(math.atan(grade_fraction), "grade angle")
+    g_sin = _product("g*sin(theta)", STANDARD_GRAVITY_MPS2, math.sin(theta))
+    g_cos = _product("g*cos(theta)", STANDARD_GRAVITY_MPS2, math.cos(theta))
+    adhesion_cap = _product("mu*g*cos(theta)", adhesion_coeff, g_cos)
+    nominal_decel = min(_product("N*a_c", float(circuit_count), per_circuit_decel_mps2), adhesion_cap)
+    single_fault_decel = min(_product("(N-1)*a_c", float(circuit_count - 1), per_circuit_decel_mps2), adhesion_cap)
+    net_nominal = _sum("net nominal decel", nominal_decel, -g_sin)
+    net_single_fault = _sum("net single-fault decel", single_fault_decel, -g_sin)
+    # Freewheel acceleration during response latency before brakes clamp
+    v_after_resp = _sum("v1", speed_mps, _product("g_sin*t_r", g_sin, response_time_s))
+    d_resp = _sum(
+        "d_resp",
+        _product("v0*t_r", speed_mps, response_time_s),
+        _product("0.5*g_sin*t_r^2", 0.5, g_sin, response_time_s, response_time_s),
+    )
+    stop_nominal = (
+        _sum("nominal stop", d_resp, _quotient("v1^2/2a", _product("v1^2", v_after_resp, v_after_resp), _product("2a", 2.0, net_nominal)))
+        if net_nominal > 0.0
+        else None
+    )
+    stop_single_fault = (
+        _sum("single-fault stop", d_resp, _quotient("v1^2/2a", _product("v1^2", v_after_resp, v_after_resp), _product("2a", 2.0, net_single_fault)))
+        if net_single_fault > 0.0
+        else None
+    )
+    mu_req_single_fault = _quotient("mu required single-fault", single_fault_decel, g_cos)
+    return {
+        "speed_mps": float(speed_mps),
+        "speedAfterResponseLatency_mps": v_after_resp,
+        "gradeFraction": float(grade_fraction),
+        "circuitCount": circuit_count,
+        "perCircuitDecel_mps2": float(per_circuit_decel_mps2),
+        "adhesionCap_mps2": adhesion_cap,
+        "nominalDecel_mps2": nominal_decel,
+        "singleFaultDecel_mps2": single_fault_decel,
+        "netDownhillSingleFaultDecel_mps2": net_single_fault,
+        "nominalStoppingDistance_m": stop_nominal,
+        "singleFaultStoppingDistance_m": stop_single_fault,
+        "requiredFrictionCoeffSingleFault": mu_req_single_fault,
+        "t4UsableClearance_m": float(t4_clearance_m),
+        "meetsSingleFaultT4Clearance": stop_single_fault is not None and stop_single_fault <= float(t4_clearance_m),
+    }
+
+
+def evaluate_aux_hydraulic_work_circuit(
+    *,
+    aux_flow_lpm: float = 45.0,
+    aux_pressure_pa: float = 21.0e6,
+    overall_efficiency: float = 0.85,
+    electric_pto_power_w: float = 15000.0,
+) -> dict[str, Any]:
+    """Size an auxiliary high-flow hydraulic + electric PTO circuit closing ENG-C01."""
+    for label, val in (
+        ("aux_flow_lpm", aux_flow_lpm),
+        ("aux_pressure_pa", aux_pressure_pa),
+        ("overall_efficiency", overall_efficiency),
+        ("electric_pto_power_w", electric_pto_power_w),
+    ):
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+            raise ConfigError(f"{label} must be a finite real number")
+    if aux_flow_lpm <= 0.0 or aux_pressure_pa <= 0.0 or not (0.0 < overall_efficiency <= 1.0) or electric_pto_power_w <= 0.0:
+        raise ConfigError("auxiliary work circuit parameters must be positive with efficiency in (0, 1]")
+    q_m3_s = _quotient("aux flow m^3/s", aux_flow_lpm, 60000.0)
+    hyd_w = _product("aux hydraulic power", q_m3_s, aux_pressure_pa)
+    elec_w = _quotient("aux electric input", hyd_w, overall_efficiency)
+    return {
+        "auxFlow_L_per_min": float(aux_flow_lpm),
+        "auxFlow_m3_s": q_m3_s,
+        "auxReliefPressure_Pa": float(aux_pressure_pa),
+        "auxHydraulicPower_W": hyd_w,
+        "auxElectricalInputPower_W": elec_w,
+        "electricPtoPower_W": float(electric_pto_power_w),
+        "supportsRotaryImplements": True,
+    }
+
+
 __all__ = [
     "BRK001_ANALYSIS_ID",
     "BRK001_TRACE_IDS",
@@ -1394,6 +1501,8 @@ __all__ = [
     "calculate_chassis_structure_weld_screen",
     "calculate_cooling_package_envelope",
     "calculate_hydraulic_relief_hose_sizing",
+    "evaluate_aux_hydraulic_work_circuit",
+    "evaluate_redundant_3circuit_braking",
     "load_brk001_input",
     "load_hyd002_input",
     "load_str001_input",

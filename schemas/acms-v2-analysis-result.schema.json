@@ -1,0 +1,1572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.invalid/schemas/acms-v2-analysis-result.schema.json",
+  "title": "ACMS-V2 Physics, Dynamics & Combined Suite Result",
+  "description": "Strict Draft 2020-12 schema for pure-stdlib ACMS-V2 machine physics, 6-DOF compliant dynamics, and combined --all suite outputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "open-construction-equipment/acms-v2-physics/1",
+        "open-construction-equipment/acms-v2-dynamics/1",
+        "open-construction-equipment/acms-v2-suite/1"
+      ]
+    },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "unitSystem": { "const": "SI" },
+    "gravity_mps2": { "const": 9.80665 },
+    "superMachinePlatforms": { "$ref": "#/$defs/superMachinePlatforms" },
+    "tensionReinforcementComparison": { "$ref": "#/$defs/tensionReinforcementComparison" },
+    "variantThermodynamics": { "$ref": "#/$defs/variantThermodynamics" },
+    "contradictionClosures": { "$ref": "#/$defs/contradictionClosures" },
+    "all11ContradictionsClosedInV2": { "type": "boolean" },
+    "closedContradictionCount": { "type": "integer", "minimum": 0 },
+    "totalContradictionCount": { "type": "integer", "const": 11 },
+    "physicalProofRigsRequired": { "$ref": "#/$defs/physicalProofRigsRequired" },
+    "exclusions": { "$ref": "#/$defs/nonEmptyStringList" },
+    "limitations": { "$ref": "#/$defs/nonEmptyStringList" },
+    "solverBackend": { "const": "pure_python_stdlib_deterministic_ode" },
+    "scenarios": { "$ref": "#/$defs/dynamicsScenarios" },
+    "passedCount": { "type": "integer", "minimum": 0 },
+    "totalCount": { "type": "integer", "const": 4 },
+    "allScenariosPassed": { "type": "boolean" },
+    "physics": { "$ref": "#/$defs/physicsResult" },
+    "dynamics": { "$ref": "#/$defs/dynamicsResult" },
+    "compiledVariants": { "$ref": "#/$defs/compiledVariantsMap" },
+    "hardwarePackages": { "$ref": "#/$defs/hardwarePackagesList" }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/physicsResult" },
+    { "$ref": "#/$defs/dynamicsResult" },
+    { "$ref": "#/$defs/suiteResult" }
+  ],
+  "$defs": {
+    "nonEmptyStringList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "physicalProofRigsRequired": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "vec2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "posVec2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "posVec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "brakingCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speed_mps",
+        "speedAfterResponseLatency_mps",
+        "gradeFraction",
+        "circuitCount",
+        "perCircuitDecel_mps2",
+        "adhesionCap_mps2",
+        "nominalDecel_mps2",
+        "singleFaultDecel_mps2",
+        "netDownhillSingleFaultDecel_mps2",
+        "nominalStoppingDistance_m",
+        "singleFaultStoppingDistance_m",
+        "requiredFrictionCoeffSingleFault",
+        "t4UsableClearance_m",
+        "meetsSingleFaultT4Clearance"
+      ],
+      "properties": {
+        "speed_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "speedAfterResponseLatency_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "gradeFraction": { "type": "number", "minimum": 0 },
+        "circuitCount": { "type": "integer", "minimum": 2 },
+        "perCircuitDecel_mps2": { "type": "number", "exclusiveMinimum": 0 },
+        "adhesionCap_mps2": { "type": "number", "exclusiveMinimum": 0 },
+        "nominalDecel_mps2": { "type": "number", "exclusiveMinimum": 0 },
+        "singleFaultDecel_mps2": { "type": "number", "exclusiveMinimum": 0 },
+        "netDownhillSingleFaultDecel_mps2": { "type": "number" },
+        "nominalStoppingDistance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "singleFaultStoppingDistance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "requiredFrictionCoeffSingleFault": { "type": "number", "exclusiveMinimum": 0 },
+        "t4UsableClearance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "meetsSingleFaultT4Clearance": { "type": "boolean" }
+      }
+    },
+    "mEarthPlatform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "ratedOperatingCapacity_kg",
+        "batteryEnergy_kWh",
+        "batteryTopology",
+        "brakingSingleFault15PctDownhill",
+        "auxiliaryWorkCircuit",
+        "boomStiffness",
+        "soilAssayAndHelicalPileCapable",
+        "closesContradictions"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2E-001A" },
+        "ratedOperatingCapacity_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "batteryEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "batteryTopology": { "type": "string", "minLength": 1 },
+        "brakingSingleFault15PctDownhill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mEarthManual6kmh",
+            "mEarthAuto4kmh",
+            "v2Carrier8kmh",
+            "allMeetT4Clearance1p20m"
+          ],
+          "properties": {
+            "mEarthManual6kmh": { "$ref": "#/$defs/brakingCase" },
+            "mEarthAuto4kmh": { "$ref": "#/$defs/brakingCase" },
+            "v2Carrier8kmh": { "$ref": "#/$defs/brakingCase" },
+            "allMeetT4Clearance1p20m": { "type": "boolean" }
+          }
+        },
+        "auxiliaryWorkCircuit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auxFlow_L_per_min",
+            "auxFlow_m3_s",
+            "auxReliefPressure_Pa",
+            "auxHydraulicPower_W",
+            "auxElectricalInputPower_W",
+            "electricPtoPower_W",
+            "supportsRotaryImplements"
+          ],
+          "properties": {
+            "auxFlow_L_per_min": { "type": "number", "exclusiveMinimum": 0 },
+            "auxFlow_m3_s": { "type": "number", "exclusiveMinimum": 0 },
+            "auxReliefPressure_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "auxHydraulicPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "auxElectricalInputPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "electricPtoPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "supportsRotaryImplements": { "type": "boolean" }
+          }
+        },
+        "boomStiffness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "cantileverLength_m",
+            "tipDeflectionAt900kg_m",
+            "lOver360Limit_m",
+            "withinLOver360"
+          ],
+          "properties": {
+            "section": { "type": "string", "minLength": 1 },
+            "cantileverLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "tipDeflectionAt900kg_m": { "type": "number", "exclusiveMinimum": 0 },
+            "lOver360Limit_m": { "type": "number", "exclusiveMinimum": 0 },
+            "withinLOver360": { "type": "boolean" }
+          }
+        },
+        "soilAssayAndHelicalPileCapable": { "type": "boolean" },
+        "closesContradictions": { "$ref": "#/$defs/nonEmptyStringList" }
+      }
+    },
+    "mPressPlatform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "blockDimensions_m",
+        "voidFraction",
+        "solidVolume_m3",
+        "blockMass_kg",
+        "netCompactionArea_m2",
+        "compactionPressure_Pa",
+        "pressForcePerCavity_N",
+        "compactionEnergyPerBlock_J",
+        "compactionEnergy_kWh_per_t",
+        "cavities",
+        "cycleTime_s",
+        "blocksPerHour",
+        "throughput_t_per_h",
+        "mansionMassTarget_t",
+        "mansionBlockCount",
+        "mansionPressDuration_h",
+        "dieTolerance_m",
+        "wetMortarHosePressureDrop_Pa",
+        "washoutSludge_m3",
+        "liftCureHold_h",
+        "eliminatesBatcher01Exceedances"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2P-001A" },
+        "blockDimensions_m": { "$ref": "#/$defs/posVec3" },
+        "voidFraction": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "solidVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+        "blockMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "netCompactionArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "compactionPressure_Pa": { "type": "number", "exclusiveMinimum": 0 },
+        "pressForcePerCavity_N": { "type": "number", "exclusiveMinimum": 0 },
+        "compactionEnergyPerBlock_J": { "type": "number", "exclusiveMinimum": 0 },
+        "compactionEnergy_kWh_per_t": { "type": "number", "exclusiveMinimum": 0 },
+        "cavities": { "type": "integer", "minimum": 1 },
+        "cycleTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "blocksPerHour": { "type": "number", "exclusiveMinimum": 0 },
+        "throughput_t_per_h": { "type": "number", "exclusiveMinimum": 0 },
+        "mansionMassTarget_t": { "type": "number", "exclusiveMinimum": 0 },
+        "mansionBlockCount": { "type": "integer", "minimum": 1 },
+        "mansionPressDuration_h": { "type": "number", "exclusiveMinimum": 0 },
+        "dieTolerance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "wetMortarHosePressureDrop_Pa": { "type": "number", "minimum": 0 },
+        "washoutSludge_m3": { "type": "number", "minimum": 0 },
+        "liftCureHold_h": { "type": "number", "minimum": 0 },
+        "eliminatesBatcher01Exceedances": { "type": "boolean" }
+      }
+    },
+    "mSetPlatform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "legacyPrinter01Hss",
+        "mSetOpenWebTruss",
+        "cdprFalsificationCounterfactual"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2S-001A" },
+        "legacyPrinter01Hss": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "Ix_m4",
+            "massPerMeter_kg_m",
+            "liveDeflection6m_m",
+            "exceedsRepeatability3mm"
+          ],
+          "properties": {
+            "section": { "type": "string", "minLength": 1 },
+            "Ix_m4": { "type": "number", "exclusiveMinimum": 0 },
+            "massPerMeter_kg_m": { "type": "number", "exclusiveMinimum": 0 },
+            "liveDeflection6m_m": { "type": "number", "exclusiveMinimum": 0 },
+            "exceedsRepeatability3mm": { "type": "boolean" }
+          }
+        },
+        "mSetOpenWebTruss": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chordSection",
+            "massPerTruss_kg_per_m",
+            "massDeltaVsHssFraction",
+            "canReactDownwardForce",
+            "canClimbMultiStoreyV4",
+            "bridgesBunkerExcavationV3",
+            "zeroCableWallCollision",
+            "cases"
+          ],
+          "properties": {
+            "chordSection": { "type": "string", "minLength": 1 },
+            "massPerTruss_kg_per_m": { "type": "number", "exclusiveMinimum": 0 },
+            "massDeltaVsHssFraction": { "type": "number" },
+            "canReactDownwardForce": { "type": "boolean" },
+            "canClimbMultiStoreyV4": { "type": "boolean" },
+            "bridgesBunkerExcavationV3": { "type": "boolean" },
+            "zeroCableWallCollision": { "type": "boolean" },
+            "cases": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "caseId",
+                  "label",
+                  "trussDepth_m",
+                  "span_m",
+                  "trussCount",
+                  "totalPayload_kg",
+                  "perTrussPayload_kg",
+                  "Ix_m4",
+                  "stiffnessMultipleVsHss",
+                  "massPerTruss_kg_per_m",
+                  "liveDeflection_m",
+                  "deadDeflection_m",
+                  "liveSpanOverDeflection",
+                  "fundamentalFrequency_Hz",
+                  "topChordAxialCompression_N",
+                  "topChordYieldUtilization",
+                  "activeLaserTrackerResidual_m",
+                  "meetsClosedLoopSubMm"
+                ],
+                "properties": {
+                  "caseId": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string", "minLength": 1 },
+                  "trussDepth_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "span_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "trussCount": { "type": "integer", "minimum": 1 },
+                  "totalPayload_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "perTrussPayload_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "Ix_m4": { "type": "number", "exclusiveMinimum": 0 },
+                  "stiffnessMultipleVsHss": { "type": "number", "exclusiveMinimum": 0 },
+                  "massPerTruss_kg_per_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "liveDeflection_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "deadDeflection_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "liveSpanOverDeflection": { "type": "number", "exclusiveMinimum": 0 },
+                  "fundamentalFrequency_Hz": { "type": "number", "exclusiveMinimum": 0 },
+                  "topChordAxialCompression_N": { "type": "number", "exclusiveMinimum": 0 },
+                  "topChordYieldUtilization": { "type": "number", "exclusiveMinimum": 0 },
+                  "activeLaserTrackerResidual_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "meetsClosedLoopSubMm": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "cdprFalsificationCounterfactual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "footprint_m",
+            "payload_kg",
+            "cableEffectiveArea_m2",
+            "cableEffectiveModulus_Pa",
+            "elevationSweeps",
+            "wallCollisionFatal",
+            "canReactDownwardForce",
+            "canClimbMultiStorey",
+            "rejectedByPhysics",
+            "rejectionSummary"
+          ],
+          "properties": {
+            "footprint_m": { "$ref": "#/$defs/posVec3" },
+            "payload_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "cableEffectiveArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "cableEffectiveModulus_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "elevationSweeps": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "dropBelowTowerTop_m",
+                  "phaseNote",
+                  "cableLength_m",
+                  "sinAlpha",
+                  "cableTensionEach_N",
+                  "elasticVerticalStiffness_N_per_m",
+                  "verticalStiffness_N_per_m",
+                  "elasticStretchSag_m",
+                  "staticSag_m",
+                  "naturalFrequency_Hz"
+                ],
+                "properties": {
+                  "dropBelowTowerTop_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "phaseNote": { "type": "string", "minLength": 1 },
+                  "cableLength_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "sinAlpha": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                  "cableTensionEach_N": { "type": "number", "exclusiveMinimum": 0 },
+                  "elasticVerticalStiffness_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "verticalStiffness_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "elasticStretchSag_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "staticSag_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "naturalFrequency_Hz": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "wallCollisionFatal": { "type": "boolean" },
+            "canReactDownwardForce": { "type": "boolean" },
+            "canClimbMultiStorey": { "type": "boolean" },
+            "rejectedByPhysics": { "type": "boolean" },
+            "rejectionSummary": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "mServeAndSpinePlatform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "mServeEnvelope",
+        "structuralServiceSpine",
+        "universal6ServiceManifold",
+        "unifiedBatteryBrick",
+        "study12GeometryReconciliation",
+        "closesContradictions"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2R-001A" },
+        "mServeEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dimensions_m",
+            "baseMass_kg",
+            "planDiagonal_m",
+            "pinch135Margin_m",
+            "zeroRadiusTurn120Margin_m",
+            "terminal090PerSideMargin_m",
+            "cantileverTipSafetyFactor50kg",
+            "outriggerExtend_m",
+            "heavyCartridge250kgInsideSupportPolygon",
+            "microJetterDrainRange_mm",
+            "covers40to75mmBranchDrains"
+          ],
+          "properties": {
+            "dimensions_m": { "$ref": "#/$defs/posVec3" },
+            "baseMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "planDiagonal_m": { "type": "number", "exclusiveMinimum": 0 },
+            "pinch135Margin_m": { "type": "number" },
+            "zeroRadiusTurn120Margin_m": { "type": "number" },
+            "terminal090PerSideMargin_m": { "type": "number" },
+            "cantileverTipSafetyFactor50kg": { "type": "number", "exclusiveMinimum": 0 },
+            "outriggerExtend_m": { "type": "number", "exclusiveMinimum": 0 },
+            "heavyCartridge250kgInsideSupportPolygon": { "type": "boolean" },
+            "microJetterDrainRange_mm": { "$ref": "#/$defs/posVec2" },
+            "covers40to75mmBranchDrains": { "type": "boolean" }
+          }
+        },
+        "structuralServiceSpine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysisId",
+            "clearHeight_m",
+            "clearAisleWidth_m",
+            "exteriorWallRecess_m",
+            "modularCartridgeMaxHeight_m",
+            "overheadMarginModular180_m",
+            "overheadMarginLegacy210_m",
+            "sideApproachEnvelope_m",
+            "sideApproachAisleMargin_m",
+            "throughBoltedM12AnchorDemand_N",
+            "throughBoltedM12AnchorSF",
+            "meetsAnchorSF4p0"
+          ],
+          "properties": {
+            "analysisId": { "const": "AN-V2B-001A" },
+            "clearHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+            "clearAisleWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "exteriorWallRecess_m": { "type": "number", "minimum": 0 },
+            "modularCartridgeMaxHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+            "overheadMarginModular180_m": { "type": "number" },
+            "overheadMarginLegacy210_m": { "type": "number" },
+            "sideApproachEnvelope_m": { "type": "number", "exclusiveMinimum": 0 },
+            "sideApproachAisleMargin_m": { "type": "number" },
+            "throughBoltedM12AnchorDemand_N": { "type": "number", "exclusiveMinimum": 0 },
+            "throughBoltedM12AnchorSF": { "type": "number", "exclusiveMinimum": 0 },
+            "meetsAnchorSF4p0": { "type": "boolean" }
+          }
+        },
+        "universal6ServiceManifold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysisId",
+            "services",
+            "indoorRefrigerantDropped",
+            "thermalBladeChargeLimit_g",
+            "thermalBladeRefrigerant",
+            "initialMisalignmentCapture_m",
+            "lockedRepeatability_m",
+            "maxCamInsertionForce_N",
+            "maxCouplerSpill_mL"
+          ],
+          "properties": {
+            "analysisId": { "const": "AN-V2M-001A" },
+            "services": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "indoorRefrigerantDropped": { "type": "boolean" },
+            "thermalBladeChargeLimit_g": { "type": "number", "exclusiveMinimum": 0 },
+            "thermalBladeRefrigerant": { "type": "string", "minLength": 1 },
+            "initialMisalignmentCapture_m": { "type": "number", "exclusiveMinimum": 0 },
+            "lockedRepeatability_m": { "type": "number", "exclusiveMinimum": 0 },
+            "maxCamInsertionForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "maxCouplerSpill_mL": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "unifiedBatteryBrick": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "brickVoltage_V",
+            "brickEnergy_kWh",
+            "brickMass_kg",
+            "seriesConfigs",
+            "fastDockPower_W",
+            "brickRechargeTime_h"
+          ],
+          "properties": {
+            "brickVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+            "brickEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "brickMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "seriesConfigs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mServe", "mEarthAndCarrier", "siteMicrogrid"],
+              "properties": {
+                "mServe": { "type": "string", "minLength": 1 },
+                "mEarthAndCarrier": { "type": "string", "minLength": 1 },
+                "siteMicrogrid": { "type": "string", "minLength": 1 }
+              }
+            },
+            "fastDockPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "brickRechargeTime_h": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "study12GeometryReconciliation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["driftId", "legacyStudy12", "acmsV1Baseline", "acmsV2Unified"],
+          "properties": {
+            "driftId": { "type": "string", "minLength": 1 },
+            "legacyStudy12": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["crawler_m", "aisleWidth_m", "cartridge_m", "opening_m"],
+              "properties": {
+                "crawler_m": { "$ref": "#/$defs/posVec3" },
+                "aisleWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                "cartridge_m": { "$ref": "#/$defs/posVec3" },
+                "opening_m": { "$ref": "#/$defs/posVec2" }
+              }
+            },
+            "acmsV1Baseline": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "crawlerM2_m",
+                "pinchWidth_m",
+                "galleryHeight_m",
+                "cartridgeMaxHeight_m",
+                "driftDetectedVsStudy12"
+              ],
+              "properties": {
+                "crawlerM2_m": { "$ref": "#/$defs/posVec3" },
+                "pinchWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                "galleryHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                "cartridgeMaxHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                "driftDetectedVsStudy12": { "type": "boolean" }
+              }
+            },
+            "acmsV2Unified": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mServe_m",
+                "spineAisleWidth_m",
+                "spineClearHeight_m",
+                "modularCartridgeMax_m",
+                "sideApproachEnvelope_m",
+                "aisleClearanceMargin_m",
+                "fitsLegacyStudy12Aisle",
+                "unifiesAllEnvelopes"
+              ],
+              "properties": {
+                "mServe_m": { "$ref": "#/$defs/posVec3" },
+                "spineAisleWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                "spineClearHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                "modularCartridgeMax_m": { "$ref": "#/$defs/posVec3" },
+                "sideApproachEnvelope_m": { "type": "number", "exclusiveMinimum": 0 },
+                "aisleClearanceMargin_m": { "type": "number", "minimum": 0 },
+                "fitsLegacyStudy12Aisle": { "type": "boolean" },
+                "unifiesAllEnvelopes": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "closesContradictions": { "$ref": "#/$defs/nonEmptyStringList" }
+      }
+    },
+    "superMachinePlatforms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mEarth", "mPress", "mSet", "mServeAndSpine"],
+      "properties": {
+        "mEarth": { "$ref": "#/$defs/mEarthPlatform" },
+        "mPress": { "$ref": "#/$defs/mPressPlatform" },
+        "mSet": { "$ref": "#/$defs/mSetPlatform" },
+        "mServeAndSpine": { "$ref": "#/$defs/mServeAndSpinePlatform" }
+      }
+    },
+    "tensionReinforcementComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedPrimaryTensionSystem",
+        "secondaryCrackControlSkin",
+        "comparisons",
+        "ptAdvantageFactorVsRebar",
+        "ptAdvantageFactorVsBfrp",
+        "ptAdvantageFactorVsDryBasalt"
+      ],
+      "properties": {
+        "selectedPrimaryTensionSystem": { "const": "recycled_eaf_pt_strand" },
+        "secondaryCrackControlSkin": { "type": "string", "minLength": 1 },
+        "comparisons": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "usableSustainedStress_MPa",
+              "density_kg_m3",
+              "specificEnergy_GJ_per_t",
+              "embodiedEnergy_MJ_per_MNm",
+              "ductile",
+              "mechanicallyDemountableAndRetensionable"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "usableSustainedStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+              "density_kg_m3": { "type": "number", "exclusiveMinimum": 0 },
+              "specificEnergy_GJ_per_t": { "type": "number", "exclusiveMinimum": 0 },
+              "embodiedEnergy_MJ_per_MNm": { "type": "number", "exclusiveMinimum": 0 },
+              "ductile": { "type": "boolean" },
+              "mechanicallyDemountableAndRetensionable": { "type": "boolean" }
+            }
+          }
+        },
+        "ptAdvantageFactorVsRebar": { "type": "number", "minimum": 1.0 },
+        "ptAdvantageFactorVsBfrp": { "type": "number", "minimum": 1.0 },
+        "ptAdvantageFactorVsDryBasalt": { "type": "number", "minimum": 1.0 }
+      }
+    },
+    "variantThermodynamicsEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variantId",
+        "title",
+        "grossArea_m2",
+        "netArea_m2",
+        "storeys",
+        "architectureNote",
+        "legacyDd03Baseline",
+        "acmsV2MachineNative",
+        "optionalHomeBatteryPackExcludedFromBaseline"
+      ],
+      "properties": {
+        "variantId": { "enum": ["V0", "V1", "V2", "V3", "V4"] },
+        "title": { "type": "string", "minLength": 1 },
+        "grossArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "netArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "storeys": { "type": "integer", "minimum": 1 },
+        "architectureNote": { "type": "string", "minLength": 1 },
+        "legacyDd03Baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "embodiedEnergy_MWh",
+            "estimatedBuildDuration_days",
+            "estimatedInboundTrucks_20tGate"
+          ],
+          "properties": {
+            "embodiedEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedBuildDuration_days": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedInboundTrucks_20tGate": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "acmsV2MachineNative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passiveMass_t",
+            "activeMepMass_t",
+            "totalMass_t",
+            "localInSituMassFraction",
+            "inboundMass_t",
+            "inboundTrucks_20tGate",
+            "truckReductionFactor",
+            "passiveMaterialEnergy_MWh",
+            "siteRoboticAssemblyEnergy_MWh",
+            "passiveTotalEnergy_MWh",
+            "activeMepEnergy_MWh",
+            "totalEnergy_MWh",
+            "energyReductionFactorVsDd03",
+            "solarEnergyFloorLow_USD",
+            "solarEnergyFloorHigh_USD",
+            "openMarketPassiveFeedstock_USD",
+            "openMarketActiveMepFeedstock_USD",
+            "openMarketCombinedFeedstock_USD",
+            "autonomousBuildDuration_h",
+            "buildSpeedupFactorVsDd04",
+            "passiveBreakdown",
+            "activeMepBreakdown"
+          ],
+          "properties": {
+            "passiveMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "activeMepMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "totalMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "localInSituMassFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "inboundMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "inboundTrucks_20tGate": { "type": "integer", "minimum": 1 },
+            "truckReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "passiveMaterialEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "siteRoboticAssemblyEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "passiveTotalEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "activeMepEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "totalEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "energyReductionFactorVsDd03": { "type": "number", "exclusiveMinimum": 0 },
+            "solarEnergyFloorLow_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "solarEnergyFloorHigh_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "openMarketPassiveFeedstock_USD": { "type": "number", "minimum": 0 },
+            "openMarketActiveMepFeedstock_USD": { "type": "number", "minimum": 0 },
+            "openMarketCombinedFeedstock_USD": { "type": "number", "minimum": 0 },
+            "autonomousBuildDuration_h": { "type": "number", "exclusiveMinimum": 0 },
+            "buildSpeedupFactorVsDd04": { "type": "number", "exclusiveMinimum": 0 },
+            "passiveBreakdown": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "mass_t",
+                  "specificEnergy_GJ_t",
+                  "energy_MWh",
+                  "rawFeedstock_USD",
+                  "localSiteSourced"
+                ],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string", "minLength": 1 },
+                  "mass_t": { "type": "number", "minimum": 0 },
+                  "specificEnergy_GJ_t": { "type": "number", "minimum": 0 },
+                  "energy_MWh": { "type": "number", "minimum": 0 },
+                  "rawFeedstock_USD": { "type": "number", "minimum": 0 },
+                  "localSiteSourced": { "type": "boolean" }
+                }
+              }
+            },
+            "activeMepBreakdown": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "mass_t",
+                  "specificEnergy_GJ_t",
+                  "energy_MWh",
+                  "rawFeedstock_USD"
+                ],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "label": { "type": "string", "minLength": 1 },
+                  "mass_t": { "type": "number", "minimum": 0 },
+                  "specificEnergy_GJ_t": { "type": "number", "minimum": 0 },
+                  "energy_MWh": { "type": "number", "minimum": 0 },
+                  "rawFeedstock_USD": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "optionalHomeBatteryPackExcludedFromBaseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["energy_kWh", "mass_kg", "embodiedEnergy_MWh", "openMarketCells_USD"],
+          "properties": {
+            "energy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "embodiedEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "openMarketCells_USD": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "variantThermodynamics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solarPriceRange_USD_per_kWh", "variants"],
+      "properties": {
+        "solarPriceRange_USD_per_kWh": { "$ref": "#/$defs/posVec2" },
+        "variants": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["V0", "V1", "V2", "V3", "V4"],
+          "properties": {
+            "V0": { "$ref": "#/$defs/variantThermodynamicsEntry" },
+            "V1": { "$ref": "#/$defs/variantThermodynamicsEntry" },
+            "V2": { "$ref": "#/$defs/variantThermodynamicsEntry" },
+            "V3": { "$ref": "#/$defs/variantThermodynamicsEntry" },
+            "V4": { "$ref": "#/$defs/variantThermodynamicsEntry" }
+          }
+        }
+      }
+    },
+    "contradictionClosures": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "legacyFailure", "v2Closure", "resolvedInAcmsV2"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "legacyFailure": { "type": "string", "minLength": 1 },
+          "v2Closure": { "type": "string", "minLength": 1 },
+          "resolvedInAcmsV2": { "type": "boolean" }
+        }
+      }
+    },
+    "blindMateRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frictionCoeff",
+        "ditherRecoveryEnabled",
+        "seated",
+        "matingDuration_s",
+        "finalRadialError_m",
+        "finalYawError_deg",
+        "peakAxialForce_N",
+        "peakLateralForce_N",
+        "within120NForceClamp",
+        "firstMakeGroundBeforePower",
+        "jamStepsDetected",
+        "ditherRecoveryDuration_s"
+      ],
+      "properties": {
+        "frictionCoeff": { "type": "number", "minimum": 0 },
+        "ditherRecoveryEnabled": { "type": "boolean" },
+        "seated": { "type": "boolean" },
+        "matingDuration_s": { "type": ["number", "null"] },
+        "finalRadialError_m": { "type": "number", "minimum": 0 },
+        "finalYawError_deg": { "type": "number", "minimum": 0 },
+        "peakAxialForce_N": { "type": "number", "minimum": 0 },
+        "peakLateralForce_N": { "type": "number", "minimum": 0 },
+        "within120NForceClamp": { "type": "boolean" },
+        "firstMakeGroundBeforePower": { "type": "boolean" },
+        "jamStepsDetected": { "type": "integer", "minimum": 0 },
+        "ditherRecoveryDuration_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "dynScenario01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioId",
+        "title",
+        "initialMisalignment_m",
+        "initialYawError_deg",
+        "forceClampLimit_N",
+        "nominalRun",
+        "seededHighFrictionJamRecoveryRun",
+        "passed"
+      ],
+      "properties": {
+        "scenarioId": { "const": "DYN-V2-01" },
+        "title": { "type": "string", "minLength": 1 },
+        "initialMisalignment_m": { "$ref": "#/$defs/vec2" },
+        "initialYawError_deg": { "type": "number" },
+        "forceClampLimit_N": { "type": "number", "exclusiveMinimum": 0 },
+        "nominalRun": { "$ref": "#/$defs/blindMateRun" },
+        "seededHighFrictionJamRecoveryRun": { "$ref": "#/$defs/blindMateRun" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "dynScenario02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioId",
+        "title",
+        "span_m",
+        "cassetteMass_kg",
+        "trussNaturalFrequency_Hz",
+        "staticLiveSag_m",
+        "peakOpenLoopDynamicSag_m",
+        "settledClosedLoopTipResidual_m",
+        "subMmTarget_m",
+        "meetsSubMmRepeatability",
+        "passed"
+      ],
+      "properties": {
+        "scenarioId": { "const": "DYN-V2-02" },
+        "title": { "type": "string", "minLength": 1 },
+        "span_m": { "type": "number", "exclusiveMinimum": 0 },
+        "cassetteMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "trussNaturalFrequency_Hz": { "type": "number", "exclusiveMinimum": 0 },
+        "staticLiveSag_m": { "type": "number", "exclusiveMinimum": 0 },
+        "peakOpenLoopDynamicSag_m": { "type": "number", "exclusiveMinimum": 0 },
+        "settledClosedLoopTipResidual_m": { "type": "number", "minimum": 0 },
+        "subMmTarget_m": { "type": "number", "exclusiveMinimum": 0 },
+        "meetsSubMmRepeatability": { "type": "boolean" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "dynScenario03": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioId",
+        "title",
+        "mServeDiagonal_m",
+        "turnNodeWidth_m",
+        "minZeroRadiusTurnWallClearanceEachSide_m",
+        "spineAisleStraightClearanceEachSide_m",
+        "outriggerSupportReach_m",
+        "cartridge250kgCgX_m",
+        "dynamicTipSafetyFactorAt250kgSf0Stop",
+        "t10StrandedTowDuration_s",
+        "t10Budget_s",
+        "wallContacts",
+        "passed"
+      ],
+      "properties": {
+        "scenarioId": { "const": "DYN-V2-03" },
+        "title": { "type": "string", "minLength": 1 },
+        "mServeDiagonal_m": { "type": "number", "exclusiveMinimum": 0 },
+        "turnNodeWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+        "minZeroRadiusTurnWallClearanceEachSide_m": { "type": "number" },
+        "spineAisleStraightClearanceEachSide_m": { "type": "number" },
+        "outriggerSupportReach_m": { "type": "number", "exclusiveMinimum": 0 },
+        "cartridge250kgCgX_m": { "type": "number", "exclusiveMinimum": 0 },
+        "dynamicTipSafetyFactorAt250kgSf0Stop": { "type": "number", "exclusiveMinimum": 0 },
+        "t10StrandedTowDuration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "t10Budget_s": { "type": "number", "exclusiveMinimum": 0 },
+        "wallContacts": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "dynScenario04": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioId",
+        "title",
+        "initialSpeed_mps",
+        "gradeFraction",
+        "responseLatency_s",
+        "survivingBrakeDecel_mps2",
+        "integratedStoppingDistance_m",
+        "stoppingDuration_s",
+        "t4UsableClearance_m",
+        "minDynamicFrontTipSafetyFactor",
+        "meetsT4Clearance",
+        "meetsDynamicTipSF1p5",
+        "passed"
+      ],
+      "properties": {
+        "scenarioId": { "const": "DYN-V2-04" },
+        "title": { "type": "string", "minLength": 1 },
+        "initialSpeed_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "gradeFraction": { "type": "number", "minimum": 0 },
+        "responseLatency_s": { "type": "number", "minimum": 0 },
+        "survivingBrakeDecel_mps2": { "type": "number", "exclusiveMinimum": 0 },
+        "integratedStoppingDistance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "stoppingDuration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "t4UsableClearance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "minDynamicFrontTipSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "meetsT4Clearance": { "type": "boolean" },
+        "meetsDynamicTipSF1p5": { "type": "boolean" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "dynamicsScenarios": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/dynScenario01" },
+          { "$ref": "#/$defs/dynScenario02" },
+          { "$ref": "#/$defs/dynScenario03" },
+          { "$ref": "#/$defs/dynScenario04" }
+        ]
+      }
+    },
+    "hardwarePackagesList": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packageKey",
+          "equipmentId",
+          "code",
+          "analysisId",
+          "assetId",
+          "hardwareDir",
+          "bomRel",
+          "scadConceptRel",
+          "envelope_m",
+          "replacesLegacy"
+        ],
+        "properties": {
+          "packageKey": { "type": "string", "minLength": 1 },
+          "equipmentId": { "type": "string", "minLength": 1 },
+          "code": { "type": "string", "minLength": 1 },
+          "analysisId": { "type": "string", "minLength": 1 },
+          "assetId": { "type": "string", "minLength": 1 },
+          "hardwareDir": { "type": "string", "minLength": 1 },
+          "bomRel": { "type": "string", "minLength": 1 },
+          "scadConceptRel": { "type": "string", "minLength": 1 },
+          "envelope_m": { "$ref": "#/$defs/posVec3" },
+          "replacesLegacy": { "$ref": "#/$defs/nonEmptyStringList" }
+        }
+      }
+    },
+    "compiledVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "variantId",
+        "title",
+        "footprint_m",
+        "storeys",
+        "grossArea_m2",
+        "netArea_m2",
+        "seismicDesignCategory",
+        "seismicDetailing",
+        "nonDestructiveDryDisassemblyPreserved",
+        "structureCompilation",
+        "serviceSpineCompilation",
+        "variantSpecials",
+        "buildScheduleDag",
+        "thermodynamicsSummary"
+      ],
+      "properties": {
+        "schema": { "const": "open-construction-equipment/acms-v2-compiler/1" },
+        "schemaVersion": { "const": "1.0.0" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "variantId": { "enum": ["V0", "V1", "V2", "V3", "V4"] },
+        "title": { "type": "string", "minLength": 1 },
+        "footprint_m": { "$ref": "#/$defs/posVec2" },
+        "storeys": { "type": "integer", "minimum": 1 },
+        "grossArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "netArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "seismicDesignCategory": { "enum": ["A", "B", "C", "D", "E"] },
+        "seismicDetailing": {
+          "enum": ["unbonded_pt_rocking_with_replaceable_fuses", "grouted_shear_keys"]
+        },
+        "nonDestructiveDryDisassemblyPreserved": { "type": "boolean" },
+        "structureCompilation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalMacroBlocks",
+            "blockBreakdown",
+            "vaultCassetteCount",
+            "funicularVaultThrustCheck",
+            "postTensioningSchedule",
+            "placementSampleFirstCourse"
+          ],
+          "properties": {
+            "totalMacroBlocks": { "type": "integer", "minimum": 1 },
+            "blockBreakdown": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "standardHollow750",
+                "cornerAndLintel",
+                "mepChaseSlotted",
+                "funicularVaultVoussoirs"
+              ],
+              "properties": {
+                "standardHollow750": { "type": "integer", "minimum": 1 },
+                "cornerAndLintel": { "type": "integer", "minimum": 1 },
+                "mepChaseSlotted": { "type": "integer", "minimum": 1 },
+                "funicularVaultVoussoirs": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "vaultCassetteCount": { "type": "integer", "minimum": 1 },
+            "funicularVaultThrustCheck": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "vaultSpan_m",
+                "vaultRise_m",
+                "vaultThickness_m",
+                "soilCover_m",
+                "serviceUniformLoad_Pa",
+                "ulsUniformLoad_Pa",
+                "ulsHorizontalThrust_N_per_m",
+                "ulsSkewbackResultant_N_per_m",
+                "meanSkewbackCompressiveStress_Pa",
+                "peakArchCompressiveStress_Pa",
+                "blockCompressiveStrength_Pa",
+                "compressionSafetyFactor",
+                "asymmetricLiveEccentricity_m",
+                "middleThirdKernLimit_m",
+                "thrustWithinMiddleThirdZeroTension",
+                "meetsCompressionSF4p0"
+              ],
+              "properties": {
+                "vaultSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+                "vaultRise_m": { "type": "number", "exclusiveMinimum": 0 },
+                "vaultThickness_m": { "type": "number", "exclusiveMinimum": 0 },
+                "soilCover_m": { "type": "number", "minimum": 0 },
+                "serviceUniformLoad_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "ulsUniformLoad_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "ulsHorizontalThrust_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+                "ulsSkewbackResultant_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+                "meanSkewbackCompressiveStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "peakArchCompressiveStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "blockCompressiveStrength_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "compressionSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+                "asymmetricLiveEccentricity_m": { "type": "number", "minimum": 0 },
+                "middleThirdKernLimit_m": { "type": "number", "exclusiveMinimum": 0 },
+                "thrustWithinMiddleThirdZeroTension": { "type": "boolean" },
+                "meetsCompressionSF4p0": { "type": "boolean" }
+              }
+            },
+            "postTensioningSchedule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strandSpec",
+                "totalStrandMass_t",
+                "totalStrandLength_m",
+                "verticalTendonCount",
+                "workingJackForcePerTendon_N",
+                "anchorPlateBearingStress_Pa",
+                "within20MPaBlockBearing",
+                "replaceableSeismicShearFusesTotal"
+              ],
+              "properties": {
+                "strandSpec": { "type": "string", "minLength": 1 },
+                "totalStrandMass_t": { "type": "number", "exclusiveMinimum": 0 },
+                "totalStrandLength_m": { "type": "number", "exclusiveMinimum": 0 },
+                "verticalTendonCount": { "type": "integer", "minimum": 1 },
+                "workingJackForcePerTendon_N": { "type": "number", "exclusiveMinimum": 0 },
+                "anchorPlateBearingStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "within20MPaBlockBearing": { "type": "boolean" },
+                "replaceableSeismicShearFusesTotal": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "placementSampleFirstCourse": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["blockIndex", "blockType", "x_m", "y_m", "z_m", "yaw_deg", "mass_kg"],
+                "properties": {
+                  "blockIndex": { "type": "integer", "minimum": 0 },
+                  "blockType": { "type": "string", "minLength": 1 },
+                  "x_m": { "type": "number" },
+                  "y_m": { "type": "number" },
+                  "z_m": { "type": "number" },
+                  "yaw_deg": { "type": "number" },
+                  "mass_kg": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "serviceSpineCompilation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spineClearHeight_m",
+            "spineClearAisleWidth_m",
+            "spineLength_m",
+            "exteriorWallRecess_m",
+            "bayCount",
+            "universal6ServiceManifoldCount",
+            "bays",
+            "geometricClashCount",
+            "zeroClashVerified",
+            "stage5MaintenanceReachabilityGraph"
+          ],
+          "properties": {
+            "spineClearHeight_m": { "const": 2.7 },
+            "spineClearAisleWidth_m": { "const": 1.5 },
+            "spineLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "exteriorWallRecess_m": { "const": 0.0 },
+            "bayCount": { "type": "integer", "minimum": 1 },
+            "universal6ServiceManifoldCount": { "type": "integer", "minimum": 1 },
+            "bays": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bayId",
+                  "moduleCode",
+                  "moduleName",
+                  "xAlongSpine_m",
+                  "mass_kg",
+                  "height_m",
+                  "sacClass",
+                  "usesUniversal6ServiceManifold",
+                  "indoorRefrigerantDropped",
+                  "electricalBus",
+                  "overheadClearance_m",
+                  "sideApproachAisleMargin_m",
+                  "mServeZeroClash"
+                ],
+                "properties": {
+                  "bayId": { "type": "string", "minLength": 1 },
+                  "moduleCode": { "type": "string", "minLength": 1 },
+                  "moduleName": { "type": "string", "minLength": 1 },
+                  "xAlongSpine_m": { "type": "number", "minimum": 0 },
+                  "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "height_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "sacClass": { "type": "string", "minLength": 1 },
+                  "usesUniversal6ServiceManifold": { "type": "boolean" },
+                  "indoorRefrigerantDropped": { "type": "boolean" },
+                  "electricalBus": { "type": "string", "minLength": 1 },
+                  "overheadClearance_m": { "type": "number", "minimum": 0 },
+                  "sideApproachAisleMargin_m": { "type": "number", "minimum": 0 },
+                  "mServeZeroClash": { "type": "boolean" }
+                }
+              }
+            },
+            "geometricClashCount": { "type": "integer", "minimum": 0 },
+            "zeroClashVerified": { "type": "boolean" },
+            "stage5MaintenanceReachabilityGraph": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dockNode",
+                "reachableBayCount",
+                "allBaysMachineReachableWithoutWallDemolition",
+                "edges"
+              ],
+              "properties": {
+                "dockNode": { "type": "string", "minLength": 1 },
+                "reachableBayCount": { "type": "integer", "minimum": 1 },
+                "allBaysMachineReachableWithoutWallDemolition": { "type": "boolean" },
+                "edges": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "fromNode",
+                      "toBayId",
+                      "routeLength_m",
+                      "minCorridorWidth_m",
+                      "requiresWallDemolition",
+                      "requiresHumanTrade"
+                    ],
+                    "properties": {
+                      "fromNode": { "type": "string", "minLength": 1 },
+                      "toBayId": { "type": "string", "minLength": 1 },
+                      "routeLength_m": { "type": "number", "minimum": 0 },
+                      "minCorridorWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                      "requiresWallDemolition": { "type": "boolean" },
+                      "requiresHumanTrade": { "type": "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variantSpecials": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bunkerHydrostaticAndWaterproofing", "apartmentCoreClimbing"],
+          "properties": {
+            "bunkerHydrostaticAndWaterproofing": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "hydrostaticHeadAboveBaseSlab_m",
+                    "upliftForce_N",
+                    "earthCoverCounterweight_N",
+                    "helicalAnchorCount",
+                    "helicalAnchorCapacityTotal_N",
+                    "upliftSafetyFactorAnchorsOnly",
+                    "upliftSafetyFactorWithCover",
+                    "dualHdpeSeamLength_m",
+                    "outerDrainageGalleryWidth_m",
+                    "inspectableFromOuterGalleryWithoutExcavation",
+                    "nonHabitableGatesStatus"
+                  ],
+                  "properties": {
+                    "hydrostaticHeadAboveBaseSlab_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "upliftForce_N": { "type": "number", "exclusiveMinimum": 0 },
+                    "earthCoverCounterweight_N": { "type": "number", "exclusiveMinimum": 0 },
+                    "helicalAnchorCount": { "type": "integer", "minimum": 1 },
+                    "helicalAnchorCapacityTotal_N": { "type": "number", "exclusiveMinimum": 0 },
+                    "upliftSafetyFactorAnchorsOnly": { "type": "number", "exclusiveMinimum": 0 },
+                    "upliftSafetyFactorWithCover": { "type": "number", "exclusiveMinimum": 0 },
+                    "dualHdpeSeamLength_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "outerDrainageGalleryWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "inspectableFromOuterGalleryWithoutExcavation": { "type": "boolean" },
+                    "nonHabitableGatesStatus": { "type": "string", "minLength": 1 }
+                  }
+                }
+              ]
+            },
+            "apartmentCoreClimbing": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "storeys",
+                    "totalBuildingHeight_m",
+                    "mSetMastClimbSteps",
+                    "coreFootprint_m",
+                    "pressurizedTwoStairCoreIncluded",
+                    "freightCartridgeLiftMassCap_kg"
+                  ],
+                  "properties": {
+                    "storeys": { "type": "integer", "minimum": 2 },
+                    "totalBuildingHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "mSetMastClimbSteps": { "type": "integer", "minimum": 1 },
+                    "coreFootprint_m": { "$ref": "#/$defs/posVec2" },
+                    "pressurizedTwoStairCoreIncluded": { "type": "boolean" },
+                    "freightCartridgeLiftMassCap_kg": { "type": "number", "exclusiveMinimum": 0 }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "buildScheduleDag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variantId",
+            "taskCount",
+            "criticalPathMakespan_h",
+            "criticalPathMakespan_days",
+            "zoneConflictCount",
+            "machineConflictCount",
+            "collisionFreeScheduleVerified",
+            "tasks"
+          ],
+          "properties": {
+            "variantId": { "enum": ["V0", "V1", "V2", "V3", "V4"] },
+            "taskCount": { "type": "integer", "minimum": 1 },
+            "criticalPathMakespan_h": { "type": "number", "exclusiveMinimum": 0 },
+            "criticalPathMakespan_days": { "type": "number", "exclusiveMinimum": 0 },
+            "zoneConflictCount": { "type": "integer", "minimum": 0 },
+            "machineConflictCount": { "type": "integer", "minimum": 0 },
+            "collisionFreeScheduleVerified": { "type": "boolean" },
+            "tasks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name",
+                  "machine",
+                  "zone",
+                  "duration_h",
+                  "dependsOn",
+                  "start_h",
+                  "finish_h"
+                ],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "name": { "type": "string", "minLength": 1 },
+                  "machine": { "type": "string", "minLength": 1 },
+                  "zone": { "type": "string", "minLength": 1 },
+                  "duration_h": { "type": "number", "exclusiveMinimum": 0 },
+                  "dependsOn": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 }
+                  },
+                  "start_h": { "type": "number", "minimum": 0 },
+                  "finish_h": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "thermodynamicsSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalEnergy_MWh",
+            "energyReductionFactorVsDd03",
+            "solarEnergyFloorLow_USD",
+            "solarEnergyFloorHigh_USD",
+            "inboundTrucks_20tGate",
+            "truckReductionFactor"
+          ],
+          "properties": {
+            "totalEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "energyReductionFactorVsDd03": { "type": "number", "exclusiveMinimum": 0 },
+            "solarEnergyFloorLow_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "solarEnergyFloorHigh_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "inboundTrucks_20tGate": { "type": "integer", "minimum": 1 },
+            "truckReductionFactor": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "compiledVariantsMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["V0", "V1", "V2", "V3", "V4"],
+      "properties": {
+        "V0": { "$ref": "#/$defs/compiledVariant" },
+        "V1": { "$ref": "#/$defs/compiledVariant" },
+        "V2": { "$ref": "#/$defs/compiledVariant" },
+        "V3": { "$ref": "#/$defs/compiledVariant" },
+        "V4": { "$ref": "#/$defs/compiledVariant" }
+      }
+    },
+    "physicsResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "unitSystem",
+        "gravity_mps2",
+        "superMachinePlatforms",
+        "tensionReinforcementComparison",
+        "variantThermodynamics",
+        "contradictionClosures",
+        "all11ContradictionsClosedInV2",
+        "closedContradictionCount",
+        "totalContradictionCount",
+        "physicalProofRigsRequired",
+        "exclusions",
+        "limitations"
+      ],
+      "properties": {
+        "schema": { "const": "open-construction-equipment/acms-v2-physics/1" },
+        "schemaVersion": { "const": "1.0.0" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "unitSystem": { "const": "SI" },
+        "gravity_mps2": { "const": 9.80665 },
+        "superMachinePlatforms": { "$ref": "#/$defs/superMachinePlatforms" },
+        "tensionReinforcementComparison": { "$ref": "#/$defs/tensionReinforcementComparison" },
+        "variantThermodynamics": { "$ref": "#/$defs/variantThermodynamics" },
+        "contradictionClosures": { "$ref": "#/$defs/contradictionClosures" },
+        "all11ContradictionsClosedInV2": { "type": "boolean" },
+        "closedContradictionCount": { "type": "integer", "minimum": 0 },
+        "totalContradictionCount": { "type": "integer", "const": 11 },
+        "physicalProofRigsRequired": { "$ref": "#/$defs/physicalProofRigsRequired" },
+        "exclusions": { "$ref": "#/$defs/nonEmptyStringList" },
+        "limitations": { "$ref": "#/$defs/nonEmptyStringList" }
+      }
+    },
+    "dynamicsResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "solverBackend",
+        "scenarios",
+        "passedCount",
+        "totalCount",
+        "allScenariosPassed"
+      ],
+      "properties": {
+        "schema": { "const": "open-construction-equipment/acms-v2-dynamics/1" },
+        "schemaVersion": { "const": "1.0.0" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "solverBackend": { "const": "pure_python_stdlib_deterministic_ode" },
+        "scenarios": { "$ref": "#/$defs/dynamicsScenarios" },
+        "passedCount": { "type": "integer", "minimum": 0 },
+        "totalCount": { "type": "integer", "const": 4 },
+        "allScenariosPassed": { "type": "boolean" }
+      }
+    },
+    "suiteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "schemaVersion",
+        "analysisStatus",
+        "acceptanceStatus",
+        "reviewStatus",
+        "physicalValidationPerformed",
+        "physics",
+        "dynamics",
+        "compiledVariants",
+        "hardwarePackages"
+      ],
+      "properties": {
+        "schema": { "const": "open-construction-equipment/acms-v2-suite/1" },
+        "schemaVersion": { "const": "1.0.0" },
+        "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+        "acceptanceStatus": { "const": "NOT_ASSESSED" },
+        "reviewStatus": { "const": "UNREVIEWED" },
+        "physicalValidationPerformed": { "const": false },
+        "physics": { "$ref": "#/$defs/physicsResult" },
+        "dynamics": { "$ref": "#/$defs/dynamicsResult" },
+        "compiledVariants": { "$ref": "#/$defs/compiledVariantsMap" },
+        "hardwarePackages": { "$ref": "#/$defs/hardwarePackagesList" }
+      }
+    }
+  }
+}

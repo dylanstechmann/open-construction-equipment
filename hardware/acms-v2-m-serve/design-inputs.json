@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-M-SERVE",
+  "title": "Concept design inputs for ACMS-V2 compact holonomic indoor service and MEP robot (V2R); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No structural load capacity, tip-over certification, scissor-lift rating, or corridor clearance proof from OpenSCAD geometry.",
+    "No certified <=120 N blind-mate docking repeatability, <5 mL spill rate, DN 32-150 jetter rating, or PLr d safety performance from a target.",
+    "No manufacturing release from generic BOM categories or synthetic assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R-ENV-L001",
+      "name": "Holonomic robot retracted overall length (X)",
+      "value": 0.85,
+      "unit": "m",
+      "qualifier": "outer envelope including wrap-around <=5 N SF0 E-stop bumper; plan diagonal 1.0404 m",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Physical bumper deformation margin, 1.20 m zero-radius 360-deg corner turn (+159.6 mm), and 1.35 m pinch clearance (+309.6 mm)"
+    },
+    {
+      "id": "DI-V2R-ENV-W001",
+      "name": "Holonomic robot overall width (Y)",
+      "value": 0.60,
+      "unit": "m",
+      "qualifier": "outer width providing 150 mm/side clearance in 0.90 m terminal passages and 1.20 m side-approach envelope in 1.50 m spine aisle",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Side-approach 2.70x1.50 m spine aisle clearance (+300 mm), 0.90 m terminal passage navigation, and swerve wheel sweep envelope"
+    },
+    {
+      "id": "DI-V2R-ENV-H001",
+      "name": "Holonomic robot stowed overall height (Z)",
+      "value": 1.40,
+      "unit": "m",
+      "qualifier": "stowed height with scissor lift retracted, clearing standard interior doors and 2.70 m structural service spine",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py ACMS_V2_HARDWARE_PACKAGES; owner review pending",
+      "verificationRequired": "Scissor-lift elevation reach to 1.80 m spine cartridges, top LiDAR protective arch clearance, and door threshold transit"
+    },
+    {
+      "id": "DI-V2R-MAS-001",
+      "name": "Low-CG holonomic base mass including unified 48 V LFP brick",
+      "value": 220.0,
+      "unit": "kg",
+      "qualifier": "yields static tip safety factor 4.40 under 50 kg cantilevered payload at 0.40 m ahead of front axle",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with solve_m_serve_and_spine(); owner review pending",
+      "verificationRequired": "Measured CG height and longitudinal offset, finished floor point-load check, and dynamic braking pitch stability test"
+    },
+    {
+      "id": "DI-V2R-OUT-001",
+      "name": "Deployable front outrigger forward extension stroke",
+      "value": 0.45,
+      "unit": "m",
+      "qualifier": "extends 450 mm forward of front axle so 250 kg MEP cartridge CG (0.35 m ahead of axle) lies strictly inside support polygon",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with solve_m_serve_and_spine(); owner review pending",
+      "verificationRequired": "Outrigger bending/buckling FEA, stabilizer pad ground-contact switch reliability, and 250 kg Rig 4 mock-bay extraction trial"
+    },
+    {
+      "id": "DI-V2R-WRS-001",
+      "name": "6-DOF compliant blind-mate wrist maximum cam insertion force",
+      "value": 120.0,
+      "unit": "N",
+      "qualifier": "captures +/-10 mm misalignment down to +/-0.2 mm locked repeatability with <5 mL spill across 6-service ACMS-V2-MANIFOLD-6S",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with solve_m_serve_and_spine() and Rig 1 proof spec; owner review pending",
+      "verificationRequired": "Rig 1 1,000-cycle blind-mate endurance test verifying <=120 N peak insertion force, +/-0.2 mm lock repeatability, and <5 mL spill"
+    },
+    {
+      "id": "DI-V2R-JET-001",
+      "name": "Integrated micro-jetter and borescope serviceable drain diameter range",
+      "value": "DN 32 to DN 150 (32-150 mm) micro-jetter hose reel and articulating borescope",
+      "unit": null,
+      "qualifier": "closes ENG-C09 by covering legacy unserved 40-75 mm interior branch drains alongside 100-150 mm main lines",
+      "status": "assumption",
+      "source": "Concept engineering architecture aligned with solve_m_serve_and_spine(); owner review pending",
+      "verificationRequired": "Bend-radius traversal through 40 mm P-traps and 90-deg sweeps, operating jet pressure containment, and splash/recovery protocol"
+    },
+    {
+      "id": "DI-V2R-PWR-001",
+      "name": "Unified modular 48 V LFP battery brick energy and fast-dock recharge",
+      "value": 5.0,
+      "unit": "kWh",
+      "qualifier": "1S 48 V / 30 kg standardized OCE battery brick recharging in 0.543 h at 10 kW DC fast dock (92% efficiency)",
+      "status": "assumption",
+      "source": "Derived from solve_m_serve_and_spine() closing ENG-C09 and ENG-C10; owner review pending",
+      "verificationRequired": "UN 38.3 / UL 9540A cell-pack thermal containment, 10 kW fast-dock contactor interlock, and hot-swap cycle endurance"
+    },
+    {
+      "id": "DI-V2R-SAF-001",
+      "name": "Independent SF0 protective stop, bumper, anti-drop, and outrigger interlock boundary",
+      "value": "hardwired SF0 safety relay chain (PLr d target), wrap-around <=5 N tactile bumper, dual mushroom E-stops, 4-wheel fail-safe holding brakes, scissor anti-drop pawl, and outrigger-deployed interlock for >50 kg transfers",
+      "unit": null,
+      "qualifier": "strictly independent of indoor SLAM/autonomy controller or building orchestrator per ADR-0002",
+      "status": "assumption",
+      "source": "Concept safety boundary aligned with ADR-0002 and ACMS-IF-036; owner review pending",
+      "verificationRequired": "ISO 13849-1 PLr d calculation, <=5 N bumper trigger verification, wet-floor stop distance, and Rig 4 T10 tow recovery test"
+    },
+    {
+      "id": "DI-V2R-STR-001",
+      "name": "Chassis tub weldments, scissor-lift linkage pins, outrigger tubes, and wheel-pod structural sizing",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural calculation",
+      "verificationRequired": "Full 3D structural FEA under 250 kg eccentric cartridge transfer, scissor pin shear/bearing calcs, and fatigue life verification"
+    },
+    {
+      "id": "DI-V2R-DRN-001",
+      "name": "Micro-jetter pump pressure, onboard clean-water/recovery tank volume, and electrical wet-zone ingress rating",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released plumbing maintenance specification",
+      "verificationRequired": "Pump pressure-flow curve, IP65 electronics enclosure sealing in wet maintenance bays, and backflow prevention validation"
+    },
+    {
+      "id": "DI-V2R-NAV-001",
+      "name": "Indoor human-occupied speed cap, multi-floor elevator/spine transit interface, and T10 recovery procedure",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released indoor autonomy safety case",
+      "verificationRequired": "ISO 3691-4 / ANSI R15.08 dynamic stopping zone verification, V4 elevator handshake protocol, and Rig 4 dead-robot T10 tow drill"
+    }
+  ],
+  "evidenceRecords": []
+}

@@ -607,7 +607,10 @@ def _calc_printer01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
         "Simply supported X-rail midspan deflection screen for twin overhead HSS rails.",
         "Values are unreviewed synthetic concept targets; structural PE review and +/-3 mm metrology remain TBD.",
     ]
-    return results, [], exclusions, limitations
+    contradictions: list[str] = []
+    if defl > budget:
+        contradictions.append("DI-APR-DEFLECTION-EXCEEDED")
+    return results, contradictions, exclusions, limitations
 
 
 def _calc_batcher01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str, Any], list[str], list[str], list[str]]:
@@ -690,7 +693,12 @@ def _calc_batcher01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
         "First-order axial buckling, empty-silo wind overturning, and steady Bingham-plastic hose drop screen.",
         "Values remain unreviewed concept targets; SAC-2 dosing and silo anchoring remain TBD.",
     ]
-    return results, [], exclusions, limitations
+    contradictions: list[str] = []
+    if total_conn_w > p["connectedLoadBudget_W"].value:
+        contradictions.append("DI-ABT-POWER-EXCEEDED")
+    if hose_dp > p["pumpDischargePressure_Pa"].value:
+        contradictions.append("DI-ABT-BINGHAM-HOSE-EXCEEDED")
+    return results, contradictions, exclusions, limitations
 
 
 def _calc_carrier01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str, Any], list[str], list[str], list[str]]:
@@ -739,6 +747,9 @@ def _calc_carrier01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
     lock_shear_pa = _quotient("twist-lock shear stress", lat_force_n, _product("N*A_lock", d["twistLockCount"].value, d["twistLockShearAreaEach_m2"].value))
     lock_sf = _quotient("twist-lock shear safety factor", d["twistLockAllowableShear_Pa"].value, lock_shear_pa)
 
+    t4_usable_clearance_m = 1.20
+    meets_t4_clearance = down_stop_m is not None and down_stop_m <= t4_usable_clearance_m
+
     results = {
         "headlineMetric": f"Gross {gross_mass / 1000.0:.1f} t; spine util {util:.2f}; uphill {p_trac_elec / 1000.0:.1f} kW; twist-lock SF {lock_sf:.2f}",
         "chassisAndAxles": {
@@ -758,6 +769,8 @@ def _calc_carrier01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
             "withinTractionMotorPower": p_trac_elec <= m["totalTractionMotorPower_W"].value,
             "downhillNetDeceleration_mps2": a_down,
             "downhillStoppingDistance_m": down_stop_m,
+            "t4UsableClearance_m": t4_usable_clearance_m,
+            "meetsT4Clearance": meets_t4_clearance,
             "estimatedCyclesPerCharge": cycles_per_charge,
         },
         "deckLevelingAndLocks": {
@@ -776,7 +789,10 @@ def _calc_carrier01(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str
         "Quasi-static multi-axle load distribution, half-length inter-bogie beam screen, and grade traction balance.",
         "Values remain unreviewed concept targets; carrier steering, braking, and structural FEA remain TBD.",
     ]
-    return results, [], exclusions, limitations
+    contradictions: list[str] = []
+    if not meets_t4_clearance:
+        contradictions.append("ENG-C02")
+    return results, contradictions, exclusions, limitations
 
 
 def _calc_crawler_m2(q: dict[str, dict[str, EngineeringValue]]) -> tuple[dict[str, Any], list[str], list[str], list[str]]:
@@ -1010,6 +1026,7 @@ def has_screen_budget_exceedance(result: dict[str, Any]) -> bool:
             or not res.get("chassisAndAxles", {}).get("withinLOver400", True)
             or not res.get("mobilityAndEnergy", {}).get("withinTractionMotorPower", True)
             or res.get("mobilityAndEnergy", {}).get("downhillStoppingDistance_m") is None
+            or not res.get("mobilityAndEnergy", {}).get("meetsT4Clearance", True)
         )
     if key == "crawler-m2":
         return bool(

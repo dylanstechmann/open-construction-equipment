@@ -995,8 +995,8 @@ class BunkerTests(unittest.TestCase):
         self.assertGreater(float(root.attrib["height"]), float(ET.fromstring(schedule_svg(self.result())).attrib["height"]))
         self.assertEqual(svg, schedule_svg(plan_bunker(self.model, self.registers_with_work(work), self.site)))
 
-    def test_static_openscad_scan_covers_all_eight_sources(self):
-        self.assertIn("8 sources passed static delimiter checks", static_openscad_check())
+    def test_static_openscad_scan_covers_all_tracked_sources(self):
+        self.assertIn("30 sources passed static delimiter checks", static_openscad_check())
 
     def run_cli(self, *args):
         env = os.environ.copy()

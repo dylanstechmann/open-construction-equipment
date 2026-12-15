@@ -565,6 +565,40 @@ def replay(scenario):
     return Room(scenario).trace()
 
 
+def reconcile_study_geometry_to_acms_v2():
+    """Document and quantify Study 1-2 geometry drift vs ACMS-CRAWLER-M2 and ACMS-V2 M-SERVE."""
+    legacy_crawler = tuple(CRAWLER.size)
+    legacy_cartridge = tuple(CARTRIDGE.size)
+    v1_crawler = (1.10, 0.70, 1.45)
+    v2_m_serve = (0.85, 0.60, 1.40)
+    return {
+        "driftId": "STUDY12-GEOM-DRIFT",
+        "legacyStudy12": {
+            "crawler_m": list(legacy_crawler),
+            "aisleWidth_m": AISLE,
+            "cartridge_m": list(legacy_cartridge),
+            "opening_m": list(OPENING),
+        },
+        "acmsV1Baseline": {
+            "crawlerM2_m": list(v1_crawler),
+            "pinchWidth_m": 1.35,
+            "galleryHeight_m": 2.10,
+            "cartridgeMaxHeight_m": 2.10,
+            "driftDetectedVsStudy12": True,
+        },
+        "acmsV2Unified": {
+            "mServe_m": list(v2_m_serve),
+            "spineAisleWidth_m": 1.50,
+            "spineClearHeight_m": 2.70,
+            "modularCartridgeMax_m": [0.60, 0.60, 1.80],
+            "sideApproachEnvelope_m": 1.20,
+            "aisleClearanceMargin_m": round(1.50 - 1.20, 6),
+            "fitsLegacyStudy12Aisle": v2_m_serve[0] < AISLE and v2_m_serve[1] < AISLE,
+            "unifiesAllEnvelopes": True,
+        },
+    }
+
+
 def scad_snapshot(trace, step):
     lines = scad_assembly(trace, step, study="room assembly", view="Dimensions")
     for name, value in trace["parameters"].items():

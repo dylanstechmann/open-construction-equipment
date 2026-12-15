@@ -28,6 +28,7 @@ from typing import Any
 from .acms_alignment import run_pillar1_analysis
 from .acms_corpus import load_gates, load_interfaces, load_matrix
 from .acms_hardware import ACMS_HARDWARE_PACKAGES
+from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES
 from .acms_io import check_anchored_parent_symlinks
 from .acms_supply_equipment import build_supply_equipment_bundle
 from .ctl01_tbd_sizing import CTL01_TBD_CASE_SPECS, run_all_ctl01_tbd_sizing_cases
@@ -95,6 +96,7 @@ _REQUIRED_SOURCE_FILES = (
     "hardware/mpg01/cad/mpg01_concept.scad",
     "hardware/mpg01/cad/parameters.scad",
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
+    *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
     "projects/acms01/BRIEF.md",
@@ -400,6 +402,17 @@ def _build_acms01_summary(
                     "61-row interface register."
                 ),
             },
+            {
+                "id": "acms-v2-machines",
+                "title": "ACMS-V2 Machine-First Engineering Studio",
+                "href": "acms-v2-machines.html",
+                "cli": "oce acms-v2 --studio",
+                "summary": (
+                    "4 Super-Machine platforms (M-EARTH, M-PRESS, M-SET open-web truss, M-SERVE), "
+                    "V2 Mansion / V3 Compression-Arch Bunker / V4 Climbing Apartment compiler, "
+                    "energy & active-MEP teardown, 11/11 contradiction closures, and 6-DOF compliant dynamics."
+                ),
+            },
         ],
     }
 
@@ -426,7 +439,7 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
         + [
             path
-            for spec in ACMS_HARDWARE_PACKAGES
+            for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES)
             for path in sorted((root / spec.hardware_dir / "cad").glob("*.scad"))
         ]
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
@@ -5250,10 +5263,11 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             (also saved at <span class="mono">docs/data/explorer-bundle.json</span>).
             Enable JavaScript locally to browse tables, inline SVG charts, and clearly labeled
             <span class="mono">CLIENT_PREVIEW_UNREVIEWED</span> sensitivity sliders.
-            Companion offline ACMS-01 studios:
+            Companion offline ACMS studios:
             <a href="acms-supply-equipment.html">acms-supply-equipment.html</a>,
-            <a href="acms-engineering.html">acms-engineering.html</a>, and
-            <a href="acms-workcell.html">acms-workcell.html</a>.
+            <a href="acms-engineering.html">acms-engineering.html</a>,
+            <a href="acms-workcell.html">acms-workcell.html</a>, and
+            <a href="acms-v2-machines.html">acms-v2-machines.html</a>.
           </p>
         </div>
       </noscript>

@@ -24,6 +24,14 @@ from .acms_hardware import (
     load_acms_hardware_input,
 )
 from .acms_io import resolve_confined_file
+from .acms_v2_compiler import compile_all_acms_v2_variants
+from .acms_v2_dynamics import run_acms_v2_dynamics_suite
+from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES, run_acms_v2_physics_suite
+from .acms_v2_studio import (
+    ACMS_V2_HTML_REL,
+    build_acms_v2_suite_bundle,
+    render_acms_v2_studio_html,
+)
 from .agriculture_support import agriculture_support_json, export_agriculture_support
 from .bom import read_bom
 from .ctl01_tbd_sizing import (
@@ -452,6 +460,109 @@ def _cad_export_result_in_memory(scene: Any, generated: tuple[str, ...]) -> CadE
     return CadExportResult(scene.scene_id, EvidenceStatus.SIMULATED_UNREVIEWED, artifacts)
 
 
+def _assert_no_open_schema_objects(node: Any, path: str) -> None:
+    """Verify every object node in a strict schema declares properties and additionalProperties=false."""
+    if not isinstance(node, dict):
+        return
+    if node.get("type") == "object":
+        if node.get("additionalProperties") is not False or "properties" not in node:
+            raise ConfigError(f"{path} contains an unconstrained object schema node")
+    for key, val in node.items():
+        if isinstance(val, dict):
+            _assert_no_open_schema_objects(val, f"{path}.{key}")
+        elif isinstance(val, list):
+            for idx, item in enumerate(val):
+                _assert_no_open_schema_objects(item, f"{path}.{key}[{idx}]")
+
+
+def _validate_against_local_schema(
+    value: Any,
+    schema: dict[str, Any],
+    defs: dict[str, Any],
+    path: str,
+) -> None:
+    """Pure-stdlib recursive Draft 2020-12 subset validator for strict ACMS-V2 schemas."""
+    if "$ref" in schema:
+        ref = schema["$ref"]
+        if not isinstance(ref, str) or not ref.startswith("#/$defs/"):
+            raise ConfigError(f"{path}: unsupported schema $ref {ref!r}")
+        target = defs.get(ref.removeprefix("#/$defs/"))
+        if not isinstance(target, dict):
+            raise ConfigError(f"{path}: unresolved schema $ref {ref!r}")
+        _validate_against_local_schema(value, target, defs, path)
+        return
+    if "oneOf" in schema:
+        matches = 0
+        for branch in schema["oneOf"]:
+            try:
+                _validate_against_local_schema(value, branch, defs, path)
+                matches += 1
+            except ConfigError:
+                pass
+        if matches != 1:
+            raise ConfigError(f"{path}: expected exactly 1 oneOf match, got {matches}")
+        return
+    if "const" in schema and (value != schema["const"] or type(value) is not type(schema["const"])):
+        if not (isinstance(value, (int, float)) and not isinstance(value, bool) and isinstance(schema["const"], (int, float)) and not isinstance(schema["const"], bool) and value == schema["const"]):
+            raise ConfigError(f"{path}: expected const {schema['const']!r}, got {value!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        raise ConfigError(f"{path}: value {value!r} not in enum {schema['enum']!r}")
+    expected_type = schema.get("type")
+    if expected_type is not None:
+        allowed = expected_type if isinstance(expected_type, list) else [expected_type]
+        type_ok = False
+        for t in allowed:
+            if t == "null" and value is None:
+                type_ok = True
+            elif t == "boolean" and isinstance(value, bool):
+                type_ok = True
+            elif t == "integer" and isinstance(value, int) and not isinstance(value, bool):
+                type_ok = True
+            elif t == "number" and isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
+                type_ok = True
+            elif t == "string" and isinstance(value, str):
+                type_ok = True
+            elif t == "array" and isinstance(value, list):
+                type_ok = True
+            elif t == "object" and isinstance(value, dict):
+                type_ok = True
+        if not type_ok:
+            raise ConfigError(f"{path}: expected type {expected_type!r}, got {type(value).__name__}")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            raise ConfigError(f"{path}: {value} < minimum {schema['minimum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            raise ConfigError(f"{path}: {value} <= exclusiveMinimum {schema['exclusiveMinimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            raise ConfigError(f"{path}: {value} > maximum {schema['maximum']}")
+        if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]:
+            raise ConfigError(f"{path}: {value} >= exclusiveMaximum {schema['exclusiveMaximum']}")
+    if isinstance(value, str) and "minLength" in schema and len(value) < schema["minLength"]:
+        raise ConfigError(f"{path}: string shorter than minLength {schema['minLength']}")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            raise ConfigError(f"{path}: list len {len(value)} < minItems {schema['minItems']}")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            raise ConfigError(f"{path}: list len {len(value)} > maxItems {schema['maxItems']}")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for idx, item in enumerate(value):
+                _validate_against_local_schema(item, item_schema, defs, f"{path}[{idx}]")
+    if isinstance(value, dict):
+        props = schema.get("properties", {})
+        req = schema.get("required", ())
+        for key in req:
+            if key not in value:
+                raise ConfigError(f"{path}: missing required key {key!r}")
+        if schema.get("additionalProperties") is False:
+            extra = set(value) - set(props)
+            if extra:
+                raise ConfigError(f"{path}: unexpected additional keys {sorted(extra)}")
+        for key, item in value.items():
+            if key in props:
+                _validate_against_local_schema(item, props[key], defs, f"{path}.{key}")
+
+
 def _validate_new_schema_envelopes(
     root: Path,
     json_cache: dict[Path, dict[str, Any]] | None = None,
@@ -570,6 +681,36 @@ def _validate_new_schema_envelopes(
         or set(suite_def.get("properties", ())) != set(suite_payload)
     ):
         raise ConfigError("acms-hardware-analysis-result.schema.json suiteResult envelope does not match acms-hw-suite")
+    v2_res_schema = read_cached_json(root / "schemas/acms-v2-analysis-result.schema.json")
+    if v2_res_schema.get("additionalProperties") is not False:
+        raise ConfigError("acms-v2-analysis-result.schema.json must reject additional properties")
+    v2_defs = v2_res_schema.get("$defs", {})
+    if len(v2_res_schema.get("oneOf", ())) != 3:
+        raise ConfigError("acms-v2-analysis-result.schema.json must declare a 3-variant oneOf discriminator")
+    _assert_no_open_schema_objects(v2_res_schema, "acms-v2-analysis-result.schema.json")
+    for output_key, def_name in (
+        ("acms-v2-physics", "physicsResult"),
+        ("acms-v2-dynamics", "dynamicsResult"),
+        ("acms-v2-suite", "suiteResult"),
+    ):
+        variant_def = v2_defs.get(def_name, {})
+        if variant_def.get("additionalProperties") is not False:
+            raise ConfigError(f"acms-v2-analysis-result.schema.json $defs.{def_name} must reject additional properties")
+        payload = outputs.get(output_key)
+        if payload is not None:
+            if set(variant_def.get("required", ())) != set(payload) or set(variant_def.get("properties", ())) != set(payload):
+                raise ConfigError(f"acms-v2-analysis-result.schema.json $defs.{def_name} envelope does not match {output_key}")
+            _validate_against_local_schema(payload, variant_def, v2_defs, f"{output_key}")
+    v2_comp_schema = read_cached_json(root / "schemas/acms-v2-compiler-output.schema.json")
+    if v2_comp_schema.get("additionalProperties") is not False:
+        raise ConfigError("acms-v2-compiler-output.schema.json must reject additional properties")
+    _assert_no_open_schema_objects(v2_comp_schema, "acms-v2-compiler-output.schema.json")
+    for vid in ("V0", "V1", "V2", "V3", "V4"):
+        payload = outputs.get(f"acms-v2-compile-{vid}")
+        if payload is not None:
+            if set(v2_comp_schema.get("required", ())) != set(payload) or set(v2_comp_schema.get("properties", ())) != set(payload):
+                raise ConfigError(f"acms-v2-compiler-output.schema.json top-level envelope does not match {vid}")
+            _validate_against_local_schema(payload, v2_comp_schema, v2_comp_schema.get("$defs", {}), f"acms-v2-compile-{vid}")
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
         raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
@@ -964,10 +1105,80 @@ def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> 
     )
 
 
+def _validate_acms_v2_hardware_packages(root: Path) -> None:
+    """Source-only check: verify all 6 hardware/acms-v2-*/ packages, registers, BOMs, and analysis docs."""
+    for spec in ACMS_V2_HARDWARE_PACKAGES:
+        di_path = resolve_confined_file(root, spec.design_inputs_rel, missing_ok=False)
+        assert di_path is not None
+        di = load_json(di_path)
+        _validate_design_inputs(di)
+        if di.get("platform") != spec.equipment_id:
+            raise ConfigError(f"{spec.design_inputs_rel} platform must be {spec.equipment_id}")
+        if di.get("evidenceRecords") != []:
+            raise ConfigError(f"{spec.design_inputs_rel} evidenceRecords must remain empty in Phase 0")
+
+        icd_path = resolve_confined_file(root, spec.icd_rel, missing_ok=False)
+        assert icd_path is not None
+        ic_text = icd_path.read_text(encoding="utf-8")
+        defined_if_ids = set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text))
+        if len(defined_if_ids) < 9:
+            raise ConfigError(
+                f"{spec.icd_rel} expected at least 9 IF-{spec.code}-* definitions, found {len(defined_if_ids)}"
+            )
+
+        sb_path = resolve_confined_file(root, spec.system_breakdown_rel, missing_ok=False)
+        assert sb_path is not None
+        with sb_path.open(newline="", encoding="utf-8") as handle:
+            sb_rows = list(csv.DictReader(handle, strict=True))
+        referenced_if_ids: set[str] = set()
+        for row in sb_rows:
+            if "key_interfaces" not in row:
+                raise ConfigError(f"{spec.system_breakdown_rel} missing key_interfaces column")
+            referenced_if_ids.update(re.findall(rf"IF-{spec.code}-[A-Z]+-\d{{3}}", row["key_interfaces"]))
+        if not referenced_if_ids or (referenced_if_ids - defined_if_ids):
+            raise ConfigError(f"{spec.icd_rel} interface mismatch with {spec.system_breakdown_rel}")
+
+        def _read_v2_rows(rel: str) -> list[dict[str, str]]:
+            confined = resolve_confined_file(root, rel, missing_ok=False)
+            assert confined is not None
+            with confined.open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle, strict=True))
+            if not rows:
+                raise ConfigError(f"{rel} must contain at least one row")
+            return rows
+
+        hz_rows = _read_v2_rows(spec.hazard_rel)
+        sr_rows = _read_v2_rows(spec.safety_rel)
+        lc_rows = _read_v2_rows(spec.load_case_rel)
+        hz_ids = {r["hazard_id"] for r in hz_rows}
+        sr_ids = {r["requirement_id"] for r in sr_rows}
+        for row in lc_rows:
+            if row.get("status") != "TBD":
+                raise ConfigError(f"{spec.load_case_rel} {row.get('load_case_id')} status must remain TBD")
+        for hrow in hz_rows:
+            for req_id in re.findall(rf"SR-{spec.code}-\d{{3}}", hrow.get("linked_requirements", "")):
+                if req_id not in sr_ids:
+                    raise ConfigError(f"{spec.hazard_rel} {hrow['hazard_id']} references unknown requirement: {req_id}")
+        for srow in sr_rows:
+            for hz_id in re.findall(rf"HZ-{spec.code}-\d{{3}}", srow.get("linked_hazards", "")):
+                if hz_id not in hz_ids:
+                    raise ConfigError(f"{spec.safety_rel} {srow['requirement_id']} references unknown hazard: {hz_id}")
+
+        an_doc_path = resolve_confined_file(root, spec.analysis_doc_rel, missing_ok=False)
+        assert an_doc_path is not None
+        if spec.analysis_id not in an_doc_path.read_text(encoding="utf-8"):
+            raise ConfigError(f"{spec.analysis_doc_rel} missing analysis ID {spec.analysis_id}")
+        bom_path = resolve_confined_file(root, spec.bom_rel, missing_ok=False)
+        assert bom_path is not None
+        if len(read_bom(bom_path)) < 11:
+            raise ConfigError(f"{spec.bom_rel} must contain at least 11 items")
+
+
 _TRACKED_OPENSCAD_DIRS = (
     "hardware/ctl01/cad",
     "hardware/mpg01/cad",
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_HARDWARE_PACKAGES),
+    *(f"{spec.hardware_dir}/cad" for spec in ACMS_V2_HARDWARE_PACKAGES),
     "projects/bunker01/cad",
     "projects/acms01/cad",
 )
@@ -979,8 +1190,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 18:
-        raise ConfigError(f"expected 18 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 30:
+        raise ConfigError(f"expected 30 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -1016,6 +1227,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 root / "hardware/ctl01/design-inputs.json",
                 root / "hardware/mpg01/design-inputs.json",
                 *(root / spec.design_inputs_rel for spec in ACMS_HARDWARE_PACKAGES),
+                *(root / spec.design_inputs_rel for spec in ACMS_V2_HARDWARE_PACKAGES),
             }
             if path in design_input_paths:
                 _validate_design_inputs(value)
@@ -1777,7 +1989,32 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     portfolio_summary_checked = 0
     acms_corpus_checked = 0
     acms_studios_checked = 0
+    acms_v2_suite_checked = 0
+    acms_v2_bundle = None
+    try:
+        v2_phys = run_acms_v2_physics_suite()
+        v2_dyn = run_acms_v2_dynamics_suite()
+        v2_compiled = compile_all_acms_v2_variants()
+        acms_v2_bundle = build_acms_v2_suite_bundle()
+        if (
+            not v2_phys.get("all11ContradictionsClosedInV2")
+            or not v2_dyn.get("allScenariosPassed")
+            or v2_phys.get("physicalValidationPerformed") is not False
+            or v2_dyn.get("physicalValidationPerformed") is not False
+        ):
+            raise ConfigError("ACMS-V2 physics/dynamics epistemic or closure invariant failed")
+        if full_repository:
+            extended_analysis_outputs["acms-v2-physics"] = v2_phys
+            extended_analysis_outputs["acms-v2-dynamics"] = v2_dyn
+            extended_analysis_outputs["acms-v2-suite"] = acms_v2_bundle
+            for vid, cdoc in v2_compiled.items():
+                extended_analysis_outputs[f"acms-v2-compile-{vid}"] = cdoc
+        acms_v2_suite_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"ACMS-V2 suite: {exc}")
     acms_hardware_packages_checked = 0
+    acms_v2_hardware_packages_checked = 0
+    acms_v2_studio_checked = 0
     expected_readiness = None
     if full_repository:
         try:
@@ -1785,6 +2022,21 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             acms_hardware_packages_checked = len(ACMS_HARDWARE_PACKAGES)
         except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
             errors.append(f"ACMS hardware packages: {exc}")
+        try:
+            _validate_acms_v2_hardware_packages(root)
+            acms_v2_hardware_packages_checked = len(ACMS_V2_HARDWARE_PACKAGES)
+        except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
+            errors.append(f"ACMS-V2 hardware packages: {exc}")
+        try:
+            if acms_v2_bundle is not None:
+                v2_html_path = resolve_confined_file(root, ACMS_V2_HTML_REL, missing_ok=False)
+                assert v2_html_path is not None
+                expected_v2_html = render_acms_v2_studio_html(acms_v2_bundle, v2_html_path).encode("ascii")
+                if v2_html_path.read_bytes() != expected_v2_html:
+                    raise ConfigError(f"{ACMS_V2_HTML_REL} does not match deterministic ACMS-V2 studio output")
+                acms_v2_studio_checked = 1
+        except (ConfigError, OSError, ValueError) as exc:
+            errors.append(f"ACMS-V2 studio: {exc}")
         try:
             _validate_new_schema_envelopes(
                 root,
@@ -1921,6 +2173,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         read_bom(root / "hardware/mpg01/bom/mpg01-bom.csv")
         for spec in ACMS_HARDWARE_PACKAGES:
             read_bom(root / spec.bom_rel)
+        for spec in ACMS_V2_HARDWARE_PACKAGES:
+            read_bom(root / spec.bom_rel)
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
@@ -1987,6 +2241,9 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "ctl01TbdSizingChecked": ctl01_tbd_sizing_checked,
         "acmsHardwareAnalysesChecked": acms_hw_analyses_checked,
         "acmsHardwarePackagesChecked": acms_hardware_packages_checked,
+        "acmsV2HardwarePackagesChecked": acms_v2_hardware_packages_checked,
+        "acmsV2SuiteChecked": acms_v2_suite_checked,
+        "acmsV2StudioChecked": acms_v2_studio_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

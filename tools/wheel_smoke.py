@@ -161,6 +161,9 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation["acmsCorpusChecked"] != 0
             or validation["acmsStudiosChecked"] != 0
             or validation["acmsHardwarePackagesChecked"] != 0
+            or validation.get("acmsV2HardwarePackagesChecked") != 0
+            or validation.get("acmsV2StudioChecked") != 0
+            or validation.get("acmsV2SuiteChecked") != 1
             or validation.get("acmsHardwareAnalysesChecked") != 5
             or validation.get("ctl01TbdSizingChecked") != 4
             or validation.get("jsonFilesChecked", 0) <= 0
@@ -425,6 +428,8 @@ def check_installed_new_commands(
         ("acms-workcell", "--check"),
         ("acms-supply", "--json"),
         ("acms-supply", "--check"),
+        ("acms-v2", "--check"),
+        ("acms-v2", "--studio"),
     ):
         fail_result = _run_raw([str(oce), *source_only_args], cwd=run_dir, env=env)
         if fail_result.returncode != 2 or "ERROR:" not in fail_result.stderr or "Traceback" in fail_result.stderr:
@@ -577,6 +582,12 @@ def main(argv: list[str] | None = None) -> int:
             ("hardware/acms-carrier01/bom/acms-carrier01-bom.csv", "ACMS-CARRIER-01", 10),
             ("hardware/acms-crawler-m2/bom/acms-crawler-m2-bom.csv", "ACMS-CRAWLER-M2", 10),
             ("hardware/acms-rail-arm01/bom/acms-rail-arm01-bom.csv", "ACMS-RAIL-ARM-01", 10),
+            ("hardware/acms-v2-m-earth/bom/acms-v2-m-earth-bom.csv", "ACMS-V2-M-EARTH", 11),
+            ("hardware/acms-v2-m-press/bom/acms-v2-m-press-bom.csv", "ACMS-V2-M-PRESS", 11),
+            ("hardware/acms-v2-m-set/bom/acms-v2-m-set-bom.csv", "ACMS-V2-M-SET", 11),
+            ("hardware/acms-v2-m-serve/bom/acms-v2-m-serve-bom.csv", "ACMS-V2-M-SERVE", 11),
+            ("hardware/acms-v2-manifold-6s/bom/acms-v2-manifold-6s-bom.csv", "ACMS-V2-MANIFOLD-6S", 11),
+            ("hardware/acms-v2-spine-2700/bom/acms-v2-spine-2700-bom.csv", "ACMS-V2-SPINE-2700", 11),
         ):
             extra_bom = json.loads(
                 _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)

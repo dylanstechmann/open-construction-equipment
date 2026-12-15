@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-MANIFOLD-6S",
+  "title": "Concept design inputs for universal 6-service blind-mate manifold (ACMS-V2); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No pressure-vessel certification, potable-water listing, or electrical dielectric approval from OpenSCAD geometry.",
+    "No verified 1,000-cycle dry-break spill, <=120 N force, or +/-0.2 mm repeatability compliance prior to Rig 1 bench proof.",
+    "No manufacturing release from generic BOM categories or synthetic engineering assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2M-ENV-L001",
+      "name": "Manifold overall plate length (X)",
+      "value": 0.4,
+      "unit": "m",
+      "qualifier": "universal 6-service blind-mate plate length matching ACMS_V2_HARDWARE_PACKAGES envelope_m[0]",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Port spacing clearances, cam-clevis width, and spine bay bulkhead mounting footprint"
+    },
+    {
+      "id": "DI-V2M-ENV-W001",
+      "name": "Manifold overall plate width (Y)",
+      "value": 0.3,
+      "unit": "m",
+      "qualifier": "universal 6-service blind-mate plate height/width matching ACMS_V2_HARDWARE_PACKAGES envelope_m[1]",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Vertical gravity segregation between upper F-PWR/F-DATA and lower wet couplers plus drip tray"
+    },
+    {
+      "id": "DI-V2M-ENV-H001",
+      "name": "Manifold mated stack depth (Z)",
+      "value": 0.14,
+      "unit": "m",
+      "qualifier": "mated fixed-plus-floating stack depth including compliance mounts and rear bulkhead stubs matching envelope_m[2]",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Spine bay 600 mm depth budget, rear pipe/busbar bend radii, and cam-lever swing envelope"
+    },
+    {
+      "id": "DI-V2M-CAP-001",
+      "name": "Initial blind-mate misalignment capture range",
+      "value": 0.01,
+      "unit": "m",
+      "qualifier": "symmetric +/-10 mm radial approach capture via four tapered alignment cones and 6-DOF compliant mount",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py and ACMS-IF-011; owner review pending",
+      "verificationRequired": "Rig 1 multi-axis misalignment insertion matrix across combined X/Y/pitch/yaw offsets without cone wedging"
+    },
+    {
+      "id": "DI-V2M-REP-001",
+      "name": "Locked mating repeatability",
+      "value": 0.0002,
+      "unit": "m",
+      "qualifier": "symmetric +/-0.2 mm precision dowel concentricity after cam lock",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "CMM and laser-tracker repeatability check across 1,000 simulated M-SERVE docking cycles on Rig 1"
+    },
+    {
+      "id": "DI-V2M-FRC-001",
+      "name": "Maximum cam-lever actuation force",
+      "value": 120.0,
+      "unit": "N",
+      "qualifier": "upper tangential force ceiling at 170 mm cam lever handle (manual or M-SERVE wrist) matching ACMS-IF-012",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py and ACMS-IF-012; owner review pending",
+      "verificationRequired": "Instrumented load-cell cam-actuation sweep across new, wet, pressurized, and 1,000-cycle aged seals"
+    },
+    {
+      "id": "DI-V2M-SPL-001",
+      "name": "Maximum combined dry-break uncoupling spill volume",
+      "value": 5.0,
+      "unit": "mL",
+      "qualifier": "combined fluid loss across F-SUP, F-RET, and F-CON per uncouple cycle captured by integral drip cup",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Gravimetric spill measurement over 1,000 pressurized dry-break mate/unmate cycles on Rig 1"
+    },
+    {
+      "id": "DI-V2M-SVC-001",
+      "name": "Standardized 6-service port set (indoor F-REF dropped)",
+      "value": "F-PWR (first-make PE ground + last-make pilot), F-DATA (keyed LV bus), F-SUP (dry-break supply), F-RET (distinctly keyed dry-break return), F-CON (low-datum condensate), F-AIR (dry EPDM compression gasket); F-REF permanently omitted indoors in favor of <150 g hermetic R290/CO2 monobloc thermal blades",
+      "unit": null,
+      "qualifier": "closes ENG-C08 and replaces legacy 4-port plate and unallocated F-AIR/F-REF",
+      "status": "assumption",
+      "source": "Concept architecture synchronized with src/open_construction_equipment/acms_v2_physics.py",
+      "verificationRequired": "Geometric anti-cross-mate gauge check (DD05-KEY-001/-002) and EPA-608 <150 g hermetic thermal blade boundary audit"
+    },
+    {
+      "id": "DI-V2M-TST-001",
+      "name": "Integrated commissioning diagnostic and proof-test ports",
+      "value": "1.5x hydrostatic/pneumatic pressure tap, 500 V DC insulation test access, bleed valve, and drained drip-cup optical/capacitive leak sensor",
+      "unit": null,
+      "qualifier": "supports automated post-swap verification per ACMS-IF-013 before service restoration",
+      "status": "assumption",
+      "source": "Concept architecture aligned with ACMS-IF-013 and ACMS-IF-012",
+      "verificationRequired": "Proof-pressure tap valving, 500 V DC creepage/clearance audit, and seeded-leak shutoff latency test"
+    },
+    {
+      "id": "DI-V2M-MAT-001",
+      "name": "Plate alloy, cone surface hardening, elastomer seal chemistry, and potable-water compliance",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released material or seal qualification",
+      "verificationRequired": "6061-T6 anodize/corrosion spec, EPDM/FKM potable-water NSF-61/WRAS rating, and 1,000-cycle seal wear test"
+    },
+    {
+      "id": "DI-V2M-ELC-001",
+      "name": "F-PWR contact current rating, 48 V / 384 V creepage/clearance, and SSCB hot-swap coordination",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released electrical connector qualification",
+      "verificationRequired": "UL/IEC dielectric withstand, 500 V DC insulation resistance, temperature-rise curve, and <100 us SSCB pilot-break test"
+    },
+    {
+      "id": "DI-V2M-END-001",
+      "name": "1,000-cycle Rig 1 endurance, thermal-cycle, and seismic/vibration retention qualification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No physical prototype built or tested",
+      "verificationRequired": "Rig 1 automated 1,000-cycle mate/unmate test log, cam over-center vibration retention test, and independent review"
+    }
+  ],
+  "evidenceRecords": []
+}

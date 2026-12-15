@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.invalid/schemas/acms-v2-compiler-output.schema.json",
+  "title": "ACMS-V2 Parametric Building-to-Machine Compiler Output",
+  "description": "Strict Draft 2020-12 output schema for V0-V4 ACMS-V2 building compilation (dry-pressed interlocking blocks, funicular vaults, PT strands, 2.70 m spine, maintenance graph, and parallel build DAG).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "variantId",
+    "title",
+    "footprint_m",
+    "storeys",
+    "grossArea_m2",
+    "netArea_m2",
+    "seismicDesignCategory",
+    "seismicDetailing",
+    "nonDestructiveDryDisassemblyPreserved",
+    "structureCompilation",
+    "serviceSpineCompilation",
+    "variantSpecials",
+    "buildScheduleDag",
+    "thermodynamicsSummary"
+  ],
+  "properties": {
+    "schema": { "const": "open-construction-equipment/acms-v2-compiler/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "variantId": { "enum": ["V0", "V1", "V2", "V3", "V4"] },
+    "title": { "type": "string", "minLength": 1 },
+    "footprint_m": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "storeys": { "type": "integer", "minimum": 1 },
+    "grossArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+    "netArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+    "seismicDesignCategory": { "enum": ["A", "B", "C", "D", "E"] },
+    "seismicDetailing": {
+      "enum": ["unbonded_pt_rocking_with_replaceable_fuses", "grouted_shear_keys"]
+    },
+    "nonDestructiveDryDisassemblyPreserved": { "type": "boolean" },
+    "structureCompilation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalMacroBlocks",
+        "blockBreakdown",
+        "vaultCassetteCount",
+        "funicularVaultThrustCheck",
+        "postTensioningSchedule",
+        "placementSampleFirstCourse"
+      ],
+      "properties": {
+        "totalMacroBlocks": { "type": "integer", "minimum": 1 },
+        "blockBreakdown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standardHollow750",
+            "cornerAndLintel",
+            "mepChaseSlotted",
+            "funicularVaultVoussoirs"
+          ],
+          "properties": {
+            "standardHollow750": { "type": "integer", "minimum": 1 },
+            "cornerAndLintel": { "type": "integer", "minimum": 1 },
+            "mepChaseSlotted": { "type": "integer", "minimum": 1 },
+            "funicularVaultVoussoirs": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "vaultCassetteCount": { "type": "integer", "minimum": 1 },
+        "funicularVaultThrustCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vaultSpan_m",
+            "vaultRise_m",
+            "vaultThickness_m",
+            "soilCover_m",
+            "serviceUniformLoad_Pa",
+            "ulsUniformLoad_Pa",
+            "ulsHorizontalThrust_N_per_m",
+            "ulsSkewbackResultant_N_per_m",
+            "meanSkewbackCompressiveStress_Pa",
+            "peakArchCompressiveStress_Pa",
+            "blockCompressiveStrength_Pa",
+            "compressionSafetyFactor",
+            "asymmetricLiveEccentricity_m",
+            "middleThirdKernLimit_m",
+            "thrustWithinMiddleThirdZeroTension",
+            "meetsCompressionSF4p0"
+          ],
+          "properties": {
+            "vaultSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+            "vaultRise_m": { "type": "number", "exclusiveMinimum": 0 },
+            "vaultThickness_m": { "type": "number", "exclusiveMinimum": 0 },
+            "soilCover_m": { "type": "number", "minimum": 0 },
+            "serviceUniformLoad_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "ulsUniformLoad_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "ulsHorizontalThrust_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+            "ulsSkewbackResultant_N_per_m": { "type": "number", "exclusiveMinimum": 0 },
+            "meanSkewbackCompressiveStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "peakArchCompressiveStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "blockCompressiveStrength_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "compressionSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "asymmetricLiveEccentricity_m": { "type": "number", "minimum": 0 },
+            "middleThirdKernLimit_m": { "type": "number", "exclusiveMinimum": 0 },
+            "thrustWithinMiddleThirdZeroTension": { "type": "boolean" },
+            "meetsCompressionSF4p0": { "type": "boolean" }
+          }
+        },
+        "postTensioningSchedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strandSpec",
+            "totalStrandMass_t",
+            "totalStrandLength_m",
+            "verticalTendonCount",
+            "workingJackForcePerTendon_N",
+            "anchorPlateBearingStress_Pa",
+            "within20MPaBlockBearing",
+            "replaceableSeismicShearFusesTotal"
+          ],
+          "properties": {
+            "strandSpec": { "type": "string", "minLength": 1 },
+            "totalStrandMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "totalStrandLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "verticalTendonCount": { "type": "integer", "minimum": 1 },
+            "workingJackForcePerTendon_N": { "type": "number", "exclusiveMinimum": 0 },
+            "anchorPlateBearingStress_Pa": { "type": "number", "exclusiveMinimum": 0 },
+            "within20MPaBlockBearing": { "type": "boolean" },
+            "replaceableSeismicShearFusesTotal": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "placementSampleFirstCourse": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["blockIndex", "blockType", "x_m", "y_m", "z_m", "yaw_deg", "mass_kg"],
+            "properties": {
+              "blockIndex": { "type": "integer", "minimum": 0 },
+              "blockType": { "type": "string", "minLength": 1 },
+              "x_m": { "type": "number" },
+              "y_m": { "type": "number" },
+              "z_m": { "type": "number" },
+              "yaw_deg": { "type": "number" },
+              "mass_kg": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "serviceSpineCompilation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spineClearHeight_m",
+        "spineClearAisleWidth_m",
+        "spineLength_m",
+        "exteriorWallRecess_m",
+        "bayCount",
+        "universal6ServiceManifoldCount",
+        "bays",
+        "geometricClashCount",
+        "zeroClashVerified",
+        "stage5MaintenanceReachabilityGraph"
+      ],
+      "properties": {
+        "spineClearHeight_m": { "const": 2.7 },
+        "spineClearAisleWidth_m": { "const": 1.5 },
+        "spineLength_m": { "type": "number", "exclusiveMinimum": 0 },
+        "exteriorWallRecess_m": { "const": 0.0 },
+        "bayCount": { "type": "integer", "minimum": 1 },
+        "universal6ServiceManifoldCount": { "type": "integer", "minimum": 1 },
+        "bays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bayId",
+              "moduleCode",
+              "moduleName",
+              "xAlongSpine_m",
+              "mass_kg",
+              "height_m",
+              "sacClass",
+              "usesUniversal6ServiceManifold",
+              "indoorRefrigerantDropped",
+              "electricalBus",
+              "overheadClearance_m",
+              "sideApproachAisleMargin_m",
+              "mServeZeroClash"
+            ],
+            "properties": {
+              "bayId": { "type": "string", "minLength": 1 },
+              "moduleCode": { "type": "string", "minLength": 1 },
+              "moduleName": { "type": "string", "minLength": 1 },
+              "xAlongSpine_m": { "type": "number", "minimum": 0 },
+              "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "height_m": { "type": "number", "exclusiveMinimum": 0 },
+              "sacClass": { "type": "string", "minLength": 1 },
+              "usesUniversal6ServiceManifold": { "type": "boolean" },
+              "indoorRefrigerantDropped": { "type": "boolean" },
+              "electricalBus": { "type": "string", "minLength": 1 },
+              "overheadClearance_m": { "type": "number", "minimum": 0 },
+              "sideApproachAisleMargin_m": { "type": "number", "minimum": 0 },
+              "mServeZeroClash": { "type": "boolean" }
+            }
+          }
+        },
+        "geometricClashCount": { "type": "integer", "minimum": 0 },
+        "zeroClashVerified": { "type": "boolean" },
+        "stage5MaintenanceReachabilityGraph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dockNode",
+            "reachableBayCount",
+            "allBaysMachineReachableWithoutWallDemolition",
+            "edges"
+          ],
+          "properties": {
+            "dockNode": { "type": "string", "minLength": 1 },
+            "reachableBayCount": { "type": "integer", "minimum": 1 },
+            "allBaysMachineReachableWithoutWallDemolition": { "type": "boolean" },
+            "edges": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fromNode",
+                  "toBayId",
+                  "routeLength_m",
+                  "minCorridorWidth_m",
+                  "requiresWallDemolition",
+                  "requiresHumanTrade"
+                ],
+                "properties": {
+                  "fromNode": { "type": "string", "minLength": 1 },
+                  "toBayId": { "type": "string", "minLength": 1 },
+                  "routeLength_m": { "type": "number", "minimum": 0 },
+                  "minCorridorWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "requiresWallDemolition": { "type": "boolean" },
+                  "requiresHumanTrade": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "variantSpecials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bunkerHydrostaticAndWaterproofing", "apartmentCoreClimbing"],
+      "properties": {
+        "bunkerHydrostaticAndWaterproofing": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hydrostaticHeadAboveBaseSlab_m",
+                "upliftForce_N",
+                "earthCoverCounterweight_N",
+                "helicalAnchorCount",
+                "helicalAnchorCapacityTotal_N",
+                "upliftSafetyFactorAnchorsOnly",
+                "upliftSafetyFactorWithCover",
+                "dualHdpeSeamLength_m",
+                "outerDrainageGalleryWidth_m",
+                "inspectableFromOuterGalleryWithoutExcavation",
+                "nonHabitableGatesStatus"
+              ],
+              "properties": {
+                "hydrostaticHeadAboveBaseSlab_m": { "type": "number", "exclusiveMinimum": 0 },
+                "upliftForce_N": { "type": "number", "exclusiveMinimum": 0 },
+                "earthCoverCounterweight_N": { "type": "number", "exclusiveMinimum": 0 },
+                "helicalAnchorCount": { "type": "integer", "minimum": 1 },
+                "helicalAnchorCapacityTotal_N": { "type": "number", "exclusiveMinimum": 0 },
+                "upliftSafetyFactorAnchorsOnly": { "type": "number", "exclusiveMinimum": 0 },
+                "upliftSafetyFactorWithCover": { "type": "number", "exclusiveMinimum": 0 },
+                "dualHdpeSeamLength_m": { "type": "number", "exclusiveMinimum": 0 },
+                "outerDrainageGalleryWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                "inspectableFromOuterGalleryWithoutExcavation": { "type": "boolean" },
+                "nonHabitableGatesStatus": { "type": "string", "minLength": 1 }
+              }
+            }
+          ]
+        },
+        "apartmentCoreClimbing": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "storeys",
+                "totalBuildingHeight_m",
+                "mSetMastClimbSteps",
+                "coreFootprint_m",
+                "pressurizedTwoStairCoreIncluded",
+                "freightCartridgeLiftMassCap_kg"
+              ],
+              "properties": {
+                "storeys": { "type": "integer", "minimum": 2 },
+                "totalBuildingHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+                "mSetMastClimbSteps": { "type": "integer", "minimum": 1 },
+                "coreFootprint_m": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": { "type": "number", "exclusiveMinimum": 0 }
+                },
+                "pressurizedTwoStairCoreIncluded": { "type": "boolean" },
+                "freightCartridgeLiftMassCap_kg": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "buildScheduleDag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variantId",
+        "taskCount",
+        "criticalPathMakespan_h",
+        "criticalPathMakespan_days",
+        "zoneConflictCount",
+        "machineConflictCount",
+        "collisionFreeScheduleVerified",
+        "tasks"
+      ],
+      "properties": {
+        "variantId": { "enum": ["V0", "V1", "V2", "V3", "V4"] },
+        "taskCount": { "type": "integer", "minimum": 1 },
+        "criticalPathMakespan_h": { "type": "number", "exclusiveMinimum": 0 },
+        "criticalPathMakespan_days": { "type": "number", "exclusiveMinimum": 0 },
+        "zoneConflictCount": { "type": "integer", "minimum": 0 },
+        "machineConflictCount": { "type": "integer", "minimum": 0 },
+        "collisionFreeScheduleVerified": { "type": "boolean" },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "machine",
+              "zone",
+              "duration_h",
+              "dependsOn",
+              "start_h",
+              "finish_h"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "machine": { "type": "string", "minLength": 1 },
+              "zone": { "type": "string", "minLength": 1 },
+              "duration_h": { "type": "number", "exclusiveMinimum": 0 },
+              "dependsOn": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "start_h": { "type": "number", "minimum": 0 },
+              "finish_h": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "thermodynamicsSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalEnergy_MWh",
+        "energyReductionFactorVsDd03",
+        "solarEnergyFloorLow_USD",
+        "solarEnergyFloorHigh_USD",
+        "inboundTrucks_20tGate",
+        "truckReductionFactor"
+      ],
+      "properties": {
+        "totalEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+        "energyReductionFactorVsDd03": { "type": "number", "exclusiveMinimum": 0 },
+        "solarEnergyFloorLow_USD": { "type": "number", "exclusiveMinimum": 0 },
+        "solarEnergyFloorHigh_USD": { "type": "number", "exclusiveMinimum": 0 },
+        "inboundTrucks_20tGate": { "type": "integer", "minimum": 1 },
+        "truckReductionFactor": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

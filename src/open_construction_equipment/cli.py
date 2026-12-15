@@ -13,6 +13,7 @@ from typing import Any, Sequence
 
 from .acms_io import (
     atomic_write_bytes as _acms_atomic_write_bytes,
+    check_anchored_parent_symlinks,
     html_mismatch_detail,
     validate_html_out_path,
 )
@@ -1055,6 +1056,70 @@ def build_parser() -> argparse.ArgumentParser:
     acms_hw.add_argument(
         "--json", action="store_true",
         help="emit canonical deterministic JSON result to stdout",
+    )
+    acms_v2 = subcommands.add_parser(
+        "acms-v2",
+        help="run ACMS-V2 4-platform physics, V0-V4 compiler, 6-DOF compliant dynamics, or offline studio (simulation only)",
+    )
+    acms_v2.add_argument(
+        "--physics", action="store_true",
+        help="run 4 Super-Machine SI physics, energy/active-MEP teardown & 11-contradiction closure suite",
+    )
+    acms_v2.add_argument(
+        "--compile",
+        choices=("V0", "V1", "V2", "V3", "V4"),
+        default=None,
+        help="compile a parametric building variant into blocks, funicular vault check, PT strands, spine & build DAG",
+    )
+    acms_v2.add_argument(
+        "--seismic-category",
+        choices=("A", "B", "C", "D", "E"),
+        default="D",
+        help="seismic design category for --compile (default: D)",
+    )
+    acms_v2.add_argument(
+        "--seismic-detailing",
+        choices=("unbonded_pt_rocking_with_replaceable_fuses", "grouted_shear_keys"),
+        default="unbonded_pt_rocking_with_replaceable_fuses",
+        help="seismic dry-stack detailing mode for --compile",
+    )
+    acms_v2.add_argument(
+        "--mjcf-out",
+        type=Path,
+        default=None,
+        help="optional path to write pure-stdlib MJCF XML interchange alongside --compile",
+    )
+    acms_v2.add_argument(
+        "--simulate", action="store_true",
+        help="run pure-stdlib 6-DOF compliant blind-mate, truss active-Z, holonomic & 3-brake dynamics suite",
+    )
+    acms_v2.add_argument(
+        "--all", action="store_true",
+        help="run complete ACMS-V2 suite (physics + all V0-V4 compiled variants + dynamics)",
+    )
+    acms_v2.add_argument(
+        "--studio", action="store_true",
+        help="render offline zero-CDN interactive studio docs/acms-v2-machines.html (or --out PATH)",
+    )
+    acms_v2.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/acms-v2-machines.html matches deterministic generator bytes (source checkout required)",
+    )
+    acms_v2.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root for --studio / --check",
+    )
+    acms_v2.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit HTML output path for --studio",
+    )
+    acms_v2.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="output directory for result.json (default: builds/acms-v2)",
+    )
+    acms_v2.add_argument(
+        "--json", action="store_true",
+        help="emit canonical deterministic JSON output to stdout",
     )
     return parser
 
@@ -2572,6 +2637,104 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if out_path is not None:
                         print(f"Wrote: {out_path}")
                     print(f"CONCEPT ONLY ({verdict}) - zero external CDNs, zero physical validation.")
+            return 0
+        if args.command == "acms-v2":
+            from .acms_v2_compiler import acms_v2_compiler_json, compile_acms_v2_building, export_acms_v2_mjcf
+            from .acms_v2_dynamics import acms_v2_dynamics_json, run_acms_v2_dynamics_suite
+            from .acms_v2_physics import acms_v2_physics_json, run_acms_v2_physics_suite
+            from .acms_v2_studio import (
+                ACMS_V2_HTML_REL,
+                build_acms_v2_suite_bundle,
+                render_acms_v2_studio_html,
+                serialize_acms_v2_bundle_json,
+            )
+            from .resources import is_source_repository
+
+            mode_count = sum(
+                1 for flag in (args.physics, args.compile is not None, args.simulate, args.all, args.studio, args.check) if flag
+            )
+            if args.mjcf_out is not None and args.compile is None:
+                raise ConfigError("--mjcf-out requires --compile <V0..V4>")
+            if args.check and args.out is not None:
+                raise ConfigError("--check and --out cannot be combined")
+            if args.out is not None and not args.studio:
+                raise ConfigError("--out is only valid with --studio")
+            if args.root is not None and args.out is not None:
+                raise ConfigError("--root cannot be combined with --out")
+            if args.root is not None and not (args.studio or args.check):
+                raise ConfigError("--root is only valid with --studio or --check")
+            if args.studio or args.check:
+                if args.physics or args.compile is not None or args.simulate or args.all or args.output_dir is not None:
+                    raise ConfigError(
+                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, or --output-dir"
+                    )
+                if args.root is not None:
+                    raw_root = args.root if args.root.is_absolute() else Path.cwd() / args.root
+                    check_anchored_parent_symlinks(raw_root)
+                    if not raw_root.is_dir():
+                        raise ConfigError(f"--root is not a directory: {raw_root}")
+                    target_root = raw_root
+                else:
+                    target_root = data_root
+                if args.check or args.out is None:
+                    if not is_source_repository(target_root):
+                        raise ConfigError(f"source checkout required for docs/acms-v2-machines.html ({target_root})")
+                rc, bundle, out_path = _run_acms_studio_html_cli(
+                    target_root=target_root,
+                    default_rel=ACMS_V2_HTML_REL,
+                    out_arg=args.out,
+                    check_mode=args.check,
+                    json_mode=args.json,
+                    label="acms-v2-machines",
+                    build_bundle=build_acms_v2_suite_bundle,
+                    render_html=render_acms_v2_studio_html,
+                    serialize_json=serialize_acms_v2_bundle_json,
+                )
+                if rc != 0:
+                    return rc
+                if not args.json and bundle is not None:
+                    phys = bundle["physics"]
+                    if args.check:
+                        print(f"Verified committed ACMS-V2 studio: {ACMS_V2_HTML_REL}")
+                    else:
+                        print(
+                            f"ACMS-V2 Machine-First Studio: {phys['closedContradictionCount']}/{phys['totalContradictionCount']} "
+                            f"contradictions closed, {bundle['dynamics']['passedCount']}/{bundle['dynamics']['totalCount']} dynamics passed"
+                        )
+                        if out_path is not None:
+                            print(f"Wrote: {out_path}")
+                    print("CONCEPT ONLY (AGENT_AUTHORED_UNREVIEWED / NOT_ASSESSED) - zero physical validation.")
+                return 0
+            if mode_count > 1:
+                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all")
+
+            out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/acms-v2"
+            if args.physics:
+                doc = run_acms_v2_physics_suite()
+                payload = acms_v2_physics_json(doc)
+            elif args.compile is not None:
+                doc = compile_acms_v2_building(
+                    args.compile,
+                    seismic_design_category=args.seismic_category,
+                    seismic_detailing=args.seismic_detailing,
+                )
+                payload = acms_v2_compiler_json(doc)
+                if args.mjcf_out is not None:
+                    mjcf_path = args.mjcf_out if args.mjcf_out.is_absolute() else Path.cwd() / args.mjcf_out
+                    _atomic_write_text(mjcf_path, export_acms_v2_mjcf(doc), encoding="ascii")
+            elif args.simulate:
+                doc = run_acms_v2_dynamics_suite()
+                payload = acms_v2_dynamics_json(doc)
+            else:
+                doc = build_acms_v2_suite_bundle()
+                payload = serialize_acms_v2_bundle_json(doc)
+
+            result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                print(f"ACMS-V2 ({doc['schema']} | {doc['acceptanceStatus']} / {doc['reviewStatus']}): wrote {result_path}")
+                print("CONCEPT ONLY — pure-stdlib SI simulation; no physical validation performed.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

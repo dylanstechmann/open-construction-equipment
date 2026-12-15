@@ -2551,6 +2551,8 @@
             "withinTractionMotorPower",
             "downhillNetDeceleration_mps2",
             "downhillStoppingDistance_m",
+            "t4UsableClearance_m",
+            "meetsT4Clearance",
             "estimatedCyclesPerCharge"
           ],
           "properties": {
@@ -2571,6 +2573,12 @@
                 "number",
                 "null"
               ]
+            },
+            "t4UsableClearance_m": {
+              "const": 1.2
+            },
+            "meetsT4Clearance": {
+              "type": "boolean"
             },
             "estimatedCyclesPerCharge": {
               "type": "number"

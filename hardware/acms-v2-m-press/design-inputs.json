@@ -1,0 +1,153 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-M-PRESS",
+  "title": "Concept design inputs for ACMS-V2-M-PRESS containerized dual-cavity 20 MPa dry-compaction block press; never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-14",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No press-frame capacity, tie-rod fatigue life, or ISO container CSC certification from OpenSCAD geometry.",
+    "No certified masonry block compressive strength (15-20 MPa), +/-0.3 mm dimensional repeatability, or ISO 16092 safety level from analytical screening.",
+    "No manufacturing release from generic BOM categories or synthetic cost assumptions.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2P-ENV-L001",
+      "name": "Containerized press overall length (X)",
+      "value": 6.06,
+      "unit": "m",
+      "qualifier": "ISO 1CC 20-ft High-Cube container length envelope for road/rail/crane mobilization",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-PRESS physics suite; owner review pending",
+      "verificationRequired": "ISO 1496 corner-casting load paths, internal maintenance clearance, and outfeed conveyor reach"
+    },
+    {
+      "id": "DI-V2P-ENV-W001",
+      "name": "Containerized press overall width (Y)",
+      "value": 2.44,
+      "unit": "m",
+      "qualifier": "ISO 1CC 20-ft container width envelope",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-PRESS physics suite; owner review pending",
+      "verificationRequired": "Press tie-rod clearance, side-access safety doors, HPU cooling airflow, and pad bearing pressure"
+    },
+    {
+      "id": "DI-V2P-ENV-H001",
+      "name": "Containerized press overall height (Z)",
+      "value": 2.89,
+      "unit": "m",
+      "qualifier": "ISO 1CC High-Cube container height envelope accommodating twin 3.4125 MN compaction cylinders and lower ejector",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-V2 M-PRESS physics suite; owner review pending",
+      "verificationRequired": "Crown beam depth, cylinder stroke stack-up, hopper top loading clearance, and overhead gantry clearance"
+    },
+    {
+      "id": "DI-V2P-BLK-001",
+      "name": "Pressed interlocking hollow-core macro-block mass",
+      "value": 150.15,
+      "unit": "kg",
+      "qualifier": "750 x 350 x 400 mm nominal block with 35% vertical void fraction (0.06825 m^3 solid) at 2200 kg/m^3 pressed density",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2P-001A; owner review pending",
+      "verificationRequired": "Rig 2 single-cavity coupon pressing across local soil mineralogies, green handling strength, and 28-day compressive strength >=15-20 MPa"
+    },
+    {
+      "id": "DI-V2P-PRS-001",
+      "name": "Target die compaction pressure",
+      "value": 20.0,
+      "unit": "MPa",
+      "qualifier": "yields 3.4125 MN peak force per cavity across 0.170625 m^2 net face area (6.825 MN dual-cavity frame reaction)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2P-001A; owner review pending",
+      "verificationRequired": "Compaction-vs-void-ratio lab curves, moisture sensitivity window, die-wall friction losses, and spring-back measurements"
+    },
+    {
+      "id": "DI-V2P-ENG-001",
+      "name": "Specific hydraulic compaction energy",
+      "value": 0.5051,
+      "unit": "kWh/t",
+      "qualifier": "triangular loose-fill ramp over 0.12 m stroke at 0.75 overall electro-hydraulic efficiency (273.0 kJ / block, ~0.51 kWh/t)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2P-001A; owner review pending",
+      "verificationRequired": "Measured compaction force-displacement integral, accumulator charge/discharge losses, and auxiliary mixer/conveyor electrical rollup"
+    },
+    {
+      "id": "DI-V2P-THR-001",
+      "name": "Dual-cavity block production rate",
+      "value": 240.0,
+      "unit": "blocks/h",
+      "qualifier": "2 cavities on 30.0 s full cycle = 36.04 t/h throughput pressing a 420 t V2 mansion (2,798 blocks) in 11.66 h",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2P-001A; owner review pending",
+      "verificationRequired": "Sustained cycle-time timing (fill, dwell, decompress, eject, shuttle), hydraulic oil thermal balance, and die wear rate over 2,800+ cycles"
+    },
+    {
+      "id": "DI-V2P-TOL-001",
+      "name": "Precision hardened die dimensional tolerance target",
+      "value": 0.3,
+      "unit": "mm",
+      "qualifier": "+/-0.3 mm dry-stack flatness and height repeatability verified inline by laser arch before M-SET pickup",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2P-001A and Rig 2 proof requirement; owner review pending",
+      "verificationRequired": "AR400/tool-steel liner wear schedule, platen parallelism under eccentric fill, and Rig 2 50-block metrology audit"
+    },
+    {
+      "id": "DI-V2P-WET-001",
+      "name": "Wet mortar hose delivery drop, washout sludge, and lift cure hold",
+      "value": 0.0,
+      "unit": "MPa",
+      "qualifier": "0.0 MPa wet mortar hose drop, 0.0 m^3 alkaline washout sludge, and 0.0 h lift cure hold (eliminating ACMS-BATCHER-01 exceedances and SUP-C01..03)",
+      "status": "assumption",
+      "source": "Concept engineering architecture synchronized with ACMS-V2 physics suite",
+      "verificationRequired": "Dry-damp moisture dust-control audit, green-strength handling verification, and zero liquid runoff confirmation"
+    },
+    {
+      "id": "DI-V2P-ACT-001",
+      "name": "Closed-loop 4-column press and dry-compaction topology",
+      "value": "4-column pre-stressed tie-rod H-frame reacting twin 3.4125 MN compaction cylinders, lower hydraulic ejector, ~7% LC3 dry-damp blender, and 1.55 m outfeed conveyor",
+      "unit": null,
+      "qualifier": "isolates 6.825 MN peak compaction force inside forged tie-rods rather than container walls; replaces ACMS-BATCHER-01 and wet mortar pump",
+      "status": "assumption",
+      "source": "Concept engineering architecture synchronized with ACMS-V2 platform solver",
+      "verificationRequired": "Tie-rod preload/fatigue S-N design, accumulator relief/isolation, die-box quick-change tooling, and conveyor load rating"
+    },
+    {
+      "id": "DI-V2P-STR-001",
+      "name": "Tie-rod steel grade, crown/bolster FEA, die-wall hoop stress, and ISO container lifting certification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural or press-frame calculation",
+      "verificationRequired": "10^6-cycle tie-rod fatigue FEA, thread root stress, crown/bolster deflection under 6.825 MN, ISO 1496 lifting rating, and signed PE review"
+    },
+    {
+      "id": "DI-V2P-HYD-001",
+      "name": "High-pressure compaction HPU circuit, ASME nitrogen accumulator sizing, and decompression ramp",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released high-pressure hydraulic or pressure-vessel calculation",
+      "verificationRequired": "ASME Section VIII accumulator compliance, controlled decompression shock mitigation, 4:1 hose/tube burst proof, and ISO 4406 cleanliness"
+    },
+    {
+      "id": "DI-V2P-SAF-001",
+      "name": "ISO 16092 hydraulic-press safeguarding, mechanical ram safety prop, and PLr d validation",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released functional safety or press safeguarding assessment",
+      "verificationRequired": "ISO 13849-1 PLr d / ISO 16092-3 safety audit, redundant dump-to-tank valve monitoring, mechanical ram prop proof rating, and silica dust monitoring"
+    }
+  ],
+  "evidenceRecords": []
+}

@@ -90,11 +90,17 @@ def static_openscad_check() -> str:
         + sorted((ROOT / "hardware/acms-carrier01/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-crawler-m2/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-rail-arm01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-m-earth/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-m-press/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-m-set/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-m-serve/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-manifold-6s/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-spine-2700/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 18:
-        raise RuntimeError(f"expected 18 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 30:
+        raise RuntimeError(f"expected 30 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -222,7 +228,7 @@ def validate_generated_cad_sources(scene, output_dir: Path | None = None) -> Non
 
 
 def main() -> int:
-    require(run([sys.executable, "-m", "compileall", "-q", "src", "tests", "tools", "firmware/ctl01"]), "Python compile")
+    require(run([sys.executable, "-m", "compileall", "-q", "src", "tests", "tools", "firmware/ctl01", "firmware/acms_v2"]), "Python compile")
     run_python_tests()
     cli_base = [sys.executable, "-m", "open_construction_equipment"]
     dual_artifact_specs = {
@@ -304,6 +310,9 @@ def main() -> int:
         "analysis-hyd002": ([*cli_base, "analyze", "--case", "hyd002", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-thm001": ([*cli_base, "analyze", "--case", "thm001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-hardware": ([*cli_base, "acms-hardware", "--machine", "all", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-all": ([*cli_base, "acms-v2", "--all", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-compile-v2": ([*cli_base, "acms-v2", "--compile", "V2", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-compile-v3": ([*cli_base, "acms-v2", "--compile", "V3", "--output-dir", "{output}", "--json"], ("result.json",)),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -324,6 +333,7 @@ def main() -> int:
         acms_eng_future = executor.submit(run_json_twice, [*cli_base, "acms-engineering", "--check", "--json"], "acms-engineering")
         acms_work_future = executor.submit(run_json_twice, [*cli_base, "acms-workcell", "--check", "--json"], "acms-workcell")
         acms_supply_future = executor.submit(run_json_twice, [*cli_base, "acms-supply", "--check", "--json"], "acms-supply")
+        acms_v2_studio_future = executor.submit(run_json_twice, [*cli_base, "acms-v2", "--check", "--json"], "acms-v2-studio")
         dual_futures = {
             label: executor.submit(run_twice_and_compare, command, artifacts, label)
             for label, (command, artifacts) in dual_artifact_specs.items()
@@ -337,6 +347,7 @@ def main() -> int:
         acms_eng_stdout = acms_eng_future.result()
         acms_work_stdout = acms_work_future.result()
         acms_supply_stdout = acms_supply_future.result()
+        acms_v2_studio_stdout = acms_v2_studio_future.result()
         dual_results = {label: future.result() for label, future in dual_futures.items()}
     validation_doc = json.loads(validation)
     print(json.dumps(validation_doc, indent=2, sort_keys=True))
@@ -346,8 +357,11 @@ def main() -> int:
             or validation_doc.get("acmsStudiosChecked") != 3
             or validation_doc.get("ctl01TbdSizingChecked") != 4
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
-            or validation_doc.get("acmsHardwarePackagesChecked") != 5):
-        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, or Tier A ACMS hardware packages")
+            or validation_doc.get("acmsHardwarePackagesChecked") != 5
+            or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
+            or validation_doc.get("acmsV2SuiteChecked") != 1
+            or validation_doc.get("acmsV2StudioChecked") != 1):
+        raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, Tier A ACMS hardware packages, or ACMS-V2 suite/packages/studio")
     acms_check_doc = json.loads(acms_check_stdout)
     if not acms_check_doc.get("ok") or acms_check_doc.get("gates_signed") != 0:
         raise RuntimeError(f"acms-check failed or unexpected signed gate count: {acms_check_doc}")
@@ -401,6 +415,7 @@ def main() -> int:
         ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html", 5),
         ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html", 3),
         ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html", 0),
+        ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 3),
     )
     node_exe = shutil.which("node")
     dom_harness_js = r"""
@@ -708,12 +723,12 @@ process.stdout.write(JSON.stringify({
                     raise RuntimeError("docs/acms-workcell.html DOM audit found empty #source-paths")
     if node_exe is not None:
         _log(
-            "Verified all 4 HTML pages (pure ASCII, zero ../, zero external URLs/host paths, "
+            "Verified all 5 HTML pages (pure ASCII, zero ../, zero external URLs/host paths, "
             "@media print, <noscript>, SHA-256 CSP, node --check & DOM/SVG audit)"
         )
     else:
         _log(
-            "Verified all 4 HTML pages statically (pure ASCII, zero ../, zero external URLs/host paths, "
+            "Verified all 5 HTML pages statically (pure ASCII, zero ../, zero external URLs/host paths, "
             "@media print, <noscript>, SHA-256 CSP); NOTE: node not found on PATH so JS syntax & DOM/SVG audits did not run"
         )
     demo_payloads = dual_results["demo"]
@@ -1275,11 +1290,24 @@ process.stdout.write(JSON.stringify({
             or hw_suite["acceptanceStatus"] != "NOT_ASSESSED"
             or hw_suite["reviewStatus"] != "UNREVIEWED"
             or hw_suite["physicalValidationPerformed"] is not False
+            or "DI-APR-DEFLECTION-EXCEEDED" not in hw_suite["machines"]["printer01"]["surfacedContradictions"]
+            or "DI-ABT-BINGHAM-HOSE-EXCEEDED" not in hw_suite["machines"]["batcher01"]["surfacedContradictions"]
+            or "ENG-C02" not in hw_suite["machines"]["carrier01"]["surfacedContradictions"]
+            or hw_suite["machines"]["carrier01"]["results"]["mobilityAndEnergy"]["meetsT4Clearance"] is not False
             or "ENG-C03" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
             or "ENG-C07" not in hw_suite["machines"]["crawler-m2"]["surfacedContradictions"]
             or "ENG-C04" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]
             or "ACC-014" not in hw_suite["machines"]["rail-arm01"]["surfacedContradictions"]):
         raise RuntimeError("acms-hardware suite epistemic, ASCII, or contradiction invariants failed")
+    v2_all_doc = json.loads(dual_results["acms-v2-all"][0].decode("ascii"))
+    v2_studio_doc = json.loads(acms_v2_studio_stdout)
+    if (v2_all_doc != v2_studio_doc
+            or v2_all_doc.get("schema") != "open-construction-equipment/acms-v2-suite/1"
+            or v2_all_doc.get("physicalValidationPerformed") is not False
+            or not v2_all_doc["physics"]["all11ContradictionsClosedInV2"]
+            or not v2_all_doc["dynamics"]["allScenariosPassed"]
+            or len(v2_all_doc["hardwarePackages"]) != 6):
+        raise RuntimeError("acms-v2 suite or studio invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"
@@ -1309,6 +1337,7 @@ process.stdout.write(JSON.stringify({
     _log("Deterministic catalog, catalog --kit, AN-MPG-001A (+ alias), and 15-artifact showroom/CAM export: byte-identical & verified")
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
+    require(run([sys.executable, "firmware/acms_v2/run_host_tests.py"]), "ACMS-V2 firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"], timeout=240), "offline wheel smoke")
     print(static_openscad_check())
     print("ALL CHECKS PASSED — SIMULATION ONLY; no physical validation performed.")

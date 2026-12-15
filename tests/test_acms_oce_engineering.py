@@ -2477,8 +2477,10 @@ console.log('NODE_DOM_HARNESS_OK');
         self.assertIn("container-type: normal;", html)
         self.assertIn("window.addEventListener('pagehide', stopTimer)", html)
         self.assertIn("6 of those rows", html)
-        self.assertIn("Screen budget exceeded (R0)", html)
-        self.assertIn("No gallery clash (R0 unreviewed)", html)
+        self.assertIn("DI-APR-DEFLECTION-EXCEEDED", html)
+        self.assertIn("DI-ABT-BINGHAM-HOSE-EXCEEDED", html)
+        self.assertIn("ENG-C02", html)
+        self.assertNotIn("No gallery clash (R0 unreviewed)", html)
         self.assertNotIn("pill-ok\">None surfaced", html)
 
     def test_standalone_module_main_check_json_drift_emits_empty_stdout(self) -> None:

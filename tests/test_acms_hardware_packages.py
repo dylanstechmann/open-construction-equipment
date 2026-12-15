@@ -199,10 +199,17 @@ class AcmsHardwarePackagesTests(unittest.TestCase):
             an_doc_text = (ROOT / spec.analysis_doc_rel).read_text(encoding="utf-8")
             self.assertIn(doc["results"]["headlineMetric"], an_doc_text, spec.analysis_doc_rel)
 
-        # Verify budget exceedance flags match reality
+        # Verify budget exceedance flags and surfaced contradictions match physics reality
         self.assertTrue(has_screen_budget_exceedance(results["printer01"]))
+        self.assertEqual(results["printer01"]["surfacedContradictions"], ["DI-APR-DEFLECTION-EXCEEDED"])
         self.assertTrue(has_screen_budget_exceedance(results["batcher01"]))
-        self.assertFalse(has_screen_budget_exceedance(results["carrier01"]))
+        self.assertEqual(
+            results["batcher01"]["surfacedContradictions"],
+            ["DI-ABT-POWER-EXCEEDED", "DI-ABT-BINGHAM-HOSE-EXCEEDED"],
+        )
+        self.assertTrue(has_screen_budget_exceedance(results["carrier01"]))
+        self.assertFalse(results["carrier01"]["results"]["mobilityAndEnergy"]["meetsT4Clearance"])
+        self.assertEqual(results["carrier01"]["surfacedContradictions"], ["ENG-C02"])
         self.assertTrue(has_screen_budget_exceedance(results["crawler-m2"]))
         self.assertTrue(has_screen_budget_exceedance(results["rail-arm01"]))
 

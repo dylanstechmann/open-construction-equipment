@@ -72,6 +72,12 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/hardware/acms-carrier01/bom",
             "share/open-construction-equipment/hardware/acms-crawler-m2/bom",
             "share/open-construction-equipment/hardware/acms-rail-arm01/bom",
+            "share/open-construction-equipment/hardware/acms-v2-m-earth/bom",
+            "share/open-construction-equipment/hardware/acms-v2-m-press/bom",
+            "share/open-construction-equipment/hardware/acms-v2-m-set/bom",
+            "share/open-construction-equipment/hardware/acms-v2-m-serve/bom",
+            "share/open-construction-equipment/hardware/acms-v2-manifold-6s/bom",
+            "share/open-construction-equipment/hardware/acms-v2-spine-2700/bom",
             "share/open-construction-equipment/hardware/catalog",
         )
         self.assertEqual(set(data_files), set(expected_sections))
@@ -176,12 +182,22 @@ class PackagingTests(unittest.TestCase):
                     ["analyze", "--case", "hyd002", "--json"],
                     ["analyze", "--case", "thm001", "--json"],
                     ["acms-hardware", "--machine", "all", "--json"],
+                    ["acms-v2", "--physics", "--json"],
+                    ["acms-v2", "--compile", "V2", "--json"],
+                    ["acms-v2", "--simulate", "--json"],
+                    ["acms-v2", "--all", "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/mpg01/bom/mpg01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-printer01/bom/acms-printer01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-batcher01/bom/acms-batcher01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-carrier01/bom/acms-carrier01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-crawler-m2/bom/acms-crawler-m2-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-rail-arm01/bom/acms-rail-arm01-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-m-earth/bom/acms-v2-m-earth-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-m-press/bom/acms-v2-m-press-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-m-set/bom/acms-v2-m-set-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-m-serve/bom/acms-v2-m-serve-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-manifold-6s/bom/acms-v2-manifold-6s-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-spine-2700/bom/acms-v2-spine-2700-bom.csv"), "--json"],
                     ["bunker", "--json"],
                     ["bunker", "--multilevel", "--json"],
                     ["bunker", "--gate-evidence-ledger", "--json"],
@@ -245,6 +261,12 @@ class PackagingTests(unittest.TestCase):
                                     "acms-carrier01-bom.csv": "ACMS-CARRIER-01",
                                     "acms-crawler-m2-bom.csv": "ACMS-CRAWLER-M2",
                                     "acms-rail-arm01-bom.csv": "ACMS-RAIL-ARM-01",
+                                    "acms-v2-m-earth-bom.csv": "ACMS-V2-M-EARTH",
+                                    "acms-v2-m-press-bom.csv": "ACMS-V2-M-PRESS",
+                                    "acms-v2-m-set-bom.csv": "ACMS-V2-M-SET",
+                                    "acms-v2-m-serve-bom.csv": "ACMS-V2-M-SERVE",
+                                    "acms-v2-manifold-6s-bom.csv": "ACMS-V2-MANIFOLD-6S",
+                                    "acms-v2-spine-2700-bom.csv": "ACMS-V2-SPINE-2700",
                                 }[bom_name]
                                 self.assertEqual(payload["platform"], expected_plat)
                 for source_only_args in (
@@ -261,6 +283,8 @@ class PackagingTests(unittest.TestCase):
                     ["acms-workcell", "--check"],
                     ["acms-supply", "--json"],
                     ["acms-supply", "--check"],
+                    ["acms-v2", "--check"],
+                    ["acms-v2", "--studio"],
                 ):
                     with self.subTest(command=source_only_args):
                         stdout, stderr = io.StringIO(), io.StringIO()
