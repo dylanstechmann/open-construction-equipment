@@ -17270,6 +17270,20 @@
         "slicing_applicable": false
       },
       {
+        "asset_id": "acms_v2_rig1_bench_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      },
+      {
+        "asset_id": "acms_v2_rig2_die_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      },
+      {
         "asset_id": "acms_v2_spine_2700_concept",
         "mesh_verified": false,
         "printability": "non_printable_full_scale_concept",
@@ -17381,9 +17395,9 @@
     "external_cdn_dependencies": 0,
     "runtime_dependencies_count": 0,
     "scad_in_src_or_wheel": 0,
-    "schema_count_strict": 54,
-    "schema_count_total": 55,
-    "tracked_openscad_source_count": 30
+    "schema_count_strict": 55,
+    "schema_count_total": 56,
+    "tracked_openscad_source_count": 34
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
   "schema_version": "1.1.0",

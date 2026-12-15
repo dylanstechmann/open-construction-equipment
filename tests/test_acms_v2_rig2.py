@@ -30,10 +30,13 @@ from open_construction_equipment.acms_v2_rig2 import (
     parse_rig2_csv,
     rig2_records_to_csv,
     run_acms_v2_rig2_suite,
+    simulate_rig2b_ewma_trim,
     solve_rig2_die_mechanics,
+    solve_rig2b_adjustable_wall_and_hollow_core,
     synthetic_rig2_records,
 )
 from open_construction_equipment.acms_v2_rig2_drawings import RIG2_DRAWING_FILES, render_rig2_drawings
+from open_construction_equipment.bom import summarize_bom
 from open_construction_equipment.config import ConfigError, load_json
 from open_construction_equipment.validation import (
     _assert_no_open_schema_objects,
@@ -66,6 +69,48 @@ class Rig2DieMechanicsTests(unittest.TestCase):
         self.assertAlmostEqual(budget["scatterToToleranceRatio"], 3.75, places=2)
         self.assertFalse(budget["meetsDimensionTolerance"])
         self.assertEqual(budget["status"], "OPEN_REQUIRES_RIG2_MEASUREMENT")
+        self.assertAlmostEqual(die["lowerPusherBolsterBearing_Pa"], 20.0e6, delta=100.0)
+        self.assertAlmostEqual(die["dieRingEjectionBearingDry_Pa"], 2.664e6, delta=1e4)
+
+    def test_rig2b_split_wedge_hollow_core_and_ewma_trim(self) -> None:
+        r2b = solve_rig2b_adjustable_wall_and_hollow_core()
+        w = r2b["splitWedgeAdjustableWall"]
+        self.assertAlmostEqual(w["wedgeAngle_deg"], 5.0, places=3)
+        self.assertGreater(w["selfLockingSafetyFactor"], 1.5)
+        self.assertTrue(w["zeroBackdriveUnder20MPa"])
+        rel = r2b["postUnloadWallReleaseEjection"]
+        self.assertAlmostEqual(rel["ejectionForceReductionPct"], 85.0, places=1)
+        self.assertAlmostEqual(rel["wedgePullForcePerWall_N"], 15542.0, delta=25.0)
+        self.assertAlmostEqual(rel["wedgeBreakawayPull1p5xPerWall_N"], 23313.0, delta=40.0)
+        self.assertAlmostEqual(rel["releaseActuatorCapacityPerWall_N"], 40000.0, delta=1.0)
+        self.assertTrue(rel["actuatorAdequateForRelease"])
+        self.assertGreater(rel["releaseActuatorSafetyFactor"], 1.7)
+        hc = r2b["hollowCoreAndInterlockInsertModeB"]
+        self.assertEqual(hc["corePinCount"], 1)
+        self.assertAlmostEqual(hc["corePinMeanDiameter_m"], 0.100134, places=5)
+        self.assertGreaterEqual(hc["minEarthWebThickness_m"], 0.024)
+        self.assertTrue(hc["meetsMin20mmEarthWeb"])
+        self.assertAlmostEqual(hc["voidFraction"], 0.35, places=4)
+        self.assertAlmostEqual(hc["compactionForceAt20MPa_N"], 292500.0, delta=50.0)
+        self.assertAlmostEqual(hc["interlockShearKeyHeight_m"], 0.015, places=6)
+        with self.assertRaises(ConfigError):
+            solve_rig2b_adjustable_wall_and_hollow_core(target_void_fraction=0.50)  # < 20 mm earth web rejected
+
+        ewma = simulate_rig2b_ewma_trim()
+        self.assertFalse(ewma["fixedDieMeets0p04PctGate"])
+        self.assertTrue(ewma["adjustableWallMeets0p04PctGate"])
+        self.assertLessEqual(ewma["adjustableWallEwmaThreeSigmaError_pct"], 0.04)
+        self.assertGreater(ewma["scatterReductionFactor"], 5.0)
+        self.assertEqual(ewma["status"], "CLOSED_IN_SIMULATION_REQUIRES_RIG2B_PHYSICAL_PROOF")
+
+        noisy = simulate_rig2b_ewma_trim(within_batch_sigma_fraction=0.0005)
+        self.assertFalse(noisy["adjustableWallMeets0p04PctGate"])
+        self.assertEqual(noisy["status"], "OPEN_WITHIN_BATCH_NOISE_EXCEEDS_GATE")
+
+        with self.assertRaises(ConfigError):
+            solve_rig2b_adjustable_wall_and_hollow_core(wedge_angle_deg=0.0)
+        with self.assertRaises(ConfigError):
+            simulate_rig2b_ewma_trim(ewma_gain=0.0)
 
     def test_press_classes_and_invalid_inputs(self) -> None:
         classes = {row["pressClass"]: row for row in evaluate_rig2_press_classes()}
@@ -158,11 +203,28 @@ class Rig2MatrixAndAnalyzerTests(unittest.TestCase):
         zero_eject = dict(records[0], eject_force_kN=0.0)
         with self.assertRaises(ConfigError):
             analyze_rig2_records([zero_eject], provenance=USER_PROVENANCE)
+        bad_green = dict(records[0], green_strength_MPa=0.0)
+        with self.assertRaises(ConfigError):
+            analyze_rig2_records([bad_green], provenance=USER_PROVENANCE)
+        bad_rep = dict(records[0], replicate=1.5)
+        with self.assertRaises(ConfigError):
+            analyze_rig2_records([bad_rep], provenance=USER_PROVENANCE)
+        neg_stab = dict(records[0], stabilizer_pct=-1.0)
+        with self.assertRaises(ConfigError):
+            analyze_rig2_records([neg_stab], provenance=USER_PROVENANCE)
+        empty_id = dict(records[0], run_id="")
+        with self.assertRaises(ConfigError):
+            analyze_rig2_records([empty_id], provenance=USER_PROVENANCE)
+        # Verify side_b_mm participates in meanSpringback_pct (88bb71d fix)
+        sb_shift = [dict(records[0], side_a_mm=150.0, side_b_mm=150.6, cavity_side_mm=150.0)]
+        sb_res = analyze_rig2_records(sb_shift, provenance=USER_PROVENANCE)["runs"][0]
+        self.assertAlmostEqual(sb_res["meanSpringback_pct"], 0.2, places=4)
         two = analyze_rig2_records(records[:2], provenance=USER_PROVENANCE)
         run = two["runs"][0]
         self.assertEqual(run["gateStatus"]["strength"], "INSUFFICIENT")
         self.assertEqual(run["gateStatus"]["dimensionScatter"], "INSUFFICIENT")
         self.assertIsNone(run["characteristicStrength_MPa"])
+        self.assertIsNone(run["heightScatter3Sigma_pct"])
         self.assertFalse(run["allGatesPass"])
         self.assertEqual(two["dataProvenance"], USER_PROVENANCE)
 
@@ -194,6 +256,10 @@ class Rig2SuiteSchemaAndArtifactTests(unittest.TestCase):
             self.assertTrue(text.isascii())
             self.assertEqual((PKG / "drawings" / name).read_bytes(), text.encode("ascii"))
         self.assertEqual(set(RIG2_DRAWING_FILES), set(render_rig2_drawings()))
+        self.assertEqual(len(RIG2_DRAWING_FILES), 4)
+        bom_summary = summarize_bom(PKG / "bom/acms-v2-rig2-bom.csv")
+        self.assertEqual(bom_summary["platform"], "ACMS-V2-RIG2-MPRESS-DIE")
+        self.assertGreaterEqual(bom_summary["itemCount"], 17)
         example = ROOT / "examples/acms-v2-rig2/synthetic-self-test-records.csv"
         self.assertEqual(example.read_bytes(), rig2_records_to_csv(synthetic_rig2_records()).encode("ascii"))
         template = (PKG / "protocol/run-record-template.csv").read_text(encoding="ascii").strip()
@@ -247,6 +313,11 @@ class Rig2CliTests(unittest.TestCase):
 
             link = tmp_path / "link.csv"
             link.symlink_to(csv_path)
+            real_sub = tmp_path / "real_sub"
+            real_sub.mkdir()
+            (real_sub / "in.csv").write_text(rig2_records_to_csv(synthetic_rig2_records()[:2]), encoding="ascii")
+            sym_parent = tmp_path / "sym_parent"
+            sym_parent.symlink_to(real_sub)
             bad_csv = tmp_path / "bad.csv"
             bad_csv.write_text("soil,run_id\nx,y\n", encoding="ascii")
             for bad_args in (
@@ -256,6 +327,8 @@ class Rig2CliTests(unittest.TestCase):
                 ["acms-v2", "--rig2", "--studio"],
                 ["acms-v2", "--rig2", "--check"],
                 ["acms-v2", "--rig2", "--rig2-data", str(link)],
+                ["acms-v2", "--rig2", "--rig2-data", str(sym_parent / "in.csv")],
+                ["acms-v2", "--rig2", "--drawings-out", str(sym_parent / "out_dwg")],
                 ["acms-v2", "--rig2", "--rig2-data", str(bad_csv)],
                 ["acms-v2", "--rig2", "--rig2-data", str(tmp_path / "missing.csv")],
             ):

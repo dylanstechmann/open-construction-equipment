@@ -1,0 +1,26 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 530" width="740" height="530" role="img" aria-label="DWG-R2-04 Rig 2B adjustable wedge wall and 35% hollow-core insert" font-family="monospace" font-size="12">
+<title>DWG-R2-04 Rig 2B adjustable wedge wall and 35% hollow-core insert</title>
+<rect x="0" y="0" width="740" height="530" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R2-04 Rig 2B adjustable wedge wall and 35% hollow-core insert</text>
+<text x="12" y="520" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Rig 2B Split 5-deg Self-Locking Wedge Wall + Post-Unload Release + Mode B 35% Hollow-Core Insert</text>
+<text x="12" y="62">SF_lock = 1.60 (zero backdrive @ 20 MPa) | Trim +/-2.62 mm | Eject cut 85%</text>
+<rect x="150.0" y="100.0" width="60" height="290" fill="#475569" stroke="#0f172a"/>
+<rect x="510.0" y="100.0" width="60" height="290" fill="#475569" stroke="#0f172a"/>
+<polygon points="210.0,100.0 245.0,100.0 230.0,390.0 210.0,390.0" fill="#f59e0b" stroke="#78350f"/>
+<polygon points="510.0,100.0 475.0,100.0 490.0,390.0 510.0,390.0" fill="#f59e0b" stroke="#78350f"/>
+<polygon points="245.0,100.0 270.0,100.0 270.0,390.0 230.0,390.0" fill="#cbd5e1" stroke="#0f172a"/>
+<polygon points="475.0,100.0 450.0,100.0 450.0,390.0 490.0,390.0" fill="#cbd5e1" stroke="#0f172a"/>
+<rect x="270.0" y="210.0" width="180" height="180" fill="#d6b88e" stroke="#78350f"/>
+<rect x="300.0" y="195.0" width="120" height="195" fill="#94a3b8" stroke="#0f172a"/>
+<polygon points="270.0,190.0 450.0,190.0 450.0,210.0 436.0,210.0 432.0,225.0 424.0,225.0 420.0,210.0 300.0,210.0 296.0,225.0 288.0,225.0 284.0,210.0 270.0,210.0" fill="#64748b" stroke="#0f172a"/>
+<rect x="140.0" y="390.0" width="440" height="24" fill="#334155"/>
+<text x="360.0" y="406.0" text-anchor="middle" fill="#ffffff">BOLSTER BASE + TWIN 40 kN WEDGE RELEASE CYLINDERS</text>
+<text x="228.0" y="250.0" text-anchor="middle" font-size="10">5 deg</text>
+<text x="492.0" y="250.0" text-anchor="middle" font-size="10">5 deg</text>
+<text x="360.0" y="300.0" text-anchor="middle" font-size="10">CENTRAL PIN D=100.1 mm</text>
+<text x="12" y="445.0">Mode B Core Pin: 1x central D=100.1 mm (0.25 deg draft, 24.6 mm earth web, 35% void, 292.5 kN @ 20 MPa)</text>
+<text x="12" y="465.0">Post-Unload Release (2-face mu=0.14/0.14): retract 4.0 mm (15.54 kN pull, 23.31 kN 1.5x vs 40 kN SF=1.72)</text>
+<text x="12" y="485.0">Wall relief 0.35 mm/wall -> 12.2 kN eject | Labyrinth wipers (0.03 mm step)</text>
+</svg>

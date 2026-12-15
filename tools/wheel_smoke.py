@@ -299,6 +299,8 @@ def check_installed_new_commands(
         (("analyze", "--case", "hyd002"), "builds/analysis/hyd002/result.json"),
         (("analyze", "--case", "thm001"), "builds/analysis/thm001/result.json"),
         (("acms-hardware", "--machine", "all"), "builds/analysis/acms-hardware/result.json"),
+        (("acms-v2", "--rig1", "--output-dir", "builds/acms-v2-rig1"), "builds/acms-v2-rig1/result.json"),
+        (("acms-v2", "--rig2", "--output-dir", "builds/acms-v2-rig2"), "builds/acms-v2-rig2/result.json"),
     )
     reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:
@@ -439,7 +441,7 @@ def check_installed_new_commands(
             )
         if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
             raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
-    print("Installed extended commands: all 33 wheel-runnable commands passed (incl. acms-hardware); "
+    print("Installed extended commands: all 35 wheel-runnable commands passed (incl. acms-hardware, acms-v2 --rig1/--rig2); "
           "fab-readiness, build-explorer, portfolio-summary, and acms-{check,engineering,workcell,supply} failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
 
 
@@ -588,6 +590,8 @@ def main(argv: list[str] | None = None) -> int:
             ("hardware/acms-v2-m-serve/bom/acms-v2-m-serve-bom.csv", "ACMS-V2-M-SERVE", 11),
             ("hardware/acms-v2-manifold-6s/bom/acms-v2-manifold-6s-bom.csv", "ACMS-V2-MANIFOLD-6S", 11),
             ("hardware/acms-v2-spine-2700/bom/acms-v2-spine-2700-bom.csv", "ACMS-V2-SPINE-2700", 11),
+            ("hardware/acms-v2-rig1-manifold-bench/bom/acms-v2-rig1-bom.csv", "ACMS-V2-RIG1-MANIFOLD-BENCH", 12),
+            ("hardware/acms-v2-rig2-mpress-die/bom/acms-v2-rig2-bom.csv", "ACMS-V2-RIG2-MPRESS-DIE", 17),
         ):
             extra_bom = json.loads(
                 _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)

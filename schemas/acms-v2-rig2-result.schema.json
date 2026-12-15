@@ -1,360 +1,214 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-construction-equipment.invalid/schemas/acms-v2-rig2-result.schema.json",
-  "title": "ACMS-V2 Rig 2 Bench Die Mechanics, Test Matrix and Run-Record Analysis",
-  "description": "Strict Draft 2020-12 result schema for oce acms-v2 --rig2 (design suite plus synthetic or user-supplied run-record analysis).",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-rig2-result.schema.json",
+  "title": "ACMS-V2 Rig 2/2B M-PRESS Die Mechanics, Wedge Trim & Matrix Result",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "acceptanceGates",
-    "acceptanceStatus",
-    "analysisStatus",
-    "compactionModel",
-    "dieMechanics",
-    "exclusions",
-    "limitations",
-    "physicalProofRequired",
-    "physicalValidationPerformed",
-    "pressClasses",
-    "recordAnalysis",
-    "reviewStatus",
     "schema",
     "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "unitSystem",
+    "dieMechanics",
+    "adjustableWallAndHollowCore",
+    "ewmaClosedLoopTrim",
+    "pressClasses",
+    "compactionModel",
     "testMatrix",
-    "unitSystem"
+    "acceptanceGates",
+    "recordAnalysis",
+    "physicalProofRequired",
+    "exclusions",
+    "limitations"
   ],
   "properties": {
-    "acceptanceGates": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "basis",
-          "comparison",
-          "id",
-          "name",
-          "threshold",
-          "unit"
-        ],
-        "properties": {
-          "basis": {
-            "type": "string",
-            "minLength": 1
-          },
-          "comparison": {
-            "type": "string",
-            "minLength": 1
-          },
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "threshold": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      }
+    "schema": {
+      "type": "string",
+      "const": "open-construction-equipment/acms-v2-rig2/1"
     },
-    "acceptanceStatus": {
-      "const": "NOT_ASSESSED"
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1
     },
     "analysisStatus": {
+      "type": "string",
+      "minLength": 1,
       "const": "AGENT_AUTHORED_UNREVIEWED"
     },
-    "compactionModel": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "A",
-        "K_per_MPa",
-        "curve",
-        "model",
-        "trueDensity_kg_m3"
-      ],
-      "properties": {
-        "A": {
-          "type": "number"
-        },
-        "K_per_MPa": {
-          "type": "number"
-        },
-        "curve": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "density_kg_m3",
-              "pressure_MPa",
-              "relativeDensity"
-            ],
-            "properties": {
-              "density_kg_m3": {
-                "type": "number"
-              },
-              "pressure_MPa": {
-                "type": "number"
-              },
-              "relativeDensity": {
-                "type": "number"
-              }
-            }
-          }
-        },
-        "model": {
-          "type": "string",
-          "minLength": 1
-        },
-        "trueDensity_kg_m3": {
-          "type": "number"
-        }
-      }
+    "acceptanceStatus": {
+      "type": "string",
+      "minLength": 1,
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "type": "string",
+      "minLength": 1,
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "type": "boolean",
+      "const": false
+    },
+    "unitSystem": {
+      "type": "string",
+      "minLength": 1
     },
     "dieMechanics": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "analysisId",
-        "bolsterBearingPressure_Pa",
         "cavitySide_m",
         "compactedHeight_m",
-        "coupon",
-        "dieBoreDepth_m",
-        "dieMass_kg",
-        "dieOuterSide_m",
-        "ejectionDry",
-        "ejectionLubricated",
-        "fillDepth_m",
         "fillRatio",
-        "fullScaleParityIdealSpecificEnergy_kWh_per_t",
-        "gravity_mps2",
+        "fillDepth_m",
+        "pressStroke_m",
+        "dieBoreDepth_m",
+        "dieOuterSide_m",
+        "wallThickness_m",
+        "dieMass_kg",
+        "coupon",
+        "pressForce_N",
         "idealCompactionWork_J",
         "idealSpecificEnergy_kWh_per_t",
-        "pressForce_N",
-        "pressStroke_m",
-        "punchToBoreRadialClearance_m",
-        "springbackBudget",
+        "fullScaleParityIdealSpecificEnergy_kWh_per_t",
+        "bolsterBearingPressure_Pa",
+        "lowerPusherBolsterBearing_Pa",
+        "dieRingEjectionBearingDry_Pa",
         "wallDesignCaseK0",
         "wallHydrostaticUpperBound",
-        "wallThickness_m"
+        "ejectionDry",
+        "ejectionLubricated",
+        "springbackBudget",
+        "punchToBoreRadialClearance_m",
+        "gravity_mps2"
       ],
       "properties": {
         "analysisId": {
           "type": "string",
           "minLength": 1
         },
-        "bolsterBearingPressure_Pa": {
-          "type": "number"
-        },
         "cavitySide_m": {
           "type": "number"
         },
         "compactedHeight_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "fillRatio": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "fillDepth_m": {
           "type": "number"
         },
-        "coupon": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "mass_kg",
-            "netFaceArea_m2",
-            "targetDensity_kg_m3",
-            "volume_m3"
-          ],
-          "properties": {
-            "mass_kg": {
-              "type": "number"
-            },
-            "netFaceArea_m2": {
-              "type": "number"
-            },
-            "targetDensity_kg_m3": {
-              "type": "number"
-            },
-            "volume_m3": {
-              "type": "number"
-            }
-          }
+        "pressStroke_m": {
+          "type": "number",
+          "minimum": 0.0
         },
         "dieBoreDepth_m": {
-          "type": "number"
-        },
-        "dieMass_kg": {
           "type": "number"
         },
         "dieOuterSide_m": {
           "type": "number"
         },
-        "ejectionDry": {
+        "wallThickness_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "dieMass_kg": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "coupon": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "axialEjectionStress_Pa",
-            "ejectionForce_N",
-            "fractionOfPressForce",
-            "wallFriction"
+            "volume_m3",
+            "targetDensity_kg_m3",
+            "mass_kg",
+            "netFaceArea_m2"
           ],
           "properties": {
-            "axialEjectionStress_Pa": {
-              "type": "number"
+            "volume_m3": {
+              "type": "number",
+              "minimum": 0.0
             },
-            "ejectionForce_N": {
-              "type": "number"
+            "targetDensity_kg_m3": {
+              "type": "number",
+              "minimum": 0.0
             },
-            "fractionOfPressForce": {
-              "type": "number"
+            "mass_kg": {
+              "type": "number",
+              "minimum": 0.0
             },
-            "wallFriction": {
-              "type": "number"
+            "netFaceArea_m2": {
+              "type": "number",
+              "minimum": 0.0
             }
           }
         },
-        "ejectionLubricated": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "axialEjectionStress_Pa",
-            "ejectionForce_N",
-            "fractionOfPressForce",
-            "wallFriction"
-          ],
-          "properties": {
-            "axialEjectionStress_Pa": {
-              "type": "number"
-            },
-            "ejectionForce_N": {
-              "type": "number"
-            },
-            "fractionOfPressForce": {
-              "type": "number"
-            },
-            "wallFriction": {
-              "type": "number"
-            }
-          }
-        },
-        "fillDepth_m": {
-          "type": "number"
-        },
-        "fillRatio": {
-          "type": "number"
-        },
-        "fullScaleParityIdealSpecificEnergy_kWh_per_t": {
-          "type": "number"
-        },
-        "gravity_mps2": {
-          "type": "number"
+        "pressForce_N": {
+          "type": "number",
+          "minimum": 0.0
         },
         "idealCompactionWork_J": {
           "type": "number"
         },
         "idealSpecificEnergy_kWh_per_t": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.0
         },
-        "pressForce_N": {
-          "type": "number"
+        "fullScaleParityIdealSpecificEnergy_kWh_per_t": {
+          "type": "number",
+          "minimum": 0.0
         },
-        "pressStroke_m": {
-          "type": "number"
+        "bolsterBearingPressure_Pa": {
+          "type": "number",
+          "minimum": 0.0
         },
-        "punchToBoreRadialClearance_m": {
-          "type": "number"
+        "lowerPusherBolsterBearing_Pa": {
+          "type": "number",
+          "minimum": 0.0
         },
-        "springbackBudget": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "assumedAxialSpringback_fraction",
-            "assumedLateralSpringback_fraction",
-            "assumedSpringbackScatterSigma_fraction",
-            "assumedThreeSigmaScatter_m",
-            "benchEquivalentTolerance_m",
-            "compensatedCavitySide_m",
-            "compensatedPressedHeight_m",
-            "fullScaleToleranceFraction",
-            "maxScatterSigmaForTolerance_fraction",
-            "meetsDimensionTolerance",
-            "scatterToToleranceRatio",
-            "status"
-          ],
-          "properties": {
-            "assumedAxialSpringback_fraction": {
-              "type": "number"
-            },
-            "assumedLateralSpringback_fraction": {
-              "type": "number"
-            },
-            "assumedSpringbackScatterSigma_fraction": {
-              "type": "number"
-            },
-            "assumedThreeSigmaScatter_m": {
-              "type": "number"
-            },
-            "benchEquivalentTolerance_m": {
-              "type": "number"
-            },
-            "compensatedCavitySide_m": {
-              "type": "number"
-            },
-            "compensatedPressedHeight_m": {
-              "type": "number"
-            },
-            "fullScaleToleranceFraction": {
-              "type": "number"
-            },
-            "maxScatterSigmaForTolerance_fraction": {
-              "type": "number"
-            },
-            "meetsDimensionTolerance": {
-              "type": "boolean"
-            },
-            "scatterToToleranceRatio": {
-              "type": "number"
-            },
-            "status": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
+        "dieRingEjectionBearingDry_Pa": {
+          "type": "number",
+          "minimum": 0.0
         },
         "wallDesignCaseK0": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "governingStress_Pa",
-            "lameHoopStressWithKt2_Pa",
             "lateralPressure_Pa",
             "stripBendingStress_Pa",
             "stripMidspanDeflection_m",
+            "lameHoopStressWithKt2_Pa",
+            "governingStress_Pa",
             "utilizationVsCyclicAllowable",
             "withinCyclicAllowable"
           ],
           "properties": {
-            "governingStress_Pa": {
-              "type": "number"
-            },
-            "lameHoopStressWithKt2_Pa": {
-              "type": "number"
-            },
             "lateralPressure_Pa": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0.0
             },
             "stripBendingStress_Pa": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0.0
             },
             "stripMidspanDeflection_m": {
               "type": "number"
+            },
+            "lameHoopStressWithKt2_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "governingStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
             },
             "utilizationVsCyclicAllowable": {
               "type": "number"
@@ -368,29 +222,33 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "governingStress_Pa",
-            "lameHoopStressWithKt2_Pa",
             "lateralPressure_Pa",
             "stripBendingStress_Pa",
             "stripMidspanDeflection_m",
+            "lameHoopStressWithKt2_Pa",
+            "governingStress_Pa",
             "utilizationVsCyclicAllowable",
             "withinCyclicAllowable"
           ],
           "properties": {
-            "governingStress_Pa": {
-              "type": "number"
-            },
-            "lameHoopStressWithKt2_Pa": {
-              "type": "number"
-            },
             "lateralPressure_Pa": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0.0
             },
             "stripBendingStress_Pa": {
-              "type": "number"
+              "type": "number",
+              "minimum": 0.0
             },
             "stripMidspanDeflection_m": {
               "type": "number"
+            },
+            "lameHoopStressWithKt2_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "governingStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
             },
             "utilizationVsCyclicAllowable": {
               "type": "number"
@@ -400,37 +258,450 @@
             }
           }
         },
-        "wallThickness_m": {
-          "type": "number"
+        "ejectionDry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wallFriction",
+            "ejectionForce_N",
+            "fractionOfPressForce",
+            "axialEjectionStress_Pa"
+          ],
+          "properties": {
+            "wallFriction": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "ejectionForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "fractionOfPressForce": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "axialEjectionStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          }
+        },
+        "ejectionLubricated": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wallFriction",
+            "ejectionForce_N",
+            "fractionOfPressForce",
+            "axialEjectionStress_Pa"
+          ],
+          "properties": {
+            "wallFriction": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "ejectionForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "fractionOfPressForce": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "axialEjectionStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          }
+        },
+        "springbackBudget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assumedAxialSpringback_fraction",
+            "assumedLateralSpringback_fraction",
+            "assumedSpringbackScatterSigma_fraction",
+            "compensatedCavitySide_m",
+            "compensatedPressedHeight_m",
+            "fullScaleToleranceFraction",
+            "benchEquivalentTolerance_m",
+            "assumedThreeSigmaScatter_m",
+            "scatterToToleranceRatio",
+            "meetsDimensionTolerance",
+            "maxScatterSigmaForTolerance_fraction",
+            "status"
+          ],
+          "properties": {
+            "assumedAxialSpringback_fraction": {
+              "type": "number"
+            },
+            "assumedLateralSpringback_fraction": {
+              "type": "number"
+            },
+            "assumedSpringbackScatterSigma_fraction": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "compensatedCavitySide_m": {
+              "type": "number"
+            },
+            "compensatedPressedHeight_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "fullScaleToleranceFraction": {
+              "type": "number"
+            },
+            "benchEquivalentTolerance_m": {
+              "type": "number"
+            },
+            "assumedThreeSigmaScatter_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "scatterToToleranceRatio": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "meetsDimensionTolerance": {
+              "type": "boolean"
+            },
+            "maxScatterSigmaForTolerance_fraction": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "punchToBoreRadialClearance_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "gravity_mps2": {
+          "type": "number",
+          "minimum": 0.0
         }
       }
     },
-    "exclusions": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "minLength": 1
+    "adjustableWallAndHollowCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "splitWedgeAdjustableWall",
+        "postUnloadWallReleaseEjection",
+        "hollowCoreAndInterlockInsertModeB"
+      ],
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "splitWedgeAdjustableWall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outerBolsterEnvelope_m",
+            "movableWearPlateThickness_m",
+            "wedgeAngle_deg",
+            "wedgeFrictionCoeff",
+            "wedgeBackFrictionCoeff",
+            "tanWedgeAngle",
+            "selfLockingSafetyFactor",
+            "zeroBackdriveUnder20MPa",
+            "peakLateralLoadPerWall_N",
+            "residualLateralClampPerWall_N",
+            "wedgeAxialTrimStroke_m",
+            "totalCavityWidthTrimRange_m",
+            "totalCavityTrimPct",
+            "theoreticalLateralStepResolution_m",
+            "labyrinthWiperClearance_m"
+          ],
+          "properties": {
+            "outerBolsterEnvelope_m": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              }
+            },
+            "movableWearPlateThickness_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wedgeAngle_deg": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wedgeFrictionCoeff": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wedgeBackFrictionCoeff": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "tanWedgeAngle": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "selfLockingSafetyFactor": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "zeroBackdriveUnder20MPa": {
+              "type": "boolean"
+            },
+            "peakLateralLoadPerWall_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "residualLateralClampPerWall_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wedgeAxialTrimStroke_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "totalCavityWidthTrimRange_m": {
+              "type": "number"
+            },
+            "totalCavityTrimPct": {
+              "type": "number"
+            },
+            "theoreticalLateralStepResolution_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "labyrinthWiperClearance_m": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          }
+        },
+        "postUnloadWallReleaseEjection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wallReleaseAxialRetract_m",
+            "lateralReliefPerWall_m",
+            "wedgePullForcePerWall_N",
+            "wedgeBreakawayPull1p5xPerWall_N",
+            "releaseActuatorCapacityPerWall_N",
+            "releaseActuatorSafetyFactor",
+            "fixedWallDryEjectionForce_N",
+            "wallReleasedEjectionForce_N",
+            "ejectionForceReductionPct",
+            "wallReleasedAxialStress_Pa",
+            "actuatorAdequateForRelease"
+          ],
+          "properties": {
+            "wallReleaseAxialRetract_m": {
+              "type": "number"
+            },
+            "lateralReliefPerWall_m": {
+              "type": "number"
+            },
+            "wedgePullForcePerWall_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wedgeBreakawayPull1p5xPerWall_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "releaseActuatorCapacityPerWall_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "releaseActuatorSafetyFactor": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "fixedWallDryEjectionForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wallReleasedEjectionForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "ejectionForceReductionPct": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "wallReleasedAxialStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "actuatorAdequateForRelease": {
+              "type": "boolean"
+            }
+          }
+        },
+        "hollowCoreAndInterlockInsertModeB": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "corePinCount",
+            "corePinMeanDiameter_m",
+            "corePinBaseDiameter_m",
+            "minEarthWebThickness_m",
+            "meetsMin20mmEarthWeb",
+            "corePinDraftAngle_deg",
+            "voidFraction",
+            "netFaceArea_m2",
+            "compactionForceAt20MPa_N",
+            "corePinBreakawayStripForce_N",
+            "radialClearanceAfter3mmPull_m",
+            "interlockShearKeyHeight_m",
+            "interlockChamferAngle_deg",
+            "fullScaleParityVoidFraction"
+          ],
+          "properties": {
+            "corePinCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "corePinMeanDiameter_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "corePinBaseDiameter_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "minEarthWebThickness_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "meetsMin20mmEarthWeb": {
+              "type": "boolean"
+            },
+            "corePinDraftAngle_deg": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "voidFraction": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "netFaceArea_m2": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "compactionForceAt20MPa_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "corePinBreakawayStripForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "radialClearanceAfter3mmPull_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "interlockShearKeyHeight_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "interlockChamferAngle_deg": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "fullScaleParityVoidFraction": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          }
+        }
       }
     },
-    "limitations": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "minLength": 1
+    "ewmaClosedLoopTrim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cyclesSimulated",
+        "warmupCyclesExcluded",
+        "ewmaGain",
+        "laserDeadband_m",
+        "nirFeedforwardAccuracy",
+        "withinBatchRandomSigma_fraction",
+        "fixedDieThreeSigmaError_pct",
+        "ewmaFeedbackOnlyThreeSigmaError_pct",
+        "adjustableWallEwmaThreeSigmaError_pct",
+        "equivalent750mmBlockThreeSigma_m",
+        "maxWedgeLateralCorrection_m",
+        "fixedDieMeets0p04PctGate",
+        "adjustableWallMeets0p04PctGate",
+        "scatterReductionFactor",
+        "status"
+      ],
+      "properties": {
+        "cyclesSimulated": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "warmupCyclesExcluded": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ewmaGain": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "laserDeadband_m": {
+          "type": "number"
+        },
+        "nirFeedforwardAccuracy": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "withinBatchRandomSigma_fraction": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "fixedDieThreeSigmaError_pct": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "ewmaFeedbackOnlyThreeSigmaError_pct": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "adjustableWallEwmaThreeSigmaError_pct": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "equivalent750mmBlockThreeSigma_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "maxWedgeLateralCorrection_m": {
+          "type": "number"
+        },
+        "fixedDieMeets0p04PctGate": {
+          "type": "boolean"
+        },
+        "adjustableWallMeets0p04PctGate": {
+          "type": "boolean"
+        },
+        "scatterReductionFactor": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
       }
-    },
-    "physicalProofRequired": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "minLength": 1
-      }
-    },
-    "physicalValidationPerformed": {
-      "const": false
     },
     "pressClasses": {
       "type": "array",
@@ -439,32 +710,257 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "maxPressureAt90PctRating_MPa",
           "pressClass",
           "ratedForce_N",
-          "supportsFullMatrixWithMargin",
           "utilizationAt20MPa",
-          "utilizationAt25MPa"
+          "utilizationAt25MPa",
+          "maxPressureAt90PctRating_MPa",
+          "supportsFullMatrixWithMargin"
         ],
         "properties": {
-          "maxPressureAt90PctRating_MPa": {
-            "type": "number"
-          },
           "pressClass": {
             "type": "string",
             "minLength": 1
           },
           "ratedForce_N": {
-            "type": "number"
-          },
-          "supportsFullMatrixWithMargin": {
-            "type": "boolean"
+            "type": "number",
+            "minimum": 0.0
           },
           "utilizationAt20MPa": {
             "type": "number"
           },
           "utilizationAt25MPa": {
             "type": "number"
+          },
+          "maxPressureAt90PctRating_MPa": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "supportsFullMatrixWithMargin": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "compactionModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "trueDensity_kg_m3",
+        "K_per_MPa",
+        "A",
+        "curve"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trueDensity_kg_m3": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "K_per_MPa": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "A": {
+          "type": "number"
+        },
+        "curve": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pressure_MPa",
+              "relativeDensity",
+              "density_kg_m3"
+            ],
+            "properties": {
+              "pressure_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "relativeDensity": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "density_kg_m3": {
+                "type": "number",
+                "minimum": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arrayId",
+        "factors",
+        "soils",
+        "replicatesPerRun",
+        "runCount",
+        "couponCount"
+      ],
+      "properties": {
+        "arrayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "unit",
+              "levels"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "levels": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "soils": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "soil",
+              "omc_pct",
+              "trueDensity_kg_m3",
+              "runs"
+            ],
+            "properties": {
+              "soil": {
+                "type": "string",
+                "minLength": 1
+              },
+              "omc_pct": {
+                "type": "number"
+              },
+              "trueDensity_kg_m3": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "runs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "runId",
+                    "moisture_delta_pct",
+                    "moisture_pct",
+                    "stabilizer_pct",
+                    "pressure_MPa",
+                    "dwell_s"
+                  ],
+                  "properties": {
+                    "runId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "moisture_delta_pct": {
+                      "type": "number"
+                    },
+                    "moisture_pct": {
+                      "type": "number"
+                    },
+                    "stabilizer_pct": {
+                      "type": "number"
+                    },
+                    "pressure_MPa": {
+                      "type": "number",
+                      "minimum": 0.0
+                    },
+                    "dwell_s": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "replicatesPerRun": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "couponCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "threshold",
+          "unit",
+          "comparison",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comparison": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "const": "ASSUMED_UNREVIEWED"
           }
         }
       }
@@ -474,50 +970,183 @@
       "additionalProperties": false,
       "required": [
         "dataProvenance",
-        "heckelFits",
-        "mainEffects",
-        "passingRunCount",
-        "passingRuns",
         "recordCount",
         "runCount",
-        "runs"
+        "runs",
+        "mainEffects",
+        "heckelFits",
+        "passingRuns",
+        "passingRunCount"
       ],
       "properties": {
         "dataProvenance": {
+          "type": "string",
           "enum": [
             "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE",
             "USER_SUPPLIED_UNREVIEWED"
           ]
         },
-        "heckelFits": {
+        "recordCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runs": {
           "type": "array",
-          "minItems": 0,
+          "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "A",
-              "K_per_MPa",
-              "r2",
               "soil",
-              "yieldPressure_MPa"
+              "runId",
+              "replicates",
+              "moisture_delta_pct",
+              "stabilizer_pct",
+              "pressure_MPa",
+              "dwell_s",
+              "meanDensity_kg_m3",
+              "meanRelativeDensity",
+              "meanStrength_MPa",
+              "stdStrength_MPa",
+              "characteristicStrength_MPa",
+              "meanSpringback_pct",
+              "dimensionScatter3Sigma_pct",
+              "heightScatter3Sigma_pct",
+              "minEjectionMargin",
+              "meanIdealEnergy_kWh_per_t",
+              "gateStatus",
+              "allGatesPass"
             ],
             "properties": {
-              "A": {
-                "type": "number"
-              },
-              "K_per_MPa": {
-                "type": "number"
-              },
-              "r2": {
-                "type": "number"
-              },
               "soil": {
                 "type": "string",
                 "minLength": 1
               },
-              "yieldPressure_MPa": {
+              "runId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replicates": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "moisture_delta_pct": {
                 "type": "number"
+              },
+              "stabilizer_pct": {
+                "type": "number"
+              },
+              "pressure_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "dwell_s": {
+                "type": "number"
+              },
+              "meanDensity_kg_m3": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "meanRelativeDensity": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "meanStrength_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "stdStrength_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "characteristicStrength_MPa": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "meanSpringback_pct": {
+                "type": "number"
+              },
+              "dimensionScatter3Sigma_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "heightScatter3Sigma_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "minEjectionMargin": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "meanIdealEnergy_kWh_per_t": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "gateStatus": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "density",
+                  "strength",
+                  "dimensionScatter",
+                  "ejection",
+                  "energy"
+                ],
+                "properties": {
+                  "density": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "dimensionScatter": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "ejection": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "energy": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  }
+                }
+              },
+              "allGatesPass": {
+                "type": "boolean"
               }
             }
           }
@@ -529,11 +1158,15 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
+              "soil",
               "factor",
-              "levels",
-              "soil"
+              "levels"
             ],
             "properties": {
+              "soil": {
+                "type": "string",
+                "minLength": 1
+              },
               "factor": {
                 "type": "string",
                 "minLength": 1
@@ -553,307 +1186,85 @@
                       "type": "number"
                     },
                     "meanStrength_MPa": {
-                      "type": "number"
+                      "type": "number",
+                      "minimum": 0.0
                     }
                   }
                 }
-              },
-              "soil": {
-                "type": "string",
-                "minLength": 1
               }
             }
           }
         },
-        "passingRunCount": {
-          "type": "integer"
+        "heckelFits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "soil",
+              "K_per_MPa",
+              "A",
+              "r2",
+              "yieldPressure_MPa"
+            ],
+            "properties": {
+              "soil": {
+                "type": "string",
+                "minLength": 1
+              },
+              "K_per_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "A": {
+                "type": "number"
+              },
+              "r2": {
+                "type": "number"
+              },
+              "yieldPressure_MPa": {
+                "type": "number",
+                "minimum": 0.0
+              }
+            }
+          }
         },
         "passingRuns": {
           "type": "array",
-          "minItems": 0,
           "items": {
             "type": "string",
             "minLength": 1
           }
         },
-        "recordCount": {
-          "type": "integer"
-        },
-        "runCount": {
-          "type": "integer"
-        },
-        "runs": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "allGatesPass",
-              "characteristicStrength_MPa",
-              "dimensionScatter3Sigma_pct",
-              "dwell_s",
-              "gateStatus",
-              "meanDensity_kg_m3",
-              "meanIdealEnergy_kWh_per_t",
-              "meanRelativeDensity",
-              "meanSpringback_pct",
-              "meanStrength_MPa",
-              "minEjectionMargin",
-              "moisture_delta_pct",
-              "pressure_MPa",
-              "replicates",
-              "runId",
-              "soil",
-              "stabilizer_pct",
-              "stdStrength_MPa"
-            ],
-            "properties": {
-              "allGatesPass": {
-                "type": "boolean"
-              },
-              "characteristicStrength_MPa": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "dimensionScatter3Sigma_pct": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "dwell_s": {
-                "type": "number"
-              },
-              "gateStatus": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "density",
-                  "dimensionScatter",
-                  "ejection",
-                  "energy",
-                  "strength"
-                ],
-                "properties": {
-                  "density": {
-                    "enum": [
-                      "PASS",
-                      "FAIL",
-                      "INSUFFICIENT"
-                    ]
-                  },
-                  "dimensionScatter": {
-                    "enum": [
-                      "PASS",
-                      "FAIL",
-                      "INSUFFICIENT"
-                    ]
-                  },
-                  "ejection": {
-                    "enum": [
-                      "PASS",
-                      "FAIL",
-                      "INSUFFICIENT"
-                    ]
-                  },
-                  "energy": {
-                    "enum": [
-                      "PASS",
-                      "FAIL",
-                      "INSUFFICIENT"
-                    ]
-                  },
-                  "strength": {
-                    "enum": [
-                      "PASS",
-                      "FAIL",
-                      "INSUFFICIENT"
-                    ]
-                  }
-                }
-              },
-              "meanDensity_kg_m3": {
-                "type": "number"
-              },
-              "meanIdealEnergy_kWh_per_t": {
-                "type": "number"
-              },
-              "meanRelativeDensity": {
-                "type": "number"
-              },
-              "meanSpringback_pct": {
-                "type": "number"
-              },
-              "meanStrength_MPa": {
-                "type": "number"
-              },
-              "minEjectionMargin": {
-                "type": "number"
-              },
-              "moisture_delta_pct": {
-                "type": "number"
-              },
-              "pressure_MPa": {
-                "type": "number"
-              },
-              "replicates": {
-                "type": "integer"
-              },
-              "runId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "soil": {
-                "enum": [
-                  "sand_dominant",
-                  "silt_clay_loam",
-                  "gravelly_laterite"
-                ]
-              },
-              "stabilizer_pct": {
-                "type": "number"
-              },
-              "stdStrength_MPa": {
-                "type": "number"
-              }
-            }
-          }
+        "passingRunCount": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
-    "reviewStatus": {
-      "const": "UNREVIEWED"
-    },
-    "schema": {
-      "const": "open-construction-equipment/acms-v2-rig2/1"
-    },
-    "schemaVersion": {
-      "const": "1.0.0"
-    },
-    "testMatrix": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "arrayId",
-        "couponCount",
-        "factors",
-        "replicatesPerRun",
-        "runCount",
-        "soils"
-      ],
-      "properties": {
-        "arrayId": {
-          "const": "L9(3^4)"
-        },
-        "couponCount": {
-          "type": "integer"
-        },
-        "factors": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "levels",
-              "name",
-              "unit"
-            ],
-            "properties": {
-              "levels": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "number"
-                }
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1
-              },
-              "unit": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          }
-        },
-        "replicatesPerRun": {
-          "type": "integer"
-        },
-        "runCount": {
-          "type": "integer"
-        },
-        "soils": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "omc_pct",
-              "runs",
-              "soil",
-              "trueDensity_kg_m3"
-            ],
-            "properties": {
-              "omc_pct": {
-                "type": "number"
-              },
-              "runs": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "dwell_s",
-                    "moisture_delta_pct",
-                    "moisture_pct",
-                    "pressure_MPa",
-                    "runId",
-                    "stabilizer_pct"
-                  ],
-                  "properties": {
-                    "dwell_s": {
-                      "type": "number"
-                    },
-                    "moisture_delta_pct": {
-                      "type": "number"
-                    },
-                    "moisture_pct": {
-                      "type": "number"
-                    },
-                    "pressure_MPa": {
-                      "type": "number"
-                    },
-                    "runId": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "stabilizer_pct": {
-                      "type": "number"
-                    }
-                  }
-                }
-              },
-              "soil": {
-                "type": "string",
-                "minLength": 1
-              },
-              "trueDensity_kg_m3": {
-                "type": "number"
-              }
-            }
-          }
-        }
+    "physicalProofRequired": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
-    "unitSystem": {
-      "const": "SI"
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

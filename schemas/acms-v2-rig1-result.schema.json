@@ -1,0 +1,831 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-rig1-result.schema.json",
+  "title": "ACMS-V2 Rig 1 MANIFOLD-6S 1,000-Cycle Blind-Mate Bench Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "unitSystem",
+    "benchMechanics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "physicalProofRequired",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "open-construction-equipment/acms-v2-rig1/1"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "analysisStatus": {
+      "type": "string",
+      "minLength": 1,
+      "const": "AGENT_AUTHORED_UNREVIEWED"
+    },
+    "acceptanceStatus": {
+      "type": "string",
+      "minLength": 1,
+      "const": "NOT_ASSESSED"
+    },
+    "reviewStatus": {
+      "type": "string",
+      "minLength": 1,
+      "const": "UNREVIEWED"
+    },
+    "physicalValidationPerformed": {
+      "type": "boolean",
+      "const": false
+    },
+    "unitSystem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "benchMechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "benchEnvelope_m",
+        "manifoldEnvelope_m",
+        "services",
+        "indoorRefrigerantDropped",
+        "alignmentConeCapture",
+        "camLeverActuator",
+        "frameAndProofPressure",
+        "dryBreakSpillBudget",
+        "electricalSequenceTimeline_mm",
+        "gravity_mps2"
+      ],
+      "properties": {
+        "analysisId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "benchEnvelope_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          }
+        },
+        "manifoldEnvelope_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          }
+        },
+        "services": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 6
+        },
+        "indoorRefrigerantDropped": {
+          "type": "boolean",
+          "const": true
+        },
+        "alignmentConeCapture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "radialCapture_m",
+            "coneTaperHeight_m",
+            "coneHalfAngle_deg",
+            "nonSelfLockingUnmateMargin",
+            "insertionSelfCenteringMargin",
+            "worstCaseCornerConeError_m",
+            "coneCaptureMargin_m",
+            "complianceCenteringForceAt10mm_N",
+            "axialConeRampInsertionForce_N",
+            "capturesFull10mmEnvelope"
+          ],
+          "properties": {
+            "radialCapture_m": {
+              "type": "number"
+            },
+            "coneTaperHeight_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "coneHalfAngle_deg": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "nonSelfLockingUnmateMargin": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "insertionSelfCenteringMargin": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "worstCaseCornerConeError_m": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "coneCaptureMargin_m": {
+              "type": "number"
+            },
+            "complianceCenteringForceAt10mm_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "axialConeRampInsertionForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "capturesFull10mmEnvelope": {
+              "type": "boolean"
+            }
+          }
+        },
+        "camLeverActuator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "camThrow_deg",
+            "idealMechanicalAdvantage",
+            "actualMechanicalAdvantage",
+            "nominalHandleForce_N",
+            "aged1000CycleHandleForce_N",
+            "forceCeiling_N",
+            "nominalTorque_Nm",
+            "aged1000CycleTorque_Nm",
+            "actuatorTorqueRating_Nm",
+            "actuatorSafetyFactorAged",
+            "within120NForceCeiling"
+          ],
+          "properties": {
+            "camThrow_deg": {
+              "type": "number"
+            },
+            "idealMechanicalAdvantage": {
+              "type": "number"
+            },
+            "actualMechanicalAdvantage": {
+              "type": "number"
+            },
+            "nominalHandleForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "aged1000CycleHandleForce_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "forceCeiling_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "nominalTorque_Nm": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "aged1000CycleTorque_Nm": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "actuatorTorqueRating_Nm": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "actuatorSafetyFactorAged": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "within120NForceCeiling": {
+              "type": "boolean"
+            }
+          }
+        },
+        "frameAndProofPressure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operatingPressure_Pa",
+            "proofPressure1p5x_Pa",
+            "hydraulicSeparationThrust_N",
+            "totalClampedPlateLoad_N",
+            "plateBendingStress_Pa",
+            "plateYieldUtilization",
+            "plateMidspanBow_m",
+            "benchFrameDeflection_m",
+            "frameWellBelow0p20mmMetrologyFloor"
+          ],
+          "properties": {
+            "operatingPressure_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "proofPressure1p5x_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "hydraulicSeparationThrust_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "totalClampedPlateLoad_N": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "plateBendingStress_Pa": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "plateYieldUtilization": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "plateMidspanBow_m": {
+              "type": "number"
+            },
+            "benchFrameDeflection_m": {
+              "type": "number"
+            },
+            "frameWellBelow0p20mmMetrologyFloor": {
+              "type": "boolean"
+            }
+          }
+        },
+        "dryBreakSpillBudget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominalCombinedSpill_mL",
+            "worn2p5xCombinedSpill_mL",
+            "spillCeiling_mL",
+            "dripTrayCapacity_mL",
+            "gravimetricBalanceResolution_g",
+            "within5mLCeiling"
+          ],
+          "properties": {
+            "nominalCombinedSpill_mL": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "worn2p5xCombinedSpill_mL": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "spillCeiling_mL": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "dripTrayCapacity_mL": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "gravimetricBalanceResolution_g": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "within5mLCeiling": {
+              "type": "boolean"
+            }
+          }
+        },
+        "electricalSequenceTimeline_mm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coneCaptureEngage_mm",
+            "peGroundFirstMake_mm",
+            "wetDryBreakFlush_mm",
+            "powerBladesEngage_mm",
+            "pilotLastMakeFirstBreak_mm",
+            "sscbTripCeiling_us",
+            "hipotTestVoltage_V",
+            "minInsulationResistance_MOhm"
+          ],
+          "properties": {
+            "coneCaptureEngage_mm": {
+              "type": "number"
+            },
+            "peGroundFirstMake_mm": {
+              "type": "number"
+            },
+            "wetDryBreakFlush_mm": {
+              "type": "number"
+            },
+            "powerBladesEngage_mm": {
+              "type": "number"
+            },
+            "pilotLastMakeFirstBreak_mm": {
+              "type": "number"
+            },
+            "sscbTripCeiling_us": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "hipotTestVoltage_V": {
+              "type": "number"
+            },
+            "minInsulationResistance_MOhm": {
+              "type": "number",
+              "minimum": 0.0
+            }
+          }
+        },
+        "gravity_mps2": {
+          "type": "number",
+          "minimum": 0.0
+        }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1CaptureArrayId",
+        "factors",
+        "captureReplicatesPerRun",
+        "captureRuns",
+        "captureCycleCount",
+        "phase2EnduranceTotalCycles",
+        "enduranceCheckpoints",
+        "enduranceCheckpointRuns",
+        "auditedEnduranceRecordCount",
+        "totalAuditedRecordCount"
+      ],
+      "properties": {
+        "phase1CaptureArrayId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "unit",
+              "levels"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "levels": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "captureReplicatesPerRun": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "captureRuns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "runId",
+              "dx_mm",
+              "dy_mm",
+              "dyaw_deg",
+              "line_pressure_kPa"
+            ],
+            "properties": {
+              "runId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dx_mm": {
+                "type": "number"
+              },
+              "dy_mm": {
+                "type": "number"
+              },
+              "dyaw_deg": {
+                "type": "number"
+              },
+              "line_pressure_kPa": {
+                "type": "number",
+                "minimum": 0.0
+              }
+            }
+          }
+        },
+        "captureCycleCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "phase2EnduranceTotalCycles": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enduranceCheckpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "enduranceCheckpointRuns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "runId",
+              "cycleNumber",
+              "replicates",
+              "testOffsets_mm",
+              "testYawOffsets_deg"
+            ],
+            "properties": {
+              "runId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cycleNumber": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "replicates": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "testOffsets_mm": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "testYawOffsets_deg": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "auditedEnduranceRecordCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "totalAuditedRecordCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "threshold",
+          "unit",
+          "comparison",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comparison": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "const": "ASSUMED_UNREVIEWED"
+          }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "enduranceWearTrend",
+        "passingRuns",
+        "passingRunCount",
+        "allRunsPassAllGates"
+      ],
+      "properties": {
+        "dataProvenance": {
+          "type": "string",
+          "enum": [
+            "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE",
+            "USER_SUPPLIED_UNREVIEWED"
+          ]
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "runId",
+              "cycleNumber",
+              "replicates",
+              "allSeated",
+              "maxAxialInsertForce_N",
+              "maxCamLeverForce_N",
+              "radialError3Sigma_mm",
+              "maxSpill_mL",
+              "maxProof900kPaDrop_kPa",
+              "maxAir500PaLeak_L_per_s",
+              "allPeFirstMakeOk",
+              "maxPeResistance_ohm",
+              "maxSscbTrip_us",
+              "minInsulation500V_MOhm",
+              "gateStatus",
+              "allGatesPass"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string",
+                "minLength": 1
+              },
+              "runId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cycleNumber": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "replicates": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "allSeated": {
+                "type": "boolean"
+              },
+              "maxAxialInsertForce_N": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "maxCamLeverForce_N": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "radialError3Sigma_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maxSpill_mL": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "maxProof900kPaDrop_kPa": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "maxAir500PaLeak_L_per_s": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "allPeFirstMakeOk": {
+                "type": "boolean"
+              },
+              "maxPeResistance_ohm": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "maxSscbTrip_us": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "minInsulation500V_MOhm": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "gateStatus": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "captureAndAxialForce",
+                  "camLeverForce",
+                  "lockedRepeatability",
+                  "dryBreakSpill",
+                  "proofAndAirLeak",
+                  "electricalSequenceAndSscb",
+                  "dielectricInsulation"
+                ],
+                "properties": {
+                  "captureAndAxialForce": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "camLeverForce": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "lockedRepeatability": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "dryBreakSpill": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "proofAndAirLeak": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "electricalSequenceAndSscb": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  },
+                  "dielectricInsulation": {
+                    "type": "string",
+                    "enum": [
+                      "PASS",
+                      "FAIL",
+                      "INSUFFICIENT"
+                    ]
+                  }
+                }
+              },
+              "allGatesPass": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "enduranceWearTrend": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cycleNumber",
+              "maxCamLeverForce_N",
+              "maxSpill_mL",
+              "radialError3Sigma_mm",
+              "allGatesPass"
+            ],
+            "properties": {
+              "cycleNumber": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxCamLeverForce_N": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "maxSpill_mL": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "radialError3Sigma_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "allGatesPass": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "passingRuns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "passingRunCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allRunsPassAllGates": {
+          "type": "boolean"
+        }
+      }
+    },
+    "physicalProofRequired": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -19,7 +19,11 @@ import re
 from typing import Any
 
 from .acms_hardware import ACMS_HARDWARE_PACKAGES, AcmsHardwarePackageSpec
-from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES, AcmsV2HardwarePackageSpec
+from .acms_v2_physics import (
+    ACMS_V2_HARDWARE_PACKAGES,
+    ACMS_V2_RIG_BENCH_PACKAGES,
+    AcmsV2HardwarePackageSpec,
+)
 from .bunker import load_bunker_registers
 from .cad_blender import export_wavefront, load_cad_scene
 from .config import ConfigError
@@ -55,6 +59,7 @@ REQUIRED_SCAD_FILES = (
     MPG01_PARAMETERS_SCAD,
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
+    *(rel for spec in ACMS_V2_RIG_BENCH_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
 )
 
 CAD_SCENE_PATH = "examples/cad/synthetic-scene.json"
@@ -69,6 +74,7 @@ EXPECTED_ASSET_IDS = (
     "mpg01_concept",
     *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
     *(spec.asset_id for spec in ACMS_V2_HARDWARE_PACKAGES),
+    *(spec.asset_id for spec in ACMS_V2_RIG_BENCH_PACKAGES),
     "cad_scene_obj",
     "showroom_obj",
 )
@@ -78,6 +84,7 @@ EXPECTED_ASSET_MAX_LEVELS = {
     "mpg01_concept": "R0",
     **{spec.asset_id: "R0" for spec in ACMS_HARDWARE_PACKAGES},
     **{spec.asset_id: "R0" for spec in ACMS_V2_HARDWARE_PACKAGES},
+    **{spec.asset_id: "R0" for spec in ACMS_V2_RIG_BENCH_PACKAGES},
     "cad_scene_obj": "R1",
     "showroom_obj": "R1",
 }
@@ -1141,7 +1148,7 @@ def _build_report_core(root: Path) -> dict[str, Any]:
     mpg01_asset, mpg01_pins = _build_mpg01_asset(root)
     acms_assets: dict[str, dict[str, Any]] = {}
     acms_pins: dict[str, dict[str, Any]] = {}
-    for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES):
+    for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES, *ACMS_V2_RIG_BENCH_PACKAGES):
         a_doc, a_pin = _build_acms_scad_asset(root, spec)
         acms_assets[spec.asset_id] = a_doc
         acms_pins.update(a_pin)
@@ -1406,6 +1413,7 @@ def validate_fabrication_readiness(
             "mpg01_concept",
             *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
             *(spec.asset_id for spec in ACMS_V2_HARDWARE_PACKAGES),
+            *(spec.asset_id for spec in ACMS_V2_RIG_BENCH_PACKAGES),
         ):
             actual_asset = assets.get(scad_asset_id)
             expected_asset = expected["assets"][scad_asset_id]

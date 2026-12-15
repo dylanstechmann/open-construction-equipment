@@ -28,7 +28,7 @@ from typing import Any
 from .acms_alignment import run_pillar1_analysis
 from .acms_corpus import load_gates, load_interfaces, load_matrix
 from .acms_hardware import ACMS_HARDWARE_PACKAGES
-from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES
+from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES, ACMS_V2_RIG_BENCH_PACKAGES
 from .acms_io import check_anchored_parent_symlinks
 from .acms_supply_equipment import build_supply_equipment_bundle
 from .ctl01_tbd_sizing import CTL01_TBD_CASE_SPECS, run_all_ctl01_tbd_sizing_cases
@@ -97,6 +97,7 @@ _REQUIRED_SOURCE_FILES = (
     "hardware/mpg01/cad/parameters.scad",
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
+    *(rel for spec in ACMS_V2_RIG_BENCH_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     "projects/bunker01/cad/bunker01_concept.scad",
     "projects/bunker01/cad/parameters.scad",
     "projects/acms01/BRIEF.md",
@@ -439,7 +440,7 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
         + [
             path
-            for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES)
+            for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES, *ACMS_V2_RIG_BENCH_PACKAGES)
             for path in sorted((root / spec.hardware_dir / "cad").glob("*.scad"))
         ]
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))

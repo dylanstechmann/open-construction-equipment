@@ -78,6 +78,8 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/hardware/acms-v2-m-serve/bom",
             "share/open-construction-equipment/hardware/acms-v2-manifold-6s/bom",
             "share/open-construction-equipment/hardware/acms-v2-spine-2700/bom",
+            "share/open-construction-equipment/hardware/acms-v2-rig1-manifold-bench/bom",
+            "share/open-construction-equipment/hardware/acms-v2-rig2-mpress-die/bom",
             "share/open-construction-equipment/hardware/catalog",
         )
         self.assertEqual(set(data_files), set(expected_sections))
@@ -186,6 +188,8 @@ class PackagingTests(unittest.TestCase):
                     ["acms-v2", "--compile", "V2", "--json"],
                     ["acms-v2", "--simulate", "--json"],
                     ["acms-v2", "--all", "--json"],
+                    ["acms-v2", "--rig1", "--json"],
+                    ["acms-v2", "--rig2", "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/mpg01/bom/mpg01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-printer01/bom/acms-printer01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-batcher01/bom/acms-batcher01-bom.csv"), "--json"],
@@ -198,6 +202,8 @@ class PackagingTests(unittest.TestCase):
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-m-serve/bom/acms-v2-m-serve-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-manifold-6s/bom/acms-v2-manifold-6s-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-spine-2700/bom/acms-v2-spine-2700-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-rig1-manifold-bench/bom/acms-v2-rig1-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/acms-v2-rig2-mpress-die/bom/acms-v2-rig2-bom.csv"), "--json"],
                     ["bunker", "--json"],
                     ["bunker", "--multilevel", "--json"],
                     ["bunker", "--gate-evidence-ledger", "--json"],
@@ -267,6 +273,8 @@ class PackagingTests(unittest.TestCase):
                                     "acms-v2-m-serve-bom.csv": "ACMS-V2-M-SERVE",
                                     "acms-v2-manifold-6s-bom.csv": "ACMS-V2-MANIFOLD-6S",
                                     "acms-v2-spine-2700-bom.csv": "ACMS-V2-SPINE-2700",
+                                    "acms-v2-rig1-bom.csv": "ACMS-V2-RIG1-MANIFOLD-BENCH",
+                                    "acms-v2-rig2-bom.csv": "ACMS-V2-RIG2-MPRESS-DIE",
                                 }[bom_name]
                                 self.assertEqual(payload["platform"], expected_plat)
                 for source_only_args in (

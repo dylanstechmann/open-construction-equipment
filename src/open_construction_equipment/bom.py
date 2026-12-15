@@ -67,6 +67,8 @@ def _detect_bom_platform(path: str | Path, rows: list[dict[str, str]]) -> str:
         ("acms-v2-m-serve", "-V2R-", "ACMS-V2-M-SERVE"),
         ("acms-v2-manifold-6s", "-V2M-", "ACMS-V2-MANIFOLD-6S"),
         ("acms-v2-spine-2700", "-V2B-", "ACMS-V2-SPINE-2700"),
+        ("acms-v2-rig1-manifold-bench", "-V2R1-", "ACMS-V2-RIG1-MANIFOLD-BENCH"),
+        ("acms-v2-rig2-mpress-die", "-V2R2-", "ACMS-V2-RIG2-MPRESS-DIE"),
     )
     for slug, code_token, platform_id in acms_platforms:
         if slug in lower_path or (item_ids and all(code_token in iid for iid in item_ids)):

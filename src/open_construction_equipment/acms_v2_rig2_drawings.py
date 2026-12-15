@@ -9,12 +9,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from .acms_v2_rig2 import solve_rig2_die_mechanics
+from .acms_v2_rig2 import solve_rig2_die_mechanics, solve_rig2b_adjustable_wall_and_hollow_core
 
 RIG2_DRAWING_FILES = (
     "DWG-R2-01-die-section.svg",
     "DWG-R2-02-die-plan.svg",
     "DWG-R2-03-press-cycle.svg",
+    "DWG-R2-04-adjustable-wedge-and-hollow-core.svg",
 )
 _BANNER = "CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION"
 
@@ -154,12 +155,49 @@ def _cycle() -> str:
     return _svg(620, 420, "DWG-R2-03 Rig 2 press cycle profile", body)
 
 
+def _wedge_and_hollow_core(rig2b: dict[str, Any]) -> str:
+    w = rig2b["splitWedgeAdjustableWall"]
+    rel = rig2b["postUnloadWallReleaseEjection"]
+    hc = rig2b["hollowCoreAndInterlockInsertModeB"]
+    cx, top = 360.0, 100.0
+    body = [
+        '<text x="12" y="44">Rig 2B Split 5-deg Self-Locking Wedge Wall + Post-Unload Release + Mode B 35% Hollow-Core Insert</text>',
+        f'<text x="12" y="62">SF_lock = {w["selfLockingSafetyFactor"]:.2f} (zero backdrive @ 20 MPa) | Trim +/-{w["totalCavityWidthTrimRange_m"] * 1000:.2f} mm | Eject cut {rel["ejectionForceReductionPct"]:.0f}%</text>',
+        # Outer containment bolster (320 mm wide)
+        f'<rect x="{cx - 210:.1f}" y="{top:.1f}" width="60" height="290" fill="#475569" stroke="#0f172a"/>',
+        f'<rect x="{cx + 150:.1f}" y="{top:.1f}" width="60" height="290" fill="#475569" stroke="#0f172a"/>',
+        # Paired 5-deg tapered wedges (polygon)
+        f'<polygon points="{cx - 150:.1f},{top:.1f} {cx - 115:.1f},{top:.1f} {cx - 130:.1f},{top + 290:.1f} {cx - 150:.1f},{top + 290:.1f}" fill="#f59e0b" stroke="#78350f"/>',
+        f'<polygon points="{cx + 150:.1f},{top:.1f} {cx + 115:.1f},{top:.1f} {cx + 130:.1f},{top + 290:.1f} {cx + 150:.1f},{top + 290:.1f}" fill="#f59e0b" stroke="#78350f"/>',
+        # Movable 25 mm hardened wear plates
+        f'<polygon points="{cx - 115:.1f},{top:.1f} {cx - 90:.1f},{top:.1f} {cx - 90:.1f},{top + 290:.1f} {cx - 130:.1f},{top + 290:.1f}" fill="#cbd5e1" stroke="#0f172a"/>',
+        f'<polygon points="{cx + 115:.1f},{top:.1f} {cx + 90:.1f},{top:.1f} {cx + 90:.1f},{top + 290:.1f} {cx + 130:.1f},{top + 290:.1f}" fill="#cbd5e1" stroke="#0f172a"/>',
+        # Pressed hollow coupon with 1x central D100.1 mm tapered core pin (24.6 mm perimeter earth web) and 15 mm shear key
+        f'<rect x="{cx - 90:.1f}" y="{top + 110:.1f}" width="180" height="180" fill="#d6b88e" stroke="#78350f"/>',
+        f'<rect x="{cx - 60:.1f}" y="{top + 95:.1f}" width="120" height="195" fill="#94a3b8" stroke="#0f172a"/>',
+        # Upper trapezoidal shear-key punch face (clear of central core pin bore)
+        f'<polygon points="{cx - 90:.1f},{top + 90:.1f} {cx + 90:.1f},{top + 90:.1f} {cx + 90:.1f},{top + 110:.1f} {cx + 76:.1f},{top + 110:.1f} {cx + 72:.1f},{top + 125:.1f} {cx + 64:.1f},{top + 125:.1f} {cx + 60:.1f},{top + 110:.1f} {cx - 60:.1f},{top + 110:.1f} {cx - 64:.1f},{top + 125:.1f} {cx - 72:.1f},{top + 125:.1f} {cx - 76:.1f},{top + 110:.1f} {cx - 90:.1f},{top + 110:.1f}" fill="#64748b" stroke="#0f172a"/>',
+        # Bolster base & wedge release actuator callouts
+        f'<rect x="{cx - 220:.1f}" y="{top + 290:.1f}" width="440" height="24" fill="#334155"/>',
+        f'<text x="{cx:.1f}" y="{top + 306:.1f}" text-anchor="middle" fill="#ffffff">BOLSTER BASE + TWIN {rel["releaseActuatorCapacityPerWall_N"] / 1000:.0f} kN WEDGE RELEASE CYLINDERS</text>',
+        f'<text x="{cx - 132:.1f}" y="{top + 150:.1f}" text-anchor="middle" font-size="10">5 deg</text>',
+        f'<text x="{cx + 132:.1f}" y="{top + 150:.1f}" text-anchor="middle" font-size="10">5 deg</text>',
+        f'<text x="{cx:.1f}" y="{top + 200:.1f}" text-anchor="middle" font-size="10">CENTRAL PIN D={hc["corePinMeanDiameter_m"] * 1000:.1f} mm</text>',
+        f'<text x="12" y="{top + 345:.1f}">Mode B Core Pin: 1x central D={hc["corePinMeanDiameter_m"] * 1000:.1f} mm ({hc["corePinDraftAngle_deg"]:.2f} deg draft, {hc["minEarthWebThickness_m"] * 1000:.1f} mm earth web, 35% void, {hc["compactionForceAt20MPa_N"] / 1000:.1f} kN @ 20 MPa)</text>',
+        f'<text x="12" y="{top + 365:.1f}">Post-Unload Release (2-face mu={w["wedgeBackFrictionCoeff"]:.2f}/{w["wedgeFrictionCoeff"]:.2f}): retract {rel["wallReleaseAxialRetract_m"] * 1000:.1f} mm ({rel["wedgePullForcePerWall_N"] / 1000:.2f} kN pull, {rel["wedgeBreakawayPull1p5xPerWall_N"] / 1000:.2f} kN 1.5x vs {rel["releaseActuatorCapacityPerWall_N"] / 1000:.0f} kN SF={rel["releaseActuatorSafetyFactor"]:.2f})</text>',
+        f'<text x="12" y="{top + 385:.1f}">Wall relief {rel["lateralReliefPerWall_m"] * 1000:.2f} mm/wall -> {rel["wallReleasedEjectionForce_N"] / 1000:.1f} kN eject | Labyrinth wipers ({w["labyrinthWiperClearance_m"] * 1000:.2f} mm step)</text>',
+    ]
+    return _svg(740, 530, "DWG-R2-04 Rig 2B adjustable wedge wall and 35% hollow-core insert", body)
+
+
 def render_rig2_drawings() -> dict[str, str]:
     die = solve_rig2_die_mechanics()
+    rig2b = solve_rig2b_adjustable_wall_and_hollow_core()
     drawings = {
         RIG2_DRAWING_FILES[0]: _section(die),
         RIG2_DRAWING_FILES[1]: _plan(die),
         RIG2_DRAWING_FILES[2]: _cycle(),
+        RIG2_DRAWING_FILES[3]: _wedge_and_hollow_core(rig2b),
     }
     for name, text in drawings.items():
         if not text.isascii():

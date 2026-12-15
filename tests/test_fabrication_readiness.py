@@ -83,6 +83,7 @@ class FabricationReadinessTests(unittest.TestCase):
                 "acms_crawler_m2_concept", "acms_rail_arm01_concept",
                 "acms_v2_m_earth_concept", "acms_v2_m_press_concept", "acms_v2_m_set_concept",
                 "acms_v2_m_serve_concept", "acms_v2_manifold_6s_concept", "acms_v2_spine_2700_concept",
+                "acms_v2_rig1_bench_concept", "acms_v2_rig2_die_concept",
                 "cad_scene_obj", "showroom_obj",
             },
         )
@@ -91,6 +92,7 @@ class FabricationReadinessTests(unittest.TestCase):
             "acms_crawler_m2_concept", "acms_rail_arm01_concept",
             "acms_v2_m_earth_concept", "acms_v2_m_press_concept", "acms_v2_m_set_concept",
             "acms_v2_m_serve_concept", "acms_v2_manifold_6s_concept", "acms_v2_spine_2700_concept",
+            "acms_v2_rig1_bench_concept", "acms_v2_rig2_die_concept",
         ):
             self.assertEqual(assets[acms_aid]["readiness_level"], "R0")
             self.assertEqual(assets[acms_aid]["max_allowed_readiness_level"], "R0")
@@ -244,6 +246,8 @@ class FabricationReadinessTests(unittest.TestCase):
             "acms_carrier01_concept",
             "acms_crawler_m2_concept",
             "acms_rail_arm01_concept",
+            "acms_v2_rig1_bench_concept",
+            "acms_v2_rig2_die_concept",
         ):
             mutated_acms_r1 = copy.deepcopy(baseline)
             mutated_acms_r1["assets"][acms_aid]["readiness_level"] = "R1"

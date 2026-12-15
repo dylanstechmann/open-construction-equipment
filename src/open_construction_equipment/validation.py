@@ -26,7 +26,19 @@ from .acms_hardware import (
 from .acms_io import resolve_confined_file
 from .acms_v2_compiler import compile_all_acms_v2_variants
 from .acms_v2_dynamics import run_acms_v2_dynamics_suite
-from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES, run_acms_v2_physics_suite
+from .acms_v2_physics import (
+    ACMS_V2_HARDWARE_PACKAGES,
+    ACMS_V2_RIG_BENCH_PACKAGES,
+    run_acms_v2_physics_suite,
+)
+from .acms_v2_rig1 import (
+    RIG1_RECORD_FIELDS,
+    RIG1_SYNTHETIC_PROVENANCE,
+    rig1_records_to_csv,
+    run_acms_v2_rig1_suite,
+    synthetic_rig1_records,
+)
+from .acms_v2_rig1_drawings import render_rig1_drawings
 from .acms_v2_rig2 import (
     RECORD_FIELDS,
     SYNTHETIC_PROVENANCE,
@@ -571,19 +583,33 @@ def _validate_against_local_schema(
                 _validate_against_local_schema(item, props[key], defs, f"{path}.{key}")
 
 
+def _validate_rig1_committed_artifacts(root: Path) -> None:
+    """Committed Rig 1 drawings, synthetic example CSV, and template header must match deterministic generators."""
+    for name, expected in render_rig1_drawings().items():
+        path = resolve_confined_file(root, f"hardware/acms-v2-rig1-manifold-bench/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 1 drawing drifted from generator: hardware/acms-v2-rig1-manifold-bench/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-rig1/synthetic-self-test-records.csv", missing_ok=False)
+    expected_csv = rig1_records_to_csv(synthetic_rig1_records()).encode("ascii")
+    if example is None or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-rig1/synthetic-self-test-records.csv drifted from generator")
+    template = resolve_confined_file(root, "hardware/acms-v2-rig1-manifold-bench/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(RIG1_RECORD_FIELDS):
+        raise ConfigError("Rig 1 run-record template header drifted from RIG1_RECORD_FIELDS")
+
+
 def _validate_rig2_committed_artifacts(root: Path) -> None:
     """Committed Rig 2 drawings and the synthetic example CSV must equal their deterministic generators."""
-    rig2_dir = root / "hardware/acms-v2-rig2-mpress-die"
     for name, expected in render_rig2_drawings().items():
-        path = rig2_dir / "drawings" / name
-        if not path.is_file() or path.read_bytes() != expected.encode("ascii"):
-            raise ConfigError(f"Rig 2 drawing drifted from generator: {path.relative_to(root)}")
-    example = root / "examples/acms-v2-rig2/synthetic-self-test-records.csv"
+        path = resolve_confined_file(root, f"hardware/acms-v2-rig2-mpress-die/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 2 drawing drifted from generator: hardware/acms-v2-rig2-mpress-die/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-rig2/synthetic-self-test-records.csv", missing_ok=False)
     expected_csv = rig2_records_to_csv(synthetic_rig2_records()).encode("ascii")
-    if not example.is_file() or example.read_bytes() != expected_csv:
+    if example is None or example.read_bytes() != expected_csv:
         raise ConfigError("examples/acms-v2-rig2/synthetic-self-test-records.csv drifted from generator")
-    template = rig2_dir / "protocol/run-record-template.csv"
-    if not template.is_file() or template.read_text(encoding="ascii").strip() != ",".join(RECORD_FIELDS):
+    template = resolve_confined_file(root, "hardware/acms-v2-rig2-mpress-die/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(RECORD_FIELDS):
         raise ConfigError("Rig 2 run-record template header drifted from RECORD_FIELDS")
 
 
@@ -735,6 +761,15 @@ def _validate_new_schema_envelopes(
             if set(v2_comp_schema.get("required", ())) != set(payload) or set(v2_comp_schema.get("properties", ())) != set(payload):
                 raise ConfigError(f"acms-v2-compiler-output.schema.json top-level envelope does not match {vid}")
             _validate_against_local_schema(payload, v2_comp_schema, v2_comp_schema.get("$defs", {}), f"acms-v2-compile-{vid}")
+    rig1_schema = read_cached_json(root / "schemas/acms-v2-rig1-result.schema.json")
+    if rig1_schema.get("additionalProperties") is not False:
+        raise ConfigError("acms-v2-rig1-result.schema.json must reject additional properties")
+    _assert_no_open_schema_objects(rig1_schema, "acms-v2-rig1-result.schema.json")
+    rig1_payload = outputs.get("acms-v2-rig1")
+    if rig1_payload is not None:
+        if set(rig1_schema.get("required", ())) != set(rig1_payload) or set(rig1_schema.get("properties", ())) != set(rig1_payload):
+            raise ConfigError("acms-v2-rig1-result.schema.json top-level envelope does not match acms-v2-rig1")
+        _validate_against_local_schema(rig1_payload, rig1_schema, rig1_schema.get("$defs", {}), "acms-v2-rig1")
     rig2_schema = read_cached_json(root / "schemas/acms-v2-rig2-result.schema.json")
     if rig2_schema.get("additionalProperties") is not False:
         raise ConfigError("acms-v2-rig2-result.schema.json must reject additional properties")
@@ -1207,11 +1242,81 @@ def _validate_acms_v2_hardware_packages(root: Path) -> None:
             raise ConfigError(f"{spec.bom_rel} must contain at least 11 items")
 
 
+def _validate_acms_v2_rig_packages(root: Path) -> None:
+    """Source-only check: verify Rig 1 & Rig 2B 12-file proof-bench packages, registers, BOMs, and analysis docs."""
+    for spec in ACMS_V2_RIG_BENCH_PACKAGES:
+        di_path = resolve_confined_file(root, spec.design_inputs_rel, missing_ok=False)
+        assert di_path is not None
+        di = load_json(di_path)
+        _validate_design_inputs(di)
+        if di.get("platform") != spec.equipment_id:
+            raise ConfigError(f"{spec.design_inputs_rel} platform must be {spec.equipment_id}")
+        if di.get("evidenceRecords") != []:
+            raise ConfigError(f"{spec.design_inputs_rel} evidenceRecords must remain empty in Phase 0")
+
+        icd_path = resolve_confined_file(root, spec.icd_rel, missing_ok=False)
+        assert icd_path is not None
+        ic_text = icd_path.read_text(encoding="utf-8")
+        defined_if_ids = set(re.findall(rf"\|\s*(IF-{spec.code}-[A-Z]+-\d{{3}})\s*\|", ic_text))
+        if len(defined_if_ids) < 7:
+            raise ConfigError(
+                f"{spec.icd_rel} expected at least 7 IF-{spec.code}-* definitions, found {len(defined_if_ids)}"
+            )
+
+        sb_path = resolve_confined_file(root, spec.system_breakdown_rel, missing_ok=False)
+        assert sb_path is not None
+        with sb_path.open(newline="", encoding="utf-8") as handle:
+            sb_rows = list(csv.DictReader(handle, strict=True))
+        referenced_if_ids: set[str] = set()
+        for row in sb_rows:
+            if "key_interfaces" not in row:
+                raise ConfigError(f"{spec.system_breakdown_rel} missing key_interfaces column")
+            referenced_if_ids.update(re.findall(rf"IF-{spec.code}-[A-Z]+-\d{{3}}", row["key_interfaces"]))
+        if not referenced_if_ids or (referenced_if_ids - defined_if_ids):
+            raise ConfigError(f"{spec.icd_rel} interface mismatch with {spec.system_breakdown_rel}")
+
+        def _read_rig_rows(rel: str) -> list[dict[str, str]]:
+            confined = resolve_confined_file(root, rel, missing_ok=False)
+            assert confined is not None
+            with confined.open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle, strict=True))
+            if not rows:
+                raise ConfigError(f"{rel} must contain at least one row")
+            return rows
+
+        hz_rows = _read_rig_rows(spec.hazard_rel)
+        sr_rows = _read_rig_rows(spec.safety_rel)
+        lc_rows = _read_rig_rows(spec.load_case_rel)
+        hz_ids = {r["hazard_id"] for r in hz_rows}
+        sr_ids = {r["requirement_id"] for r in sr_rows}
+        for row in lc_rows:
+            if row.get("status") != "TBD":
+                raise ConfigError(f"{spec.load_case_rel} {row.get('load_case_id')} status must remain TBD")
+        for hrow in hz_rows:
+            for req_id in re.findall(rf"SR-{spec.code}-\d{{3}}", hrow.get("linked_requirements", "")):
+                if req_id not in sr_ids:
+                    raise ConfigError(f"{spec.hazard_rel} {hrow['hazard_id']} references unknown requirement: {req_id}")
+        for srow in sr_rows:
+            for hz_id in re.findall(rf"HZ-{spec.code}-\d{{3}}", srow.get("linked_hazards", "")):
+                if hz_id not in hz_ids:
+                    raise ConfigError(f"{spec.safety_rel} {srow['requirement_id']} references unknown hazard: {hz_id}")
+
+        an_doc_path = resolve_confined_file(root, spec.analysis_doc_rel, missing_ok=False)
+        assert an_doc_path is not None
+        if spec.analysis_id not in an_doc_path.read_text(encoding="utf-8"):
+            raise ConfigError(f"{spec.analysis_doc_rel} missing analysis ID {spec.analysis_id}")
+        bom_path = resolve_confined_file(root, spec.bom_rel, missing_ok=False)
+        assert bom_path is not None
+        if len(read_bom(bom_path)) < 11:
+            raise ConfigError(f"{spec.bom_rel} must contain at least 11 items")
+
+
 _TRACKED_OPENSCAD_DIRS = (
     "hardware/ctl01/cad",
     "hardware/mpg01/cad",
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_HARDWARE_PACKAGES),
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_V2_HARDWARE_PACKAGES),
+    *(f"{spec.hardware_dir}/cad" for spec in ACMS_V2_RIG_BENCH_PACKAGES),
     "projects/bunker01/cad",
     "projects/acms01/cad",
 )
@@ -1223,8 +1328,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 30:
-        raise ConfigError(f"expected 30 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 34:
+        raise ConfigError(f"expected 34 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -1261,6 +1366,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 root / "hardware/mpg01/design-inputs.json",
                 *(root / spec.design_inputs_rel for spec in ACMS_HARDWARE_PACKAGES),
                 *(root / spec.design_inputs_rel for spec in ACMS_V2_HARDWARE_PACKAGES),
+                *(root / spec.design_inputs_rel for spec in ACMS_V2_RIG_BENCH_PACKAGES),
             }
             if path in design_input_paths:
                 _validate_design_inputs(value)
@@ -2029,6 +2135,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         v2_dyn = run_acms_v2_dynamics_suite()
         v2_compiled = compile_all_acms_v2_variants()
         acms_v2_bundle = build_acms_v2_suite_bundle()
+        v2_rig1 = run_acms_v2_rig1_suite()
+        if (
+            v2_rig1.get("physicalValidationPerformed") is not False
+            or v2_rig1["recordAnalysis"]["dataProvenance"] != RIG1_SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Rig 1 epistemic invariant failed")
         v2_rig2 = run_acms_v2_rig2_suite()
         if (
             v2_rig2.get("physicalValidationPerformed") is not False
@@ -2046,7 +2158,9 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             extended_analysis_outputs["acms-v2-physics"] = v2_phys
             extended_analysis_outputs["acms-v2-dynamics"] = v2_dyn
             extended_analysis_outputs["acms-v2-suite"] = acms_v2_bundle
+            extended_analysis_outputs["acms-v2-rig1"] = v2_rig1
             extended_analysis_outputs["acms-v2-rig2"] = v2_rig2
+            _validate_rig1_committed_artifacts(root)
             _validate_rig2_committed_artifacts(root)
             for vid, cdoc in v2_compiled.items():
                 extended_analysis_outputs[f"acms-v2-compile-{vid}"] = cdoc
@@ -2055,6 +2169,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         errors.append(f"ACMS-V2 suite: {exc}")
     acms_hardware_packages_checked = 0
     acms_v2_hardware_packages_checked = 0
+    acms_v2_rig_packages_checked = 0
     acms_v2_studio_checked = 0
     expected_readiness = None
     if full_repository:
@@ -2068,6 +2183,11 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             acms_v2_hardware_packages_checked = len(ACMS_V2_HARDWARE_PACKAGES)
         except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
             errors.append(f"ACMS-V2 hardware packages: {exc}")
+        try:
+            _validate_acms_v2_rig_packages(root)
+            acms_v2_rig_packages_checked = len(ACMS_V2_RIG_BENCH_PACKAGES)
+        except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
+            errors.append(f"ACMS-V2 proof-rig packages: {exc}")
         try:
             if acms_v2_bundle is not None:
                 v2_html_path = resolve_confined_file(root, ACMS_V2_HTML_REL, missing_ok=False)
@@ -2216,6 +2336,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             read_bom(root / spec.bom_rel)
         for spec in ACMS_V2_HARDWARE_PACKAGES:
             read_bom(root / spec.bom_rel)
+        for spec in ACMS_V2_RIG_BENCH_PACKAGES:
+            read_bom(root / spec.bom_rel)
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
@@ -2283,6 +2405,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "acmsHardwareAnalysesChecked": acms_hw_analyses_checked,
         "acmsHardwarePackagesChecked": acms_hardware_packages_checked,
         "acmsV2HardwarePackagesChecked": acms_v2_hardware_packages_checked,
+        "acmsV2RigPackagesChecked": acms_v2_rig_packages_checked,
         "acmsV2SuiteChecked": acms_v2_suite_checked,
         "acmsV2StudioChecked": acms_v2_studio_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,

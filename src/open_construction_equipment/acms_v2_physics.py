@@ -237,6 +237,68 @@ ACMS_V2_PACKAGES_BY_KEY: dict[str, AcmsV2HardwarePackageSpec] = {
     spec.package_key: spec for spec in ACMS_V2_HARDWARE_PACKAGES
 }
 
+ACMS_V2_RIG_BENCH_PACKAGES: tuple[AcmsV2HardwarePackageSpec, ...] = (
+    AcmsV2HardwarePackageSpec(
+        package_key="rig1-manifold-bench",
+        slug="acms-v2-rig1-manifold-bench",
+        equipment_id="ACMS-V2-RIG1-MANIFOLD-BENCH",
+        code="V2R1",
+        analysis_id="AN-V2R1-001A",
+        asset_id="acms_v2_rig1_bench_concept",
+        hardware_dir="hardware/acms-v2-rig1-manifold-bench",
+        bom_rel="hardware/acms-v2-rig1-manifold-bench/bom/acms-v2-rig1-bom.csv",
+        design_inputs_rel="hardware/acms-v2-rig1-manifold-bench/design-inputs.json",
+        icd_rel="hardware/acms-v2-rig1-manifold-bench/interface-control.md",
+        system_breakdown_rel="hardware/acms-v2-rig1-manifold-bench/system-breakdown.csv",
+        hazard_rel="hardware/acms-v2-rig1-manifold-bench/safety/hazard-register.csv",
+        safety_rel="hardware/acms-v2-rig1-manifold-bench/safety/safety-requirements.csv",
+        load_case_rel="hardware/acms-v2-rig1-manifold-bench/mechanical/load-case-register.csv",
+        analysis_doc_rel="hardware/acms-v2-rig1-manifold-bench/analysis/AN-V2R1-001A-blind-mate-bench-and-endurance-screen.md",
+        scad_concept_rel="hardware/acms-v2-rig1-manifold-bench/cad/acms_v2_rig1_bench_concept.scad",
+        scad_params_rel="hardware/acms-v2-rig1-manifold-bench/cad/parameters.scad",
+        envelope_m=(1.20, 0.90, 1.10),
+        required_scad_scalars=(
+            "overall_length_mm", "overall_width_mm", "overall_height_mm",
+            "tube_size_mm", "table_top_z_mm", "manifold_len_mm",
+            "manifold_wid_mm", "manifold_thick_mm", "cone_base_dia_mm",
+            "cone_tip_dia_mm", "cone_height_mm", "z_stroke_mm",
+            "visual_detail",
+        ),
+        kinematic_scad_fracs=("mate_z_frac", "cam_lock_frac"),
+        replaces_legacy=("P1-RIG-MANIFOLD-6S",),
+    ),
+    AcmsV2HardwarePackageSpec(
+        package_key="rig2-mpress-die",
+        slug="acms-v2-rig2-mpress-die",
+        equipment_id="ACMS-V2-RIG2-MPRESS-DIE",
+        code="V2R2",
+        analysis_id="AN-V2R2-001A",
+        asset_id="acms_v2_rig2_die_concept",
+        hardware_dir="hardware/acms-v2-rig2-mpress-die",
+        bom_rel="hardware/acms-v2-rig2-mpress-die/bom/acms-v2-rig2-bom.csv",
+        design_inputs_rel="hardware/acms-v2-rig2-mpress-die/design-inputs.json",
+        icd_rel="hardware/acms-v2-rig2-mpress-die/interface-control.md",
+        system_breakdown_rel="hardware/acms-v2-rig2-mpress-die/system-breakdown.csv",
+        hazard_rel="hardware/acms-v2-rig2-mpress-die/safety/hazard-register.csv",
+        safety_rel="hardware/acms-v2-rig2-mpress-die/safety/safety-requirements.csv",
+        load_case_rel="hardware/acms-v2-rig2-mpress-die/mechanical/load-case-register.csv",
+        analysis_doc_rel="hardware/acms-v2-rig2-mpress-die/analysis/AN-V2R2-001A-die-mechanics-and-test-matrix.md",
+        scad_concept_rel="hardware/acms-v2-rig2-mpress-die/cad/acms_v2_rig2_die_concept.scad",
+        scad_params_rel="hardware/acms-v2-rig2-mpress-die/cad/parameters.scad",
+        envelope_m=(0.32, 0.32, 0.48),
+        required_scad_scalars=(
+            "overall_length_mm", "overall_width_mm", "overall_height_mm",
+            "bolster_base_h_mm", "spacer_h_mm", "die_body_h_mm",
+            "cavity_side_mm", "wear_plate_thick_mm", "wedge_base_thick_mm",
+            "outer_wall_thick_mm", "core_pin_dia_mm", "min_earth_web_mm",
+            "shear_key_h_mm", "upper_punch_h_mm", "mount_hole_pitch_mm",
+            "visual_detail",
+        ),
+        kinematic_scad_fracs=("ram_stroke_frac", "wedge_release_frac"),
+        replaces_legacy=("P1-RIG-MPRESS-DIE",),
+    ),
+)
+
 
 def _chs_section_properties(od_m: float, wall_m: float, label: str) -> dict[str, float]:
     if od_m <= 0.0 or wall_m <= 0.0 or 2.0 * wall_m >= od_m:
@@ -1000,6 +1062,7 @@ __all__ = [
     "ACMS_V2_HARDWARE_PACKAGES",
     "ACMS_V2_PACKAGES_BY_KEY",
     "ACMS_V2_PHYSICS_SCHEMA",
+    "ACMS_V2_RIG_BENCH_PACKAGES",
     "ACMS_V2_SCHEMA_VERSION",
     "AcmsV2HardwarePackageSpec",
     "acms_v2_physics_json",

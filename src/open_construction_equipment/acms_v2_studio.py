@@ -24,6 +24,8 @@ from .acms_v2_physics import (
     ACMS_V2_SCHEMA_VERSION,
     run_acms_v2_physics_suite,
 )
+from .acms_v2_rig1 import run_acms_v2_rig1_suite
+from .acms_v2_rig2 import run_acms_v2_rig2_suite
 from .engineering import ANALYSIS_STATUS_ID
 
 ACMS_V2_HTML_REL = "docs/acms-v2-machines.html"
@@ -238,6 +240,7 @@ _STUDIO_JS = r"""
 (function () {
   "use strict";
   var DATA = JSON.parse(document.getElementById("acms-v2-data").textContent);
+  var RIGS = JSON.parse(document.getElementById("acms-v2-rigs").textContent);
   var activeVariant = "V2";
 
   function el(tag, attrs, text) {
@@ -539,11 +542,164 @@ _STUDIO_JS = r"""
     });
   }
 
+  // 5. Physical Proof Benches: Rig 1 (MANIFOLD-6S Endurance) & Rig 2B (5-deg Split Wedge + EWMA)
+  function renderRigsTab() {
+    var r2Model = RIGS.rig2b.adjustableWallAndHollowCore;
+    var r2Wedge = r2Model.splitWedgeAdjustableWall;
+    var r2Rel = r2Model.postUnloadWallReleaseEjection;
+    var r2Hc = r2Model.hollowCoreAndInterlockInsertModeB;
+    var r1Mech = RIGS.rig1.benchMechanics;
+    var r1Cam = r1Mech.camLeverActuator;
+    var r1Spill = r1Mech.dryBreakSpillBudget;
+    var r1Frm = r1Mech.frameAndProofPressure;
+    var trend = RIGS.rig1.enduranceWearTrend;
+
+    var ang = Number(document.getElementById("r2-angle-slider").value);
+    var mu = Number(document.getElementById("r2-mu-slider").value);
+    var drift = Number(document.getElementById("r2-drift-slider").value);
+    document.getElementById("r2-angle-val").textContent = ang.toFixed(1) + " deg";
+    document.getElementById("r2-mu-val").textContent = mu.toFixed(2);
+    document.getElementById("r2-drift-val").textContent = "+/-" + drift.toFixed(1) + "%";
+
+    var tanA = Math.tan((ang * Math.PI) / 180.0);
+    var sfLock = mu / tanA;
+    var selfLocks = sfLock > 1.0;
+    var fResKN = r2Wedge.residualLateralClampPerWall_N / 1000.0;
+    var actCapKN = r2Rel.releaseActuatorCapacityPerWall_N / 1000.0;
+    // Two-face wedge pull equilibrium: vertical bolster face (mu) + inclined ramp face (mu)
+    var pullKN = Math.max(0.0, fResKN * (mu + (mu - tanA) / (1.0 + mu * tanA)));
+    var breakawayKN = 1.5 * pullKN;
+    var actOk = breakawayKN <= actCapKN;
+    var fixed3Sig = 0.0255 + 0.1119 * drift;
+    var fb3Sig = Math.sqrt(0.0255 * 0.0255 + Math.pow(0.1119 * drift * 0.362, 2));
+    var nirEwma3Sig = Math.sqrt(0.0255 * 0.0255 + Math.pow(0.1119 * drift * 0.15 * 0.628, 2));
+    var r2GateOk = selfLocks && actOk && nirEwma3Sig <= 0.04;
+    var r2El = document.getElementById("r2-readout");
+    r2El.textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] SF_lock=" + sfLock.toFixed(2) + (selfLocks ? " (SELF-LOCKING)" : " (BACKDRIVES!)") +
+      " | 2-Face Pull=" + pullKN.toFixed(2) + " kN (" + breakawayKN.toFixed(1) + " kN 1.5x vs " + actCapKN.toFixed(0) +
+      " kN cyl: " + (actOk ? "OK" : "OVERLOAD") + ") | NIR+EWMA 3-sigma=" +
+      nirEwma3Sig.toFixed(3) + "% (" + (nirEwma3Sig * 7.5).toFixed(3) + " mm / 750 mm: " +
+      (r2GateOk ? "PASS SIM" : "FAIL") + ")";
+
+    var r2Svg = document.getElementById("rig2b-wedge-svg");
+    clearNode(r2Svg);
+    r2Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r2Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 2B 3-Sigma Dimensional Scatter Comparison (% of Block Width) vs 0.04% Gate"));
+    var scaleX = 350 / 0.38;
+    var x0 = 215;
+    var gateX = x0 + 0.04 * scaleX;
+    var bars = [
+      { lbl: "Fixed Die (Uncomp.)", val: fixed3Sig, col: "#ef4444", y: 38 },
+      { lbl: "Feedback-Only EWMA", val: fb3Sig, col: "#f59e0b", y: 76 },
+      { lbl: "NIR FF + Laser EWMA", val: nirEwma3Sig, col: nirEwma3Sig <= 0.04 ? "#22c55e" : "#ef4444", y: 114 }
+    ];
+    bars.forEach(function (b) {
+      var w = Math.min(355, Math.max(4, b.val * scaleX));
+      r2Svg.appendChild(svgEl("text", { x: 14, y: b.y + 15, fill: "#cbd5e1", "font-size": 11, "font-family": "monospace" }, b.lbl));
+      r2Svg.appendChild(svgEl("rect", { x: x0, y: b.y, width: w.toFixed(1), height: 22, rx: 3, fill: b.col }));
+      r2Svg.appendChild(svgEl("text", { x: (x0 + w + 6).toFixed(1), y: b.y + 15, fill: "#ecf2f8", "font-size": 10, "font-family": "monospace" },
+        b.val.toFixed(3) + "%"));
+    });
+    r2Svg.appendChild(svgEl("line", { x1: gateX.toFixed(1), y1: 30, x2: gateX.toFixed(1), y2: 148, stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+    r2Svg.appendChild(svgEl("text", { x: (gateX + 4).toFixed(1), y: 158, fill: "#38bdf8", "font-size": 10, "font-family": "monospace" },
+      "G-R2-03 Gate: 0.040% (+/-0.06 mm bench / +/-0.30 mm full-scale)"));
+    r2Svg.appendChild(svgEl("text", { x: 14, y: 178, fill: selfLocks && actOk ? "#86efac" : "#fca5a5", "font-size": 10, "font-family": "monospace" },
+      "Mode B 35% Central Pin: D=" + (r2Hc.corePinMeanDiameter_m * 1000).toFixed(1) + " mm (" +
+      (r2Hc.minEarthWebThickness_m * 1000).toFixed(1) + " mm web) | " +
+      (r2Hc.compactionForceAt20MPa_N / 1000).toFixed(1) + " kN @ 20 MPa | 15 mm Key"));
+
+    var cyc = Number(document.getElementById("r1-cycle-slider").value);
+    var off = Number(document.getElementById("r1-offset-slider").value);
+    document.getElementById("r1-cycle-val").textContent = "Cycle " + cyc.toFixed(0);
+    document.getElementById("r1-offset-val").textContent = "+/-" + off.toFixed(0) + " mm";
+
+    var wFrac = cyc / 1000.0;
+    var camN = r1Cam.nominalHandleForce_N + (r1Cam.aged1000CycleHandleForce_N - r1Cam.nominalHandleForce_N) * wFrac;
+    var axN = 28.0 + 2.4 * off + 14.0 * wFrac;
+    var spMl = r1Spill.nominalCombinedSpill_mL + (r1Spill.worn2p5xCombinedSpill_mL - r1Spill.nominalCombinedSpill_mL) * wFrac;
+    var repMm = 0.112 + 0.057 * wFrac + 0.0014 * off;
+    var sscbUs = 46.0 + 14.0 * wFrac;
+    var r1Ok = camN <= r1Cam.forceCeiling_N && axN <= 120.0 && spMl < r1Spill.spillCeiling_mL && repMm <= 0.20 && sscbUs < 100.0;
+    document.getElementById("r1-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] Cycle " + cyc.toFixed(0) + " @ +/-" + off.toFixed(0) + " mm radial: Cam (" +
+      r1Cam.camThrow_deg.toFixed(0) + " deg)=" + camN.toFixed(1) +
+      " N (<=120) | Axial=" + axN.toFixed(1) + " N | Spill=" + spMl.toFixed(2) + " mL (<5.0) | 3-sig Rep=" +
+      repMm.toFixed(3) + " mm (<=0.20) | SSCB=" + sscbUs.toFixed(1) + " us (<100) [" + (r1Ok ? "PASS SIM" : "WARN") + "]";
+
+    var r1Svg = document.getElementById("rig1-wear-svg");
+    clearNode(r1Svg);
+    r1Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r1Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 1 1,000-Cycle Synthetic Wear Envelope (% of Assumed Gate Ceiling: 120 N Cam & 5.0 mL Spill)"));
+    var gx0 = 56, gx1 = 608, gy0 = 36, gy1 = 150;
+    r1Svg.appendChild(svgEl("rect", { x: gx0, y: gy0, width: gx1 - gx0, height: gy1 - gy0, fill: "#111922", stroke: "#2c3a49" }));
+    // 100% gate ceiling line at gy0 + 12
+    var yCeil = gy0 + 12;
+    r1Svg.appendChild(svgEl("line", { x1: gx0, y1: yCeil, x2: gx1, y2: yCeil, stroke: "#ef4444", "stroke-width": 1.5, "stroke-dasharray": "4,3" }));
+    r1Svg.appendChild(svgEl("text", { x: gx0 + 6, y: yCeil - 3, fill: "#fca5a5", "font-size": 9, "font-family": "monospace" },
+      "100% Gate Ceiling (120 N Cam / 5.0 mL Spill)"));
+    var camPts = [];
+    var spillPts = [];
+    trend.forEach(function (pt) {
+      var px = gx0 + (pt.cycleNumber / 1000.0) * (gx1 - gx0);
+      var yCam = gy1 - (pt.maxCamLeverForce_N / 120.0) * (gy1 - yCeil);
+      var ySp = gy1 - (pt.maxSpill_mL / 5.0) * (gy1 - yCeil);
+      camPts.push(px.toFixed(1) + "," + yCam.toFixed(1));
+      spillPts.push(px.toFixed(1) + "," + ySp.toFixed(1));
+      r1Svg.appendChild(svgEl("circle", { cx: px.toFixed(1), cy: yCam.toFixed(1), r: 3, fill: "#38bdf8" }));
+      r1Svg.appendChild(svgEl("circle", { cx: px.toFixed(1), cy: ySp.toFixed(1), r: 3, fill: "#f59e0b" }));
+    });
+    r1Svg.appendChild(svgEl("polyline", { points: camPts.join(" "), fill: "none", stroke: "#38bdf8", "stroke-width": 2 }));
+    r1Svg.appendChild(svgEl("polyline", { points: spillPts.join(" "), fill: "none", stroke: "#f59e0b", "stroke-width": 2 }));
+    var curX = gx0 + wFrac * (gx1 - gx0);
+    r1Svg.appendChild(svgEl("line", { x1: curX.toFixed(1), y1: gy0, x2: curX.toFixed(1), y2: gy1, stroke: "#22c55e", "stroke-width": 1.5 }));
+    var t0 = trend[0], tN = trend[trend.length - 1];
+    r1Svg.appendChild(svgEl("text", { x: 14, y: 170, fill: "#7dd3fc", "font-size": 10, "font-family": "monospace" },
+      "Blue: Synthetic Cam (" + t0.maxCamLeverForce_N.toFixed(1) + "->" + tN.maxCamLeverForce_N.toFixed(1) +
+      " N) | Amber: Spill (" + t0.maxSpill_mL.toFixed(2) + "->" + tN.maxSpill_mL.toFixed(2) + " mL) | Green: Cursor"));
+    r1Svg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#9eb0c3", "font-size": 9, "font-family": "monospace" },
+      "HSS 80x80x6 mm Bow: " + (r1Frm.benchFrameDeflection_m * 1000).toFixed(3) + " mm | Worst Corner Cone Err: " +
+      (r1Mech.alignmentConeCapture.worstCaseCornerConeError_m * 1000).toFixed(2) + " mm <= 11.0 mm"));
+
+    var r1Tbody = document.getElementById("r1-gates-tbody");
+    clearNode(r1Tbody);
+    RIGS.rig1.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", { class: "num" }, g.comparison + " " + g.threshold + " " + g.unit));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.basis));
+      tr.appendChild(tdSt);
+      r1Tbody.appendChild(tr);
+    });
+
+    var r2Tbody = document.getElementById("r2-gates-tbody");
+    clearNode(r2Tbody);
+    RIGS.rig2b.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", { class: "num" }, g.comparison + " " + g.threshold + " " + g.unit));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.basis));
+      tr.appendChild(tdSt);
+      r2Tbody.appendChild(tr);
+    });
+  }
+
   document.getElementById("truss-span-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("truss-depth-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("brk-speed-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("brk-grade-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("solar-cents-slider").addEventListener("input", renderEnergyTab);
+  document.getElementById("r2-angle-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r2-mu-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r2-drift-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r1-cycle-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r1-offset-slider").addEventListener("input", renderRigsTab);
   Array.prototype.slice.call(document.querySelectorAll(".var-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { renderCompilerTab(btn.getAttribute("data-variant")); });
   });
@@ -552,14 +708,41 @@ _STUDIO_JS = r"""
   renderCompilerTab(activeVariant);
   renderEnergyTab();
   renderVerificationTab();
+  renderRigsTab();
 })();
 """.strip()
+
+
+def _build_rigs_studio_payload() -> dict[str, Any]:
+    """Assemble compact deterministic Rig 1 & Rig 2B data for Tab 5 without altering acms-v2-suite/1."""
+    r1 = run_acms_v2_rig1_suite()
+    r2 = run_acms_v2_rig2_suite()
+    return {
+        "physicalValidationPerformed": False,
+        "rig1": {
+            "schema": r1["schema"],
+            "benchMechanics": r1["benchMechanics"],
+            "acceptanceGates": r1["acceptanceGates"],
+            "enduranceWearTrend": r1["recordAnalysis"]["enduranceWearTrend"],
+            "dataProvenance": r1["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecordCount": r1["testMatrix"]["totalAuditedRecordCount"],
+        },
+        "rig2b": {
+            "schema": r2["schema"],
+            "adjustableWallAndHollowCore": r2["adjustableWallAndHollowCore"],
+            "ewmaClosedLoopTrim": r2["ewmaClosedLoopTrim"],
+            "acceptanceGates": r2["acceptanceGates"],
+            "dataProvenance": r2["recordAnalysis"]["dataProvenance"],
+            "couponCount": r2["testMatrix"]["couponCount"],
+        },
+    }
 
 
 def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = None) -> str:
     """Render deterministic pure-ASCII zero-CDN HTML with exact SHA-256 CSP."""
     del out_path  # Studio uses sibling docs/ relative links only (zero ../)
     data_json = safe_inline_json(bundle)
+    rigs_json = safe_inline_json(_build_rigs_studio_payload())
     style_sri = _sha256_sri(_STUDIO_CSS)
     script_sri = _sha256_sri(_STUDIO_JS)
     csp = (
@@ -625,6 +808,7 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
     <button type="button" id="btn-tab-machines" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-machines" tabindex="-1" data-tab="tab-machines">2. 4 Super-Machines &amp; Truss vs CDPR</button>
     <button type="button" id="btn-tab-energy" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-energy" tabindex="-1" data-tab="tab-energy">3. Energy &amp; Active-MEP Teardown</button>
     <button type="button" id="btn-tab-verify" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-verify" tabindex="-1" data-tab="tab-verify">4. 11 Contradictions, Dynamics &amp; 5 Proof Rigs</button>
+    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rig 1 &amp; Rig 2B</button>
   </div>
 
   <section id="tab-compiler" class="panel tab-panel" role="tabpanel" aria-labelledby="btn-tab-compiler">
@@ -730,11 +914,54 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
       </div>
     </div>
   </section>
+
+  <section id="tab-rigs" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-rigs">
+    <h2>Physical Proof Benches: Rig 1 (MANIFOLD-6S Endurance) &amp; Rig 2B (5-deg Split-Wedge Die)</h2>
+    <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical pressing or endurance cycles have been run.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Rig 2B: 5-deg Self-Locking Split Wedge &amp; NIR+EWMA Springback Explorer</h3>
+        <div class="controls">
+          <label>Wedge Angle: <input id="r2-angle-slider" type="range" min="3.0" max="10.0" step="0.5" value="5.0"> <span id="r2-angle-val">5.0 deg</span></label>
+          <label>Wedge Friction mu: <input id="r2-mu-slider" type="range" min="0.10" max="0.25" step="0.01" value="0.14"> <span id="r2-mu-val">0.14</span></label>
+          <label>Moisture Drift: <input id="r2-drift-slider" type="range" min="0.5" max="3.0" step="0.1" value="2.0"> <span id="r2-drift-val">+/-2.0%</span></label>
+        </div>
+        <p id="r2-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig2b-wedge-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 2B split-wedge self-locking and EWMA scatter chart"></svg>
+      </div>
+      <div class="card">
+        <h3>Rig 1: MANIFOLD-6S 1,000-Cycle Blind-Mate Endurance Explorer</h3>
+        <div class="controls">
+          <label>Endurance Cycle: <input id="r1-cycle-slider" type="range" min="1" max="1000" step="1" value="1000"> <span id="r1-cycle-val">Cycle 1000</span></label>
+          <label>Injected Offset: <input id="r1-offset-slider" type="range" min="0" max="10" step="1" value="10"> <span id="r1-offset-val">+/-10 mm</span></label>
+        </div>
+        <p id="r1-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig1-wear-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 1 1000-cycle wear curve for cam force and dry-break spill"></svg>
+      </div>
+    </div>
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <h3>Rig 1 Assumed Acceptance Gates (G-R1-01..07 | 1200x900x1100 mm Bench)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col" class="num">Threshold</th><th scope="col">Basis</th></tr></thead>
+          <tbody id="r1-gates-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Rig 2B Assumed Acceptance Gates (G-R2-01..05 | 320x320x480 mm Die)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col" class="num">Threshold</th><th scope="col">Basis</th></tr></thead>
+          <tbody id="r2-gates-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
   </main>
 
   <footer>Generated deterministically via <code>oce acms-v2 --studio</code> | Pure Python stdlib | Zero external CDNs | Exact SHA-256 CSP | Simulation-Only Concept</footer>
 </div>
 <script id="acms-v2-data" type="application/json">{data_json}</script>
+<script id="acms-v2-rigs" type="application/json">{rigs_json}</script>
 <script>{_STUDIO_JS}</script>
 </body>
 </html>

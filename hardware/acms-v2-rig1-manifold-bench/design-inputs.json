@@ -1,0 +1,131 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG1-MANIFOLD-BENCH",
+  "title": "Concept design inputs for ACMS-V2 Rig 1 MANIFOLD-6S 1,000-cycle automated blind-mate test bench; never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-15",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No pressure-vessel approval, UL/IEC dielectric certification, or NSF-61 potable-water listing may be inferred from these screening targets.",
+    "No 1,000-cycle physical endurance, spill, or SSCB trip validation has been performed; bundled records are synthetic self-test data.",
+    "No functional-safety performance level or enclosure containment rating is claimed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R1-ENV-L001",
+      "name": "Welded HSS 80x80x6 mm test bench length (X)",
+      "value": 1.2,
+      "unit": "m",
+      "qualifier": "accommodates fixed spine bulkhead, 4-axis stage, Z ball-screw, and rear proof/hipot bay",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R1-001A; review pending",
+      "verificationRequired": "Frame weldment FEA, flatness inspection, and floor anchor check"
+    },
+    {
+      "id": "DI-V2R1-ENV-W001",
+      "name": "Test bench width (Y)",
+      "value": 0.9,
+      "unit": "m",
+      "qualifier": "clear access for 400 mm MANIFOLD-6S plate, side cam clevises, and interlocked enclosure doors",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R1-001A; review pending",
+      "verificationRequired": "Enclosure door swing clearance and service ergonomics audit"
+    },
+    {
+      "id": "DI-V2R1-ENV-H001",
+      "name": "Test bench height (Z)",
+      "value": 1.1,
+      "unit": "m",
+      "qualifier": "supports 0.90 m bulkhead stanchions (0.0365 mm bow @ 1566 N) above 0.01 g analytical spill balance",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R1-001A; review pending",
+      "verificationRequired": "Stanchion deflection dial-gauge check under 900 kPa proof load"
+    },
+    {
+      "id": "DI-V2R1-OFF-001",
+      "name": "Programmable misalignment capture envelope (+/-X, +/-Y)",
+      "value": 0.01,
+      "unit": "m",
+      "qualifier": "injects +/-5 mm X/Y + +/-1.0 deg yaw combined 3-axis (10.16 mm max corner cone shift <= 11.0 mm) plus +/-10 mm single-axis pure radial",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DI-V2M-CAP-001; review pending",
+      "verificationRequired": "4-axis stage positioning accuracy audit <=0.05 mm"
+    },
+    {
+      "id": "DI-V2R1-FRC-001",
+      "name": "Maximum axial insertion and cam-lever actuation force ceiling",
+      "value": 120.0,
+      "unit": "N",
+      "qualifier": "matches ACMS-IF-012 across 85-deg cam throw nominal (63.2 N) and 1,000-cycle aged (113.8 N) seals",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R1-001A; review pending",
+      "verificationRequired": "Calibrated 6-axis F/T sensor and cam load-cell verification across 1,000 cycles"
+    },
+    {
+      "id": "DI-V2R1-REP-001",
+      "name": "Locked dowel repeatability ceiling (3 sigma radial)",
+      "value": 0.0002,
+      "unit": "m",
+      "qualifier": "symmetric +/-0.20 mm locked concentricity verified by <=0.01 mm R&R gauge",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DI-V2M-REP-001; review pending",
+      "verificationRequired": "Gauge R&R study and 1,000-cycle concentricity log"
+    },
+    {
+      "id": "DI-V2R1-SPL-001",
+      "name": "Maximum combined dry-break uncouple spill volume",
+      "value": 5.0,
+      "unit": "mL",
+      "qualifier": "combined F-SUP + F-RET + F-CON uncouple loss weighed on 0.01 g balance beneath 120 mL tray",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with DI-V2M-SPL-001; review pending",
+      "verificationRequired": "Gravimetric balance calibration and 1,000-cycle spill trend audit"
+    },
+    {
+      "id": "DI-V2R1-PRF-001",
+      "name": "1.5x hydrostatic commissioning proof test pressure",
+      "value": 900000.0,
+      "unit": "Pa",
+      "qualifier": "1.5x 600 kPa operating pressure; allowable decay <=2.0 kPa over 60 s (950 kPa relief)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-IF-013; review pending",
+      "verificationRequired": "Mechanical 950 kPa relief calibration and pressure-decay hold test"
+    },
+    {
+      "id": "DI-V2R1-ELC-001",
+      "name": "Maximum SSCB zero-arc unmate trip latency",
+      "value": 100.0,
+      "unit": "us",
+      "qualifier": "pilot breaks at 3 mm gap triggering SSCB open before power blades part at 8 mm; PE ground bonded to 14 mm (<0.10 ohm)",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2M-001A; review pending",
+      "verificationRequired": "Oscilloscope hot-unmate trip-latency capture and milliohmmeter PE bond test"
+    },
+    {
+      "id": "DI-V2R1-INS-001",
+      "name": "Minimum 500 V DC insulation resistance",
+      "value": 100.0,
+      "unit": "MOhm",
+      "qualifier": "measured dry and post-wet-uncouple across F-PWR, F-DATA, and PE chassis inside interlocked hipot bay",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with ACMS-IF-013; review pending",
+      "verificationRequired": "Calibrated 500 V DC hipot tester audit and interlock trip verification"
+    },
+    {
+      "id": "DI-V2R1-CYC-001",
+      "name": "Automated endurance campaign cycle count",
+      "value": 1000,
+      "unit": "cycles",
+      "qualifier": "Phase 1 45-cycle L9 capture + Phase 2 1,000 pressurized cycles with 8 instrumented audit checkpoints",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R1-001A; review pending",
+      "verificationRequired": "Complete 1,000-cycle run log and seal tear-down inspection"
+    }
+  ],
+  "evidenceRecords": []
+}

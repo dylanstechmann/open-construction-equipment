@@ -1,0 +1,30 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="DWG-R1-03 Rig 1 axial mating timeline and zero-arc SSCB sequence" font-family="monospace" font-size="12">
+<title>DWG-R1-03 Rig 1 axial mating timeline and zero-arc SSCB sequence</title>
+<rect x="0" y="0" width="680" height="360" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R1-03 Rig 1 axial mating timeline and zero-arc SSCB sequence</text>
+<text x="12" y="350" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Axial Mating Engagement Timeline (48 mm Open -> 0 mm Cam-Locked) &amp; Zero-Arc Unmate SSCB Sequence</text>
+<text x="12" y="62">Unmate: Pilot breaks at 3 mm -> SSCB opens in &lt;100 us before power blades part at 8 mm; PE ground stays bonded until 14 mm</text>
+<line x1="140.0" y1="300" x2="620.0" y2="300" stroke="#0f172a"/>
+<text x="140.0" y="318" text-anchor="middle">48 mm (Open)</text>
+<text x="300.0" y="318" text-anchor="middle">32 mm</text>
+<text x="480.0" y="318" text-anchor="middle">14 mm</text>
+<text x="540.0" y="318" text-anchor="middle">8 mm</text>
+<text x="620.0" y="318" text-anchor="middle">0 mm (Locked)</text>
+<text x="12" y="111" font-size="11">1. Tapered Alignment Cones</text>
+<rect x="300.0" y="95" width="320.0" height="22" rx="3" fill="#64748b"/>
+<text x="306.0" y="110" fill="#ffffff" font-size="10">engages @ 32 mm gap</text>
+<text x="12" y="149" font-size="11">2. F-PWR PE Ground (First-Make)</text>
+<rect x="480.0" y="133" width="140.0" height="22" rx="3" fill="#16a34a"/>
+<text x="486.0" y="148" fill="#ffffff" font-size="10">engages @ 14 mm gap</text>
+<text x="12" y="187" font-size="11">3. Wet Dry-Break Flush (SUP/RET/CON)</text>
+<rect x="520.0" y="171" width="100.0" height="22" rx="3" fill="#0284c7"/>
+<text x="526.0" y="186" fill="#ffffff" font-size="10">engages @ 10 mm gap</text>
+<text x="12" y="225" font-size="11">4. F-PWR High-Current Blades</text>
+<rect x="540.0" y="209" width="80.0" height="22" rx="3" fill="#ea580c"/>
+<text x="546.0" y="224" fill="#ffffff" font-size="10">engages @ 8 mm gap</text>
+<text x="12" y="263" font-size="11">5. F-DATA + SSCB Pilot (Last-Make)</text>
+<rect x="590.0" y="247" width="30.0" height="22" rx="3" fill="#ca8a04"/>
+<text x="596.0" y="262" fill="#ffffff" font-size="10">engages @ 3 mm gap</text>
+</svg>

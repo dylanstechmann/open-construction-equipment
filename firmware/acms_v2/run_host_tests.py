@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Compile and execute the portable ACMS-V2 C++17 host tests (safety-impedance gate and Rig 2 press cycle)."""
+"""Compile and execute the portable ACMS-V2 C++17 host tests (safety-impedance gate, Rig 1 bench, and Rig 2 press cycle)."""
 
 from pathlib import Path
 import os
@@ -12,6 +12,7 @@ BUILD = ROOT / "builds/firmware"
 SUITES = (
     ("acms_v2_safety_impedance_gate_tests", "test_safety_impedance_gate.cpp"),
     ("acms_v2_rig2_press_cycle_tests", "test_rig2_press_cycle.cpp"),
+    ("acms_v2_rig1_blind_mate_bench_tests", "test_rig1_blind_mate_bench.cpp"),
 )
 
 

@@ -1,0 +1,1 @@
+phase,run_id,cycle_number,replicate,dx_mm,dy_mm,dyaw_deg,line_pressure_kPa,seated,axial_insert_force_N,cam_lever_force_N,locked_radial_error_mm,spill_mL,proof_900kPa_drop_kPa,air_500Pa_leak_L_per_s,pe_first_make_ok,pe_resistance_ohm,sscb_trip_us,insulation_500V_MOhm

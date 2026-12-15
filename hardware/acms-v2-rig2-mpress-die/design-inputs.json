@@ -136,6 +136,27 @@
       "status": "target",
       "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
       "verificationRequired": "Sample-size review against observed variance"
+    },
+    {
+      "id": "DI-V2R2-WDG-001",
+      "name": "Rig 2B split self-locking wedge angle and post-unload wall-release stroke",
+      "value": 5.0,
+      "unit": "deg",
+      "qualifier": "mu=0.14 bronze-on-steel yields SF_lock=1.60 (zero backdrive @ 20 MPa), +/-2.625 mm cavity trim, and 4 mm retract (0.35 mm/wall) cutting dry ejection 85%",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001B; review pending",
+      "verificationRequired": "200-cycle wedge galling, labyrinth fines exclusion, and pressure<=0.5 MPa interlock test"
+    },
+    {
+      "id": "DI-V2R2-PIN-001",
+      "name": "Rig 2B Mode B central tapered hollow-core void fraction",
+      "value": 0.35,
+      "unit": "1",
+      "qualifier": "1x central D=100.1 mm 0.25-deg draft mandrel preserving 24.6 mm uniform perimeter earth web (>=20 mm) and matching M-PRESS 35% void fraction (292.5 kN @ 20 MPa) with 15 mm perimeter shear-key punch",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001B; review pending",
+      "verificationRequired": "Mode B hollow coupon pressing, core-pin stripping force, and green web integrity check"
     }
-  ]
+  ],
+  "evidenceRecords": []
 }

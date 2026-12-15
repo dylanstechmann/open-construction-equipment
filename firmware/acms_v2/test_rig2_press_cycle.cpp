@@ -38,20 +38,21 @@ PressInputs safe_inputs() {
   in.eject_travel_mm = 0.0;
   in.eject_force_kn = 0.0;
   in.ram_home = true;
+  in.wedge_pos_mm = 0.0;
+  in.wedge_release_force_kn = 0.0;
+  in.wedge_released = false;
   return in;
 }
 
-// Bring a fresh controller (fail-closed fault) to idle through the mandatory reset path.
+// Bring a fresh controller (fail-closed fault) to idle through the mandatory homing path.
 void to_idle(PressCycleController& c) {
   PressInputs in = safe_inputs();
   in.reset_request = true;
-  c.step(in, 0.01);
-  check(c.state() == PressState::retract, "reset returns the ram home first");
+  PressOutputs o1 = c.step(in, 0.01);
+  check(c.state() == PressState::homing && !o1.record_ready, "reset enters homing without record_ready");
   in.reset_request = false;
-  c.step(in, 0.01);
-  check(c.state() == PressState::complete, "home ram completes retract");
-  c.step(in, 0.01);
-  check(c.state() == PressState::idle, "complete returns to idle once start is low");
+  PressOutputs o2 = c.step(in, 0.01);
+  check(c.state() == PressState::idle && !o2.record_ready, "home ram transitions homing -> idle without spurious record_ready");
 }
 
 PressOutputs run_until(PressCycleController& c, PressInputs in, PressState target, double max_s, double dt = 0.05) {
@@ -309,6 +310,139 @@ int main() {
     threw = true;
   }
   check(threw, "non-positive dt must throw");
+
+  // 12. Rig 2B adjustable-wall wedge trim & post-unload wall-release nominal cycle.
+  {
+    PressConfig cfg2b{};
+    cfg2b.adjustable_wall_enabled = true;
+    cfg2b.wedge_trim_target_mm = -2.40;
+    PressCycleController c2b(cfg2b);
+    to_idle(c2b);
+    PressInputs r = safe_inputs();
+    r.wedge_pos_mm = 0.0;
+    c2b.step(r, 0.05);
+    r.start_request = true;
+    out = c2b.step(r, 0.05);
+    check(out.state == PressState::wedge_position && out.wedge_trim_enable && out.dump_to_tank,
+          "Rig 2B enters unloaded wedge_position first");
+    check(std::fabs(out.wedge_position_cmd_mm - (-2.40)) < 1e-9, "wedge command matches trim target");
+    r.start_request = false;
+    r.wedge_pos_mm = -2.39;
+    out = c2b.step(r, 0.05);
+    check(out.state == PressState::ramp && !out.wedge_trim_enable, "settled wedge locks and enters ramp");
+    out = run_until(c2b, r, PressState::wall_release, 40.0);
+    check(out.state == PressState::wall_release && out.wedge_release_enable && !out.eject_advance,
+          "Rig 2B enters post-unload wall_release before eject");
+    PressInputs rel = safe_inputs();
+    rel.wedge_release_force_kn = 23.3;  // two-face breakaway inside 40 kN cylinder rating
+    rel.wedge_released = true;
+    out = c2b.step(rel, 0.05);
+    check(out.state == PressState::eject && !out.wedge_release_enable && out.eject_advance,
+          "completed wall release unlocks low-force eject");
+  }
+
+  // 13. Rig 2B fails closed on wedge trim under pressure and wedge jam force > 40 kN.
+  {
+    PressConfig cfg2b{};
+    cfg2b.adjustable_wall_enabled = true;
+    cfg2b.wedge_trim_target_mm = 1.50;
+    PressCycleController c2b(cfg2b);
+    to_idle(c2b);
+    PressInputs r = safe_inputs();
+    c2b.step(r, 0.05);
+    r.start_request = true;
+    c2b.step(r, 0.05);
+    r.start_request = false;
+    r.die_pressure_mpa = 2.0;  // pressure present during wedge_position
+    out = c2b.step(r, 0.05);
+    check(out.state == PressState::fault && out.fault == PressFault::wedge_under_load,
+          "wedge trim under pressure latches wedge_under_load");
+  }
+  {
+    PressConfig cfg2b{};
+    cfg2b.adjustable_wall_enabled = true;
+    cfg2b.wedge_trim_target_mm = 0.0;
+    PressCycleController c2b(cfg2b);
+    to_idle(c2b);
+    PressInputs r = safe_inputs();
+    c2b.step(r, 0.05);
+    r.start_request = true;
+    c2b.step(r, 0.05);
+    r.start_request = false;
+    c2b.step(r, 0.05);  // wedge at 0.0 -> ramp
+    run_until(c2b, r, PressState::wall_release, 40.0);
+    PressInputs jam = safe_inputs();
+    jam.wedge_release_force_kn = 42.0;  // exceeds 40 kN cylinder limit
+    out = c2b.step(jam, 0.05);
+    check(out.state == PressState::fault && out.fault == PressFault::wedge_jam,
+          "wedge release force > 40 kN latches wedge_jam");
+  }
+  // 14. H5: dwell overtravel, negative eject force, ram_home start guard, unload >= target ctor, wedge slip in dwell
+  {
+    bool bad_unload = false;
+    try {
+      PressConfig bad{};
+      bad.unload_complete_mpa = 20.0;  // >= target_pressure_mpa
+      PressCycleController c(bad);
+    } catch (const std::invalid_argument&) {
+      bad_unload = true;
+    }
+    check(bad_unload, "unload_complete_mpa >= target_pressure_mpa must throw");
+
+    PressCycleController c;
+    to_idle(c);
+    PressInputs r = safe_inputs();
+    c.step(r, 0.05);
+    r.start_request = true;
+    r.ram_home = false;
+    out = c.step(r, 0.05);
+    check(out.state == PressState::idle && out.blocked == BlockReason::permissive_missing,
+          "ram_home=false blocks cycle start");
+    r.ram_home = true;
+    out = run_until(c, r, PressState::dwell, 20.0);
+    check(out.state == PressState::dwell, "reaches dwell for overtravel check");
+    PressInputs creep = safe_inputs();
+    creep.die_pressure_mpa = 20.0;
+    creep.stroke_mm = 58.0;  // > max_stroke_mm during dwell
+    out = c.step(creep, 0.05);
+    check(out.fault == PressFault::stroke_overtravel, "dwell stroke overtravel latches fault");
+
+    PressCycleController ce;
+    to_idle(ce);
+    PressInputs re = safe_inputs();
+    ce.step(re, 0.05);
+    re.start_request = true;
+    run_until(ce, re, PressState::eject, 60.0);
+    PressInputs neg_e = safe_inputs();
+    neg_e.eject_force_kn = -5.0;
+    out = ce.step(neg_e, 0.05);
+    check(out.fault == PressFault::invalid_telemetry, "negative eject force latches invalid_telemetry");
+
+    PressConfig cfg2b{};
+    cfg2b.adjustable_wall_enabled = true;
+    PressCycleController cw(cfg2b);
+    to_idle(cw);
+    PressInputs rw = safe_inputs();
+    cw.step(rw, 0.05);
+    rw.start_request = true;
+    cw.step(rw, 0.05);  // wedge_position (even before fill verified)
+    rw.start_request = false;
+    cw.step(rw, 0.05);  // wedge seated + fill OK -> ramp
+    rw.wedge_released = true;  // slip under load!
+    out = cw.step(rw, 0.05);
+    check(out.fault == PressFault::wedge_under_load, "wedge release slip during ramp latches wedge_under_load");
+  }
+  {
+    bool bad_trim = false;
+    try {
+      PressConfig bad{};
+      bad.wedge_trim_target_mm = 25.0;  // > 15 mm limit
+      PressCycleController c(bad);
+    } catch (const std::invalid_argument&) {
+      bad_trim = true;
+    }
+    check(bad_trim, "wedge trim target > 15 mm must throw");
+  }
 
   std::cout << "ACMS-V2 Rig 2 press cycle host tests passed (" << g_checks << " checks).\n";
   return 0;

@@ -145,6 +145,9 @@ def solve_rig2_die_mechanics(
             "axialEjectionStress_Pa": _r(f / area, 1),
         }
 
+    ring_area = (a + 2.0 * t) ** 2 - area
+    eject_dry = eject(mu_dry)
+    eject_lub = eject(mu_lub)
     eps_a, eps_l, sigma_eps = 0.005, 0.0025, 0.0005
     allowed_fraction = 0.3 / 750.0
     return {
@@ -157,7 +160,7 @@ def solve_rig2_die_mechanics(
         "dieBoreDepth_m": 0.300,
         "dieOuterSide_m": _r(a + 2.0 * t, 6),
         "wallThickness_m": t,
-        "dieMass_kg": _r(((a + 2.0 * t) ** 2 - area) * 0.300 * STEEL_DENSITY_KG_M3, 3),
+        "dieMass_kg": _r(ring_area * 0.300 * STEEL_DENSITY_KG_M3, 3),
         "coupon": {
             "volume_m3": _r(volume, 9),
             "targetDensity_kg_m3": rho,
@@ -169,10 +172,12 @@ def solve_rig2_die_mechanics(
         "idealSpecificEnergy_kWh_per_t": _r(ideal_kwh_per_t, 4),
         "fullScaleParityIdealSpecificEnergy_kWh_per_t": 0.3790,
         "bolsterBearingPressure_Pa": _r(force / ((a + 2.0 * t) ** 2), 1),
+        "lowerPusherBolsterBearing_Pa": _r(force / area, 1),
+        "dieRingEjectionBearingDry_Pa": _r(eject_dry["ejectionForce_N"] / ring_area, 1),
         "wallDesignCaseK0": wall_case(k0),
         "wallHydrostaticUpperBound": wall_case(1.0),
-        "ejectionDry": eject(mu_dry),
-        "ejectionLubricated": eject(mu_lub),
+        "ejectionDry": eject_dry,
+        "ejectionLubricated": eject_lub,
         "springbackBudget": {
             "assumedAxialSpringback_fraction": eps_a,
             "assumedLateralSpringback_fraction": eps_l,
@@ -189,6 +194,238 @@ def solve_rig2_die_mechanics(
         },
         "punchToBoreRadialClearance_m": 0.00004,
         "gravity_mps2": STANDARD_GRAVITY_MPS2,
+    }
+
+
+def solve_rig2b_adjustable_wall_and_hollow_core(
+    *,
+    cavity_side_m: float = 0.150,
+    compacted_height_m: float = 0.150,
+    target_pressure_pa: float = 20.0e6,
+    lateral_ratio: float = 0.60,
+    residual_lateral_fraction: float = 0.30,
+    wedge_angle_deg: float = 5.0,
+    wedge_friction_coeff: float = 0.14,
+    wedge_back_friction_coeff: float = 0.14,
+    wedge_axial_trim_stroke_m: float = 0.015,
+    wall_release_axial_retract_m: float = 0.004,
+    release_actuator_capacity_n: float = 40000.0,
+    target_void_fraction: float = 0.35,
+    core_pin_draft_deg: float = 0.25,
+    core_pin_friction: float = 0.12,
+) -> dict[str, Any]:
+    """Size Rig 2B: 5-deg self-locking split wedge-backed wall + wall-release ejection + 35% hollow-core insert."""
+    a = _finite(cavity_side_m, "cavity_side_m", positive=True)
+    h = _finite(compacted_height_m, "compacted_height_m", positive=True)
+    pressure = _finite(target_pressure_pa, "target_pressure_pa", positive=True)
+    k0 = _finite(lateral_ratio, "lateral_ratio", positive=True)
+    f_res = _finite(residual_lateral_fraction, "residual_lateral_fraction", non_negative=True)
+    theta_deg = _finite(wedge_angle_deg, "wedge_angle_deg", positive=True)
+    mu_w = _finite(wedge_friction_coeff, "wedge_friction_coeff", positive=True)
+    mu_b = _finite(wedge_back_friction_coeff, "wedge_back_friction_coeff", non_negative=True)
+    trim_z = _finite(wedge_axial_trim_stroke_m, "wedge_axial_trim_stroke_m", positive=True)
+    rel_z = _finite(wall_release_axial_retract_m, "wall_release_axial_retract_m", positive=True)
+    act_cap = _finite(release_actuator_capacity_n, "release_actuator_capacity_n", positive=True)
+    void_frac = _finite(target_void_fraction, "target_void_fraction", positive=True)
+    draft_deg = _finite(core_pin_draft_deg, "core_pin_draft_deg", positive=True)
+    mu_pin = _finite(core_pin_friction, "core_pin_friction", non_negative=True)
+    if k0 > 1.0 or f_res > 1.0 or theta_deg >= 30.0 or not (0.05 <= void_frac <= 0.55):
+        raise ConfigError("Rig 2B wedge/hollow-core parameters out of physical domain")
+
+    theta_rad = math.radians(theta_deg)
+    tan_theta = math.tan(theta_rad)
+    # Conservative single-ramp self-locking safety factor (mu_ramp / tan(theta) > 1.0 guarantees zero backdrive)
+    sf_lock = mu_w / tan_theta
+    self_locking = sf_lock > 1.0
+    # Opposing split walls (2x wedges): +/-trim_z axial stroke gives +/- (2 * trim_z * tan(theta)) cavity width trim
+    single_wall_trim = trim_z * tan_theta
+    total_width_trim = 2.0 * single_wall_trim
+    # TR16x2 fine leadscrew with 200 step/rev * 10x microstep/worm -> 0.001 mm axial step
+    step_lat_m = 1.0e-6 * tan_theta
+    # Lateral compaction load on one 150 x 150 mm movable wear plate
+    p_lat_peak = k0 * pressure
+    f_lat_peak_wall = p_lat_peak * a * h
+    f_lat_res_wall = f_res * f_lat_peak_wall
+    # Two-face axial extraction equilibrium: wedge slides against both vertical bolster face (mu_b) and 5-deg ramp (mu_w)
+    # F_pull = F_n * (mu_b + (mu_w - tan(theta)) / (1 + mu_w * tan(theta)))
+    denom = 1.0 + mu_w * tan_theta
+    pull_per_wall = max(0.0, f_lat_res_wall * (mu_b + (mu_w - tan_theta) / denom))
+    pull_breakaway_per_wall = 1.5 * pull_per_wall
+    wall_relief_each = rel_z * tan_theta
+    # Fixed-wall dry ejection = 81 kN; releasing two opposing walls removes >80% of circumferential lock
+    fixed_dry_eject_n = 0.25 * f_res * k0 * pressure * (4.0 * a * h)
+    # Conservative residual ejection drag: 15% of fixed-wall dry drag (two non-moving end cheeks unloaded radially + base adhesion)
+    released_eject_n = 0.15 * fixed_dry_eject_n
+    released_eject_stress_pa = released_eject_n / (a * a)
+
+    # Mode B: removable central circular tapered core mandrel targeting 35% void fraction + trapezoidal shear key
+    # Single central pin preserves >= 20 mm compacted-earth perimeter web in a 150 x 150 mm square coupon
+    gross_area = a * a
+    void_area = void_frac * gross_area
+    pin_dia_m = math.sqrt(4.0 * void_area / math.pi)
+    pin_base_dia_m = pin_dia_m + h * math.tan(math.radians(draft_deg))
+    min_earth_web_m = 0.5 * (a - pin_base_dia_m)
+    if min_earth_web_m < 0.020:
+        raise ConfigError(
+            f"Mode B hollow-core earth web ({min_earth_web_m * 1000:.2f} mm) is below 20.0 mm aggregate compaction floor"
+        )
+    net_area = gross_area - void_area
+    hollow_press_force = pressure * net_area
+    pin_contact_area = math.pi * pin_dia_m * h
+    pin_strip_breakaway_n = mu_pin * f_res * k0 * pressure * pin_contact_area
+    taper_clearance_after_3mm = 0.003 * math.tan(math.radians(draft_deg))
+    return {
+        "analysisId": "AN-V2R2-001B",
+        "splitWedgeAdjustableWall": {
+            "outerBolsterEnvelope_m": [0.320, 0.320, 0.300],
+            "movableWearPlateThickness_m": 0.025,
+            "wedgeAngle_deg": theta_deg,
+            "wedgeFrictionCoeff": mu_w,
+            "wedgeBackFrictionCoeff": mu_b,
+            "tanWedgeAngle": _r(tan_theta, 6),
+            "selfLockingSafetyFactor": _r(sf_lock, 4),
+            "zeroBackdriveUnder20MPa": self_locking,
+            "peakLateralLoadPerWall_N": _r(f_lat_peak_wall, 1),
+            "residualLateralClampPerWall_N": _r(f_lat_res_wall, 1),
+            "wedgeAxialTrimStroke_m": trim_z,
+            "totalCavityWidthTrimRange_m": _r(total_width_trim, 6),
+            "totalCavityTrimPct": _r(total_width_trim / a * 100.0, 3),
+            "theoreticalLateralStepResolution_m": _r(step_lat_m, 9),
+            "labyrinthWiperClearance_m": 0.00003,
+        },
+        "postUnloadWallReleaseEjection": {
+            "wallReleaseAxialRetract_m": rel_z,
+            "lateralReliefPerWall_m": _r(wall_relief_each, 6),
+            "wedgePullForcePerWall_N": _r(pull_per_wall, 1),
+            "wedgeBreakawayPull1p5xPerWall_N": _r(pull_breakaway_per_wall, 1),
+            "releaseActuatorCapacityPerWall_N": act_cap,
+            "releaseActuatorSafetyFactor": _r(act_cap / pull_breakaway_per_wall, 3) if pull_breakaway_per_wall > 0.0 else 99.0,
+            "fixedWallDryEjectionForce_N": _r(fixed_dry_eject_n, 1),
+            "wallReleasedEjectionForce_N": _r(released_eject_n, 1),
+            "ejectionForceReductionPct": _r((1.0 - released_eject_n / fixed_dry_eject_n) * 100.0, 2),
+            "wallReleasedAxialStress_Pa": _r(released_eject_stress_pa, 1),
+            "actuatorAdequateForRelease": pull_breakaway_per_wall <= act_cap,
+        },
+        "hollowCoreAndInterlockInsertModeB": {
+            "corePinCount": 1,
+            "corePinMeanDiameter_m": _r(pin_dia_m, 6),
+            "corePinBaseDiameter_m": _r(pin_base_dia_m, 6),
+            "minEarthWebThickness_m": _r(min_earth_web_m, 6),
+            "meetsMin20mmEarthWeb": min_earth_web_m >= 0.020,
+            "corePinDraftAngle_deg": draft_deg,
+            "voidFraction": void_frac,
+            "netFaceArea_m2": _r(net_area, 6),
+            "compactionForceAt20MPa_N": _r(hollow_press_force, 1),
+            "corePinBreakawayStripForce_N": _r(pin_strip_breakaway_n, 1),
+            "radialClearanceAfter3mmPull_m": _r(taper_clearance_after_3mm, 6),
+            "interlockShearKeyHeight_m": 0.015,
+            "interlockChamferAngle_deg": 22.0,
+            "fullScaleParityVoidFraction": 0.35,
+        },
+    }
+
+
+def simulate_rig2b_ewma_trim(
+    *,
+    cycles: int = 60,
+    warmup_cycles: int = 10,
+    ewma_gain: float = 0.55,
+    deadband_m: float = 0.000008,
+    nir_feedforward_accuracy: float = 0.85,
+    within_batch_sigma_fraction: float = 0.000085,
+    target_side_m: float = 0.150,
+) -> dict[str, Any]:
+    """Deterministic 60-coupon closed-loop EWMA + NIR-feedforward wedge trim vs fixed die under soil drift."""
+    if isinstance(cycles, bool) or not isinstance(cycles, int) or cycles < 20:
+        raise ConfigError("cycles must be an integer >= 20")
+    if isinstance(warmup_cycles, bool) or not isinstance(warmup_cycles, int) or not (1 <= warmup_cycles < cycles - 5):
+        raise ConfigError("warmup_cycles must be in [1, cycles - 6]")
+    ewma_gain = _finite(ewma_gain, "ewma_gain", positive=True)
+    if ewma_gain > 1.0:
+        raise ConfigError("ewma_gain must be <= 1.0")
+    deadband_m = _finite(deadband_m, "deadband_m", non_negative=True)
+    nir_ff = _finite(nir_feedforward_accuracy, "nir_feedforward_accuracy", non_negative=True)
+    if nir_ff > 1.0:
+        raise ConfigError("nir_feedforward_accuracy must be <= 1.0")
+    sigma_rand = _finite(within_batch_sigma_fraction, "within_batch_sigma_fraction", positive=True)
+    target = _finite(target_side_m, "target_side_m", positive=True)
+
+    # Deterministic Box-Muller pseudo-normal generator (LCG pairs) for reproducible synthetic noise
+    seed = 20261216
+
+    def unit_rand() -> float:
+        nonlocal seed
+        seed = (1103515245 * seed + 12345) % 2147483648
+        return max(1e-7, min(1.0 - 1e-7, seed / 2147483648.0))
+
+    def unit_normal() -> float:
+        u1, u2 = unit_rand(), unit_rand()
+        return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
+
+    fixed_cavity = target / 1.0025
+    fb_cavity = fixed_cavity
+    ff_bias_m = 0.0
+    fixed_post: list[float] = []
+    fb_post: list[float] = []
+    ff_fb_post: list[float] = []
+    max_trim_correction_m = 0.0
+    for idx in range(cycles):
+        # Sinusoidal + step soil-moisture drift shifting true lateral springback between 0.16% and 0.40%
+        step_shift = 0.0010 if idx >= cycles // 2 else 0.0
+        true_eps = 0.0023 + 0.0007 * math.sin(2.0 * math.pi * idx / 30.0) + step_shift
+        rand_eps = sigma_rand * unit_normal()
+        eps_actual = true_eps + rand_eps
+
+        fixed_side = fixed_cavity * (1.0 + eps_actual)
+        fb_side = fb_cavity * (1.0 + eps_actual)
+
+        # Combined NIR moisture feedforward (85% step/drift cancellation) + post-ejection laser EWMA trim
+        nir_est_eps = 0.0025 + nir_ff * (true_eps - 0.0025)
+        ff_fb_cavity = target / (1.0 + nir_est_eps) + ff_bias_m
+        ff_fb_side = ff_fb_cavity * (1.0 + eps_actual)
+        max_trim_correction_m = max(max_trim_correction_m, abs(ff_fb_cavity - fixed_cavity))
+
+        if idx >= warmup_cycles:
+            fixed_post.append(fixed_side)
+            fb_post.append(fb_side)
+            ff_fb_post.append(ff_fb_side)
+
+        fb_err = fb_side - target
+        if abs(fb_err) > deadband_m:
+            fb_cavity -= ewma_gain * fb_err
+
+        ff_err = ff_fb_side - target
+        if abs(ff_err) > deadband_m:
+            ff_bias_m -= ewma_gain * ff_err
+
+    fixed_rms = math.sqrt(sum((v - target) ** 2 for v in fixed_post) / len(fixed_post))
+    fb_rms = math.sqrt(sum((v - target) ** 2 for v in fb_post) / len(fb_post))
+    ff_fb_rms = math.sqrt(sum((v - target) ** 2 for v in ff_fb_post) / len(ff_fb_post))
+    fixed_3s_pct = 3.0 * fixed_rms / target * 100.0
+    fb_3s_pct = 3.0 * fb_rms / target * 100.0
+    ff_fb_3s_pct = 3.0 * ff_fb_rms / target * 100.0
+    gate_pct = 0.04
+    passes_gate = ff_fb_3s_pct <= gate_pct
+    return {
+        "cyclesSimulated": cycles,
+        "warmupCyclesExcluded": warmup_cycles,
+        "ewmaGain": ewma_gain,
+        "laserDeadband_m": deadband_m,
+        "nirFeedforwardAccuracy": nir_ff,
+        "withinBatchRandomSigma_fraction": sigma_rand,
+        "fixedDieThreeSigmaError_pct": _r(fixed_3s_pct, 5),
+        "ewmaFeedbackOnlyThreeSigmaError_pct": _r(fb_3s_pct, 5),
+        "adjustableWallEwmaThreeSigmaError_pct": _r(ff_fb_3s_pct, 5),
+        "equivalent750mmBlockThreeSigma_m": _r(ff_fb_3s_pct / 100.0 * 0.750, 6),
+        "maxWedgeLateralCorrection_m": _r(max_trim_correction_m, 6),
+        "fixedDieMeets0p04PctGate": fixed_3s_pct <= gate_pct,
+        "adjustableWallMeets0p04PctGate": passes_gate,
+        "scatterReductionFactor": _r(fixed_3s_pct / ff_fb_3s_pct, 3) if ff_fb_3s_pct > 0.0 else 99.0,
+        "status": (
+            "CLOSED_IN_SIMULATION_REQUIRES_RIG2B_PHYSICAL_PROOF"
+            if passes_gate
+            else "OPEN_WITHIN_BATCH_NOISE_EXCEEDS_GATE"
+        ),
     }
 
 
@@ -308,6 +545,8 @@ def parse_rig2_csv(text: str) -> list[dict[str, Any]]:
         if None in row or any(v is None for v in row.values()):
             raise ConfigError(f"Rig 2 CSV row {line_no} has the wrong number of columns")
         rec: dict[str, Any] = {"soil": row["soil"].strip(), "run_id": row["run_id"].strip()}
+        if not rec["run_id"]:
+            raise ConfigError(f"Rig 2 CSV row {line_no} field run_id must be non-empty")
         for name in RECORD_FIELDS[2:]:
             try:
                 value = float(row[name])
@@ -352,11 +591,18 @@ def analyze_rig2_records(records: list[dict[str, Any]], *, provenance: str) -> d
     for rec in records:
         if rec["soil"] not in true_density:
             raise ConfigError(f"unknown Rig 2 soil class {rec['soil']!r}")
+        if not isinstance(rec.get("run_id"), str) or not rec["run_id"].strip():
+            raise ConfigError("Rig 2 record run_id must be a non-empty string")
         for name in RECORD_FIELDS[3:]:
             _finite(rec[name], name)
-        for name in ("cavity_side_mm", "side_a_mm", "side_b_mm", "height_mm", "mass_kg", "peak_force_kN", "stroke_mm", "pressure_MPa", "eject_force_kN", "strength_28d_MPa"):
+        for name in ("cavity_side_mm", "side_a_mm", "side_b_mm", "height_mm", "mass_kg", "peak_force_kN", "stroke_mm", "pressure_MPa", "eject_force_kN", "green_strength_MPa", "strength_28d_MPa"):
             _finite(rec[name], name, positive=True)
-        key3 = (rec["soil"], rec["run_id"], int(rec["replicate"]))
+        for name in ("stabilizer_pct", "dwell_s"):
+            _finite(rec[name], name, non_negative=True)
+        rep_val = _finite(rec["replicate"], "replicate", positive=True)
+        if not rep_val.is_integer():
+            raise ConfigError("replicate must be a positive integer")
+        key3 = (rec["soil"], rec["run_id"], int(rep_val))
         if key3 in seen:
             raise ConfigError(f"duplicate Rig 2 record {key3}")
         seen.add(key3)
@@ -373,14 +619,17 @@ def analyze_rig2_records(records: list[dict[str, Any]], *, provenance: str) -> d
         strength = []
         springback = []
         sides = []
+        heights = []
         energy = []
         margin = []
         for r in rows:
             vol_m3 = (r["side_a_mm"] / 1000.0) * (r["side_b_mm"] / 1000.0) * (r["height_mm"] / 1000.0)
             density.append(r["mass_kg"] / vol_m3)
             strength.append(r["strength_28d_MPa"])
-            springback.append((r["side_a_mm"] / r["cavity_side_mm"] - 1.0) * 100.0)
+            mean_side = 0.5 * (r["side_a_mm"] + r["side_b_mm"])
+            springback.append((mean_side / r["cavity_side_mm"] - 1.0) * 100.0)
             sides.extend([r["side_a_mm"], r["side_b_mm"]])
+            heights.append(r["height_mm"])
             energy.append(0.5 * r["peak_force_kN"] * 1000.0 * (r["stroke_mm"] / 1000.0) / 3.6e6 / (r["mass_kg"] / 1000.0))
             eject_stress = r["eject_force_kN"] * 1000.0 / ((r["cavity_side_mm"] / 1000.0) ** 2) / 1.0e6
             margin.append(r["green_strength_MPa"] / eject_stress if eject_stress > 0.0 else math.inf)
@@ -390,6 +639,8 @@ def analyze_rig2_records(records: list[dict[str, Any]], *, provenance: str) -> d
         char = mean_s - kn * std_s if kn is not None else None
         side_mean = _mean(sides)
         scatter_pct = 3.0 * _std(sides) / side_mean * 100.0 if n >= 3 else None
+        height_mean = _mean(heights)
+        height_scatter_pct = 3.0 * _std(heights) / height_mean * 100.0 if n >= 3 else None
         status: dict[str, str] = {}
         mean_density = _mean(density)
         mean_rel_density = mean_density / true_density[soil]
@@ -419,6 +670,7 @@ def analyze_rig2_records(records: list[dict[str, Any]], *, provenance: str) -> d
                 "characteristicStrength_MPa": None if char is None else _r(char, 4),
                 "meanSpringback_pct": _r(_mean(springback), 5),
                 "dimensionScatter3Sigma_pct": None if scatter_pct is None else _r(scatter_pct, 5),
+                "heightScatter3Sigma_pct": None if height_scatter_pct is None else _r(height_scatter_pct, 5),
                 "minEjectionMargin": _r(min_margin, 4),
                 "meanIdealEnergy_kWh_per_t": _r(mean_energy, 5),
                 "gateStatus": {name: status[name] for name in GATE_NAMES},
@@ -522,8 +774,10 @@ def synthetic_rig2_records() -> list[dict[str, Any]]:
 
 
 def run_acms_v2_rig2_suite(records: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """Assemble the deterministic Rig 2 design suite, optionally analyzing user-supplied run records."""
+    """Assemble the deterministic Rig 2 / Rig 2B design suite, optionally analyzing user-supplied run records."""
     die = solve_rig2_die_mechanics()
+    rig2b = solve_rig2b_adjustable_wall_and_hollow_core()
+    ewma = simulate_rig2b_ewma_trim()
     k, a_const = 0.038, -math.log(1.0 - 1692.0 / 2650.0)
     curve = []
     for p in (0.0, 4.0, 8.0, 12.0, 16.0, 20.0, 24.0):
@@ -542,6 +796,8 @@ def run_acms_v2_rig2_suite(records: list[dict[str, Any]] | None = None) -> dict[
         "physicalValidationPerformed": False,
         "unitSystem": "SI",
         "dieMechanics": die,
+        "adjustableWallAndHollowCore": rig2b,
+        "ewmaClosedLoopTrim": ewma,
         "pressClasses": evaluate_rig2_press_classes(),
         "compactionModel": {
             "model": "heckel_assumed_unreviewed",
@@ -555,17 +811,17 @@ def run_acms_v2_rig2_suite(records: list[dict[str, Any]] | None = None) -> dict[
         "recordAnalysis": analysis,
         "physicalProofRequired": [
             "Press 135 coupons (3 soils x L9 x 5 replicates) on a calibrated 100 t press with die-wall instrumentation",
-            "Measure springback scatter per soil and per moisture level against the 0.04 percent three-sigma dimension gate",
+            "Verify 5-deg self-locking split wedge wear, fines exclusion via labyrinth wipers, and post-unload wall-release ejection across 200+ cycles",
+            "Measure closed-loop EWMA springback scatter per soil/moisture against the 0.04 percent three-sigma gate and test Mode B 35% hollow-core stripping",
             "Cure 28 days and test 5%-fractile compressive strength, wet strength, and freeze-thaw retention to a recognized standard",
         ],
         "exclusions": [
-            "Hollow-core 35 percent void geometry and core-pin friction (bench coupon is solid)",
-            "Die fatigue life, hardness procurement and heat treatment, and pressure-vessel or press-frame certification",
-            "Multi-cavity fill uniformity, blender dosing accuracy and full-scale 6.825 MN frame effects",
+            "Die/wedge cyclic fatigue life, labyrinth wiper long-term abrasive wear, heat treatment, and press-frame or pressure-vessel certification",
+            "Multi-cavity fill uniformity, blender dosing accuracy, and full-scale 6.825 MN dual-cavity frame effects",
         ],
         "limitations": [
-            "All material constants, springback fractions and friction coefficients are assumed and unreviewed",
-            "Bundled analyzer records are synthetic and are never evidence of any physical result",
+            "All material constants, springback fractions, wedge friction, and wall-release relief factors are assumed and unreviewed",
+            "Bundled analyzer records and EWMA trim simulation are synthetic and are never evidence of any physical result",
             "Characteristic strength uses EN 1990 Annex D unknown-variance factors; confidence is only as good as the sample",
         ],
     }
@@ -580,6 +836,7 @@ __all__ = [
     "L9_ARRAY",
     "RECORD_FIELDS",
     "SYNTHETIC_PROVENANCE",
+    "USER_PROVENANCE",
     "acms_v2_rig2_json",
     "acceptance_gates",
     "analyze_rig2_records",
@@ -590,6 +847,8 @@ __all__ = [
     "parse_rig2_csv",
     "rig2_records_to_csv",
     "run_acms_v2_rig2_suite",
+    "simulate_rig2b_ewma_trim",
     "solve_rig2_die_mechanics",
+    "solve_rig2b_adjustable_wall_and_hollow_core",
     "synthetic_rig2_records",
 ]

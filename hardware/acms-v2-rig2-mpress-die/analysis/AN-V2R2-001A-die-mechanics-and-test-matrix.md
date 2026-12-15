@@ -30,12 +30,25 @@ All inputs are hypothetical, agent-authored SI values. They are not measured, no
 | Die: outer / bore depth / mass | `230 mm` / `300 mm` / `71.6 kg` |
 | Wall stress, design $K_0 = 0.6$ | `84.4 MPa` (`28%` of `300 MPa`), deflection `0.0148 mm` |
 | Wall stress, hydrostatic bound $K_0 = 1.0$ | `140.6 MPa` (`47%`), deflection `0.0247 mm` |
-| Bolster bearing pressure | `8.5 MPa` |
-| Ejection force, lubricated / dry | `38.9 kN` (`8.6%`) / `81.0 kN` (`18%`) |
-| Ejection stress, lubricated / dry | `1.73 MPa` / `3.60 MPa` |
+| Lower pusher / die-ring dry ejection bearing | `20.0 MPa` / `2.66 MPa` (gross outer-footprint ref `8.5 MPa`) |
+| Ejection force, lubricated / dry (fixed wall) | `38.9 kN` (`8.6%`) / `81.0 kN` (`18%`) |
+| Ejection stress, lubricated / dry (fixed wall) | `1.73 MPa` / `3.60 MPa` |
 | Compensated cavity / pressed height | `149.626 mm` / `149.254 mm` |
 | Dimension window, bench equivalent | `+/-0.06 mm` |
-| Assumed three-sigma scatter | `0.225 mm`, `3.75x` over the window (`OPEN`) |
+| Assumed three-sigma scatter (fixed monobloc) | `0.225 mm`, `3.75x` over the window (`OPEN`) |
+
+### Rig 2B split 5-deg wedge-backed adjustable wall, wall-release ejection & Mode B 35% hollow-core (`AN-V2R2-001B`)
+
+| Quantity | Value |
+|---|---|
+| Outer bolted containment bolster / movable wear wall | `320 x 320 x 300 mm` / `25 mm` hardened AR400/H13 |
+| Wedge angle / bronze-steel friction / self-locking factor | `5.0 deg` (`tan = 0.0875`) / `0.14` / **`SF_lock = 1.600`** (`zero backdrive @ 20 MPa`) |
+| Unloaded axial wedge trim / cavity width trim range | `+/-15.0 mm` / **`+/-2.625 mm` (`+/-1.75%`)**, `0.0875 um` theoretical step |
+| Post-unload wall release (`4.0 mm` retract -> `0.35 mm/wall` relief, two-face `mu=0.14/0.14`) | `15.54 kN` steady pull (`23.31 kN` 1.5x breakaway vs `40.0 kN` D50 cylinder, `SF = 1.72`) |
+| Wall-released dry ejection force / axial stress | **`12.15 kN` (`85%` cut vs `81.0 kN`)** / `0.54 MPa` |
+| 60-cycle moisture-drift EWMA sim (`0.249%` fixed -> NIR+EWMA) | **`0.03313%`** (`0.248 mm` equiv on `750 mm` block `<= 0.30 mm`, `7.53x` cut, `CLOSED_IN_SIM`) |
+| Mode B 35% central hollow-core mandrel (`1x D=100.1 mm`, `0.25 deg` draft, `24.6 mm` uniform web) | `0.014625 m^2` net area, `292.5 kN` @ `20 MPa`, `20.38 kN` breakaway (`0.013 mm` clearance @ `3 mm` pull) |
+| Mode B interlocking shear-key punch relief | `15 mm` trapezoidal ridge, `22 deg` self-centering chamfer |
 
 ### Press classes
 
@@ -73,6 +86,5 @@ Three assumed soil classes (`sand_dominant` OMC `9%`, `silt_clay_loam` `13%`, `g
 
 ## Exclusions
 
-- Hollow-core `35%` void geometry and core-pin friction (the bench coupon is solid).
-- Die fatigue life, steel procurement, heat treatment, press-frame or pressure-vessel certification.
+- Die and 5-deg wedge cyclic fatigue life, labyrinth dust-wiper long-term wear, steel procurement, heat treatment, and press-frame or pressure-vessel certification.
 - Multi-cavity fill uniformity, blender dosing accuracy and full-scale `6.825 MN` frame effects.

@@ -1,0 +1,37 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 430" width="740" height="430" role="img" aria-label="DWG-R1-01 Rig 1 MANIFOLD-6S automated blind-mate bench elevation" font-family="monospace" font-size="12">
+<title>DWG-R1-01 Rig 1 MANIFOLD-6S automated blind-mate bench elevation</title>
+<rect x="0" y="0" width="740" height="430" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R1-01 Rig 1 MANIFOLD-6S automated blind-mate bench elevation</text>
+<text x="12" y="420" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Side Elevation: 1200 x 900 x 1100 mm HSS 80x80x6 mm Blind-Mate Endurance Test Frame</text>
+<text x="12" y="62">Proof Thrust 1566 N -> Frame Bow 0.036 mm | 85-deg Cam Force 63.2-113.8 N (&lt;=120 N)</text>
+<rect x="60" y="340" width="620" height="24" fill="#334155" stroke="#0f172a"/>
+<rect x="75" y="100" width="24" height="240" fill="#475569" stroke="#0f172a"/>
+<rect x="640" y="100" width="24" height="240" fill="#475569" stroke="#0f172a"/>
+<rect x="75" y="100" width="589" height="20" fill="#475569" stroke="#0f172a"/>
+<rect x="190" y="120" width="24" height="220" fill="#1e293b" stroke="#0f172a"/>
+<rect x="214" y="155" width="18" height="140" fill="#64748b" stroke="#0f172a"/>
+<polygon points="232,165 256,171 256,179 232,185" fill="#94a3b8" stroke="#0f172a"/>
+<polygon points="232,265 256,271 256,279 232,285" fill="#94a3b8" stroke="#0f172a"/>
+<rect x="285" y="160" width="18" height="130" fill="#38bdf8" stroke="#0f172a"/>
+<rect x="303" y="175" width="28" height="100" fill="#94a3b8" stroke="#0f172a"/>
+<rect x="331" y="150" width="90" height="150" fill="#cbd5e1" stroke="#0f172a"/>
+<rect x="421" y="212" width="175" height="24" fill="#f59e0b" stroke="#78350f"/>
+<rect x="596" y="195" width="44" height="58" fill="#1d4ed8" stroke="#0f172a"/>
+<rect x="216" y="124" width="76" height="24" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="210" y="302" width="84" height="14" fill="#0284c7" stroke="#0f172a"/>
+<rect x="216" y="318" width="72" height="22" fill="#22c55e" stroke="#14532d"/>
+<rect x="104" y="140" width="78" height="84" fill="#e2e8f0" stroke="#0f172a"/>
+<rect x="104" y="240" width="78" height="84" fill="#fef3c7" stroke="#92400e"/>
+<text x="143" y="178" text-anchor="middle" font-size="10">900 kPa</text>
+<text x="143" y="192" text-anchor="middle" font-size="10">PROOF</text>
+<text x="143" y="278" text-anchor="middle" font-size="10">500V DC</text>
+<text x="143" y="292" text-anchor="middle" font-size="10">SSCB</text>
+<text x="254" y="139" text-anchor="middle" fill="#ffffff" font-size="10">CAM ACT</text>
+<text x="376" y="220" text-anchor="middle" font-size="10">4-AXIS</text>
+<text x="376" y="234" text-anchor="middle" font-size="10">XY/YAW</text>
+<text x="508" y="228" text-anchor="middle" font-size="10">Z BALL-SCREW</text>
+<text x="252" y="333" text-anchor="middle" font-size="9">0.01g SPILL</text>
+<text x="370" y="388" text-anchor="middle" fill="#1d4ed8">1200 mm overall frame length (HSS 80x80x6 mm)</text>
+</svg>
