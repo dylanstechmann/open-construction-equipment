@@ -1,0 +1,23 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 390" width="740" height="390" role="img" aria-label="DWG-R3-03 Rig 3 dual total-station AprilTag and F-T closing cascade" font-family="monospace" font-size="12">
+<title>DWG-R3-03 Rig 3 dual total-station AprilTag and F-T closing cascade</title>
+<rect x="0" y="0" width="740" height="390" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R3-03 Rig 3 dual total-station AprilTag and F-T closing cascade</text>
+<text x="12" y="380" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Three-Stage Zero-Operator Metrology Cascade (+/-20 mm Open-Loop -&gt; &lt;= 0.20 mm Seated, 50 Trials)</text>
+<text x="12" y="62">22 m Combined Open-Loop Z Error 16.72 mm | Dual-Tracker Loss -&gt; Hard SAFE_HOLD (0 Collisions)</text>
+<text x="12" y="116" font-size="11">0. Open-Loop Frame + 20K Bow + Wind</text>
+<rect x="285.0" y="98" width="410.0" height="28" rx="4" fill="#dc2626"/>
+<text x="703.0" y="116" font-size="10">20.0 mm worst-case entry</text>
+<text x="12" y="174" font-size="11">1. Dual Total-Station 200 Hz Loop</text>
+<rect x="285.0" y="156" width="211.5" height="28" rx="4" fill="#ea580c"/>
+<text x="504.5" y="174" font-size="10">~1.10 mm optical residual</text>
+<text x="12" y="232" font-size="11">2. Local AprilTag 30 Hz Approach</text>
+<rect x="285.0" y="214" width="145.6" height="28" rx="4" fill="#ca8a04"/>
+<text x="438.6" y="232" font-size="10">~0.42 mm (&lt;&lt; 8.66 mm key)</text>
+<text x="12" y="290" font-size="11">3. 6-DOF F/T Shear-Key (50-Trial Max)</text>
+<rect x="285.0" y="272" width="39.4" height="28" rx="4" fill="#16a34a"/>
+<text x="332.4" y="290" font-size="10">0.0889 mm (&lt;= 0.20 mm gate)</text>
+<line x1="379.9" y1="86" x2="379.9" y2="336" stroke="#15803d" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="379.9" y="352" text-anchor="middle" fill="#15803d" font-size="10">0.20 mm GATE</text>
+</svg>

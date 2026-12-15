@@ -1,0 +1,37 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="DWG-R3-01 Rig 3 M-SET 6m open-web truss bay and climbing mast elevation" font-family="monospace" font-size="12">
+<title>DWG-R3-01 Rig 3 M-SET 6m open-web truss bay and climbing mast elevation</title>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R3-01 Rig 3 M-SET 6m open-web truss bay and climbing mast elevation</text>
+<text x="12" y="420" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Side Elevation: 6.0 m M-SET Open-Web Triangular Truss Proof Bay (3x CHS 88.9x5.0 mm + Midspan M20 Splice)</text>
+<text x="12" y="62">6 m Live 0.556 mm (Bend 0.250 + Shear 0.298 + Splice 0.008) | 22 m 20K Bow 9.07 mm | Chord SF 5.88</text>
+<rect x="40" y="352" width="680" height="18" fill="#cbd5e1" stroke="#334155"/>
+<rect x="90" y="102" width="32" height="250" fill="#475569" stroke="#0f172a"/>
+<rect x="638" y="102" width="32" height="250" fill="#475569" stroke="#0f172a"/>
+<rect x="82" y="198" width="48" height="16" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="630" y="198" width="48" height="16" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="122" y="114" width="516" height="14" fill="#1d4ed8" stroke="#0f172a"/>
+<rect x="122" y="190" width="516" height="14" fill="#1d4ed8" stroke="#0f172a"/>
+<line x1="122" y1="190" x2="165" y2="128" stroke="#334155" stroke-width="4"/><line x1="165" y1="128" x2="208" y2="190" stroke="#334155" stroke-width="4"/>
+<line x1="208" y1="190" x2="251" y2="128" stroke="#334155" stroke-width="4"/><line x1="251" y1="128" x2="294" y2="190" stroke="#334155" stroke-width="4"/>
+<line x1="294" y1="190" x2="337" y2="128" stroke="#334155" stroke-width="4"/><line x1="337" y1="128" x2="380" y2="190" stroke="#334155" stroke-width="4"/>
+<line x1="380" y1="190" x2="423" y2="128" stroke="#334155" stroke-width="4"/><line x1="423" y1="128" x2="466" y2="190" stroke="#334155" stroke-width="4"/>
+<line x1="466" y1="190" x2="509" y2="128" stroke="#334155" stroke-width="4"/><line x1="509" y1="128" x2="552" y2="190" stroke="#334155" stroke-width="4"/>
+<line x1="552" y1="190" x2="595" y2="128" stroke="#334155" stroke-width="4"/><line x1="595" y1="128" x2="638" y2="190" stroke="#334155" stroke-width="4"/>
+<rect x="374" y="106" width="12" height="84" fill="#f59e0b" stroke="#78350f"/>
+<rect x="278" y="204" width="104" height="30" fill="#0ea5e9" stroke="#0f172a"/>
+<rect x="318" y="234" width="24" height="54" fill="#64748b" stroke="#0f172a"/>
+<rect x="294" y="288" width="72" height="16" fill="#0f766e" stroke="#0f172a"/>
+<rect x="298" y="304" width="64" height="36" fill="#d6b48c" stroke="#78350f"/>
+<polygon points="62,352 74,316 86,352" fill="#22c55e" stroke="#14532d"/>
+<polygon points="674,352 686,316 698,352" fill="#22c55e" stroke="#14532d"/>
+<line x1="74" y1="316" x2="330" y2="288" stroke="#22c55e" stroke-dasharray="6,4" stroke-width="2"/>
+<line x1="686" y1="316" x2="330" y2="288" stroke="#22c55e" stroke-dasharray="6,4" stroke-width="2"/>
+<text x="380" y="96" text-anchor="middle" fill="#b45309" font-size="10">TOP-OFFSET M20 SPLICE</text>
+<text x="330" y="223" text-anchor="middle" fill="#ffffff" font-size="10">TROLLEY + Z-SERVO</text>
+<text x="330" y="326" text-anchor="middle" font-size="9">150 kg BLOCK</text>
+<text x="74" y="306" text-anchor="middle" fill="#15803d" font-size="10">TS-A</text>
+<text x="686" y="306" text-anchor="middle" fill="#15803d" font-size="10">TS-B</text>
+<text x="380" y="392" text-anchor="middle" fill="#1d4ed8">6.0 m Proof Bay (7.5 x 3.0 x 4.2 m Rig Envelope) | Dual Total-Station LOS + Climbing Pawls</text>
+</svg>

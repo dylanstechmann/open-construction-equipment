@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-rig4-result.schema.json",
+  "title": "ACMS-V2 Rig 4 M-SERVE Holonomic Prototype & 2.70x1.50 m Spine Mock-Bay Bench Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "unitSystem",
+    "benchMechanics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "physicalProofRequired",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "schema": { "type": "string", "const": "open-construction-equipment/acms-v2-rig4/1" },
+    "schemaVersion": { "type": "string", "minLength": 1 },
+    "analysisStatus": { "type": "string", "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "type": "string", "const": "NOT_ASSESSED" },
+    "reviewStatus": { "type": "string", "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "type": "boolean", "const": false },
+    "unitSystem": { "type": "string", "const": "SI" },
+    "benchMechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "mockBayEnvelope_m",
+        "mServeEnvelope_m",
+        "spineClearancesAndAnchors",
+        "outriggerStabilityAndBearing",
+        "microJetterBranchDrain",
+        "t10StrandedTowRecovery",
+        "gravity_mps2"
+      ],
+      "properties": {
+        "analysisId": { "type": "string", "const": "AN-V2R4-001A" },
+        "mockBayEnvelope_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number", "exclusiveMinimum": 0.0 }
+        },
+        "mServeEnvelope_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number", "exclusiveMinimum": 0.0 }
+        },
+        "spineClearancesAndAnchors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mServePlanDiagonal_m",
+            "turnNode120PerSideClearance_m",
+            "aisle150StraightPerSideClearance_m",
+            "aisle150SideApproachMargin_m",
+            "terminal090PerSideClearance_m",
+            "overheadClearance180Blade_m",
+            "m12SpineAnchorDemand_N",
+            "m12SpineAnchorSF",
+            "meetsZeroClashAndAnchorGates"
+          ],
+          "properties": {
+            "mServePlanDiagonal_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "turnNode120PerSideClearance_m": { "type": "number" },
+            "aisle150StraightPerSideClearance_m": { "type": "number" },
+            "aisle150SideApproachMargin_m": { "type": "number" },
+            "terminal090PerSideClearance_m": { "type": "number" },
+            "overheadClearance180Blade_m": { "type": "number" },
+            "m12SpineAnchorDemand_N": { "type": "number", "exclusiveMinimum": 0.0 },
+            "m12SpineAnchorSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsZeroClashAndAnchorGates": { "type": "boolean" }
+          }
+        },
+        "outriggerStabilityAndBearing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approachOrientation",
+            "sideApproachWheelTrack_m",
+            "baseMass_kg",
+            "cartridgeMass_kg",
+            "bayHeight_m",
+            "floorSlope_deg",
+            "arrestImpulse_mps2",
+            "outriggerExtendAheadOfAxle_m",
+            "outriggerTipY_m",
+            "cartridgeCgY_m",
+            "cartridgeInsideSupportPolygon",
+            "combinedCgHeight_m",
+            "restoringMoment_Nm",
+            "overturningMoment_Nm",
+            "dynamicTipSF",
+            "peakOutriggerFloorLoad_N",
+            "floorPadBearing_MPa",
+            "floorBearingCeiling_MPa",
+            "meetsStabilityAndBearingGates"
+          ],
+          "properties": {
+            "approachOrientation": { "type": "string", "const": "side_approach_0p60m_face_toward_bay" },
+            "sideApproachWheelTrack_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "baseMass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+            "cartridgeMass_kg": { "type": "number", "minimum": 0.0 },
+            "bayHeight_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "floorSlope_deg": { "type": "number" },
+            "arrestImpulse_mps2": { "type": "number", "minimum": 0.0 },
+            "outriggerExtendAheadOfAxle_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "outriggerTipY_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "cartridgeCgY_m": { "type": "number" },
+            "cartridgeInsideSupportPolygon": { "type": "boolean" },
+            "combinedCgHeight_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "restoringMoment_Nm": { "type": "number", "minimum": 0.0 },
+            "overturningMoment_Nm": { "type": "number", "minimum": 0.0 },
+            "dynamicTipSF": { "type": "number", "minimum": 0.0 },
+            "peakOutriggerFloorLoad_N": { "type": "number", "minimum": 0.0 },
+            "floorPadBearing_MPa": { "type": "number", "minimum": 0.0 },
+            "floorBearingCeiling_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsStabilityAndBearingGates": { "type": "boolean" }
+          }
+        },
+        "microJetterBranchDrain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hoseOuterDiameter_mm",
+            "hoseInnerDiameter_mm",
+            "hoseMinBendRadius_mm",
+            "dn40SweptElbowRadius_mm",
+            "bendClearanceRatio",
+            "operatingPressure_MPa",
+            "hoseDarcyPressureDrop_MPa",
+            "effectiveNozzlePressure_MPa",
+            "pprPipeSafeCeiling_MPa",
+            "flowRate_L_per_min",
+            "jetExitVelocity_mps",
+            "netRearPropulsionThrust_N",
+            "capstanMultiplier2x90Deg",
+            "totalHoseDragAt12m_N",
+            "propulsionThrustSF",
+            "meetsDrainJetterGates"
+          ],
+          "properties": {
+            "hoseOuterDiameter_mm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "hoseInnerDiameter_mm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "hoseMinBendRadius_mm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "dn40SweptElbowRadius_mm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "bendClearanceRatio": { "type": "number", "exclusiveMinimum": 0.0 },
+            "operatingPressure_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "hoseDarcyPressureDrop_MPa": { "type": "number", "minimum": 0.0 },
+            "effectiveNozzlePressure_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "pprPipeSafeCeiling_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "flowRate_L_per_min": { "type": "number", "exclusiveMinimum": 0.0 },
+            "jetExitVelocity_mps": { "type": "number", "exclusiveMinimum": 0.0 },
+            "netRearPropulsionThrust_N": { "type": "number", "exclusiveMinimum": 0.0 },
+            "capstanMultiplier2x90Deg": { "type": "number", "exclusiveMinimum": 0.0 },
+            "totalHoseDragAt12m_N": { "type": "number", "minimum": 0.0 },
+            "propulsionThrustSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsDrainJetterGates": { "type": "boolean" }
+          }
+        },
+        "t10StrandedTowRecovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "towedCombinedMass_kg",
+            "towDistance_m",
+            "towSpeed_mps",
+            "requiredTowForce_N",
+            "rescueNetDrawbarPull_N",
+            "towTractionSF",
+            "totalRecoveryDuration_s",
+            "t10Budget_s",
+            "meetsT10RecoveryGates"
+          ],
+          "properties": {
+            "towedCombinedMass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+            "towDistance_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "towSpeed_mps": { "type": "number", "exclusiveMinimum": 0.0 },
+            "requiredTowForce_N": { "type": "number", "minimum": 0.0 },
+            "rescueNetDrawbarPull_N": { "type": "number", "minimum": 0.0 },
+            "towTractionSF": { "type": "number", "minimum": 0.0 },
+            "totalRecoveryDuration_s": { "type": "number", "exclusiveMinimum": 0.0 },
+            "t10Budget_s": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsT10RecoveryGates": { "type": "boolean" }
+          }
+        },
+        "gravity_mps2": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1Design",
+        "phase2Design",
+        "factors",
+        "l9SwapRuns",
+        "missionRuns",
+        "phase1TotalRecords",
+        "phase2TotalRecords",
+        "totalAuditedRecords"
+      ],
+      "properties": {
+        "phase1Design": { "type": "string", "minLength": 1 },
+        "phase2Design": { "type": "string", "minLength": 1 },
+        "factors": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description", "levels"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1 },
+              "levels": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+            }
+          }
+        },
+        "l9SwapRuns": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "runId",
+              "levels",
+              "cartridge_mass_kg",
+              "bay_height_m",
+              "floor_slope_deg",
+              "approach_offset_mm",
+              "replicates"
+            ],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "levels": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer", "minimum": 0, "maximum": 2 } },
+              "cartridge_mass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+              "bay_height_m": { "type": "number", "exclusiveMinimum": 0.0 },
+              "floor_slope_deg": { "type": "number" },
+              "approach_offset_mm": { "type": "number" },
+              "replicates": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "missionRuns": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "runId",
+              "missionType",
+              "cartridge_mass_kg",
+              "bay_height_m",
+              "floor_slope_deg",
+              "approach_offset_mm",
+              "scenarioNote"
+            ],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "missionType": { "type": "string", "enum": ["cartridge_swap_commission", "drain_micro_jetter", "t10_tow_recovery"] },
+              "cartridge_mass_kg": { "type": "number", "minimum": 0.0 },
+              "bay_height_m": { "type": "number", "exclusiveMinimum": 0.0 },
+              "floor_slope_deg": { "type": "number" },
+              "approach_offset_mm": { "type": "number" },
+              "drainNominalDiameter_mm": { "type": "integer", "minimum": 32, "maximum": 150 },
+              "scenarioNote": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "phase1TotalRecords": { "type": "integer", "const": 18 },
+        "phase2TotalRecords": { "type": "integer", "const": 15 },
+        "totalAuditedRecords": { "type": "integer", "const": 33 }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "const": "ASSUMED_TARGET_UNREVIEWED" }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "missionSummary",
+        "passingRuns",
+        "passingRunCount",
+        "allRunsPassAllGates"
+      ],
+      "properties": {
+        "dataProvenance": {
+          "type": "string",
+          "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"]
+        },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "runCount": { "type": "integer", "minimum": 1 },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "runId",
+              "missionType",
+              "replicates",
+              "cartridgeMass_kg",
+              "wallContacts",
+              "minDynamicTipSF",
+              "maxFloorPadBearing_MPa",
+              "maxResidualBus_V",
+              "maxSwapDuration_s",
+              "maxSpill_mL",
+              "maxSscbTrip_us",
+              "minInsulation500V_MOhm",
+              "maxPeResistance_ohm",
+              "maxProofDrop_kPa",
+              "maxJetterPressure_MPa",
+              "minDrainFlowRestored_pct",
+              "maxTowDuration_s",
+              "gateStatus",
+              "allGatesPass"
+            ],
+            "properties": {
+              "phase": { "type": "string", "enum": ["swap_l9", "spine_missions"] },
+              "runId": { "type": "string", "minLength": 1 },
+              "missionType": { "type": "string", "enum": ["cartridge_swap_commission", "drain_micro_jetter", "t10_tow_recovery"] },
+              "replicates": { "type": "integer", "minimum": 1 },
+              "cartridgeMass_kg": { "type": "number", "minimum": 0.0, "maximum": 250.0 },
+              "wallContacts": { "type": "integer", "minimum": 0 },
+              "minDynamicTipSF": { "type": "number", "minimum": 0.0 },
+              "maxFloorPadBearing_MPa": { "type": "number", "minimum": 0.0 },
+              "maxResidualBus_V": { "type": "number", "minimum": 0.0 },
+              "maxSwapDuration_s": { "type": "number", "minimum": 0.0 },
+              "maxSpill_mL": { "type": "number", "minimum": 0.0 },
+              "maxSscbTrip_us": { "type": "number", "minimum": 0.0 },
+              "minInsulation500V_MOhm": { "type": "number", "minimum": 0.0 },
+              "maxPeResistance_ohm": { "type": "number", "minimum": 0.0 },
+              "maxProofDrop_kPa": { "type": "number", "minimum": 0.0 },
+              "maxJetterPressure_MPa": { "type": "number", "minimum": 0.0 },
+              "minDrainFlowRestored_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+              "maxTowDuration_s": { "type": "number", "minimum": 0.0 },
+              "gateStatus": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "zeroClashNavigation",
+                  "outriggerStabilityAndBearing",
+                  "swapTimeProveDeadAndSpill",
+                  "postSwapSscbAndHydronic",
+                  "microJetterDrainClear",
+                  "t10StrandedTowRecovery"
+                ],
+                "properties": {
+                  "zeroClashNavigation": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "outriggerStabilityAndBearing": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "swapTimeProveDeadAndSpill": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "postSwapSscbAndHydronic": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "microJetterDrainClear": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "t10StrandedTowRecovery": { "type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] }
+                }
+              },
+              "allGatesPass": { "type": "boolean" }
+            }
+          }
+        },
+        "missionSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "swapRunCount",
+            "drainRunCount",
+            "towRunCount",
+            "allThreeMissionTypesVerified",
+            "minDynamicTipSF",
+            "maxSwapDuration_s",
+            "maxTowDuration_s",
+            "totalWallContacts"
+          ],
+          "properties": {
+            "swapRunCount": { "type": "integer", "minimum": 0 },
+            "drainRunCount": { "type": "integer", "minimum": 0 },
+            "towRunCount": { "type": "integer", "minimum": 0 },
+            "allThreeMissionTypesVerified": { "type": "boolean" },
+            "minDynamicTipSF": { "type": "number", "minimum": 0.0 },
+            "maxSwapDuration_s": { "type": "number", "minimum": 0.0 },
+            "maxTowDuration_s": { "type": "number", "minimum": 0.0 },
+            "totalWallContacts": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "passingRuns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "passingRunCount": { "type": "integer", "minimum": 0 },
+        "allRunsPassAllGates": { "type": "boolean" }
+      }
+    },
+    "physicalProofRequired": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "exclusions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

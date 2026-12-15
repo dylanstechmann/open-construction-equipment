@@ -1,0 +1,103 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG4-MSERVE-SPINE",
+  "title": "Concept design inputs for ACMS-V2 Rig 4 M-SERVE holonomic prototype and 2.70x1.50 m spine mock bay (V2R4); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-15",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No UL 263 fire-shutter furnace rating or UL 489I solid-state circuit breaker certification from concept geometry.",
+    "No certified zero-clash navigation, tip stability, or T10 recovery compliance from synthetic self-test records.",
+    "No fabrication release from concept BOM entries or assumed friction/hose parameters.",
+    "No physical prototype construction, bench measurement, or third-party engineering review has been performed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R4-ENV-L001",
+      "name": "Rig 4 3-bay spine mock-up overall length (X)",
+      "value": 3.6,
+      "unit": "m",
+      "qualifier": "three full-scale modular MEP bays plus integrated 1.20 m zero-radius turn vestibule",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig4.py solve_rig4_bench_mechanics(); owner review pending",
+      "verificationRequired": "Bay pitch clearance, fire-shutter track span, and T10 tow approach runway"
+    },
+    {
+      "id": "DI-V2R4-ENV-W001",
+      "name": "Rig 4 spine mock-up overall width (Y)",
+      "value": 2.2,
+      "unit": "m",
+      "qualifier": "1.50 m clear robot maintenance aisle plus 0.70 m structural equipment bay depth",
+      "status": "target",
+      "source": "Aligned with SPINE-2700 and acms_v2_rig4.py; owner review pending",
+      "verificationRequired": "Side-approach 250 kg cartridge extraction margin (+300 mm target) and 0.90 m terminal alcove check"
+    },
+    {
+      "id": "DI-V2R4-ENV-H001",
+      "name": "Rig 4 spine mock-up clear ceiling height (Z)",
+      "value": 2.7,
+      "unit": "m",
+      "qualifier": "+405 mm overhead clearance above 1.80 m modular blades and 0.495 m lift/rail stack",
+      "status": "target",
+      "source": "Aligned with SPINE-2700 and acms_v2_physics.py; owner review pending",
+      "verificationRequired": "Overhead fire-shutter box clearance and cable-carrier travel envelope"
+    },
+    {
+      "id": "DI-V2R4-OUT-001",
+      "name": "Deployable side-approach front outrigger reach and 250 kg arrest tip safety factor",
+      "value": 0.6,
+      "unit": "m",
+      "qualifier": "0.60 m face toward bay (0.42 m wheel track, y_out=+0.81 m under bay plinth) places 250 kg cartridge CG (y=+0.56 m) 0.25 m inside support polygon (dynamic tip SF 1.865 >= 1.50 @ 1.55 m bay height, 2.5 m/s^2, 1.0 deg slope; bearing 0.1729 MPa <= 0.50 MPa)",
+      "status": "assumption",
+      "source": "Derived in solve_rig4_bench_mechanics(); owner review pending",
+      "verificationRequired": "Instrumented load-cell preload audit (>=300 N/pad) and physical 250 kg emergency rail-stop tip test at 1.55 m bay height"
+    },
+    {
+      "id": "DI-V2R4-JET-001",
+      "name": "DN 32-150 micro-jetter operating pressure and Darcy-corrected capstan propulsion margin",
+      "value": 12.0,
+      "unit": "MPa",
+      "qualifier": "ID 4.8 mm / OD 8.5 mm hose (R_min 35 mm < 60 mm DN40 1.5D elbow), 10 L/min, 2.31 MPa Darcy loss -> 9.69 MPa effective nozzle pressure, 4x25-deg rear + 1x0-deg front jets -> SF_prop 1.93 over 12 m + 2x90 deg bends (<=18 MPa PP-R safe limit)",
+      "status": "assumption",
+      "source": "Derived in solve_rig4_bench_mechanics(); owner review pending",
+      "verificationRequired": "Transparent acrylic DN 40/50/75 grease-plug clearing trials and PP-R wall-erosion coupon test"
+    },
+    {
+      "id": "DI-V2R4-TOW-001",
+      "name": "T10 stranded-robot tow recovery time ceiling",
+      "value": 600.0,
+      "unit": "s",
+      "qualifier": "470 kg worst-case stranded M-SERVE + 250 kg cartridge towed 18 m + 1.20 m 90-deg turn with outriggers stowed in ~260 s (net drawbar traction SF 3.218 >= 2.0)",
+      "status": "target",
+      "source": "Derived in solve_rig4_bench_mechanics(); owner review pending",
+      "verificationRequired": "5x timed physical tow-bar coupling, brake-release pin, and 1.20 m vestibule turn recoveries"
+    },
+    {
+      "id": "DI-V2R4-ELC-001",
+      "name": "Live 48 V / 384 V DC SSCB fault-injection bus, arc-flash study, and UL 489I component selection",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released electrical schematic or short-circuit study",
+      "verificationRequired": "Fault-current calculation, prove-dead <=1.0 V verification circuit, and <=50 us SSCB oscilloscope qualification"
+    },
+    {
+      "id": "DI-V2R4-SAF-001",
+      "name": "Hardwired wheel-vs-outrigger interlock relay, bumper STO chain, and 18 MPa mechanical jetter relief",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released functional safety schematic",
+      "verificationRequired": "ISO 13849-1 PL evaluation, seeded bumper stop-time test, and relief-valve cracking certification"
+    }
+  ],
+  "evidenceRecords": []
+}

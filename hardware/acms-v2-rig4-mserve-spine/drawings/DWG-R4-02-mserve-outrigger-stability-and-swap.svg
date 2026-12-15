@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" width="740" height="420" role="img" aria-label="DWG-R4-02 Rig 4 M-SERVE side-approach outrigger support polygon and 250 kg swap" font-family="monospace" font-size="12">
+<title>DWG-R4-02 Rig 4 M-SERVE side-approach outrigger support polygon and 250 kg swap</title>
+<rect x="0" y="0" width="740" height="420" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R4-02 Rig 4 M-SERVE side-approach outrigger support polygon and 250 kg swap</text>
+<text x="12" y="410" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Side-Approach Elevation: 0.60 m Face Toward Bay | 0.60 m Outriggers (y_out = +0.81 m Under Bay Plinth)</text>
+<text x="12" y="62">250 kg @ 1.55 m Height, 1.0 deg Slope, 2.5 m/s^2 Arrest -&gt; Tip SF 1.86 (&gt;=1.50) | Bearing 0.173 MPa</text>
+<rect x="40" y="344" width="660" height="18" fill="#cbd5e1" stroke="#334155"/>
+<rect x="470" y="96" width="200" height="248" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+<rect x="646" y="156" width="16" height="96" fill="#0284c7" stroke="#0f172a"/>
+<text x="570" y="122" text-anchor="middle" font-size="10">BAY FRAME (4x M12)</text>
+<text x="634" y="210" text-anchor="end" fill="#0369a1" font-size="9">6S DOCK</text>
+<rect x="170" y="264" width="170" height="58" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+<circle cx="204" cy="332" r="14" fill="#1e293b"/>
+<circle cx="306" cy="332" r="14" fill="#1e293b"/>
+<line x1="195" y1="264" x2="315" y2="188" stroke="#475569" stroke-width="5"/>
+<line x1="315" y1="264" x2="195" y2="188" stroke="#475569" stroke-width="5"/>
+<rect x="180" y="176" width="160" height="14" fill="#334155"/>
+<rect x="340" y="294" width="180" height="16" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="496" y="310" width="30" height="34" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="348" y="106" width="164" height="122" fill="#93c5fd" stroke="#1e40af" stroke-width="2"/>
+<circle cx="430" cy="167" r="7" fill="#1e40af"/>
+<line x1="430" y1="167" x2="430" y2="344" stroke="#1e40af" stroke-dasharray="4,3"/>
+<line x1="511" y1="310" x2="511" y2="96" stroke="#dc2626" stroke-dasharray="5,4"/>
+<text x="430" y="148" text-anchor="middle" font-size="10" font-weight="bold">250 kg @ 1.55 m</text>
+<text x="430" y="186" text-anchor="middle" font-size="9">0.25 m INSIDE PAD</text>
+<text x="255" y="296" text-anchor="middle" font-size="10" font-weight="bold">0.60 m SIDE FACE</text>
+<text x="511" y="378" text-anchor="middle" fill="#b91c1c" font-size="10">0.60 m OUTRIGGER PAD (&gt;=300 N PRELOAD)</text>
+<text x="235" y="378" text-anchor="middle" fill="#1d4ed8" font-size="10">0.42 m TRACK | WHEELS LOCKED</text>
+</svg>

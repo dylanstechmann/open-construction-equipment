@@ -26,6 +26,8 @@ from .acms_v2_physics import (
 )
 from .acms_v2_rig1 import run_acms_v2_rig1_suite
 from .acms_v2_rig2 import run_acms_v2_rig2_suite
+from .acms_v2_rig3 import run_acms_v2_rig3_suite
+from .acms_v2_rig4 import run_acms_v2_rig4_suite
 from .engineering import ANALYSIS_STATUS_ID
 
 ACMS_V2_HTML_REL = "docs/acms-v2-machines.html"
@@ -688,6 +690,147 @@ _STUDIO_JS = r"""
       tr.appendChild(tdSt);
       r2Tbody.appendChild(tr);
     });
+
+    // Rig 3: M-SET Truss Solar Bow + 50-Trial Zero-Operator Placement Explorer
+    var r3Span = Number(document.getElementById("r3-span-slider").value);
+    var r3Dt = Number(document.getElementById("r3-dt-slider").value);
+    document.getElementById("r3-span-val").textContent = r3Span.toFixed(0) + " m";
+    document.getElementById("r3-dt-val").textContent = r3Dt.toFixed(0) + " K";
+    var r3Depth = r3Span >= 18 ? 1.6 : 1.0;
+    var r3PayloadKg = r3Span >= 18 ? 1250 : 1000;
+    var r3Ac = 0.0013179;
+    var r3Ix = 3.0 * 1.1637e-6 + 2.0 * r3Ac * Math.pow(r3Depth / 3.0, 2) + r3Ac * Math.pow(2.0 * r3Depth / 3.0, 2);
+    var r3W = r3PayloadKg * 9.80665;
+    var r3BendMm = (r3W * Math.pow(r3Span, 3)) / (48.0 * 200e9 * r3Ix) * 1000.0;
+    var r3Diag = Math.sqrt(0.25 + 0.25 + r3Depth * r3Depth);
+    var r3Sin = r3Depth / r3Diag;
+    var r3ShearMm = (r3W * r3Span * r3Diag) / (4.0 * 1.0 * 200e9 * 4.5339e-4 * r3Sin * r3Sin) * 1000.0;
+    var r3Ksplice = 4.0 * 200e9 * 245e-6 / 0.048;
+    var r3SpliceMm = 0.25 * (1.5 * (0.25 * r3W * r3Span) / (r3Ksplice * r3Depth * r3Depth)) * r3Span * 1000.0;
+    var r3LiveMm = r3BendMm + r3ShearMm + r3SpliceMm;
+    var r3BowMm = (12e-6 * r3Dt * r3Span * r3Span) / (8.0 * r3Depth) * 1000.0;
+    var r3CombMm = r3LiveMm + r3BowMm;
+    var r3MassM = (3.0 * r3Ac + (4.0 * r3Diag + 1.0) * 4.5339e-4) * 7850.0;
+    var r3Sum = RIGS.rig3.consecutive50Summary;
+    var r3Grip = RIGS.rig3.benchMechanics.nonSpallingBlockGripper;
+    var r3Ok = r3CombMm <= 20.0 && r3Sum.all50TrialsPass;
+    document.getElementById("r3-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] " + r3Span.toFixed(0) + " m (h=" + r3Depth.toFixed(1) + " m, " + r3MassM.toFixed(1) +
+      " kg/m): Live=" + r3LiveMm.toFixed(2) + " mm (Bend " + r3BendMm.toFixed(2) + " + Shear " + r3ShearMm.toFixed(2) +
+      " + Splice " + r3SpliceMm.toFixed(3) + ") + Solar " + r3Dt.toFixed(0) + "K Bow=" + r3BowMm.toFixed(2) +
+      " mm -> Open-Loop=" + r3CombMm.toFixed(2) + " mm (<=20 mm bench) | 50-Trial Max XY=" +
+      r3Sum.maxSeatedXyError_mm.toFixed(4) + " mm (<=0.20) [" + (r3Ok ? "PASS SIM" : "EXCEEDS 20 mm") + "]";
+
+    var r3Svg = document.getElementById("rig3-truss-svg");
+    clearNode(r3Svg);
+    r3Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r3Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 3 Zero-Operator Metrology Cascade (Log Error mm: Open-Loop -> <=0.20 mm Seated)"));
+    var r3Stages = [
+      { lbl: "Open-Loop (Live+Solar)", val: Math.max(0.2, r3CombMm), col: r3CombMm <= 20.0 ? "#f97316" : "#ef4444", y: 36 },
+      { lbl: "Dual Total-Station 200Hz", val: 1.10, col: "#f59e0b", y: 72 },
+      { lbl: "Local AprilTag 30Hz", val: 0.42, col: "#eab308", y: 108 },
+      { lbl: "F/T Key Seat (50-Trial)", val: Math.max(0.05, r3Sum.maxSeatedXyError_mm), col: "#22c55e", y: 144 }
+    ];
+    var r3X0 = 220, r3Wmax = 330;
+    var r3LogMin = Math.log10(0.05), r3LogMax = Math.log10(30.0);
+    r3Stages.forEach(function (st) {
+      var frac = (Math.log10(Math.min(30.0, Math.max(0.05, st.val))) - r3LogMin) / (r3LogMax - r3LogMin);
+      var bw = Math.max(8, r3Wmax * frac);
+      r3Svg.appendChild(svgEl("text", { x: 14, y: st.y + 15, fill: "#cbd5e1", "font-size": 10, "font-family": "monospace" }, st.lbl));
+      r3Svg.appendChild(svgEl("rect", { x: r3X0, y: st.y, width: bw.toFixed(1), height: 22, rx: 3, fill: st.col }));
+      r3Svg.appendChild(svgEl("text", { x: (r3X0 + bw + 6).toFixed(1), y: st.y + 15, fill: "#ecf2f8", "font-size": 10, "font-family": "monospace" },
+        st.val.toFixed(3) + " mm"));
+    });
+    var r3GateX = r3X0 + r3Wmax * ((Math.log10(0.20) - r3LogMin) / (r3LogMax - r3LogMin));
+    r3Svg.appendChild(svgEl("line", { x1: r3GateX.toFixed(1), y1: 30, x2: r3GateX.toFixed(1), y2: 170, stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+    r3Svg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#86efac", "font-size": 9, "font-family": "monospace" },
+      "Green Block Pinch: " + r3Grip.padContactStress_MPa.toFixed(4) + " MPa (<=0.20, SF " + r3Grip.greenBlockSpallSF.toFixed(1) +
+      ") | Dual-Tracker Loss -> Hard SAFE_HOLD (0 Collisions)"));
+
+    // Rig 4: M-SERVE True Side-Approach Outrigger Stability, Micro-Jetter & T10 Tow Explorer
+    var r4Mass = Number(document.getElementById("r4-mass-slider").value);
+    var r4Slope = Number(document.getElementById("r4-slope-slider").value);
+    var r4Height = Number(document.getElementById("r4-height-slider").value);
+    document.getElementById("r4-mass-val").textContent = r4Mass.toFixed(0) + " kg";
+    document.getElementById("r4-slope-val").textContent = r4Slope.toFixed(1) + " deg";
+    document.getElementById("r4-height-val").textContent = r4Height.toFixed(2) + " m";
+    var r4Rad = r4Slope * Math.PI / 180.0;
+    var r4Gcos = 9.80665 * Math.cos(r4Rad);
+    var r4Gsin = 9.80665 * Math.sin(r4Rad);
+    var r4Yrear = -0.21, r4Yout = 0.81, r4Ybase = -0.08, r4Ycart = 0.56;
+    var r4Span = r4Yout - r4Yrear;
+    var r4Tot = 220.0 + r4Mass;
+    var r4Zcg = (220.0 * 0.55 + r4Mass * r4Height) / r4Tot;
+    var r4Mres = r4Gcos * (220.0 * Math.max(0.0, r4Yout - r4Ybase) + r4Mass * Math.max(0.0, r4Yout - r4Ycart));
+    var r4Movr = r4Gcos * (220.0 * Math.max(0.0, r4Ybase - r4Yout) + r4Mass * Math.max(0.0, r4Ycart - r4Yout)) + r4Tot * (2.5 + r4Gsin) * r4Zcg;
+    var r4TipSf = r4Mres / Math.max(1e-6, r4Movr);
+    var r4Rstat = r4Gcos * (220.0 * (r4Ybase - r4Yrear) + r4Mass * (r4Ycart - r4Yrear)) / r4Span;
+    var r4BearMpa = (r4Rstat + r4Tot * (2.5 + r4Gsin) * r4Zcg / r4Span) / 0.020 / 1e6;
+    var r4TowReq = r4Tot * (0.04 * r4Gcos + r4Gsin) * 1.5;
+    var r4TowDraw = 220.0 * ((0.65 - 0.04) * r4Gcos - r4Gsin);
+    var r4TowSf = r4TowDraw / Math.max(1e-6, r4TowReq);
+    var r4Jet = RIGS.rig4.benchMechanics.microJetterBranchDrain;
+    var r4Tow = RIGS.rig4.benchMechanics.t10StrandedTowRecovery;
+    var r4Clr = RIGS.rig4.benchMechanics.spineClearancesAndAnchors;
+    var r4Ok = r4TipSf >= 1.50 && r4BearMpa <= 0.50 && r4TowSf >= 2.0;
+    document.getElementById("r4-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] Side-Approach (0.60 m face, +0.60 m outriggers) " + r4Mass.toFixed(0) +
+      " kg @ " + r4Height.toFixed(2) + " m & " + r4Slope.toFixed(1) + " deg: Tip SF=" + r4TipSf.toFixed(2) +
+      " (>=1.50) | Bearing=" + r4BearMpa.toFixed(3) + " MPa (<=0.50) | Darcy Jetter SF=" +
+      r4Jet.propulsionThrustSF.toFixed(2) + " | T10 Tow SF=" + r4TowSf.toFixed(2) + " (" +
+      r4Tow.totalRecoveryDuration_s.toFixed(0) + " s) [" + (r4Ok ? "PASS SIM" : "FAIL") + "]";
+
+    var r4Svg = document.getElementById("rig4-spine-svg");
+    clearNode(r4Svg);
+    r4Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r4Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 4 Stage 5 Maintenance Margins (Safety Factors & Schedule Ratios vs 1.0x Gate)"));
+    var r4Bars = [
+      { lbl: "Outrigger Tip SF / 1.50", ratio: r4TipSf / 1.50, txt: "SF " + r4TipSf.toFixed(2), y: 36 },
+      { lbl: "Pad Bearing 0.50 / MPa", ratio: 0.50 / Math.max(0.01, r4BearMpa), txt: r4BearMpa.toFixed(3) + " MPa", y: 72 },
+      { lbl: "DN40 Jetter SF / 1.50", ratio: r4Jet.propulsionThrustSF / 1.50, txt: "SF " + r4Jet.propulsionThrustSF.toFixed(2), y: 108 },
+      { lbl: "T10 Net Tow SF / 2.00", ratio: r4TowSf / 2.00, txt: "SF " + r4TowSf.toFixed(2) + " (" + r4Tow.totalRecoveryDuration_s.toFixed(0) + "s)", y: 144 }
+    ];
+    var r4X0 = 220, r4Scale = 95;
+    r4Bars.forEach(function (b) {
+      var w = Math.min(340, Math.max(8, b.ratio * r4Scale));
+      r4Svg.appendChild(svgEl("text", { x: 14, y: b.y + 15, fill: "#cbd5e1", "font-size": 10, "font-family": "monospace" }, b.lbl));
+      r4Svg.appendChild(svgEl("rect", { x: r4X0, y: b.y, width: w.toFixed(1), height: 22, rx: 3, fill: b.ratio >= 1.0 ? "#22c55e" : "#ef4444" }));
+      r4Svg.appendChild(svgEl("text", { x: (r4X0 + w + 6).toFixed(1), y: b.y + 15, fill: "#ecf2f8", "font-size": 10, "font-family": "monospace" },
+        b.txt + " (" + b.ratio.toFixed(2) + "x gate)"));
+    });
+    r4Svg.appendChild(svgEl("line", { x1: (r4X0 + r4Scale).toFixed(1), y1: 30, x2: (r4X0 + r4Scale).toFixed(1), y2: 170, stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+    r4Svg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#7dd3fc", "font-size": 9, "font-family": "monospace" },
+      "1.20 m Turn: +" + (r4Clr.turnNode120PerSideClearance_m * 1000).toFixed(1) + " mm/side | 1.50 m Side Pull: +" +
+      (r4Clr.aisle150SideApproachMargin_m * 1000).toFixed(0) + " mm | Darcy Nozzle: " +
+      r4Jet.effectiveNozzlePressure_MPa.toFixed(2) + " MPa"));
+
+    var r3Tbody = document.getElementById("r3-gates-tbody");
+    clearNode(r3Tbody);
+    RIGS.rig3.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      r3Tbody.appendChild(tr);
+    });
+
+    var r4Tbody = document.getElementById("r4-gates-tbody");
+    clearNode(r4Tbody);
+    RIGS.rig4.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      r4Tbody.appendChild(tr);
+    });
   }
 
   document.getElementById("truss-span-slider").addEventListener("input", renderMachinesTab);
@@ -700,6 +843,11 @@ _STUDIO_JS = r"""
   document.getElementById("r2-drift-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r1-cycle-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r1-offset-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r3-span-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r3-dt-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r4-mass-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r4-slope-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r4-height-slider").addEventListener("input", renderRigsTab);
   Array.prototype.slice.call(document.querySelectorAll(".var-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { renderCompilerTab(btn.getAttribute("data-variant")); });
   });
@@ -714,9 +862,11 @@ _STUDIO_JS = r"""
 
 
 def _build_rigs_studio_payload() -> dict[str, Any]:
-    """Assemble compact deterministic Rig 1 & Rig 2B data for Tab 5 without altering acms-v2-suite/1."""
+    """Assemble compact deterministic Rig 1, 2B, 3 & 4 data for Tab 5 without altering acms-v2-suite/1."""
     r1 = run_acms_v2_rig1_suite()
     r2 = run_acms_v2_rig2_suite()
+    r3 = run_acms_v2_rig3_suite()
+    r4 = run_acms_v2_rig4_suite()
     return {
         "physicalValidationPerformed": False,
         "rig1": {
@@ -734,6 +884,23 @@ def _build_rigs_studio_payload() -> dict[str, Any]:
             "acceptanceGates": r2["acceptanceGates"],
             "dataProvenance": r2["recordAnalysis"]["dataProvenance"],
             "couponCount": r2["testMatrix"]["couponCount"],
+        },
+        "rig3": {
+            "schema": r3["schema"],
+            "benchMechanics": r3["benchMechanics"],
+            "acceptanceGates": r3["acceptanceGates"],
+            "consecutive50Summary": r3["recordAnalysis"]["consecutive50Summary"],
+            "dualTrackerLossFailClosedCheck": r3["recordAnalysis"]["dualTrackerLossFailClosedCheck"],
+            "dataProvenance": r3["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": r3["testMatrix"]["totalAuditedRecords"],
+        },
+        "rig4": {
+            "schema": r4["schema"],
+            "benchMechanics": r4["benchMechanics"],
+            "acceptanceGates": r4["acceptanceGates"],
+            "missionSummary": r4["recordAnalysis"]["missionSummary"],
+            "dataProvenance": r4["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": r4["testMatrix"]["totalAuditedRecords"],
         },
     }
 
@@ -808,7 +975,7 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
     <button type="button" id="btn-tab-machines" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-machines" tabindex="-1" data-tab="tab-machines">2. 4 Super-Machines &amp; Truss vs CDPR</button>
     <button type="button" id="btn-tab-energy" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-energy" tabindex="-1" data-tab="tab-energy">3. Energy &amp; Active-MEP Teardown</button>
     <button type="button" id="btn-tab-verify" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-verify" tabindex="-1" data-tab="tab-verify">4. 11 Contradictions, Dynamics &amp; 5 Proof Rigs</button>
-    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rig 1 &amp; Rig 2B</button>
+    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rigs 1-4</button>
   </div>
 
   <section id="tab-compiler" class="panel tab-panel" role="tabpanel" aria-labelledby="btn-tab-compiler">
@@ -916,8 +1083,8 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
   </section>
 
   <section id="tab-rigs" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-rigs">
-    <h2>Physical Proof Benches: Rig 1 (MANIFOLD-6S Endurance) &amp; Rig 2B (5-deg Split-Wedge Die)</h2>
-    <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical pressing or endurance cycles have been run.</p>
+    <h2>Physical Proof Benches: Rigs 1-4 (MANIFOLD-6S, Split-Wedge Die, M-SET Truss &amp; M-SERVE Spine Bay)</h2>
+    <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical pressing, stacking, swapping, or endurance cycles have been run.</p>
     <div class="grid-2">
       <div class="card">
         <h3>Rig 2B: 5-deg Self-Locking Split Wedge &amp; NIR+EWMA Springback Explorer</h3>
@@ -941,6 +1108,27 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
     </div>
     <div class="grid-2 mt-16">
       <div class="card">
+        <h3>Rig 3: M-SET Truss Solar Bow &amp; 50-Trial Zero-Operator Placement Explorer</h3>
+        <div class="controls">
+          <label>Truss Span: <input id="r3-span-slider" type="range" min="6" max="22" step="1" value="22"> <span id="r3-span-val">22 m</span></label>
+          <label>Solar dT: <input id="r3-dt-slider" type="range" min="0" max="30" step="2" value="20"> <span id="r3-dt-val">20 K</span></label>
+        </div>
+        <p id="r3-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig3-truss-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 3 three-stage optical and F-T zero-operator placement cascade"></svg>
+      </div>
+      <div class="card">
+        <h3>Rig 4: M-SERVE 2.70x1.50 m Spine Mock Bay, Outrigger, Jetter &amp; T10 Explorer</h3>
+        <div class="controls">
+          <label>Cartridge Mass: <input id="r4-mass-slider" type="range" min="50" max="250" step="10" value="250"> <span id="r4-mass-val">250 kg</span></label>
+          <label>Bay Height: <input id="r4-height-slider" type="range" min="0.40" max="1.55" step="0.05" value="1.55"> <span id="r4-height-val">1.55 m</span></label>
+          <label>Floor Slope: <input id="r4-slope-slider" type="range" min="0.0" max="2.0" step="0.2" value="1.0"> <span id="r4-slope-val">1.0 deg</span></label>
+        </div>
+        <p id="r4-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig4-spine-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 4 Stage 5 spine maintenance safety factors and schedule ratios"></svg>
+      </div>
+    </div>
+    <div class="grid-2 mt-16">
+      <div class="card">
         <h3>Rig 1 Assumed Acceptance Gates (G-R1-01..07 | 1200x900x1100 mm Bench)</h3>
         <table>
           <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col" class="num">Threshold</th><th scope="col">Basis</th></tr></thead>
@@ -952,6 +1140,22 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
         <table>
           <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col" class="num">Threshold</th><th scope="col">Basis</th></tr></thead>
           <tbody id="r2-gates-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <h3>Rig 3 Assumed Acceptance Gates (G-R3-01..06 | 7500x3000x4200 mm Bay)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+          <tbody id="r3-gates-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Rig 4 Assumed Acceptance Gates (G-R4-01..06 | 3600x2200x2700 mm Spine)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+          <tbody id="r4-gates-tbody"></tbody>
         </table>
       </div>
     </div>

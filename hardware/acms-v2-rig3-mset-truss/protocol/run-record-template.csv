@@ -1,0 +1,1 @@
+phase,run_id,trial_number,replicate,head_type,init_xy_offset_mm,init_z_sag_thermal_mm,wind_gust_N,sensor_mode,placed,safe_hold_triggered,collision_count,seated_xy_error_mm,seated_z_error_mm,peak_lateral_ft_N,pad_contact_stress_MPa,cycle_time_s,wind_speed_mps,sto_trip_ms

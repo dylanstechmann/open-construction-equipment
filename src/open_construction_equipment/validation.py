@@ -47,6 +47,22 @@ from .acms_v2_rig2 import (
     synthetic_rig2_records,
 )
 from .acms_v2_rig2_drawings import render_rig2_drawings
+from .acms_v2_rig3 import (
+    RIG3_RECORD_FIELDS,
+    RIG3_SYNTHETIC_PROVENANCE,
+    rig3_records_to_csv,
+    run_acms_v2_rig3_suite,
+    synthetic_rig3_records,
+)
+from .acms_v2_rig3_drawings import render_rig3_drawings
+from .acms_v2_rig4 import (
+    RIG4_RECORD_FIELDS,
+    RIG4_SYNTHETIC_PROVENANCE,
+    rig4_records_to_csv,
+    run_acms_v2_rig4_suite,
+    synthetic_rig4_records,
+)
+from .acms_v2_rig4_drawings import render_rig4_drawings
 from .acms_v2_studio import (
     ACMS_V2_HTML_REL,
     build_acms_v2_suite_bundle,
@@ -613,6 +629,36 @@ def _validate_rig2_committed_artifacts(root: Path) -> None:
         raise ConfigError("Rig 2 run-record template header drifted from RECORD_FIELDS")
 
 
+def _validate_rig3_committed_artifacts(root: Path) -> None:
+    """Committed Rig 3 drawings, synthetic example CSV, and template header must match deterministic generators."""
+    for name, expected in render_rig3_drawings().items():
+        path = resolve_confined_file(root, f"hardware/acms-v2-rig3-mset-truss/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 3 drawing drifted from generator: hardware/acms-v2-rig3-mset-truss/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-rig3/synthetic-self-test-records.csv", missing_ok=False)
+    expected_csv = rig3_records_to_csv(synthetic_rig3_records()).encode("ascii")
+    if example is None or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-rig3/synthetic-self-test-records.csv drifted from generator")
+    template = resolve_confined_file(root, "hardware/acms-v2-rig3-mset-truss/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(RIG3_RECORD_FIELDS):
+        raise ConfigError("Rig 3 run-record template header drifted from RIG3_RECORD_FIELDS")
+
+
+def _validate_rig4_committed_artifacts(root: Path) -> None:
+    """Committed Rig 4 drawings, synthetic example CSV, and template header must match deterministic generators."""
+    for name, expected in render_rig4_drawings().items():
+        path = resolve_confined_file(root, f"hardware/acms-v2-rig4-mserve-spine/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 4 drawing drifted from generator: hardware/acms-v2-rig4-mserve-spine/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-rig4/synthetic-self-test-records.csv", missing_ok=False)
+    expected_csv = rig4_records_to_csv(synthetic_rig4_records()).encode("ascii")
+    if example is None or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-rig4/synthetic-self-test-records.csv drifted from generator")
+    template = resolve_confined_file(root, "hardware/acms-v2-rig4-mserve-spine/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(RIG4_RECORD_FIELDS):
+        raise ConfigError("Rig 4 run-record template header drifted from RIG4_RECORD_FIELDS")
+
+
 def _validate_new_schema_envelopes(
     root: Path,
     json_cache: dict[Path, dict[str, Any]] | None = None,
@@ -779,6 +825,19 @@ def _validate_new_schema_envelopes(
         if set(rig2_schema.get("required", ())) != set(rig2_payload) or set(rig2_schema.get("properties", ())) != set(rig2_payload):
             raise ConfigError("acms-v2-rig2-result.schema.json top-level envelope does not match acms-v2-rig2")
         _validate_against_local_schema(rig2_payload, rig2_schema, rig2_schema.get("$defs", {}), "acms-v2-rig2")
+    for rig_key, schema_file in (
+        ("acms-v2-rig3", "schemas/acms-v2-rig3-result.schema.json"),
+        ("acms-v2-rig4", "schemas/acms-v2-rig4-result.schema.json"),
+    ):
+        rig_schema = read_cached_json(root / schema_file)
+        if rig_schema.get("additionalProperties") is not False:
+            raise ConfigError(f"{schema_file} must reject additional properties")
+        _assert_no_open_schema_objects(rig_schema, schema_file)
+        rig_payload = outputs.get(rig_key)
+        if rig_payload is not None:
+            if set(rig_schema.get("required", ())) != set(rig_payload) or set(rig_schema.get("properties", ())) != set(rig_payload):
+                raise ConfigError(f"{schema_file} top-level envelope does not match {rig_key}")
+            _validate_against_local_schema(rig_payload, rig_schema, rig_schema.get("$defs", {}), rig_key)
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
         raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
@@ -1328,8 +1387,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 34:
-        raise ConfigError(f"expected 34 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 38:
+        raise ConfigError(f"expected 38 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -2147,6 +2206,18 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             or v2_rig2["recordAnalysis"]["dataProvenance"] != SYNTHETIC_PROVENANCE
         ):
             raise ConfigError("ACMS-V2 Rig 2 epistemic invariant failed")
+        v2_rig3 = run_acms_v2_rig3_suite()
+        if (
+            v2_rig3.get("physicalValidationPerformed") is not False
+            or v2_rig3["recordAnalysis"]["dataProvenance"] != RIG3_SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Rig 3 epistemic invariant failed")
+        v2_rig4 = run_acms_v2_rig4_suite()
+        if (
+            v2_rig4.get("physicalValidationPerformed") is not False
+            or v2_rig4["recordAnalysis"]["dataProvenance"] != RIG4_SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Rig 4 epistemic invariant failed")
         if (
             not v2_phys.get("all11ContradictionsClosedInV2")
             or not v2_dyn.get("allScenariosPassed")
@@ -2160,8 +2231,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             extended_analysis_outputs["acms-v2-suite"] = acms_v2_bundle
             extended_analysis_outputs["acms-v2-rig1"] = v2_rig1
             extended_analysis_outputs["acms-v2-rig2"] = v2_rig2
+            extended_analysis_outputs["acms-v2-rig3"] = v2_rig3
+            extended_analysis_outputs["acms-v2-rig4"] = v2_rig4
             _validate_rig1_committed_artifacts(root)
             _validate_rig2_committed_artifacts(root)
+            _validate_rig3_committed_artifacts(root)
+            _validate_rig4_committed_artifacts(root)
             for vid, cdoc in v2_compiled.items():
                 extended_analysis_outputs[f"acms-v2-compile-{vid}"] = cdoc
         acms_v2_suite_checked = 1

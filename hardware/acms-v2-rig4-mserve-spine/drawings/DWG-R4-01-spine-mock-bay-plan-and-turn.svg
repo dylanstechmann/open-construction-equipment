@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 430" width="740" height="430" role="img" aria-label="DWG-R4-01 Rig 4 SPINE-2700 3-bay mock-up plan and zero-radius turn clearances" font-family="monospace" font-size="12">
+<title>DWG-R4-01 Rig 4 SPINE-2700 3-bay mock-up plan and zero-radius turn clearances</title>
+<rect x="0" y="0" width="740" height="430" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R4-01 Rig 4 SPINE-2700 3-bay mock-up plan and zero-radius turn clearances</text>
+<text x="12" y="420" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Plan View: 3.60 x 2.20 m 3-Bay Structural Spine Mock-Up (1.50 m Aisle + Clear 1.20 m Zero-Radius Turn)</text>
+<text x="12" y="62">M-SERVE 0.85x0.60 m (Diag 1.0404 m) | 1.20 m Turn +79.8 mm/side | Side Pull +300 mm | M12 SF 9.86</text>
+<rect x="50" y="96" width="620" height="270" fill="#f1f5f9" stroke="#0f172a" stroke-width="3"/>
+<rect x="54" y="100" width="136" height="82" fill="#fed7aa" stroke="#9a3412"/>
+<rect x="196" y="100" width="136" height="82" fill="#bfdbfe" stroke="#1d4ed8"/>
+<rect x="338" y="100" width="136" height="82" fill="#bbf7d0" stroke="#15803d"/>
+<text x="122" y="136" text-anchor="middle" font-size="10">BAY 1: R290/CO2</text>
+<text x="122" y="150" text-anchor="middle" font-size="10">THERMAL BLADE</text>
+<text x="264" y="136" text-anchor="middle" font-size="10">BAY 2: SSCB</text>
+<text x="264" y="150" text-anchor="middle" font-size="10">48/384V BUSWAY</text>
+<text x="406" y="136" text-anchor="middle" font-size="10">BAY 3: HYDRONIC</text>
+<text x="406" y="150" text-anchor="middle" font-size="10">&amp; DN40 DRAIN</text>
+<line x1="54" y1="184" x2="474" y2="184" stroke="#dc2626" stroke-width="4"/>
+<rect x="54" y="186" width="420" height="176" fill="#e0f2fe" stroke="#0284c7" stroke-dasharray="5,3"/>
+<rect x="212" y="232" width="104" height="72" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+<rect x="220" y="176" width="14" height="56" fill="#dc2626" stroke="#7f1d1d"/>
+<rect x="294" y="176" width="14" height="56" fill="#dc2626" stroke="#7f1d1d"/>
+<text x="264" y="272" text-anchor="middle" font-size="10" font-weight="bold">M-SERVE</text>
+<rect x="478" y="186" width="188" height="176" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+<circle cx="572" cy="274" r="62" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3"/>
+<rect x="536" y="250" width="72" height="48" transform="rotate(32 572 274)" fill="#fbbf24" stroke="#78350f"/>
+<text x="572" y="168" text-anchor="middle" fill="#047857" font-size="10">1.20 m CLEAR TURN</text>
+<text x="264" y="346" text-anchor="middle" fill="#0369a1" font-size="10">1.50 m AISLE (+300 mm SIDE-APPROACH MARGIN)</text>
+<text x="360" y="394" text-anchor="middle" fill="#1d4ed8">3.60 m Mock-Bay | 2.70 m Clear Height (+405 mm Overhead) | Recessed T10 Hitch Inside 0.60 m Envelope</text>
+</svg>

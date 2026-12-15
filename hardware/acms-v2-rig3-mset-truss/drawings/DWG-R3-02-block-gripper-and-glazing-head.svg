@@ -1,0 +1,35 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="DWG-R3-02 Rig 3 non-spalling block gripper and dry-gasket glazing head" font-family="monospace" font-size="12">
+<title>DWG-R3-02 Rig 3 non-spalling block gripper and dry-gasket glazing head</title>
+<rect x="0" y="0" width="760" height="430" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R3-02 Rig 3 non-spalling block gripper and dry-gasket glazing head</text>
+<text x="12" y="420" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<text x="12" y="44">Quick-Change Heads: Left = Non-Spalling Green-Block Gripper | Right = Dry-Gasket Glazing/Door Head (#5)</text>
+<text x="12" y="62">Block 2677 N/side -&gt; 0.0744 MPa (&lt;=0.20, SF 16.1) | Glazing Peel SF 5.66 / V-Fric SF 1.98 + Sill Lip</text>
+<rect x="30" y="84" width="330" height="310" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="195" y="106" text-anchor="middle" font-weight="bold">HEAD #1: GREEN BLOCK GRIPPER</text>
+<rect x="135" y="122" width="120" height="22" fill="#334155" stroke="#0f172a"/>
+<rect x="92" y="144" width="24" height="128" fill="#0f766e" stroke="#0f172a"/>
+<rect x="274" y="144" width="24" height="128" fill="#0f766e" stroke="#0f172a"/>
+<rect x="116" y="176" width="12" height="72" fill="#f59e0b" stroke="#78350f"/>
+<rect x="262" y="176" width="12" height="72" fill="#f59e0b" stroke="#78350f"/>
+<rect x="128" y="168" width="134" height="106" fill="#d6b48c" stroke="#78350f"/>
+<rect x="169" y="168" width="52" height="106" fill="#ffffff" stroke="#78350f" stroke-dasharray="4,3"/>
+<rect x="179" y="144" width="32" height="86" fill="#dc2626" stroke="#7f1d1d"/>
+<polygon points="128,312 152,312 162,294 228,294 238,312 262,312 262,368 128,368" fill="#b89468" stroke="#78350f"/>
+<text x="195" y="190" text-anchor="middle" fill="#ffffff" font-size="9">CORE</text>
+<text x="195" y="202" text-anchor="middle" fill="#ffffff" font-size="9">LOCK</text>
+<text x="195" y="344" text-anchor="middle" font-size="10">30-deg KEY (8.66 mm LEAD-IN)</text>
+<rect x="380" y="84" width="350" height="310" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="555" y="106" text-anchor="middle" font-weight="bold">HEAD #5: GLAZING / DOOR CASSETTE</text>
+<rect x="445" y="126" width="220" height="220" fill="#bae6fd" stroke="#0369a1" stroke-width="5"/>
+<rect x="457" y="138" width="196" height="196" fill="#e0f2fe" stroke="#0284c7" stroke-dasharray="5,3"/>
+<circle cx="505" cy="186" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="605" cy="186" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="505" cy="286" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="605" cy="286" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<rect x="440" y="346" width="230" height="14" fill="#334155" stroke="#0f172a"/>
+<text x="555" y="240" text-anchor="middle" font-size="11">1.20 x 2.10 m (110 kg)</text>
+<text x="555" y="256" text-anchor="middle" font-size="10">DUAL-LIP DRY EPDM GASKET</text>
+<text x="555" y="376" text-anchor="middle" fill="#1d4ed8" font-size="10">ZERO WET CAULK | 6x PROGRESSIVE CAM LATCH</text>
+</svg>

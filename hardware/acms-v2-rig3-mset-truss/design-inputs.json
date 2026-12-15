@@ -1,0 +1,113 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG3-MSET-TRUSS",
+  "title": "Concept design inputs for ACMS-V2 Rig 3 M-SET modular truss and zero-operator placement proof bench (V2R3); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-15",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No ASME B30 / EN 13001 crane rating, tubular K-joint weld fatigue approval, or PE climbing-mast certification from concept CAD.",
+    "No certified <=0.20 mm placement accuracy or PLr d safety performance from synthetic simulation records.",
+    "No fabrication release from concept BOM lines or unreviewed material assumptions.",
+    "No physical measurement or third-party engineering review has been performed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R3-ENV-L001",
+      "name": "Rig 3 workshop proof-bay overall length (X)",
+      "value": 7.5,
+      "unit": "m",
+      "qualifier": "6.0 m clear open-web triangular truss span plus twin stub climbing masts and end baseplates",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig3.py solve_rig3_bench_mechanics(); owner review pending",
+      "verificationRequired": "Workshop crane-hook clearance, slab anchor bolt layout, and dual total-station monument sightlines"
+    },
+    {
+      "id": "DI-V2R3-ENV-W001",
+      "name": "Rig 3 proof-bay overall width (Y)",
+      "value": 3.0,
+      "unit": "m",
+      "qualifier": "1.0 m triangular truss bottom chord spacing plus outrigger mast baseplates and dual-tracker corridors",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig3.py; owner review pending",
+      "verificationRequired": "Lateral wind-reaction overturning stability and perimeter light-curtain standoff distance"
+    },
+    {
+      "id": "DI-V2R3-ENV-H001",
+      "name": "Rig 3 proof-bay overall height (Z)",
+      "value": 4.2,
+      "unit": "m",
+      "qualifier": "1.0 m truss depth mounted on 3.0 m stub climbing masts over slab datum",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig3.py; owner review pending",
+      "verificationRequired": "Clear block-stacking course height, active Z-servo stroke, and glazing cassette vertical swing"
+    },
+    {
+      "id": "DI-V2R3-TRS-001",
+      "name": "Open-web truss chords, Warren bracing, and midspan bolted flange splice",
+      "value": "3x CHS 88.9x5.0 mm S355 chords + CHS 48.3x3.2 mm Warren lacing (52.03 kg/m @ h=1.0 m; 59.50 kg/m @ h=1.6 m) + 4x M20 Gr 10.9 slip-critical splice bolts per chord",
+      "unit": null,
+      "qualifier": "6.0 m live deflection 0.556 mm (bend + shear-lag + splice); scales to 15 m (4.70 mm) and 22 m (7.64 mm + 9.08 mm 20K bow)",
+      "status": "assumption",
+      "source": "Derived in solve_rig3_bench_mechanics(); owner review pending",
+      "verificationRequired": "3D tubular K-joint FEA, WPS/NDT weld inspection, bolt-preload turn-of-nut audit, and 125% proof-load test"
+    },
+    {
+      "id": "DI-V2R3-ACC-001",
+      "name": "Zero-operator dual total-station + AprilTag + F/T seated accuracy target",
+      "value": 0.2,
+      "unit": "mm",
+      "qualifier": "maximum seated XY and Z residual from +/-20 mm XY / +/-15 mm Z disturbances across 50 consecutive trials",
+      "status": "target",
+      "source": "Aligned with acms_v2_physics.py Rig 3 physicalProofRigsRequired; owner review pending",
+      "verificationRequired": "50-trial physical CMM/laser-tracker verification including single-tracker occlusion, dust haze, and dual-loss SAFE_HOLD"
+    },
+    {
+      "id": "DI-V2R3-GRP-001",
+      "name": "Non-spalling green-block gripper pad contact pressure ceiling",
+      "value": 0.2,
+      "unit": "MPa",
+      "qualifier": "dual 300x120 mm polyurethane pads (0.0744 MPa @ 150.15 kg, SF_spall 16.1 vs 1.2 MPa green UCS) + core-bore mechanical safety fingers",
+      "status": "assumption",
+      "source": "Derived in solve_rig3_bench_mechanics(); owner review pending",
+      "verificationRequired": "Green pressed-earth coupon pinch-and-drop test with power-cut backup latch verification"
+    },
+    {
+      "id": "DI-V2R3-GLZ-001",
+      "name": "Quick-change dry-gasket glazing/door envelope head (Head #5)",
+      "value": "1.20x2.10 m (110 kg) triple-glazed recycled-Al cassette, 4x D180 vacuum cups (normal peel SF 5.66, vertical friction SF 1.98 @ mu=0.35) + mechanical sill lip + 6x progressive cam latches (2,200 N each)",
+      "unit": null,
+      "qualifier": "eliminates wet caulk and human finish glaziers via dual-lip dry EPDM compression gasket (20 N/cm)",
+      "status": "assumption",
+      "source": "Derived in solve_rig3_bench_mechanics(); owner review pending",
+      "verificationRequired": "ASTM E1105 water-penetration / E283 air-infiltration bench test on dry EPDM cassette frame"
+    },
+    {
+      "id": "DI-V2R3-WLD-001",
+      "name": "Tubular K-joint WPS, splice plate flatness tolerance, and slab anchor embedment",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural drawing or PE calculation",
+      "verificationRequired": "AWS D1.1 / EN 1090-2 welding procedure qualification, ultrasonic NDT, and anchor pull test"
+    },
+    {
+      "id": "DI-V2R3-SAF-001",
+      "name": "Independent PLr d safety relay chain, light curtain, anemometer wind-hold, and fail-safe hoist brake",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released functional safety schematic",
+      "verificationRequired": "ISO 13849-1 SISTEMA calculation, <=100 ms STO/brake stop-time test, and seeded dual-tracker/wind-cutout audit"
+    }
+  ],
+  "evidenceRecords": []
+}

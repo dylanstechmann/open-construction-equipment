@@ -1114,8 +1114,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="optional Rig 2 run-record CSV to analyze with --rig2 (default: bundled synthetic self-test records)",
     )
     acms_v2.add_argument(
+        "--rig3", action="store_true",
+        help="run Rig 3 M-SET modular truss, dual-tracker/AprilTag/F-T 50-trial placement, gripper/glazing head mechanics and run-record analysis",
+    )
+    acms_v2.add_argument(
+        "--rig3-data", type=Path, default=None,
+        help="optional Rig 3 run-record CSV to analyze with --rig3 (default: bundled synthetic self-test records)",
+    )
+    acms_v2.add_argument(
+        "--rig4", action="store_true",
+        help="run Rig 4 M-SERVE holonomic prototype & 2.70x1.50 m spine mock-bay mechanics, L9 + mission matrix and run-record analysis",
+    )
+    acms_v2.add_argument(
+        "--rig4-data", type=Path, default=None,
+        help="optional Rig 4 run-record CSV to analyze with --rig4 (default: bundled synthetic self-test records)",
+    )
+    acms_v2.add_argument(
         "--drawings-out", type=Path, default=None,
-        help="optional directory to write the deterministic Rig 1 or Rig 2B concept SVG drawings with --rig1 or --rig2",
+        help="optional directory to write the deterministic Rig 1, 2B, 3, or 4 concept SVG drawings with --rig1..--rig4",
     )
     acms_v2.add_argument(
         "--studio", action="store_true",
@@ -2666,6 +2682,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .acms_v2_rig1_drawings import render_rig1_drawings
             from .acms_v2_rig2 import acms_v2_rig2_json, parse_rig2_csv, run_acms_v2_rig2_suite
             from .acms_v2_rig2_drawings import render_rig2_drawings
+            from .acms_v2_rig3 import acms_v2_rig3_json, parse_rig3_csv, run_acms_v2_rig3_suite
+            from .acms_v2_rig3_drawings import render_rig3_drawings
+            from .acms_v2_rig4 import acms_v2_rig4_json, parse_rig4_csv, run_acms_v2_rig4_suite
+            from .acms_v2_rig4_drawings import render_rig4_drawings
             from .acms_v2_studio import (
                 ACMS_V2_HTML_REL,
                 build_acms_v2_suite_bundle,
@@ -2683,6 +2703,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.all,
                     args.rig1,
                     args.rig2,
+                    args.rig3,
+                    args.rig4,
                     args.studio,
                     args.check,
                 )
@@ -2692,8 +2714,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ConfigError("--rig1-data requires --rig1")
             if args.rig2_data is not None and not args.rig2:
                 raise ConfigError("--rig2-data requires --rig2")
-            if args.drawings_out is not None and not (args.rig1 or args.rig2):
-                raise ConfigError("--drawings-out requires --rig1 or --rig2")
+            if args.rig3_data is not None and not args.rig3:
+                raise ConfigError("--rig3-data requires --rig3")
+            if args.rig4_data is not None and not args.rig4:
+                raise ConfigError("--rig4-data requires --rig4")
+            if args.drawings_out is not None and not (args.rig1 or args.rig2 or args.rig3 or args.rig4):
+                raise ConfigError("--drawings-out requires --rig1, --rig2, --rig3, or --rig4")
             if args.mjcf_out is not None and args.compile is None:
                 raise ConfigError("--mjcf-out requires --compile <V0..V4>")
             if args.check and args.out is not None:
@@ -2704,6 +2730,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ConfigError("--root cannot be combined with --out")
             if args.root is not None and not (args.studio or args.check):
                 raise ConfigError("--root is only valid with --studio or --check")
+            if args.studio and args.check:
+                raise ConfigError("--studio and --check cannot be combined")
             if args.studio or args.check:
                 if (
                     args.physics
@@ -2712,10 +2740,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     or args.all
                     or args.rig1
                     or args.rig2
+                    or args.rig3
+                    or args.rig4
                     or args.output_dir is not None
                 ):
                     raise ConfigError(
-                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, --rig1, --rig2, or --output-dir"
+                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4, or --output-dir"
                     )
                 if args.root is not None:
                     raw_root = args.root if args.root.is_absolute() else Path.cwd() / args.root
@@ -2755,7 +2785,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print("CONCEPT ONLY (AGENT_AUTHORED_UNREVIEWED / NOT_ASSESSED) - zero physical validation.")
                 return 0
             if mode_count > 1:
-                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all, --rig1, --rig2")
+                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4")
 
             def _read_confined_rig_csv(raw_arg: Path, flag_name: str) -> str:
                 data_path = raw_arg if raw_arg.is_absolute() else Path.cwd() / raw_arg
@@ -2812,6 +2842,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                     drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
                     check_anchored_parent_symlinks(drawings_dir)
                     for name, svg in render_rig2_drawings().items():
+                        _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
+            elif args.rig3:
+                records = (
+                    parse_rig3_csv(_read_confined_rig_csv(args.rig3_data, "--rig3-data"))
+                    if args.rig3_data is not None
+                    else None
+                )
+                doc = run_acms_v2_rig3_suite(records)
+                payload = acms_v2_rig3_json(doc)
+                if args.drawings_out is not None:
+                    drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
+                    check_anchored_parent_symlinks(drawings_dir)
+                    for name, svg in render_rig3_drawings().items():
+                        _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
+            elif args.rig4:
+                records = (
+                    parse_rig4_csv(_read_confined_rig_csv(args.rig4_data, "--rig4-data"))
+                    if args.rig4_data is not None
+                    else None
+                )
+                doc = run_acms_v2_rig4_suite(records)
+                payload = acms_v2_rig4_json(doc)
+                if args.drawings_out is not None:
+                    drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
+                    check_anchored_parent_symlinks(drawings_dir)
+                    for name, svg in render_rig4_drawings().items():
                         _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
             else:
                 doc = build_acms_v2_suite_bundle()

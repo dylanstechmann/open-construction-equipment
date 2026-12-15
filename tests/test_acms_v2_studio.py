@@ -52,8 +52,13 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
         self.assertIn('id="acms-v2-rigs"', rendered)
         self.assertIn('id="rig2b-wedge-svg"', rendered)
         self.assertIn('id="rig1-wear-svg"', rendered)
+        self.assertIn('id="rig3-truss-svg"', rendered)
+        self.assertIn('id="rig4-spine-svg"', rendered)
         self.assertIn('id="r2-angle-slider"', rendered)
         self.assertIn('id="r1-cycle-slider"', rendered)
+        self.assertIn('id="r3-span-slider"', rendered)
+        self.assertIn('id="r4-mass-slider"', rendered)
+        self.assertIn('id="r4-height-slider"', rendered)
         self.assertIn('aria-live="polite"', rendered)
         self.assertIn("CLIENT_PREVIEW_UNREVIEWED", rendered)
         self.assertIn("134.33 MWh", rendered)
@@ -61,11 +66,48 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
         if shutil.which("node") is not None:
             scripts = re.findall(r"<script>(.*?)</script>", rendered, re.S)
             self.assertEqual(len(scripts), 1)
+            data_m = re.search(r'<script id="acms-v2-data" type="application/json">(.*?)</script>', rendered, re.S)
+            rigs_m = re.search(r'<script id="acms-v2-rigs" type="application/json">(.*?)</script>', rendered, re.S)
+            self.assertIsNotNone(data_m)
+            self.assertIsNotNone(rigs_m)
+            sliders = dict(re.findall(r'id="([^"]*-slider)"[^>]*value="([^"]+)"', rendered))
             with tempfile.TemporaryDirectory(prefix="oce-v2-js-") as tmp:
                 js_file = Path(tmp) / "studio.js"
                 js_file.write_text(scripts[0], encoding="ascii")
                 proc = subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True, check=False)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
+                # Verify default Rig 3 & Rig 4 JS readouts match Python solver parity (H-R2-02, M-R2-01)
+                harness = (
+                    "const fs=require('fs');const p=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));"
+                    "const nodes={};"
+                    "function mk(id){if(!nodes[id])nodes[id]={id,textContent:'',value:p.sliders[id]||'',children:[],attrs:{},"
+                    "classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=String(v);},"
+                    "getAttribute(k){return this.attrs[k]||null;},appendChild(c){this.children.push(c);return c;},"
+                    "removeChild(c){this.children=this.children.filter(x=>x!==c);},addEventListener(){},"
+                    "get firstChild(){return this.children[0]||null;}};return nodes[id];}"
+                    "mk('acms-v2-data').textContent=p.data;mk('acms-v2-rigs').textContent=p.rigs;"
+                    "global.document={getElementById:mk,querySelectorAll:()=>[],createElement:()=>mk('_e'+Math.random()),"
+                    "createElementNS:()=>mk('_s'+Math.random())};eval(p.js);"
+                    "console.log(JSON.stringify({r3:nodes['r3-readout'].textContent,r4:nodes['r4-readout'].textContent}));"
+                )
+                in_path = Path(tmp) / "parity.json"
+                run_path = Path(tmp) / "parity.js"
+                in_path.write_text(
+                    json.dumps({"data": data_m.group(1), "rigs": rigs_m.group(1), "js": scripts[0], "sliders": sliders}),
+                    encoding="ascii",
+                )
+                run_path.write_text(harness, encoding="ascii")
+                p_run = subprocess.run(["node", str(run_path), str(in_path)], capture_output=True, text=True, check=False)
+                self.assertEqual(p_run.returncode, 0, p_run.stderr)
+                readouts = json.loads(p_run.stdout)
+                self.assertIn("Live=7.64 mm", readouts["r3"])
+                self.assertIn("Splice 0.053", readouts["r3"])
+                self.assertIn("Open-Loop=16.72 mm", readouts["r3"])
+                self.assertIn("[PASS SIM]", readouts["r3"])
+                self.assertIn("Tip SF=1.86", readouts["r4"])
+                self.assertIn("Bearing=0.173 MPa", readouts["r4"])
+                self.assertIn("T10 Tow SF=3.22", readouts["r4"])
+                self.assertIn("[PASS SIM]", readouts["r4"])
 
     def test_cli_modes_and_error_guards(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oce-v2-cli-") as tmp:
@@ -132,6 +174,7 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                 ["acms-v2", "--mjcf-out", str(mjcf_path)],
                 ["acms-v2", "--check", "--out", str(html_out)],
                 ["acms-v2", "--physics", "--simulate"],
+                ["acms-v2", "--studio", "--check"],
                 ["acms-v2", "--studio", "--physics"],
                 ["acms-v2", "--studio", "--all"],
                 ["acms-v2", "--check", "--all"],

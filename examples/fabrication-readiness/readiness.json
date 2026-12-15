@@ -746,6 +746,133 @@
       "title": "ACMS-V2-RIG2-MPRESS-DIE ACMS-V2 Machine-First concept OpenSCAD envelope",
       "units": "mm"
     },
+    "acms_v2_rig3_truss_concept": {
+      "asset_id": "acms_v2_rig3_truss_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 4200.0,
+        "length_mm": 7500.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 3000.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-RIG3-MSET-TRUSS only (external OpenSCAD binary not invoked); full-scale 7500x3000x4200 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "block_height_mm": 400.0,
+        "block_length_mm": 750.0,
+        "block_width_mm": 350.0,
+        "chord_od_mm": 88.9,
+        "mast_size_mm": 160.0,
+        "overall_height_mm": 4200.0,
+        "overall_length_mm": 7500.0,
+        "overall_width_mm": 3000.0,
+        "trolley_length_mm": 920.0,
+        "truss_base_width_mm": 1000.0,
+        "truss_depth_mm": 1000.0,
+        "truss_span_mm": 6000.0,
+        "visual_detail": 20.0,
+        "web_od_mm": 48.3
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-rig3-mset-truss/cad/acms_v2_rig3_truss_concept.scad",
+        "hardware/acms-v2-rig3-mset-truss/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-rig3-mset-truss/cad/acms_v2_rig3_truss_concept.scad": "f7a8bedd181048d464e7e2659ab37e3a223d109eaa572c2fcaba546cbbae0485",
+        "hardware/acms-v2-rig3-mset-truss/cad/parameters.scad": "1668499fa438d3caf93ffa9c7cbd762601bedf72854aa2ab0a95224e56de2b11"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-RIG3-MSET-TRUSS ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_rig4_spine_concept": {
+      "asset_id": "acms_v2_rig4_spine_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2700.0,
+        "length_mm": 3600.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-RIG4-MSERVE-SPINE only (external OpenSCAD binary not invoked); full-scale 3600x2200x2700 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "aisle_width_mm": 1500.0,
+        "bay_depth_mm": 700.0,
+        "bay_pitch_mm": 760.0,
+        "cartridge_height_mm": 1500.0,
+        "mserve_height_mm": 1400.0,
+        "mserve_length_mm": 850.0,
+        "mserve_width_mm": 600.0,
+        "outrigger_extend_mm": 600.0,
+        "overall_height_mm": 2700.0,
+        "overall_length_mm": 3600.0,
+        "overall_width_mm": 2200.0,
+        "turn_vestibule_mm": 1200.0,
+        "visual_detail": 20.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-rig4-mserve-spine/cad/acms_v2_rig4_spine_concept.scad",
+        "hardware/acms-v2-rig4-mserve-spine/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-rig4-mserve-spine/cad/acms_v2_rig4_spine_concept.scad": "5bf2496e1bc329ba52fefe75f72cd0dc9f176ad892b340b8a1c3918b1fe92610",
+        "hardware/acms-v2-rig4-mserve-spine/cad/parameters.scad": "f925a1b2dc2d4587d17924df091db899255ce4e412c6b7b1371aa3993b096274"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-RIG4-MSERVE-SPINE ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "acms_v2_spine_2700_concept": {
       "asset_id": "acms_v2_spine_2700_concept",
       "blocked_by_gates": [
@@ -1601,6 +1728,26 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "daf206eb604ff801e5e2b9a40cd7b85407c3a959c811560b2f4926934f55395d",
       "size_bytes": 2207
+    },
+    "hardware/acms-v2-rig3-mset-truss/cad/acms_v2_rig3_truss_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "f7a8bedd181048d464e7e2659ab37e3a223d109eaa572c2fcaba546cbbae0485",
+      "size_bytes": 8044
+    },
+    "hardware/acms-v2-rig3-mset-truss/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "1668499fa438d3caf93ffa9c7cbd762601bedf72854aa2ab0a95224e56de2b11",
+      "size_bytes": 1877
+    },
+    "hardware/acms-v2-rig4-mserve-spine/cad/acms_v2_rig4_spine_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "5bf2496e1bc329ba52fefe75f72cd0dc9f176ad892b340b8a1c3918b1fe92610",
+      "size_bytes": 8742
+    },
+    "hardware/acms-v2-rig4-mserve-spine/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "f925a1b2dc2d4587d17924df091db899255ce4e412c6b7b1371aa3993b096274",
+      "size_bytes": 1888
     },
     "hardware/acms-v2-spine-2700/cad/acms_v2_spine_2700_concept.scad": {
       "license": "CERN-OHL-S-2.0",

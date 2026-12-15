@@ -98,11 +98,13 @@ def static_openscad_check() -> str:
         + sorted((ROOT / "hardware/acms-v2-spine-2700/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-rig1-manifold-bench/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-rig2-mpress-die/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-rig3-mset-truss/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-rig4-mserve-spine/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 34:
-        raise RuntimeError(f"expected 34 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 38:
+        raise RuntimeError(f"expected 38 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -166,7 +168,7 @@ def run_python_tests() -> None:
         try:
             proc = subprocess.run(
                 [sys.executable, "-m", "unittest", module, "-v"],
-                cwd=ROOT, env=_child_env(), text=True, capture_output=True, check=False, timeout=180,
+                cwd=ROOT, env=_child_env(), text=True, capture_output=True, check=False, timeout=300,
             )
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError(f"Python tests timed out in {module} after {exc.timeout}s") from exc
@@ -317,6 +319,8 @@ def main() -> int:
         "acms-v2-compile-v3": ([*cli_base, "acms-v2", "--compile", "V3", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig1": ([*cli_base, "acms-v2", "--rig1", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig2": ([*cli_base, "acms-v2", "--rig2", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-rig3": ([*cli_base, "acms-v2", "--rig3", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-rig4": ([*cli_base, "acms-v2", "--rig4", "--output-dir", "{output}", "--json"], ("result.json",)),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -363,7 +367,7 @@ def main() -> int:
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
             or validation_doc.get("acmsHardwarePackagesChecked") != 5
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
-            or validation_doc.get("acmsV2RigPackagesChecked") != 2
+            or validation_doc.get("acmsV2RigPackagesChecked") != 4
             or validation_doc.get("acmsV2SuiteChecked") != 1
             or validation_doc.get("acmsV2StudioChecked") != 1):
         raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, Tier A ACMS hardware packages, or ACMS-V2 suite/packages/studio")
@@ -420,7 +424,7 @@ def main() -> int:
         ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html", 5),
         ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html", 3),
         ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html", 0),
-        ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 5),
+        ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 7),
     )
     node_exe = shutil.which("node")
     dom_harness_js = r"""
@@ -1330,6 +1334,28 @@ process.stdout.write(JSON.stringify({
             or v2_rig2_doc["adjustableWallAndHollowCore"]["splitWedgeAdjustableWall"]["selfLockingSafetyFactor"] <= 1.5
             or not v2_rig2_doc["ewmaClosedLoopTrim"]["adjustableWallMeets0p04PctGate"]):
         raise RuntimeError("acms-v2 rig2 invariants failed")
+    v2_rig3_doc = json.loads(dual_results["acms-v2-rig3"][0].decode("ascii"))
+    if (v2_rig3_doc.get("schema") != "open-construction-equipment/acms-v2-rig3/1"
+            or v2_rig3_doc.get("physicalValidationPerformed") is not False
+            or v2_rig3_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or v2_rig3_doc["testMatrix"]["totalAuditedRecords"] != 78
+            or not v2_rig3_doc["benchMechanics"]["allSpanCasesPassBucklingAndSplice"]
+            or not v2_rig3_doc["recordAnalysis"]["consecutive50Summary"]["all50TrialsPass"]
+            or not v2_rig3_doc["recordAnalysis"]["dualTrackerLossFailClosedCheck"]["testedInRecords"]
+            or not v2_rig3_doc["recordAnalysis"]["dualTrackerLossFailClosedCheck"]["failsClosedAsRequired"]
+            or not v2_rig3_doc["recordAnalysis"]["allRunsPassAllGates"]):
+        raise RuntimeError("acms-v2 rig3 invariants failed")
+    v2_rig4_doc = json.loads(dual_results["acms-v2-rig4"][0].decode("ascii"))
+    if (v2_rig4_doc.get("schema") != "open-construction-equipment/acms-v2-rig4/1"
+            or v2_rig4_doc.get("physicalValidationPerformed") is not False
+            or v2_rig4_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or v2_rig4_doc["testMatrix"]["totalAuditedRecords"] != 33
+            or not v2_rig4_doc["benchMechanics"]["outriggerStabilityAndBearing"]["meetsStabilityAndBearingGates"]
+            or not v2_rig4_doc["benchMechanics"]["microJetterBranchDrain"]["meetsDrainJetterGates"]
+            or not v2_rig4_doc["benchMechanics"]["t10StrandedTowRecovery"]["meetsT10RecoveryGates"]
+            or not v2_rig4_doc["recordAnalysis"]["missionSummary"]["allThreeMissionTypesVerified"]
+            or not v2_rig4_doc["recordAnalysis"]["allRunsPassAllGates"]):
+        raise RuntimeError("acms-v2 rig4 invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"
