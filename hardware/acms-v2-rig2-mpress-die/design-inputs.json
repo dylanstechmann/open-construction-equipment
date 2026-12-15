@@ -1,0 +1,141 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG2-MPRESS-DIE",
+  "title": "Concept design inputs for the ACMS-V2 Rig 2 M-PRESS bench coupon die; never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-15",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No die strength, fatigue life or press rating may be inferred from these screening values.",
+    "No block strength, density or dimensional repeatability result exists; all analyzer data are synthetic or user supplied.",
+    "No safety level or guarding adequacy is claimed.",
+    "No measurement review or physical approval has been supplied."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R2-CAV-001",
+      "name": "Die cavity side (nominal, before springback compensation)",
+      "value": 0.15,
+      "unit": "m",
+      "qualifier": "150 mm square solid coupon cavity",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "As-built gauge measurement at four heights"
+    },
+    {
+      "id": "DI-V2R2-CAV-002",
+      "name": "Springback-compensated cavity side",
+      "value": 0.149626,
+      "unit": "m",
+      "qualifier": "assumed 0.25% lateral springback; replaced by measured value after the first soil batches",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Rig 2 springback measurement per soil and moisture level"
+    },
+    {
+      "id": "DI-V2R2-HGT-001",
+      "name": "Compacted coupon height",
+      "value": 0.15,
+      "unit": "m",
+      "qualifier": "cube-like coupon for compressive testing",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Height measurement within 10 min of ejection"
+    },
+    {
+      "id": "DI-V2R2-FIL-001",
+      "name": "Loose fill depth",
+      "value": 0.195,
+      "unit": "m",
+      "qualifier": "fill ratio 1.30 matching M-PRESS parity",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Fill-depth probe tolerance +/-2 mm"
+    },
+    {
+      "id": "DI-V2R2-PRS-001",
+      "name": "Maximum test pressure",
+      "value": 20.0,
+      "unit": "MPa",
+      "qualifier": "net face pressure; 450 kN on 0.0225 m^2",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Calibrated load cell traceability"
+    },
+    {
+      "id": "DI-V2R2-WAL-001",
+      "name": "Die wall thickness",
+      "value": 0.04,
+      "unit": "m",
+      "qualifier": "monobloc 230 mm outer side, assumed AR400-class steel",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Hardness, certificate review, and local FEA before fabrication"
+    },
+    {
+      "id": "DI-V2R2-LAT-001",
+      "name": "Design lateral pressure ratio K0",
+      "value": 0.6,
+      "unit": "1",
+      "qualifier": "hydrostatic bound 1.0 also checked",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Die-wall strain-gauge or pressure measurement"
+    },
+    {
+      "id": "DI-V2R2-EJT-001",
+      "name": "Maximum ejection force",
+      "value": 150.0,
+      "unit": "kN",
+      "qualifier": "sequencer fault limit; predicted 38.9 kN lubricated, 81.0 kN dry",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Measured ejection force logging"
+    },
+    {
+      "id": "DI-V2R2-PCH-001",
+      "name": "Punch to bore radial clearance",
+      "value": 4e-05,
+      "unit": "m",
+      "qualifier": "limits fines extrusion while avoiding seizure",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Measured clearance and wear tracking"
+    },
+    {
+      "id": "DI-V2R2-PRE-001",
+      "name": "Baseline press class",
+      "value": 100.0,
+      "unit": "tonne-force",
+      "qualifier": "50 t class reaches only 19.6 MPa at 90% rating",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Press rating plate, calibration and frame inspection"
+    },
+    {
+      "id": "DI-V2R2-TOL-001",
+      "name": "Bench dimension window (three sigma)",
+      "value": 6e-05,
+      "unit": "m",
+      "qualifier": "0.04% of side, equal to +/-0.3 mm on a 750 mm block",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Gauge R&R under 0.01 mm and measured scatter per soil"
+    },
+    {
+      "id": "DI-V2R2-REP-001",
+      "name": "Replicates per run",
+      "value": 5,
+      "unit": "count",
+      "qualifier": "27 runs, 135 coupons, EN 1990 Annex D k_n 2.33",
+      "status": "target",
+      "source": "Initial AI-authored concept target aligned with AN-V2R2-001A; review pending",
+      "verificationRequired": "Sample-size review against observed variance"
+    }
+  ]
+}

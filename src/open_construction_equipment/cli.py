@@ -1098,6 +1098,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="run complete ACMS-V2 suite (physics + all V0-V4 compiled variants + dynamics)",
     )
     acms_v2.add_argument(
+        "--rig2", action="store_true",
+        help="run Rig 2 bench coupon die mechanics, L9 test matrix, acceptance gates and run-record analysis",
+    )
+    acms_v2.add_argument(
+        "--rig2-data", type=Path, default=None,
+        help="optional Rig 2 run-record CSV to analyze with --rig2 (default: bundled synthetic self-test records)",
+    )
+    acms_v2.add_argument(
+        "--drawings-out", type=Path, default=None,
+        help="optional directory to write the deterministic Rig 2 concept SVG drawings with --rig2",
+    )
+    acms_v2.add_argument(
         "--studio", action="store_true",
         help="render offline zero-CDN interactive studio docs/acms-v2-machines.html (or --out PATH)",
     )
@@ -2642,6 +2654,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .acms_v2_compiler import acms_v2_compiler_json, compile_acms_v2_building, export_acms_v2_mjcf
             from .acms_v2_dynamics import acms_v2_dynamics_json, run_acms_v2_dynamics_suite
             from .acms_v2_physics import acms_v2_physics_json, run_acms_v2_physics_suite
+            from .acms_v2_rig2 import acms_v2_rig2_json, parse_rig2_csv, run_acms_v2_rig2_suite
+            from .acms_v2_rig2_drawings import render_rig2_drawings
             from .acms_v2_studio import (
                 ACMS_V2_HTML_REL,
                 build_acms_v2_suite_bundle,
@@ -2651,8 +2665,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .resources import is_source_repository
 
             mode_count = sum(
-                1 for flag in (args.physics, args.compile is not None, args.simulate, args.all, args.studio, args.check) if flag
+                1
+                for flag in (args.physics, args.compile is not None, args.simulate, args.all, args.rig2, args.studio, args.check)
+                if flag
             )
+            if (args.rig2_data is not None or args.drawings_out is not None) and not args.rig2:
+                raise ConfigError("--rig2-data and --drawings-out require --rig2")
             if args.mjcf_out is not None and args.compile is None:
                 raise ConfigError("--mjcf-out requires --compile <V0..V4>")
             if args.check and args.out is not None:
@@ -2664,9 +2682,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.root is not None and not (args.studio or args.check):
                 raise ConfigError("--root is only valid with --studio or --check")
             if args.studio or args.check:
-                if args.physics or args.compile is not None or args.simulate or args.all or args.output_dir is not None:
+                if args.physics or args.compile is not None or args.simulate or args.all or args.rig2 or args.output_dir is not None:
                     raise ConfigError(
-                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, or --output-dir"
+                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, --rig2, or --output-dir"
                     )
                 if args.root is not None:
                     raw_root = args.root if args.root.is_absolute() else Path.cwd() / args.root
@@ -2706,7 +2724,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print("CONCEPT ONLY (AGENT_AUTHORED_UNREVIEWED / NOT_ASSESSED) - zero physical validation.")
                 return 0
             if mode_count > 1:
-                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all")
+                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all, --rig2")
 
             out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/acms-v2"
             if args.physics:
@@ -2725,6 +2743,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             elif args.simulate:
                 doc = run_acms_v2_dynamics_suite()
                 payload = acms_v2_dynamics_json(doc)
+            elif args.rig2:
+                records = None
+                if args.rig2_data is not None:
+                    data_path = args.rig2_data if args.rig2_data.is_absolute() else Path.cwd() / args.rig2_data
+                    try:
+                        data_st = data_path.lstat()
+                    except OSError as exc:
+                        raise ConfigError(f"cannot stat --rig2-data file {data_path}: {exc}") from exc
+                    if stat.S_ISLNK(data_st.st_mode) or not stat.S_ISREG(data_st.st_mode):
+                        raise ConfigError(f"--rig2-data must be a regular non-symlink file: {data_path}")
+                    if data_st.st_size > 5_000_000:
+                        raise ConfigError("--rig2-data exceeds the 5 MB limit")
+                    records = parse_rig2_csv(data_path.read_text(encoding="utf-8"))
+                doc = run_acms_v2_rig2_suite(records)
+                payload = acms_v2_rig2_json(doc)
+                if args.drawings_out is not None:
+                    drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
+                    for name, svg in render_rig2_drawings().items():
+                        _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
             else:
                 doc = build_acms_v2_suite_bundle()
                 payload = serialize_acms_v2_bundle_json(doc)

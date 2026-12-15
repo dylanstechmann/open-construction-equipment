@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Compile and execute the portable ACMS-V2 C++17 safety-impedance host tests."""
+"""Compile and execute the portable ACMS-V2 C++17 host tests (safety-impedance gate and Rig 2 press cycle)."""
 
 from pathlib import Path
 import os
@@ -9,7 +9,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "builds/firmware"
-SOURCE = Path(__file__).with_name("test_safety_impedance_gate.cpp")
+SUITES = (
+    ("acms_v2_safety_impedance_gate_tests", "test_safety_impedance_gate.cpp"),
+    ("acms_v2_rig2_press_cycle_tests", "test_rig2_press_cycle.cpp"),
+)
 
 
 def main() -> int:
@@ -18,14 +21,16 @@ def main() -> int:
         print(f"ERROR: C++17 compiler not found: {compiler}", file=sys.stderr)
         return 1
     BUILD.mkdir(parents=True, exist_ok=True)
-    binary = BUILD / "acms_v2_safety_impedance_gate_tests"
-    command = [
-        compiler, "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
-        "-Wconversion", "-Wsign-conversion", str(SOURCE), "-o", str(binary),
-    ]
-    print("+", " ".join(command))
-    subprocess.run(command, cwd=ROOT, check=True)
-    subprocess.run([str(binary)], cwd=ROOT, check=True)
+    for binary_name, source_name in SUITES:
+        source = Path(__file__).with_name(source_name)
+        binary = BUILD / binary_name
+        command = [
+            compiler, "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+            "-Wconversion", "-Wsign-conversion", str(source), "-o", str(binary),
+        ]
+        print("+", " ".join(command))
+        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run([str(binary)], cwd=ROOT, check=True)
     return 0
 
 

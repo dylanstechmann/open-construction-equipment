@@ -313,6 +313,7 @@ def main() -> int:
         "acms-v2-all": ([*cli_base, "acms-v2", "--all", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-compile-v2": ([*cli_base, "acms-v2", "--compile", "V2", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-compile-v3": ([*cli_base, "acms-v2", "--compile", "V3", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-rig2": ([*cli_base, "acms-v2", "--rig2", "--output-dir", "{output}", "--json"], ("result.json",)),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -1308,6 +1309,13 @@ process.stdout.write(JSON.stringify({
             or not v2_all_doc["dynamics"]["allScenariosPassed"]
             or len(v2_all_doc["hardwarePackages"]) != 6):
         raise RuntimeError("acms-v2 suite or studio invariants failed")
+    v2_rig2_doc = json.loads(dual_results["acms-v2-rig2"][0].decode("ascii"))
+    if (v2_rig2_doc.get("schema") != "open-construction-equipment/acms-v2-rig2/1"
+            or v2_rig2_doc.get("physicalValidationPerformed") is not False
+            or v2_rig2_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or v2_rig2_doc["testMatrix"]["couponCount"] != 135
+            or v2_rig2_doc["dieMechanics"]["springbackBudget"]["status"] != "OPEN_REQUIRES_RIG2_MEASUREMENT"):
+        raise RuntimeError("acms-v2 rig2 invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"

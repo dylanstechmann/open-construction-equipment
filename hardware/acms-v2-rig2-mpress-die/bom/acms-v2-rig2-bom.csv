@@ -1,0 +1,15 @@
+item_id,subsystem,item_name,quantity,unit,make_buy,specification_or_selection_criteria,safety_critical,lifecycle_status
+BOM-V2R2-DIE-001,Die,Monobloc coupon die 230 x 230 x 300 mm with 150 mm bore,1,each,make,"AR400-class or pre-hardened tool steel plate, EDM or ground bore Ra 0.4 um target, 2 mm corner radius, 0.10 deg exit relief, 71.6 kg; heat treatment and FEA TBD",yes,concept_unreleased
+BOM-V2R2-DIE-002,Die,Upper punch and lower pusher,2,each,make,"Hardened steel punches 149.546 mm square (0.04 mm radial clearance), guided length at least 45 mm, replaceable wear faces; TBD",yes,concept_unreleased
+BOM-V2R2-DIE-003,Die,Bolster plate spacer blocks and ejector stroke spacers,1,set,make,Steel spacers giving 165 mm ejector travel and positive die location on 4 x D18 mounting holes,yes,concept_unreleased
+BOM-V2R2-PRS-001,Press,100 tonne-force hydraulic shop press with 250 mm daylight stroke,1,each,buy,"Frame inspected, rated at least 980 kN, controllable ramp rate down to 2 MPa/s equivalent; calibration TBD",yes,concept_selection
+BOM-V2R2-INS-001,Instrumentation,Calibrated 1 MN class load cell with amplifier,1,each,buy,"Traceable calibration within 12 months, 0.5% of reading target",yes,concept_selection
+BOM-V2R2-INS-002,Instrumentation,Linear stroke transducer 0 to 250 mm,1,each,buy,"0.05 mm resolution, mounted to ram frame; calibration TBD",no,concept_selection
+BOM-V2R2-INS-003,Instrumentation,Fill-depth probe and 15 kg scale with 1 g resolution,1,set,buy,"Depth probe +/-0.5 mm, scale traceable calibration; TBD",no,concept_selection
+BOM-V2R2-INS-004,Instrumentation,"Digital caliper, micrometer set and gauge blocks for 0.01 mm dimension capture",1,set,buy,Gauge R&R study required before trusting 0.06 mm window,no,concept_selection
+BOM-V2R2-CTL-001,Controls,Press-cycle sequencer controller and data logger,1,assembly,buy_or_integrate,"Runs a non-safety-rated sequencer equivalent to firmware/acms_v2/rig2_press_cycle.hpp; logs force, stroke, time per cycle",no,concept_selection
+BOM-V2R2-SAF-001,Safety,"Hardwired E-stop relay, interlocked guard door and light curtain",1,set,buy,Independent of the sequencer; performance level TBD by a qualified functional safety engineer,yes,concept_selection
+BOM-V2R2-SAF-002,Safety,Enclosure frame with polycarbonate and steel panels rated for die fragment containment,1,assembly,make,Containment rating TBD; 100 t press stored energy and brittle die fracture hazards,yes,concept_unreleased
+BOM-V2R2-HND-001,Handling,Die lift aid and fill-hopper jig for a 71.6 kg die,1,set,buy_or_make,Rated hoist or die cart; no manual lifting of the die,yes,concept_selection
+BOM-V2R2-PRC-001,Process,"Wall lubricant, binder, oven and moisture balance for ASTM D2216-type moisture control",1,set,buy,Same lubricant batch and application method for every cycle,no,concept_selection
+BOM-V2R2-CUR-001,Process,28-day curing rack with humidity and temperature logging,1,each,make,Constant conditions for all coupons; calibration TBD,no,concept_selection

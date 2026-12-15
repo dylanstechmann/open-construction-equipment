@@ -27,6 +27,14 @@ from .acms_io import resolve_confined_file
 from .acms_v2_compiler import compile_all_acms_v2_variants
 from .acms_v2_dynamics import run_acms_v2_dynamics_suite
 from .acms_v2_physics import ACMS_V2_HARDWARE_PACKAGES, run_acms_v2_physics_suite
+from .acms_v2_rig2 import (
+    RECORD_FIELDS,
+    SYNTHETIC_PROVENANCE,
+    rig2_records_to_csv,
+    run_acms_v2_rig2_suite,
+    synthetic_rig2_records,
+)
+from .acms_v2_rig2_drawings import render_rig2_drawings
 from .acms_v2_studio import (
     ACMS_V2_HTML_REL,
     build_acms_v2_suite_bundle,
@@ -563,6 +571,22 @@ def _validate_against_local_schema(
                 _validate_against_local_schema(item, props[key], defs, f"{path}.{key}")
 
 
+def _validate_rig2_committed_artifacts(root: Path) -> None:
+    """Committed Rig 2 drawings and the synthetic example CSV must equal their deterministic generators."""
+    rig2_dir = root / "hardware/acms-v2-rig2-mpress-die"
+    for name, expected in render_rig2_drawings().items():
+        path = rig2_dir / "drawings" / name
+        if not path.is_file() or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 2 drawing drifted from generator: {path.relative_to(root)}")
+    example = root / "examples/acms-v2-rig2/synthetic-self-test-records.csv"
+    expected_csv = rig2_records_to_csv(synthetic_rig2_records()).encode("ascii")
+    if not example.is_file() or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-rig2/synthetic-self-test-records.csv drifted from generator")
+    template = rig2_dir / "protocol/run-record-template.csv"
+    if not template.is_file() or template.read_text(encoding="ascii").strip() != ",".join(RECORD_FIELDS):
+        raise ConfigError("Rig 2 run-record template header drifted from RECORD_FIELDS")
+
+
 def _validate_new_schema_envelopes(
     root: Path,
     json_cache: dict[Path, dict[str, Any]] | None = None,
@@ -711,6 +735,15 @@ def _validate_new_schema_envelopes(
             if set(v2_comp_schema.get("required", ())) != set(payload) or set(v2_comp_schema.get("properties", ())) != set(payload):
                 raise ConfigError(f"acms-v2-compiler-output.schema.json top-level envelope does not match {vid}")
             _validate_against_local_schema(payload, v2_comp_schema, v2_comp_schema.get("$defs", {}), f"acms-v2-compile-{vid}")
+    rig2_schema = read_cached_json(root / "schemas/acms-v2-rig2-result.schema.json")
+    if rig2_schema.get("additionalProperties") is not False:
+        raise ConfigError("acms-v2-rig2-result.schema.json must reject additional properties")
+    _assert_no_open_schema_objects(rig2_schema, "acms-v2-rig2-result.schema.json")
+    rig2_payload = outputs.get("acms-v2-rig2")
+    if rig2_payload is not None:
+        if set(rig2_schema.get("required", ())) != set(rig2_payload) or set(rig2_schema.get("properties", ())) != set(rig2_payload):
+            raise ConfigError("acms-v2-rig2-result.schema.json top-level envelope does not match acms-v2-rig2")
+        _validate_against_local_schema(rig2_payload, rig2_schema, rig2_schema.get("$defs", {}), "acms-v2-rig2")
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
         raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
@@ -1996,6 +2029,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         v2_dyn = run_acms_v2_dynamics_suite()
         v2_compiled = compile_all_acms_v2_variants()
         acms_v2_bundle = build_acms_v2_suite_bundle()
+        v2_rig2 = run_acms_v2_rig2_suite()
+        if (
+            v2_rig2.get("physicalValidationPerformed") is not False
+            or v2_rig2["recordAnalysis"]["dataProvenance"] != SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Rig 2 epistemic invariant failed")
         if (
             not v2_phys.get("all11ContradictionsClosedInV2")
             or not v2_dyn.get("allScenariosPassed")
@@ -2007,6 +2046,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             extended_analysis_outputs["acms-v2-physics"] = v2_phys
             extended_analysis_outputs["acms-v2-dynamics"] = v2_dyn
             extended_analysis_outputs["acms-v2-suite"] = acms_v2_bundle
+            extended_analysis_outputs["acms-v2-rig2"] = v2_rig2
+            _validate_rig2_committed_artifacts(root)
             for vid, cdoc in v2_compiled.items():
                 extended_analysis_outputs[f"acms-v2-compile-{vid}"] = cdoc
         acms_v2_suite_checked = 1

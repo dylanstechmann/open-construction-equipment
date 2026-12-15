@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" role="img" aria-label="DWG-R2-02 Rig 2 bench die plan view" font-family="monospace" font-size="12">
+<title>DWG-R2-02 Rig 2 bench die plan view</title>
+<rect x="0" y="0" width="560" height="560" fill="#ffffff"/>
+<text x="12" y="20" font-weight="bold">DWG-R2-02 Rig 2 bench die plan view</text>
+<text x="12" y="550" fill="#b45309">CONCEPT ONLY - AGENT_AUTHORED_UNREVIEWED - NOT FOR FABRICATION</text>
+<rect x="76.0" y="76.0" width="368.0" height="368.0" fill="#cbd5e1" stroke="#0f172a"/>
+<rect x="140.0" y="140.0" width="240.0" height="240.0" rx="3" fill="#ffffff" stroke="#0f172a"/>
+<circle cx="108.0" cy="108.0" r="14.4" fill="#ffffff" stroke="#0f172a"/>
+<circle cx="108.0" cy="412.0" r="14.4" fill="#ffffff" stroke="#0f172a"/>
+<circle cx="412.0" cy="108.0" r="14.4" fill="#ffffff" stroke="#0f172a"/>
+<circle cx="412.0" cy="412.0" r="14.4" fill="#ffffff" stroke="#0f172a"/>
+<text x="260.0" y="264.0" text-anchor="middle">BORE</text>
+<line x1="76.0" y1="484.0" x2="444.0" y2="484.0" stroke="#1d4ed8" stroke-width="1"/>
+<line x1="76.0" y1="479.0" x2="76.0" y2="489.0" stroke="#1d4ed8"/>
+<line x1="444.0" y1="479.0" x2="444.0" y2="489.0" stroke="#1d4ed8"/>
+<text x="260.0" y="478.0" text-anchor="middle" fill="#1d4ed8">230 mm</text>
+<line x1="140.0" y1="54.0" x2="380.0" y2="54.0" stroke="#1d4ed8" stroke-width="1"/>
+<line x1="140.0" y1="49.0" x2="140.0" y2="59.0" stroke="#1d4ed8"/>
+<line x1="380.0" y1="49.0" x2="380.0" y2="59.0" stroke="#1d4ed8"/>
+<text x="260.0" y="48.0" text-anchor="middle" fill="#1d4ed8">150 mm bore, 2 mm corner radius</text>
+<line x1="474.0" y1="108.0" x2="474.0" y2="412.0" stroke="#1d4ed8" stroke-width="1"/>
+<line x1="469.0" y1="108.0" x2="479.0" y2="108.0" stroke="#1d4ed8"/>
+<line x1="469.0" y1="412.0" x2="479.0" y2="412.0" stroke="#1d4ed8"/>
+<text x="482.0" y="260.0" fill="#1d4ed8">190 mm hole pitch</text>
+<text x="12" y="44">Plan view: 4 x D18 mounting holes to bolster, bore EDM-finished, Ra 0.4 um target</text>
+<text x="12" y="62">Wall 40 mm, die mass 71.6 kg (assumed AR400-class monobloc)</text>
+</svg>
