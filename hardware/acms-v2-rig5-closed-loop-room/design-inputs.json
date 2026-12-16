@@ -1,0 +1,103 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG5-CLOSED-LOOP-ROOM",
+  "title": "Concept design inputs for ACMS-V2 Rig 5 1:1 closed-loop room and unbonded PT seismic/vault proof bay (V2R5); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-16",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No IBC/ASCE 7 seismic design category certification, shake-table qualification, or occupancy permit from analytical rocking equations.",
+    "No certified dry-gasket Passive-House air tightness or autonomous repair compliance from synthetic self-test records.",
+    "No fabrication or post-tensioning jacking release from concept BOM entries or unreviewed anchor assumptions.",
+    "No physical room construction, cyclic drift testing, or PE engineering review has been performed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R5-ENV-L001",
+      "name": "Rig 5 1:1 proof room overall length including integrated spine (X)",
+      "value": 6.0,
+      "unit": "m",
+      "qualifier": "4.50 m dry-stack vaulted room outer span plus 1.50 m integrated east SPINE-2700 corridor",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig5.py solve_rig5_room_mechanics(); owner review pending",
+      "verificationRequired": "Strong-floor reaction anchor layout and M-SET / M-SERVE entry clearances"
+    },
+    {
+      "id": "DI-V2R5-ENV-W001",
+      "name": "Rig 5 proof room overall width along 3 coupled piers (Y)",
+      "value": 4.5,
+      "unit": "m",
+      "qualifier": "three 1.50 m coupled rocking piers separated by 16 mm vertical S235 O-connector fuse joints",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig5.py; owner review pending",
+      "verificationRequired": "Cyclic horizontal actuator reaction frame clearance and fuse bolt access"
+    },
+    {
+      "id": "DI-V2R5-ENV-H001",
+      "name": "Rig 5 proof room overall height through vault crown (Z)",
+      "value": 3.8,
+      "unit": "m",
+      "qualifier": "0.20 m datum slab + 2.70 m clear springing height + 0.65 m vault rise + 0.25 m voussoir depth",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig5.py; owner review pending",
+      "verificationRequired": "Overhead M-SET hook clearance and unbonded PT jack clearance above anchor caps"
+    },
+    {
+      "id": "DI-V2R5-PT-001",
+      "name": "Unbonded recycled EAF PT strand initial prestress ratio (3x coupled 1.50 m piers)",
+      "value": 0.28,
+      "unit": "ratio_fpu",
+      "qualifier": "2x 15.2 mm 1,860 MPa strands/pier @ d_p=0.75 m, H_wall=2.70 m, L_u=2.90 m -> 72.91 kN/strand (520.8 MPa), peak 1,538.4 MPa <= 1,581 MPa @ 2.50% MCE drift, Lambda_c=2.305, toe 8.36 MPa <= 14.0 MPa",
+      "status": "assumption",
+      "source": "Derived in solve_rig5_room_mechanics(); owner review pending",
+      "verificationRequired": "Cyclic 0.25%-2.50% drift strong-wall test with load cells, LVDT gap sensors, and toe-shoe strain gauges"
+    },
+    {
+      "id": "DI-V2R5-VLT-001",
+      "name": "Dry-stacked funicular compression vault thickness and springing tie margin",
+      "value": 0.25,
+      "unit": "m",
+      "qualifier": "4.50 m span x 0.65 m rise: asymmetric e=22.7 mm <= 41.7 mm (t/6), factored ULS SF 51.6, MCE 0.40g/0.20g geom SF 1.893, tie SF 2.074",
+      "status": "assumption",
+      "source": "Derived in solve_rig5_room_mechanics(); owner review pending",
+      "verificationRequired": "Asymmetric half-span sandbag/jack proof test and horizontal springing tie-rod tension audit"
+    },
+    {
+      "id": "DI-V2R5-DIS-001",
+      "name": "Non-destructive dry disassembly intact block recovery target",
+      "value": 98.0,
+      "unit": "percent",
+      "qualifier": "reusable folding centering locked before PT de-tensioning -> unstack >=98% intact blocks (0 demolition rubble)",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig5.py; owner review pending",
+      "verificationRequired": "Full physical post-test de-tensioning and block inspection audit"
+    },
+    {
+      "id": "DI-V2R5-ANC-001",
+      "name": "Strong-floor foundation anchorage, PT wedge-set seating loss, and stainless toe-shoe weld detail",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released structural drawing or PE seismic calculation",
+      "verificationRequired": "PE structural review, anchor pull-out qualification, and PTI M50.3 tendon wedge-seating test"
+    },
+    {
+      "id": "DI-V2R5-SAF-001",
+      "name": "Hardwired PT jack pressure relief, zone-mutex light curtains, and live-room bay LOTO chain",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "No released functional safety schematic",
+      "verificationRequired": "ISO 13849-1 safety circuit audit, hydraulic relief certification, and seeded zone-mutex trip test"
+    }
+  ],
+  "evidenceRecords": []
+}

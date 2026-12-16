@@ -63,6 +63,22 @@ from .acms_v2_rig4 import (
     synthetic_rig4_records,
 )
 from .acms_v2_rig4_drawings import render_rig4_drawings
+from .acms_v2_rig5 import (
+    RIG5_RECORD_FIELDS,
+    RIG5_SYNTHETIC_PROVENANCE,
+    rig5_records_to_csv,
+    run_acms_v2_rig5_suite,
+    synthetic_rig5_records,
+)
+from .acms_v2_rig5_drawings import render_rig5_drawings
+from .acms_v2_feedstock_cells import (
+    CELL_RECORD_FIELDS,
+    CELL_SYNTHETIC_PROVENANCE,
+    cells_records_to_csv,
+    run_acms_v2_cells_suite,
+    synthetic_cells_records,
+)
+from .acms_v2_feedstock_drawings import render_cells_drawings
 from .acms_v2_studio import (
     ACMS_V2_HTML_REL,
     build_acms_v2_suite_bundle,
@@ -659,6 +675,36 @@ def _validate_rig4_committed_artifacts(root: Path) -> None:
         raise ConfigError("Rig 4 run-record template header drifted from RIG4_RECORD_FIELDS")
 
 
+def _validate_rig5_committed_artifacts(root: Path) -> None:
+    """Committed Rig 5 drawings, synthetic example CSV, and template header must match deterministic generators."""
+    for name, expected in render_rig5_drawings().items():
+        path = resolve_confined_file(root, f"hardware/acms-v2-rig5-closed-loop-room/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Rig 5 drawing drifted from generator: hardware/acms-v2-rig5-closed-loop-room/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-rig5/synthetic-self-test-records.csv", missing_ok=False)
+    expected_csv = rig5_records_to_csv(synthetic_rig5_records()).encode("ascii")
+    if example is None or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-rig5/synthetic-self-test-records.csv drifted from generator")
+    template = resolve_confined_file(root, "hardware/acms-v2-rig5-closed-loop-room/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(RIG5_RECORD_FIELDS):
+        raise ConfigError("Rig 5 run-record template header drifted from RIG5_RECORD_FIELDS")
+
+
+def _validate_cells_committed_artifacts(root: Path) -> None:
+    """Committed Stage 1-3 feedstock-cells drawings, synthetic example CSV, and template header must match generators."""
+    for name, expected in render_cells_drawings().items():
+        path = resolve_confined_file(root, f"hardware/acms-v2-feedstock-cells/drawings/{name}", missing_ok=False)
+        if path is None or path.read_bytes() != expected.encode("ascii"):
+            raise ConfigError(f"Feedstock cells drawing drifted from generator: hardware/acms-v2-feedstock-cells/drawings/{name}")
+    example = resolve_confined_file(root, "examples/acms-v2-cells/synthetic-self-test-records.csv", missing_ok=False)
+    expected_csv = cells_records_to_csv(synthetic_cells_records()).encode("ascii")
+    if example is None or example.read_bytes() != expected_csv:
+        raise ConfigError("examples/acms-v2-cells/synthetic-self-test-records.csv drifted from generator")
+    template = resolve_confined_file(root, "hardware/acms-v2-feedstock-cells/protocol/run-record-template.csv", missing_ok=False)
+    if template is None or template.read_text(encoding="ascii").strip() != ",".join(CELL_RECORD_FIELDS):
+        raise ConfigError("Feedstock cells run-record template header drifted from CELL_RECORD_FIELDS")
+
+
 def _validate_new_schema_envelopes(
     root: Path,
     json_cache: dict[Path, dict[str, Any]] | None = None,
@@ -828,6 +874,8 @@ def _validate_new_schema_envelopes(
     for rig_key, schema_file in (
         ("acms-v2-rig3", "schemas/acms-v2-rig3-result.schema.json"),
         ("acms-v2-rig4", "schemas/acms-v2-rig4-result.schema.json"),
+        ("acms-v2-rig5", "schemas/acms-v2-rig5-result.schema.json"),
+        ("acms-v2-cells", "schemas/acms-v2-cells-result.schema.json"),
     ):
         rig_schema = read_cached_json(root / schema_file)
         if rig_schema.get("additionalProperties") is not False:
@@ -1387,8 +1435,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 38:
-        raise ConfigError(f"expected 38 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 42:
+        raise ConfigError(f"expected 42 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -2218,6 +2266,18 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             or v2_rig4["recordAnalysis"]["dataProvenance"] != RIG4_SYNTHETIC_PROVENANCE
         ):
             raise ConfigError("ACMS-V2 Rig 4 epistemic invariant failed")
+        v2_rig5 = run_acms_v2_rig5_suite()
+        if (
+            v2_rig5.get("physicalValidationPerformed") is not False
+            or v2_rig5["recordAnalysis"]["dataProvenance"] != RIG5_SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Rig 5 epistemic invariant failed")
+        v2_cells = run_acms_v2_cells_suite()
+        if (
+            v2_cells.get("physicalValidationPerformed") is not False
+            or v2_cells["recordAnalysis"]["dataProvenance"] != CELL_SYNTHETIC_PROVENANCE
+        ):
+            raise ConfigError("ACMS-V2 Feedstock Cells epistemic invariant failed")
         if (
             not v2_phys.get("all11ContradictionsClosedInV2")
             or not v2_dyn.get("allScenariosPassed")
@@ -2233,10 +2293,14 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             extended_analysis_outputs["acms-v2-rig2"] = v2_rig2
             extended_analysis_outputs["acms-v2-rig3"] = v2_rig3
             extended_analysis_outputs["acms-v2-rig4"] = v2_rig4
+            extended_analysis_outputs["acms-v2-rig5"] = v2_rig5
+            extended_analysis_outputs["acms-v2-cells"] = v2_cells
             _validate_rig1_committed_artifacts(root)
             _validate_rig2_committed_artifacts(root)
             _validate_rig3_committed_artifacts(root)
             _validate_rig4_committed_artifacts(root)
+            _validate_rig5_committed_artifacts(root)
+            _validate_cells_committed_artifacts(root)
             for vid, cdoc in v2_compiled.items():
                 extended_analysis_outputs[f"acms-v2-compile-{vid}"] = cdoc
         acms_v2_suite_checked = 1

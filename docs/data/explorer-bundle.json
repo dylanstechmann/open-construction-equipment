@@ -17235,6 +17235,13 @@
         "slicing_applicable": false
       },
       {
+        "asset_id": "acms_v2_feedstock_cells_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      },
+      {
         "asset_id": "acms_v2_m_earth_concept",
         "mesh_verified": false,
         "printability": "non_printable_full_scale_concept",
@@ -17292,6 +17299,13 @@
       },
       {
         "asset_id": "acms_v2_rig4_spine_concept",
+        "mesh_verified": false,
+        "printability": "non_printable_full_scale_concept",
+        "readiness_level": "R0",
+        "slicing_applicable": false
+      },
+      {
+        "asset_id": "acms_v2_rig5_room_concept",
         "mesh_verified": false,
         "printability": "non_printable_full_scale_concept",
         "readiness_level": "R0",
@@ -17409,9 +17423,9 @@
     "external_cdn_dependencies": 0,
     "runtime_dependencies_count": 0,
     "scad_in_src_or_wheel": 0,
-    "schema_count_strict": 57,
-    "schema_count_total": 58,
-    "tracked_openscad_source_count": 38
+    "schema_count_strict": 59,
+    "schema_count_total": 60,
+    "tracked_openscad_source_count": 42
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
   "schema_version": "1.1.0",

@@ -594,6 +594,8 @@ def main(argv: list[str] | None = None) -> int:
             ("hardware/acms-v2-rig2-mpress-die/bom/acms-v2-rig2-bom.csv", "ACMS-V2-RIG2-MPRESS-DIE", 17),
             ("hardware/acms-v2-rig3-mset-truss/bom/acms-v2-rig3-bom.csv", "ACMS-V2-RIG3-MSET-TRUSS", 12),
             ("hardware/acms-v2-rig4-mserve-spine/bom/acms-v2-rig4-bom.csv", "ACMS-V2-RIG4-MSERVE-SPINE", 12),
+            ("hardware/acms-v2-rig5-closed-loop-room/bom/acms-v2-rig5-bom.csv", "ACMS-V2-RIG5-CLOSED-LOOP-ROOM", 12),
+            ("hardware/acms-v2-feedstock-cells/bom/acms-v2-feedstock-cells-bom.csv", "ACMS-V2-FEEDSTOCK-CELLS", 12),
         ):
             extra_bom = json.loads(
                 _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)

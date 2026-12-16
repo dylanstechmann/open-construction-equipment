@@ -1,0 +1,18 @@
+<!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
+# AN-V2R5-001A - ACMS-V2 Rig 5 1:1 Closed-Loop Room, Unbonded PT Seismic Rocking & Funicular Vault Screen
+
+**Status:** `AGENT_AUTHORED_UNREVIEWED` / `SIMULATED_UNREVIEWED` (`physicalValidationPerformed: false`, evidence grades C/D only).
+
+## 1. Coupled 3-Pier Unbonded Recycled EAF PT Seismic Rocking Wall (`3 x 1.50 m`)
+Computed deterministically by `solve_rig5_room_mechanics()` in `src/open_construction_equipment/acms_v2_rig5.py`:
+- Segmenting the `4.50 m` wall (`2.70 m` height from `0.20 m` slab to `2.90 m` vault springing; `3.35 m` clear at vault crown; `0.20 + 2.70 + 0.65 + 0.25 = 3.80 m` exact envelope) into **3 coupled `1.50 m` piers** with central unbonded recycled EAF `1,860 MPa` PT strands (`2x 15.2 mm` per pier at `d_p = 0.75 m`, unbonded height `L_u = 2.90 m` inside slab + wall with zero subterranean pit, initial prestress `0.28 f_pu = 520.8 MPa = 72.91 kN/strand`, `200x200 mm` recessed top anchor plate bearing `1.823 MPa <= 10.0 MPa`) prevents strand yielding at extreme `2.50%` MCE drift (unlike a monolithic `4.50 m` pier where far-tendon elongation exceeds `0.85 f_pu`).
+- At `2.50%` MCE drift: neutral axis depth `c = 0.1447 m` (`c / L_pier = 0.096 <= 0.25`), strand elongation `15.133 mm`, peak PT stress **`1,538.38 MPa <= 1,581.0 MPa`** (`SF_yield = 1.028`, strictly elastic), physical `0.25 m` confined stainless toe-shoe net-web bearing **`8.362 MPa <= 14.0 MPa`**, and base sliding/rocking **`SF = 2.349 >= 1.50`** (`615.0 kN` total wall base shear).
+- Replaceable bolted `S235` mild-steel O-connector fuses across the `16 mm` vertical pier joints (`60.0 kNm/pier` yield at `0.35%` drift) yield a decompression self-centering ratio **`Lambda_c = 2.305 >= 1.50`** and estimated post-earthquake residual drift **`0.066% <= 0.15%`**.
+
+## 2. 4.50 m Dry-Stacked Funicular Compression Vault & Horizontal Springing Tie-Rods
+- `4.50 m` outer span x `0.65 m` rise x `0.25 m` voussoir depth (`20 MPa` blocks): ULS horizontal thrust `49.50 kN/m`, service asymmetric half-span live load eccentricity **`22.69 mm <= 41.67 mm`** (`t/6`, strictly zero tension), factored asymmetric (`1.2D + 1.6L_half`) ULS compression **`SF = 51.63 >= 4.0`**.
+- Simultaneous MCE `0.40 g` horizontal + `0.20 g` vertical seismic inertia (`M_seis(L/4) = (1/8) a_h w_D L f` for uplift eccentricity; `(1 + a_v)` downward thrust envelope for tie demand): quarter-span eccentricity `66.02 mm <= 87.5 mm`, positive geometric rocking stability **`SF_geom = 1.893 >= 1.50`**, cracked compression `SF = 108.03`, and horizontal EAF springing tie-rods @ `1.50 m` spacing **`SF_tie = 2.074 >= 2.0`**.
+
+## 3. Closed-Loop Build, Live Seeded-Fault Repair, Dry Disassembly & C++17 Interlocks
+- End-to-end 22-record synthetic suite (`6` room_build + `9` seismic_vault + `6` live_repair + `1` fault_check `R5-FLT-01`) achieves `<= 0.46 ACH50` dry-gasket + gable-sealed envelope, `99.1% >= 98.0%` dry disassembly recovery, `<= 212 s` autonomous repair across all 6 live faults (`0` wall demolition, `0` zone collisions), and verified `SAFE_HOLD` on seeded PT overtension / zone conflict.
+- `rig5_room_closed_loop.hpp` passes **`49`** strict C++17 host checks enforcing `M-SET`/`M-SERVE` room-zone mutual exclusion (including `fuse_swap_single` and active-owner presence), wall-alignment/anchor-seat/target-band-overshoot/wedge-slip PT jack guards, mid-mission abort cutoff, load-bearing vault-centering lock prior to de-tensioning, single-fuse-at-a-time post-quake swap, open-shutter live-bus guard and shutter-closed-before-SSCB-close LOTO, and rising-edge `reset_cmd` fail-closed homing reset.

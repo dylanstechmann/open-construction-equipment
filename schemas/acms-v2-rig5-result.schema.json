@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-rig5-result.schema.json",
+  "title": "ACMS-V2 Rig 5 (1:1 Closed-Loop Room & Unbonded PT Seismic/Vault Proof Bay) Result Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "equipmentId",
+    "benchMechanics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "limitations"
+  ],
+  "$defs": {
+    "gateStatusEnum": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NOT_APPLICABLE"]
+    },
+    "driftPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drift_pct",
+        "neutralAxisDepth_m",
+        "tendonElongation_mm",
+        "peakTendonStress_MPa",
+        "tendonYieldSF",
+        "tendonRemainsElastic",
+        "toeShoeBearing_MPa",
+        "pierRestoringMoment_kNm",
+        "pierTotalMoment_kNm",
+        "pierBaseShear_kN",
+        "slidingVsRockingSF"
+      ],
+      "properties": {
+        "drift_pct": { "type": "number", "minimum": 0.0, "maximum": 6.0 },
+        "neutralAxisDepth_m": { "type": "number", "exclusiveMinimum": 0.0 },
+        "tendonElongation_mm": { "type": "number", "minimum": 0.0 },
+        "peakTendonStress_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+        "tendonYieldSF": { "type": "number", "exclusiveMinimum": 0.0 },
+        "tendonRemainsElastic": { "type": "boolean" },
+        "toeShoeBearing_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+        "pierRestoringMoment_kNm": { "type": "number", "minimum": 0.0 },
+        "pierTotalMoment_kNm": { "type": "number", "minimum": 0.0 },
+        "pierBaseShear_kN": { "type": "number", "minimum": 0.0 },
+        "slidingVsRockingSF": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "runNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "scenarioCode", "note"],
+      "properties": {
+        "runId": { "type": "string", "minLength": 1 },
+        "scenarioCode": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "seismicRunNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "scenarioCode", "targetDrift_pct", "note"],
+      "properties": {
+        "runId": { "type": "string", "minLength": 1 },
+        "scenarioCode": { "type": "string", "minLength": 1 },
+        "targetDrift_pct": { "type": "number", "minimum": 0.0, "maximum": 6.0 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "auditedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "runId",
+        "scenarioCode",
+        "replicates",
+        "maxDrift_pct",
+        "maxPtStress_MPa",
+        "maxResidualDrift_pct",
+        "maxVaultEccentricity_mm",
+        "minVaultTieSF",
+        "maxRepairDuration_s",
+        "minIntactBlockRecovery_pct",
+        "wallDemolitionEvents",
+        "zoneCollisionCount",
+        "gateStatus",
+        "allGatesPass"
+      ],
+      "properties": {
+        "phase": { "type": "string", "enum": ["room_build", "seismic_vault", "live_repair", "fault_check"] },
+        "runId": { "type": "string", "minLength": 1 },
+        "scenarioCode": { "type": "string", "minLength": 1 },
+        "replicates": { "type": "integer", "minimum": 1 },
+        "maxDrift_pct": { "type": "number", "minimum": 0.0, "maximum": 6.0 },
+        "maxPtStress_MPa": { "type": "number", "minimum": 0.0 },
+        "maxResidualDrift_pct": { "type": "number", "minimum": 0.0 },
+        "maxVaultEccentricity_mm": { "type": "number", "minimum": 0.0 },
+        "minVaultTieSF": { "type": "number", "minimum": 0.0 },
+        "maxRepairDuration_s": { "type": "number", "minimum": 0.0 },
+        "minIntactBlockRecovery_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "wallDemolitionEvents": { "type": "integer", "minimum": 0 },
+        "zoneCollisionCount": { "type": "integer", "minimum": 0 },
+        "gateStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "closedLoopBuildAndEnvelope",
+            "unbondedPtSeismicSelfCentering",
+            "funicularVaultAndTieIntegrity",
+            "liveRoomAutonomousRepair",
+            "nonDestructiveDryDisassembly",
+            "zoneMutexAndPtFaultSafety"
+          ],
+          "properties": {
+            "closedLoopBuildAndEnvelope": { "$ref": "#/$defs/gateStatusEnum" },
+            "unbondedPtSeismicSelfCentering": { "$ref": "#/$defs/gateStatusEnum" },
+            "funicularVaultAndTieIntegrity": { "$ref": "#/$defs/gateStatusEnum" },
+            "liveRoomAutonomousRepair": { "$ref": "#/$defs/gateStatusEnum" },
+            "nonDestructiveDryDisassembly": { "$ref": "#/$defs/gateStatusEnum" },
+            "zoneMutexAndPtFaultSafety": { "$ref": "#/$defs/gateStatusEnum" }
+          }
+        },
+        "allGatesPass": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "open-construction-equipment/acms-v2-rig5/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "equipmentId": { "const": "ACMS-V2-RIG5-CLOSED-LOOP-ROOM" },
+    "benchMechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "proofRoomEnvelope_m",
+        "livingRoomClear_m",
+        "integratedSpineCorridor_m",
+        "coupledPtRockingWall",
+        "funicularVaultAndTies",
+        "closedLoopBuildAndDisassembly",
+        "gravity_mps2"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2R5-001A" },
+        "proofRoomEnvelope_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "livingRoomClear_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "integratedSpineCorridor_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "coupledPtRockingWall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wallLength_m",
+            "coupledPierCount",
+            "pierLength_m",
+            "wallHeight_m",
+            "unbondedTendonLength_m",
+            "strandsPerPier",
+            "strandSpec",
+            "initialPrestressRatio",
+            "initialJackForcePerStrand_kN",
+            "anchorPlateBearing_MPa",
+            "fuseYieldMomentPerPier_kNm",
+            "decompressionMomentPerPier_kNm",
+            "selfCenteringRatioLambdaC",
+            "estimatedResidualDrift_pct",
+            "mceDrift_pct",
+            "mcePeakTendonStress_MPa",
+            "ptElasticLimit_MPa",
+            "mceTendonYieldSF",
+            "mceToeShoeBearing_MPa",
+            "toeBearingCeiling_MPa",
+            "mceSlidingVsRockingSF",
+            "totalWallMceBaseShear_kN",
+            "driftSweep",
+            "meetsSeismicRockingGates"
+          ],
+          "properties": {
+            "wallLength_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "coupledPierCount": { "type": "integer", "minimum": 1 },
+            "pierLength_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "wallHeight_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "unbondedTendonLength_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "strandsPerPier": { "type": "integer", "minimum": 1 },
+            "strandSpec": { "type": "string", "minLength": 1 },
+            "initialPrestressRatio": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 0.7 },
+            "initialJackForcePerStrand_kN": { "type": "number", "exclusiveMinimum": 0.0 },
+            "anchorPlateBearing_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "fuseYieldMomentPerPier_kNm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "decompressionMomentPerPier_kNm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "selfCenteringRatioLambdaC": { "type": "number", "exclusiveMinimum": 0.0 },
+            "estimatedResidualDrift_pct": { "type": "number", "minimum": 0.0 },
+            "mceDrift_pct": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 6.0 },
+            "mcePeakTendonStress_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ptElasticLimit_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "mceTendonYieldSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "mceToeShoeBearing_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "toeBearingCeiling_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "mceSlidingVsRockingSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "totalWallMceBaseShear_kN": { "type": "number", "exclusiveMinimum": 0.0 },
+            "driftSweep": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/driftPoint" } },
+            "meetsSeismicRockingGates": { "type": "boolean" }
+          }
+        },
+        "funicularVaultAndTies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vaultSpan_m",
+            "vaultRise_m",
+            "vaultThickness_m",
+            "ulsHorizontalThrust_kN_per_m",
+            "asymmetricLiveEccentricity_mm",
+            "middleThirdKernLimit_mm",
+            "asymmetricWithinMiddleThird",
+            "ulsVaultCompressionSF",
+            "seismicHorizAccel_g",
+            "seismicVertUplift_g",
+            "seismicQuarterSpanEccentricity_mm",
+            "seismicGeometricStabilitySF",
+            "seismicPeakCompressionSF",
+            "springingTieCapacity_kN_per_m",
+            "springingTiePeakDemand_kN_per_m",
+            "springingTieSF",
+            "meetsVaultAndTieGates"
+          ],
+          "properties": {
+            "vaultSpan_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "vaultRise_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "vaultThickness_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ulsHorizontalThrust_kN_per_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "asymmetricLiveEccentricity_mm": { "type": "number", "minimum": 0.0 },
+            "middleThirdKernLimit_mm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "asymmetricWithinMiddleThird": { "type": "boolean" },
+            "ulsVaultCompressionSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "seismicHorizAccel_g": { "type": "number", "minimum": 0.0 },
+            "seismicVertUplift_g": { "type": "number", "minimum": 0.0 },
+            "seismicQuarterSpanEccentricity_mm": { "type": "number", "minimum": 0.0 },
+            "seismicGeometricStabilitySF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "seismicPeakCompressionSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "springingTieCapacity_kN_per_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "springingTiePeakDemand_kN_per_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "springingTieSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsVaultAndTieGates": { "type": "boolean" }
+          }
+        },
+        "closedLoopBuildAndDisassembly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimatedRoomBlockCount",
+            "estimatedVaultVoussoirCount",
+            "estimatedAutonomousBuildDuration_h",
+            "dryGasketEnvelopeTarget_ACH50",
+            "targetDryDisassemblyRecovery_pct",
+            "zeroWetMortarZeroDemolitionWaste"
+          ],
+          "properties": {
+            "estimatedRoomBlockCount": { "type": "integer", "minimum": 1 },
+            "estimatedVaultVoussoirCount": { "type": "integer", "minimum": 1 },
+            "estimatedAutonomousBuildDuration_h": { "type": "number", "exclusiveMinimum": 0.0 },
+            "dryGasketEnvelopeTarget_ACH50": { "type": "number", "exclusiveMinimum": 0.0 },
+            "targetDryDisassemblyRecovery_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+            "zeroWetMortarZeroDemolitionWaste": { "type": "boolean" }
+          }
+        },
+        "gravity_mps2": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1BuildRuns",
+        "phase2SeismicVaultRuns",
+        "phase3LiveRepairRuns",
+        "faultCheckTrials",
+        "totalAuditedRecords"
+      ],
+      "properties": {
+        "phase1BuildRuns": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/runNote" } },
+        "phase2SeismicVaultRuns": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "$ref": "#/$defs/seismicRunNote" } },
+        "phase3LiveRepairRuns": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/runNote" } },
+        "faultCheckTrials": { "type": "integer", "const": 1 },
+        "totalAuditedRecords": { "type": "integer", "const": 22 }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "status": { "const": "ASSUMED_TARGET_UNREVIEWED" }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "closedLoopSummary",
+        "ptAndZoneFaultFailClosedCheck",
+        "passingRuns",
+        "passingRunCount",
+        "allRunsPassAllGates"
+      ],
+      "properties": {
+        "dataProvenance": { "type": "string", "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"] },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "runCount": { "type": "integer", "minimum": 1 },
+        "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/auditedRun" } },
+        "closedLoopSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "buildRunCount",
+            "seismicVaultRunCount",
+            "liveRepairRunCount",
+            "allThreeClosedLoopPhasesVerified",
+            "maxMcePtStress_MPa",
+            "maxResidualDrift_pct",
+            "maxRepairDuration_s",
+            "totalWallDemolitionEvents",
+            "totalZoneCollisions"
+          ],
+          "properties": {
+            "buildRunCount": { "type": "integer", "minimum": 0 },
+            "seismicVaultRunCount": { "type": "integer", "minimum": 0 },
+            "liveRepairRunCount": { "type": "integer", "minimum": 0 },
+            "allThreeClosedLoopPhasesVerified": { "type": "boolean" },
+            "maxMcePtStress_MPa": { "type": "number", "minimum": 0.0 },
+            "maxResidualDrift_pct": { "type": "number", "minimum": 0.0 },
+            "maxRepairDuration_s": { "type": "number", "minimum": 0.0 },
+            "totalWallDemolitionEvents": { "type": "integer", "minimum": 0 },
+            "totalZoneCollisions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "ptAndZoneFaultFailClosedCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "testedInRecords",
+            "safeHoldTriggered",
+            "zoneCollisionCount",
+            "wallDemolitionEvents",
+            "failsClosedAsRequired"
+          ],
+          "properties": {
+            "testedInRecords": { "type": "boolean" },
+            "safeHoldTriggered": { "type": "boolean" },
+            "zoneCollisionCount": { "type": "integer", "minimum": 0 },
+            "wallDemolitionEvents": { "type": "integer", "minimum": 0 },
+            "failsClosedAsRequired": { "type": "boolean" }
+          }
+        },
+        "passingRuns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "passingRunCount": { "type": "integer", "minimum": 0 },
+        "allRunsPassAllGates": { "type": "boolean" }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

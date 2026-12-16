@@ -28,6 +28,8 @@ from .acms_v2_rig1 import run_acms_v2_rig1_suite
 from .acms_v2_rig2 import run_acms_v2_rig2_suite
 from .acms_v2_rig3 import run_acms_v2_rig3_suite
 from .acms_v2_rig4 import run_acms_v2_rig4_suite
+from .acms_v2_rig5 import run_acms_v2_rig5_suite
+from .acms_v2_feedstock_cells import run_acms_v2_cells_suite
 from .engineering import ANALYSIS_STATUS_ID
 
 ACMS_V2_HTML_REL = "docs/acms-v2-machines.html"
@@ -213,7 +215,7 @@ th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spa
 .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
 svg.viz { width: 100%; height: auto; background: #0c1116; border: 1px solid var(--border); border-radius: 8px; display: block; }
 .variant-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.var-btn {
+.var-btn, .fc-var-btn {
   background: var(--panel-alt);
   color: var(--ink);
   border: 1px solid var(--border);
@@ -223,7 +225,7 @@ svg.viz { width: 100%; height: auto; background: #0c1116; border: 1px solid var(
   font-family: var(--mono);
   cursor: pointer;
 }
-.var-btn[aria-pressed="true"] { background: var(--accent2); color: #0a0f14; border-color: var(--accent2); font-weight: 700; }
+.var-btn[aria-pressed="true"], .fc-var-btn[aria-pressed="true"] { background: var(--accent2); color: #0a0f14; border-color: var(--accent2); font-weight: 700; }
 .mt-10 { margin-top: 10px; }
 .mt-12 { margin-top: 12px; }
 .mt-16 { margin-top: 16px; }
@@ -831,6 +833,169 @@ _STUDIO_JS = r"""
       tr.appendChild(tdSt);
       r4Tbody.appendChild(tr);
     });
+
+    // Rig 5: 1:1 Closed-Loop Room & Coupled 3-Pier Unbonded PT Seismic Rocking Explorer (H=2.70 m, L_u=2.90 m)
+    var r5Drift = Number(document.getElementById("r5-drift-slider").value);
+    var r5F0 = Number(document.getElementById("r5-f0-slider").value);
+    document.getElementById("r5-drift-val").textContent = r5Drift.toFixed(2) + "%";
+    document.getElementById("r5-f0-val").textContent = r5F0.toFixed(2) + " f_pu";
+    var r5G = 9.80665;
+    var r5WallH = 2.70;
+    var r5Lu = 2.90;
+    var r5Beff = 0.35 * 0.65;
+    var r5ShoeLen = 0.25;
+    var r5FuseNm = 60000.0;
+    var r5Vdead = 0.25 * 2200.0 * r5G + 2000.0;
+    var r5Ngrav = 1.50 * 0.35 * r5WallH * 0.65 * 2200.0 * r5G + 0.5 * 4.50 * 1.50 * r5Vdead;
+    var r5Fp0 = r5F0 * 1860.0e6;
+    var r5Apt = 2.0 * 140.0e-6;
+    var r5ToeBlk = 0.85 * 20.0e6 * r5Beff;
+    var r5Theta = r5Drift / 100.0;
+    var r5C = 0.14, r5Fp = r5Fp0, r5Ntot = r5Ngrav + r5Fp0 * r5Apt, r5A = 0.12;
+    for (var it = 0; it < 16; it++) {
+      var r5Gap = Math.max(0.0, r5Theta * (0.75 - r5C));
+      r5Fp = r5Fp0 + 195.0e9 * (r5Gap / r5Lu);
+      r5Ntot = r5Ngrav + r5Fp * r5Apt;
+      r5A = Math.min(0.85 * 1.50, r5Ntot / r5ToeBlk);
+      r5C = r5A / 0.85;
+    }
+    var r5FpMpa = r5Fp / 1.0e6;
+    var r5N0 = r5Ngrav + r5Fp0 * r5Apt;
+    var r5A0 = Math.min(0.85 * 1.50, r5N0 / r5ToeBlk);
+    var r5Lambda = Math.max(1.0, r5N0 * (0.75 - 0.5 * r5A0)) / r5FuseNm;
+    var r5FuseMob = Math.min(1.0, r5Drift / 0.35) * r5FuseNm;
+    var r5Mtot = r5Ntot * (0.75 - 0.5 * r5A) + r5FuseMob;
+    var r5Vrock = r5Mtot / (0.70 * r5WallH);
+    var r5SlideSf = (0.55 * r5Ntot + 220000.0) / Math.max(1.0, r5Vrock);
+    var r5ToeMpa = (r5Ntot / (r5ShoeLen * r5Beff)) / 1.0e6;
+    var r5Vault = RIGS.rig5.benchMechanics.funicularVaultAndTies;
+    var r5Ok = r5FpMpa <= 1581.0 && r5Lambda >= 1.50 && r5ToeMpa <= 14.0 && r5C <= 0.25 * 1.50 && r5SlideSf >= 1.50;
+    document.getElementById("r5-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] 3x1.50 m Coupled Piers (H=2.70 m, L_u=2.90 m) @ " + r5Drift.toFixed(2) + "% Drift (f_p0=" +
+      r5F0.toFixed(2) + " f_pu): Peak PT=" + r5FpMpa.toFixed(1) + " MPa (<=1581) | Lambda_c=" +
+      r5Lambda.toFixed(2) + " (>=1.50) | Toe=" + r5ToeMpa.toFixed(2) + " MPa (<=14.0) | Slide/Rock SF=" +
+      r5SlideSf.toFixed(2) + " | Vault Tie SF=" + r5Vault.springingTieSF.toFixed(2) + " [" + (r5Ok ? "PASS SIM" : "FAIL") + "]";
+
+    var r5Svg = document.getElementById("rig5-room-svg");
+    clearNode(r5Svg);
+    r5Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r5Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 5 1:1 Closed-Loop Room Seismic & Vault Margins vs 1.0x Assumed Gate"));
+    var r5Bars = [
+      { lbl: "PT Elastic 1581 / MPa", ratio: 1581.0 / Math.max(1.0, r5FpMpa), txt: r5FpMpa.toFixed(1) + " MPa", y: 36 },
+      { lbl: "Self-Center Lambda/1.5", ratio: r5Lambda / 1.50, txt: "Lambda " + r5Lambda.toFixed(2), y: 72 },
+      { lbl: "Slide/Rock SF / 1.50", ratio: r5SlideSf / 1.50, txt: "SF " + r5SlideSf.toFixed(2), y: 108 },
+      { lbl: "Vault Tie SF / 2.00", ratio: r5Vault.springingTieSF / 2.00, txt: "SF " + r5Vault.springingTieSF.toFixed(2), y: 144 }
+    ];
+    var r5X0 = 220, r5Scale = 95;
+    r5Bars.forEach(function (b) {
+      var w = Math.min(340, Math.max(8, b.ratio * r5Scale));
+      r5Svg.appendChild(svgEl("text", { x: 14, y: b.y + 15, fill: "#cbd5e1", "font-size": 10, "font-family": "monospace" }, b.lbl));
+      r5Svg.appendChild(svgEl("rect", { x: r5X0, y: b.y, width: w.toFixed(1), height: 22, rx: 3, fill: b.ratio >= 1.0 ? "#22c55e" : "#ef4444" }));
+      r5Svg.appendChild(svgEl("text", { x: (r5X0 + w + 6).toFixed(1), y: b.y + 15, fill: "#ecf2f8", "font-size": 10, "font-family": "monospace" },
+        b.txt + " (" + b.ratio.toFixed(2) + "x gate)"));
+    });
+    r5Svg.appendChild(svgEl("line", { x1: (r5X0 + r5Scale).toFixed(1), y1: 30, x2: (r5X0 + r5Scale).toFixed(1), y2: 170, stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+    r5Svg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#86efac", "font-size": 9, "font-family": "monospace" },
+      "Vault Asym e=" + r5Vault.asymmetricLiveEccentricity_mm.toFixed(1) + " mm (<=41.7) | Seis Geom SF=" +
+      r5Vault.seismicGeometricStabilitySF.toFixed(2) + " | 0 Demolition | Dry Recovery >=98%"));
+
+    var r5Tbody = document.getElementById("r5-gates-tbody");
+    clearNode(r5Tbody);
+    RIGS.rig5.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      r5Tbody.appendChild(tr);
+    });
+  }
+
+  var activeCellsVar = "V2";
+  function renderCellsTab(vid) {
+    if (vid) { activeCellsVar = vid; }
+    Array.prototype.slice.call(document.querySelectorAll(".fc-var-btn")).forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-fc-variant") === activeCellsVar));
+    });
+    var fcMwp = Number(document.getElementById("fc-mwp-slider").value);
+    var fcCents = Number(document.getElementById("fc-cents-slider").value);
+    document.getElementById("fc-mwp-val").textContent = fcMwp.toFixed(1) + " MWp";
+    document.getElementById("fc-cents-val").textContent = fcCents.toFixed(1) + " c/kWh";
+    var hub = RIGS.cells.hubPhysics;
+    var roll = hub.variantRollups[activeCellsVar];
+    var v2Ref = hub.v2PrimaryReference;
+    var varCells = roll.cells;
+    var dailyMwh = fcMwp * 5.5;
+    var solarDays = roll.hubAndSiteSolarTotal_MWh / dailyMwh;
+    var cellDays = roll.bottleneckCellHours_h / 20.0;
+    var effDays = Math.max(solarDays, cellDays);
+    var bldgsYr = 365.0 / effDays;
+    var nonSolarUsd = roll.closedLoopFloorLow_USD - roll.hubAndSiteSolarTotal_MWh * 1000.0 * 0.01;
+    var closedUsd = roll.hubAndSiteSolarTotal_MWh * 1000.0 * (fcCents / 100.0) + nonSolarUsd;
+    var sqft = roll.grossArea_m2 * 10.7639104;
+    document.getElementById("fc-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] " + activeCellsVar + " (" + roll.grossArea_m2.toFixed(0) + " m^2) @ " +
+      fcMwp.toFixed(1) + " MWp (" + dailyMwh.toFixed(1) + " MWh/d) & " + fcCents.toFixed(1) + " c/kWh: " +
+      bldgsYr.toFixed(1) + " bldgs/yr (" + effDays.toFixed(2) + " d/bldg, bottleneck " + roll.bottleneckCellId +
+      " " + roll.bottleneckCellHours_h.toFixed(1) + " h) | " + roll.iso20ftPods20tGate +
+      " ISO Pods (" + roll.truckReductionFactor.toFixed(2) + "x cut) | Closed Floor $" + closedUsd.toFixed(0) +
+      " ($" + (closedUsd / sqft).toFixed(2) + "/sq ft) [ENERGY CONSERVED]";
+
+    var fcSvg = document.getElementById("cells-hub-svg");
+    clearNode(fcSvg);
+    fcSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    fcSvg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Stage 1-3 Five ISO 40-ft Solar Cells: Cycle Hours & Energy for " + activeCellsVar + " (" + roll.reconciledTotal_MWh.toFixed(2) + " MWh total)"));
+    var fcX0 = 215, fcWmax = 300;
+    var maxH = Math.max(10.0, roll.bottleneckCellHours_h);
+    varCells.forEach(function (c, idx) {
+      var y = 32 + idx * 28;
+      var ch = c.cycleHoursPerBuilding_h;
+      var ce = c.energyPerBuilding_MWh;
+      var w = Math.max(8, fcWmax * (ch / maxH));
+      var col = c.cellId === roll.bottleneckCellId ? "#f59e0b" : "#38bdf8";
+      fcSvg.appendChild(svgEl("text", { x: 14, y: y + 14, fill: "#cbd5e1", "font-size": 10, "font-family": "monospace" },
+        c.cellId + " (" + c.installedPower_MW.toFixed(2) + " MW, " + c.processTemp_C.toFixed(0) + "C)"));
+      fcSvg.appendChild(svgEl("rect", { x: fcX0, y: y, width: w.toFixed(1), height: 18, rx: 3, fill: col }));
+      fcSvg.appendChild(svgEl("text", { x: (fcX0 + w + 6).toFixed(1), y: y + 13, fill: "#ecf2f8", "font-size": 9, "font-family": "monospace" },
+        ch.toFixed(1) + " h | " + ce.toFixed(2) + " MWh"));
+    });
+    fcSvg.appendChild(svgEl("text", { x: 14, y: 182, fill: "#86efac", "font-size": 9, "font-family": "monospace" },
+      "Honest Boundary: 35 kg V2 OEM ICs/Compressors ($1,050) separated | C2 1450 MPa Fallback: +$" +
+      (hub.v2Pt1450MPaChemistryFallback.closedLoopFloorLow_USD - v2Ref.closedLoopCostFloorBridge.closedLoopFloorLow_USD).toFixed(0)));
+
+    var fcHead = document.getElementById("fc-cells-heading");
+    if (fcHead) {
+      fcHead.textContent = activeCellsVar + " (" + roll.grossArea_m2.toFixed(0) + " m^2) Five-Cell Process Summary (12.19x12.20x3.20 m Yard)";
+    }
+    var fcCellsTbody = document.getElementById("fc-cells-tbody");
+    clearNode(fcCellsTbody);
+    varCells.forEach(function (c) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, c.cellId));
+      tr.appendChild(el("td", null, c.name));
+      tr.appendChild(el("td", { class: "num" }, c.installedPower_MW.toFixed(2) + " MW"));
+      tr.appendChild(el("td", { class: "num" }, c.outputMass_t.toFixed(2) + " t"));
+      tr.appendChild(el("td", { class: "num" }, c.energyPerBuilding_MWh.toFixed(2) + " MWh"));
+      tr.appendChild(el("td", { class: "num" }, c.cycleHoursPerBuilding_h.toFixed(1) + " h"));
+      fcCellsTbody.appendChild(tr);
+    });
+
+    var fcGatesTbody = document.getElementById("fc-gates-tbody");
+    clearNode(fcGatesTbody);
+    RIGS.cells.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      fcGatesTbody.appendChild(tr);
+    });
   }
 
   document.getElementById("truss-span-slider").addEventListener("input", renderMachinesTab);
@@ -848,8 +1013,15 @@ _STUDIO_JS = r"""
   document.getElementById("r4-mass-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r4-slope-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r4-height-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r5-drift-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r5-f0-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("fc-mwp-slider").addEventListener("input", function () { renderCellsTab(); });
+  document.getElementById("fc-cents-slider").addEventListener("input", function () { renderCellsTab(); });
   Array.prototype.slice.call(document.querySelectorAll(".var-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { renderCompilerTab(btn.getAttribute("data-variant")); });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".fc-var-btn")).forEach(function (btn) {
+    btn.addEventListener("click", function () { renderCellsTab(btn.getAttribute("data-fc-variant")); });
   });
 
   renderMachinesTab();
@@ -857,16 +1029,19 @@ _STUDIO_JS = r"""
   renderEnergyTab();
   renderVerificationTab();
   renderRigsTab();
+  renderCellsTab(activeCellsVar);
 })();
 """.strip()
 
 
 def _build_rigs_studio_payload() -> dict[str, Any]:
-    """Assemble compact deterministic Rig 1, 2B, 3 & 4 data for Tab 5 without altering acms-v2-suite/1."""
+    """Assemble compact deterministic Rigs 1-5 & Stage 1-3 Cells data without altering acms-v2-suite/1."""
     r1 = run_acms_v2_rig1_suite()
     r2 = run_acms_v2_rig2_suite()
     r3 = run_acms_v2_rig3_suite()
     r4 = run_acms_v2_rig4_suite()
+    r5 = run_acms_v2_rig5_suite()
+    fc = run_acms_v2_cells_suite()
     return {
         "physicalValidationPerformed": False,
         "rig1": {
@@ -901,6 +1076,22 @@ def _build_rigs_studio_payload() -> dict[str, Any]:
             "missionSummary": r4["recordAnalysis"]["missionSummary"],
             "dataProvenance": r4["recordAnalysis"]["dataProvenance"],
             "totalAuditedRecords": r4["testMatrix"]["totalAuditedRecords"],
+        },
+        "rig5": {
+            "schema": r5["schema"],
+            "benchMechanics": r5["benchMechanics"],
+            "acceptanceGates": r5["acceptanceGates"],
+            "closedLoopSummary": r5["recordAnalysis"]["closedLoopSummary"],
+            "dataProvenance": r5["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": r5["testMatrix"]["totalAuditedRecords"],
+        },
+        "cells": {
+            "schema": fc["schema"],
+            "hubPhysics": fc["hubPhysics"],
+            "acceptanceGates": fc["acceptanceGates"],
+            "cellAuditSummary": fc["recordAnalysis"]["cellAuditSummary"],
+            "dataProvenance": fc["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": fc["testMatrix"]["totalAuditedRecords"],
         },
     }
 
@@ -975,7 +1166,8 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
     <button type="button" id="btn-tab-machines" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-machines" tabindex="-1" data-tab="tab-machines">2. 4 Super-Machines &amp; Truss vs CDPR</button>
     <button type="button" id="btn-tab-energy" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-energy" tabindex="-1" data-tab="tab-energy">3. Energy &amp; Active-MEP Teardown</button>
     <button type="button" id="btn-tab-verify" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-verify" tabindex="-1" data-tab="tab-verify">4. 11 Contradictions, Dynamics &amp; 5 Proof Rigs</button>
-    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rigs 1-4</button>
+    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rigs 1-5</button>
+    <button type="button" id="btn-tab-cells" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cells" tabindex="-1" data-tab="tab-cells">6. Stage 1-3 Solar Feedstock Cells</button>
   </div>
 
   <section id="tab-compiler" class="panel tab-panel" role="tabpanel" aria-labelledby="btn-tab-compiler">
@@ -1083,7 +1275,7 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
   </section>
 
   <section id="tab-rigs" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-rigs">
-    <h2>Physical Proof Benches: Rigs 1-4 (MANIFOLD-6S, Split-Wedge Die, M-SET Truss &amp; M-SERVE Spine Bay)</h2>
+    <h2>Physical Proof Benches: Rigs 1-5 (MANIFOLD-6S, Split-Wedge Die, M-SET Truss, M-SERVE Spine &amp; 1:1 Closed-Loop Room)</h2>
     <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical pressing, stacking, swapping, or endurance cycles have been run.</p>
     <div class="grid-2">
       <div class="card">
@@ -1158,6 +1350,61 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
           <tbody id="r4-gates-tbody"></tbody>
         </table>
       </div>
+    </div>
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <h3>Rig 5: 1:1 Closed-Loop Room, 3-Pier Unbonded PT Rocking &amp; Vault Explorer</h3>
+        <div class="controls">
+          <label>Cyclic Drift: <input id="r5-drift-slider" type="range" min="0.25" max="2.50" step="0.25" value="2.50"> <span id="r5-drift-val">2.50%</span></label>
+          <label>Initial PT Ratio: <input id="r5-f0-slider" type="range" min="0.22" max="0.46" step="0.02" value="0.28"> <span id="r5-f0-val">0.28 f_pu</span></label>
+        </div>
+        <p id="r5-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig5-room-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 5 coupled 3-pier unbonded PT seismic and funicular vault margins"></svg>
+      </div>
+      <div class="card">
+        <h3>Rig 5 Assumed Acceptance Gates (G-R5-01..06 | 6000x4500x3800 mm Room)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+          <tbody id="r5-gates-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-cells" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-cells">
+    <h2>Stage 1-3 Containerized Solar Feedstock-to-Part Micro-Factory Cells (5x ISO 40-ft Hub + Stage 2/3 Pods)</h2>
+    <p class="sub">First-principles SI mass, thermodynamic energy conservation (0.001 MWh closure vs ACMS-V2 physics), dedicated solar hub Takt sizing, and honest compact OEM sub-component boundary (~35 kg/mansion). Zero mortgage/CapEx fluff; simulation-only R0 concept.</p>
+    <div class="variant-bar" role="group" aria-label="Select Feedstock Hub Variant">
+      <button type="button" class="fc-var-btn" data-fc-variant="V0" aria-pressed="false">V0 House (125 m^2)</button>
+      <button type="button" class="fc-var-btn" data-fc-variant="V1" aria-pressed="false">V1 House (150 m^2)</button>
+      <button type="button" class="fc-var-btn" data-fc-variant="V2" aria-pressed="true">V2 Mansion (600 m^2)</button>
+      <button type="button" class="fc-var-btn" data-fc-variant="V3" aria-pressed="false">V3 Bunker (600 m^2)</button>
+      <button type="button" class="fc-var-btn" data-fc-variant="V4" aria-pressed="false">V4 6-Storey Apt (2,400 m^2)</button>
+    </div>
+    <div class="controls">
+      <label>Dedicated Solar PV Array: <input id="fc-mwp-slider" type="range" min="2.0" max="10.0" step="0.5" value="5.0"> <span id="fc-mwp-val">5.0 MWp</span></label>
+      <label>Dedicated Solar Price: <input id="fc-cents-slider" type="range" min="1.0" max="4.0" step="0.5" value="1.0"> <span id="fc-cents-val">1.0 c/kWh</span></label>
+    </div>
+    <p id="fc-readout" class="sub" aria-live="polite"></p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Five ISO 40-ft Solar Cells: Cycle Hours &amp; Energy Balance</h3>
+        <svg id="cells-hub-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Stage 1-3 five ISO 40-ft solar feedstock cells cycle hours and energy"></svg>
+      </div>
+      <div class="card">
+        <h3 id="fc-cells-heading">V2 Mansion (600 m^2) Five-Cell Process Summary (12.19x12.20x3.20 m Yard)</h3>
+        <table>
+          <thead><tr><th scope="col">Cell</th><th scope="col">Process Scope</th><th scope="col" class="num">Power</th><th scope="col" class="num">Mass</th><th scope="col" class="num">Energy</th><th scope="col" class="num">Hours</th></tr></thead>
+          <tbody id="fc-cells-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <h3>Stage 1-3 Feedstock Cells Assumed Acceptance Gates (G-FC-01..06)</h3>
+      <table>
+        <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+        <tbody id="fc-gates-tbody"></tbody>
+      </table>
     </div>
   </section>
   </main>

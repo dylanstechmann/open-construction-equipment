@@ -1,0 +1,1 @@
+phase,run_id,cell_id,replicate,solar_bus_kw,process_temp_C,specific_energy_GJ_t,scrap_moisture_pct,baghouse_dp_kPa,oes_carbon_pct,strand_proof_MPa,extruder_pressure_MPa,r290_charge_g,lel_gas_pct,product_tol_mm,throughput_kg_h,burn_in_pass,safe_hold_triggered

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-R5-01 Rig 5 1:1 Room Plan &amp; Funicular Vault Cross-Section">
+  <title>DWG-R5-01 Rig 5 1:1 Room Plan &amp; Funicular Vault Cross-Section</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-R5-01 Rig 5 1:1 Room Plan &amp; Funicular Vault Cross-Section | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Rig 5 1:1 Closed-Loop Proof Room: 6.00 x 4.50 x 3.80 m (3.80 m Room, 2.70 m Wall / 3.35 m Crown + 1.50 m SPINE-2700)</text>
+    <text x="14" y="64">4.50 m Vault (f=0.65 m, t=0.25 m): Asym e=22.7 mm &lt;= t/6 (41.7 mm), ULS SF 51.6, Tie SF 2.07</text>
+    <rect x="24" y="88" width="410" height="284" fill="#ffffff" stroke="#334155"/>
+    <text x="229" y="108" text-anchor="middle" font-weight="bold">CROSS-SECTION: VAULT + 3-PIER 2.70 m WALLS + SPINE</text>
+    <rect x="44" y="336" width="370" height="22" fill="#64748b"/>
+    <rect x="56" y="200" width="24" height="136" fill="#d97706" stroke="#78350f"/>
+    <rect x="296" y="200" width="24" height="136" fill="#d97706" stroke="#78350f"/>
+    <path d="M 56 200 Q 188 124 320 200 L 320 218 Q 188 144 56 218 Z" fill="#b45309" stroke="#78350f"/>
+    <line x1="68" y1="209" x2="308" y2="209" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3"/>
+    <text x="188" y="226" text-anchor="middle" fill="#b91c1c" font-size="10">Recycled EAF Springing Tie-Rods</text>
+    <rect x="320" y="200" width="84" height="136" fill="#e0f2fe" stroke="#0369a1"/>
+    <rect x="328" y="244" width="28" height="92" fill="#0284c7"/>
+    <text x="362" y="220" text-anchor="middle" fill="#0369a1" font-size="9">SPINE 1.50m</text>
+    <text x="188" y="284" text-anchor="middle" font-size="10">3.80 m Clear Room (2.70 m Springing / 3.35 m Crown)</text>
+    <rect x="450" y="88" width="386" height="284" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="643" y="108" text-anchor="middle" font-weight="bold">ANALYTICAL SCREENING METRICS (UNREVIEWED)</text>
+    <text x="466" y="136">Coupled Piers: 3 x 1.50 m (d_p=0.75 m, H=2.70 m)</text>
+    <text x="466" y="158">Unbonded PT: L_u=2.90 m (0.28 f_pu = 520.8 MPa)</text>
+    <text x="466" y="180">Peak 2.5% MCE PT: 1538.4 &lt;= 1581 MPa (Elastic)</text>
+    <text x="466" y="202">Toe Shoe Bearing (0.25 m net): 8.36 &lt;= 14.0 MPa</text>
+    <text x="466" y="224">Self-Centering Lambda_c: 2.305 &gt;= 1.50</text>
+    <text x="466" y="246">Sliding/Rocking SF: 2.349 &gt;= 1.50</text>
+    <text x="466" y="268">Vault Seis 0.40g/0.20g e: 66.0 mm (&lt;= 87.5 mm)</text>
+    <text x="466" y="290">Vault Seis Geom SF: 1.893 &gt;= 1.50 | Tie SF: 2.074</text>
+    <text x="466" y="324" fill="#15803d" font-weight="bold">Dry Disassembly Recovery: &gt;= 98% Intact Blocks</text>
+    <text x="466" y="346" fill="#0369a1">Dry-Gasket Glazing Head #5 + Gable Seals: &lt;= 0.60 ACH50</text>
+  </g>
+</svg>

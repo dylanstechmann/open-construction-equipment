@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-FC-01 Stage 1-3 Five-Cell Solar Micro-Factory Hub Layout">
+  <title>DWG-FC-01 Stage 1-3 Five-Cell Solar Micro-Factory Hub Layout</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-FC-01 Stage 1-3 Five-Cell Solar Micro-Factory Hub Layout | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Stage 1-3 Regional Solar Micro-Factory Hub: 5x ISO 40-ft Bays (12.19 x 12.20 x 3.20 m Yard) + 5.0 MWp PV</text>
+    <text x="14" y="64">Installed Load 4.40 MW | 27.5 MWh/d -&gt; 70.3 V2 Mansions/yr (5.19 d/mansion) | 5 Pods vs 43 DD03 Trucks</text>
+    <rect x="24" y="88" width="520" height="284" fill="#ffffff" stroke="#334155"/>
+    <text x="284" y="108" text-anchor="middle" font-weight="bold">5x ISO 40-ft PROCESS BAYS (9.27 m CELL + 2.52 m POD DOCK)</text>
+    <rect x="40" y="120" width="324" height="38" rx="4" fill="#fed7aa" stroke="#1e293b"/>
+    <text x="50" y="136" font-weight="bold" font-size="10">C1 (1.50 MW | 780 C)</text>
+    <text x="50" y="151" font-size="9.5">63.00 t | 40.28 MWh | 26.9 h/V2</text>
+    <rect x="40" y="168" width="324" height="38" rx="4" fill="#fecaca" stroke="#1e293b"/>
+    <text x="50" y="184" font-weight="bold" font-size="10">C2 (0.85 MW | 1580 C)</text>
+    <text x="50" y="199" font-size="9.5">4.68 t | 18.50 MWh | 21.8 h/V2</text>
+    <rect x="40" y="216" width="324" height="38" rx="4" fill="#bae6fd" stroke="#1e293b"/>
+    <text x="50" y="232" font-weight="bold" font-size="10">C3 (1.00 MW | 1350 C)</text>
+    <text x="50" y="247" font-size="9.5">7.70 t | 24.75 MWh | 30.6 h/V2</text>
+    <rect x="40" y="264" width="324" height="38" rx="4" fill="#bbf7d0" stroke="#1e293b"/>
+    <text x="50" y="280" font-weight="bold" font-size="10">C4 (0.70 MW | 230 C)</text>
+    <text x="50" y="295" font-size="9.5">2.20 t | 18.61 MWh | 26.8 h/V2</text>
+    <rect x="40" y="312" width="324" height="38" rx="4" fill="#e9d5ff" stroke="#1e293b"/>
+    <text x="50" y="328" font-weight="bold" font-size="10">C5 (0.35 MW | 120 C)</text>
+    <text x="50" y="343" font-size="9.5">0.72 t | 8.38 MWh | 23.9 h/V2</text>
+    <rect x="382" y="120" width="144" height="108" rx="4" fill="#cbd5e1" stroke="#334155"/>
+    <text x="454" y="164" text-anchor="middle" font-weight="bold" font-size="10">STAGE 2 PODS</text>
+    <text x="454" y="182" text-anchor="middle" font-size="9.5">LC3 / Dense Precursor</text>
+    <rect x="382" y="242" width="144" height="108" rx="4" fill="#cbd5e1" stroke="#334155"/>
+    <text x="454" y="286" text-anchor="middle" font-weight="bold" font-size="10">STAGE 3 HAUL</text>
+    <text x="454" y="304" text-anchor="middle" font-size="9.5">5x 20t Electric Pods</text>
+    <rect x="560" y="88" width="276" height="284" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="698" y="108" text-anchor="middle" font-weight="bold">HONEST ENGINEERING BOUNDARIES</text>
+    <text x="574" y="138" font-size="10">In-situ site earth: 84.3%</text>
+    <text x="574" y="160" font-size="10">Inbound hub mass: 78.3 t (~123 m^3)</text>
+    <text x="574" y="182" font-size="10">Truck reduction: 8.60x</text>
+    <text x="574" y="204" font-size="10">V2 bottleneck cell: C3 (30.6 h)</text>
+    <text x="574" y="226" font-size="10">Buffer: 20 MWh Sand/LFP</text>
+    <text x="574" y="256" fill="#b91c1c" font-size="10">Purchased OEM ICs/Comp: 35 kg</text>
+    <text x="574" y="274" fill="#b91c1c" font-size="9.5">(SiC dies, compressors, BLDC, LEDs)</text>
+    <text x="574" y="304" fill="#0369a1" font-size="10">C2 1450 MPa Chemistry Fallback:</text>
+    <text x="574" y="322" fill="#0369a1" font-size="9.5">+1.27 t / +4.95 MWh</text>
+    <text x="574" y="352" fill="#15803d" font-weight="bold" font-size="10">V0-V4 Energy Closure: EXACT</text>
+  </g>
+</svg>

@@ -317,6 +317,67 @@
       "title": "ACMS-RAIL-ARM-01 Tier A ACMS concept OpenSCAD envelope",
       "units": "mm"
     },
+    "acms_v2_feedstock_cells_concept": {
+      "asset_id": "acms_v2_feedstock_cells_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 3200.0,
+        "length_mm": 12190.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 12200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-FEEDSTOCK-CELLS only (external OpenSCAD binary not invoked); full-scale 12190x12200x3200 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "cell_body_w_mm": 2120.0,
+        "cell_count": 5.0,
+        "cell_height_mm": 2750.0,
+        "cell_pitch_y_mm": 2440.0,
+        "gantry_rail_h_mm": 170.0,
+        "overall_height_mm": 3200.0,
+        "overall_length_mm": 12190.0,
+        "overall_width_mm": 12200.0,
+        "pod_zone_len_mm": 2800.0,
+        "slab_thick_mm": 150.0,
+        "visual_detail": 20.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-feedstock-cells/cad/acms_v2_feedstock_cells_concept.scad",
+        "hardware/acms-v2-feedstock-cells/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-feedstock-cells/cad/acms_v2_feedstock_cells_concept.scad": "acb88455917ce760c0b23b5bd244ad1f7face94d046db9b14e1434c95a1aea82",
+        "hardware/acms-v2-feedstock-cells/cad/parameters.scad": "2ce576beb33db8e7809506845b251092756ff339a16e407115be415a38ec19ce"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-FEEDSTOCK-CELLS ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "acms_v2_m_earth_concept": {
       "asset_id": "acms_v2_m_earth_concept",
       "blocked_by_gates": [
@@ -871,6 +932,71 @@
         "spdx_cern_ohl_s_2_0": true
       },
       "title": "ACMS-V2-RIG4-MSERVE-SPINE ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_rig5_room_concept": {
+      "asset_id": "acms_v2_rig5_room_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 3800.0,
+        "length_mm": 6000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 4500.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-RIG5-CLOSED-LOOP-ROOM only (external OpenSCAD binary not invoked); full-scale 6000x4500x3800 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "fuse_gap_mm": 16.0,
+        "glazing_h_mm": 2100.0,
+        "glazing_w_mm": 1200.0,
+        "overall_height_mm": 3800.0,
+        "overall_length_mm": 6000.0,
+        "overall_width_mm": 4500.0,
+        "pier_count": 3.0,
+        "slab_thick_mm": 200.0,
+        "spine_aisle_mm": 1500.0,
+        "vault_rise_mm": 650.0,
+        "vault_span_mm": 4500.0,
+        "vault_thick_mm": 250.0,
+        "visual_detail": 20.0,
+        "wall_height_mm": 2700.0,
+        "wall_thick_mm": 350.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-rig5-closed-loop-room/cad/acms_v2_rig5_room_concept.scad",
+        "hardware/acms-v2-rig5-closed-loop-room/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-rig5-closed-loop-room/cad/acms_v2_rig5_room_concept.scad": "03f1a26003166dffc2fb6ec471b5b15403e5fef93af098cf0888a9aff82ed697",
+        "hardware/acms-v2-rig5-closed-loop-room/cad/parameters.scad": "41b303b525dce0ffce8885076dd977da08ecc86aa6651b540e9deafa44c4f4e0"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-RIG5-CLOSED-LOOP-ROOM ACMS-V2 Machine-First concept OpenSCAD envelope",
       "units": "mm"
     },
     "acms_v2_spine_2700_concept": {
@@ -1659,6 +1785,16 @@
       "sha256": "b077c50fdd0589f723d235719a21bff27048f9211d178695e5e0a79e71e96062",
       "size_bytes": 2576
     },
+    "hardware/acms-v2-feedstock-cells/cad/acms_v2_feedstock_cells_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "acb88455917ce760c0b23b5bd244ad1f7face94d046db9b14e1434c95a1aea82",
+      "size_bytes": 3711
+    },
+    "hardware/acms-v2-feedstock-cells/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "2ce576beb33db8e7809506845b251092756ff339a16e407115be415a38ec19ce",
+      "size_bytes": 1845
+    },
     "hardware/acms-v2-m-earth/cad/acms_v2_m_earth_concept.scad": {
       "license": "CERN-OHL-S-2.0",
       "sha256": "498eff0a0a2ee082325594c509fcd79b07e1232003f791ebd4a5d0f5348f58e8",
@@ -1748,6 +1884,16 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "f925a1b2dc2d4587d17924df091db899255ce4e412c6b7b1371aa3993b096274",
       "size_bytes": 1888
+    },
+    "hardware/acms-v2-rig5-closed-loop-room/cad/acms_v2_rig5_room_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "03f1a26003166dffc2fb6ec471b5b15403e5fef93af098cf0888a9aff82ed697",
+      "size_bytes": 10773
+    },
+    "hardware/acms-v2-rig5-closed-loop-room/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "41b303b525dce0ffce8885076dd977da08ecc86aa6651b540e9deafa44c4f4e0",
+      "size_bytes": 2075
     },
     "hardware/acms-v2-spine-2700/cad/acms_v2_spine_2700_concept.scad": {
       "license": "CERN-OHL-S-2.0",

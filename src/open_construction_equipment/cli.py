@@ -1130,8 +1130,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="optional Rig 4 run-record CSV to analyze with --rig4 (default: bundled synthetic self-test records)",
     )
     acms_v2.add_argument(
+        "--rig5", action="store_true",
+        help="run Rig 5 1:1 closed-loop room, coupled 3-pier unbonded PT seismic rocking, funicular vault, live repair & disassembly suite",
+    )
+    acms_v2.add_argument(
+        "--rig5-data", type=Path, default=None,
+        help="optional Rig 5 run-record CSV to analyze with --rig5 (default: bundled synthetic self-test records)",
+    )
+    acms_v2.add_argument(
+        "--cells", action="store_true",
+        help="run Stage 1-3 containerized solar feedstock-to-part cells physics, energy conservation, logistics & audit suite",
+    )
+    acms_v2.add_argument(
+        "--cells-data", type=Path, default=None,
+        help="optional Stage 1-3 feedstock-cells run-record CSV to analyze with --cells (default: bundled synthetic self-test records)",
+    )
+    acms_v2.add_argument(
         "--drawings-out", type=Path, default=None,
-        help="optional directory to write the deterministic Rig 1, 2B, 3, or 4 concept SVG drawings with --rig1..--rig4",
+        help="optional directory to write the deterministic Rig 1-5 or Cells concept SVG drawings with --rig1..--rig5 or --cells",
     )
     acms_v2.add_argument(
         "--studio", action="store_true",
@@ -2686,6 +2702,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .acms_v2_rig3_drawings import render_rig3_drawings
             from .acms_v2_rig4 import acms_v2_rig4_json, parse_rig4_csv, run_acms_v2_rig4_suite
             from .acms_v2_rig4_drawings import render_rig4_drawings
+            from .acms_v2_rig5 import acms_v2_rig5_json, parse_rig5_csv, run_acms_v2_rig5_suite
+            from .acms_v2_rig5_drawings import render_rig5_drawings
+            from .acms_v2_feedstock_cells import acms_v2_cells_json, parse_cells_csv, run_acms_v2_cells_suite
+            from .acms_v2_feedstock_drawings import render_cells_drawings
             from .acms_v2_studio import (
                 ACMS_V2_HTML_REL,
                 build_acms_v2_suite_bundle,
@@ -2705,6 +2725,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.rig2,
                     args.rig3,
                     args.rig4,
+                    args.rig5,
+                    args.cells,
                     args.studio,
                     args.check,
                 )
@@ -2718,8 +2740,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise ConfigError("--rig3-data requires --rig3")
             if args.rig4_data is not None and not args.rig4:
                 raise ConfigError("--rig4-data requires --rig4")
-            if args.drawings_out is not None and not (args.rig1 or args.rig2 or args.rig3 or args.rig4):
-                raise ConfigError("--drawings-out requires --rig1, --rig2, --rig3, or --rig4")
+            if args.rig5_data is not None and not args.rig5:
+                raise ConfigError("--rig5-data requires --rig5")
+            if args.cells_data is not None and not args.cells:
+                raise ConfigError("--cells-data requires --cells")
+            if args.drawings_out is not None and not (args.rig1 or args.rig2 or args.rig3 or args.rig4 or args.rig5 or args.cells):
+                raise ConfigError("--drawings-out requires --rig1, --rig2, --rig3, --rig4, --rig5, or --cells")
             if args.mjcf_out is not None and args.compile is None:
                 raise ConfigError("--mjcf-out requires --compile <V0..V4>")
             if args.check and args.out is not None:
@@ -2742,10 +2768,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     or args.rig2
                     or args.rig3
                     or args.rig4
+                    or args.rig5
+                    or args.cells
                     or args.output_dir is not None
                 ):
                     raise ConfigError(
-                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4, or --output-dir"
+                        "--studio/--check cannot be combined with --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4, --rig5, --cells, or --output-dir"
                     )
                 if args.root is not None:
                     raw_root = args.root if args.root.is_absolute() else Path.cwd() / args.root
@@ -2785,7 +2813,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print("CONCEPT ONLY (AGENT_AUTHORED_UNREVIEWED / NOT_ASSESSED) - zero physical validation.")
                 return 0
             if mode_count > 1:
-                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4")
+                raise ConfigError("specify at most one mode among --physics, --compile, --simulate, --all, --rig1, --rig2, --rig3, --rig4, --rig5, --cells")
 
             def _read_confined_rig_csv(raw_arg: Path, flag_name: str) -> str:
                 data_path = raw_arg if raw_arg.is_absolute() else Path.cwd() / raw_arg
@@ -2868,6 +2896,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                     drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
                     check_anchored_parent_symlinks(drawings_dir)
                     for name, svg in render_rig4_drawings().items():
+                        _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
+            elif args.rig5:
+                records = (
+                    parse_rig5_csv(_read_confined_rig_csv(args.rig5_data, "--rig5-data"))
+                    if args.rig5_data is not None
+                    else None
+                )
+                doc = run_acms_v2_rig5_suite(records)
+                payload = acms_v2_rig5_json(doc)
+                if args.drawings_out is not None:
+                    drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
+                    check_anchored_parent_symlinks(drawings_dir)
+                    for name, svg in render_rig5_drawings().items():
+                        _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
+            elif args.cells:
+                records = (
+                    parse_cells_csv(_read_confined_rig_csv(args.cells_data, "--cells-data"))
+                    if args.cells_data is not None
+                    else None
+                )
+                doc = run_acms_v2_cells_suite(records)
+                payload = acms_v2_cells_json(doc)
+                if args.drawings_out is not None:
+                    drawings_dir = args.drawings_out if args.drawings_out.is_absolute() else Path.cwd() / args.drawings_out
+                    check_anchored_parent_symlinks(drawings_dir)
+                    for name, svg in render_cells_drawings().items():
                         _atomic_write_text(drawings_dir / name, svg, encoding="ascii")
             else:
                 doc = build_acms_v2_suite_bundle()

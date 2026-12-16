@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-FC-02 Five-Cell Cycle Hours &amp; Exact Energy Conservation Ledger">
+  <title>DWG-FC-02 Five-Cell Cycle Hours &amp; Exact Energy Conservation Ledger</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-FC-02 Five-Cell Cycle Hours &amp; Exact Energy Conservation Ledger | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">V2 600 m^2 Mansion Energy Balance: Hub 110.52 + Site 32.19 + OEM ICs 6.86 = 149.57 MWh (Err 0.0010)</text>
+    <rect x="24" y="72" width="812" height="300" fill="#0f172a" stroke="#334155"/>
+    <text x="430" y="96" text-anchor="middle" fill="#f8fafc" font-weight="bold">5-CELL CYCLE HOURS &amp; ENERGY PER V2 MANSION (600 m^2)</text>
+    <text x="40" y="134" fill="#cbd5e1" font-size="10">C1 (1.50 MW, 63.0 t)</text>
+    <rect x="240" y="116" width="305.8" height="26" rx="3" fill="#38bdf8"/>
+    <text x="555.8" y="134" fill="#f8fafc" font-size="10">26.9 h | 40.28 MWh</text>
+    <text x="40" y="178" fill="#cbd5e1" font-size="10">C2 (0.85 MW, 4.7 t)</text>
+    <rect x="240" y="160" width="247.8" height="26" rx="3" fill="#38bdf8"/>
+    <text x="497.8" y="178" fill="#f8fafc" font-size="10">21.8 h | 18.50 MWh</text>
+    <text x="40" y="222" fill="#cbd5e1" font-size="10">C3 (1.00 MW, 7.7 t)</text>
+    <rect x="240" y="204" width="348.0" height="26" rx="3" fill="#f59e0b"/>
+    <text x="598.0" y="222" fill="#f8fafc" font-size="10">30.6 h | 24.75 MWh</text>
+    <text x="40" y="266" fill="#cbd5e1" font-size="10">C4 (0.70 MW, 2.2 t)</text>
+    <rect x="240" y="248" width="305.1" height="26" rx="3" fill="#38bdf8"/>
+    <text x="555.1" y="266" fill="#f8fafc" font-size="10">26.8 h | 18.61 MWh</text>
+    <text x="40" y="310" fill="#cbd5e1" font-size="10">C5 (0.35 MW, 0.7 t)</text>
+    <rect x="240" y="292" width="272.8" height="26" rx="3" fill="#38bdf8"/>
+    <text x="522.8" y="310" fill="#f8fafc" font-size="10">23.9 h | 8.38 MWh</text>
+    <text x="40" y="354" fill="#86efac" font-size="10">On-Site M-PRESS + Fleet: 32.19 MWh | Compact Purchased ICs/Comp: 6.86 MWh | Reconciled Total: 149.57 MWh</text>
+  </g>
+</svg>

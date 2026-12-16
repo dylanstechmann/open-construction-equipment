@@ -996,7 +996,7 @@ class BunkerTests(unittest.TestCase):
         self.assertEqual(svg, schedule_svg(plan_bunker(self.model, self.registers_with_work(work), self.site)))
 
     def test_static_openscad_scan_covers_all_tracked_sources(self):
-        self.assertIn("38 sources passed static delimiter checks", static_openscad_check())
+        self.assertIn("42 sources passed static delimiter checks", static_openscad_check())
 
     def run_cli(self, *args):
         env = os.environ.copy()

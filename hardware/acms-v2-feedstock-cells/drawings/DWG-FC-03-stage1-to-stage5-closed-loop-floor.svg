@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-FC-03 Stage 1-5 Closed-Loop Energy, Pod Logistics &amp; Cost Floor">
+  <title>DWG-FC-03 Stage 1-5 Closed-Loop Energy, Pod Logistics &amp; Cost Floor</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-FC-03 Stage 1-5 Closed-Loop Energy, Pod Logistics &amp; Cost Floor | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Closed-Loop Energy + Bulk Mineral + Compact IC Floor (1-2 c/kWh Dedicated Solar | Zero Mortgage/CapEx Fluff)</text>
+    <text x="14" y="64">V1 150 m^2 House: $1150-$1563 (243/yr) | V2 600 m^2 Mansion: $3040-$4467 ($0.47-$0.69/sq ft)</text>
+    <rect x="24" y="84" width="812" height="292" fill="#ffffff" stroke="#334155"/>
+    <text x="430" y="106" text-anchor="middle" font-weight="bold">V0-V4 CLOSED-LOOP SOLAR HUB ROLLUP (5.0 MWp HUB)</text>
+    <text x="44" y="132" font-weight="bold" font-size="10">Variant | Area    | Total MWh | Days/Bldg | Bldgs/Yr | Bottleneck | ISO Pods | Closed Floor (1-2c/kWh)</text>
+    <line x1="38" y1="140" x2="822" y2="140" stroke="#94a3b8"/>
+    <text x="44" y="164" font-size="10">V0      |  125 m2 |     37.44 |      1.24 |    293.9 | C5         |        2 | $976 - $1318</text>
+    <text x="44" y="194" font-size="10">V1      |  150 m2 |     45.14 |      1.50 |    242.6 | C5         |        2 | $1150 - $1563</text>
+    <text x="44" y="224" font-size="10">V2      |  600 m2 |    149.57 |      5.19 |     70.3 | C3         |        5 | $3040 - $4467</text>
+    <text x="44" y="254" font-size="10">V3      |  600 m2 |    180.89 |      6.32 |     57.8 | C3         |        6 | $3559 - $5296</text>
+    <text x="44" y="284" font-size="10">V4      | 2400 m2 |    546.38 |     19.07 |     19.1 | C3         |       16 | $10656 - $15900</text>
+    <text x="44" y="334" fill="#15803d" font-weight="bold" font-size="10">V2 Floor @ 1c/kWh: Solar $1427 + Quarry/Scrap Handling $563 + 35 kg OEM ICs/Comp $1050 = $3040</text>
+    <text x="44" y="356" fill="#0369a1" font-size="10">(3.08x below open-market raw $9360 | C1 metakaolin pozzolan + dense precursor pods &lt;=165.5 m^3)</text>
+  </g>
+</svg>

@@ -49,16 +49,24 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
         self.assertIn('aria-labelledby="btn-tab-compiler"', rendered)
         self.assertIn('aria-controls="tab-rigs"', rendered)
         self.assertIn('aria-labelledby="btn-tab-rigs"', rendered)
+        self.assertIn('aria-controls="tab-cells"', rendered)
+        self.assertIn('aria-labelledby="btn-tab-cells"', rendered)
         self.assertIn('id="acms-v2-rigs"', rendered)
         self.assertIn('id="rig2b-wedge-svg"', rendered)
         self.assertIn('id="rig1-wear-svg"', rendered)
         self.assertIn('id="rig3-truss-svg"', rendered)
         self.assertIn('id="rig4-spine-svg"', rendered)
+        self.assertIn('id="rig5-room-svg"', rendered)
+        self.assertIn('id="cells-hub-svg"', rendered)
         self.assertIn('id="r2-angle-slider"', rendered)
         self.assertIn('id="r1-cycle-slider"', rendered)
         self.assertIn('id="r3-span-slider"', rendered)
         self.assertIn('id="r4-mass-slider"', rendered)
         self.assertIn('id="r4-height-slider"', rendered)
+        self.assertIn('id="r5-drift-slider"', rendered)
+        self.assertIn('id="fc-mwp-slider"', rendered)
+        self.assertIn(".var-btn, .fc-var-btn", rendered)
+        self.assertIn('.fc-var-btn[aria-pressed="true"]', rendered)
         self.assertIn('aria-live="polite"', rendered)
         self.assertIn("CLIENT_PREVIEW_UNREVIEWED", rendered)
         self.assertIn("134.33 MWh", rendered)
@@ -76,19 +84,31 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                 js_file.write_text(scripts[0], encoding="ascii")
                 proc = subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True, check=False)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
-                # Verify default Rig 3 & Rig 4 JS readouts match Python solver parity (H-R2-02, M-R2-01)
+                # Verify default Rig 3/4/5 & ALL 5 Feedstock Cells variants JS parity against Python solvers
                 harness = (
                     "const fs=require('fs');const p=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));"
-                    "const nodes={};"
-                    "function mk(id){if(!nodes[id])nodes[id]={id,textContent:'',value:p.sliders[id]||'',children:[],attrs:{},"
+                    "const nodes={};const fcBtns=[];"
+                    "function mk(id){if(!nodes[id])nodes[id]={id,textContent:'',value:p.sliders[id]||'',children:[],attrs:{},listeners:{},"
                     "classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=String(v);},"
                     "getAttribute(k){return this.attrs[k]||null;},appendChild(c){this.children.push(c);return c;},"
-                    "removeChild(c){this.children=this.children.filter(x=>x!==c);},addEventListener(){},"
+                    "removeChild(c){this.children=this.children.filter(x=>x!==c);},"
+                    "addEventListener(ev,fn){(this.listeners[ev]=this.listeners[ev]||[]).push(fn);},"
+                    "dispatch(ev){(this.listeners[ev]||[]).forEach(fn=>fn());},"
                     "get firstChild(){return this.children[0]||null;}};return nodes[id];}"
+                    "['V0','V1','V2','V3','V4'].forEach(v=>{const b=mk('fc-btn-'+v);b.setAttribute('data-fc-variant',v);fcBtns.push(b);});"
                     "mk('acms-v2-data').textContent=p.data;mk('acms-v2-rigs').textContent=p.rigs;"
-                    "global.document={getElementById:mk,querySelectorAll:()=>[],createElement:()=>mk('_e'+Math.random()),"
-                    "createElementNS:()=>mk('_s'+Math.random())};eval(p.js);"
-                    "console.log(JSON.stringify({r3:nodes['r3-readout'].textContent,r4:nodes['r4-readout'].textContent}));"
+                    "global.document={getElementById:mk,querySelectorAll:(sel)=>sel==='.fc-var-btn'?fcBtns:[],"
+                    "createElement:()=>mk('_e'+Math.random()),createElementNS:()=>mk('_s'+Math.random())};"
+                    "eval(p.js);"
+                    "const out={r3:nodes['r3-readout'].textContent,r4:nodes['r4-readout'].textContent,"
+                    "r5:nodes['r5-readout'].textContent,fcByVar:{}};"
+                    "fcBtns.forEach(b=>{b.dispatch('click');const v=b.getAttribute('data-fc-variant');"
+                    "const tbody=nodes['fc-cells-tbody'];"
+                    "const rows=tbody.children.map(tr=>tr.children.map(td=>td.textContent));"
+                    "out.fcByVar[v]={readout:nodes['fc-readout'].textContent,heading:nodes['fc-cells-heading'].textContent,rows};});"
+                    "nodes['r5-f0-slider'].value='0.46';nodes['r5-f0-slider'].dispatch('input');"
+                    "out.r5HighF0=nodes['r5-readout'].textContent;"
+                    "console.log(JSON.stringify(out));"
                 )
                 in_path = Path(tmp) / "parity.json"
                 run_path = Path(tmp) / "parity.js"
@@ -108,6 +128,29 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                 self.assertIn("Bearing=0.173 MPa", readouts["r4"])
                 self.assertIn("T10 Tow SF=3.22", readouts["r4"])
                 self.assertIn("[PASS SIM]", readouts["r4"])
+                self.assertIn("Peak PT=1538.4 MPa", readouts["r5"])
+                self.assertIn("Lambda_c=2.30", readouts["r5"])
+                self.assertIn("Toe=8.36 MPa", readouts["r5"])
+                self.assertIn("Slide/Rock SF=2.35", readouts["r5"])
+                self.assertIn("[PASS SIM]", readouts["r5"])
+                self.assertIn("[FAIL]", readouts["r5HighF0"])
+
+                # H-1 & L-3 regression: verify exact JS-vs-Python parity across ALL 5 variants V0..V4
+                from open_construction_equipment.acms_v2_feedstock_cells import solve_feedstock_cells_hub
+                hub = solve_feedstock_cells_hub()
+                for vid in ("V0", "V1", "V2", "V3", "V4"):
+                    roll = hub["variantRollups"][vid]
+                    v_out = readouts["fcByVar"][vid]
+                    self.assertIn(f"bottleneck {roll['bottleneckCellId']} {roll['bottleneckCellHours_h']:.1f} h", v_out["readout"])
+                    self.assertIn(f"{roll['annualBuildingsPerHub']:.1f} bldgs/yr", v_out["readout"])
+                    self.assertIn(f"{roll['iso20ftPods20tGate']} ISO Pods", v_out["readout"])
+                    self.assertIn(f"Closed Floor ${roll['closedLoopFloorLow_USD']:.0f}", v_out["readout"])
+                    self.assertIn(vid, v_out["heading"])
+                    self.assertEqual(len(v_out["rows"]), 5)
+                    for idx, c in enumerate(roll["cells"]):
+                        self.assertEqual(v_out["rows"][idx][0], c["cellId"])
+                        self.assertEqual(v_out["rows"][idx][4], f"{c['energyPerBuilding_MWh']:.2f} MWh")
+                        self.assertEqual(v_out["rows"][idx][5], f"{c['cycleHoursPerBuilding_h']:.1f} h")
 
     def test_cli_modes_and_error_guards(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oce-v2-cli-") as tmp:

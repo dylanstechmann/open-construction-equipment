@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-cells-result.schema.json",
+  "title": "ACMS-V2 Stage 1-3 Containerized Solar Feedstock-to-Part Cells Result Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "equipmentId",
+    "hubPhysics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "limitations"
+  ],
+  "$defs": {
+    "gateStatusEnum": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NOT_APPLICABLE"]
+    },
+    "cellIdEnum": {
+      "type": "string",
+      "enum": ["C1", "C2", "C3", "C4", "C5"]
+    },
+    "cellSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cellId",
+        "name",
+        "isoEnvelope_m",
+        "installedPower_MW",
+        "processTemp_C",
+        "heatRecuperationFraction",
+        "outputMass_t",
+        "energyPerBuilding_MWh",
+        "cycleHoursPerBuilding_h",
+        "throughput_t_per_h"
+      ],
+      "properties": {
+        "cellId": { "$ref": "#/$defs/cellIdEnum" },
+        "name": { "type": "string", "minLength": 1 },
+        "isoEnvelope_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "installedPower_MW": { "type": "number", "exclusiveMinimum": 0.0 },
+        "processTemp_C": { "type": "number", "exclusiveMinimum": 0.0 },
+        "heatRecuperationFraction": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "outputMass_t": { "type": "number", "minimum": 0.0 },
+        "energyPerBuilding_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+        "cycleHoursPerBuilding_h": { "type": "number", "exclusiveMinimum": 0.0 },
+        "throughput_t_per_h": { "type": "number", "minimum": 0.0 }
+      }
+    },
+    "variantRollup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grossArea_m2",
+        "hubCellsTotal_MWh",
+        "hubAndSiteSolarTotal_MWh",
+        "reconciledTotal_MWh",
+        "bottleneckCellId",
+        "bottleneckCellHours_h",
+        "effectiveDaysPerBuilding",
+        "annualBuildingsPerHub",
+        "iso20ftPods20tGate",
+        "truckReductionFactor",
+        "closedLoopFloorLow_USD",
+        "closedLoopFloorHigh_USD",
+        "cells"
+      ],
+      "properties": {
+        "grossArea_m2": { "type": "number", "exclusiveMinimum": 0.0 },
+        "hubCellsTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+        "hubAndSiteSolarTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+        "reconciledTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+        "bottleneckCellId": { "$ref": "#/$defs/cellIdEnum" },
+        "bottleneckCellHours_h": { "type": "number", "exclusiveMinimum": 0.0 },
+        "effectiveDaysPerBuilding": { "type": "number", "exclusiveMinimum": 0.0 },
+        "annualBuildingsPerHub": { "type": "number", "exclusiveMinimum": 0.0 },
+        "iso20ftPods20tGate": { "type": "integer", "minimum": 1 },
+        "truckReductionFactor": { "type": "number", "exclusiveMinimum": 0.0 },
+        "closedLoopFloorLow_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+        "closedLoopFloorHigh_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+        "cells": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/cellSpec" } }
+      }
+    },
+    "auditedCellRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "runId",
+        "cellId",
+        "replicates",
+        "maxTemp_C",
+        "maxSpecificEnergy_GJ_t",
+        "maxScrapMoisture_pct",
+        "minStrandProof_MPa",
+        "maxR290Charge_g",
+        "maxProductTol_mm",
+        "minThroughput_kg_h",
+        "gateStatus",
+        "allGatesPass"
+      ],
+      "properties": {
+        "phase": { "type": "string", "enum": ["cell_l9", "cell_batch", "fault_check"] },
+        "runId": { "type": "string", "minLength": 1 },
+        "cellId": { "$ref": "#/$defs/cellIdEnum" },
+        "replicates": { "type": "integer", "minimum": 1 },
+        "maxTemp_C": { "type": "number", "minimum": 0.0 },
+        "maxSpecificEnergy_GJ_t": { "type": "number", "minimum": 0.0 },
+        "maxScrapMoisture_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "minStrandProof_MPa": { "type": "number", "minimum": 0.0 },
+        "maxR290Charge_g": { "type": "number", "minimum": 0.0 },
+        "maxProductTol_mm": { "type": "number", "minimum": 0.0 },
+        "minThroughput_kg_h": { "type": "number", "minimum": 0.0 },
+        "gateStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thermalAndEnergySpecificConsumption",
+            "metallurgyAndChemistrySpec",
+            "moltenMoistureAndPressureSafety",
+            "productToleranceAndBurnIn",
+            "solarBufferAndPodThroughput",
+            "faultInterlockFailClosed"
+          ],
+          "properties": {
+            "thermalAndEnergySpecificConsumption": { "$ref": "#/$defs/gateStatusEnum" },
+            "metallurgyAndChemistrySpec": { "$ref": "#/$defs/gateStatusEnum" },
+            "moltenMoistureAndPressureSafety": { "$ref": "#/$defs/gateStatusEnum" },
+            "productToleranceAndBurnIn": { "$ref": "#/$defs/gateStatusEnum" },
+            "solarBufferAndPodThroughput": { "$ref": "#/$defs/gateStatusEnum" },
+            "faultInterlockFailClosed": { "$ref": "#/$defs/gateStatusEnum" }
+          }
+        },
+        "allGatesPass": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "open-construction-equipment/acms-v2-cells/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "equipmentId": { "const": "ACMS-V2-FEEDSTOCK-CELLS" },
+    "hubPhysics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "hubYardEnvelope_m",
+        "cellCount",
+        "allVariantsConserveEnergy",
+        "v2PrimaryReference",
+        "v2Pt1450MPaChemistryFallback",
+        "variantRollups"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2FC-001A" },
+        "hubYardEnvelope_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "cellCount": { "type": "integer", "const": 5 },
+        "allVariantsConserveEnergy": { "type": "boolean" },
+        "v2PrimaryReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variantId",
+            "grossArea_m2",
+            "ptSteelGrade_MPa",
+            "ptMetallurgyDerated",
+            "ptDerateMassDelta_t",
+            "ptDerateEnergyDelta_MWh",
+            "cells",
+            "energyConservationLedger",
+            "purchasedCompactBoundary",
+            "solarHubAndThroughput",
+            "stage23StorageAndTransport",
+            "closedLoopCostFloorBridge"
+          ],
+          "properties": {
+            "variantId": { "const": "V2" },
+            "grossArea_m2": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ptSteelGrade_MPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ptMetallurgyDerated": { "type": "boolean" },
+            "ptDerateMassDelta_t": { "type": "number", "minimum": 0.0 },
+            "ptDerateEnergyDelta_MWh": { "type": "number", "minimum": 0.0 },
+            "cells": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/cellSpec" } },
+            "energyConservationLedger": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hubCellsTotal_MWh",
+                "onSitePressAndFleet_MWh",
+                "hubAndSiteSolarTotal_MWh",
+                "purchasedCompactSubcomponents_MWh",
+                "reconciledTotal_MWh",
+                "physicsBaselinePlusDerate_MWh",
+                "closureError_MWh",
+                "energyConservedWithin0p1MWh"
+              ],
+              "properties": {
+                "hubCellsTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "onSitePressAndFleet_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "hubAndSiteSolarTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "purchasedCompactSubcomponents_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "reconciledTotal_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "physicsBaselinePlusDerate_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "closureError_MWh": { "type": "number", "minimum": 0.0 },
+                "energyConservedWithin0p1MWh": { "type": "boolean" }
+              }
+            },
+            "purchasedCompactBoundary": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mass_kg", "embodiedEnergy_MWh", "bulkOemSubcomponents_USD", "scopeNote"],
+              "properties": {
+                "mass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+                "embodiedEnergy_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "bulkOemSubcomponents_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "scopeNote": { "type": "string", "minLength": 1 }
+              }
+            },
+            "solarHubAndThroughput": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "solarArray_MWp",
+                "solarYield_kWh_per_kWp_day",
+                "dailySolarGeneration_MWh",
+                "installedCellPowerSum_MW",
+                "thermalAndLfpBuffer_MWh",
+                "bottleneckCellId",
+                "bottleneckCellHours_h",
+                "solarLimitedDaysPerBuilding",
+                "cellLimitedDaysPerBuilding",
+                "effectiveDaysPerBuilding",
+                "annualBuildingsPerHub"
+              ],
+              "properties": {
+                "solarArray_MWp": { "type": "number", "exclusiveMinimum": 0.0 },
+                "solarYield_kWh_per_kWp_day": { "type": "number", "exclusiveMinimum": 0.0 },
+                "dailySolarGeneration_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "installedCellPowerSum_MW": { "type": "number", "exclusiveMinimum": 0.0 },
+                "thermalAndLfpBuffer_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "bottleneckCellId": { "$ref": "#/$defs/cellIdEnum" },
+                "bottleneckCellHours_h": { "type": "number", "exclusiveMinimum": 0.0 },
+                "solarLimitedDaysPerBuilding": { "type": "number", "exclusiveMinimum": 0.0 },
+                "cellLimitedDaysPerBuilding": { "type": "number", "exclusiveMinimum": 0.0 },
+                "effectiveDaysPerBuilding": { "type": "number", "exclusiveMinimum": 0.0 },
+                "annualBuildingsPerHub": { "type": "number", "exclusiveMinimum": 0.0 }
+              }
+            },
+            "stage23StorageAndTransport": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "inSituEarthMass_t",
+                "inboundHubMass_t",
+                "localInSituMassFraction",
+                "iso20ftPods20tGate",
+                "legacyDd03Trucks20tGate",
+                "truckReductionFactor"
+              ],
+              "properties": {
+                "inSituEarthMass_t": { "type": "number", "exclusiveMinimum": 0.0 },
+                "inboundHubMass_t": { "type": "number", "exclusiveMinimum": 0.0 },
+                "localInSituMassFraction": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                "iso20ftPods20tGate": { "type": "integer", "minimum": 1 },
+                "legacyDd03Trucks20tGate": { "type": "integer", "minimum": 1 },
+                "truckReductionFactor": { "type": "number", "exclusiveMinimum": 0.0 }
+              }
+            },
+            "closedLoopCostFloorBridge": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "solarLowPrice_USD_per_kWh",
+                "solarHighPrice_USD_per_kWh",
+                "solarElectricityLow_USD",
+                "solarElectricityHigh_USD",
+                "bulkQuarryAndScrapHandling_USD",
+                "compactPurchasedSubcomponents_USD",
+                "closedLoopFloorLow_USD",
+                "closedLoopFloorHigh_USD",
+                "openMarketRawFeedstock_USD",
+                "reductionVsOpenMarketRawLow",
+                "closedLoopLow_USD_per_gross_sqft",
+                "closedLoopHigh_USD_per_gross_sqft"
+              ],
+              "properties": {
+                "solarLowPrice_USD_per_kWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "solarHighPrice_USD_per_kWh": { "type": "number", "exclusiveMinimum": 0.0 },
+                "solarElectricityLow_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "solarElectricityHigh_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "bulkQuarryAndScrapHandling_USD": { "type": "number", "minimum": 0.0 },
+                "compactPurchasedSubcomponents_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "closedLoopFloorLow_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "closedLoopFloorHigh_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "openMarketRawFeedstock_USD": { "type": "number", "exclusiveMinimum": 0.0 },
+                "reductionVsOpenMarketRawLow": { "type": "number", "exclusiveMinimum": 0.0 },
+                "closedLoopLow_USD_per_gross_sqft": { "type": "number", "exclusiveMinimum": 0.0 },
+                "closedLoopHigh_USD_per_gross_sqft": { "type": "number", "exclusiveMinimum": 0.0 }
+              }
+            }
+          }
+        },
+        "v2Pt1450MPaChemistryFallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ptSteelGrade_MPa",
+            "ptDerateMassDelta_t",
+            "ptDerateEnergyDelta_MWh",
+            "c2CycleHours_h",
+            "closedLoopFloorLow_USD"
+          ],
+          "properties": {
+            "ptSteelGrade_MPa": { "const": 1450.0 },
+            "ptDerateMassDelta_t": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ptDerateEnergyDelta_MWh": { "type": "number", "exclusiveMinimum": 0.0 },
+            "c2CycleHours_h": { "type": "number", "exclusiveMinimum": 0.0 },
+            "closedLoopFloorLow_USD": { "type": "number", "exclusiveMinimum": 0.0 }
+          }
+        },
+        "variantRollups": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["V0", "V1", "V2", "V3", "V4"],
+          "properties": {
+            "V0": { "$ref": "#/$defs/variantRollup" },
+            "V1": { "$ref": "#/$defs/variantRollup" },
+            "V2": { "$ref": "#/$defs/variantRollup" },
+            "V3": { "$ref": "#/$defs/variantRollup" },
+            "V4": { "$ref": "#/$defs/variantRollup" }
+          }
+        }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "l9CellRuns",
+        "batchRuns",
+        "phase1TotalRecords",
+        "phase2TotalRecords",
+        "faultCheckTrials",
+        "totalAuditedRecords"
+      ],
+      "properties": {
+        "l9CellRuns": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "cellId", "solarBus_kW", "tempOffset_C", "scrapMoisture_pct", "replicates"],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "cellId": { "$ref": "#/$defs/cellIdEnum" },
+              "solarBus_kW": { "type": "number", "exclusiveMinimum": 0.0 },
+              "tempOffset_C": { "type": "number" },
+              "scrapMoisture_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+              "replicates": { "type": "integer", "const": 2 }
+            }
+          }
+        },
+        "batchRuns": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "cellId", "note"],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "cellId": { "$ref": "#/$defs/cellIdEnum" },
+              "note": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "phase1TotalRecords": { "type": "integer", "const": 18 },
+        "phase2TotalRecords": { "type": "integer", "const": 7 },
+        "faultCheckTrials": { "type": "integer", "const": 1 },
+        "totalAuditedRecords": { "type": "integer", "const": 26 }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "status": { "const": "ASSUMED_TARGET_UNREVIEWED" }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "cellAuditSummary",
+        "faultInterlockFailClosedCheck",
+        "passingRuns"
+      ],
+      "properties": {
+        "dataProvenance": { "type": "string", "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"] },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "runCount": { "type": "integer", "minimum": 1 },
+        "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/auditedCellRun" } },
+        "cellAuditSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verifiedCellIds", "allFiveCellsVerified", "passingRunCount", "allRunsPassAllGates"],
+          "properties": {
+            "verifiedCellIds": { "type": "array", "items": { "$ref": "#/$defs/cellIdEnum" } },
+            "allFiveCellsVerified": { "type": "boolean" },
+            "passingRunCount": { "type": "integer", "minimum": 0 },
+            "allRunsPassAllGates": { "type": "boolean" }
+          }
+        },
+        "faultInterlockFailClosedCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["testedInRecords", "safeHoldTriggered", "burnInBlocked", "failsClosedAsRequired"],
+          "properties": {
+            "testedInRecords": { "type": "boolean" },
+            "safeHoldTriggered": { "type": "boolean" },
+            "burnInBlocked": { "type": "boolean" },
+            "failsClosedAsRequired": { "type": "boolean" }
+          }
+        },
+        "passingRuns": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}
