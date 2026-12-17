@@ -24,12 +24,14 @@ from .acms_v2_physics import (
     ACMS_V2_SCHEMA_VERSION,
     run_acms_v2_physics_suite,
 )
+from .acms_v2_rig0 import run_acms_v2_rig0_suite
 from .acms_v2_rig1 import run_acms_v2_rig1_suite
 from .acms_v2_rig2 import run_acms_v2_rig2_suite
 from .acms_v2_rig3 import run_acms_v2_rig3_suite
 from .acms_v2_rig4 import run_acms_v2_rig4_suite
 from .acms_v2_rig5 import run_acms_v2_rig5_suite
 from .acms_v2_feedstock_cells import run_acms_v2_cells_suite
+from .acms_v2_fleet_bootstrap import run_acms_v2_fleet_suite
 from .engineering import ANALYSIS_STATUS_ID
 
 ACMS_V2_HTML_REL = "docs/acms-v2-machines.html"
@@ -215,7 +217,7 @@ th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spa
 .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
 svg.viz { width: 100%; height: auto; background: #0c1116; border: 1px solid var(--border); border-radius: 8px; display: block; }
 .variant-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.var-btn, .fc-var-btn {
+.var-btn, .fc-var-btn, .r0-site-btn, .fb-mode-btn {
   background: var(--panel-alt);
   color: var(--ink);
   border: 1px solid var(--border);
@@ -225,7 +227,7 @@ svg.viz { width: 100%; height: auto; background: #0c1116; border: 1px solid var(
   font-family: var(--mono);
   cursor: pointer;
 }
-.var-btn[aria-pressed="true"], .fc-var-btn[aria-pressed="true"] { background: var(--accent2); color: #0a0f14; border-color: var(--accent2); font-weight: 700; }
+.var-btn[aria-pressed="true"], .fc-var-btn[aria-pressed="true"], .r0-site-btn[aria-pressed="true"], .fb-mode-btn[aria-pressed="true"] { background: var(--accent2); color: #0a0f14; border-color: var(--accent2); font-weight: 700; }
 .mt-10 { margin-top: 10px; }
 .mt-12 { margin-top: 12px; }
 .mt-16 { margin-top: 16px; }
@@ -912,6 +914,96 @@ _STUDIO_JS = r"""
       tr.appendChild(tdSt);
       r5Tbody.appendChild(tr);
     });
+
+    renderRig0Panel();
+  }
+
+  var activeRig0Site = "S1_midwest_silty_loam";
+  function renderRig0Panel(siteCode) {
+    if (siteCode) {
+      activeRig0Site = siteCode;
+      var matched = RIGS.rig0.benchMechanics.siteArchetypes.filter(function (a) { return a.siteCode === activeRig0Site; })[0];
+      if (matched) {
+        document.getElementById("r0-slope-slider").value = String(matched.naturalSlope_deg);
+      }
+    }
+    Array.prototype.slice.call(document.querySelectorAll(".r0-site-btn")).forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-r0-site") === activeRig0Site));
+    });
+    var r0Slope = Number(document.getElementById("r0-slope-slider").value);
+    var r0Torque = Number(document.getElementById("r0-torque-slider").value);
+    document.getElementById("r0-slope-val").textContent = r0Slope.toFixed(1) + " deg";
+    document.getElementById("r0-torque-val").textContent = r0Torque.toFixed(1) + " kNm";
+
+    var r0Mech = RIGS.rig0.benchMechanics;
+    var r0Mob = r0Mech.mobilityAndRollover;
+    var r0Fnd = r0Mech.helicalPileAndPlateBearing;
+    var arch = r0Mech.siteArchetypes.filter(function (a) { return a.siteCode === activeRig0Site; })[0] || r0Mech.siteArchetypes[0];
+
+    var rad = r0Slope * Math.PI / 180.0;
+    var sinA = Math.sin(rad);
+    var cosA = Math.cos(rad);
+    var halfTrack = r0Mob.halfTrackCenter_m;
+    var zCg = r0Mob.combinedCgHeight_m;
+    var latG = 0.25;
+    var sfStatic = sinA > 1e-6 ? (halfTrack * cosA) / (zCg * sinA) : 99.99;
+    var latEff = sinA + latG * cosA;
+    var normEff = Math.max(0.05, cosA - latG * sinA);
+    var sfDyn = (halfTrack * normEff) / (zCg * Math.max(1e-6, latEff));
+
+    var qUlt = 23.0 * r0Torque;
+    var qAllow = 0.5 * qUlt;
+    var v2Piles = Math.ceil(6343.0 / (0.90 * qAllow));
+    var v2PileSf = (v2Piles * qUlt) / 6343.0;
+    var v3Anchors = Math.ceil(18000.0 / (0.68 * qUlt));
+    var torqueUtil = r0Torque / r0Fnd.gearboxStallLimit_kNm;
+    var r0Ok = r0Slope <= 12.0 && sfDyn >= 1.50 && r0Torque <= r0Fnd.gearboxStallLimit_kNm && torqueUtil <= 0.85 && v2PileSf >= 2.0;
+
+    document.getElementById("r0-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] " + arch.label + " (slope " + r0Slope.toFixed(1) + " deg, T=" + r0Torque.toFixed(1) +
+      " kNm): Dyn SF_roll=" + sfDyn.toFixed(3) + " (>=1.50, Static " + sfStatic.toFixed(2) + ") | Helical Q_ult=" +
+      qUlt.toFixed(0) + " kN (" + v2Piles + " V2 piles SF " + v2PileSf.toFixed(2) + " / " + v3Anchors +
+      " V3 anchors) | Strategy: " + arch.selectedFoundationStrategy + " | LC3 " + arch.adaptedLc3Pct.toFixed(1) +
+      "% | Usable " + (arch.inSituUsableFraction * 100.0).toFixed(0) + "% [" + (r0Ok ? "PASS SIM" : "SAFE_HOLD TRIP") + "]";
+
+    var r0Svg = document.getElementById("rig0-site-svg");
+    clearNode(r0Svg);
+    r0Svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    r0Svg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Rig 0 M-EARTH Multi-Soil Safety & Foundation Margins vs 1.0x Assumed Gate"));
+    var r0Bars = [
+      { lbl: "Dyn Rollover SF / 1.50", ratio: sfDyn / 1.50, txt: "SF " + sfDyn.toFixed(2), y: 36 },
+      { lbl: "Helical Pile SF / 2.00", ratio: v2PileSf / 2.00, txt: v2Piles + "p SF " + v2PileSf.toFixed(2), y: 72 },
+      { lbl: "Plate Proof / 250 kPa", ratio: r0Fnd.plateProofStress_kPa / 250.0, txt: r0Fnd.plateProofStress_kPa.toFixed(1) + " kPa", y: 108 },
+      { lbl: "Usable Earth / 80%", ratio: arch.inSituUsableFraction / 0.80, txt: (arch.inSituUsableFraction * 100.0).toFixed(0) + "% usable", y: 144 }
+    ];
+    var r0X0 = 210, r0Scale = 115;
+    r0Bars.forEach(function (b) {
+      var w = Math.min(340, Math.max(8, b.ratio * r0Scale));
+      var okBar = b.ratio >= 1.0 && !(b.y === 36 && r0Slope > 12.0);
+      r0Svg.appendChild(svgEl("text", { x: 14, y: b.y + 15, fill: "#cbd5e1", "font-size": 10, "font-family": "monospace" }, b.lbl));
+      r0Svg.appendChild(svgEl("rect", { x: r0X0, y: b.y, width: w.toFixed(1), height: 22, rx: 3, fill: okBar ? "#22c55e" : "#ef4444" }));
+      r0Svg.appendChild(svgEl("text", { x: (r0X0 + w + 6).toFixed(1), y: b.y + 15, fill: "#ecf2f8", "font-size": 10, "font-family": "monospace" },
+        b.txt + " (" + b.ratio.toFixed(2) + "x gate)"));
+    });
+    r0Svg.appendChild(svgEl("line", { x1: (r0X0 + r0Scale).toFixed(1), y1: 30, x2: (r0X0 + r0Scale).toFixed(1), y2: 170, stroke: "#38bdf8", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+    r0Svg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#86efac", "font-size": 9, "font-family": "monospace" },
+      "GPR Standoff >=0.50 m | Dewater " + (arch.requiresDewatering ? "ACTIVE (2.32 L/s)" : "Idle") +
+      " | Breaker " + (arch.requiresRockBreaker ? "ACTIVE (12 kW)" : "Idle") +
+      " | Peat Strip " + (arch.topsoilOrganicRejectedAndStripped ? "YES (TOC 8.5%->spoil)" : "No")));
+
+    var r0Tbody = document.getElementById("r0-gates-tbody");
+    clearNode(r0Tbody);
+    RIGS.rig0.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      r0Tbody.appendChild(tr);
+    });
   }
 
   var activeCellsVar = "V2";
@@ -998,6 +1090,157 @@ _STUDIO_JS = r"""
     });
   }
 
+  function erlangCPWait(offered, servers) {
+    var rho = offered / servers;
+    if (rho >= 1.0) return 1.0;
+    if (offered <= 0.0) return 0.0;
+    var term = 1.0, pSum = 1.0;
+    for (var k = 1; k < servers; k += 1) {
+      term *= offered / k;
+      pSum += term;
+    }
+    var tail = (term * offered / servers) / (1.0 - rho);
+    return tail / (pSum + tail);
+  }
+
+  var activeFleetMode = "mode_a_commodity_pv_panels";
+  function renderFleetTab(mode) {
+    if (mode) { activeFleetMode = mode; }
+    Array.prototype.slice.call(document.querySelectorAll(".fb-mode-btn")).forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-fb-mode") === activeFleetMode));
+    });
+    var allocPct = Number(document.getElementById("fb-alloc-slider").value);
+    var alloc = allocPct / 100.0;
+    var nMansions = Number(document.getElementById("fb-mansions-slider").value);
+    document.getElementById("fb-alloc-val").textContent = allocPct.toFixed(0) + "% Rep / " + (100 - allocPct).toFixed(0) + "% Housing";
+    document.getElementById("fb-mansions-val").textContent = nMansions.toFixed(0) + " mansions";
+
+    var fb = RIGS.fleet.fleetBootstrapPhysics;
+    var cl = fb.modeComparisonClosures[activeFleetMode];
+    var kit = cl.combinedReplicationKit;
+    var refConst = RIGS.fleet.replicationConstants;
+    var solDays100 = kit.totalFabEnergy_MWh / refConst.dailySolar_MWh;
+    var c2Days100 = kit.c2SteelMass_t / refConst.c2Cap_t_d;
+    var c3Days100 = kit.c3AlAndGlassMass_t / refConst.c3Cap_t_d;
+    var fab100 = Math.max(solDays100, c2Days100, c3Days100);
+    var kitRate = alloc > 0.0 ? (alloc / fab100) : 0.0;
+    var v2Rate = (refConst.dailySolar_MWh * (1.0 - alloc)) / refConst.v2Solar_MWh;
+
+    var activeHubs = 1;
+    var commQueue = [];
+    var kitProg = 0.0;
+    var v2Cum = 0.0;
+    var pts = [{ day: 0, hubs: 1, v2: 0 }];
+    var y1Hubs = 1, y1V2 = 0;
+    for (var day = 1; day <= 1095; day += 1) {
+      var nextQ = [];
+      for (var q = 0; q < commQueue.length; q += 1) {
+        if (commQueue[q] <= day) { activeHubs += 1; } else { nextQ.push(commQueue[q]); }
+      }
+      commQueue = nextQ;
+      if (kitRate > 0.0) {
+        kitProg += activeHubs * kitRate;
+        while (kitProg >= 1.0) {
+          kitProg -= 1.0;
+          commQueue.push(day + 45);
+        }
+      }
+      v2Cum += activeHubs * v2Rate;
+      if (day === 365) { y1Hubs = activeHubs; y1V2 = Math.floor(v2Cum); }
+      if (day % 90 === 0 || day === 365 || day === 730 || day === 1095) {
+        pts.push({ day: day, hubs: activeHubs, v2: Math.floor(v2Cum) });
+      }
+    }
+    var endV2 = Math.floor(v2Cum);
+    var startedKits = activeHubs + commQueue.length - 1;
+    var oemT = startedKits * kit.oemCoreMass_t;
+    var pvMwp = startedKits * 5.0;
+
+    // Exact Stage 5 Erlang-C calculation matching Python solve_stage5_maintenance_swarm()
+    var p1D = (nMansions * 0.907) / 365.0;
+    var p2D = (nMansions * 3.300) / 365.0;
+    var vanHD = p1D * 1.65 + p2D * 1.015;
+    var vans = Math.max(2, Math.ceil(vanHD / (12.0 * 0.45)));
+    var utilPct = Math.round((vanHD / (vans * 12.0)) * 10000.0) / 100.0;
+    var lamP1 = p1D / 12.0;
+    var muP1 = 1.0 / 1.65;
+    var pwNom = erlangCPWait(lamP1 / muP1, vans);
+    var wqNom = pwNom > 0.01 ? Math.log(pwNom / 0.01) / Math.max(1e-6, vans * muP1 - lamP1) : 0.0;
+    var p1SlaNom = wqNom + 0.35 + 1.15 + 0.65;
+    var pwSurge = erlangCPWait((2.0 * lamP1) / muP1, vans);
+    var wqSurge = pwSurge > 0.01 ? Math.log(pwSurge / 0.01) / Math.max(1e-6, vans * muP1 - 2.0 * lamP1) : 0.0;
+    var p1SlaSurge = wqSurge + 0.35 + 1.15 + 0.65;
+
+    var modeLabel = activeFleetMode === "mode_a_commodity_pv_panels" ? "Mode A (Buy PV Panels)" : "Mode B (C3 Laminated PV)";
+    document.getElementById("fb-readout").textContent =
+      "[CLIENT_PREVIEW_UNREVIEWED] " + modeLabel + " @ " + allocPct.toFixed(0) + "% Rep (45 d comm): Hub Close=" +
+      (cl.daughterHub.hubMadeNonBallastFraction * 100.0).toFixed(1) + "% | Yr1=" + y1Hubs + " hubs (" + y1V2 +
+      " V2) | Yr3=" + activeHubs + " hubs (" + endV2 + " V2, OEM " + oemT.toFixed(0) + " t / " + pvMwp.toFixed(0) +
+      " MWp PV) | Stage 5 (" + nMansions + " mansions): " + vans + " vans @ " + utilPct.toFixed(2) +
+      "% util | P1 99th=" + p1SlaNom.toFixed(2) + " h (2x surge " + p1SlaSurge.toFixed(2) + " h <=4.0 h) | 42.7 kWh/mansion/yr ($0.64 solar + $22 wear)";
+
+    var fbSvg = document.getElementById("fleet-ramp-svg");
+    clearNode(fbSvg);
+    fbSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 190, fill: "#0c1116" }));
+    fbSvg.appendChild(svgEl("text", { x: 14, y: 20, fill: "#9eb0c3", "font-size": 11, "font-family": "monospace" },
+      "Causal 1,095-Day Integer-Hub Ramp (" + modeLabel + ", " + allocPct.toFixed(0) + "% Allocation, 45 d Latency)"));
+    fbSvg.appendChild(svgEl("line", { x1: 52, y1: 152, x2: 612, y2: 152, stroke: "#475569", "stroke-width": 1.2 }));
+    fbSvg.appendChild(svgEl("line", { x1: 52, y1: 32, x2: 52, y2: 152, stroke: "#475569", "stroke-width": 1.2 }));
+    var maxLog = Math.max(1.0, Math.log10(Math.max(10, activeHubs)));
+    var polyPts = pts.map(function (p) {
+      var x = 52 + (p.day / 1095.0) * 550;
+      var y = 152 - (Math.log10(Math.max(1, p.hubs)) / maxLog) * 112;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    fbSvg.appendChild(svgEl("polyline", { fill: "none", stroke: "#38bdf8", "stroke-width": 2.5, points: polyPts }));
+    pts.forEach(function (p) {
+      if (p.day === 0 || p.day === 365 || p.day === 730 || p.day === 1095) {
+        var cx = 52 + (p.day / 1095.0) * 550;
+        var cy = 152 - (Math.log10(Math.max(1, p.hubs)) / maxLog) * 112;
+        fbSvg.appendChild(svgEl("circle", { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 4, fill: "#f59e0b" }));
+        if (p.day === 1095) {
+          fbSvg.appendChild(svgEl("text", { x: (cx - 8).toFixed(1), y: (cy + 3).toFixed(1), "text-anchor": "end", fill: "#fde68a", "font-size": 9, "font-family": "monospace" },
+            p.hubs + "h/" + p.v2 + "V2"));
+        } else {
+          fbSvg.appendChild(svgEl("text", { x: Math.max(56, cx - 10).toFixed(1), y: Math.max(36, cy - 8).toFixed(1), fill: "#fde68a", "font-size": 9, "font-family": "monospace" },
+            p.hubs + "h/" + p.v2 + "V2"));
+        }
+      }
+    });
+    fbSvg.appendChild(svgEl("text", { x: 52, y: 168, fill: "#9eb0c3", "font-size": 9, "font-family": "monospace" }, "Day 0"));
+    fbSvg.appendChild(svgEl("text", { x: 228, y: 168, fill: "#9eb0c3", "font-size": 9, "font-family": "monospace" }, "Yr 1 (365 d)"));
+    fbSvg.appendChild(svgEl("text", { x: 410, y: 168, fill: "#9eb0c3", "font-size": 9, "font-family": "monospace" }, "Yr 2 (730 d)"));
+    fbSvg.appendChild(svgEl("text", { x: 556, y: 168, fill: "#9eb0c3", "font-size": 9, "font-family": "monospace" }, "Yr 3 (1095 d)"));
+    fbSvg.appendChild(svgEl("text", { x: 14, y: 184, fill: "#86efac", "font-size": 9, "font-family": "monospace" },
+      "365d Hub Output: " + fb.multisite365DayStormDispatch.completedV2MansionsPerYear + " V2/yr | 0 Crucible Freezes | 0 Double-Bookings | Pods " +
+      fb.multisite365DayStormDispatch.maxPodGrossMass_t.toFixed(2) + " t <= 20 t"));
+
+    var fbCloseTbody = document.getElementById("fb-closure-tbody");
+    clearNode(fbCloseTbody);
+    cl.siteFleet.subsystems.concat(cl.daughterHub.subsystems).forEach(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, s.id));
+      tr.appendChild(el("td", null, s.name));
+      tr.appendChild(el("td", { class: "num" }, s.hubMadeMass_t.toFixed(2) + " t (" + (s.hubMadeFraction * 100.0).toFixed(1) + "%)"));
+      tr.appendChild(el("td", { class: "num" }, s.oemCoreMass_t.toFixed(2) + " t"));
+      tr.appendChild(el("td", { class: "num" }, s.hubFabEnergy_MWh.toFixed(1) + " MWh"));
+      fbCloseTbody.appendChild(tr);
+    });
+
+    var fbGatesTbody = document.getElementById("fb-gates-tbody");
+    clearNode(fbGatesTbody);
+    RIGS.fleet.acceptanceGates.forEach(function (g) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, g.id));
+      tr.appendChild(el("td", null, g.name));
+      tr.appendChild(el("td", null, g.target));
+      var tdSt = el("td");
+      tdSt.appendChild(el("span", { class: "pill warn" }, g.status));
+      tr.appendChild(tdSt);
+      fbGatesTbody.appendChild(tr);
+    });
+  }
+
   document.getElementById("truss-span-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("truss-depth-slider").addEventListener("input", renderMachinesTab);
   document.getElementById("brk-speed-slider").addEventListener("input", renderMachinesTab);
@@ -1015,13 +1258,23 @@ _STUDIO_JS = r"""
   document.getElementById("r4-height-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r5-drift-slider").addEventListener("input", renderRigsTab);
   document.getElementById("r5-f0-slider").addEventListener("input", renderRigsTab);
+  document.getElementById("r0-slope-slider").addEventListener("input", function () { renderRig0Panel(); });
+  document.getElementById("r0-torque-slider").addEventListener("input", function () { renderRig0Panel(); });
   document.getElementById("fc-mwp-slider").addEventListener("input", function () { renderCellsTab(); });
   document.getElementById("fc-cents-slider").addEventListener("input", function () { renderCellsTab(); });
+  document.getElementById("fb-alloc-slider").addEventListener("input", function () { renderFleetTab(); });
+  document.getElementById("fb-mansions-slider").addEventListener("input", function () { renderFleetTab(); });
   Array.prototype.slice.call(document.querySelectorAll(".var-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { renderCompilerTab(btn.getAttribute("data-variant")); });
   });
   Array.prototype.slice.call(document.querySelectorAll(".fc-var-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { renderCellsTab(btn.getAttribute("data-fc-variant")); });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".r0-site-btn")).forEach(function (btn) {
+    btn.addEventListener("click", function () { renderRig0Panel(btn.getAttribute("data-r0-site")); });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".fb-mode-btn")).forEach(function (btn) {
+    btn.addEventListener("click", function () { renderFleetTab(btn.getAttribute("data-fb-mode")); });
   });
 
   renderMachinesTab();
@@ -1030,20 +1283,35 @@ _STUDIO_JS = r"""
   renderVerificationTab();
   renderRigsTab();
   renderCellsTab(activeCellsVar);
+  renderFleetTab(activeFleetMode);
 })();
 """.strip()
 
 
 def _build_rigs_studio_payload() -> dict[str, Any]:
-    """Assemble compact deterministic Rigs 1-5 & Stage 1-3 Cells data without altering acms-v2-suite/1."""
+    """Assemble compact deterministic Rigs 0-5, Stage 1-3 Cells & Fleet Bootstrap data without altering acms-v2-suite/1."""
+    r0 = run_acms_v2_rig0_suite()
     r1 = run_acms_v2_rig1_suite()
     r2 = run_acms_v2_rig2_suite()
     r3 = run_acms_v2_rig3_suite()
     r4 = run_acms_v2_rig4_suite()
     r5 = run_acms_v2_rig5_suite()
     fc = run_acms_v2_cells_suite()
+    fb = run_acms_v2_fleet_suite()
+    v2_ref = fc["hubPhysics"]["v2PrimaryReference"]
+    v1_roll = fc["hubPhysics"]["variantRollups"]["V1"]
+    c2_tph = next(c["throughput_t_per_h"] for c in v2_ref["cells"] if c["cellId"] == "C2")
+    c3_tph = next(c["throughput_t_per_h"] for c in v2_ref["cells"] if c["cellId"] == "C3")
     return {
         "physicalValidationPerformed": False,
+        "rig0": {
+            "schema": r0["schema"],
+            "benchMechanics": r0["benchMechanics"],
+            "acceptanceGates": r0["acceptanceGates"],
+            "siteAuditSummary": r0["recordAnalysis"]["siteAuditSummary"],
+            "dataProvenance": r0["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": r0["testMatrix"]["totalAuditedRecords"],
+        },
         "rig1": {
             "schema": r1["schema"],
             "benchMechanics": r1["benchMechanics"],
@@ -1092,6 +1360,21 @@ def _build_rigs_studio_payload() -> dict[str, Any]:
             "cellAuditSummary": fc["recordAnalysis"]["cellAuditSummary"],
             "dataProvenance": fc["recordAnalysis"]["dataProvenance"],
             "totalAuditedRecords": fc["testMatrix"]["totalAuditedRecords"],
+        },
+        "fleet": {
+            "schema": fb["schema"],
+            "fleetBootstrapPhysics": fb["fleetBootstrapPhysics"],
+            "acceptanceGates": fb["acceptanceGates"],
+            "fleetAuditSummary": fb["recordAnalysis"]["fleetAuditSummary"],
+            "dataProvenance": fb["recordAnalysis"]["dataProvenance"],
+            "totalAuditedRecords": fb["testMatrix"]["totalAuditedRecords"],
+            "replicationConstants": {
+                "dailySolar_MWh": float(v2_ref["solarHubAndThroughput"]["dailySolarGeneration_MWh"]),
+                "v2Solar_MWh": float(v2_ref["energyConservationLedger"]["hubAndSiteSolarTotal_MWh"]),
+                "v1Solar_MWh": float(v1_roll["hubAndSiteSolarTotal_MWh"]),
+                "c2Cap_t_d": round(float(c2_tph) * 20.0, 4),
+                "c3Cap_t_d": round(float(c3_tph) * 20.0, 4),
+            },
         },
     }
 
@@ -1166,8 +1449,9 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
     <button type="button" id="btn-tab-machines" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-machines" tabindex="-1" data-tab="tab-machines">2. 4 Super-Machines &amp; Truss vs CDPR</button>
     <button type="button" id="btn-tab-energy" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-energy" tabindex="-1" data-tab="tab-energy">3. Energy &amp; Active-MEP Teardown</button>
     <button type="button" id="btn-tab-verify" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-verify" tabindex="-1" data-tab="tab-verify">4. 11 Contradictions, Dynamics &amp; 5 Proof Rigs</button>
-    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rigs 1-5</button>
+    <button type="button" id="btn-tab-rigs" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rigs" tabindex="-1" data-tab="tab-rigs">5. Physical Proof Benches: Rigs 0-5</button>
     <button type="button" id="btn-tab-cells" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cells" tabindex="-1" data-tab="tab-cells">6. Stage 1-3 Solar Feedstock Cells</button>
+    <button type="button" id="btn-tab-fleet" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-fleet" tabindex="-1" data-tab="tab-fleet">7. Self-Replication &amp; Stage 5 Fleet Swarm</button>
   </div>
 
   <section id="tab-compiler" class="panel tab-panel" role="tabpanel" aria-labelledby="btn-tab-compiler">
@@ -1275,9 +1559,35 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
   </section>
 
   <section id="tab-rigs" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-rigs">
-    <h2>Physical Proof Benches: Rigs 1-5 (MANIFOLD-6S, Split-Wedge Die, M-SET Truss, M-SERVE Spine &amp; 1:1 Closed-Loop Room)</h2>
-    <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical pressing, stacking, swapping, or endurance cycles have been run.</p>
+    <h2>Physical Proof Benches: Rigs 0-5 (M-EARTH Site, MANIFOLD-6S, Split-Wedge Die, M-SET Truss, M-SERVE Spine &amp; 1:1 Closed-Loop Room)</h2>
+    <p class="sub">Hardware-ready concept benches (R0 OpenSCAD CAD, strict C++17 bench sequencers, deterministic SVGs, BOMs &amp; run-record analyzers). All records shown below are synthetic self-test simulations; zero physical site-prep, pressing, stacking, swapping, or endurance cycles have been run.</p>
     <div class="grid-2">
+      <div class="card">
+        <h3>Rig 0: M-EARTH 6-Archetype Multi-Soil Site Variability, Rollover &amp; Helical-Pile Explorer</h3>
+        <div class="variant-bar" role="group" aria-label="Select Rig 0 Site Archetype">
+          <button type="button" class="r0-site-btn" data-r0-site="S1_midwest_silty_loam" aria-pressed="true">S1 Loam</button>
+          <button type="button" class="r0-site-btn" data-r0-site="S2_texas_expansive_clay" aria-pressed="false">S2 CH Clay</button>
+          <button type="button" class="r0-site-btn" data-r0-site="S3_florida_high_wt_sand" aria-pressed="false">S3 Wet Sand</button>
+          <button type="button" class="r0-site-btn" data-r0-site="S4_rocky_boulder_slope" aria-pressed="false">S4 Slope</button>
+          <button type="button" class="r0-site-btn" data-r0-site="S5_southwest_caliche_hardpan" aria-pressed="false">S5 Caliche</button>
+          <button type="button" class="r0-site-btn" data-r0-site="S6_pnw_wet_glacial_till_peat" aria-pressed="false">S6 Peat/Till</button>
+        </div>
+        <div class="controls">
+          <label>Cross-Slope: <input id="r0-slope-slider" type="range" min="0.0" max="15.0" step="0.5" value="2.0"> <span id="r0-slope-val">2.0 deg</span></label>
+          <label>Helical Torque: <input id="r0-torque-slider" type="range" min="8.0" max="22.0" step="0.5" value="16.0"> <span id="r0-torque-val">16.0 kNm</span></label>
+        </div>
+        <p id="r0-readout" class="sub" aria-live="polite"></p>
+        <svg id="rig0-site-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Rig 0 M-EARTH multi-soil rollover, helical pile, and feedstock margins"></svg>
+      </div>
+      <div class="card">
+        <h3>Rig 0 Assumed Acceptance Gates (G-R0-01..06 | 6000x4500x2800 mm Site Bay)</h3>
+        <table>
+          <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+          <tbody id="r0-gates-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid-2 mt-16">
       <div class="card">
         <h3>Rig 2B: 5-deg Self-Locking Split Wedge &amp; NIR+EWMA Springback Explorer</h3>
         <div class="controls">
@@ -1404,6 +1714,40 @@ def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = N
       <table>
         <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
         <tbody id="fc-gates-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-fleet" class="panel tab-panel hidden" role="tabpanel" aria-labelledby="btn-tab-fleet">
+    <h2>Exponential Self-Replication, 365-Day Storm Dispatch &amp; Stage 5 Lifelong Maintenance Swarm</h2>
+    <p class="sub">Causal 1,095-day integer-hub doubling respecting solar, Cell C2/C3 takt, and 45-day site commissioning latency, plus 365-day seasonal solar / 4-day blackout multi-site dispatch and Stage 5 roving M-SERVE maintenance across 100-5,000 occupied 600 m^2 mansions. Zero CapEx/mortgage fluff; simulation-only R0 concept.</p>
+    <div class="variant-bar" role="group" aria-label="Select PV Self-Replication Mode">
+      <button type="button" class="fb-mode-btn" data-fb-mode="mode_a_commodity_pv_panels" aria-pressed="true">Mode A: Buy 222 t Commodity PV Panels (45.5% Hub)</button>
+      <button type="button" class="fb-mode-btn" data-fb-mode="mode_b_c3_laminated_pv" aria-pressed="false">Mode B: Laminate 12 t Raw Si Cells in C3 (90.5% Hub)</button>
+    </div>
+    <div class="controls">
+      <label>Replication Allocation: <input id="fb-alloc-slider" type="range" min="10" max="75" step="5" value="25"> <span id="fb-alloc-val">25% Rep / 75% Housing</span></label>
+      <label>Stage 5 Occupied Mansions: <input id="fb-mansions-slider" type="range" min="100" max="5000" step="100" value="1000"> <span id="fb-mansions-val">1000 mansions</span></label>
+    </div>
+    <p id="fb-readout" class="sub" aria-live="polite"></p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Causal 1,095-Day Hub &amp; V2 Mansion Growth Curve (Log-Hub Scale)</h3>
+        <svg id="fleet-ramp-svg" class="viz" viewBox="0 0 640 190" role="img" aria-label="Causal 3-year self-replication hub and V2 mansion growth curve"></svg>
+      </div>
+      <div class="card">
+        <h3>Machine-Makes-Machine Mass &amp; Energy Closure (Site Crew + Daughter Hub)</h3>
+        <table>
+          <thead><tr><th scope="col">ID</th><th scope="col">Subsystem</th><th scope="col" class="num">Hub-Made</th><th scope="col" class="num">OEM Core</th><th scope="col" class="num">Energy</th></tr></thead>
+          <tbody id="fb-closure-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <h3>Fleet Bootstrap &amp; Stage 5 Swarm Assumed Acceptance Gates (G-FB-01..06 | 16000x12200x3400 mm Yard)</h3>
+      <table>
+        <thead><tr><th scope="col">Gate</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col">Status</th></tr></thead>
+        <tbody id="fb-gates-tbody"></tbody>
       </table>
     </div>
   </section>

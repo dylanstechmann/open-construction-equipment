@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-fleet-result.schema.json",
+  "title": "ACMS-V2 Wave 8 Fleet Bootstrap, Self-Replication & Stage 5 Maintenance Swarm Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "equipmentId",
+    "fleetBootstrapPhysics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "limitations"
+  ],
+  "properties": {
+    "schema": { "const": "open-construction-equipment/acms-v2-fleet-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "equipmentId": { "const": "ACMS-V2-FLEET-BOOTSTRAP" },
+    "fleetBootstrapPhysics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "dispatchYardEnvelope_m",
+        "selectedPvReplicationMode",
+        "selectedReplicationAllocationFraction",
+        "selectedOccupiedMansions",
+        "massEnergyClosure",
+        "modeComparisonClosures",
+        "causalSelfReplication3Year",
+        "modeComparison3Year",
+        "multisite365DayStormDispatch",
+        "stage5MaintenanceSwarm",
+        "stage5ScaleSweep",
+        "allAnalyticalGatesPass"
+      ],
+      "properties": {
+        "analysisId": { "type": "string" },
+        "dispatchYardEnvelope_m": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "selectedPvReplicationMode": {
+          "enum": ["mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"]
+        },
+        "selectedReplicationAllocationFraction": { "type": "number", "minimum": 0, "maximum": 0.75 },
+        "selectedOccupiedMansions": { "type": "integer", "minimum": 100, "maximum": 5000 },
+        "massEnergyClosure": { "$ref": "#/$defs/massClosure" },
+        "modeComparisonClosures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"],
+          "properties": {
+            "mode_a_commodity_pv_panels": { "$ref": "#/$defs/massClosure" },
+            "mode_b_c3_laminated_pv": { "$ref": "#/$defs/massClosure" }
+          }
+        },
+        "causalSelfReplication3Year": { "$ref": "#/$defs/causal3Year" },
+        "modeComparison3Year": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"],
+          "properties": {
+            "mode_a_commodity_pv_panels": { "$ref": "#/$defs/causal3Year" },
+            "mode_b_c3_laminated_pv": { "$ref": "#/$defs/causal3Year" }
+          }
+        },
+        "multisite365DayStormDispatch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "daysSimulated",
+            "stormBlackoutDays",
+            "annualSolarGeneration_MWh",
+            "annualBuildEnergyDelivered_MWh",
+            "annualStormStandbyEnergy_MWh",
+            "annualCurtailedSolar_MWh",
+            "bufferStart_MWh",
+            "bufferEnd_MWh",
+            "energyConservationResidual_MWh",
+            "completedV2MansionsPerYear",
+            "quarterlyV2Completions",
+            "meanHubTaktDaysPerV2",
+            "siteCrewBottleneckHoursPerV2",
+            "siteCrewBottleneckUtilization",
+            "compilerMachineHoursPerV2",
+            "isoPodsPerV2",
+            "maxPodGrossMass_t",
+            "podWeightGatePass",
+            "minThermalAndLfpBuffer_MWh",
+            "crucibleFreezeEvents",
+            "machineDoubleBookEvents",
+            "meetsStormAndDispatchGates"
+          ],
+          "properties": {
+            "daysSimulated": { "const": 365 },
+            "stormBlackoutDays": { "type": "integer", "minimum": 0 },
+            "annualSolarGeneration_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "annualBuildEnergyDelivered_MWh": { "type": "number", "minimum": 0 },
+            "annualStormStandbyEnergy_MWh": { "type": "number", "minimum": 0 },
+            "annualCurtailedSolar_MWh": { "type": "number", "minimum": 0 },
+            "bufferStart_MWh": { "type": "number", "minimum": 0 },
+            "bufferEnd_MWh": { "type": "number", "minimum": 0 },
+            "energyConservationResidual_MWh": { "type": "number", "minimum": 0 },
+            "completedV2MansionsPerYear": { "type": "integer", "minimum": 0 },
+            "quarterlyV2Completions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["Q1_winter", "Q2_spring", "Q3_summer", "Q4_autumn"],
+              "properties": {
+                "Q1_winter": { "type": "integer", "minimum": 0 },
+                "Q2_spring": { "type": "integer", "minimum": 0 },
+                "Q3_summer": { "type": "integer", "minimum": 0 },
+                "Q4_autumn": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "meanHubTaktDaysPerV2": { "type": "number", "exclusiveMinimum": 0 },
+            "siteCrewBottleneckHoursPerV2": { "type": "number", "exclusiveMinimum": 0 },
+            "siteCrewBottleneckUtilization": { "type": "number", "minimum": 0 },
+            "compilerMachineHoursPerV2": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["M-EARTH", "M-PRESS", "M-SET", "M-SERVE", "criticalPathMakespan_h"],
+              "properties": {
+                "M-EARTH": { "type": "number", "exclusiveMinimum": 0 },
+                "M-PRESS": { "type": "number", "exclusiveMinimum": 0 },
+                "M-SET": { "type": "number", "exclusiveMinimum": 0 },
+                "M-SERVE": { "type": "number", "exclusiveMinimum": 0 },
+                "criticalPathMakespan_h": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "isoPodsPerV2": { "type": "integer", "minimum": 1 },
+            "maxPodGrossMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "podWeightGatePass": { "type": "boolean" },
+            "minThermalAndLfpBuffer_MWh": { "type": "number", "minimum": 0 },
+            "crucibleFreezeEvents": { "type": "integer", "minimum": 0 },
+            "machineDoubleBookEvents": { "type": "integer", "minimum": 0 },
+            "meetsStormAndDispatchGates": { "type": "boolean" }
+          }
+        },
+        "stage5MaintenanceSwarm": { "$ref": "#/$defs/stage5Swarm" },
+        "stage5ScaleSweep": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stage5Swarm" },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "allAnalyticalGatesPass": { "type": "boolean" }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1MultisiteCampaignRuns",
+        "phase2Stage5MaintenanceRuns",
+        "phase3FaultCheckRuns",
+        "totalAuditedRecords"
+      ],
+      "properties": {
+        "phase1MultisiteCampaignRuns": {
+          "type": "array",
+          "minItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "profileCode", "quarter", "focus"],
+            "properties": {
+              "runId": { "type": "string" },
+              "profileCode": { "type": "string" },
+              "quarter": { "type": "string" },
+              "focus": { "type": "string" }
+            }
+          }
+        },
+        "phase2Stage5MaintenanceRuns": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "profileCode", "focus"],
+            "properties": {
+              "runId": { "type": "string" },
+              "profileCode": { "type": "string" },
+              "focus": { "type": "string" }
+            }
+          }
+        },
+        "phase3FaultCheckRuns": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "profileCode", "focus"],
+            "properties": {
+              "runId": { "type": "string" },
+              "profileCode": { "type": "string" },
+              "focus": { "type": "string" }
+            }
+          }
+        },
+        "totalAuditedRecords": { "type": "integer", "minimum": 24 }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "target": { "type": "string" },
+          "status": { "const": "ASSUMED_TARGET_UNREVIEWED" }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "fleetAuditSummary",
+        "dispatchSafetyFaultFailClosedCheck",
+        "passingRuns"
+      ],
+      "properties": {
+        "dataProvenance": {
+          "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"]
+        },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "runCount": { "type": "integer", "minimum": 1 },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "runId",
+              "profileCode",
+              "replicates",
+              "minActiveHubs",
+              "maxOccupiedMansions",
+              "minRovingVans",
+              "maxDoubleBookCount",
+              "maxCrucibleFreezeCount",
+              "maxPodGross_t",
+              "minVanSoc_pct",
+              "maxWindGust_mps",
+              "maxP1Sla99_h",
+              "minC5RefurbReuseFrac",
+              "maxAnnualMaintKwhPerMansion",
+              "gateStatus",
+              "allGatesPass"
+            ],
+            "properties": {
+              "phase": { "enum": ["multisite_campaign", "stage5_maintenance", "fault_check"] },
+              "runId": { "type": "string" },
+              "profileCode": { "type": "string" },
+              "replicates": { "type": "integer", "minimum": 1 },
+              "minActiveHubs": { "type": "integer", "minimum": 1 },
+              "maxOccupiedMansions": { "type": "integer", "minimum": 0 },
+              "minRovingVans": { "type": "integer", "minimum": 0 },
+              "maxDoubleBookCount": { "type": "integer", "minimum": 0 },
+              "maxCrucibleFreezeCount": { "type": "integer", "minimum": 0 },
+              "maxPodGross_t": { "type": "number", "minimum": 0 },
+              "minVanSoc_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "maxWindGust_mps": { "type": "number", "minimum": 0 },
+              "maxP1Sla99_h": { "type": "number", "minimum": 0 },
+              "minC5RefurbReuseFrac": { "type": "number", "minimum": 0, "maximum": 1 },
+              "maxAnnualMaintKwhPerMansion": { "type": "number", "minimum": 0 },
+              "gateStatus": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "selfReplicationMassEnergyClosure",
+                  "multiSiteZeroConflictDispatch",
+                  "stormBlackoutThermalResilience",
+                  "podWeightAndSocEnvelope",
+                  "stage5MaintenanceSlaAndRefurb",
+                  "safetyInterlockAndFailClosed"
+                ],
+                "properties": {
+                  "selfReplicationMassEnergyClosure": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "multiSiteZeroConflictDispatch": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "stormBlackoutThermalResilience": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "podWeightAndSocEnvelope": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "stage5MaintenanceSlaAndRefurb": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] },
+                  "safetyInterlockAndFailClosed": { "enum": ["PASS", "FAIL", "NOT_APPLICABLE"] }
+                }
+              },
+              "allGatesPass": { "type": "boolean" }
+            }
+          }
+        },
+        "fleetAuditSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verifiedProfileCodes",
+            "allProfilesAndFaultsVerified",
+            "passingRunCount",
+            "allRunsPassAllGates"
+          ],
+          "properties": {
+            "verifiedProfileCodes": { "type": "array", "items": { "type": "string" } },
+            "allProfilesAndFaultsVerified": { "type": "boolean" },
+            "passingRunCount": { "type": "integer", "minimum": 0 },
+            "allRunsPassAllGates": { "type": "boolean" }
+          }
+        },
+        "dispatchSafetyFaultFailClosedCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["testedInRecords", "safeHoldTriggered", "dispatchBlocked", "failsClosedAsRequired"],
+          "properties": {
+            "testedInRecords": { "type": "boolean" },
+            "safeHoldTriggered": { "type": "boolean" },
+            "dispatchBlocked": { "type": "boolean" },
+            "failsClosedAsRequired": { "type": "boolean" }
+          }
+        },
+        "passingRuns": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "subsystemRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "totalMass_t",
+        "hubMadeMass_t",
+        "oemCoreMass_t",
+        "hubMadeFraction",
+        "hubFabEnergy_MWh",
+        "primaryCell",
+        "oemPrecisionCores"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "totalMass_t": { "type": "number", "exclusiveMinimum": 0 },
+        "hubMadeMass_t": { "type": "number", "minimum": 0 },
+        "oemCoreMass_t": { "type": "number", "minimum": 0 },
+        "hubMadeFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "hubFabEnergy_MWh": { "type": "number", "minimum": 0 },
+        "primaryCell": { "type": "string" },
+        "oemPrecisionCores": { "type": "string" }
+      }
+    },
+    "massClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pvReplicationMode", "siteFleet", "daughterHub", "combinedReplicationKit"],
+      "properties": {
+        "pvReplicationMode": { "enum": ["mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"] },
+        "siteFleet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["totalMass_t", "hubMadeMass_t", "oemCoreMass_t", "hubMadeFraction", "hubFabEnergy_MWh", "subsystems"],
+          "properties": {
+            "totalMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "hubMadeMass_t": { "type": "number", "minimum": 0 },
+            "oemCoreMass_t": { "type": "number", "minimum": 0 },
+            "hubMadeFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "hubFabEnergy_MWh": { "type": "number", "minimum": 0 },
+            "subsystems": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/subsystemRow" } }
+          }
+        },
+        "daughterHub": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nonBallastMass_t",
+            "hubMadeMass_t",
+            "oemCoreMass_t",
+            "hubMadeNonBallastFraction",
+            "siteLocalMineralBallastAndSand_t",
+            "hubFabEnergy_MWh",
+            "subsystems"
+          ],
+          "properties": {
+            "nonBallastMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "hubMadeMass_t": { "type": "number", "minimum": 0 },
+            "oemCoreMass_t": { "type": "number", "minimum": 0 },
+            "hubMadeNonBallastFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "siteLocalMineralBallastAndSand_t": { "type": "number", "minimum": 0 },
+            "hubFabEnergy_MWh": { "type": "number", "minimum": 0 },
+            "subsystems": { "type": "array", "minItems": 4, "items": { "$ref": "#/$defs/subsystemRow" } }
+          }
+        },
+        "combinedReplicationKit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nonBallastMass_t",
+            "hubMadeMass_t",
+            "oemCoreMass_t",
+            "hubMadeNonBallastFraction",
+            "totalFabEnergy_MWh",
+            "c2SteelMass_t",
+            "c3AlAndGlassMass_t"
+          ],
+          "properties": {
+            "nonBallastMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "hubMadeMass_t": { "type": "number", "minimum": 0 },
+            "oemCoreMass_t": { "type": "number", "minimum": 0 },
+            "hubMadeNonBallastFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "totalFabEnergy_MWh": { "type": "number", "exclusiveMinimum": 0 },
+            "c2SteelMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "c3AlAndGlassMass_t": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "causal3Year": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pvReplicationMode",
+        "replicationAllocationFraction",
+        "housingAllocationFraction",
+        "horizonDays",
+        "commissioningLatencyDays",
+        "singleHubSolarDaysAt100Pct",
+        "singleHubC2TaktDaysAt100Pct",
+        "singleHubC3TaktDaysAt100Pct",
+        "governingBottleneck",
+        "firstDaughterFabDays",
+        "firstDoublingCausalDays",
+        "year1ActiveHubs",
+        "year1CumulativeV2Mansions",
+        "year2ActiveHubs",
+        "year2CumulativeV2Mansions",
+        "endActiveHubs",
+        "endCommissioningHubs",
+        "endCumulativeV2Mansions",
+        "endCumulativeV1Homes",
+        "endAnnualizedV2RunRate",
+        "endCumulativeOemCoresRequired_t",
+        "endCumulativePvCapacityAdded_MWp",
+        "externalSupplyChainNote",
+        "milestones"
+      ],
+      "properties": {
+        "pvReplicationMode": { "enum": ["mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"] },
+        "replicationAllocationFraction": { "type": "number", "minimum": 0, "maximum": 0.75 },
+        "housingAllocationFraction": { "type": "number", "minimum": 0.25, "maximum": 1.0 },
+        "horizonDays": { "type": "integer", "minimum": 365 },
+        "commissioningLatencyDays": { "type": "integer", "minimum": 15 },
+        "singleHubSolarDaysAt100Pct": { "type": "number", "exclusiveMinimum": 0 },
+        "singleHubC2TaktDaysAt100Pct": { "type": "number", "exclusiveMinimum": 0 },
+        "singleHubC3TaktDaysAt100Pct": { "type": "number", "exclusiveMinimum": 0 },
+        "governingBottleneck": { "type": "string" },
+        "firstDaughterFabDays": { "type": "number", "minimum": 0 },
+        "firstDoublingCausalDays": { "type": "number", "minimum": 0 },
+        "year1ActiveHubs": { "type": "integer", "minimum": 1 },
+        "year1CumulativeV2Mansions": { "type": "integer", "minimum": 0 },
+        "year2ActiveHubs": { "type": "integer", "minimum": 1 },
+        "year2CumulativeV2Mansions": { "type": "integer", "minimum": 0 },
+        "endActiveHubs": { "type": "integer", "minimum": 1 },
+        "endCommissioningHubs": { "type": "integer", "minimum": 0 },
+        "endCumulativeV2Mansions": { "type": "integer", "minimum": 0 },
+        "endCumulativeV1Homes": { "type": "integer", "minimum": 0 },
+        "endAnnualizedV2RunRate": { "type": "number", "minimum": 0 },
+        "endCumulativeOemCoresRequired_t": { "type": "number", "minimum": 0 },
+        "endCumulativePvCapacityAdded_MWp": { "type": "number", "minimum": 0 },
+        "externalSupplyChainNote": { "type": "string" },
+        "milestones": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "day",
+              "activeHubs",
+              "commissioningHubs",
+              "cumulativeV2MansionsBuilt",
+              "cumulativeV1HomesBuilt",
+              "annualizedV2RunRate",
+              "cumulativeOemCoresRequired_t",
+              "cumulativePvCapacityAdded_MWp"
+            ],
+            "properties": {
+              "day": { "type": "integer", "minimum": 1 },
+              "activeHubs": { "type": "integer", "minimum": 1 },
+              "commissioningHubs": { "type": "integer", "minimum": 0 },
+              "cumulativeV2MansionsBuilt": { "type": "integer", "minimum": 0 },
+              "cumulativeV1HomesBuilt": { "type": "integer", "minimum": 0 },
+              "annualizedV2RunRate": { "type": "number", "minimum": 0 },
+              "cumulativeOemCoresRequired_t": { "type": "number", "minimum": 0 },
+              "cumulativePvCapacityAdded_MWp": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "stage5Swarm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occupiedMansions",
+        "p1UrgentEventsPerYear",
+        "p2PreventiveEventsPerYear",
+        "p1UrgentEventsPerDay",
+        "p2PreventiveEventsPerDay",
+        "dailyVanHoursDemand",
+        "rovingElectricMServeVans",
+        "vanShiftUtilization",
+        "p1WaitProbabilityNominal",
+        "p1Sla99ResponseHours",
+        "p1Sla99StormSurge2xHours",
+        "slaTargetHours",
+        "t10StrandedRobotRescueAvailable",
+        "c5CartridgeMassReuseFraction",
+        "annualEnergyPerMansion_kWh",
+        "annualEnergyBreakdown_kWh",
+        "annualSolarElectricityFloor_USD",
+        "annualWearPartsFloor_USD",
+        "annualTotalRecurringFloor_USD",
+        "humanTradeHoursPerMansionYear",
+        "wallDemolitionEventsPerMansionYear",
+        "meetsStage5SlaAndCircularityGates"
+      ],
+      "properties": {
+        "occupiedMansions": { "type": "integer", "minimum": 100, "maximum": 5000 },
+        "p1UrgentEventsPerYear": { "type": "number", "minimum": 0 },
+        "p2PreventiveEventsPerYear": { "type": "number", "minimum": 0 },
+        "p1UrgentEventsPerDay": { "type": "number", "minimum": 0 },
+        "p2PreventiveEventsPerDay": { "type": "number", "minimum": 0 },
+        "dailyVanHoursDemand": { "type": "number", "minimum": 0 },
+        "rovingElectricMServeVans": { "type": "integer", "minimum": 2 },
+        "vanShiftUtilization": { "type": "number", "minimum": 0, "maximum": 1 },
+        "p1WaitProbabilityNominal": { "type": "number", "minimum": 0, "maximum": 1 },
+        "p1Sla99ResponseHours": { "type": "number", "exclusiveMinimum": 0 },
+        "p1Sla99StormSurge2xHours": { "type": "number", "exclusiveMinimum": 0 },
+        "slaTargetHours": { "const": 4.0 },
+        "t10StrandedRobotRescueAvailable": { "type": "boolean" },
+        "c5CartridgeMassReuseFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "annualEnergyPerMansion_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "annualEnergyBreakdown_kWh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rovingElectricVanDriving",
+            "mServeOnSiteActuation",
+            "hubCellC5CartridgeRefurbishment"
+          ],
+          "properties": {
+            "rovingElectricVanDriving": { "type": "number", "minimum": 0 },
+            "mServeOnSiteActuation": { "type": "number", "minimum": 0 },
+            "hubCellC5CartridgeRefurbishment": { "type": "number", "minimum": 0 }
+          }
+        },
+        "annualSolarElectricityFloor_USD": { "type": "number", "minimum": 0 },
+        "annualWearPartsFloor_USD": { "type": "number", "minimum": 0 },
+        "annualTotalRecurringFloor_USD": { "type": "number", "minimum": 0 },
+        "humanTradeHoursPerMansionYear": { "const": 0.0 },
+        "wallDemolitionEventsPerMansionYear": { "const": 0 },
+        "meetsStage5SlaAndCircularityGates": { "type": "boolean" }
+      }
+    }
+  }
+}

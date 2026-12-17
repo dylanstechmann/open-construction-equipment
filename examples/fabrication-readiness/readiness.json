@@ -378,6 +378,70 @@
       "title": "ACMS-V2-FEEDSTOCK-CELLS ACMS-V2 Machine-First concept OpenSCAD envelope",
       "units": "mm"
     },
+    "acms_v2_fleet_bootstrap_concept": {
+      "asset_id": "acms_v2_fleet_bootstrap_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 3400.0,
+        "length_mm": 16000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 12200.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-FLEET-BOOTSTRAP only (external OpenSCAD binary not invoked); full-scale 16000x12200x3400 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "c5_refurb_h_mm": 2900.0,
+        "c5_refurb_l_mm": 4200.0,
+        "c5_refurb_w_mm": 2600.0,
+        "iso20_height_mm": 2591.0,
+        "iso20_length_mm": 6058.0,
+        "iso20_width_mm": 2438.0,
+        "overall_height_mm": 3400.0,
+        "overall_length_mm": 16000.0,
+        "overall_width_mm": 12200.0,
+        "van_height_mm": 2250.0,
+        "van_length_mm": 5200.0,
+        "van_width_mm": 2100.0,
+        "visual_detail": 18.0,
+        "yard_slab_thick_mm": 250.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-fleet-bootstrap/cad/acms_v2_fleet_bootstrap_concept.scad",
+        "hardware/acms-v2-fleet-bootstrap/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-fleet-bootstrap/cad/acms_v2_fleet_bootstrap_concept.scad": "cb029eb77da0441d726d812710f79c8f461a2561164e89dfa1b7969b1e43a942",
+        "hardware/acms-v2-fleet-bootstrap/cad/parameters.scad": "474369ebd95603f7864c3f490d8166924b25a0b7556819c995b239c230327c24"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-FLEET-BOOTSTRAP ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "acms_v2_m_earth_concept": {
       "asset_id": "acms_v2_m_earth_concept",
       "blocked_by_gates": [
@@ -676,6 +740,72 @@
         "spdx_cern_ohl_s_2_0": true
       },
       "title": "ACMS-V2-MANIFOLD-6S ACMS-V2 Machine-First concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "acms_v2_rig0_mearth_concept": {
+      "asset_id": "acms_v2_rig0_mearth_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2800.0,
+        "length_mm": 6000.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 4500.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for ACMS-V2-RIG0-MEARTH-SITE only (external OpenSCAD binary not invoked); full-scale 6000x4500x2800 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "base_slab_thick_mm": 200.0,
+        "crawler_length_mm": 2850.0,
+        "crawler_width_mm": 1800.0,
+        "gantry_post_mm": 180.0,
+        "gpr_bar_width_mm": 1600.0,
+        "overall_height_mm": 2800.0,
+        "overall_length_mm": 6000.0,
+        "overall_width_mm": 4500.0,
+        "pit_wall_height_mm": 900.0,
+        "pit_wall_thick_mm": 250.0,
+        "plate_diam_mm": 300.0,
+        "sump_diam_mm": 600.0,
+        "track_height_mm": 520.0,
+        "track_shoe_w_mm": 340.0,
+        "turret_height_mm": 680.0,
+        "visual_detail": 20.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/acms-v2-rig0-mearth-site/cad/acms_v2_rig0_mearth_concept.scad",
+        "hardware/acms-v2-rig0-mearth-site/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/acms-v2-rig0-mearth-site/cad/acms_v2_rig0_mearth_concept.scad": "9252fa4abe60699cddba04359bfe2d769b3ee99e97adc51f344831fd3a361952",
+        "hardware/acms-v2-rig0-mearth-site/cad/parameters.scad": "71042aeaeaf191492419cee3e6d076987b5d945315f5f6b17c4efe1fd6b38bad"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "ACMS-V2-RIG0-MEARTH-SITE ACMS-V2 Machine-First concept OpenSCAD envelope",
       "units": "mm"
     },
     "acms_v2_rig1_bench_concept": {
@@ -1795,6 +1925,16 @@
       "sha256": "2ce576beb33db8e7809506845b251092756ff339a16e407115be415a38ec19ce",
       "size_bytes": 1845
     },
+    "hardware/acms-v2-fleet-bootstrap/cad/acms_v2_fleet_bootstrap_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "cb029eb77da0441d726d812710f79c8f461a2561164e89dfa1b7969b1e43a942",
+      "size_bytes": 4841
+    },
+    "hardware/acms-v2-fleet-bootstrap/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "474369ebd95603f7864c3f490d8166924b25a0b7556819c995b239c230327c24",
+      "size_bytes": 1814
+    },
     "hardware/acms-v2-m-earth/cad/acms_v2_m_earth_concept.scad": {
       "license": "CERN-OHL-S-2.0",
       "sha256": "498eff0a0a2ee082325594c509fcd79b07e1232003f791ebd4a5d0f5348f58e8",
@@ -1844,6 +1984,16 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "9661ba4b5a16d254dbb1f5e811aaa0f0d7d6580148d88e4313017d2da88af40b",
       "size_bytes": 3733
+    },
+    "hardware/acms-v2-rig0-mearth-site/cad/acms_v2_rig0_mearth_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "9252fa4abe60699cddba04359bfe2d769b3ee99e97adc51f344831fd3a361952",
+      "size_bytes": 8203
+    },
+    "hardware/acms-v2-rig0-mearth-site/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "71042aeaeaf191492419cee3e6d076987b5d945315f5f6b17c4efe1fd6b38bad",
+      "size_bytes": 2096
     },
     "hardware/acms-v2-rig1-manifold-bench/cad/acms_v2_rig1_bench_concept.scad": {
       "license": "CERN-OHL-S-2.0",

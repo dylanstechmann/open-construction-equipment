@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 396" width="860" height="396">
+  <defs><style>
+    text{font-family:monospace,sans-serif;fill:#0f172a}
+    .t{font-size:13px;font-weight:700}
+    .s{font-size:10px;fill:#334155}
+    .l{font-size:9.5px;fill:#0f172a}
+    .m{font-size:9px;fill:#475569}
+    .b{font-size:9.5px;font-weight:700}
+  </style></defs>
+  <rect x="0" y="0" width="860" height="396" fill="#f8fafc"/>
+  <rect x="10" y="10" width="840" height="376" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="10" y="10" width="840" height="44" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+  <text x="22" y="29" class="t">DWG-FB-03: STAGE 5 AUTONOMOUS LIFELONG MAINTENANCE SWARM (1,000 MANSIONS)</text>
+  <text x="22" y="45" class="s">Roving Electric M-SERVE Vans | Preemptive P1 &lt;=4 h SLA | Automated Hub Cell C5 Refurbishment Loop</text>
+  <rect x="24" y="66" width="430" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="36" y="84" class="b">1. STAGE 5 ROVING M-SERVE SWARM SCALE SWEEP (100-5,000 MANSIONS)</text>
+  <text x="36" y="106" class="b">Scale</text><text x="114" y="106" class="b">Vans</text><text x="166" y="106" class="b">Util%</text><text x="228" y="106" class="b">P1 Nom</text><text x="296" y="106" class="b">P1 2x</text><text x="364" y="106" class="b">SLA &lt;=4h</text>
+  <line x1="34" y1="112" x2="442" y2="112" stroke="#64748b" stroke-width="1"/>
+  <text x="36" y="132" class="l">100</text>
+  <text x="114" y="132" class="b">2</text>
+  <text x="166" y="132" class="l">5.5%</text>
+  <text x="228" y="132" class="l">2.15 h</text>
+  <text x="296" y="132" class="l">2.15 h</text>
+  <text x="364" y="132" class="b">PASS</text>
+  <text x="36" y="164" class="l">500</text>
+  <text x="114" y="164" class="b">2</text>
+  <text x="166" y="164" class="l">27.7%</text>
+  <text x="228" y="164" class="l">2.42 h</text>
+  <text x="296" y="164" class="l">3.75 h</text>
+  <text x="364" y="164" class="b">PASS</text>
+  <rect x="34" y="182" width="408" height="24" fill="#dcfce7" stroke="#16a34a" stroke-width="0.8"/>
+  <text x="36" y="196" class="l">1,000</text>
+  <text x="114" y="196" class="b">3</text>
+  <text x="166" y="196" class="l">36.9%</text>
+  <text x="228" y="196" class="l">2.15 h</text>
+  <text x="296" y="196" class="l">3.04 h</text>
+  <text x="364" y="196" class="b">PASS</text>
+  <text x="36" y="228" class="l">2,500</text>
+  <text x="114" y="228" class="b">7</text>
+  <text x="166" y="228" class="l">39.5%</text>
+  <text x="228" y="228" class="l">2.15 h</text>
+  <text x="296" y="228" class="l">2.15 h</text>
+  <text x="364" y="228" class="b">PASS</text>
+  <text x="36" y="260" class="l">5,000</text>
+  <text x="114" y="260" class="b">13</text>
+  <text x="166" y="260" class="l">42.5%</text>
+  <text x="228" y="260" class="l">2.15 h</text>
+  <text x="296" y="260" class="l">2.15 h</text>
+  <text x="364" y="260" class="b">PASS</text>
+  <text x="36" y="302" class="b">Reference 1,000-Mansion Swarm (Highlighted):</text>
+  <text x="36" y="318" class="l">P1 Urgent: 907/yr (2.48/d) | P2 Prev: 3300/yr (9.04/d)</text>
+  <text x="36" y="334" class="l">Daily Van Demand: 13.28 h/d -&gt; 3 vans @ 36.9% util (T10 rescue OK)</text>
+  <text x="36" y="348" class="m">Zero human trades | Zero wall demolition (12 SPINE-2700 bays)</text>
+  <rect x="468" y="66" width="368" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="480" y="84" class="b">2. LIFELONG ENERGY &amp; CELL C5 REFURB LOOP</text>
+  <text x="480" y="112" class="l">Hub Cell C5 Refurb (87.5% reuse)</text>
+  <rect x="480" y="118" width="236" height="18" fill="#2563eb" stroke="#334155" stroke-width="0.7"/>
+  <text x="724" y="131" class="b">27.0 kWh/yr</text>
+  <text x="480" y="160" class="l">Roving Electric Van Driving</text>
+  <rect x="480" y="166" width="98" height="18" fill="#16a34a" stroke="#334155" stroke-width="0.7"/>
+  <text x="586" y="179" class="b">11.2 kWh/yr</text>
+  <text x="480" y="208" class="l">M-SERVE On-Site Actuation</text>
+  <rect x="480" y="214" width="39" height="18" fill="#0d9488" stroke="#334155" stroke-width="0.7"/>
+  <text x="527" y="227" class="b">4.5 kWh/yr</text>
+  <rect x="480" y="256" width="342" height="86" fill="#eff6ff" stroke="#3b82f6" stroke-width="1"/>
+  <text x="492" y="276" class="b">TOTAL: 42.7 kWh / mansion-year</text>
+  <text x="492" y="294" class="l">Dedicated Solar @ 1.5 c/kWh: USD 0.64/yr</text>
+  <text x="492" y="310" class="l">Wear Seals/Filters/Dies: USD 22.00/yr</text>
+  <text x="492" y="328" class="b">Closed-Loop Refurb Reuse: 87.5% (&gt;= 85%)</text>
+  <rect x="10" y="366" width="840" height="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.8"/>
+  <text x="22" y="380" class="m">ACMS-V2-FLEET-BOOTSTRAP | ANALYTICAL SCREENING METRICS (UNREVIEWED) | ZERO CAPEX/MORTGAGE | PHYSICAL VALIDATION: FALSE</text>
+</svg>

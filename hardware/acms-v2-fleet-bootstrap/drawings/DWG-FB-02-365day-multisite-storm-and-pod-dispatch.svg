@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 396" width="860" height="396">
+  <defs><style>
+    text{font-family:monospace,sans-serif;fill:#0f172a}
+    .t{font-size:13px;font-weight:700}
+    .s{font-size:10px;fill:#334155}
+    .l{font-size:9.5px;fill:#0f172a}
+    .m{font-size:9px;fill:#475569}
+    .b{font-size:9.5px;font-weight:700}
+  </style></defs>
+  <rect x="0" y="0" width="860" height="396" fill="#f8fafc"/>
+  <rect x="10" y="10" width="840" height="376" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="10" y="10" width="840" height="44" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+  <text x="22" y="29" class="t">DWG-FB-02: 365-DAY MULTI-SITE BUILD DISPATCH, STORM RESILIENCE &amp; POD GATE</text>
+  <text x="22" y="45" class="s">1 Regional 5.0 MWp Solar Hub + 1 Site Crew | Seasonal Irradiance + Two 4-Day Blackouts + Compiler DAG Alignment</text>
+  <rect x="24" y="66" width="420" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="36" y="84" class="b">1. 365-DAY SEASONAL SOLAR &amp; 2x 4-DAY STORM BLACKOUT RESILIENCE</text>
+  <text x="36" y="104" class="l">Q1 Winter (0.78-1.0x + 4d Storm)</text>
+  <rect x="36" y="110" width="187" height="18" fill="#3b82f6" stroke="#334155" stroke-width="0.7"/>
+  <text x="231" y="123" class="b">14 V2</text>
+  <text x="36" y="148" class="l">Q2 Spring (1.0-1.22x)</text>
+  <rect x="36" y="154" width="280" height="18" fill="#16a34a" stroke="#334155" stroke-width="0.7"/>
+  <text x="324" y="167" class="b">21 V2</text>
+  <text x="36" y="192" class="l">Q3 Summer (1.0-1.22x + 4d Storm)</text>
+  <rect x="36" y="198" width="240" height="18" fill="#eab308" stroke="#334155" stroke-width="0.7"/>
+  <text x="284" y="211" class="b">18 V2</text>
+  <text x="36" y="236" class="l">Q4 Autumn (0.78-1.0x)</text>
+  <rect x="36" y="242" width="200" height="18" fill="#f97316" stroke="#334155" stroke-width="0.7"/>
+  <text x="244" y="255" class="b">15 V2</text>
+  <text x="36" y="294" class="b">Annual Output: 68 V2 (600 m^2) mansions/yr per 5.0 MWp hub</text>
+  <text x="36" y="312" class="l">Min Thermal/LFP Buffer: 6.81 / 20.0 MWh | Crucible Freezes: 0</text>
+  <text x="36" y="328" class="l">Double-Book Events: 0 | Storm Blackout Days: 8 d (M-SET paused)</text>
+  <text x="36" y="344" class="m">5x ISO Pods/V2 @ 17.92 t gross (&lt;= 20.0 t road-legal gate)</text>
+  <rect x="458" y="66" width="378" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="470" y="84" class="b">2. COMPILER DAG CREW OCCUPANCY PER V2 MANSION</text>
+  <text x="470" y="108" class="l">M-EARTH (WP-01 Site/Piles)</text>
+  <rect x="470" y="114" width="119" height="18" fill="#854d0e" stroke="#334155" stroke-width="0.7"/>
+  <text x="597" y="127" class="b">19.1 h</text>
+  <text x="470" y="152" class="l">M-PRESS (WP-02 Blocks)</text>
+  <rect x="470" y="158" width="73" height="18" fill="#ea580c" stroke="#334155" stroke-width="0.7"/>
+  <text x="551" y="171" class="b">11.66 h</text>
+  <text x="470" y="196" class="l">M-SET (WP-03/04/05/07)</text>
+  <rect x="470" y="202" width="210" height="18" fill="#2563eb" stroke="#334155" stroke-width="0.7"/>
+  <text x="688" y="215" class="b">33.83 h</text>
+  <text x="470" y="240" class="l">M-SERVE (WP-06/09 MEP)</text>
+  <rect x="470" y="246" width="52" height="18" fill="#0d9488" stroke="#334155" stroke-width="0.7"/>
+  <text x="530" y="259" class="b">8.4 h</text>
+  <text x="470" y="294" class="b">Critical Path Makespan: 56.93 h (2.37 days)</text>
+  <text x="470" y="312" class="l">Mean Hub Takt: 5.37 days/V2 | Crew Util: 30.9%</text>
+  <text x="470" y="328" class="m">Wind &gt;12 m/s: Exterior M-SET paused; Indoor M-SERVE runs</text>
+  <text x="470" y="344" class="m">Zero double-booking via atomic fleet_swarm_coordinator.hpp mutex</text>
+  <rect x="10" y="366" width="840" height="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.8"/>
+  <text x="22" y="380" class="m">ACMS-V2-FLEET-BOOTSTRAP | ANALYTICAL SCREENING METRICS (UNREVIEWED) | ZERO CAPEX/MORTGAGE | PHYSICAL VALIDATION: FALSE</text>
+</svg>

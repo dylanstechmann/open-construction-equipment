@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-FLEET-BOOTSTRAP",
+  "title": "Concept design inputs for ACMS-V2 regional fleet self-replication, 365-day storm dispatch, and Stage 5 maintenance swarm yard (V2FB); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-17",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No DOT commercial carrier weight certification or autonomous road-driving permit from yard pod-weigh screening.",
+    "No utility interconnection approval, land entitlement, or OEM semiconductor supply guarantee from causal replication curves.",
+    "No warranty or SLA contract commitment from Erlang-C Stage 5 queueing screening.",
+    "No physical fleet dispatch campaign, cell replication build, or PE engineering review has been performed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2FB-ENV-L001",
+      "name": "Regional fleet dispatch & Stage 5 service yard length (X)",
+      "value": 16.0,
+      "unit": "m",
+      "qualifier": "Covers 20 t weigh-bridge ISO pod lane, weigh portal, Cell C5 refurb dock, and 3x Stage 5 van charging bays",
+      "status": "target",
+      "source": "Aligned with acms_v2_fleet_bootstrap_concept.scad; owner review pending",
+      "verificationRequired": "Civil apron wheel-load slab design and turning-radius sweep"
+    },
+    {
+      "id": "DI-V2FB-ENV-W001",
+      "name": "Regional fleet dispatch & Stage 5 service yard width (Y)",
+      "value": 12.2,
+      "unit": "m",
+      "qualifier": "Accommodates parallel north ISO pod lane and south Stage 5 roving van lanes",
+      "status": "target",
+      "source": "Aligned with acms_v2_fleet_bootstrap_concept.scad; owner review pending",
+      "verificationRequired": "Autonomous lane marking and pedestrian segregation layout"
+    },
+    {
+      "id": "DI-V2FB-ENV-H001",
+      "name": "Dispatch weigh-portal canopy height (Z)",
+      "value": 3.4,
+      "unit": "m",
+      "qualifier": "250 mm concrete apron + 3150 mm portal clearance over 2.59 m 20-ft ISO pod",
+      "status": "target",
+      "source": "Aligned with acms_v2_fleet_bootstrap_concept.scad; owner review pending",
+      "verificationRequired": "Portal wind-load structural FEA"
+    },
+    {
+      "id": "DI-V2FB-REP-001",
+      "name": "Site machine crew mass and hub-made closure fraction",
+      "value": 40.82,
+      "unit": "t",
+      "qualifier": "34.86 t hub-made (85.4%, 168.0 MWh) + 5.96 t compact OEM precision cores (14.6%)",
+      "status": "assumption",
+      "source": "Aligned with solve_machine_mass_energy_closure()",
+      "verificationRequired": "Prototype Cell C2/C3/C5 fabrication time-and-mass audit"
+    },
+    {
+      "id": "DI-V2FB-REP-002",
+      "name": "Daughter hub commissioning latency before active generation",
+      "value": 45,
+      "unit": "days",
+      "qualifier": "Causal discrete-day delay between completing daughter kit fabrication and hub solar/cell cutover",
+      "status": "assumption",
+      "source": "Aligned with simulate_causal_self_replication()",
+      "verificationRequired": "Pilot regional hub erection and commissioning time study"
+    },
+    {
+      "id": "DI-V2FB-DSP-001",
+      "name": "Road-legal 20-ft ISO pod gross weight ceiling",
+      "value": 20.0,
+      "unit": "t",
+      "qualifier": "Hard weigh-bridge inhibit above 20.0 t gross (nominal V2 pod 17.92 t gross)",
+      "status": "target",
+      "source": "Aligned with fleet_swarm_coordinator.hpp and Wave 7 stage23StorageAndTransport",
+      "verificationRequired": "Certified axle-scale calibration and DOT bridge-formula check"
+    },
+    {
+      "id": "DI-V2FB-DSP-002",
+      "name": "Exterior M-SET storm-wind recall threshold",
+      "value": 12.0,
+      "unit": "m/s",
+      "qualifier": "Recalls exterior M-SET crane above 12.0 m/s gusts while indoor SPINE-2700 M-SERVE continues",
+      "status": "target",
+      "source": "Aligned with fleet_swarm_coordinator.hpp FleetConfig",
+      "verificationRequired": "Anemometer hysteresis tuning and crane stow-time measurement"
+    },
+    {
+      "id": "DI-V2FB-S5-001",
+      "name": "Stage 5 P1 urgent 99th-percentile response SLA target",
+      "value": 4.0,
+      "unit": "h",
+      "qualifier": "3 roving electric M-SERVE vans per 1,000 mansions achieve 2.15 h nominal / 3.04 h 2x-surge screen",
+      "status": "target",
+      "source": "Aligned with solve_stage5_maintenance_swarm()",
+      "verificationRequired": "Field MTBF telemetry across pilot occupied buildings"
+    },
+    {
+      "id": "DI-V2FB-S5-002",
+      "name": "Cell C5 closed-loop cartridge mass refurbishment reuse target",
+      "value": 0.85,
+      "unit": "fraction",
+      "qualifier": "Minimum 85% cartridge mass reused via automated wash/re-seal/burn-in (87.5% nominal screen)",
+      "status": "target",
+      "source": "Aligned with solve_stage5_maintenance_swarm()",
+      "verificationRequired": "Accelerated cyclic teardown and re-qualification trials on 12 SPINE-2700 bay modules"
+    },
+    {
+      "id": "DI-V2FB-TBD-001",
+      "name": "Field-measured SPINE-2700 cartridge MTBF across occupied homes",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory Stage 5 fleet sizing verification gate",
+      "verificationRequired": "Multi-season instrumented pilot fleet reliability logging"
+    },
+    {
+      "id": "DI-V2FB-TBD-002",
+      "name": "Cell C3 glass-encapsulated PV lamination damp-heat IEC 61215 qualification (Mode B)",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory gate prior to switching from Mode A commodity PV to Mode B Cell C3 PV lamination",
+      "verificationRequired": "Accredited IEC 61215 / IEC 61730 module qualification campaign"
+    },
+    {
+      "id": "DI-V2FB-TBD-003",
+      "name": "Autonomous road-transit permitting & hardwired weigh-bridge interlock certification",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory regulatory gate prior to unattended public-road dispatch",
+      "verificationRequired": "Jurisdictional AV exemption or safety-driver transition protocol and certified scale audit"
+    }
+  ],
+  "evidenceRecords": []
+}

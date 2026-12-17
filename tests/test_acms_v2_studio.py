@@ -51,13 +51,19 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
         self.assertIn('aria-labelledby="btn-tab-rigs"', rendered)
         self.assertIn('aria-controls="tab-cells"', rendered)
         self.assertIn('aria-labelledby="btn-tab-cells"', rendered)
+        self.assertIn('aria-controls="tab-fleet"', rendered)
+        self.assertIn('aria-labelledby="btn-tab-fleet"', rendered)
         self.assertIn('id="acms-v2-rigs"', rendered)
+        self.assertIn('id="rig0-site-svg"', rendered)
         self.assertIn('id="rig2b-wedge-svg"', rendered)
         self.assertIn('id="rig1-wear-svg"', rendered)
         self.assertIn('id="rig3-truss-svg"', rendered)
         self.assertIn('id="rig4-spine-svg"', rendered)
         self.assertIn('id="rig5-room-svg"', rendered)
         self.assertIn('id="cells-hub-svg"', rendered)
+        self.assertIn('id="fleet-ramp-svg"', rendered)
+        self.assertIn('id="r0-slope-slider"', rendered)
+        self.assertIn('id="r0-torque-slider"', rendered)
         self.assertIn('id="r2-angle-slider"', rendered)
         self.assertIn('id="r1-cycle-slider"', rendered)
         self.assertIn('id="r3-span-slider"', rendered)
@@ -65,8 +71,12 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
         self.assertIn('id="r4-height-slider"', rendered)
         self.assertIn('id="r5-drift-slider"', rendered)
         self.assertIn('id="fc-mwp-slider"', rendered)
-        self.assertIn(".var-btn, .fc-var-btn", rendered)
+        self.assertIn('id="fb-alloc-slider"', rendered)
+        self.assertIn('id="fb-mansions-slider"', rendered)
+        self.assertIn(".var-btn, .fc-var-btn, .r0-site-btn, .fb-mode-btn", rendered)
         self.assertIn('.fc-var-btn[aria-pressed="true"]', rendered)
+        self.assertIn('.r0-site-btn[aria-pressed="true"]', rendered)
+        self.assertIn('.fb-mode-btn[aria-pressed="true"]', rendered)
         self.assertIn('aria-live="polite"', rendered)
         self.assertIn("CLIENT_PREVIEW_UNREVIEWED", rendered)
         self.assertIn("134.33 MWh", rendered)
@@ -84,10 +94,11 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                 js_file.write_text(scripts[0], encoding="ascii")
                 proc = subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True, check=False)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
-                # Verify default Rig 3/4/5 & ALL 5 Feedstock Cells variants JS parity against Python solvers
+                # Verify default Rig 0/3/4/5, ALL 5 Feedstock Cells variants, ALL 6 Rig 0 archetypes,
+                # and BOTH Fleet Mode A / Mode B + Stage 5 sliders JS parity against Python solvers
                 harness = (
                     "const fs=require('fs');const p=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));"
-                    "const nodes={};const fcBtns=[];"
+                    "const nodes={};const fcBtns=[];const r0Btns=[];const fbBtns=[];"
                     "function mk(id){if(!nodes[id])nodes[id]={id,textContent:'',value:p.sliders[id]||'',children:[],attrs:{},listeners:{},"
                     "classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=String(v);},"
                     "getAttribute(k){return this.attrs[k]||null;},appendChild(c){this.children.push(c);return c;},"
@@ -96,16 +107,29 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                     "dispatch(ev){(this.listeners[ev]||[]).forEach(fn=>fn());},"
                     "get firstChild(){return this.children[0]||null;}};return nodes[id];}"
                     "['V0','V1','V2','V3','V4'].forEach(v=>{const b=mk('fc-btn-'+v);b.setAttribute('data-fc-variant',v);fcBtns.push(b);});"
+                    "['S1_midwest_silty_loam','S2_texas_expansive_clay','S3_florida_high_wt_sand','S4_rocky_boulder_slope','S5_southwest_caliche_hardpan','S6_pnw_wet_glacial_till_peat'].forEach(s=>{const b=mk('r0-btn-'+s);b.setAttribute('data-r0-site',s);r0Btns.push(b);});"
+                    "['mode_a_commodity_pv_panels','mode_b_c3_laminated_pv'].forEach(m=>{const b=mk('fb-btn-'+m);b.setAttribute('data-fb-mode',m);fbBtns.push(b);});"
                     "mk('acms-v2-data').textContent=p.data;mk('acms-v2-rigs').textContent=p.rigs;"
-                    "global.document={getElementById:mk,querySelectorAll:(sel)=>sel==='.fc-var-btn'?fcBtns:[],"
+                    "global.document={getElementById:mk,querySelectorAll:(sel)=>sel==='.fc-var-btn'?fcBtns:(sel==='.r0-site-btn'?r0Btns:(sel==='.fb-mode-btn'?fbBtns:[])),"
                     "createElement:()=>mk('_e'+Math.random()),createElementNS:()=>mk('_s'+Math.random())};"
                     "eval(p.js);"
                     "const out={r3:nodes['r3-readout'].textContent,r4:nodes['r4-readout'].textContent,"
-                    "r5:nodes['r5-readout'].textContent,fcByVar:{}};"
+                    "r5:nodes['r5-readout'].textContent,fcByVar:{},r0BySite:{},fbByMode:{}};"
                     "fcBtns.forEach(b=>{b.dispatch('click');const v=b.getAttribute('data-fc-variant');"
                     "const tbody=nodes['fc-cells-tbody'];"
                     "const rows=tbody.children.map(tr=>tr.children.map(td=>td.textContent));"
                     "out.fcByVar[v]={readout:nodes['fc-readout'].textContent,heading:nodes['fc-cells-heading'].textContent,rows};});"
+                    "r0Btns.forEach(b=>{b.dispatch('click');const s=b.getAttribute('data-r0-site');"
+                    "out.r0BySite[s]=nodes['r0-readout'].textContent;});"
+                    "nodes['r0-slope-slider'].value='14.5';nodes['r0-slope-slider'].dispatch('input');"
+                    "out.r0SlopeTrip=nodes['r0-readout'].textContent;"
+                    "nodes['r0-slope-slider'].value='2.0';nodes['r0-torque-slider'].value='20.0';nodes['r0-torque-slider'].dispatch('input');"
+                    "out.r0TorqueTrip=nodes['r0-readout'].textContent;"
+                    "fbBtns.forEach(b=>{b.dispatch('click');const m=b.getAttribute('data-fb-mode');"
+                    "const rows=nodes['fb-closure-tbody'].children.map(tr=>tr.children.map(td=>td.textContent));"
+                    "out.fbByMode[m]={readout:nodes['fb-readout'].textContent,rows};});"
+                    "nodes['fb-mansions-slider'].value='5000';nodes['fb-mansions-slider'].dispatch('input');"
+                    "out.fb5000=nodes['fb-readout'].textContent;"
                     "nodes['r5-f0-slider'].value='0.46';nodes['r5-f0-slider'].dispatch('input');"
                     "out.r5HighF0=nodes['r5-readout'].textContent;"
                     "console.log(JSON.stringify(out));"
@@ -151,6 +175,34 @@ class AcmsV2StudioAndCliTests(unittest.TestCase):
                         self.assertEqual(v_out["rows"][idx][0], c["cellId"])
                         self.assertEqual(v_out["rows"][idx][4], f"{c['energyPerBuilding_MWh']:.2f} MWh")
                         self.assertEqual(v_out["rows"][idx][5], f"{c['cycleHoursPerBuilding_h']:.1f} h")
+
+                # Wave 8 JS-vs-Python parity across ALL 6 Rig 0 archetypes S1..S6 + 14.5 deg rollover trip
+                from open_construction_equipment.acms_v2_rig0 import solve_rig0_mearth_site_mechanics
+                r0_mech = solve_rig0_mearth_site_mechanics()
+                for arch in r0_mech["siteArchetypes"]:
+                    txt = readouts["r0BySite"][arch["siteCode"]]
+                    self.assertIn(f"Dyn SF_roll={arch['crawlerDynamicRolloverSF']:.3f}", txt)
+                    self.assertIn(f"LC3 {arch['adaptedLc3Pct']:.1f}%", txt)
+                    self.assertIn("[PASS SIM]", txt)
+                self.assertIn("[SAFE_HOLD TRIP]", readouts["r0SlopeTrip"])
+                self.assertIn("Dyn SF_roll=1.404", readouts["r0SlopeTrip"])
+                # Round 1 #6 regression: torque 20.0 kNm / 22.0 kNm = 0.909 > 0.85 must fail parity with Python!
+                self.assertIn("[SAFE_HOLD TRIP]", readouts["r0TorqueTrip"])
+
+                # Wave 8 JS-vs-Python parity across BOTH Fleet Mode A & Mode B + 5,000-mansion Stage 5 scale
+                from open_construction_equipment.acms_v2_fleet_bootstrap import solve_fleet_bootstrap_and_swarm
+                fb_py = solve_fleet_bootstrap_and_swarm()
+                for m_key in ("mode_a_commodity_pv_panels", "mode_b_c3_laminated_pv"):
+                    c3_py = fb_py["modeComparison3Year"][m_key]
+                    cl_py = fb_py["modeComparisonClosures"][m_key]
+                    m_out = readouts["fbByMode"][m_key]
+                    self.assertIn(f"Hub Close={cl_py['daughterHub']['hubMadeNonBallastFraction'] * 100.0:.1f}%", m_out["readout"])
+                    self.assertIn(f"Yr1={c3_py['year1ActiveHubs']} hubs ({c3_py['year1CumulativeV2Mansions']} V2)", m_out["readout"])
+                    self.assertIn(f"Yr3={c3_py['endActiveHubs']} hubs ({c3_py['endCumulativeV2Mansions']} V2", m_out["readout"])
+                    self.assertIn("3 vans @ 36.88% util", m_out["readout"])
+                    self.assertIn("P1 99th=2.15 h (2x surge 3.04 h <=4.0 h)", m_out["readout"])
+                    self.assertEqual(len(m_out["rows"]), 9)
+                self.assertIn("Stage 5 (5000 mansions): 13 vans @ 42.55% util", readouts["fb5000"])
 
     def test_cli_modes_and_error_guards(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oce-v2-cli-") as tmp:

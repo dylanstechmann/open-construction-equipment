@@ -1,0 +1,143 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "ACMS-V2-RIG0-MEARTH-SITE",
+  "title": "Concept design inputs for ACMS-V2 Rig 0 M-EARTH multi-soil site-variability and foundation proof bay (V2R0); never a released specification",
+  "releaseStatus": "concept-only-not-ready-to-build-or-operate",
+  "asOf": "2026-12-17",
+  "unitSystem": "SI where units apply",
+  "statusDefinitions": {
+    "target": "Unvalidated desired value; not measured or released.",
+    "assumption": "Provisional architecture input subject to review.",
+    "TBD": "Unresolved mandatory engineering decision; value must not be inferred."
+  },
+  "prohibitedInferences": [
+    "No statutory one-call utility locate substitution or excavation permit from GPR/EM screening models.",
+    "No geotechnical PE sign-off, helical-pile capacity certification, or slope stability release from Hoyt-Clemence screening.",
+    "No radiation licensing approval from XRF shutter interlock software logic; hardwired interlocks and licensing remain mandatory.",
+    "No physical soil-pit trials, field dewatering tests, or engineering review have been performed."
+  ],
+  "parameters": [
+    {
+      "id": "DI-V2R0-ENV-L001",
+      "name": "Rig 0 multi-soil proof bay overall length (X)",
+      "value": 6.0,
+      "unit": "m",
+      "qualifier": "Containment pit encompassing M-EARTH stance, GPR scan zone, helical pile zone, and plate-load gantry",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig0.py and acms_v2_rig0_mearth_concept.scad; owner review pending",
+      "verificationRequired": "Retaining curb structural check and soil-bay swap clearance"
+    },
+    {
+      "id": "DI-V2R0-ENV-W001",
+      "name": "Rig 0 multi-soil proof bay overall width (Y)",
+      "value": 4.5,
+      "unit": "m",
+      "qualifier": "Includes 1.80 m M-EARTH track envelope plus dewatering sump and perimeter clearance",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig0_mearth_concept.scad; owner review pending",
+      "verificationRequired": "Lateral rollover recovery and sump drainage containment check"
+    },
+    {
+      "id": "DI-V2R0-ENV-H001",
+      "name": "Rig 0 proof bay overall height through plate-load gantry (Z)",
+      "value": 2.8,
+      "unit": "m",
+      "qualifier": "200 mm containment slab + 2600 mm clear reaction gantry crown",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig0_mearth_concept.scad; owner review pending",
+      "verificationRequired": "25 kN reaction gantry weldment FEA and tie-down verification"
+    },
+    {
+      "id": "DI-V2R0-MOB-001",
+      "name": "M-EARTH loaded operating mass and CG height",
+      "value": 5100.0,
+      "unit": "kg",
+      "qualifier": "4200 kg tracked base (z=0.85 m) + 900 kg raised boom/implement (z=1.45 m) -> z_cg=0.956 m over 1.80 m outer stance",
+      "status": "assumption",
+      "source": "Aligned with acms_v2_rig0.py solve_rig0_mearth_site_mechanics()",
+      "verificationRequired": "Physical tilt-table CG measurement and ISO 10265 brake stopping test"
+    },
+    {
+      "id": "DI-V2R0-MOB-002",
+      "name": "Maximum cross-slope IMU cutoff and dynamic rollover SF",
+      "value": 12.0,
+      "unit": "deg",
+      "qualifier": "Hard IMU tilt relay cutoff at 12.0 deg cross-slope (15.0 deg pitch), dynamic SF_roll >= 1.50 under +0.25 g lateral decel",
+      "status": "target",
+      "source": "Aligned with rig0_mearth_site_prep.hpp Rig0Config",
+      "verificationRequired": "Tilt-table validation with worst-case implement overhang"
+    },
+    {
+      "id": "DI-V2R0-FND-001",
+      "name": "Helical screw-pile nominal installation torque and stall cutoff",
+      "value": 16.0,
+      "unit": "kNm",
+      "qualifier": "Nominal 16.0 kNm installation torque (22.0 kNm hard PTO stall limit) with Hoyt-Clemence K_t=23 m^-1 -> Q_ult=368 kN",
+      "status": "assumption",
+      "source": "Aligned with acms_v2_rig0.py solve_rig0_mearth_site_mechanics()",
+      "verificationRequired": "Full-scale axial compression and uplift pile load tests per ASTM D1143 / D3689"
+    },
+    {
+      "id": "DI-V2R0-FND-002",
+      "name": "Hydraulic plate-load bearing proof pressure",
+      "value": 353.7,
+      "unit": "kPa",
+      "qualifier": "25.0 kN axial ram over 300 mm rigid steel plate (>= 250 kPa proof target, DCP <= 15 mm/blow)",
+      "status": "target",
+      "source": "Aligned with acms_v2_rig0.py; owner review pending",
+      "verificationRequired": "ASTM D1196 calibration against compacted reference beds S1..S6"
+    },
+    {
+      "id": "DI-V2R0-GPR-001",
+      "name": "Subsurface GPR/EM utility exclusion standoff",
+      "value": 0.5,
+      "unit": "m",
+      "qualifier": "Zero ground-engaging motion permitted before scan clear or within 0.50 m of detected conduit",
+      "status": "target",
+      "source": "Aligned with rig0_mearth_site_prep.hpp and RIG0-TEST-PROTOCOL.md",
+      "verificationRequired": "Seeded metallic/PVC/energized utility blind detection trials across wet clay and sand"
+    },
+    {
+      "id": "DI-V2R0-ASY-001",
+      "name": "Inline NIR/XRF feedstock rejection limits (TOC and sulfate)",
+      "value": 2.0,
+      "unit": "pct",
+      "qualifier": "Rejects soil with TOC > 2.0% (e.g. S6 peat 8.5%) or SO4 > 0.50% from M-PRESS hopper",
+      "status": "target",
+      "source": "Aligned with evaluate_soil_feedstock_qualification()",
+      "verificationRequired": "Lab loss-on-ignition (ASTM D2974) and ion-chromatography correlation across S1..S6"
+    },
+    {
+      "id": "DI-V2R0-TBD-001",
+      "name": "Site-specific Hoyt-Clemence K_t empirical calibration per soil family",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory geotechnical field validation gate prior to foundation deployment",
+      "verificationRequired": "Instrumented axial compression & tension tests per ASTM D1143 / D3689"
+    },
+    {
+      "id": "DI-V2R0-TBD-002",
+      "name": "Hardwired XRF shutter safety relay & radiation license certificate",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory radiation safety gate before energizing XRF tube",
+      "verificationRequired": "Dosimetry perimeter survey and hardwired interlock fault-injection audit"
+    },
+    {
+      "id": "DI-V2R0-TBD-003",
+      "name": "Measured 3-circuit single-fault downhill stopping distance on wet clay and rock",
+      "value": null,
+      "unit": null,
+      "qualifier": null,
+      "status": "TBD",
+      "source": "Mandatory ISO 10265 / T4 mobility verification gate",
+      "verificationRequired": "Instrumented downhill brake-failure trials with 1 of 3 circuits disabled"
+    }
+  ],
+  "evidenceRecords": []
+}

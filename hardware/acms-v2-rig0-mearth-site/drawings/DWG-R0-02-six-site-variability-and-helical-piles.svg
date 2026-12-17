@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-R0-02 Rig 0 Six-Site Variability Matrix &amp; Helical Pile Adaptation">
+  <title>DWG-R0-02 Rig 0 Six-Site Variability Matrix &amp; Helical Pile Adaptation</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-R0-02 Rig 0 Six-Site Variability Matrix &amp; Helical Pile Adaptation | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Real-World Site Variability Across 6 Canonical Archetypes (S1..S6): Adaptive Foundation, Mix &amp; Rollover Margins</text>
+    <rect x="24" y="68" width="812" height="304" fill="#0f172a" stroke="#334155"/>
+    <text x="430" y="90" text-anchor="middle" fill="#f8fafc" font-weight="bold">SIX SITE ARCHETYPES: DYNAMIC ROLLOVER SF, LC3 ADAPTATION &amp; STRATEGY</text>
+    <text x="38" y="114" fill="#94a3b8" font-size="9.5">Site | Slope | WT m | PI | DynSF | LC3% | Usable | Autonomous Foundation &amp; Adaptation Strategy</text>
+    <line x1="34" y1="120" x2="824" y2="120" stroke="#475569"/>
+    <text x="38" y="144" fill="#22c55e" font-size="9.5">S1   |  2.0d |  4.0 | 14 |  2.66 |  7.0 |   94%  | compacted_mineral_pad</text>
+    <rect x="38" y="150" width="101.0" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="180" fill="#22c55e" font-size="9.5">S2   |  3.0d |  3.5 | 44 |  2.49 | 10.0 |   82%  | helical_piles_4p2m_plus_void_form</text>
+    <rect x="38" y="186" width="94.7" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="216" fill="#22c55e" font-size="9.5">S3   |  1.0d |  0.8 |  4 |  2.84 |  8.5 |   85%  | dewatered_helical_piles_4p8m_plus_0p6m_plinth</text>
+    <rect x="38" y="222" width="108.0" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="252" fill="#22c55e" font-size="9.5">S4   | 10.5d |  6.0 | 11 |  1.67 |  7.0 |   90%  | bench_cut_terrace_plus_r10_frost_skirt</text>
+    <rect x="38" y="258" width="63.6" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="288" fill="#22c55e" font-size="9.5">S5   |  4.0d | 15.0 |  8 |  2.35 |  6.0 |   96%  | breaker_fractured_crushed_caliche_pad</text>
+    <rect x="38" y="294" width="89.1" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="324" fill="#22c55e" font-size="9.5">S6   |  6.0d |  1.4 | 16 |  2.09 |  7.0 |   88%  | strip_peat_dewater_and_cobble_helical_piles</text>
+    <rect x="38" y="330" width="79.6" height="8" rx="2" fill="#22c55e"/>
+    <text x="38" y="362" fill="#86efac" font-size="9.5">S6 Topsoil Peat (TOC=8.5% &gt; 2.0%) is auto-rejected by inline NIR &amp; stripped; subsoil glacial till qualified (88% usable).</text>
+  </g>
+</svg>

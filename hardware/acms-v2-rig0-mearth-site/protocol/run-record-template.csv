@@ -1,0 +1,1 @@
+phase,run_id,site_code,replicate,slope_deg,brake_stop_m,rollover_sf,min_utility_dist_m,gpr_scan_clear,helical_torque_kNm,plate_bearing_kPa,dcp_mm_per_blow,dewater_flow_L_s,breaker_power_kW,toc_pct,sulfate_pct,adapted_lc3_pct,in_situ_usable_frac,xrf_shutter_fault,safe_hold_triggered,handover_ready

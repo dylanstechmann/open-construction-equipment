@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 396" width="860" height="396">
+  <defs><style>
+    text{font-family:monospace,sans-serif;fill:#0f172a}
+    .t{font-size:13px;font-weight:700}
+    .s{font-size:10px;fill:#334155}
+    .l{font-size:9.5px;fill:#0f172a}
+    .m{font-size:9px;fill:#475569}
+    .b{font-size:9.5px;font-weight:700}
+  </style></defs>
+  <rect x="0" y="0" width="860" height="396" fill="#f8fafc"/>
+  <rect x="10" y="10" width="840" height="376" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="10" y="10" width="840" height="44" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+  <text x="22" y="29" class="t">DWG-FB-01: SELF-REPLICATION MASS CLOSURE (MODE A vs MODE B) &amp; 3-YEAR CAUSAL RAMP</text>
+  <text x="22" y="45" class="s">1 Seed 5.0 MWp Solar Hub + 40.82 t Site Crew | Explicit OEM Boundary + Cell C2/C3 Takt + 45-Day Commissioning</text>
+  <rect x="24" y="66" width="390" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="36" y="84" class="b">1. MACHINE-MAKES-MACHINE MASS CLOSURE (NON-BALLAST)</text>
+  <text x="36" y="104" class="b">Site Crew (40.82 t) -- 85.4% Hub-Made</text>
+  <rect x="36" y="112" width="340" height="22" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>
+  <rect x="36" y="112" width="290" height="22" fill="#16a34a"/>
+  <rect x="326" y="112" width="50" height="22" fill="#f59e0b"/>
+  <text x="36" y="148" class="m">34.86 t hub / 5.96 t OEM (168.0 MWh)</text>
+  <text x="36" y="178" class="b">Mode A Hub (467 t) -- 45.5% Hub-Made</text>
+  <rect x="36" y="186" width="340" height="22" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>
+  <rect x="36" y="186" width="155" height="22" fill="#16a34a"/>
+  <rect x="191" y="186" width="185" height="22" fill="#f59e0b"/>
+  <text x="36" y="222" class="m">212.5 t hub / 254.5 t OEM (222 t PV)</text>
+  <text x="36" y="252" class="b">Mode B Hub (467 t) -- 90.5% Hub-Made</text>
+  <rect x="36" y="260" width="340" height="22" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>
+  <rect x="36" y="260" width="308" height="22" fill="#16a34a"/>
+  <rect x="344" y="260" width="32" height="22" fill="#f59e0b"/>
+  <text x="36" y="296" class="m">422.5 t hub / 44.5 t OEM (12 t Si)</text>
+  <rect x="36" y="328" width="12" height="10" fill="#16a34a"/><text x="54" y="337" class="m">Hub-Made (Cells C2/C3/C5)</text>
+  <rect x="218" y="328" width="12" height="10" fill="#f59e0b"/><text x="236" y="337" class="m">Purchased Compact OEM</text>
+  <rect x="428" y="66" width="408" height="288" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="440" y="84" class="b">2. CAUSAL 1,095-DAY HUB &amp; V2 RAMP (25% REP / 45 d LATENCY)</text>
+  <line x1="466" y1="274" x2="816" y2="274" stroke="#334155" stroke-width="1"/>
+  <line x1="466" y1="104" x2="466" y2="274" stroke="#334155" stroke-width="1"/>
+  <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="494,273 522,273 550,272 579,271 635,265 693,249 749,214 806,119"/>
+  <polyline fill="none" stroke="#0f766e" stroke-width="2.4" stroke-dasharray="5,3" points="494,273 522,273 550,273 579,272 635,270 693,265 749,256 806,239"/>
+  <text x="466" y="290" class="m">Day 0</text><text x="572" y="290" class="m">Yr 1</text><text x="684" y="290" class="m">Yr 2</text><text x="786" y="290" class="m">Yr 3</text>
+  <text x="440" y="314" class="l">Mode A (978 MWh): Yr1=3 hubs (85 V2) | Yr3=139 hubs (3940 V2)</text>
+  <text x="440" y="330" class="l">Mode B (1508 MWh): Yr1=2 hubs (66 V2) | Yr3=31 hubs (1212 V2)</text>
+  <text x="440" y="346" class="m">First doubling: Mode A 202.1 d | Mode B 274.0 d (incl. 45 d comm.)</text>
+  <rect x="10" y="366" width="840" height="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.8"/>
+  <text x="22" y="380" class="m">ACMS-V2-FLEET-BOOTSTRAP | ANALYTICAL SCREENING METRICS (UNREVIEWED) | ZERO CAPEX/MORTGAGE | PHYSICAL VALIDATION: FALSE</text>
+</svg>

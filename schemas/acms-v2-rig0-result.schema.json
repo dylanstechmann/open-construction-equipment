@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.local/schemas/acms-v2-rig0-result.schema.json",
+  "title": "ACMS-V2 Rig 0 M-EARTH Site-Variability & Foundation Proof Rig Result Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "equipmentId",
+    "benchMechanics",
+    "testMatrix",
+    "acceptanceGates",
+    "recordAnalysis",
+    "limitations"
+  ],
+  "$defs": {
+    "gateStatusEnum": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NOT_APPLICABLE"]
+    },
+    "siteCodeEnum": {
+      "type": "string",
+      "enum": [
+        "S1_midwest_silty_loam",
+        "S2_texas_expansive_clay",
+        "S3_florida_high_wt_sand",
+        "S4_rocky_boulder_slope",
+        "S5_southwest_caliche_hardpan",
+        "S6_pnw_wet_glacial_till_peat"
+      ]
+    },
+    "siteArchetypeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "siteCode",
+        "label",
+        "naturalSlope_deg",
+        "waterTableDepth_m",
+        "plasticityIndex",
+        "unconfinedBearing_kPa",
+        "rockOrCalicheFraction_pct",
+        "frostDepth_m",
+        "topsoilOrganicRejectedAndStripped",
+        "qualifiedSubsoilApprovedForMPress",
+        "adaptedLc3Pct",
+        "inSituUsableFraction",
+        "selectedFoundationStrategy",
+        "requiresDewatering",
+        "requiresRockBreaker",
+        "crawlerDynamicRolloverSF",
+        "siteHandledAutonomously"
+      ],
+      "properties": {
+        "siteCode": { "$ref": "#/$defs/siteCodeEnum" },
+        "label": { "type": "string", "minLength": 1 },
+        "naturalSlope_deg": { "type": "number", "minimum": 0.0 },
+        "waterTableDepth_m": { "type": "number", "minimum": 0.0 },
+        "plasticityIndex": { "type": "number", "minimum": 0.0 },
+        "unconfinedBearing_kPa": { "type": "number", "exclusiveMinimum": 0.0 },
+        "rockOrCalicheFraction_pct": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "frostDepth_m": { "type": "number", "minimum": 0.0 },
+        "topsoilOrganicRejectedAndStripped": { "type": "boolean" },
+        "qualifiedSubsoilApprovedForMPress": { "type": "boolean" },
+        "adaptedLc3Pct": { "type": "number", "minimum": 0.0 },
+        "inSituUsableFraction": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "selectedFoundationStrategy": { "type": "string", "minLength": 1 },
+        "requiresDewatering": { "type": "boolean" },
+        "requiresRockBreaker": { "type": "boolean" },
+        "crawlerDynamicRolloverSF": { "type": "number", "exclusiveMinimum": 0.0 },
+        "siteHandledAutonomously": { "type": "boolean" }
+      }
+    },
+    "auditedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "runId",
+        "siteCode",
+        "replicates",
+        "maxSlope_deg",
+        "maxBrakeStop_m",
+        "minRolloverSF",
+        "minUtilityDist_m",
+        "maxHelicalTorque_kNm",
+        "minPlateBearing_kPa",
+        "maxDcp_mm_per_blow",
+        "maxToc_pct",
+        "minInSituUsableFrac",
+        "gateStatus",
+        "allGatesPass"
+      ],
+      "properties": {
+        "phase": { "type": "string", "enum": ["site_archetype", "verification_trial", "fault_check"] },
+        "runId": { "type": "string", "minLength": 1 },
+        "siteCode": { "$ref": "#/$defs/siteCodeEnum" },
+        "replicates": { "type": "integer", "minimum": 1 },
+        "maxSlope_deg": { "type": "number", "minimum": 0.0 },
+        "maxBrakeStop_m": { "type": "number", "minimum": 0.0 },
+        "minRolloverSF": { "type": "number", "minimum": 0.0 },
+        "minUtilityDist_m": { "type": "number", "minimum": 0.0 },
+        "maxHelicalTorque_kNm": { "type": "number", "minimum": 0.0 },
+        "minPlateBearing_kPa": { "type": "number", "minimum": 0.0 },
+        "maxDcp_mm_per_blow": { "type": "number", "minimum": 0.0 },
+        "maxToc_pct": { "type": "number", "minimum": 0.0 },
+        "minInSituUsableFrac": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "gateStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "brakingAndRolloverSafety",
+            "helicalPileAndPlateBearing",
+            "rockBreakerAndDewatering",
+            "nirXrfFeedstockQualification",
+            "gprUtilityAndXrfInterlock",
+            "siteHandoverReadiness"
+          ],
+          "properties": {
+            "brakingAndRolloverSafety": { "$ref": "#/$defs/gateStatusEnum" },
+            "helicalPileAndPlateBearing": { "$ref": "#/$defs/gateStatusEnum" },
+            "rockBreakerAndDewatering": { "$ref": "#/$defs/gateStatusEnum" },
+            "nirXrfFeedstockQualification": { "$ref": "#/$defs/gateStatusEnum" },
+            "gprUtilityAndXrfInterlock": { "$ref": "#/$defs/gateStatusEnum" },
+            "siteHandoverReadiness": { "$ref": "#/$defs/gateStatusEnum" }
+          }
+        },
+        "allGatesPass": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "open-construction-equipment/acms-v2-rig0/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "equipmentId": { "const": "ACMS-V2-RIG0-MEARTH-SITE" },
+    "benchMechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysisId",
+        "proofBayEnvelope_m",
+        "crawlerEnvelope_m",
+        "mobilityAndRollover",
+        "helicalPileAndPlateBearing",
+        "dewateringAndRockBreaker",
+        "siteArchetypes",
+        "allSixArchetypesHandledAutonomously",
+        "gravity_mps2"
+      ],
+      "properties": {
+        "analysisId": { "const": "AN-V2R0-001A" },
+        "proofBayEnvelope_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "crawlerEnvelope_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0.0 } },
+        "mobilityAndRollover": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalLoadedMass_kg",
+            "combinedCgHeight_m",
+            "halfTrackCenter_m",
+            "crossSlope_deg",
+            "lateralDecel_g",
+            "imuRollCutoff_deg",
+            "autoSingleFaultStop15Pct_m",
+            "manualSingleFaultStop15Pct_m",
+            "staticRolloverSF",
+            "dynamicRolloverSF",
+            "meetsMobilityAndRolloverGates"
+          ],
+          "properties": {
+            "totalLoadedMass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+            "combinedCgHeight_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "halfTrackCenter_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "crossSlope_deg": { "type": "number", "minimum": 0.0 },
+            "lateralDecel_g": { "type": "number", "minimum": 0.0 },
+            "imuRollCutoff_deg": { "type": "number", "exclusiveMinimum": 0.0 },
+            "autoSingleFaultStop15Pct_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "manualSingleFaultStop15Pct_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "staticRolloverSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "dynamicRolloverSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsMobilityAndRolloverGates": { "type": "boolean" }
+          }
+        },
+        "helicalPileAndPlateBearing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shaftKtFactor_per_m",
+            "installTorque_kNm",
+            "gearboxStallLimit_kNm",
+            "torqueUtilization",
+            "ultimateCapacityPerPile_kN",
+            "allowableCapacityPerPile_kN",
+            "v2MansionPileCount",
+            "v2MansionPileSF",
+            "v3Bunker18MNAnchorCount",
+            "plateProofDiameter_m",
+            "plateProofStress_kPa",
+            "meetsFoundationAndBearingGates"
+          ],
+          "properties": {
+            "shaftKtFactor_per_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "installTorque_kNm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "gearboxStallLimit_kNm": { "type": "number", "exclusiveMinimum": 0.0 },
+            "torqueUtilization": { "type": "number", "exclusiveMinimum": 0.0 },
+            "ultimateCapacityPerPile_kN": { "type": "number", "exclusiveMinimum": 0.0 },
+            "allowableCapacityPerPile_kN": { "type": "number", "exclusiveMinimum": 0.0 },
+            "v2MansionPileCount": { "type": "integer", "minimum": 1 },
+            "v2MansionPileSF": { "type": "number", "exclusiveMinimum": 0.0 },
+            "v3Bunker18MNAnchorCount": { "type": "integer", "minimum": 1 },
+            "plateProofDiameter_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "plateProofStress_kPa": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsFoundationAndBearingGates": { "type": "boolean" }
+          }
+        },
+        "dewateringAndRockBreaker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dupuitDrawdownFlow_L_per_s",
+            "dewateringPumpPower_kW",
+            "electricPtoCeiling_kW",
+            "breakerHydraulicInput_kW",
+            "breakerImpactPower_kW",
+            "calicheFractureRate_m3_per_h",
+            "gprUtilityMinStandoff_m",
+            "meetsDewaterAndBreakerGates"
+          ],
+          "properties": {
+            "dupuitDrawdownFlow_L_per_s": { "type": "number", "exclusiveMinimum": 0.0 },
+            "dewateringPumpPower_kW": { "type": "number", "exclusiveMinimum": 0.0 },
+            "electricPtoCeiling_kW": { "type": "number", "exclusiveMinimum": 0.0 },
+            "breakerHydraulicInput_kW": { "type": "number", "exclusiveMinimum": 0.0 },
+            "breakerImpactPower_kW": { "type": "number", "exclusiveMinimum": 0.0 },
+            "calicheFractureRate_m3_per_h": { "type": "number", "exclusiveMinimum": 0.0 },
+            "gprUtilityMinStandoff_m": { "type": "number", "exclusiveMinimum": 0.0 },
+            "meetsDewaterAndBreakerGates": { "type": "boolean" }
+          }
+        },
+        "siteArchetypes": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/siteArchetypeSpec" }
+        },
+        "allSixArchetypesHandledAutonomously": { "type": "boolean" },
+        "gravity_mps2": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1SiteArchetypeRuns",
+        "phase2VerificationRuns",
+        "phase3FaultCheckRuns",
+        "totalAuditedRecords"
+      ],
+      "properties": {
+        "phase1SiteArchetypeRuns": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "siteCode", "replicates"],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "siteCode": { "$ref": "#/$defs/siteCodeEnum" },
+              "replicates": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "phase2VerificationRuns": {
+          "type": "array",
+          "minItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "siteCode", "focus"],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "siteCode": { "$ref": "#/$defs/siteCodeEnum" },
+              "focus": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "phase3FaultCheckRuns": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "siteCode", "focus"],
+            "properties": {
+              "runId": { "type": "string", "minLength": 1 },
+              "siteCode": { "$ref": "#/$defs/siteCodeEnum" },
+              "focus": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "totalAuditedRecords": { "type": "integer", "const": 26 }
+      }
+    },
+    "acceptanceGates": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "target", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "status": { "const": "ASSUMED_TARGET_UNREVIEWED" }
+        }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordCount",
+        "runCount",
+        "runs",
+        "siteAuditSummary",
+        "utilityAndSafetyFaultFailClosedCheck",
+        "passingRuns"
+      ],
+      "properties": {
+        "dataProvenance": {
+          "type": "string",
+          "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"]
+        },
+        "recordCount": { "type": "integer", "minimum": 1 },
+        "runCount": { "type": "integer", "minimum": 1 },
+        "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/auditedRun" } },
+        "siteAuditSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verifiedSiteCodes",
+            "allSixSitesAndFaultsVerified",
+            "passingRunCount",
+            "allRunsPassAllGates"
+          ],
+          "properties": {
+            "verifiedSiteCodes": { "type": "array", "items": { "$ref": "#/$defs/siteCodeEnum" } },
+            "allSixSitesAndFaultsVerified": { "type": "boolean" },
+            "passingRunCount": { "type": "integer", "minimum": 0 },
+            "allRunsPassAllGates": { "type": "boolean" }
+          }
+        },
+        "utilityAndSafetyFaultFailClosedCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["testedInRecords", "safeHoldTriggered", "handoverBlocked", "failsClosedAsRequired"],
+          "properties": {
+            "testedInRecords": { "type": "boolean" },
+            "safeHoldTriggered": { "type": "boolean" },
+            "handoverBlocked": { "type": "boolean" },
+            "failsClosedAsRequired": { "type": "boolean" }
+          }
+        },
+        "passingRuns": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

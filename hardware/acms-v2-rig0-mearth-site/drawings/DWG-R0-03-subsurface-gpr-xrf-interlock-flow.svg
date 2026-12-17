@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-R0-03 Rig 0 Subsurface GPR, XRF &amp; Site Handover Interlock Flow">
+  <title>DWG-R0-03 Rig 0 Subsurface GPR, XRF &amp; Site Handover Interlock Flow</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-R0-03 Rig 0 Subsurface GPR, XRF &amp; Site Handover Interlock Flow | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Rig 0 Closed-Loop Site-Prep &amp; Safety Audit: 26 Synthetic Records | 20/20 Runs Pass | 0 Unsafe Handovers</text>
+    <rect x="24" y="76" width="256" height="292" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="152" y="100" text-anchor="middle" font-weight="bold">STAGE A: SCAN &amp; PREP</text>
+    <text x="38" y="132" font-size="10">1. GPR + 50/60 Hz EM scan</text>
+    <text x="38" y="158" font-size="10">2. Standoff &gt;= 0.50 m lock</text>
+    <text x="38" y="184" font-size="10">3. Bench-cut slope &lt;= 12 deg</text>
+    <text x="38" y="210" font-size="10">4. Dupuit sump dewatering</text>
+    <text x="38" y="236" font-size="10">5. 12 kW breaker on rock</text>
+    <text x="38" y="262" font-size="10">6. Strip peat if TOC &gt; 2%</text>
+    <text x="152" y="330" text-anchor="middle" fill="#b45309" font-weight="bold">Zero Blind Ground Contact</text>
+    <rect x="302" y="76" width="256" height="292" rx="6" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="430" y="100" text-anchor="middle" font-weight="bold">STAGE B: PILES &amp; ASSAY</text>
+    <text x="316" y="132" font-size="10">1. Drive helical piles</text>
+    <text x="316" y="158" font-size="10">2. Torque &lt;= 22 kNm stall</text>
+    <text x="316" y="184" font-size="10">3. 300 mm plate &gt;= 150 kPa</text>
+    <text x="316" y="210" font-size="10">4. DCP &lt;= 15.0 mm/blow</text>
+    <text x="316" y="236" font-size="10">5. Inline NIR/XRF assay</text>
+    <text x="316" y="262" font-size="10">6. Trim LC3 (6-10%) + sand</text>
+    <text x="430" y="330" text-anchor="middle" fill="#0369a1" font-weight="bold">Ground-Truth Bearing Gate</text>
+    <rect x="580" y="76" width="256" height="292" rx="6" fill="#dcfce7" stroke="#15803d"/>
+    <text x="708" y="100" text-anchor="middle" font-weight="bold">STAGE C: FAULT LOCKS</text>
+    <text x="594" y="132" font-size="10">1. Utility &lt; 0.50 m -&gt; HOLD</text>
+    <text x="594" y="158" font-size="10">2. Roll &gt; 12 deg -&gt; 3-Brake</text>
+    <text x="594" y="184" font-size="10">3. Open XRF lid -&gt; LATCH</text>
+    <text x="594" y="210" font-size="10">4. Torque &gt; 22 kNm -&gt; Cut</text>
+    <text x="594" y="236" font-size="10">5. TOC &gt; 2% -&gt; Reject Spoil</text>
+    <text x="594" y="262" font-size="10">6. Rising-edge reset only</text>
+    <text x="708" y="330" text-anchor="middle" fill="#15803d" font-weight="bold">FLT SafeHold=True | S1..S6 OK</text>
+  </g>
+</svg>

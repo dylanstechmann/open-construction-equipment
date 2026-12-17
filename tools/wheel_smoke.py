@@ -299,8 +299,10 @@ def check_installed_new_commands(
         (("analyze", "--case", "hyd002"), "builds/analysis/hyd002/result.json"),
         (("analyze", "--case", "thm001"), "builds/analysis/thm001/result.json"),
         (("acms-hardware", "--machine", "all"), "builds/analysis/acms-hardware/result.json"),
+        (("acms-v2", "--rig0", "--output-dir", "builds/acms-v2-rig0"), "builds/acms-v2-rig0/result.json"),
         (("acms-v2", "--rig1", "--output-dir", "builds/acms-v2-rig1"), "builds/acms-v2-rig1/result.json"),
         (("acms-v2", "--rig2", "--output-dir", "builds/acms-v2-rig2"), "builds/acms-v2-rig2/result.json"),
+        (("acms-v2", "--fleet", "--output-dir", "builds/acms-v2-fleet"), "builds/acms-v2-fleet/result.json"),
     )
     reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:
@@ -441,7 +443,7 @@ def check_installed_new_commands(
             )
         if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
             raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
-    print("Installed extended commands: all 35 wheel-runnable commands passed (incl. acms-hardware, acms-v2 --rig1/--rig2); "
+    print("Installed extended commands: all 37 wheel-runnable commands passed (incl. acms-hardware, acms-v2 --rig0/--rig1/--rig2/--fleet); "
           "fab-readiness, build-explorer, portfolio-summary, and acms-{check,engineering,workcell,supply} failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
 
 
@@ -596,6 +598,8 @@ def main(argv: list[str] | None = None) -> int:
             ("hardware/acms-v2-rig4-mserve-spine/bom/acms-v2-rig4-bom.csv", "ACMS-V2-RIG4-MSERVE-SPINE", 12),
             ("hardware/acms-v2-rig5-closed-loop-room/bom/acms-v2-rig5-bom.csv", "ACMS-V2-RIG5-CLOSED-LOOP-ROOM", 12),
             ("hardware/acms-v2-feedstock-cells/bom/acms-v2-feedstock-cells-bom.csv", "ACMS-V2-FEEDSTOCK-CELLS", 12),
+            ("hardware/acms-v2-rig0-mearth-site/bom/acms-v2-rig0-bom.csv", "ACMS-V2-RIG0-MEARTH-SITE", 11),
+            ("hardware/acms-v2-fleet-bootstrap/bom/acms-v2-fleet-bootstrap-bom.csv", "ACMS-V2-FLEET-BOOTSTRAP", 12),
         ):
             extra_bom = json.loads(
                 _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)

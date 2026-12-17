@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="396" viewBox="0 0 860 396" role="img" aria-label="DWG-R0-01 Rig 0 M-EARTH Multi-Soil Proof Pit &amp; Envelope">
+  <title>DWG-R0-01 Rig 0 M-EARTH Multi-Soil Proof Pit &amp; Envelope</title>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <rect x="6" y="6" width="848" height="384" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="monospace" font-size="10.5" fill="#0f172a">
+    <rect x="6" y="6" width="848" height="24" fill="#0f172a"/>
+    <text x="14" y="22" font-size="10" fill="#f8fafc" font-weight="bold">DWG-R0-01 Rig 0 M-EARTH Multi-Soil Proof Pit &amp; Envelope | CONCEPT ONLY (UNREVIEWED / NOT FOR FABRICATION)</text>
+    <text x="14" y="46">Rig 0 Multi-Soil Proof Bay: 6.00 x 4.50 x 2.80 m Pit + 3.40 x 1.80 x 2.20 m M-EARTH Crawler (900 kg ROC, 45 kWh LFP)</text>
+    <text x="14" y="64">3-Circuit Braking (15% grade): 0.504 m auto / 0.980 m manual (&lt;=1.20 m) | Dyn Rollover SF 1.84 (&gt;=1.50)</text>
+    <rect x="24" y="86" width="420" height="288" fill="#ffffff" stroke="#334155"/>
+    <text x="234" y="106" text-anchor="middle" font-weight="bold">PROOF PIT SECTION: M-EARTH + HELICAL PILE + GPR + SUMP</text>
+    <rect x="42" y="266" width="384" height="92" fill="#d6d3d1" stroke="#57534e"/>
+    <rect x="336" y="266" width="74" height="72" fill="#bae6fd" stroke="#0369a1"/>
+    <text x="373" y="304" text-anchor="middle" fill="#0369a1" font-size="9">Dewater</text>
+    <text x="373" y="318" text-anchor="middle" fill="#0369a1" font-size="9">Sump</text>
+    <rect x="96" y="182" width="164" height="62" rx="4" fill="#f59e0b" stroke="#78350f"/>
+    <rect x="104" y="244" width="148" height="22" rx="6" fill="#334155"/>
+    <line x1="260" y1="202" x2="314" y2="178" stroke="#1e293b" stroke-width="6"/>
+    <line x1="306" y1="178" x2="306" y2="338" stroke="#0f172a" stroke-width="4"/>
+    <ellipse cx="306" cy="316" rx="16" ry="5" fill="#475569"/>
+    <ellipse cx="306" cy="336" rx="16" ry="5" fill="#475569"/>
+    <rect x="52" y="220" width="44" height="44" fill="#94a3b8" stroke="#334155"/>
+    <text x="74" y="246" text-anchor="middle" font-size="8.5">NIR/XRF</text>
+    <line x1="262" y1="260" x2="316" y2="260" stroke="#dc2626" stroke-width="3" stroke-dasharray="4,2"/>
+    <text x="178" y="216" text-anchor="middle" font-weight="bold" font-size="10">M-EARTH (4.2 t)</text>
+    <text x="234" y="366" text-anchor="middle" font-size="9.0">GPR/EM &gt;=0.50 m Standoff | 300 mm Plate Load | Helical Pile</text>
+    <rect x="460" y="86" width="376" height="288" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="648" y="106" text-anchor="middle" font-weight="bold">ANALYTICAL SCREENING METRICS (UNREVIEWED)</text>
+    <text x="476" y="136">Loaded Mass / CG_z: 5100 kg / 0.956 m</text>
+    <text x="476" y="158">Rollover SF @ 8.53 deg: Static 5.09 | Dyn 1.84</text>
+    <text x="476" y="180">IMU Cross-Slope Cutoff: 12.0 deg (3-Brake STO)</text>
+    <text x="476" y="202">Helical Pile (16 kNm): Q_ult 368 kN | Q_all 184 kN</text>
+    <text x="476" y="224">V2 Mansion Piles: 39x (SF 2.26) | V3 Uplift: 72x</text>
+    <text x="476" y="246">300 mm Plate Proof (25 kN): 353.7 kPa (&gt;=250 kPa)</text>
+    <text x="476" y="268">S3 Dupuit Dewater: 2.32 L/s (0.23 kW &lt;=15 kW)</text>
+    <text x="476" y="290">Hydraulic Breaker: 12.0 kW impact (3.6 m3/h)</text>
+    <text x="476" y="318" fill="#b91c1c" font-weight="bold">GPR/EM Utility Exclusion: &gt;= 0.50 m Hard Stop</text>
+    <text x="476" y="344" fill="#15803d" font-weight="bold">NIR/XRF Limits: TOC &lt;= 2.0% | SO4 &lt;= 0.50%</text>
+  </g>
+</svg>

@@ -102,11 +102,13 @@ def static_openscad_check() -> str:
         + sorted((ROOT / "hardware/acms-v2-rig4-mserve-spine/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-rig5-closed-loop-room/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-feedstock-cells/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-rig0-mearth-site/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/acms-v2-fleet-bootstrap/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 42:
-        raise RuntimeError(f"expected 42 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 46:
+        raise RuntimeError(f"expected 46 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -319,12 +321,14 @@ def main() -> int:
         "acms-v2-all": ([*cli_base, "acms-v2", "--all", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-compile-v2": ([*cli_base, "acms-v2", "--compile", "V2", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-compile-v3": ([*cli_base, "acms-v2", "--compile", "V3", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-rig0": ([*cli_base, "acms-v2", "--rig0", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig1": ([*cli_base, "acms-v2", "--rig1", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig2": ([*cli_base, "acms-v2", "--rig2", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig3": ([*cli_base, "acms-v2", "--rig3", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig4": ([*cli_base, "acms-v2", "--rig4", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-rig5": ([*cli_base, "acms-v2", "--rig5", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-cells": ([*cli_base, "acms-v2", "--cells", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "acms-v2-fleet": ([*cli_base, "acms-v2", "--fleet", "--output-dir", "{output}", "--json"], ("result.json",)),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -371,7 +375,7 @@ def main() -> int:
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
             or validation_doc.get("acmsHardwarePackagesChecked") != 5
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
-            or validation_doc.get("acmsV2RigPackagesChecked") != 6
+            or validation_doc.get("acmsV2RigPackagesChecked") != 8
             or validation_doc.get("acmsV2SuiteChecked") != 1
             or validation_doc.get("acmsV2StudioChecked") != 1):
         raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, Tier A ACMS hardware packages, or ACMS-V2 suite/packages/studio")
@@ -428,7 +432,7 @@ def main() -> int:
         ("docs/acms-supply-equipment.html", ROOT / "docs/acms-supply-equipment.html", 5),
         ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html", 3),
         ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html", 0),
-        ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 9),
+        ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 11),
     )
     node_exe = shutil.which("node")
     dom_harness_js = r"""
@@ -545,6 +549,9 @@ function makeEl(tag, ns) {
         else if (sel.startsWith("button[data-")) {
           const m = sel.match(/^button\[([^=\]]+)(?:="([^"]*)")?\]$/);
           if (m && e.tagName === "button" && e.hasAttribute(m[1]) && (!m[2] || e.getAttribute(m[1]) === m[2])) out.push(e);
+        } else if (sel.startsWith(".")) {
+          const cls = sel.slice(1);
+          if (String(e.className || "").split(/\s+/).includes(cls)) out.push(e);
         } else if (sel.includes("input")) {
           if (e.tagName === "input") out.push(e);
         }
@@ -1381,6 +1388,26 @@ process.stdout.write(JSON.stringify({
             or not v2_cells_doc["recordAnalysis"]["cellAuditSummary"]["allRunsPassAllGates"]
             or not v2_cells_doc["recordAnalysis"]["faultInterlockFailClosedCheck"]["failsClosedAsRequired"]):
         raise RuntimeError("acms-v2 feedstock cells invariants failed")
+    v2_rig0_doc = json.loads(dual_results["acms-v2-rig0"][0].decode("ascii"))
+    if (v2_rig0_doc.get("schema") != "open-construction-equipment/acms-v2-rig0/1"
+            or v2_rig0_doc.get("physicalValidationPerformed") is not False
+            or v2_rig0_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or v2_rig0_doc["testMatrix"]["totalAuditedRecords"] != 26
+            or not v2_rig0_doc["benchMechanics"]["allSixArchetypesHandledAutonomously"]
+            or not v2_rig0_doc["recordAnalysis"]["siteAuditSummary"]["allSixSitesAndFaultsVerified"]
+            or not v2_rig0_doc["recordAnalysis"]["siteAuditSummary"]["allRunsPassAllGates"]
+            or not v2_rig0_doc["recordAnalysis"]["utilityAndSafetyFaultFailClosedCheck"]["failsClosedAsRequired"]):
+        raise RuntimeError("acms-v2 rig0 invariants failed")
+    v2_fleet_doc = json.loads(dual_results["acms-v2-fleet"][0].decode("ascii"))
+    if (v2_fleet_doc.get("schema") != "open-construction-equipment/acms-v2-fleet-result/1"
+            or v2_fleet_doc.get("physicalValidationPerformed") is not False
+            or v2_fleet_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or v2_fleet_doc["testMatrix"]["totalAuditedRecords"] != 24
+            or not v2_fleet_doc["fleetBootstrapPhysics"]["allAnalyticalGatesPass"]
+            or not v2_fleet_doc["recordAnalysis"]["fleetAuditSummary"]["allProfilesAndFaultsVerified"]
+            or not v2_fleet_doc["recordAnalysis"]["fleetAuditSummary"]["allRunsPassAllGates"]
+            or not v2_fleet_doc["recordAnalysis"]["dispatchSafetyFaultFailClosedCheck"]["failsClosedAsRequired"]):
+        raise RuntimeError("acms-v2 fleet bootstrap invariants failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"
