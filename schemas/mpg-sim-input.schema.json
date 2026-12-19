@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-sim-input.schema.json",
+  "title": "OCE-MPG-01 synthetic puzzle sequencing, interlock, thermal & MuJoCo simulation input (AN-MPG-002A)",
+  "description": "Strict Draft 2020-12 schema for OCE-MPG-01 deterministic puzzle-grid sequencing, safety-interlock, thermal duty, and MuJoCo MJCF simulation scenarios.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "syntheticNotice",
+    "unitSystem",
+    "coordinateConvention",
+    "scenarioId",
+    "applicationId",
+    "traceIds",
+    "systemConfig",
+    "initialSlots",
+    "requests",
+    "faultInjections"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "CERN-OHL-S-2.0" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-002A" },
+    "analysisType": { "const": "MPG_PUZZLE_SEQUENCING_INTERLOCK_THERMAL_SIM" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "syntheticNotice": { "type": "string", "minLength": 1 },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "scenarioId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "applicationId": { "type": "string", "pattern": "^APP-MPG-[A-Z0-9-]+$" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "systemConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "levels",
+        "bays",
+        "horizontalSlideLevels",
+        "driveArchitecture",
+        "bayPitch_m",
+        "liftStroke_m",
+        "liftVelocity_mps",
+        "shuttleVelocity_mps",
+        "shuttleAcceleration_mps2",
+        "palletSteelMass_kg",
+        "maxVehicleMass_kg",
+        "maxVehicleLength_m",
+        "maxVehicleWidth_m",
+        "maxVehicleHeight_m",
+        "dynamicLiftFactor",
+        "reevingSheaveEfficiency",
+        "hydraulicCircuitEfficiency",
+        "electricMotorEfficiency",
+        "chainSprocketEfficiency",
+        "chainGearMotorEfficiency",
+        "uhmwpeFrictionCoeff",
+        "shuttleDriveEfficiency",
+        "hpuNominalRating_W",
+        "hpuStandbyAux_W",
+        "maxConcurrentLiftBays",
+        "reservoirVolume_L",
+        "reservoirConvectiveUA_W_K",
+        "ambientTemp_C",
+        "initialOilTemp_C",
+        "oilTempInhibit_C",
+        "oilTempResume_C",
+        "interlockLatchOverhead_s",
+        "driverExchangeTime_s",
+        "latchFreeDropHeight_m"
+      ],
+      "properties": {
+        "levels": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "bays": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "horizontalSlideLevels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0, "maximum": 5 }
+        },
+        "driveArchitecture": { "type": "string", "enum": ["hyd_2to1", "chain_hoist"] },
+        "bayPitch_m": { "type": "number", "minimum": 2.0, "maximum": 4.0 },
+        "liftStroke_m": { "type": "number", "minimum": 1.5, "maximum": 3.0 },
+        "liftVelocity_mps": { "type": "number", "minimum": 0.01, "maximum": 0.5 },
+        "shuttleVelocity_mps": { "type": "number", "minimum": 0.02, "maximum": 1.0 },
+        "shuttleAcceleration_mps2": { "type": "number", "minimum": 0.02, "maximum": 2.0 },
+        "palletSteelMass_kg": { "type": "number", "minimum": 50.0, "maximum": 1500.0 },
+        "maxVehicleMass_kg": { "type": "number", "minimum": 500.0, "maximum": 4000.0 },
+        "maxVehicleLength_m": { "type": "number", "minimum": 3.0, "maximum": 6.0 },
+        "maxVehicleWidth_m": { "type": "number", "minimum": 1.5, "maximum": 2.5 },
+        "maxVehicleHeight_m": { "type": "number", "minimum": 1.2, "maximum": 2.3 },
+        "dynamicLiftFactor": { "type": "number", "minimum": 1.0, "maximum": 2.0 },
+        "reevingSheaveEfficiency": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "hydraulicCircuitEfficiency": { "type": "number", "minimum": 0.4, "maximum": 1.0 },
+        "electricMotorEfficiency": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "chainSprocketEfficiency": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "chainGearMotorEfficiency": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "uhmwpeFrictionCoeff": { "type": "number", "minimum": 0.02, "maximum": 0.6 },
+        "shuttleDriveEfficiency": { "type": "number", "minimum": 0.4, "maximum": 1.0 },
+        "hpuNominalRating_W": { "type": "number", "minimum": 1000.0, "maximum": 50000.0 },
+        "hpuStandbyAux_W": { "type": "number", "minimum": 0.0, "maximum": 2000.0 },
+        "maxConcurrentLiftBays": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "reservoirVolume_L": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
+        "reservoirConvectiveUA_W_K": { "type": "number", "minimum": 1.0, "maximum": 500.0 },
+        "ambientTemp_C": { "type": "number", "minimum": -20.0, "maximum": 55.0 },
+        "initialOilTemp_C": { "type": "number", "minimum": -20.0, "maximum": 90.0 },
+        "oilTempInhibit_C": { "type": "number", "minimum": 35.0, "maximum": 95.0 },
+        "oilTempResume_C": { "type": "number", "minimum": 20.0, "maximum": 90.0 },
+        "interlockLatchOverhead_s": { "type": "number", "minimum": 0.0, "maximum": 60.0 },
+        "driverExchangeTime_s": { "type": "number", "minimum": 0.0, "maximum": 300.0 },
+        "latchFreeDropHeight_m": { "type": "number", "minimum": 0.002, "maximum": 0.1 }
+      }
+    },
+    "initialSlots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["palletId", "level", "bay", "vehicle"],
+        "properties": {
+          "palletId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+          "level": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "bay": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "vehicle": {
+            "oneOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/vehicleSpec" }
+            ]
+          }
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requestId", "arrivalTime_s", "action", "vehicleId"],
+        "properties": {
+          "requestId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+          "arrivalTime_s": { "type": "number", "minimum": 0.0 },
+          "action": { "type": "string", "enum": ["retrieve", "store"] },
+          "vehicleId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+          "vehicle": { "$ref": "#/$defs/vehicleSpec" }
+        }
+      }
+    },
+    "faultInjections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "faultId",
+          "faultType",
+          "triggerRequestIndex",
+          "triggerMoveIndex",
+          "clearAfter_s",
+          "manualResetAfterClear_s",
+          "note"
+        ],
+        "properties": {
+          "faultId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+          "faultType": {
+            "type": "string",
+            "enum": [
+              "hose_burst",
+              "latch_stuck",
+              "limit_switch_stuck",
+              "light_curtain_breach",
+              "estop_press",
+              "vehicle_over_envelope",
+              "illegal_drop_command"
+            ]
+          },
+          "triggerRequestIndex": { "type": "integer", "minimum": 0 },
+          "triggerMoveIndex": { "type": "integer", "minimum": 0, "maximum": 50 },
+          "clearAfter_s": { "type": "number", "minimum": 0.0, "maximum": 3600.0 },
+          "manualResetAfterClear_s": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "number", "minimum": 0.0, "maximum": 3600.0 }
+            ]
+          },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vehicleSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vehicleId", "mass_kg", "length_m", "width_m", "height_m"],
+      "properties": {
+        "vehicleId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$" },
+        "mass_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+        "length_m": { "type": "number", "exclusiveMinimum": 0.0 },
+        "width_m": { "type": "number", "exclusiveMinimum": 0.0 },
+        "height_m": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    }
+  }
+}

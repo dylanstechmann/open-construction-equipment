@@ -45,6 +45,7 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/examples/maintenance",
             "share/open-construction-equipment/examples/analysis",
             "share/open-construction-equipment/examples/bunker",
+            "share/open-construction-equipment/examples/mpg01",
             "share/open-construction-equipment/examples/physics",
             "share/open-construction-equipment/examples/cad",
             "share/open-construction-equipment/examples/powertrain",
@@ -253,6 +254,8 @@ class PackagingTests(unittest.TestCase):
                     ["catalog", "--kit", "OCE-CTL-01*1", "OCE-MPG-01:APP-MPG-COMPACT-2L3B*2", "--json"],
                     ["showroom-export", "--json"],
                     ["mpg-analyze", "--json"],
+                    ["mpg-sim", "--scenario", "dining-rush", "--json"],
+                    ["mpg-sim", "--scenario", "tower-4l2b", "--json"],
                 )
                 for args in wheel_commands:
                     with self.subTest(command=args):

@@ -151,6 +151,37 @@ def _run_mpg_analyze_cli(input_path: Path, output_dir: Path, as_json: bool) -> i
     return 0
 
 
+def _run_mpg_sim_cli(input_path: Path, output_dir: Path, as_json: bool) -> int:
+    from .mpg_sim import (
+        export_mpg_sim,
+        load_mpg_sim_input,
+        mpg_sim_result_json,
+    )
+
+    scenario = load_mpg_sim_input(input_path)
+    bundle = export_mpg_sim(scenario, output_dir)
+    result = bundle["result"]
+    payload = mpg_sim_result_json(result)
+    if as_json:
+        sys.stdout.write(payload)
+    else:
+        gs = result["gridSummary"]
+        pt = result["powerAndThermal"]
+        tb = pt["reservoirThermalBalance"]
+        si = result["safetyInterlockSummary"]
+        print(
+            f"AN-MPG-002A ({result['acceptanceStatus']} / {result['reviewStatus']}): "
+            f"scenario={result['scenarioId']} ({gs['levels']}Lx{gs['bays']}B {gs['driveArchitecture']}); "
+            f"reqs={gs['completedRequests']}/{gs['totalRequests']}, moves={gs['totalMoves']}; "
+            f"peakHPU={pt['peakActiveHpuPower_W']}/{pt['hpuNominalRating_W']} W; "
+            f"peakOil={tb['peakOilTemp_C']} C (closureErr={tb['energyBalanceClosureError_J']} J); "
+            f"violations={si['mutualExclusionViolations']}/{si['doubleOccupancyViolations']}"
+        )
+        print(f"Artifacts: {', '.join(a['filename'] for a in bundle['artifacts'])} in {output_dir}")
+        print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — synthetic puzzle/interlock/thermal/MJCF simulation; not physically validated or released.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -912,6 +943,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="report directory for result.json (default: builds/analysis/mpg001)",
     )
     mpg_analyze.add_argument("--json", action="store_true", help="emit complete AN-MPG-001A result JSON to stdout")
+    mpg_sim = subcommands.add_parser(
+        "mpg-sim",
+        help="run deterministic OCE-MPG-01 puzzle sequencing, safety-interlock, thermal duty & MuJoCo MJCF simulation (AN-MPG-002A)",
+    )
+    mpg_sim.add_argument(
+        "--scenario",
+        choices=("dining-rush", "tower-4l2b"),
+        default="dining-rush",
+        help="built-in synthetic scenario (default: dining-rush; ignored if --input is provided)",
+    )
+    mpg_sim.add_argument(
+        "--input",
+        type=Path,
+        default=None,
+        help="optional custom strict SI mpg-sim-input JSON path overriding --scenario",
+    )
+    mpg_sim.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/mpg-sim",
+        help="output directory for result.json, timeline.svg, and mpg01_puzzle_physics.xml (default: builds/mpg-sim)",
+    )
+    mpg_sim.add_argument("--json", action="store_true", help="emit complete AN-MPG-002A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2403,6 +2457,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "mpg-analyze":
             return _run_mpg_analyze_cli(args.input, args.output_dir, args.json)
+        if args.command == "mpg-sim":
+            scenario_map = {
+                "dining-rush": data_root / "examples/mpg01/synthetic-dining-rush.json",
+                "tower-4l2b": data_root / "examples/mpg01/synthetic-tower-4l2b.json",
+            }
+            sim_input = args.input if args.input is not None else scenario_map[args.scenario]
+            return _run_mpg_sim_cli(sim_input, args.output_dir, args.json)
         if args.command == "build-explorer":
             from .explorer import (
                 EXPLORER_BUNDLE_REL,

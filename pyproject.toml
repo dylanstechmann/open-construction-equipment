@@ -54,6 +54,10 @@ include = ["open_construction_equipment*"]
   "examples/bunker/synthetic-bunker01.json",
   "examples/bunker/synthetic-bunker01-multilevel.json",
 ]
+"share/open-construction-equipment/examples/mpg01" = [
+  "examples/mpg01/synthetic-dining-rush.json",
+  "examples/mpg01/synthetic-tower-4l2b.json",
+]
 "share/open-construction-equipment/examples/physics" = ["examples/physics/synthetic-physics.json"]
 "share/open-construction-equipment/examples/cad" = ["examples/cad/synthetic-scene.json"]
 "share/open-construction-equipment/examples/powertrain" = ["examples/powertrain/synthetic-microgrid.json"]

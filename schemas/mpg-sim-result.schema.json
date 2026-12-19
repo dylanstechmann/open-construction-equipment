@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-sim-result.schema.json",
+  "title": "OCE-MPG-01 synthetic puzzle sequencing, interlock & thermal simulation result (AN-MPG-002A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_sim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "unitSystem",
+    "coordinateConvention",
+    "scenarioId",
+    "applicationId",
+    "inputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "gridSummary",
+    "powerAndThermal",
+    "safetyInterlockSummary",
+    "faultResponses",
+    "requests",
+    "timelineEvents",
+    "thermalTrace",
+    "finalSlots",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-sim-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-002A" },
+    "analysisType": { "const": "MPG_PUZZLE_SEQUENCING_INTERLOCK_THERMAL_SIM" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "scenarioId": { "type": "string", "minLength": 1 },
+    "applicationId": { "type": "string", "minLength": 1 },
+    "inputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "syntheticNotice": { "type": "string", "minLength": 1 },
+    "gridSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "levels",
+        "bays",
+        "capacityVehicles",
+        "horizontalSlideLevels",
+        "driveArchitecture",
+        "totalRequests",
+        "completedRequests",
+        "haltedOrRejectedRequests",
+        "totalMoves",
+        "shuttleMoves",
+        "liftUpMoves",
+        "liftDownMoves",
+        "totalSimulatedDuration_s",
+        "meanMechanicalRetrieval_s",
+        "p95MechanicalRetrieval_s",
+        "maxMechanicalRetrieval_s"
+      ],
+      "properties": {
+        "levels": { "type": "integer", "minimum": 2 },
+        "bays": { "type": "integer", "minimum": 2 },
+        "capacityVehicles": { "type": "integer", "minimum": 3 },
+        "horizontalSlideLevels": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } },
+        "driveArchitecture": { "type": "string", "enum": ["hyd_2to1", "chain_hoist"] },
+        "totalRequests": { "type": "integer", "minimum": 1 },
+        "completedRequests": { "type": "integer", "minimum": 0 },
+        "haltedOrRejectedRequests": { "type": "integer", "minimum": 0 },
+        "totalMoves": { "type": "integer", "minimum": 0 },
+        "shuttleMoves": { "type": "integer", "minimum": 0 },
+        "liftUpMoves": { "type": "integer", "minimum": 0 },
+        "liftDownMoves": { "type": "integer", "minimum": 0 },
+        "totalSimulatedDuration_s": { "type": "number", "minimum": 0.0 },
+        "meanMechanicalRetrieval_s": { "type": "number", "minimum": 0.0 },
+        "p95MechanicalRetrieval_s": { "type": "number", "minimum": 0.0 },
+        "maxMechanicalRetrieval_s": { "type": "number", "minimum": 0.0 }
+      }
+    },
+    "powerAndThermal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hpuNominalRating_W",
+        "maxConcurrentLiftBays",
+        "peakActiveHpuPower_W",
+        "peakShuttlePower_W",
+        "hpuWithinNominalRating",
+        "uninterlockedAllBaysPeakPower_W",
+        "sequentialBayInterlockVerified",
+        "totalElectricalEnergy_Wh",
+        "electricMotorAirHeat_kJ",
+        "sheaveOrChainAirHeat_kJ",
+        "shuttleDriveAirHeat_kJ",
+        "hydraulicOilLiftHeat_kJ",
+        "hydraulicOilLoweringHeat_kJ",
+        "thermalInhibitCount",
+        "totalThermalCoolingWait_s",
+        "reservoirThermalBalance"
+      ],
+      "properties": {
+        "hpuNominalRating_W": { "type": "number", "minimum": 0.0 },
+        "maxConcurrentLiftBays": { "type": "integer", "minimum": 1 },
+        "peakActiveHpuPower_W": { "type": "number", "minimum": 0.0 },
+        "peakShuttlePower_W": { "type": "number", "minimum": 0.0 },
+        "hpuWithinNominalRating": { "type": "boolean" },
+        "uninterlockedAllBaysPeakPower_W": { "type": "number", "minimum": 0.0 },
+        "sequentialBayInterlockVerified": { "type": "boolean" },
+        "totalElectricalEnergy_Wh": { "type": "number", "minimum": 0.0 },
+        "electricMotorAirHeat_kJ": { "type": "number", "minimum": 0.0 },
+        "sheaveOrChainAirHeat_kJ": { "type": "number", "minimum": 0.0 },
+        "shuttleDriveAirHeat_kJ": { "type": "number", "minimum": 0.0 },
+        "hydraulicOilLiftHeat_kJ": { "type": "number", "minimum": 0.0 },
+        "hydraulicOilLoweringHeat_kJ": { "type": "number", "minimum": 0.0 },
+        "thermalInhibitCount": { "type": "integer", "minimum": 0 },
+        "totalThermalCoolingWait_s": { "type": "number", "minimum": 0.0 },
+        "reservoirThermalBalance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oilThermalCapacity_J_K",
+            "thermalTimeConstant_s",
+            "initialOilTemp_C",
+            "peakOilTemp_C",
+            "finalOilTemp_C",
+            "peakOilTempRise_K",
+            "totalOilHeatInput_kJ",
+            "oilThermalEnergyStored_kJ",
+            "oilConvectiveHeatDissipated_kJ",
+            "energyBalanceClosureError_J"
+          ],
+          "properties": {
+            "oilThermalCapacity_J_K": { "type": "number", "minimum": 0.0 },
+            "thermalTimeConstant_s": { "type": "number", "minimum": 0.0 },
+            "initialOilTemp_C": { "type": "number" },
+            "peakOilTemp_C": { "type": "number" },
+            "finalOilTemp_C": { "type": "number" },
+            "peakOilTempRise_K": { "type": "number" },
+            "totalOilHeatInput_kJ": { "type": "number", "minimum": 0.0 },
+            "oilThermalEnergyStored_kJ": { "type": "number" },
+            "oilConvectiveHeatDissipated_kJ": { "type": "number" },
+            "energyBalanceClosureError_J": { "type": "number", "minimum": 0.0 }
+          }
+        }
+      }
+    },
+    "safetyInterlockSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finalSupervisorState",
+        "mutualExclusionViolations",
+        "doubleOccupancyViolations",
+        "faultsInjectedCount",
+        "allFaultsSafeLatchedOrInhibited",
+        "allAutoRestartsBlocked",
+        "allNonZeroResetsBlocked"
+      ],
+      "properties": {
+        "finalSupervisorState": { "type": "string", "enum": ["DISABLED", "ARMED", "INHIBITED", "FAULT_LATCHED"] },
+        "mutualExclusionViolations": { "type": "integer", "minimum": 0 },
+        "doubleOccupancyViolations": { "type": "integer", "minimum": 0 },
+        "faultsInjectedCount": { "type": "integer", "minimum": 0 },
+        "allFaultsSafeLatchedOrInhibited": { "type": "boolean" },
+        "allAutoRestartsBlocked": { "type": "boolean" },
+        "allNonZeroResetsBlocked": { "type": "boolean" }
+      }
+    },
+    "faultResponses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "faultId",
+          "faultType",
+          "requestId",
+          "detectedAt_s",
+          "safeStateEntered",
+          "reasons",
+          "linkedRequirements",
+          "linkedHazards",
+          "linkedInterfaces",
+          "motionHalted",
+          "autoRestartAttemptBlocked",
+          "nonZeroResetBlocked",
+          "arrestDropHeight_m",
+          "recoveredAt_s",
+          "note"
+        ],
+        "properties": {
+          "faultId": { "type": "string", "minLength": 1 },
+          "faultType": { "type": "string", "minLength": 1 },
+          "requestId": { "type": "string", "minLength": 1 },
+          "detectedAt_s": { "type": "number", "minimum": 0.0 },
+          "safeStateEntered": { "type": "string", "minLength": 1 },
+          "reasons": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "linkedRequirements": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "linkedHazards": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "linkedInterfaces": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "motionHalted": { "type": "boolean" },
+          "autoRestartAttemptBlocked": { "type": "boolean" },
+          "nonZeroResetBlocked": { "type": "boolean" },
+          "arrestDropHeight_m": { "type": "number", "minimum": 0.0 },
+          "recoveredAt_s": { "oneOf": [{ "type": "null" }, { "type": "number", "minimum": 0.0 }] },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "action",
+          "vehicleId",
+          "arrivalTime_s",
+          "startTime_s",
+          "completionTime_s",
+          "queueWait_s",
+          "mechanicalDuration_s",
+          "totalServiceDuration_s",
+          "moveCount",
+          "assignedPalletId",
+          "groundBay",
+          "status"
+        ],
+        "properties": {
+          "requestId": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "enum": ["retrieve", "store"] },
+          "vehicleId": { "type": "string", "minLength": 1 },
+          "arrivalTime_s": { "type": "number", "minimum": 0.0 },
+          "startTime_s": { "type": "number", "minimum": 0.0 },
+          "completionTime_s": { "type": "number", "minimum": 0.0 },
+          "queueWait_s": { "type": "number", "minimum": 0.0 },
+          "mechanicalDuration_s": { "type": "number", "minimum": 0.0 },
+          "totalServiceDuration_s": { "type": "number", "minimum": 0.0 },
+          "moveCount": { "type": "integer", "minimum": 0 },
+          "assignedPalletId": { "oneOf": [{ "type": "null" }, { "type": "string" }] },
+          "groundBay": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }] },
+          "status": { "type": "string", "enum": ["COMPLETED", "REJECTED_OVER_ENVELOPE", "HALTED_BY_INTERLOCK", "ABORTED_SAFETY_LATCHED"] }
+        }
+      }
+    },
+    "timelineEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eventType", "requestId", "bay", "start_s", "end_s", "power_W"],
+        "properties": {
+          "eventType": { "type": "string", "minLength": 1 },
+          "requestId": { "type": "string", "minLength": 1 },
+          "palletId": { "type": "string" },
+          "faultId": { "type": "string" },
+          "faultType": { "type": "string" },
+          "bay": { "type": "integer", "minimum": 0 },
+          "fromCell": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } },
+          "toCell": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } },
+          "mass_kg": { "type": "number", "minimum": 0.0 },
+          "start_s": { "type": "number", "minimum": 0.0 },
+          "end_s": { "type": "number", "minimum": 0.0 },
+          "power_W": { "type": "number", "minimum": 0.0 },
+          "oilHeat_kJ": { "type": "number", "minimum": 0.0 },
+          "reasons": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "thermalTrace": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time_s", "oilTemp_C", "hpuPower_W"],
+        "properties": {
+          "time_s": { "type": "number", "minimum": 0.0 },
+          "oilTemp_C": { "type": "number" },
+          "hpuPower_W": { "type": "number", "minimum": 0.0 }
+        }
+      }
+    },
+    "finalSlots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["palletId", "level", "bay", "vehicleId"],
+        "properties": {
+          "palletId": { "type": "string", "minLength": 1 },
+          "level": { "type": "integer", "minimum": 0 },
+          "bay": { "type": "integer", "minimum": 0 },
+          "vehicleId": { "oneOf": [{ "type": "null" }, { "type": "string" }] }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -166,6 +166,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation.get("acmsV2SuiteChecked") != 1
             or validation.get("acmsHardwareAnalysesChecked") != 5
             or validation.get("ctl01TbdSizingChecked") != 4
+            or validation.get("mpgSimChecked") != 2
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
             or validation["errors"]):
@@ -340,6 +341,8 @@ def check_installed_new_commands(
         (("catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "--output-dir", "builds/catalog-kit"), "builds/catalog-kit/result.json"),
         (("showroom-export",), "builds/showroom/result.json"),
         (("mpg-analyze",), "builds/analysis/mpg001/result.json"),
+        (("mpg-sim", "--scenario", "dining-rush", "--output-dir", "builds/mpg-sim-dining"), "builds/mpg-sim-dining/result.json"),
+        (("mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "builds/mpg-sim-tower"), "builds/mpg-sim-tower/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -552,6 +555,18 @@ def check_installed_new_commands(
     mpg_alias = reports[("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias")]
     if mpg_direct != mpg_alias or mpg_direct["results"]["hydraulicLift"]["reevingRatio"] != 2:
         raise RuntimeError("installed analyze --case mpg001 differs from mpg-analyze or lacks 2:1 reeved baseline")
+    for sim_cmd, sim_dir_rel, expected_drive in (
+        (("mpg-sim", "--scenario", "dining-rush", "--output-dir", "builds/mpg-sim-dining"), "builds/mpg-sim-dining", "hyd_2to1"),
+        (("mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "builds/mpg-sim-tower"), "builds/mpg-sim-tower", "chain_hoist"),
+    ):
+        sim_rep = reports[sim_cmd]
+        sim_dir = run_dir / sim_dir_rel
+        if (sim_rep["analysisId"] != "AN-MPG-002A"
+                or sim_rep["gridSummary"]["driveArchitecture"] != expected_drive
+                or sim_rep["safetyInterlockSummary"]["mutualExclusionViolations"] != 0
+                or not (sim_dir / "timeline.svg").is_file()
+                or not (sim_dir / "mpg01_puzzle_physics.xml").is_file()):
+            raise RuntimeError(f"installed mpg-sim ({expected_drive}) failed artifact or safety checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

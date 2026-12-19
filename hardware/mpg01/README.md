@@ -15,6 +15,7 @@ This concept focuses exclusively on **mechanical engineering, structural framing
 - `safety/hazard-register.csv` and `safety/safety-requirements.csv`: concept-only seed hazard register (`HZ-MPG-001`..`HZ-MPG-012`) and proposed safety requirements (`SR-MPG-001`..`SR-MPG-014`), all open/unassessed.
 - `mechanical/load-case-register.csv`: preliminary structural, actuation, thermal, and foundation load cases (`LC-MPG-001`..`LC-MPG-008`) linked to `AN-MPG-001A`.
 - `analysis/AN-MPG-001A-mechanics-hydraulics-chain.md`: deterministic SI equations for `oce mpg-analyze` / `oce analyze --case mpg001`.
+- `analysis/AN-MPG-002A-puzzle-sequencing-thermal-interlock.md`: deterministic puzzle-grid BFS sequencing, hardwired safety-interlock supervisor (`SR-MPG-001`..`012`), bulk oil thermal ODE, and MuJoCo 3.x MJCF generator for `oce mpg-sim` (`examples/mpg01/synthetic-{dining-rush,tower-4l2b}.json`).
 - `bom/mpg01-bom.csv`: generic make/buy concept BOM (compatible with `oce bom --bom hardware/mpg01/bom/mpg01-bom.csv`) with zero vendor part numbers or commercial quotes.
 - `cad/`: parametric CERN-OHL-S-2.0 OpenSCAD envelope visualization (`parameters.scad`, `mpg01_concept.scad`) compatible with programmatic OpenSCAD, FreeCAD Python, and open CAM pipelines (e.g., Kiri:Moto).
 

@@ -391,6 +391,14 @@ def main() -> int:
             ("result.json",),
         ),
         "mpg-analyze": ([*cli_base, "mpg-analyze", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "mpg-sim-dining-rush": (
+            [*cli_base, "mpg-sim", "--scenario", "dining-rush", "--output-dir", "{output}", "--json"],
+            ("result.json", "timeline.svg", "mpg01_puzzle_physics.xml"),
+        ),
+        "mpg-sim-tower-4l2b": (
+            [*cli_base, "mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "{output}", "--json"],
+            ("result.json", "timeline.svg", "mpg01_puzzle_physics.xml"),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -451,6 +459,7 @@ def main() -> int:
             or validation_doc.get("acmsCorpusChecked") != 1
             or validation_doc.get("acmsStudiosChecked") != 3
             or validation_doc.get("ctl01TbdSizingChecked") != 4
+            or validation_doc.get("mpgSimChecked") != 2
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
             or validation_doc.get("acmsHardwarePackagesChecked") != 5
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
@@ -1367,6 +1376,26 @@ process.stdout.write(JSON.stringify({
             or mpg_doc["results"]["hydraulicLift"]["rodEulerBucklingRatio"] <= 4.0
             or mpg_doc["results"]["hydraulicLift"]["loweringPotentialEnergy_kJ"] <= 50.0):
         raise RuntimeError("AN-MPG-001A physics or epistemic invariants failed")
+    for sim_label, expected_drive in (
+        ("mpg-sim-dining-rush", "hyd_2to1"),
+        ("mpg-sim-tower-4l2b", "chain_hoist"),
+    ):
+        sim_json_b, sim_svg_b, sim_xml_b = dual_results[sim_label]
+        sim_doc = json.loads(sim_json_b)
+        if (sim_doc["analysisId"] != "AN-MPG-002A"
+                or sim_doc["status"] != "SIMULATED_UNREVIEWED"
+                or sim_doc["acceptanceStatus"] != "NOT_ASSESSED"
+                or sim_doc["reviewStatus"] != "UNREVIEWED"
+                or sim_doc["physicalValidationPerformed"] is not False
+                or sim_doc["fabricationRelease"] is not False
+                or sim_doc["commercialDistributionInScope"] is not False
+                or sim_doc["gridSummary"]["driveArchitecture"] != expected_drive
+                or sim_doc["safetyInterlockSummary"]["mutualExclusionViolations"] != 0
+                or sim_doc["safetyInterlockSummary"]["doubleOccupancyViolations"] != 0
+                or sim_doc["powerAndThermal"]["reservoirThermalBalance"]["energyBalanceClosureError_J"] >= 1e-6):
+            raise RuntimeError(f"{sim_label} AN-MPG-002A invariants failed")
+        ET.fromstring(sim_svg_b.decode("ascii"))
+        ET.fromstring(sim_xml_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

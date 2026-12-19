@@ -1,0 +1,202 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-MPG-01",
+  "analysisId": "AN-MPG-002A",
+  "analysisType": "MPG_PUZZLE_SEQUENCING_INTERLOCK_THERMAL_SIM",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "fabricationRelease": false,
+  "commercialDistributionInScope": false,
+  "syntheticNotice": "CONCEPT ONLY (SIMULATED_UNREVIEWED): Synthetic AI-authored 1-hour peak dining-rush puzzle sequencing and hydraulic thermal duty scenario for OCE-MPG-01 2Lx3B; review pending, not certified or released.",
+  "unitSystem": "SI",
+  "coordinateConvention": "RIGHT_HANDED_LOCAL_METRES_Z_UP",
+  "scenarioId": "mpg01_dining_rush_2l3b",
+  "applicationId": "APP-MPG-COMPACT-2L3B",
+  "traceIds": [
+    "DI-MPG-CAP-001",
+    "DI-MPG-PAY-001",
+    "DI-MPG-HYD-P001",
+    "DI-MPG-SHUT-P001",
+    "DI-MPG-CYC-001",
+    "DI-MPG-ACT-001",
+    "DI-MPG-SAF-001",
+    "IF-MPG-MEC-001",
+    "IF-MPG-MEC-003",
+    "IF-MPG-HYD-001",
+    "IF-MPG-ELC-001",
+    "IF-MPG-DAT-001",
+    "IF-MPG-SAF-001",
+    "IF-MPG-SAF-002",
+    "HZ-MPG-001",
+    "HZ-MPG-002",
+    "HZ-MPG-003",
+    "HZ-MPG-005",
+    "HZ-MPG-006",
+    "HZ-MPG-008",
+    "SR-MPG-001",
+    "SR-MPG-002",
+    "SR-MPG-003",
+    "SR-MPG-004",
+    "SR-MPG-005",
+    "SR-MPG-006",
+    "SR-MPG-007",
+    "SR-MPG-010",
+    "LC-MPG-004",
+    "LC-MPG-006",
+    "LC-MPG-007"
+  ],
+  "systemConfig": {
+    "levels": 2,
+    "bays": 3,
+    "horizontalSlideLevels": [0],
+    "driveArchitecture": "hyd_2to1",
+    "bayPitch_m": 2.6,
+    "liftStroke_m": 2.05,
+    "liftVelocity_mps": 0.085,
+    "shuttleVelocity_mps": 0.16,
+    "shuttleAcceleration_mps2": 0.25,
+    "palletSteelMass_kg": 380.0,
+    "maxVehicleMass_kg": 2200.0,
+    "maxVehicleLength_m": 4.9,
+    "maxVehicleWidth_m": 2.05,
+    "maxVehicleHeight_m": 1.85,
+    "dynamicLiftFactor": 1.15,
+    "reevingSheaveEfficiency": 0.97,
+    "hydraulicCircuitEfficiency": 0.84,
+    "electricMotorEfficiency": 0.88,
+    "chainSprocketEfficiency": 0.94,
+    "chainGearMotorEfficiency": 0.82,
+    "uhmwpeFrictionCoeff": 0.12,
+    "shuttleDriveEfficiency": 0.78,
+    "hpuNominalRating_W": 10000.0,
+    "hpuStandbyAux_W": 150.0,
+    "maxConcurrentLiftBays": 1,
+    "reservoirVolume_L": 55.0,
+    "reservoirConvectiveUA_W_K": 13.5,
+    "ambientTemp_C": 32.0,
+    "initialOilTemp_C": 32.0,
+    "oilTempInhibit_C": 65.0,
+    "oilTempResume_C": 60.0,
+    "interlockLatchOverhead_s": 12.0,
+    "driverExchangeTime_s": 35.0,
+    "latchFreeDropHeight_m": 0.015
+  },
+  "initialSlots": [
+    {
+      "palletId": "P_G1",
+      "level": 0,
+      "bay": 1,
+      "vehicle": {
+        "vehicleId": "VEH_101",
+        "mass_kg": 1680.0,
+        "length_m": 4.55,
+        "width_m": 1.84,
+        "height_m": 1.48
+      }
+    },
+    {
+      "palletId": "P_G2",
+      "level": 0,
+      "bay": 2,
+      "vehicle": {
+        "vehicleId": "VEH_102",
+        "mass_kg": 1950.0,
+        "length_m": 4.72,
+        "width_m": 1.92,
+        "height_m": 1.66
+      }
+    },
+    {
+      "palletId": "P_U0",
+      "level": 1,
+      "bay": 0,
+      "vehicle": {
+        "vehicleId": "VEH_103",
+        "mass_kg": 2180.0,
+        "length_m": 4.82,
+        "width_m": 1.96,
+        "height_m": 1.62
+      }
+    },
+    {
+      "palletId": "P_U1",
+      "level": 1,
+      "bay": 1,
+      "vehicle": {
+        "vehicleId": "VEH_104",
+        "mass_kg": 2200.0,
+        "length_m": 4.85,
+        "width_m": 1.98,
+        "height_m": 1.72
+      }
+    },
+    {
+      "palletId": "P_U2",
+      "level": 1,
+      "bay": 2,
+      "vehicle": {
+        "vehicleId": "VEH_105",
+        "mass_kg": 1820.0,
+        "length_m": 4.62,
+        "width_m": 1.88,
+        "height_m": 1.54
+      }
+    }
+  ],
+  "requests": [
+    { "requestId": "REQ_01", "arrivalTime_s": 0.0, "action": "retrieve", "vehicleId": "VEH_104" },
+    { "requestId": "REQ_02", "arrivalTime_s": 140.0, "action": "retrieve", "vehicleId": "VEH_105" },
+    {
+      "requestId": "REQ_03",
+      "arrivalTime_s": 310.0,
+      "action": "store",
+      "vehicleId": "VEH_201",
+      "vehicle": { "vehicleId": "VEH_201", "mass_kg": 2120.0, "length_m": 4.78, "width_m": 1.94, "height_m": 1.68 }
+    },
+    { "requestId": "REQ_04", "arrivalTime_s": 460.0, "action": "retrieve", "vehicleId": "VEH_103" },
+    {
+      "requestId": "REQ_05",
+      "arrivalTime_s": 620.0,
+      "action": "store",
+      "vehicleId": "VEH_OVER_202",
+      "vehicle": { "vehicleId": "VEH_OVER_202", "mass_kg": 2650.0, "length_m": 5.35, "width_m": 2.08, "height_m": 1.96 }
+    },
+    {
+      "requestId": "REQ_06",
+      "arrivalTime_s": 700.0,
+      "action": "store",
+      "vehicleId": "VEH_203",
+      "vehicle": { "vehicleId": "VEH_203", "mass_kg": 1890.0, "length_m": 4.66, "width_m": 1.89, "height_m": 1.58 }
+    },
+    { "requestId": "REQ_07", "arrivalTime_s": 960.0, "action": "retrieve", "vehicleId": "VEH_101" },
+    {
+      "requestId": "REQ_08",
+      "arrivalTime_s": 1150.0,
+      "action": "store",
+      "vehicleId": "VEH_204",
+      "vehicle": { "vehicleId": "VEH_204", "mass_kg": 2190.0, "length_m": 4.84, "width_m": 1.97, "height_m": 1.71 }
+    },
+    { "requestId": "REQ_09", "arrivalTime_s": 1440.0, "action": "retrieve", "vehicleId": "VEH_201" },
+    {
+      "requestId": "REQ_10",
+      "arrivalTime_s": 1680.0,
+      "action": "store",
+      "vehicleId": "VEH_205",
+      "vehicle": { "vehicleId": "VEH_205", "mass_kg": 1760.0, "length_m": 4.58, "width_m": 1.86, "height_m": 1.52 }
+    },
+    { "requestId": "REQ_11", "arrivalTime_s": 2040.0, "action": "retrieve", "vehicleId": "VEH_203" },
+    { "requestId": "REQ_12", "arrivalTime_s": 2360.0, "action": "retrieve", "vehicleId": "VEH_102" },
+    {
+      "requestId": "REQ_13",
+      "arrivalTime_s": 2720.0,
+      "action": "store",
+      "vehicleId": "VEH_206",
+      "vehicle": { "vehicleId": "VEH_206", "mass_kg": 2080.0, "length_m": 4.75, "width_m": 1.93, "height_m": 1.65 }
+    },
+    { "requestId": "REQ_14", "arrivalTime_s": 3180.0, "action": "retrieve", "vehicleId": "VEH_204" }
+  ],
+  "faultInjections": []
+}
