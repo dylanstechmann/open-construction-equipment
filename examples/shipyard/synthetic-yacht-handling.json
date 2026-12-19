@@ -1,0 +1,209 @@
+{
+  "schema": "open-construction-equipment/dock-handling/1",
+  "synthetic": true,
+  "project": "yacht",
+  "revision": "SIM-DOCK-R1",
+  "equipment": {
+    "transporter": {
+      "id": "SIM-SADDLE1",
+      "saddles_m": [
+        -1.1,
+        1.1
+      ],
+      "saddleLimits_kg": [
+        3350,
+        3350
+      ],
+      "routeOpening_m": [
+        5.8,
+        5.0
+      ]
+    },
+    "gantry": {
+      "id": "SIM-GANTRY1",
+      "span_m": 18.0,
+      "trolleyWindow_m": [
+        1.0,
+        17.0
+      ],
+      "belowHookOpening_m": 5.0,
+      "bridgeMass_kg": 3600,
+      "bridgeCg_m": 9.0,
+      "trolleyMasses_kg": [
+        450,
+        500
+      ],
+      "hoistLimits_kg": [
+        3500,
+        3900
+      ],
+      "combinedLimit_kg": 6000,
+      "endLimits_kg": [
+        9350,
+        9350
+      ],
+      "simultaneous": true
+    }
+  },
+  "blocks": [
+    {
+      "id": "B1",
+      "loadDigest": "061829f5180ac88b895d9ff52bf61a638fb6cd6cd8922bc8eeeb9f87756e62a2",
+      "massTolerance_kg": 100,
+      "cgXUncertainty_m": 0.1,
+      "pickPoints_m": [
+        -1.5,
+        1.0
+      ],
+      "riggingA_kg": 125,
+      "transportEnvelope_m": [
+        4.0,
+        3.4
+      ],
+      "liftEnvelopeHeight_m": 4.1,
+      "trolleyAPath_m": [
+        3.0,
+        8.0,
+        12.0
+      ],
+      "receipts": {
+        "DOCK_ARRIVAL": {
+          "id": "R1",
+          "project": "yacht",
+          "block": "B1",
+          "blockRevision": 1,
+          "role": "DOCK_ARRIVAL",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-SADDLE1",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "id": "R2",
+          "project": "yacht",
+          "block": "B1",
+          "blockRevision": 1,
+          "role": "SEATED",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        },
+        "UNLOADED_CLEAR": {
+          "id": "R3",
+          "project": "yacht",
+          "block": "B1",
+          "blockRevision": 1,
+          "role": "UNLOADED_CLEAR",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "loadDigest": "b064980927c65cbdec657c50f0c985a74e5b356a061330bf410e528f5d0ef1ec",
+      "massTolerance_kg": 100,
+      "cgXUncertainty_m": 0.1,
+      "pickPoints_m": [
+        -1.5,
+        1.0
+      ],
+      "riggingA_kg": 125,
+      "transportEnvelope_m": [
+        4.1,
+        3.5
+      ],
+      "liftEnvelopeHeight_m": 4.2,
+      "trolleyAPath_m": [
+        3.0,
+        8.2,
+        12.25
+      ],
+      "receipts": {
+        "DOCK_ARRIVAL": {
+          "id": "R4",
+          "project": "yacht",
+          "block": "B2",
+          "blockRevision": 1,
+          "role": "DOCK_ARRIVAL",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-SADDLE1",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "id": "R5",
+          "project": "yacht",
+          "block": "B2",
+          "blockRevision": 1,
+          "role": "SEATED",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        },
+        "UNLOADED_CLEAR": {
+          "id": "R6",
+          "project": "yacht",
+          "block": "B2",
+          "blockRevision": 1,
+          "role": "UNLOADED_CLEAR",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "B3",
+      "loadDigest": "93866c1da67d47bbfa8ccfd90d5dd0b3ba8ce518fb7fea2f9c729dded40da66d",
+      "massTolerance_kg": 100,
+      "cgXUncertainty_m": 0.1,
+      "pickPoints_m": [
+        -1.5,
+        1.0
+      ],
+      "riggingA_kg": 125,
+      "transportEnvelope_m": [
+        4.2,
+        3.6
+      ],
+      "liftEnvelopeHeight_m": 4.3,
+      "trolleyAPath_m": [
+        3.0,
+        8.4,
+        12.5
+      ],
+      "receipts": {
+        "DOCK_ARRIVAL": {
+          "id": "R7",
+          "project": "yacht",
+          "block": "B3",
+          "blockRevision": 1,
+          "role": "DOCK_ARRIVAL",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-SADDLE1",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "id": "R8",
+          "project": "yacht",
+          "block": "B3",
+          "blockRevision": 1,
+          "role": "SEATED",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        },
+        "UNLOADED_CLEAR": {
+          "id": "R9",
+          "project": "yacht",
+          "block": "B3",
+          "blockRevision": 1,
+          "role": "UNLOADED_CLEAR",
+          "handlingRevision": "SIM-DOCK-R1",
+          "equipment": "SIM-GANTRY1",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    }
+  ]
+}

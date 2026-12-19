@@ -1,0 +1,218 @@
+{
+  "schema": "open-construction-equipment/float-out/1",
+  "synthetic": true,
+  "project": "cruise",
+  "revision": "SIM-FLOAT-R1",
+  "hullDepth_m": 13.0,
+  "waterDensity_kg_m3": 1025,
+  "sections": [
+    {
+      "aft_m": -150,
+      "fore_m": -100,
+      "beam_m": 24
+    },
+    {
+      "aft_m": -100,
+      "fore_m": -50,
+      "beam_m": 36
+    },
+    {
+      "aft_m": -50,
+      "fore_m": 50,
+      "beam_m": 42
+    },
+    {
+      "aft_m": 50,
+      "fore_m": 100,
+      "beam_m": 36
+    },
+    {
+      "aft_m": 100,
+      "fore_m": 150,
+      "beam_m": 24
+    }
+  ],
+  "dock": {
+    "length_m": 334,
+    "width_m": 56,
+    "supportTop_m": 1.6,
+    "basinDepth_m": 9.8,
+    "sillDepth_m": 8.1,
+    "supportStations_m": [
+      -75,
+      75
+    ],
+    "supportHalfWidth_m": 10,
+    "supportLimits_kg": [
+      40000000,
+      40000000
+    ],
+    "checkpoints_m": [
+      0,
+      2.0,
+      4.0,
+      6.0,
+      7.0
+    ],
+    "netFillRate_m3_h": 14500,
+    "minSideClearance_m": 1,
+    "minEndClearance_m": 3,
+    "minSillClearance_m": 0.5,
+    "minSupportClearance_m": 0.3
+  },
+  "placements": [
+    {
+      "block": "B1",
+      "revision": 1,
+      "loadDigest": "061829f5180ac88b895d9ff52bf61a638fb6cd6cd8922bc8eeeb9f87756e62a2",
+      "origin_m": [
+        -96.0,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B2",
+      "revision": 1,
+      "loadDigest": "b064980927c65cbdec657c50f0c985a74e5b356a061330bf410e528f5d0ef1ec",
+      "origin_m": [
+        -57.6,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B3",
+      "revision": 1,
+      "loadDigest": "93866c1da67d47bbfa8ccfd90d5dd0b3ba8ce518fb7fea2f9c729dded40da66d",
+      "origin_m": [
+        -19.2,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B4",
+      "revision": 1,
+      "loadDigest": "e49922476a797c8f113884dd4b1292861df5432bc94c7ab272730a8648f9fb70",
+      "origin_m": [
+        19.2,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B5",
+      "revision": 1,
+      "loadDigest": "3b6cc586cc823b2766bfc234838b2f48caa4a81b4cbfbac7fabcddd60814ac5d",
+      "origin_m": [
+        57.6,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B6",
+      "revision": 1,
+      "loadDigest": "cf3b21caabb9f4a6672aadd3287ca32c57721e24ae6825fffc9a1516478085dc",
+      "origin_m": [
+        96.0,
+        0,
+        1.2
+      ]
+    }
+  ],
+  "remainingMass": [
+    {
+      "id": "M1",
+      "mass_kg": 35000000,
+      "cg_m": [
+        0,
+        0,
+        17.0
+      ]
+    },
+    {
+      "id": "M2",
+      "mass_kg": 14000000,
+      "cg_m": [
+        -40,
+        0,
+        8.0
+      ]
+    },
+    {
+      "id": "M3",
+      "mass_kg": 19000000,
+      "cg_m": [
+        29,
+        0,
+        24.5
+      ]
+    }
+  ],
+  "tanks": [
+    {
+      "id": "T1",
+      "low_m": [
+        -35.0,
+        -16,
+        0.4
+      ],
+      "size_m": [
+        70,
+        16,
+        2.0
+      ],
+      "fill_ppm": 500000,
+      "density_kg_m3": 1025
+    },
+    {
+      "id": "T2",
+      "low_m": [
+        -35.0,
+        0,
+        0.4
+      ],
+      "size_m": [
+        70,
+        16,
+        2.0
+      ],
+      "fill_ppm": 500000,
+      "density_kg_m3": 1025
+    }
+  ],
+  "limits": {
+    "minInitialGM_m": 2.0,
+    "minFreeboard_m": 0.8,
+    "maxTrim_deg": 1.5,
+    "maxHeel_deg": 2.0
+  },
+  "records": {
+    "WEIGHT": {
+      "project": "cruise",
+      "revision": "SIM-FLOAT-R1",
+      "role": "WEIGHT",
+      "result": "SIMULATED_PASS"
+    },
+    "BOUNDARY": {
+      "project": "cruise",
+      "revision": "SIM-FLOAT-R1",
+      "role": "BOUNDARY",
+      "result": "SIMULATED_PASS"
+    },
+    "AFLOAT": {
+      "project": "cruise",
+      "revision": "SIM-FLOAT-R1",
+      "role": "AFLOAT",
+      "result": "SIMULATED_PASS"
+    },
+    "QUAY": {
+      "project": "cruise",
+      "revision": "SIM-FLOAT-R1",
+      "role": "QUAY",
+      "result": "SIMULATED_PASS"
+    }
+  }
+}

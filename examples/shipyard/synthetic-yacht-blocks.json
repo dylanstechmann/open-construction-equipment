@@ -1,0 +1,268 @@
+{
+  "synthetic": true,
+  "lots": [
+    {
+      "id": "L1",
+      "kind": "PLATE",
+      "mass_kg": 12300,
+      "arrival_min": 0
+    },
+    {
+      "id": "L2",
+      "kind": "PROFILE",
+      "mass_kg": 4600,
+      "arrival_min": 25
+    },
+    {
+      "id": "L3",
+      "kind": "OUTFIT",
+      "mass_kg": 3650,
+      "arrival_min": 50
+    },
+    {
+      "id": "L4",
+      "kind": "COATING",
+      "mass_kg": 310,
+      "arrival_min": 0
+    }
+  ],
+  "blocks": [
+    {
+      "id": "B1",
+      "revision": 1,
+      "allocations": [
+        {
+          "lot": "L1",
+          "mass_kg": 3100,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "lot": "L2",
+          "mass_kg": 1200,
+          "offset_m": {
+            "x": 1,
+            "y": 0,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L3",
+          "mass_kg": 800,
+          "offset_m": {
+            "x": -1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L4",
+          "mass_kg": 80,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ],
+      "rigging_kg": 250,
+      "minutes": {
+        "PLATE": 32,
+        "PANEL": 90,
+        "SURVEY": 15,
+        "BLOCK": 55,
+        "COAT": 38,
+        "TRANSFER": 25,
+        "HULL": 38
+      },
+      "panelEvidence": {
+        "revisions": [
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "B2",
+      "revision": 1,
+      "allocations": [
+        {
+          "lot": "L1",
+          "mass_kg": 3200,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "lot": "L2",
+          "mass_kg": 1200,
+          "offset_m": {
+            "x": 1,
+            "y": 0,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L3",
+          "mass_kg": 850,
+          "offset_m": {
+            "x": -1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L4",
+          "mass_kg": 80,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ],
+      "rigging_kg": 250,
+      "minutes": {
+        "PLATE": 34,
+        "PANEL": 95,
+        "SURVEY": 15,
+        "BLOCK": 58,
+        "COAT": 38,
+        "TRANSFER": 25,
+        "HULL": 38
+      },
+      "panelEvidence": {
+        "revisions": [
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "B3",
+      "revision": 1,
+      "allocations": [
+        {
+          "lot": "L1",
+          "mass_kg": 3300,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "lot": "L2",
+          "mass_kg": 1200,
+          "offset_m": {
+            "x": 1,
+            "y": 0,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L3",
+          "mass_kg": 900,
+          "offset_m": {
+            "x": -1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        {
+          "lot": "L4",
+          "mass_kg": 80,
+          "offset_m": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ],
+      "rigging_kg": 250,
+      "minutes": {
+        "PLATE": 36,
+        "PANEL": 100,
+        "SURVEY": 15,
+        "BLOCK": 61,
+        "COAT": 38,
+        "TRANSFER": 25,
+        "HULL": 38
+      },
+      "panelEvidence": {
+        "revisions": [
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "erectionOrder": [
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "seams": [
+    {
+      "blocks": [
+        "B1",
+        "B2"
+      ],
+      "minutes": 24,
+      "jointEvidence": {
+        "revisions": [
+          1,
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      },
+      "tightnessEvidence": {
+        "revisions": [
+          1,
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "blocks": [
+        "B2",
+        "B3"
+      ],
+      "minutes": 24,
+      "jointEvidence": {
+        "revisions": [
+          1,
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      },
+      "tightnessEvidence": {
+        "revisions": [
+          1,
+          1
+        ],
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "bays": {
+    "PLATE": 1,
+    "PANEL": 1,
+    "SURVEY": 1,
+    "BLOCK": 1,
+    "COAT": 1,
+    "TRANSFER": 1,
+    "HULL": 1,
+    "CLOSE": 1
+  },
+  "handling": {
+    "transporter_kg": 6500,
+    "gantry_kg": 6600
+  }
+}

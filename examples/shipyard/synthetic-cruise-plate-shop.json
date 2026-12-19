@@ -1,0 +1,459 @@
+{
+  "schema": "open-construction-equipment/plate-shop/1",
+  "synthetic": true,
+  "lots": {
+    "L1": 100000
+  },
+  "sheets": [
+    {
+      "id": "S1",
+      "lot": "L1",
+      "heat": "H1",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 197,
+      "receipt": {
+        "sheet": "S1",
+        "lot": "L1",
+        "heat": "H1",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S2",
+      "lot": "L1",
+      "heat": "H1",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 199,
+      "receipt": {
+        "sheet": "S2",
+        "lot": "L1",
+        "heat": "H1",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S3",
+      "lot": "L1",
+      "heat": "H1",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 201,
+      "receipt": {
+        "sheet": "S3",
+        "lot": "L1",
+        "heat": "H1",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S4",
+      "lot": "L1",
+      "heat": "H2",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 203,
+      "receipt": {
+        "sheet": "S4",
+        "lot": "L1",
+        "heat": "H2",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S5",
+      "lot": "L1",
+      "heat": "H2",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 205,
+      "receipt": {
+        "sheet": "S5",
+        "lot": "L1",
+        "heat": "H2",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S6",
+      "lot": "L1",
+      "heat": "H2",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 207,
+      "receipt": {
+        "sheet": "S6",
+        "lot": "L1",
+        "heat": "H2",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S7",
+      "lot": "L1",
+      "heat": "H2",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 209,
+      "receipt": {
+        "sheet": "S7",
+        "lot": "L1",
+        "heat": "H2",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "S8",
+      "lot": "L1",
+      "heat": "H2",
+      "length_mm": 12000,
+      "width_mm": 2500,
+      "arrival_min": 211,
+      "receipt": {
+        "sheet": "S8",
+        "lot": "L1",
+        "heat": "H2",
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "blanks": [
+    {
+      "id": "P1",
+      "lot": "L1",
+      "block": "B1",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P1",
+        "sheet": "S1",
+        "heat": "H1",
+        "block": "B1",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P2",
+      "lot": "L1",
+      "block": "B1",
+      "length_mm": 2000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P2",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B1",
+        "revision": 1,
+        "length_mm": 2000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P3",
+      "lot": "L1",
+      "block": "B1",
+      "length_mm": 2000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P3",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B1",
+        "revision": 1,
+        "length_mm": 2000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P4",
+      "lot": "L1",
+      "block": "B2",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P4",
+        "sheet": "S3",
+        "heat": "H1",
+        "block": "B2",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P5",
+      "lot": "L1",
+      "block": "B2",
+      "length_mm": 2500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P5",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B2",
+        "revision": 1,
+        "length_mm": 2500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P6",
+      "lot": "L1",
+      "block": "B2",
+      "length_mm": 2500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P6",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B2",
+        "revision": 1,
+        "length_mm": 2500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P7",
+      "lot": "L1",
+      "block": "B3",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P7",
+        "sheet": "S4",
+        "heat": "H2",
+        "block": "B3",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P8",
+      "lot": "L1",
+      "block": "B3",
+      "length_mm": 3000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P8",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B3",
+        "revision": 1,
+        "length_mm": 3000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P9",
+      "lot": "L1",
+      "block": "B3",
+      "length_mm": 3000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P9",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B3",
+        "revision": 1,
+        "length_mm": 3000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P10",
+      "lot": "L1",
+      "block": "B4",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P10",
+        "sheet": "S5",
+        "heat": "H2",
+        "block": "B4",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P11",
+      "lot": "L1",
+      "block": "B4",
+      "length_mm": 3500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P11",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B4",
+        "revision": 1,
+        "length_mm": 3500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P12",
+      "lot": "L1",
+      "block": "B4",
+      "length_mm": 3500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P12",
+        "sheet": "S2",
+        "heat": "H1",
+        "block": "B4",
+        "revision": 1,
+        "length_mm": 3500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P13",
+      "lot": "L1",
+      "block": "B5",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P13",
+        "sheet": "S6",
+        "heat": "H2",
+        "block": "B5",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P14",
+      "lot": "L1",
+      "block": "B5",
+      "length_mm": 4000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P14",
+        "sheet": "S7",
+        "heat": "H2",
+        "block": "B5",
+        "revision": 1,
+        "length_mm": 4000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P15",
+      "lot": "L1",
+      "block": "B5",
+      "length_mm": 4000,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P15",
+        "sheet": "S7",
+        "heat": "H2",
+        "block": "B5",
+        "revision": 1,
+        "length_mm": 4000,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P16",
+      "lot": "L1",
+      "block": "B6",
+      "length_mm": 11250,
+      "width_mm": 2400,
+      "rotate": false,
+      "inspection": {
+        "blank": "P16",
+        "sheet": "S8",
+        "heat": "H2",
+        "block": "B6",
+        "revision": 1,
+        "length_mm": 11250,
+        "width_mm": 2400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P17",
+      "lot": "L1",
+      "block": "B6",
+      "length_mm": 4500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P17",
+        "sheet": "S7",
+        "heat": "H2",
+        "block": "B6",
+        "revision": 1,
+        "length_mm": 4500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "P18",
+      "lot": "L1",
+      "block": "B6",
+      "length_mm": 4500,
+      "width_mm": 1000,
+      "rotate": false,
+      "inspection": {
+        "blank": "P18",
+        "sheet": "S7",
+        "heat": "H2",
+        "block": "B6",
+        "revision": 1,
+        "length_mm": 4500,
+        "width_mm": 1000,
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "equipment": {
+    "cutters": 1,
+    "maxLength_mm": 12300,
+    "maxWidth_mm": 2600,
+    "maxMass_kg": 3250,
+    "setup_min": 8,
+    "contourRate_mm_min": 2100,
+    "check_min": 3,
+    "edgeTrim_mm": 20,
+    "gap_mm": 12,
+    "tolerance_mm": 2
+  }
+}

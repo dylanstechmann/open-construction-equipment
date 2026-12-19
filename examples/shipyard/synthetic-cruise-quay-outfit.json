@@ -1,0 +1,636 @@
+{
+  "schema": "open-construction-equipment/quay-outfit/1",
+  "synthetic": true,
+  "project": "cruise",
+  "revision": "SIM-OUTFIT-CRUISE-R1",
+  "floatBasisDigest": "25fd19cfd705ce95196b1392177764d14987310a47e04a22505abe407b570839",
+  "quayReady_min": 240,
+  "factoryCells": 2,
+  "lots": [
+    {
+      "id": "L1",
+      "material": "PANELS",
+      "dry_kg": 11500,
+      "arrival_min": 0,
+      "receipt": {
+        "lot": "L1",
+        "revision": "SIM-OUTFIT-CRUISE-R1",
+        "dry_kg": 11500,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "L2",
+      "material": "FIXTURES",
+      "dry_kg": 6800,
+      "arrival_min": 25,
+      "receipt": {
+        "lot": "L2",
+        "revision": "SIM-OUTFIT-CRUISE-R1",
+        "dry_kg": 6800,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "L3",
+      "material": "SERVICES",
+      "dry_kg": 4200,
+      "arrival_min": 40,
+      "receipt": {
+        "lot": "L3",
+        "revision": "SIM-OUTFIT-CRUISE-R1",
+        "dry_kg": 4200,
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "R1",
+      "opening_mm": [
+        6000,
+        3000,
+        3000
+      ],
+      "deckGrossLimit_kg": 5200,
+      "waypoints": [
+        {
+          "cg_mm": [
+            -45000,
+            -17500,
+            19000
+          ],
+          "width_mm": 3000,
+          "height_mm": 3000,
+          "across": false,
+          "turnSquare_mm": 0
+        },
+        {
+          "cg_mm": [
+            -30000,
+            -14000,
+            19000
+          ],
+          "width_mm": 5700,
+          "height_mm": 3000,
+          "across": true,
+          "turnSquare_mm": 6250
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "opening_mm": [
+        6000,
+        3000,
+        3000
+      ],
+      "deckGrossLimit_kg": 5200,
+      "waypoints": [
+        {
+          "cg_mm": [
+            45000,
+            17500,
+            20000
+          ],
+          "width_mm": 3000,
+          "height_mm": 3000,
+          "across": false,
+          "turnSquare_mm": 0
+        },
+        {
+          "cg_mm": [
+            30000,
+            14000,
+            20000
+          ],
+          "width_mm": 5700,
+          "height_mm": 3000,
+          "across": true,
+          "turnSquare_mm": 6250
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "U1",
+      "revision": 1,
+      "slot": "D1",
+      "route": "R1",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        -42000,
+        -14000,
+        19000
+      ],
+      "materials_gross_kg": {
+        "L1": 1750,
+        "L2": 1000,
+        "L3": 600
+      },
+      "minutes": {
+        "factory": 240,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U1",
+          "moduleDigest": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U2",
+      "revision": 1,
+      "slot": "D2",
+      "route": "R2",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        42000,
+        14000,
+        20000
+      ],
+      "materials_gross_kg": {
+        "L1": 1800,
+        "L2": 1050,
+        "L3": 650
+      },
+      "minutes": {
+        "factory": 245,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U2",
+          "moduleDigest": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U3",
+      "revision": 1,
+      "slot": "D3",
+      "route": "R1",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        -18000,
+        -14000,
+        19000
+      ],
+      "materials_gross_kg": {
+        "L1": 1750,
+        "L2": 1000,
+        "L3": 600
+      },
+      "minutes": {
+        "factory": 240,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U3",
+          "moduleDigest": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U4",
+      "revision": 1,
+      "slot": "D4",
+      "route": "R2",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        18000,
+        14000,
+        20000
+      ],
+      "materials_gross_kg": {
+        "L1": 1800,
+        "L2": 1050,
+        "L3": 650
+      },
+      "minutes": {
+        "factory": 245,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U4",
+          "moduleDigest": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U5",
+      "revision": 1,
+      "slot": "D5",
+      "route": "R1",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        -6000,
+        -14000,
+        20500
+      ],
+      "materials_gross_kg": {
+        "L1": 1750,
+        "L2": 1000,
+        "L3": 600
+      },
+      "minutes": {
+        "factory": 240,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U5",
+          "moduleDigest": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U6",
+      "revision": 1,
+      "slot": "D6",
+      "route": "R2",
+      "envelope_mm": [
+        5400,
+        2600,
+        2450
+      ],
+      "rigging_kg": 450,
+      "installedCG_mm": [
+        6000,
+        14000,
+        20500
+      ],
+      "materials_gross_kg": {
+        "L1": 1800,
+        "L2": 1050,
+        "L3": 650
+      },
+      "minutes": {
+        "factory": 245,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 30,
+        "boundary": 15
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-CRUISE-R1",
+          "module": "U6",
+          "moduleDigest": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    }
+  ],
+  "equipment": {
+    "craneNetPlusRig_kg": 5000,
+    "carrierTare_kg": 850,
+    "carrierHeight_mm": 240,
+    "margin_mm": 75
+  },
+  "limits": {
+    "minInitialGM_m": 2.0,
+    "minFreeboard_m": 0.8,
+    "maxTrim_deg": 1.5,
+    "maxHeel_deg": 1.5,
+    "quayDepth_m": 7.8,
+    "minUnderKeel_m": 0.8
+  },
+  "finalReview": {
+    "revision": "SIM-OUTFIT-CRUISE-R1",
+    "basisDigest": "25fd19cfd705ce95196b1392177764d14987310a47e04a22505abe407b570839",
+    "modules": {
+      "U1": "426ba6cd91948edb75733b5ee5a923d2e08f5216413c7482774cf9f6a0ceda3a",
+      "U2": "6a686aea40790a8bf6e4f17e47d06ad4fe32bf35c9038871ef902f9d2d7c8ce5",
+      "U3": "9887afd62d661f7c678d24a48a835d1b0456e668be9b68335c2cae120f059288",
+      "U4": "02ef207c88c842393f14f8190fa31a791503069d579e877de6e8aedf03d90119",
+      "U5": "9181cad5fd6e2644e9d8cde4e025a933bd4172a01814b94f0a8c572493a13899",
+      "U6": "1cba3c4b4e1825d0b0e5f824011ff93de4beba980da30078708b5b1265f96979"
+    },
+    "result": "SIMULATED_PASS"
+  }
+}

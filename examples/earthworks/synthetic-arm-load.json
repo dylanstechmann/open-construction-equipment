@@ -1,0 +1,39 @@
+{
+  "schema": "open-construction-equipment/excavator-load/1",
+  "synthetic": true,
+  "cycleRevision": "SIM-BW-008-009-R1",
+  "cycleDigest": "6ee4fd61a7c64c16ce3c2ffdd9e5eb0eb47c2f4676be63cca8c74297b361c374",
+  "tracks": {
+    "center_m": [-1.35, 0.0],
+    "contactLength_m": 3.5,
+    "shoeWidth_m": 0.64,
+    "centerSpacing_m": 1.85,
+    "bearingAllowance_kPa": 77.0
+  },
+  "mass": {
+    "fixedKg": 8000,
+    "fixedCg_m": [-2.10, -0.10],
+    "houseKg": 6500,
+    "houseRadialCg_m": -1.8,
+    "linkKg": [1450, 850, 550],
+    "linkCgFractions": [0.55, 0.50, 0.45],
+    "materialCgFraction": 0.8
+  },
+  "cylinders": {
+    "boom": {
+      "parentPin_m": [0.0, -0.85], "childPin_m": [1.85, 0.0],
+      "lengthRange_m": [1.4, 2.8], "bore_m": 0.14, "rod_m": 0.085,
+      "differentialAllowance_MPa": 26.5
+    },
+    "stick": {
+      "parentPin_m": [-1.0, 0.0], "childPin_m": [0.9, 0.0],
+      "lengthRange_m": [0.4, 1.85], "bore_m": 0.11, "rod_m": 0.065,
+      "differentialAllowance_MPa": 22.0
+    },
+    "bucket": {
+      "parentPin_m": [0.2, 0.6], "childPin_m": [0.6, 0.0],
+      "lengthRange_m": [0.35, 1.35], "bore_m": 0.085, "rod_m": 0.05,
+      "differentialAllowance_MPa": 24.0
+    }
+  }
+}

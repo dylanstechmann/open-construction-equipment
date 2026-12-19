@@ -1,0 +1,187 @@
+{
+  "schema": "open-construction-equipment/float-out/1",
+  "synthetic": true,
+  "project": "yacht",
+  "revision": "SIM-FLOAT-R1",
+  "hullDepth_m": 7.3,
+  "waterDensity_kg_m3": 1025,
+  "sections": [
+    {
+      "aft_m": -48,
+      "fore_m": -31,
+      "beam_m": 9
+    },
+    {
+      "aft_m": -31,
+      "fore_m": -14,
+      "beam_m": 13
+    },
+    {
+      "aft_m": -14,
+      "fore_m": 14,
+      "beam_m": 16
+    },
+    {
+      "aft_m": 14,
+      "fore_m": 31,
+      "beam_m": 13
+    },
+    {
+      "aft_m": 31,
+      "fore_m": 48,
+      "beam_m": 9
+    }
+  ],
+  "dock": {
+    "length_m": 112,
+    "width_m": 22,
+    "supportTop_m": 1.2,
+    "basinDepth_m": 6.1,
+    "sillDepth_m": 4.7,
+    "supportStations_m": [
+      -30,
+      30
+    ],
+    "supportHalfWidth_m": 3.0,
+    "supportLimits_kg": [
+      2900000,
+      2900000
+    ],
+    "checkpoints_m": [
+      0,
+      1.5,
+      2.7,
+      3.9
+    ],
+    "netFillRate_m3_h": 2100,
+    "minSideClearance_m": 1,
+    "minEndClearance_m": 3,
+    "minSillClearance_m": 0.5,
+    "minSupportClearance_m": 0.3
+  },
+  "placements": [
+    {
+      "block": "B1",
+      "revision": 1,
+      "loadDigest": "061829f5180ac88b895d9ff52bf61a638fb6cd6cd8922bc8eeeb9f87756e62a2",
+      "origin_m": [
+        -30.72,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B2",
+      "revision": 1,
+      "loadDigest": "b064980927c65cbdec657c50f0c985a74e5b356a061330bf410e528f5d0ef1ec",
+      "origin_m": [
+        0.0,
+        0,
+        1.2
+      ]
+    },
+    {
+      "block": "B3",
+      "revision": 1,
+      "loadDigest": "93866c1da67d47bbfa8ccfd90d5dd0b3ba8ce518fb7fea2f9c729dded40da66d",
+      "origin_m": [
+        30.72,
+        0,
+        1.2
+      ]
+    }
+  ],
+  "remainingMass": [
+    {
+      "id": "M1",
+      "mass_kg": 3050000,
+      "cg_m": [
+        0,
+        0,
+        4.9
+      ]
+    },
+    {
+      "id": "M2",
+      "mass_kg": 520000,
+      "cg_m": [
+        -17,
+        0,
+        2.3
+      ]
+    },
+    {
+      "id": "M3",
+      "mass_kg": 690000,
+      "cg_m": [
+        9,
+        0,
+        7.0
+      ]
+    }
+  ],
+  "tanks": [
+    {
+      "id": "T1",
+      "low_m": [
+        -14.0,
+        -6,
+        0.4
+      ],
+      "size_m": [
+        28,
+        6,
+        1.8
+      ],
+      "fill_ppm": 500000,
+      "density_kg_m3": 1025
+    },
+    {
+      "id": "T2",
+      "low_m": [
+        -14.0,
+        0,
+        0.4
+      ],
+      "size_m": [
+        28,
+        6,
+        1.8
+      ],
+      "fill_ppm": 500000,
+      "density_kg_m3": 1025
+    }
+  ],
+  "limits": {
+    "minInitialGM_m": 0.8,
+    "minFreeboard_m": 0.8,
+    "maxTrim_deg": 1.5,
+    "maxHeel_deg": 2.0
+  },
+  "records": {
+    "WEIGHT": {
+      "project": "yacht",
+      "revision": "SIM-FLOAT-R1",
+      "role": "WEIGHT",
+      "result": "SIMULATED_PASS"
+    },
+    "BOUNDARY": {
+      "project": "yacht",
+      "revision": "SIM-FLOAT-R1",
+      "role": "BOUNDARY",
+      "result": "SIMULATED_PASS"
+    },
+    "AFLOAT": {
+      "project": "yacht",
+      "revision": "SIM-FLOAT-R1",
+      "role": "AFLOAT",
+      "result": "SIMULATED_PASS"
+    },
+    "QUAY": {
+      "project": "yacht",
+      "revision": "SIM-FLOAT-R1",
+      "role": "QUAY",
+      "result": "SIMULATED_PASS"
+    }
+  }
+}

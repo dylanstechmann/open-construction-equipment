@@ -261,6 +261,53 @@ def check_installed_new_commands(
 ) -> None:
     """Exercise all v0.5.0, operations, and settlement-001..007 wheel commands."""
 
+    mansion = ("build-plan", "--project", "mansion", "--site-case", "A", "--ground-case",
+               str(repo_root / "examples/mansion/synthetic-ground.json"))
+    frame = (*mansion,
+             "--foundation", str(repo_root / "examples/mansion/synthetic-foundation.json"),
+             "--steel-flow", str(repo_root / "examples/supply/synthetic-steel-flow.json"),
+             "--concrete-flow", str(repo_root / "examples/concrete/synthetic-mansion.json"),
+             "--frame-shop", str(repo_root / "examples/mansion/synthetic-frame-shop.json"),
+             "--output-dir", "builds/build-plan/frame")
+    shipyard = ("build-plan", "--project", "cruise", "--block-plan",
+                str(repo_root / "examples/shipyard/synthetic-cruise-blocks.json"))
+    dock = (*shipyard, "--dock-handling", str(repo_root / "examples/shipyard/synthetic-cruise-handling.json"),
+            "--output-dir", "builds/build-plan/dock-handling")
+    float_inputs = (*shipyard, "--dock-handling", str(repo_root / "examples/shipyard/synthetic-cruise-handling.json"),
+                    "--float-out-case", str(repo_root / "examples/shipyard/synthetic-cruise-float-out.json"))
+    afloat = (*float_inputs, "--output-dir", "builds/build-plan/float-out")
+    outfit = (*float_inputs,
+              "--quay-outfit", str(repo_root / "examples/shipyard/synthetic-cruise-quay-outfit.json"),
+              "--output-dir", "builds/build-plan/quay-outfit")
+    plates = (*float_inputs, "--steel-flow", str(repo_root / "examples/supply/synthetic-steel-flow.json"),
+              "--plate-shop", str(repo_root / "examples/shipyard/synthetic-cruise-plate-shop.json"),
+              "--output-dir", "builds/build-plan/plates")
+    steel = (*shipyard, "--steel", "scrap", "--steel-flow", str(repo_root / "examples/supply/synthetic-steel-flow.json"),
+             "--output-dir", "builds/build-plan/steel")
+    concrete = ("build-plan", "--concrete-flow", str(repo_root / "examples/concrete/synthetic-bunker.json"),
+                "--output-dir", "builds/build-plan/concrete")
+    mission = ("build-plan", "--earthworks", "--haulers", "3", "--mission-case",
+               str(repo_root / "examples/earthworks/synthetic-return-hold.json"),
+               "--output-dir", "builds/build-plan/mission")
+    staged_inputs = ("build-plan", "--earthworks", "--haulers", "3",
+                     "--mission-case", str(repo_root / "examples/earthworks/synthetic-native-mission.json"),
+                     "--temporary-works", str(repo_root / "examples/earthworks/synthetic-temporary-works.json"))
+    temporary = (*staged_inputs, "--output-dir", "builds/build-plan/temporary")
+    earthwork_costs = (*staged_inputs, "--repeats", "100",
+                       "--earthwork-costs", str(repo_root / "examples/earthworks/synthetic-earthwork-costs.json"),
+                       "--output-dir", "builds/build-plan/earthwork-costs")
+    backfill = (*staged_inputs,
+                "--concrete-flow", str(repo_root / "examples/concrete/synthetic-bunker.json"),
+                "--backfill-case", str(repo_root / "examples/earthworks/synthetic-backfill.json"),
+                "--output-dir", "builds/build-plan/backfill")
+    cycle = ("build-plan", "--arm-cycle", str(repo_root / "examples/earthworks/synthetic-extended-arm-cycle.json"),
+             "--concrete-flow", str(repo_root / "examples/concrete/synthetic-bunker.json"),
+             "--output-dir", "builds/build-plan/arm-cycle")
+    loaded = ("build-plan", "--earthworks", "--loose-density-kg-m3", "2090",
+              "--arm-cycle", str(repo_root / "examples/earthworks/synthetic-arm-cycle.json"),
+              "--arm-load-case", str(repo_root / "examples/earthworks/synthetic-arm-load.json"),
+              "--concrete-flow", str(repo_root / "examples/concrete/synthetic-bunker.json"),
+              "--output-dir", "builds/build-plan/arm-load")
     commands = (
         (("analyze", "--case", "lc002"), "builds/analysis/lc002/result.json"),
         (("analyze", "--case", "lc003"), "builds/analysis/lc003/result.json"),
@@ -299,6 +346,25 @@ def check_installed_new_commands(
         (("analyze", "--case", "hyd002"), "builds/analysis/hyd002/result.json"),
         (("analyze", "--case", "thm001"), "builds/analysis/thm001/result.json"),
         (("acms-hardware", "--machine", "all"), "builds/analysis/acms-hardware/result.json"),
+        (("build-plan",), "builds/build-plan/bunker/result.json"),
+        (("build-plan", "--earthworks", "--haulers", "3", "--output-dir", "builds/earthworks"),
+         "builds/earthworks/result.json"),
+        (("build-plan", "--project", "cruise"), "builds/build-plan/cruise/result.json"),
+        (mansion, "builds/build-plan/mansion/result.json"),
+        (frame, "builds/build-plan/frame/result.json"),
+        (shipyard, "builds/build-plan/cruise/result.json"),
+        (dock, "builds/build-plan/dock-handling/result.json"),
+        (afloat, "builds/build-plan/float-out/result.json"),
+        (outfit, "builds/build-plan/quay-outfit/result.json"),
+        (plates, "builds/build-plan/plates/result.json"),
+        (steel, "builds/build-plan/steel/result.json"),
+        (concrete, "builds/build-plan/concrete/result.json"),
+        (mission, "builds/build-plan/mission/result.json"),
+        (temporary, "builds/build-plan/temporary/result.json"),
+        (earthwork_costs, "builds/build-plan/earthwork-costs/result.json"),
+        (backfill, "builds/build-plan/backfill/result.json"),
+        (cycle, "builds/build-plan/arm-cycle/result.json"),
+        (loaded, "builds/build-plan/arm-load/result.json"),
         (("acms-v2", "--rig0", "--output-dir", "builds/acms-v2-rig0"), "builds/acms-v2-rig0/result.json"),
         (("acms-v2", "--rig1", "--output-dir", "builds/acms-v2-rig1"), "builds/acms-v2-rig1/result.json"),
         (("acms-v2", "--rig2", "--output-dir", "builds/acms-v2-rig2"), "builds/acms-v2-rig2/result.json"),
@@ -311,6 +377,95 @@ def check_installed_new_commands(
         if not result_path.is_file() or result_path.read_text(encoding="utf-8") != report_text:
             raise RuntimeError(f"installed {arguments[0]} result.json does not match stdout")
         reports[arguments] = json.loads(report_text)
+    for key, machine in [(("build-plan",), "OCE-EXC-01"), (("build-plan", "--project", "cruise"), "GANTRY")]:
+        plan = reports[key]
+        if (plan["constructionAuthorized"] or plan["launchAuthorized"] or plan["physicalAutonomyAuthorized"]
+                or machine not in plan["equipment"] or any(t["physicalStartAllowed"] for t in plan["tasks"])):
+            raise RuntimeError("installed build-plan has invalid equipment or permissions")
+    study = reports[("build-plan", "--earthworks", "--haulers", "3", "--output-dir", "builds/earthworks")]
+    replay = study["details"]["earthworks"]["replay"]
+    if replay["state"] != "SIMULATED_RECEIPTS_COMPLETE" or replay["physicalDispatchAllowed"]:
+        raise RuntimeError("installed earthworks simulation has invalid status or permissions")
+    limited = study["details"]["earthworks"]["excavatorEnergy"]["cases"]["OCE-EXC-01"]["oneChargeReplay"]
+    if limited["state"] != "HOLD_EXCAVATOR_ENERGY" or limited["physicalDispatchAllowed"] or limited["automaticRestart"]:
+        raise RuntimeError("installed single-charge comparison failed to hold")
+    combined = study["details"]["earthworks"]["fleetEnergy"]["haulerProfiles"]["DW15e"]["configurations"]["ZX85-6EB-PLUS"]
+    if (combined["limitingResources"] != ["HAULERS"] or combined["physicalDispatchAllowed"]
+            or combined["heldBeforeTransfer"] != 190):
+        raise RuntimeError("installed fleet energy comparison did not hold when the haulers ran short")
+    returned = reports[mission]["details"]["earthworks"]["mission"]
+    if (returned["hold"]["event"] != "returned" or returned["confirmedTrips"] != 5 or returned["returnedTrips"] != 4
+            or returned["automaticRestart"] or returned["physicalDispatchAllowed"]):
+        raise RuntimeError("installed earthwork mission did not retain the unverified return")
+    staged = reports[temporary]["details"]["earthworks"]
+    works = staged["temporaryWorks"]
+    if (works["water"]["peak_ml"] != 180000 or works["water"]["stored_ml"] != 0
+            or works["completedPassVolume_cm3"] != 136875000 or staged["mission"]["confirmedTrips"] != 215
+            or works["physicalExcavationAllowed"]):
+        raise RuntimeError("installed temporary works did not preserve sump storage and transfer custody")
+    cost = reports[earthwork_costs]["details"]["earthworks"]["costStudy"]
+    if (cost["lowestCampaign_cents"] != 47954300 or cost["lowestCostHaulers"] != [3]
+            or cost["candidates"][0]["bestCampaign_cents"] is not None or cost["procurementAuthorized"]):
+        raise RuntimeError("installed cost study did not rank equivalent completed runs")
+    fill = reports[backfill]["details"]["backfill"]
+    if (fill["reviewedVolume_cm3"] != 57037500 or fill["balance"]["reclaim"]["reviewed_g"] != 92421874
+            or fill["balance"]["borrow"]["reviewed_g"] != 9104876 or fill["physicalBackfillAllowed"]):
+        raise RuntimeError("installed backfill did not preserve screened and supplemental material custody")
+    cycle_details = reports[cycle]["details"]
+    arm = cycle_details["excavatorCycle"]
+    if (arm["state"] != "HELD" or arm["segments"][0]["witness"]["obstacle"] != "GROUND-FAR"
+            or arm["physicalDispatchAllowed"]
+            or cycle_details["concreteFlow"]["baseline"]["volumeBalance_m3"]["placed"] != 0):
+        raise RuntimeError("installed excavator cycle did not hold concrete after ground-wall interference")
+    loaded_details = reports[loaded]["details"]
+    static = loaded_details["excavatorLoad"]
+    if (static["state"] != "HELD" or "TRACK_CONTACT" not in static["reasons"]
+            or static["payload"]["maximum"]["payload_kg"] != 585.2 or static["physicalDispatchAllowed"]
+            or loaded_details["concreteFlow"]["baseline"]["volumeBalance_m3"]["placed"] != 0):
+        raise RuntimeError("installed loaded arm case failed to hold heavy spoil")
+    ground = reports[mansion]["details"]["groundMonitor"]
+    if ground["hold"] != {"task": "CHECK-2", "reasons": ["DIFFERENTIAL_UNCERTAIN"]} or ground["physicalLoadingAllowed"]:
+        raise RuntimeError("installed mansion replay failed to hold on uncertain movement")
+    shop = reports[frame]["details"]["frameShop"]
+    if (shop["openedStock_kg"] != 2025 or shop["siteReplay"]["placedStoreys"] != 2
+            or shop["siteReplay"]["reviewedStoreys"] != 1
+            or shop["siteReplay"]["hold"] != ground["hold"] or shop["structuralRelease"]):
+        raise RuntimeError("installed frame shop did not preserve the staged ground hold")
+    blocks = reports[shipyard]["details"]["blockPlan"]
+    if blocks["baseline"]["completion_min"] != 857 or blocks["launchAuthorized"]:
+        raise RuntimeError("installed shipyard block replay changed completion or permission")
+    handling = reports[dock]["details"]["blockPlan"]["dockHandling"]
+    if (handling["custody"]["releasedBlocks"] != 6 or handling["custody"]["berthReservedFor"] is not None
+            or handling["physicalDispatchAllowed"] or handling["liftVerified"]):
+        raise RuntimeError("installed dock handling did not preserve final block custody")
+    launch = reports[afloat]["details"]["floatOut"]
+    if (launch["state"] != "SIMULATED_QUAY_HANDOFF" or launch["launchAuthorized"]
+            or not launch["transitionReviewRequired"] or launch["totals"]["mass_kg"] != 70329330):
+        raise RuntimeError("installed float-out did not preserve weight accounting or simulation boundary")
+    fitted = reports[outfit]["details"]["quayOutfit"]
+    if (fitted["baseline"]["state"] != "SIMULATED_OUTFIT_CHECKS_COMPLETE"
+            or fitted["baseline"]["serviceReviewed"] != 6
+            or fitted["baseline"]["cargoSeated_kg"] != 20550
+            or fitted["baseline"]["completion_min"] != 970
+            or fitted["additionalFactoryCell"]["change_min"] != -60
+            or any(fitted[k] for k in ("trialAuthorized", "stabilityVerified",
+                                       "physicalValidationPerformed", "automaticRestart"))):
+        raise RuntimeError("installed quay-outfit did not preserve module custody or simulation boundary")
+    plated = reports[plates]["details"]
+    shop = plated["blockPlan"]["plateShop"]
+    if (shop["issuedStock_kg"] != 24000 or shop["materialBalance"]["L1"]["usableBlank_g"] != 20100000
+            or plated["floatOut"]["totals"]["mass_kg"] != launch["totals"]["mass_kg"]
+            or shop["physicalFabricationAllowed"]):
+        raise RuntimeError("installed plate shop did not separate issued steel and installed vessel weight")
+    steel_details = reports[steel]["details"]
+    if (steel_details["steelFlow"]["routes"]["scrap"]["receivedTotal_kg"] != 33400
+            or steel_details["blockPlan"]["baseline"]["completion_min"] != 1012
+            or reports[steel]["procurementAuthorized"]):
+        raise RuntimeError("installed steel ledger failed to link receipts to the block plan")
+    placed = reports[concrete]["details"]["concreteFlow"]
+    if (placed["baseline"]["reviewed_m3"] != 17.6625 or placed["baseline"]["volumeBalance_m3"]["returned"] != 0.883125
+            or placed["structuralRelease"]):
+        raise RuntimeError("installed concrete flow has invalid review and return accounting")
     cad = reports[("export-cad",)]
     for case_name, expected_id in (
         ("lc002", "AN-LC-002A"),
@@ -443,7 +598,7 @@ def check_installed_new_commands(
             )
         if source_only_args[0] == "fab-readiness" and ".scad" not in fail_result.stderr:
             raise RuntimeError(f"installed {' '.join(source_only_args)} stderr did not mention .scad: {fail_result.stderr!r}")
-    print("Installed extended commands: all 37 wheel-runnable commands passed (incl. acms-hardware, acms-v2 --rig0/--rig1/--rig2/--fleet); "
+    print("Installed extended commands passed (incl. build-plan, acms-hardware, acms-v2 --rig0/--rig1/--rig2/--fleet); "
           "fab-readiness, build-explorer, portfolio-summary, and acms-{check,engineering,workcell,supply} failed closed with exit 2 (0 .scad, 0 docs/, 0 projects/acms01 in wheel)")
 
 

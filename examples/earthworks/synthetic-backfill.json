@@ -1,0 +1,833 @@
+{
+  "schema": "open-construction-equipment/backfill/1",
+  "synthetic": true,
+  "revision": "SIM-FILL-R1",
+  "stockpile": {
+    "wetDensity_kg_m3": 1400,
+    "moisture_permille": 80,
+    "retained_permille": 900,
+    "dryThroughput_kg_h": 20000,
+    "receipt": {
+      "revision": "SIM-FILL-R1",
+      "missionRevision": "SIM-BW-008-009-R1",
+      "confirmed_cm3": 79218750,
+      "result": "SIMULATED_PASS"
+    }
+  },
+  "borrow": {
+    "dry_kg": 20000,
+    "arrivalAfterMission_s": 6000,
+    "receipt": {
+      "revision": "SIM-FILL-R1",
+      "source": "SIM-BORROW",
+      "dry_kg": 20000,
+      "result": "SIMULATED_PASS"
+    }
+  },
+  "cure": {
+    "revision": "SIM-FILL-R1",
+    "loads": {
+      "C1": 1,
+      "C2": 1,
+      "C3": 1,
+      "C4": 1
+    },
+    "wait_s": 172800,
+    "result": "SIMULATED_PASS"
+  },
+  "barrier": {
+    "revision": "SIM-FILL-R1",
+    "loads": {
+      "C1": 1,
+      "C2": 1,
+      "C3": 1,
+      "C4": 1
+    },
+    "area_mm2": 62950000,
+    "work_s": 3600,
+    "protection": "SIMULATED_PASS",
+    "drainage": "SIMULATED_PASS",
+    "result": "SIMULATED_PASS"
+  },
+  "process": {
+    "plannedDryDensity_kg_m3": 1780,
+    "labMaxDryDensity_kg_m3": 1880,
+    "looseDryDensity_kg_m3": 1420,
+    "minRelative_permille": 940,
+    "passes": 3,
+    "transfer_s": 140,
+    "spread_s": 180,
+    "test_s": 480,
+    "placementMoisture_permille": 90,
+    "minMoisture_permille": 70,
+    "maxMoisture_permille": 110
+  },
+  "compactors": {
+    "M1": {
+      "workingWidth_mm": 700,
+      "drumWidth_mm": 500,
+      "overlap_mm": 100,
+      "maxLift_mm": 250,
+      "speed_mm_s": 380,
+      "reset_s": 12
+    },
+    "M2": {
+      "workingWidth_mm": 1400,
+      "drumWidth_mm": 1200,
+      "overlap_mm": 200,
+      "maxLift_mm": 320,
+      "speed_mm_s": 760,
+      "reset_s": 18
+    }
+  },
+  "selected": {
+    "SIDE": "M1",
+    "COVER": "M2"
+  },
+  "lifts": [
+    {
+      "id": "L1",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L1",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L1",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L1",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T1",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L1",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T2",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L1",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T3",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L1",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T4",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L2",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L2",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L2",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T5",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L2",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T6",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L2",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T7",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L2",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T8",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L3",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L3",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L3",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T9",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L3",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T10",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L3",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T11",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L3",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T12",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L4",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L4",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L4",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T13",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L4",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T14",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L4",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T15",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L4",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T16",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L5",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L5",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L5",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T17",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L5",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T18",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L5",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T19",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L5",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T20",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L6",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L6",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L6",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T21",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L6",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T22",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L6",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T23",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L6",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T24",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L7",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L7",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L7",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T25",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L7",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T26",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L7",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T27",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L7",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T28",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L8",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L8",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L8",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T29",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L8",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T30",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L8",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T31",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L8",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T32",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L9",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L9",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L9",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L9",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T33",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L9",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T34",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L9",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T35",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L9",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T36",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L10",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L10",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L10",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T37",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L10",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T38",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L10",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T39",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L10",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T40",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "zone": "SIDE",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L11",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 6341250,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L11",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L11",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T41",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L11",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T42",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L11",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T43",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L11",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T44",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "zone": "SIDE",
+      "thickness_mm": 200,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L12",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 5073000,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L12",
+        "result": "SIMULATED_PASS",
+        "compactor": "M1",
+        "traverses": 24
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L12",
+          "result": "SIMULATED_PASS",
+          "strip": "S1",
+          "sample": "T45",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L12",
+          "result": "SIMULATED_PASS",
+          "strip": "S2",
+          "sample": "T46",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L12",
+          "result": "SIMULATED_PASS",
+          "strip": "S3",
+          "sample": "T47",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        },
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L12",
+          "result": "SIMULATED_PASS",
+          "strip": "S4",
+          "sample": "T48",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "zone": "COVER",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L13",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 13350000,
+        "borrow_g": 0
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L13",
+        "result": "SIMULATED_PASS",
+        "compactor": "M2",
+        "traverses": 15
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L13",
+          "result": "SIMULATED_PASS",
+          "strip": "C1",
+          "sample": "T49",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    },
+    {
+      "id": "L14",
+      "zone": "COVER",
+      "thickness_mm": 250,
+      "delivery": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L14",
+        "result": "SIMULATED_PASS",
+        "reclaim_g": 4245124,
+        "borrow_g": 9104876
+      },
+      "coverage": {
+        "revision": "SIM-FILL-R1",
+        "lift": "L14",
+        "result": "SIMULATED_PASS",
+        "compactor": "M2",
+        "traverses": 15
+      },
+      "tests": [
+        {
+          "revision": "SIM-FILL-R1",
+          "lift": "L14",
+          "result": "SIMULATED_PASS",
+          "strip": "C1",
+          "sample": "T50",
+          "wetDensity_kg_m3": 1976,
+          "moisture_permille": 90
+        }
+      ]
+    }
+  ]
+}

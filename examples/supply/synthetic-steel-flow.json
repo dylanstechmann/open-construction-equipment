@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "routes": {
+    "ore": {
+      "feedLimit_kg": 90000,
+      "oreMetalFraction_ppm": 600000,
+      "concentrationRecovery_ppm": 860000,
+      "ironRecovery_ppm": 920000,
+      "steelRecovery_ppm": 930000,
+      "feedCost_usd_t": 100,
+      "millCost_usd_t": 390
+    },
+    "scrap": {
+      "feedLimit_kg": 60000,
+      "sortingYield_ppm": 900000,
+      "steelRecovery_ppm": 940000,
+      "feedCost_usd_t": 300,
+      "millCost_usd_t": 220
+    }
+  },
+  "products": {
+    "PLATE": {"rollingYield_ppm": 880000, "freightLimit_kg": 40000, "arrival_min": 155, "receipt": "MATCHED", "rollingCost_usd_t": 135, "freightCost_usd_t": 55},
+    "PROFILE": {"rollingYield_ppm": 920000, "freightLimit_kg": 30000, "arrival_min": 180, "receipt": "MATCHED", "rollingCost_usd_t": 115, "freightCost_usd_t": 55},
+    "REBAR": {"rollingYield_ppm": 940000, "freightLimit_kg": 35000, "arrival_min": 125, "receipt": "MATCHED", "rollingCost_usd_t": 85, "freightCost_usd_t": 55}
+  },
+  "landOrders_kg": {
+    "bunker": {"REBAR": 2300},
+    "mansion": {"REBAR": 9200, "PROFILE": 14500}
+  }
+}

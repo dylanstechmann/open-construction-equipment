@@ -194,6 +194,45 @@ def build_parser() -> argparse.ArgumentParser:
         help="report directory; defaults to builds/analysis/<case>",
     )
     analyze.add_argument("--json", action="store_true", help="emit the complete analysis result JSON to stdout")
+    from .build_routes import PROJECTS
+
+    build = subcommands.add_parser("build-plan", help="trace materials, machine gaps and blocked land/shipyard tasks")
+    build.add_argument("--project", choices=tuple(PROJECTS), default="bunker")
+    build.add_argument("--steel", choices=("ore", "scrap"), default="ore")
+    build.add_argument("--control", choices=("native", "legacy", "manual"), default="native",
+                       help="prefer machine autonomy, model a legacy kitting console, or keep specialists")
+    build.add_argument("--without", action="append", default=[], metavar="ID",
+                       help="simulate the absence of an equipment ID or HUM-01 (repeatable)")
+    build.add_argument("--repeats", type=int, default=1, help="identical builds sharing a single catalog kit")
+    build.add_argument("--haulers", type=int, default=1, help="site haulers in the land kit")
+    build.add_argument("--earthworks", nargs="?", const="levelled", choices=("levelled", "heaped"),
+                       help="compare bunker load and haul fleets with a reference skip (default levelled)")
+    build.add_argument("--missing-receipt", type=int, help="hold the earthworks replay at this transfer (one-based)")
+    build.add_argument("--shuttle-seconds", type=int, help="synthetic time from loading completion to hauler return")
+    build.add_argument("--arm-load-case", type=Path, help="static cylinder and track loads on an arm cycle with earthworks")
+    build.add_argument("--arm-cycle", type=Path, help="synthetic excavator reach and swept receiver clearance comparison")
+    build.add_argument("--mission-case", type=Path, help="synthetic machine custody and authority replay for --earthworks")
+    build.add_argument("--excavator-case", type=Path, help="synthetic working-range chart and pack for --earthworks")
+    build.add_argument("--site-case", choices=("A", "B", "C"), help="anonymous land screen (default unknown)")
+    build.add_argument("--loose-density-kg-m3", type=float, help="synthetic bunker spoil density for a trip lower bound")
+    build.add_argument("--storeys", type=int, help="mansion storeys (2-100, default 3)")
+    build.add_argument("--foundation", type=Path, help="synthetic mansion load and settlement comparison JSON")
+    build.add_argument("--ground-case", type=Path, help="synthetic mansion investigation and storey monitoring JSON")
+    build.add_argument("--frame-shop", type=Path, help="synthetic mansion steel cuts, inspections and kit custody")
+    build.add_argument("--temporary-works", type=Path, help="synthetic bunker stage support and pump outage study")
+    build.add_argument("--plate-shop", type=Path, help="synthetic ship plate layout, cutting and kit receipt")
+    build.add_argument("--earthwork-costs", type=Path, help="compare rental and purchase for completed staged earthwork")
+    build.add_argument("--backfill-case", type=Path, help="synthetic bunker stock reuse, placement and lift acceptance")
+    build.add_argument("--quay-outfit", type=Path, help="synthetic accommodation factory, quay and loading checks")
+    build.add_argument("--float-out-case", type=Path, help="synthetic dock flooding, stability and quay handoff study")
+    build.add_argument("--dock-handling", type=Path, help="synthetic transporter, gantry and berth checks for a shipyard block plan")
+    build.add_argument("--block-plan", type=Path, help="synthetic yard material, block and equipment schedule JSON")
+    build.add_argument("--steel-flow", type=Path, help="synthetic ore/scrap recovery, rolling and steel receipts JSON")
+    build.add_argument("--concrete-flow", type=Path, help="synthetic stock, load and placement records for a land project")
+    build.add_argument("--yard", type=Path, help="synthetic vessel dock and block handling comparison JSON")
+    build.add_argument("--output-dir", type=Path, help="defaults to builds/build-plan/<project>")
+    build.add_argument("--json", action="store_true", help="also print the complete blocked plan as JSON")
+
     bunker = subcommands.add_parser("bunker", help="calculate a blocked synthetic BUNKER-01 quantity/dependency plan")
     bunker.add_argument("--input", type=Path, default=data_root / "examples/bunker/synthetic-bunker01.json")
     bunker.add_argument("--work-breakdown", type=Path, default=data_root / "projects/bunker01/construction/work-breakdown.csv")
@@ -1357,6 +1396,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             report = compare_schedule_dependencies(load_json(args.result), load_work_breakdown(work))
             _emit(report, True)
             return 0 if report["graphMatches"] else 1
+        if args.command == "build-plan":
+            from .build_plan import build_plan, summary
+
+            report = build_plan(args.project, steel=args.steel, control=args.control, without=args.without,
+                                repeats=args.repeats, haulers=args.haulers, storeys=args.storeys,
+                                site_case=args.site_case, density=args.loose_density_kg_m3,
+                                foundation=args.foundation, yard=args.yard, earthworks=args.earthworks,
+                                missing_receipt=args.missing_receipt, shuttle_seconds=args.shuttle_seconds,
+                                excavator_case=args.excavator_case, ground_case=args.ground_case,
+                                blocks=args.block_plan, steel_case=args.steel_flow,
+                                concrete_case=args.concrete_flow, mission_case=args.mission_case,
+                                arm_cycle_case=args.arm_cycle, arm_load_case=args.arm_load_case,
+                                dock_handling_case=args.dock_handling, float_case=args.float_out_case,
+                                frame_case=args.frame_shop, temporary_case=args.temporary_works,
+                                plate_case=args.plate_shop, earthwork_cost_case=args.earthwork_costs,
+                                backfill_case=args.backfill_case, outfit_case=args.quay_outfit, root=data_root)
+            output_dir = args.output_dir or Path.cwd() / "builds/build-plan" / args.project
+            payload = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            result_path = _atomic_write_text(output_dir / "result.json", payload)
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                print(summary(report))
+                print(result_path)
+            return 0
         if args.command == "bunker":
             from .bunker import (
                 component_manifest_export,

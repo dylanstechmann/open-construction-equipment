@@ -1,0 +1,34 @@
+{
+  "schema": "open-construction-equipment/excavator-cycle/1",
+  "synthetic": true,
+  "revision": "SIM-BW-008-009-R1",
+  "frontage": "length",
+  "axisOffset_m": 0.6,
+  "clearance_m": 0.08,
+  "digPitch_deg": -65,
+  "arm": {
+    "pivotHeight_m": 1.9,
+    "lengths_m": [5.05, 3.05, 0.75],
+    "radii_m": [0.22, 0.17, 0.14],
+    "limits_deg": {"slew": [-15, 125], "boom": [-55, 105], "stick": [-155, -10], "bucket": [-120, 80]},
+    "stickBend": "negative"
+  },
+  "receiver": {
+    "x_m": [1.3, 3.1],
+    "y_m": [4.2, 5.6],
+    "bed_m": 1.2,
+    "rim_m": 1.65,
+    "wall_m": 0.12
+  },
+  "obstacles": [
+    {"id": "SIM-CARRIER", "low": [-1.8, -1.1, 0], "high": [0.5, 1.1, 1.1]},
+    {"id": "SIM-HAULER-CAB", "low": [0.2, 4.2, 0], "high": [1.22, 5.6, 2.6]}
+  ],
+  "waypoints": {
+    "lift": {"tip_m": [5.0, 2.5, 5.0], "pitch_deg": -65},
+    "approach": {"tip_m": [2.2, 4.9, 4.8], "pitch_deg": -65},
+    "tip": {"tip_m": [2.2, 4.9, 3.3], "pitch_deg": -100},
+    "clear": {"tip_m": [2.2, 4.9, 4.8], "pitch_deg": -100},
+    "return": {"tip_m": [5.0, 2.5, 5.0], "pitch_deg": -65}
+  }
+}

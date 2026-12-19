@@ -1,0 +1,488 @@
+{
+  "schema": "open-construction-equipment/frame-shop/1",
+  "synthetic": true,
+  "revision": "SIM-FRAME-R1",
+  "profiles": [
+    {
+      "id": "P1",
+      "linearMass_g_m": 42000,
+      "sectionEnvelope_mm": [
+        200,
+        220
+      ]
+    },
+    {
+      "id": "P2",
+      "linearMass_g_m": 26000,
+      "sectionEnvelope_mm": [
+        150,
+        180
+      ]
+    }
+  ],
+  "stock": [
+    {
+      "lot": "S1",
+      "heat": "H1",
+      "profile": "P1",
+      "length_mm": 6000,
+      "bars": 4,
+      "arrival_min": 185,
+      "receipt": {
+        "lot": "S1",
+        "heat": "H1",
+        "profile": "P1",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "lot": "S2",
+      "heat": "H1",
+      "profile": "P1",
+      "length_mm": 7500,
+      "bars": 3,
+      "arrival_min": 190,
+      "receipt": {
+        "lot": "S2",
+        "heat": "H1",
+        "profile": "P1",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "lot": "S3",
+      "heat": "H2",
+      "profile": "P2",
+      "length_mm": 6000,
+      "bars": 4,
+      "arrival_min": 195,
+      "receipt": {
+        "lot": "S3",
+        "heat": "H2",
+        "profile": "P2",
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "lot": "S4",
+      "heat": "H2",
+      "profile": "P2",
+      "length_mm": 9000,
+      "bars": 2,
+      "arrival_min": 200,
+      "receipt": {
+        "lot": "S4",
+        "heat": "H2",
+        "profile": "P2",
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "members": [
+    {
+      "id": "M1",
+      "storey": 1,
+      "profile": "P1",
+      "length_mm": 2880,
+      "holes": 4,
+      "inspection": {
+        "member": "M1",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2880,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M2",
+      "storey": 1,
+      "profile": "P1",
+      "length_mm": 2960,
+      "holes": 2,
+      "inspection": {
+        "member": "M2",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2960,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M3",
+      "storey": 1,
+      "profile": "P1",
+      "length_mm": 3130,
+      "holes": 4,
+      "inspection": {
+        "member": "M3",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 3130,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M4",
+      "storey": 1,
+      "profile": "P2",
+      "length_mm": 2250,
+      "holes": 0,
+      "inspection": {
+        "member": "M4",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2250,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M5",
+      "storey": 1,
+      "profile": "P2",
+      "length_mm": 2740,
+      "holes": 2,
+      "inspection": {
+        "member": "M5",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2740,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M6",
+      "storey": 1,
+      "profile": "P2",
+      "length_mm": 3370,
+      "holes": 0,
+      "inspection": {
+        "member": "M6",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 3370,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M7",
+      "storey": 2,
+      "profile": "P1",
+      "length_mm": 2800,
+      "holes": 4,
+      "inspection": {
+        "member": "M7",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2800,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M8",
+      "storey": 2,
+      "profile": "P1",
+      "length_mm": 2950,
+      "holes": 2,
+      "inspection": {
+        "member": "M8",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2950,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M9",
+      "storey": 2,
+      "profile": "P1",
+      "length_mm": 3040,
+      "holes": 4,
+      "inspection": {
+        "member": "M9",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 3040,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M10",
+      "storey": 2,
+      "profile": "P2",
+      "length_mm": 2330,
+      "holes": 0,
+      "inspection": {
+        "member": "M10",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2330,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M11",
+      "storey": 2,
+      "profile": "P2",
+      "length_mm": 2820,
+      "holes": 2,
+      "inspection": {
+        "member": "M11",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2820,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M12",
+      "storey": 2,
+      "profile": "P2",
+      "length_mm": 3600,
+      "holes": 0,
+      "inspection": {
+        "member": "M12",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 3600,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M13",
+      "storey": 3,
+      "profile": "P1",
+      "length_mm": 2730,
+      "holes": 4,
+      "inspection": {
+        "member": "M13",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2730,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M14",
+      "storey": 3,
+      "profile": "P1",
+      "length_mm": 2980,
+      "holes": 2,
+      "inspection": {
+        "member": "M14",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 2980,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M15",
+      "storey": 3,
+      "profile": "P1",
+      "length_mm": 3010,
+      "holes": 4,
+      "inspection": {
+        "member": "M15",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P1",
+        "heat": "H1",
+        "length_mm": 3010,
+        "holes": 4,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M16",
+      "storey": 3,
+      "profile": "P2",
+      "length_mm": 2400,
+      "holes": 0,
+      "inspection": {
+        "member": "M16",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2400,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M17",
+      "storey": 3,
+      "profile": "P2",
+      "length_mm": 2750,
+      "holes": 2,
+      "inspection": {
+        "member": "M17",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 2750,
+        "holes": 2,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "M18",
+      "storey": 3,
+      "profile": "P2",
+      "length_mm": 3780,
+      "holes": 0,
+      "inspection": {
+        "member": "M18",
+        "revision": "SIM-FRAME-R1",
+        "profile": "P2",
+        "heat": "H2",
+        "length_mm": 3780,
+        "holes": 0,
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "shop": {
+    "sawEnvelope_mm": [
+      250,
+      250
+    ],
+    "drillEnvelope_mm": [
+      250,
+      250
+    ],
+    "maxStockLength_mm": 9200,
+    "maxStockMass_kg": 330,
+    "maxDrillLength_mm": 4100,
+    "barSetup_min": 3,
+    "cut_min": 2,
+    "drillSetup_min": 2,
+    "hole_min": 1,
+    "inspect_min": 2,
+    "minRemnant_mm": 300,
+    "kerf_mm": 4,
+    "endTrim_mm": 10,
+    "inspectionTolerance_mm": 2
+  },
+  "siteRecords": [
+    {
+      "storey": 1,
+      "delivery": {
+        "storey": 1,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "DELIVERY"
+      },
+      "connection": {
+        "storey": 1,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "CONNECTION"
+      }
+    },
+    {
+      "storey": 2,
+      "delivery": {
+        "storey": 2,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "DELIVERY"
+      },
+      "connection": {
+        "storey": 2,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "CONNECTION"
+      }
+    },
+    {
+      "storey": 3,
+      "delivery": {
+        "storey": 3,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "DELIVERY"
+      },
+      "connection": {
+        "storey": 3,
+        "revision": "SIM-FRAME-R1",
+        "members": [
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18"
+        ],
+        "result": "SIMULATED_PASS",
+        "role": "CONNECTION"
+      }
+    }
+  ]
+}

@@ -5230,6 +5230,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             (package <span class="mono">v{pkg_ver}</span>, <span class="mono">dependencies=[]</span>,
             <span class="mono">{inv["scad_in_src_or_wheel"]}</span> .scad in src/wheel,
             <span class="mono">{inv["tracked_openscad_source_count"]}</span> tracked CAD).
+            <a href="build-plan.html">Material to mansion &amp; shipbuilding planner</a>
           </p>
         </div>
         <div class="badges" aria-label="Status badges">

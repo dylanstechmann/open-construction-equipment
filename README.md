@@ -13,6 +13,46 @@ OCE publishes lifecycle information and host-only learning tools for the **OCE-C
 
 **Fourth reference concept (ACMS-01 consolidation):** [`projects/acms01/`](projects/acms01/README.md) consolidates the concept-only ACMS-01 automated construction, supply-chain, and maintenance corpus (`0 / 12` gates signed, compliance verdict **`DOES NOT SERVE`** across `2 MET / 18 PARTLY / 8 NOT MET`), paired with three zero-CDN offline HTML studios: [`docs/acms-supply-equipment.html`](docs/acms-supply-equipment.html) (`oce acms-supply`), [`docs/acms-engineering.html`](docs/acms-engineering.html) (`oce acms-engineering`), and [`docs/acms-workcell.html`](docs/acms-workcell.html) (`oce acms-workcell`).
 
+## Material to mansion and shipbuilding
+
+Open the [offline equipment planner](docs/build-plan.html) in a browser or run `oce build-plan`. Choose a non-habitable utility bunker, multistory mansion, steel superyacht or cruise ship. Select a task to inspect the machines, materials, proposed feedback and human reviews. Exclude a machine to trace the work that depends on it.
+
+The first equipment issue is **excavator reach**. The existing synthetic enclosure needs a 3.65 m cut. The `OCE-EXC-01` placeholder lists about 2.5 m. Its one nominal pack also falls 50 kWh short of the modeled excavation energy. The [excavator concept study](hardware/exc01/README.md) identifies the missing design evidence. The [planner guide](docs/build-plan.md) explains ground and shipyard comparisons, the optional humanoid console and how to interpret the partial costs. These AI-assisted studies have no physical release.
+
+[Compare excavation fleets](docs/build-plan.html#earthworks) or run `oce build-plan --earthworks --haulers 3`. See how skip volume, spoil density and return time change the number of haulers needed. Select a missing receipt to see which loads remain unconfirmed. The [earthworks study](docs/earthworks.md) documents the machine references, simulated timing and extra catalog cost. The [hauler design study](hardware/haul01/README.md) identifies sourcing and fabrication gaps.
+
+[Explore reach and single-charge limits](docs/build-plan.html#excavator). Change which side of the cut faces the excavator and test energy budgets for the excavator and each hauler. The [range and energy guide](docs/excavator.md) explains how to check an anonymous synthetic working-range chart. The [fleet comparison](docs/earthworks.md#one-charge-for-the-fleet) compares the number of haulers needed for energy and loading throughput.
+
+[Check excavator motion and hauler clearance](docs/build-plan.html#excavator-cycle). The two arm fixtures share the same work geometry. The extended lift crosses the far wall between reachable poses and holds the simulated dig. The [cycle guide](docs/excavator-cycle.md) gives the fixtures, the checks and the equipment evidence still needed.
+
+[Compare loaded arm and track support](docs/build-plan.html#excavator-load). The same modeled arm path clears with damp loam and holds with the heavier wet-gravel case. The [load guide](docs/excavator-load.md) explains the cylinder pressure, track reactions and ground-review gaps.
+
+[Replay autonomous excavation handoffs](docs/build-plan.html#earthwork-mission) to see how the excavator, assigned hauler and destination match each load. A missing return can keep a hauler reserved even after the destination accepted its material. The [mission guide](docs/earthwork-mission.md) explains the fault cases, exact energy cutoffs and downstream concrete hold.
+
+[Compare bunker support and dewatering](docs/build-plan.html#temporary-works). The [temporary works study](docs/temporary-works.md) adds depth stages, support and discharge checks, and a standby pump power comparison to the excavator and hauler replay.
+
+[Compare renting and buying the bunker excavation fleet](docs/build-plan.html#earthwork-costs). The [cash comparison](docs/earthwork-costs.md) uses staged missions, checks full haul and return completion, and prices machine hire or purchase, staff and power across repeated cuts.
+
+[Follow screened spoil back into the enclosure project](docs/build-plan.html#backfill). The [backfill study](docs/backfill.md) balances dry solids and supplemental fill, compares narrow and wide compactor access, and holds the next lift on missing or failed tests.
+
+[Open the mansion ground replay](docs/build-plan.html#ground-monitor) to trace geophysical survey, borings, laboratory records and groundwater observations. The [mansion guide](docs/mansion-ground.md) shows how repeated survey readings and uncertainty can hold the next storey.
+
+[Compare profile saws and storey kits](docs/build-plan.html#frame-shop). The [steel frame study](docs/frame-shop.md) links mill receipts to cut stock, member inspections, delivery and the next ground and connection review.
+
+[Compare shipyard block schedules](docs/build-plan.html#hull-blocks) for the yacht and cruise ship. Follow steel and outfit lots into individual blocks, compare panel-bay capacity and inspect why a block or seam is held. The [shipyard guide](docs/shipyard-blocks.md) describes equipment, material records and the `--block-plan` fixture.
+
+[Follow plate sheets to hull blocks](docs/build-plan.html#plate-shop). The [plate shop study](docs/plate-shop.md) tracks shared sheet cuts, inspected blanks and rejected pieces, and compares adding a cutter or a panel bay.
+
+[Check dock transporter and gantry loads](docs/build-plan.html#dock-handling). Individual hoists and bridge ends can reach their limits under a block that fits the combined crane mass input. The same [dock handling replay](docs/dock-handling.md) keeps a berth assigned until both setdown and gantry clearance are confirmed.
+
+[Check float-out and quay handoff](docs/build-plan.html#float-out). The [float-out study](docs/float-out.md) follows the block weight into dock support loads, ballast, initial stability and exit clearance. The reference and held cases use separate afloat and quay receipts.
+
+[Fit accommodation modules at the outfitting quay](docs/build-plan.html#quay-outfit). The [quay outfitting study](docs/quay-outfit.md) links float-out weight and tanks to shore module manufacturing, crane and 90-degree corridor clearances, transient under-keel margins and step-by-step crane, carrier and seating custody.
+
+[Follow steel from source through receiving](docs/build-plan.html#steel-receipts). The planner compares ore and scrap, tracks rebar, sections and plate as separate orders, and passes matched steel lot arrival times into the shipyard replay. The [steel-flow guide](docs/steel-flow.md) explains the material balance and synthetic costs.
+
+[Follow concrete from stock to placement](docs/build-plan.html#concrete-work) for the bunker and mansion. Compare mixer counts, track ingredient lots and inspect how missing arrival or placement records and rejected quality reviews hold downstream work. The [concrete guide](docs/concrete-flow.md) lists sourcing and equipment by stage.
+
 ## Reference design targets — not released specifications
 
 The numeric targets below were **initially authored by an AI implementation prompt; owner review is pending**. They were not supplied as owner-approved requirements.
@@ -47,6 +87,7 @@ oce analyze --case lc003
 oce analyze --case hydraulic
 oce analyze --case electrical-thermal
 oce bunker
+oce build-plan --project bunker
 oce maintenance
 oce bom
 oce physics
@@ -150,7 +191,7 @@ The JSON contains structured termination/event data, paths and metrics; the SVG 
 
 ## v0.5.0 deterministic trade studies and interchange
 
-All 40 CLI subcommands work from a source checkout, and 33 work from an installed wheel (`analyze` supports all nine `OCE-CTL-01` `--case` modes plus `--case mpg001`, `acms-hardware` runs deterministic SI screens across the 5 Tier A ACMS hardware packages, `catalog` supports `--kit` multi-equipment fleet consolidation with 3 engineering planners, `showroom-export` emits 15 deterministic 3D interchange & CAM artifacts including Wavefront OBJ/MTL, car-free mm ASCII STL + Kiri:Moto CAM manifest + 4 real CAM/flat-pattern files, linear-PBR animated glTF 2.0 `.gltf`, OpenSCAD, Blender 4.x, FreeCAD, and playable Godot 4 scenes, `site` has both `screen` and `adapt` modes, `bunker` supports `--multilevel` and `--gate-evidence-ledger`, and `compare-bunker-schedule` compares an archived package graph; the 7 source-only commands `fab-readiness`, `build-explorer`, `portfolio-summary`, `acms-check`, `acms-engineering`, `acms-workcell`, and `acms-supply` require a source checkout and fail closed with exit `2` in a wheel). The v0.5.0 and settlement additions write only ignored `builds/` outputs (or explicitly requested `--out` paths) and return `SIMULATED_UNREVIEWED` / `simulation_only` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
+All 42 CLI subcommands work from a source checkout, and 35 have installed-wheel modes (`analyze` supports all nine `OCE-CTL-01` `--case` modes plus `--case mpg001`, `acms-hardware` runs deterministic SI screens across the 5 Tier A ACMS hardware packages, `catalog` supports `--kit` multi-equipment fleet consolidation with 3 engineering planners, `showroom-export` emits 15 deterministic 3D interchange & CAM artifacts including Wavefront OBJ/MTL, car-free mm ASCII STL + Kiri:Moto CAM manifest + 4 real CAM/flat-pattern files, linear-PBR animated glTF 2.0 `.gltf`, OpenSCAD, Blender 4.x, FreeCAD, and playable Godot 4 scenes, `site` has both `screen` and `adapt` modes, `bunker` supports `--multilevel` and `--gate-evidence-ledger`, and `compare-bunker-schedule` compares an archived package graph; the 7 source-only commands `fab-readiness`, `build-explorer`, `portfolio-summary`, `acms-check`, `acms-engineering`, `acms-workcell`, and `acms-supply` require a source checkout and fail closed with exit `2` in a wheel). The v0.5.0 and settlement additions write only ignored `builds/` outputs (or explicitly requested `--out` paths) and return `SIMULATED_UNREVIEWED` / `simulation_only` results; threshold findings and unresolved gates do not constitute acceptance, physical validation, construction, procurement, or operational release.
 
 - **`oce physics`** evaluates transparent track/soil, bearing, infinite-slope, buoyancy, concrete-maturity, and weather-derating screens. These are simplified arithmetic models, not finite-element/CFD analysis, concrete acceptance, or an equipment rating. Output: `builds/physics/result.json`. See [multi-physics and CAD](docs/multiphysics-and-cad.md).
 - **`oce export-cad`** writes `scene.obj`, `scene.mtl`, `blender_scene.py`, `ctl01_bunker_physics.xml` (MuJoCo MJCF), `scene.scad`, `scene_freecad.py`, and their `result.json` manifest under `builds/cad/`. Geometry is generated natively without importing Blender, FreeCAD, OpenSCAD, MuJoCo, or a CAD kernel. Running those applications is a separate manual opt-in; generated geometry and scripts are not released manufacturing CAD or physical simulation evidence. See [external tools](docs/cad-external-tools.md).

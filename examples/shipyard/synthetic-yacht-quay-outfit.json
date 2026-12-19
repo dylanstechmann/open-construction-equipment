@@ -1,0 +1,470 @@
+{
+  "schema": "open-construction-equipment/quay-outfit/1",
+  "synthetic": true,
+  "project": "yacht",
+  "revision": "SIM-OUTFIT-YACHT-R1",
+  "floatBasisDigest": "9f97a40348c0830842fdbad43e38a568bf96a5ef5878348d0d797cf8a2a16150",
+  "quayReady_min": 180,
+  "factoryCells": 1,
+  "lots": [
+    {
+      "id": "L1",
+      "material": "PANELS",
+      "dry_kg": 5600,
+      "arrival_min": 0,
+      "receipt": {
+        "lot": "L1",
+        "revision": "SIM-OUTFIT-YACHT-R1",
+        "dry_kg": 5600,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "L2",
+      "material": "FIXTURES",
+      "dry_kg": 3400,
+      "arrival_min": 20,
+      "receipt": {
+        "lot": "L2",
+        "revision": "SIM-OUTFIT-YACHT-R1",
+        "dry_kg": 3400,
+        "result": "SIMULATED_PASS"
+      }
+    },
+    {
+      "id": "L3",
+      "material": "SERVICES",
+      "dry_kg": 2200,
+      "arrival_min": 30,
+      "receipt": {
+        "lot": "L3",
+        "revision": "SIM-OUTFIT-YACHT-R1",
+        "dry_kg": 2200,
+        "result": "SIMULATED_PASS"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "R1",
+      "opening_mm": [
+        4200,
+        2800,
+        2850
+      ],
+      "deckGrossLimit_kg": 4200,
+      "waypoints": [
+        {
+          "cg_mm": [
+            -8000,
+            -5200,
+            5600
+          ],
+          "width_mm": 2800,
+          "height_mm": 2850,
+          "across": false,
+          "turnSquare_mm": 0
+        },
+        {
+          "cg_mm": [
+            -4000,
+            -2500,
+            5600
+          ],
+          "width_mm": 2800,
+          "height_mm": 2850,
+          "across": false,
+          "turnSquare_mm": 0
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "opening_mm": [
+        4200,
+        2800,
+        2850
+      ],
+      "deckGrossLimit_kg": 4200,
+      "waypoints": [
+        {
+          "cg_mm": [
+            8000,
+            5200,
+            5800
+          ],
+          "width_mm": 2800,
+          "height_mm": 2850,
+          "across": false,
+          "turnSquare_mm": 0
+        },
+        {
+          "cg_mm": [
+            10000,
+            2000,
+            5800
+          ],
+          "width_mm": 3900,
+          "height_mm": 2850,
+          "across": true,
+          "turnSquare_mm": 4550
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "U1",
+      "revision": 1,
+      "slot": "D1",
+      "route": "R1",
+      "envelope_mm": [
+        3600,
+        2400,
+        2350
+      ],
+      "rigging_kg": 350,
+      "installedCG_mm": [
+        -12000,
+        -3200,
+        5400
+      ],
+      "materials_gross_kg": {
+        "L1": 1200,
+        "L2": 750,
+        "L3": 450
+      },
+      "minutes": {
+        "factory": 140,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 35,
+        "boundary": 20
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U1",
+          "moduleDigest": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U2",
+      "revision": 1,
+      "slot": "D2",
+      "route": "R2",
+      "envelope_mm": [
+        3600,
+        2400,
+        2350
+      ],
+      "rigging_kg": 350,
+      "installedCG_mm": [
+        12000,
+        3200,
+        5600
+      ],
+      "materials_gross_kg": {
+        "L1": 1300,
+        "L2": 800,
+        "L3": 500
+      },
+      "minutes": {
+        "factory": 150,
+        "move": 15,
+        "lift": 20,
+        "roll": 30,
+        "services": 35,
+        "boundary": 20
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U2",
+          "moduleDigest": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U3",
+      "revision": 1,
+      "slot": "D3",
+      "route": "R1",
+      "envelope_mm": [
+        3500,
+        2350,
+        2350
+      ],
+      "rigging_kg": 350,
+      "installedCG_mm": [
+        -6000,
+        3200,
+        5400
+      ],
+      "materials_gross_kg": {
+        "L1": 1250,
+        "L2": 750,
+        "L3": 450
+      },
+      "minutes": {
+        "factory": 145,
+        "move": 15,
+        "lift": 20,
+        "roll": 25,
+        "services": 35,
+        "boundary": 20
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U3",
+          "moduleDigest": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    },
+    {
+      "id": "U4",
+      "revision": 1,
+      "slot": "D4",
+      "route": "R2",
+      "envelope_mm": [
+        3500,
+        2350,
+        2350
+      ],
+      "rigging_kg": 350,
+      "installedCG_mm": [
+        6000,
+        -3200,
+        5600
+      ],
+      "materials_gross_kg": {
+        "L1": 1350,
+        "L2": 800,
+        "L3": 500
+      },
+      "minutes": {
+        "factory": 155,
+        "move": 15,
+        "lift": 20,
+        "roll": 30,
+        "services": 35,
+        "boundary": 20
+      },
+      "newAfterFloat": true,
+      "records": {
+        "FACTORY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "FACTORY",
+          "result": "SIMULATED_PASS"
+        },
+        "ARRIVAL": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "ARRIVAL",
+          "result": "SIMULATED_PASS"
+        },
+        "LANDED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "LANDED",
+          "result": "SIMULATED_PASS"
+        },
+        "CRANE_CLEAR": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "CRANE_CLEAR",
+          "result": "SIMULATED_PASS"
+        },
+        "SEATED": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "SEATED",
+          "result": "SIMULATED_PASS"
+        },
+        "SERVICES": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "SERVICES",
+          "result": "SIMULATED_PASS"
+        },
+        "BOUNDARY": {
+          "caseRevision": "SIM-OUTFIT-YACHT-R1",
+          "module": "U4",
+          "moduleDigest": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8",
+          "role": "BOUNDARY",
+          "result": "SIMULATED_PASS"
+        }
+      }
+    }
+  ],
+  "equipment": {
+    "craneNetPlusRig_kg": 4200,
+    "carrierTare_kg": 650,
+    "carrierHeight_mm": 220,
+    "margin_mm": 60
+  },
+  "limits": {
+    "minInitialGM_m": 0.8,
+    "minFreeboard_m": 0.8,
+    "maxTrim_deg": 1.5,
+    "maxHeel_deg": 1.5,
+    "quayDepth_m": 4.6,
+    "minUnderKeel_m": 0.5
+  },
+  "finalReview": {
+    "revision": "SIM-OUTFIT-YACHT-R1",
+    "basisDigest": "9f97a40348c0830842fdbad43e38a568bf96a5ef5878348d0d797cf8a2a16150",
+    "modules": {
+      "U1": "39f32e8926bdb54f7b2307d5b2f1c4da3a25860ec8a1510e31a3e13c446680dd",
+      "U2": "09b304d0d39d758067e37b1c18155c8dc74b6b9393bd64a483665f4362719733",
+      "U3": "0d14218ba936d99ee71adda960f61246b78a2ae9955490368486d08761dad110",
+      "U4": "32098ed2e3fe2c5c566a146a88d07afcea22d66d631e195c052b438a715c84e8"
+    },
+    "result": "SIMULATED_PASS"
+  }
+}

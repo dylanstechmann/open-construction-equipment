@@ -1,0 +1,109 @@
+{
+  "synthetic": true,
+  "revision": 1,
+  "preplacementReceipt": "MATCHED",
+  "stock": [
+    {
+      "id": "S1",
+      "role": "COARSE",
+      "mass_kg": 45000,
+      "receipt": "MATCHED"
+    },
+    {
+      "id": "S2",
+      "role": "FINE",
+      "mass_kg": 26000,
+      "receipt": "MATCHED"
+    },
+    {
+      "id": "S3",
+      "role": "BINDER",
+      "mass_kg": 12000,
+      "receipt": "MATCHED"
+    },
+    {
+      "id": "S4",
+      "role": "WATER",
+      "mass_kg": 6400,
+      "receipt": "MATCHED"
+    }
+  ],
+  "loads": [
+    {
+      "id": "C1",
+      "revision": 1,
+      "volume_m3": 5,
+      "plannedPlacement_m3": 5,
+      "withdrawals_kg": {
+        "S1": 6500,
+        "S2": 3650,
+        "S3": 1900,
+        "S4": 1100
+      },
+      "placement_min": 16,
+      "arrivalReceipt": "MATCHED",
+      "placementReceipt": "MATCHED",
+      "qualityReceipt": "MATCHED"
+    },
+    {
+      "id": "C2",
+      "revision": 1,
+      "volume_m3": 5,
+      "plannedPlacement_m3": 5,
+      "withdrawals_kg": {
+        "S1": 6600,
+        "S2": 3700,
+        "S3": 1900,
+        "S4": 1100
+      },
+      "placement_min": 16,
+      "arrivalReceipt": "MATCHED",
+      "placementReceipt": "MATCHED",
+      "qualityReceipt": "MATCHED"
+    },
+    {
+      "id": "C3",
+      "revision": 1,
+      "volume_m3": 5,
+      "plannedPlacement_m3": 5,
+      "withdrawals_kg": {
+        "S1": 6700,
+        "S2": 3750,
+        "S3": 1900,
+        "S4": 1100
+      },
+      "placement_min": 16,
+      "arrivalReceipt": "MATCHED",
+      "placementReceipt": "MATCHED",
+      "qualityReceipt": "MATCHED"
+    },
+    {
+      "id": "C4",
+      "revision": 1,
+      "volume_m3": 3.545625,
+      "plannedPlacement_m3": 2.6625,
+      "withdrawals_kg": {
+        "S1": 6800,
+        "S2": 3800,
+        "S3": 1900,
+        "S4": 1100
+      },
+      "placement_min": 16,
+      "arrivalReceipt": "MATCHED",
+      "placementReceipt": "MATCHED",
+      "qualityReceipt": "MATCHED"
+    }
+  ],
+  "yard": {
+    "batchers": 1,
+    "mixers": 3,
+    "batch_min": 12,
+    "outbound_min": 18,
+    "return_min": 20,
+    "reviewLag_min": 14,
+    "queueLimit_min": 40,
+    "drum_m3": 6,
+    "batchVolume_m3": 6,
+    "payloadLimit_kg": 15000
+  }
+}

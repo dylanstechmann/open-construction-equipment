@@ -1,0 +1,108 @@
+{
+  "schema": "open-construction-equipment/temporary-works/1",
+  "synthetic": true,
+  "revision": "SIM-BW-008-009-R1",
+  "sump": {
+    "initial_ml": 0,
+    "holdLimit_ml": 300000,
+    "outletLimit_ml_s": 4000
+  },
+  "duty": {
+    "flow_ml_s": 5000,
+    "source": "SIM-FEED-A"
+  },
+  "standby": {
+    "flow_ml_s": 4200,
+    "source": "SIM-FEED-B"
+  },
+  "stages": [
+    {
+      "id": "SIM-STAGE-1",
+      "depth_mm": 1200,
+      "setup_s": 180,
+      "inflow_ml_s": 1800,
+      "support": {
+        "stage": "SIM-STAGE-1",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 1200,
+        "result": "SIMULATED_PASS"
+      },
+      "groundwater": {
+        "stage": "SIM-STAGE-1",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 1200,
+        "result": "SIMULATED_PASS",
+        "clearance_mm": 600,
+        "uncertainty_mm": 100,
+        "minimum_mm": 400
+      },
+      "discharge": {
+        "stage": "SIM-STAGE-1",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 1200,
+        "result": "SIMULATED_PASS"
+      },
+      "outage": null
+    },
+    {
+      "id": "SIM-STAGE-2",
+      "depth_mm": 2400,
+      "setup_s": 240,
+      "inflow_ml_s": 3000,
+      "support": {
+        "stage": "SIM-STAGE-2",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 2400,
+        "result": "SIMULATED_PASS"
+      },
+      "groundwater": {
+        "stage": "SIM-STAGE-2",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 2400,
+        "result": "SIMULATED_PASS",
+        "clearance_mm": 600,
+        "uncertainty_mm": 100,
+        "minimum_mm": 400
+      },
+      "discharge": {
+        "stage": "SIM-STAGE-2",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 2400,
+        "result": "SIMULATED_PASS"
+      },
+      "outage": {
+        "kind": "duty-power",
+        "after_s": 468,
+        "standbyDelay_s": 60
+      }
+    },
+    {
+      "id": "SIM-STAGE-3",
+      "depth_mm": 3650,
+      "setup_s": 240,
+      "inflow_ml_s": 2500,
+      "support": {
+        "stage": "SIM-STAGE-3",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 3650,
+        "result": "SIMULATED_PASS"
+      },
+      "groundwater": {
+        "stage": "SIM-STAGE-3",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 3650,
+        "result": "SIMULATED_PASS",
+        "clearance_mm": 600,
+        "uncertainty_mm": 100,
+        "minimum_mm": 400
+      },
+      "discharge": {
+        "stage": "SIM-STAGE-3",
+        "revision": "SIM-BW-008-009-R1",
+        "depth_mm": 3650,
+        "result": "SIMULATED_PASS"
+      },
+      "outage": null
+    }
+  ]
+}

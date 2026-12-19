@@ -1,0 +1,8 @@
+{
+  "schema": "open-construction-equipment/earthwork-mission/1",
+  "case": "SIM-NATIVE-BASE",
+  "revision": "SIM-BW-008-009-R1",
+  "excavatorEnergyCase": "ZX85-6EB-PLUS",
+  "haulerEnergyCase": "OCE-HAUL-01",
+  "faults": []
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "open-construction-equipment/earthwork-mission/1",
+  "case": "SIM-PROTECTIVE-HOLD",
+  "revision": "SIM-BW-008-009-R1",
+  "excavatorEnergyCase": "ZX85-6EB-PLUS",
+  "haulerEnergyCase": "OCE-HAUL-01",
+  "faults": [
+    {"transfer": 7, "event": "loaded", "kind": "protective-stop"}
+  ]
+}

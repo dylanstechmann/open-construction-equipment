@@ -28,7 +28,7 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("--help")
         self.assertEqual(result.returncode, 0, result.stderr)
         expected_commands = (
-            "validate", "simulate", "maintenance", "bom", "analyze", "bunker",
+            "validate", "simulate", "maintenance", "bom", "analyze", "bunker", "build-plan",
             "compare-bunker-schedule", "physics", "export-cad", "powertrain", "site",
             "economics", "operating-handoff", "robot-interfaces", "operating-cycles",
             "agriculture-support", "settlement", "fab-schedule", "settlement-multisite",
@@ -39,7 +39,7 @@ class CliTests(unittest.TestCase):
             "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 41)
+        self.assertEqual(len(expected_commands), 42)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -573,6 +573,39 @@ class CliTests(unittest.TestCase):
             self.assertEqual(res_ps.returncode, 2)
             self.assertIn("ERROR:", res_ps.stderr)
             self.assertEqual(victim.read_text(encoding="ascii"), "DO_NOT_OVERWRITE")
+
+    def test_build_plan_quay_outfit_cli_and_fail_closed_prerequisites(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "quay-outfit"
+            result = self.run_cli(
+                "build-plan", "--project", "cruise",
+                "--block-plan", ROOT / "examples/shipyard/synthetic-cruise-blocks.json",
+                "--dock-handling", ROOT / "examples/shipyard/synthetic-cruise-handling.json",
+                "--float-out-case", ROOT / "examples/shipyard/synthetic-cruise-float-out.json",
+                "--steel-flow", ROOT / "examples/supply/synthetic-steel-flow.json",
+                "--quay-outfit", ROOT / "examples/shipyard/synthetic-cruise-quay-outfit.json",
+                "--output-dir", out_dir, "--json",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report_path = out_dir / "result.json"
+            self.assertEqual(report_path.read_text(encoding="utf-8"), result.stdout)
+            payload = json.loads(result.stdout)
+            outfit = payload["details"]["quayOutfit"]
+            self.assertEqual(outfit["baseline"]["state"], "SIMULATED_OUTFIT_CHECKS_COMPLETE")
+            self.assertEqual(outfit["baseline"]["serviceReviewed"], 6)
+            self.assertEqual(outfit["baseline"]["cargoSeated_kg"], 20550)
+            self.assertFalse(outfit["trialAuthorized"] or payload["launchAuthorized"])
+
+            missing_float_dir = Path(directory) / "missing-float"
+            bad = self.run_cli(
+                "build-plan", "--project", "cruise",
+                "--block-plan", ROOT / "examples/shipyard/synthetic-cruise-blocks.json",
+                "--dock-handling", ROOT / "examples/shipyard/synthetic-cruise-handling.json",
+                "--quay-outfit", ROOT / "examples/shipyard/synthetic-cruise-quay-outfit.json",
+                "--output-dir", missing_float_dir,
+            )
+            self.assertEqual(bad.returncode, 2)
+            self.assertFalse(missing_float_dir.exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "baseLoad_kN": 800,
+  "contactArea_m2": 70,
+  "pressureLimit_kPa": 45,
+  "settlementLimit_mm": 20,
+  "differenceLimit_mm": 10,
+  "levels": [
+    {
+      "addedLoad_kN": 450,
+      "settlement_mm": 4,
+      "difference_mm": 2
+    },
+    {
+      "addedLoad_kN": 450,
+      "settlement_mm": 8,
+      "difference_mm": 4
+    },
+    {
+      "addedLoad_kN": 450,
+      "settlement_mm": 12,
+      "difference_mm": 5
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "open-construction-equipment/earthwork-costs/1",
+  "synthetic": true,
+  "missionRevision": "SIM-BW-008-009-R1",
+  "energyCases": {
+    "excavator": "ZX85-6EB-PLUS",
+    "hauler": "OCE-HAUL-01"
+  },
+  "haulerCounts": [1, 2, 3, 4, 5, 6],
+  "latestReturn_s": null,
+  "assets": {
+    "excavator": {
+      "purchase_cents": 14500000,
+      "ownedDispatch_cents": 40000,
+      "ownWear_cents_h": 3000,
+      "ownedReserveLimit_s": 21600000,
+      "rental_cents_h": 10000,
+      "rentalBlock_s": 3600,
+      "rentalDispatch_cents": 50000
+    },
+    "hauler": {
+      "purchase_cents": 2240000,
+      "ownedDispatch_cents": 4000,
+      "ownWear_cents_h": 600,
+      "ownedReserveLimit_s": 12600000,
+      "rental_cents_h": 3200,
+      "rentalBlock_s": 3600,
+      "rentalDispatch_cents": 9000
+    },
+    "temporaryWorks": {
+      "purchase_cents": 6500000,
+      "ownedDispatch_cents": 92000,
+      "ownWear_cents_h": 2000,
+      "ownedReserveLimit_s": 21600000,
+      "rental_cents_h": 11000,
+      "rentalBlock_s": 3600,
+      "rentalDispatch_cents": 125000
+    }
+  },
+  "staff_cents_h": {
+    "fleetSupervisor": 7500,
+    "excavationInspector": 9000,
+    "waterMonitor": 5500
+  },
+  "electricity_cents_kWh": 18,
+  "pumpInput_W": {
+    "duty": 2200,
+    "standby": 2500
+  }
+}

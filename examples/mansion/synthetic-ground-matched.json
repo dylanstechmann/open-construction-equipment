@@ -1,0 +1,119 @@
+{
+  "synthetic": true,
+  "zones": [
+    {
+      "geophysics": "NO_INDICATION",
+      "boring": "PROFILE_LOGGED",
+      "laboratory": "RESULTS_LOGGED"
+    },
+    {
+      "geophysics": "NO_INDICATION",
+      "boring": "PROFILE_LOGGED",
+      "laboratory": "RESULTS_LOGGED"
+    }
+  ],
+  "limits": {
+    "reference_mm": 1,
+    "water_m": 0.5,
+    "movement_mm": 6,
+    "differential_mm": 3
+  },
+  "baseline": {
+    "reference": {
+      "value": 0,
+      "uncertainty": 0.1
+    },
+    "water": {
+      "value": -2,
+      "uncertainty": 0.01
+    },
+    "marks": {
+      "P1": {
+        "value": 0,
+        "uncertainty": 0.15
+      },
+      "P2": {
+        "value": 13,
+        "uncertainty": 0.15
+      },
+      "P3": {
+        "value": 3,
+        "uncertainty": 0.15
+      }
+    }
+  },
+  "levels": [
+    {
+      "reference": {
+        "value": 0.05,
+        "uncertainty": 0.1
+      },
+      "water": {
+        "value": -2.05,
+        "uncertainty": 0.01
+      },
+      "marks": {
+        "P1": {
+          "value": -0.5,
+          "uncertainty": 0.15
+        },
+        "P2": {
+          "value": 12.2,
+          "uncertainty": 0.15
+        },
+        "P3": {
+          "value": 2.7,
+          "uncertainty": 0.15
+        }
+      }
+    },
+    {
+      "reference": {
+        "value": -0.08,
+        "uncertainty": 0.1
+      },
+      "water": {
+        "value": -2.1,
+        "uncertainty": 0.01
+      },
+      "marks": {
+        "P1": {
+          "value": -0.9,
+          "uncertainty": 0.15
+        },
+        "P2": {
+          "value": 11.6,
+          "uncertainty": 0.15
+        },
+        "P3": {
+          "value": 1.8,
+          "uncertainty": 0.15
+        }
+      }
+    },
+    {
+      "reference": {
+        "value": 0.01,
+        "uncertainty": 0.1
+      },
+      "water": {
+        "value": -2.05,
+        "uncertainty": 0.01
+      },
+      "marks": {
+        "P1": {
+          "value": -1,
+          "uncertainty": 0.15
+        },
+        "P2": {
+          "value": 11.8,
+          "uncertainty": 0.15
+        },
+        "P3": {
+          "value": 1.8,
+          "uncertainty": 0.15
+        }
+      }
+    }
+  ]
+}
