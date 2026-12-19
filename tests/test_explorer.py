@@ -145,6 +145,9 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             'aria-controls="panel-showroom"',
             'aria-controls="panel-catalog"',
             'aria-controls="panel-preview"',
+            'aria-controls="panel-mpg-sim"',
+            'id="tab-mpg-sim"',
+            'id="panel-mpg-sim"',
             'aria-controls="panel-acms"',
             'id="tab-acms"',
             'id="panel-acms"',
@@ -263,7 +266,9 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
             r'<button type="button" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" tabindex="([^"]+)">',
             html_text,
         )
-        self.assertEqual(len(tab_specs), 10)
+        self.assertEqual(len(tab_specs), 11)
+        self.assertEqual(tab_specs[-2][0], "tab-mpg-sim")
+        self.assertEqual(tab_specs[-2][1], "panel-mpg-sim")
         self.assertEqual(tab_specs[-1][0], "tab-acms")
         self.assertEqual(tab_specs[-1][1], "panel-acms")
 
@@ -782,7 +787,59 @@ if (kitQtyCtl && kitQtyMpg) {
   kitCostUnitTexts = kitNodes.filter((n) => n.className === "kpi-unit").map((n) => n.textContent);
 }
 
-// Verify all 4 SVG charts and Economics Y-axis non-overlap geometry using stable IDs.
+// Exercise MPG-01 Puzzle & Detail 11th tab: scenario switch, step controls, 7-fault interlock sandbox, and DWG-MPG-01..03 switcher.
+const mpgScSel = byId["mpg-sim-scenario"];
+const mpgStepNext = byId["mpg-sim-next"];
+const mpgStepPrev = byId["mpg-sim-prev"];
+const mpgStepReset = byId["mpg-sim-reset"];
+let mpgTowerStepText = "";
+let mpgDiningAfterNext = "";
+let mpgDiningAfterReset = "";
+if (mpgScSel && mpgStepNext && mpgStepPrev && mpgStepReset) {
+  mpgStepNext.dispatchEvent("click");
+  mpgDiningAfterNext = byId["mpg-sim-live"] ? byId["mpg-sim-live"].textContent : "";
+  mpgStepReset.dispatchEvent("click");
+  mpgDiningAfterReset = byId["mpg-sim-live"] ? byId["mpg-sim-live"].textContent : "";
+  mpgScSel.value = "tower-4l2b";
+  mpgScSel.dispatchEvent("change");
+  mpgStepNext.dispatchEvent("click");
+  mpgTowerStepText = byId["mpg-sim-live"] ? byId["mpg-sim-live"].textContent : "";
+  mpgScSel.value = "dining-rush";
+  mpgScSel.dispatchEvent("change");
+}
+const mpgFaultSel = byId["mpg-fault-select"];
+const mpgFaultInject = byId["mpg-fault-inject"];
+const mpgFaultClear = byId["mpg-fault-clear"];
+const mpgFaultBadReset = byId["mpg-fault-bad-reset"];
+const mpgFaultReset = byId["mpg-fault-reset"];
+let mpgFaultAfterInject = "";
+let mpgFaultAfterClear = "";
+let mpgFaultAfterBadReset = "";
+let mpgFaultAfterGoodReset = "";
+let mpgFaultLogFinal = "";
+if (mpgFaultSel && mpgFaultInject && mpgFaultClear && mpgFaultBadReset && mpgFaultReset) {
+  mpgFaultSel.value = "hose_burst";
+  mpgFaultSel.dispatchEvent("change");
+  mpgFaultInject.dispatchEvent("click");
+  mpgFaultAfterInject = byId["mpg-fault-state-out"].textContent;
+  mpgFaultClear.dispatchEvent("click");
+  mpgFaultAfterClear = byId["mpg-fault-state-out"].textContent;
+  mpgFaultBadReset.dispatchEvent("click");
+  mpgFaultAfterBadReset = byId["mpg-fault-state-out"].textContent;
+  mpgFaultReset.dispatchEvent("click");
+  mpgFaultAfterGoodReset = byId["mpg-fault-state-out"].textContent;
+  mpgFaultLogFinal = byId["mpg-fault-log"].textContent;
+}
+const mpgDwgCaptions = [];
+for (let d = 0; d < 3; d++) {
+  const db = byId["mpg-dwg-btn-" + d];
+  if (db) {
+    db.dispatchEvent("click");
+    mpgDwgCaptions.push(byId["mpg-dwg-caption"] ? byId["mpg-dwg-caption"].textContent : "");
+  }
+}
+
+// Verify all 7 SVG charts (4 original + 3 MPG-01 Puzzle/Thermal/Detail) and Economics Y-axis non-overlap geometry using stable IDs.
 const svgs = allElements.filter((e) => e.tagName === "svg" && e !== svgChild);
 const econSvg = byId["oce-economics-svg"];
 const yAxisLine = econSvg.children.find((c) => c.tagName === "line" && c.getAttribute("x1") === c.getAttribute("x2"));
@@ -864,7 +921,17 @@ process.stdout.write(JSON.stringify({
   liveAfterSliderMove,
   showroomInspectorText,
   catalogPanelText: panelTexts["panel-catalog"],
+  mpgSimPanelText: panelTexts["panel-mpg-sim"],
   acmsPanelText: panelTexts["panel-acms"],
+  mpgDiningAfterNext,
+  mpgDiningAfterReset,
+  mpgTowerStepText,
+  mpgFaultAfterInject,
+  mpgFaultAfterClear,
+  mpgFaultAfterBadReset,
+  mpgFaultAfterGoodReset,
+  mpgFaultLogFinal,
+  mpgDwgCaptions,
   drillText,
   drillMpgChainText,
   kitResultsText,
@@ -1074,11 +1141,33 @@ process.stdout.write(JSON.stringify({
         mpg_baseline_out = result["baselineOutputs"][-1]
         self.assertIn("OilHeat=63.0 kJ", mpg_baseline_out)
 
-        # All 10 panels populated and free of NaN/undefined/Infinity.
-        self.assertEqual(len(result["panelLengths"]), 10)
+        # All 11 panels populated and free of NaN/undefined/Infinity.
+        self.assertEqual(len(result["panelLengths"]), 11)
         for panel_id, length in result["panelLengths"].items():
             self.assertGreater(length, 100, f"panel {panel_id} rendered too little text")
         self.assertFalse(result["anyBadTokens"])
+        # Verify 11th tab MPG-01 Puzzle & Detail content, step controls, 7-fault interlock lifecycle, and DWG-MPG-01..03 switcher.
+        self.assertIn("AN-MPG-002A", result["mpgSimPanelText"])
+        self.assertIn("AN-MPG-003A", result["mpgSimPanelText"])
+        self.assertIn("FMEA-MPG-01", result["mpgSimPanelText"])
+        self.assertIn("FMEA-MPG-10", result["mpgSimPanelText"])
+        self.assertIn("OPEN_UNASSESSED", result["mpgSimPanelText"])
+        self.assertIn("LOCKS BEFORE DROP", result["mpgSimPanelText"])
+        self.assertIn("t=0.0s", result["mpgDiningAfterReset"])
+        self.assertIn("INITIAL_STATE", result["mpgDiningAfterReset"])
+        self.assertNotEqual(result["mpgDiningAfterNext"], result["mpgDiningAfterReset"])
+        self.assertIn("TREQ_01", result["mpgTowerStepText"])
+        self.assertIn("FAULT_LATCHED", result["mpgFaultAfterInject"])
+        self.assertIn("FAULT_LATCHED", result["mpgFaultAfterClear"])
+        self.assertIn("FAULT_LATCHED", result["mpgFaultAfterBadReset"])
+        self.assertIn("ARMED", result["mpgFaultAfterGoodReset"])
+        self.assertIn("AUTO-RESTART BLOCKED", result["mpgFaultLogFinal"])
+        self.assertIn("RESET_REQUIRES_ZERO", result["mpgFaultLogFinal"])
+        self.assertIn("RESET_COMPLETE", result["mpgFaultLogFinal"])
+        self.assertEqual(len(result["mpgDwgCaptions"]), 3)
+        self.assertIn("DWG-MPG-01-drop-latch-pawl-detail.svg", result["mpgDwgCaptions"][0])
+        self.assertIn("DWG-MPG-02-hydraulic-manifold-schematic.svg", result["mpgDwgCaptions"][1])
+        self.assertIn("DWG-MPG-03-column-baseplate-and-4l2b-tower.svg", result["mpgDwgCaptions"][2])
         self.assertIn("DOES NOT SERVE", result["acmsPanelText"])
         self.assertIn("0 / 12", result["acmsPanelText"])
         self.assertIn("17 classes", result["acmsPanelText"])
@@ -1101,13 +1190,21 @@ process.stdout.write(JSON.stringify({
         self.assertEqual([row[0] for row in result["afterEnd"] if row[2] is False], ["tab-acms"])
         self.assertTrue(result["afterWrapLeft"])
 
-        # All 4 SVG charts created in SVG namespace; Economics Y-axis labels right-aligned left of axis.
-        self.assertEqual(result["svgCount"], 4)
+        # All 7 SVG charts created in SVG namespace; Economics Y-axis labels right-aligned left of axis.
+        self.assertEqual(result["svgCount"], 7)
         self.assertEqual(
             set(result["svgIds"]),
-            {"oce-powertrain-svg", "oce-economics-svg", "oce-mpg-variants-svg", "oce-fleet-mass-svg"},
+            {
+                "oce-powertrain-svg",
+                "oce-economics-svg",
+                "oce-mpg-variants-svg",
+                "oce-fleet-mass-svg",
+                "oce-mpg-puzzle-svg",
+                "oce-mpg-thermal-svg",
+                "oce-mpg-detail-dwg-svg",
+            },
         )
-        self.assertEqual(result["svgNamespaces"], ["http://www.w3.org/2000/svg"] * 4)
+        self.assertEqual(result["svgNamespaces"], ["http://www.w3.org/2000/svg"] * 7)
         self.assertGreaterEqual(result["econYAxisX"], 84)
         self.assertEqual(len(result["econYLabels"]), 2)
         for label in result["econYLabels"]:
@@ -1158,7 +1255,14 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["schema_version"], "1.0.0")
         self.assertEqual(receipt["package_version"], "0.5.0")
         bundle_doc = json.loads(bundle_bytes.decode("ascii"))
-        self.assertEqual(bundle_doc["schema_version"], "1.1.0")
+        self.assertEqual(bundle_doc["schema_version"], "1.2.0")
+        mpg_sd = bundle_doc["mpg01_sim_and_detail"]
+        self.assertEqual(mpg_sd["sim_analysis_id"], "AN-MPG-002A")
+        self.assertEqual(mpg_sd["detail_analysis_id"], "AN-MPG-003A")
+        self.assertEqual(len(mpg_sd["scenarios"]), 2)
+        self.assertEqual(len(mpg_sd["fault_catalog"]), 7)
+        self.assertEqual(len(mpg_sd["detail"]["component_fmea"]), 10)
+        self.assertEqual(len(mpg_sd["detail"]["drawings"]), 3)
         acms_sum = bundle_doc["acms01_summary"]
         self.assertEqual(acms_sum["corpus_pins_matched"], acms_sum["corpus_pins_total"])
         self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
@@ -1230,21 +1334,42 @@ process.stdout.write(JSON.stringify({
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
         doc = json.loads((ROOT / EXPLORER_BUNDLE_REL).read_text(encoding="ascii"))
-        self.assertEqual(doc["schema_version"], "1.1.0")
+        self.assertEqual(doc["schema_version"], "1.2.0")
         validator.validate(doc)
 
-        # Backward compatibility: a checkpoint 1.0.0 bundle without acms01_summary remains valid.
+        # Backward compatibility: checkpoint 1.0.0 (no acms01_summary, no mpg01_sim_and_detail)
+        # and checkpoint 1.1.0 (has acms01_summary, no mpg01_sim_and_detail) remain valid.
         compat_v100 = copy.deepcopy(doc)
         compat_v100["schema_version"] = "1.0.0"
         del compat_v100["acms01_summary"]
+        del compat_v100["mpg01_sim_and_detail"]
         validator.validate(compat_v100)
 
-        # Negative cases: unknown key, physical validation true, resolved gate, non-null Tier-2 mass,
-        # and acms01_summary schema mutations.
-        bad_v110_no_acms = copy.deepcopy(doc)
-        del bad_v110_no_acms["acms01_summary"]
+        compat_v110 = copy.deepcopy(doc)
+        compat_v110["schema_version"] = "1.1.0"
+        del compat_v110["mpg01_sim_and_detail"]
+        validator.validate(compat_v110)
+
+        # Negative cases: missing acms01_summary or mpg01_sim_and_detail on 1.2.0, unknown key, etc.
+        bad_v120_no_mpg = copy.deepcopy(doc)
+        del bad_v120_no_mpg["mpg01_sim_and_detail"]
         with self.assertRaises(jsonschema.ValidationError):
-            validator.validate(bad_v110_no_acms)
+            validator.validate(bad_v120_no_mpg)
+
+        bad_v120_no_acms = copy.deepcopy(doc)
+        del bad_v120_no_acms["acms01_summary"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v120_no_acms)
+
+        bad_mpg_extra = copy.deepcopy(doc)
+        bad_mpg_extra["mpg01_sim_and_detail"]["unexpectedKey"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_mpg_extra)
+
+        bad_mpg_fmea = copy.deepcopy(doc)
+        bad_mpg_fmea["mpg01_sim_and_detail"]["detail"]["component_fmea"][0]["reviewStatus"] = "APPROVED"
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_mpg_fmea)
 
         bad_acms_extra = copy.deepcopy(doc)
         bad_acms_extra["acms01_summary"]["unexpectedKey"] = True

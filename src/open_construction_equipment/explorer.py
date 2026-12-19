@@ -24,6 +24,7 @@ import re
 import tempfile
 import tomllib
 from typing import Any
+import xml.etree.ElementTree as ET
 
 from .acms_alignment import run_pillar1_analysis
 from .acms_corpus import load_gates, load_interfaces, load_matrix
@@ -51,6 +52,20 @@ from .mpg_mechanics import (
     calculate_mpg_mechanics,
     load_mpg_mechanics_input,
 )
+from .mpg_detail import (
+    MPG_DRAWING_FILES,
+    calculate_mpg_detail,
+    render_mpg_drawings,
+)
+from .mpg_sim import (
+    FaultKind,
+    InterlockReason,
+    MPG_SIM_DINING_RUSH_REL,
+    MPG_SIM_TOWER_4L2B_REL,
+    REASON_TRACE_MAP,
+    load_mpg_sim_input,
+    run_mpg_simulation,
+)
 from .engineering import calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     ANALYSIS_CASE_SPECS,
@@ -71,7 +86,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.1.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.2.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -105,6 +120,8 @@ _REQUIRED_SOURCE_FILES = (
     "projects/acms01/cad/room-assembly.scad",
     "hardware/catalog/equipment-database.json",
     "examples/analysis/synthetic-mpg001.json",
+    "examples/mpg01/synthetic-dining-rush.json",
+    "examples/mpg01/synthetic-tower-4l2b.json",
     "examples/fabrication-readiness/readiness.json",
 )
 _PINNED_REPO_ARTIFACTS = (
@@ -229,8 +246,31 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
     if eq_report is None:
         eq_report = build_equipment_catalog_report(eq_db)
     mpg_mech = cache.get("mpg_mechanics")
+    mpg_mech_model = cache.get("mpg_mechanics_model")
     if mpg_mech is None:
-        mpg_mech = calculate_mpg_mechanics(load_mpg_mechanics_input(root / MPG_INPUT_REL))
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_mech = calculate_mpg_mechanics(mpg_mech_model)
+    mpg_detail = cache.get("mpg_detail")
+    if mpg_detail is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_detail = calculate_mpg_detail(mpg_mech_model)
+    mpg_sim_runs = cache.get("mpg_sim_runs")
+    if mpg_sim_runs is None:
+        mpg_sim_runs = {}
+        for skey, srel in (
+            ("dining-rush", MPG_SIM_DINING_RUSH_REL),
+            ("tower-4l2b", MPG_SIM_TOWER_4L2B_REL),
+        ):
+            smodel = load_mpg_sim_input(root / srel)
+            mpg_sim_runs[skey] = (smodel, run_mpg_simulation(smodel))
+    mpg01_sim_and_detail = cache.get("mpg01_sim_and_detail")
+    if mpg01_sim_and_detail is None:
+        mpg01_sim_and_detail = _build_mpg01_sim_and_detail(
+            mpg_sim_runs=mpg_sim_runs,
+            mpg_detail=mpg_detail,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -252,7 +292,432 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "equipment_database": eq_db,
         "equipment_catalog_report": eq_report,
         "mpg_mechanics": mpg_mech,
+        "mpg_detail": mpg_detail,
+        "mpg_sim_runs": mpg_sim_runs,
+        "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "acms01_summary": acms01_summary,
+    }
+
+
+def _parse_mpg_svg_elements(svg_text: str) -> list[dict[str, Any]]:
+    """Parse flat pure-ASCII SVG primitives from render_mpg_drawings(standalone=False) into strict JSON dicts."""
+
+    allowed_tags = {"title", "rect", "line", "polyline", "circle", "text"}
+    allowed_attrs = {
+        "x",
+        "y",
+        "width",
+        "height",
+        "rx",
+        "cx",
+        "cy",
+        "r",
+        "x1",
+        "y1",
+        "x2",
+        "y2",
+        "points",
+        "fill",
+        "stroke",
+        "stroke-width",
+        "stroke-dasharray",
+        "font-size",
+        "font-weight",
+        "text-anchor",
+    }
+    root_el = ET.fromstring(svg_text)
+    elements: list[dict[str, Any]] = []
+    for child in root_el:
+        tag = child.tag.split("}")[-1]
+        if tag not in allowed_tags:
+            raise ConfigError(f"unexpected SVG primitive tag in MPG-01 drawing: {tag}")
+        attrs = []
+        for k, v in sorted(child.attrib.items()):
+            if k not in allowed_attrs:
+                raise ConfigError(f"unexpected SVG attribute {k!r} on <{tag}> in MPG-01 drawing")
+            attrs.append({"name": str(k), "value": str(v)})
+        elements.append(
+            {
+                "tag": tag,
+                "attrs": attrs,
+                "text": (child.text or ""),
+            }
+        )
+    return elements
+
+
+def _build_mpg_puzzle_steps(scenario: Any, sim_res: dict[str, Any]) -> list[dict[str, Any]]:
+    """Deterministically reconstruct compact step-by-step puzzle grid states from AN-MPG-002A simulation output."""
+
+    cfg = scenario.config
+    grid: list[list[str | None]] = [[None for _ in range(cfg.bays)] for _ in range(cfg.levels)]
+    pallet_vehicles: dict[str, str | None] = {}
+    for slot in scenario.initial_slots:
+        grid[slot.level][slot.bay] = slot.pallet_id
+        pallet_vehicles[slot.pallet_id] = slot.vehicle.vehicle_id if slot.vehicle is not None else None
+
+    req_by_id = {req.request_id: req for req in scenario.requests}
+    trace_pts = sim_res["thermalTrace"]
+
+    def _thermal_at(t_val: float) -> tuple[float, float]:
+        best_oil = float(trace_pts[0]["oilTemp_C"])
+        best_hpu = float(trace_pts[0]["hpuPower_W"])
+        for pt in trace_pts:
+            if float(pt["time_s"]) <= t_val + 1e-6:
+                best_oil = float(pt["oilTemp_C"])
+                best_hpu = float(pt["hpuPower_W"])
+            else:
+                break
+        return round(best_oil, 3), round(best_hpu, 2)
+
+    def _snapshot() -> list[list[dict[str, str | None]]]:
+        return [
+            [
+                {
+                    "pallet_id": pid,
+                    "vehicle_id": pallet_vehicles[pid] if pid is not None else None,
+                }
+                for pid in row
+            ]
+            for row in grid
+        ]
+
+    steps: list[dict[str, Any]] = [
+        {
+            "step_index": 0,
+            "time_s": 0.0,
+            "request_id": "INIT",
+            "event_type": "INITIAL_STATE",
+            "pallet_id": None,
+            "active_lift_bay": None,
+            "from_cell": None,
+            "to_cell": None,
+            "oil_temp_c": round(float(cfg.initial_oil_temp_c), 3),
+            "hpu_power_w": 0.0,
+            "latches_engaged": True,
+            "note": (
+                f"Initial parked state ({cfg.levels}L x {cfg.bays}B, "
+                f"{cfg.levels * cfg.bays - 1} vehicles, open transfer at L0 B0)."
+            ),
+            "grid": _snapshot(),
+        }
+    ]
+
+    key_event_types = {
+        "LIFT_UP",
+        "LIFT_DOWN",
+        "SHUTTLE_LEFT",
+        "SHUTTLE_RIGHT",
+        "DRIVER_EXCHANGE",
+        "FAULT_LATCHED",
+        "FAULT_INHIBIT",
+        "OIL_THERMAL_COOL_HOLD",
+    }
+    for ev in sim_res["timelineEvents"]:
+        etype = str(ev["eventType"])
+        if etype not in key_event_types:
+            continue
+        req_id = str(ev["requestId"])
+        pid = ev.get("palletId")
+        t_end = round(float(ev["end_s"]), 3)
+        oil_c, hpu_w = _thermal_at(t_end)
+        from_cell = list(ev["fromCell"]) if "fromCell" in ev and ev["fromCell"] is not None else None
+        to_cell = list(ev["toCell"]) if "toCell" in ev and ev["toCell"] is not None else None
+        active_lift_bay: int | None = None
+        latches_engaged = True
+        note = ""
+
+        if etype in ("LIFT_UP", "LIFT_DOWN", "SHUTTLE_LEFT", "SHUTTLE_RIGHT"):
+            assert from_cell is not None and to_cell is not None and pid is not None
+            sr, sc = int(from_cell[0]), int(from_cell[1])
+            dr, dc = int(to_cell[0]), int(to_cell[1])
+            if grid[sr][sc] != pid or grid[dr][dc] is not None:
+                raise ConfigError(f"puzzle step replay mismatch at {req_id} {etype} {pid}")
+            grid[dr][dc] = pid
+            grid[sr][sc] = None
+            if etype in ("LIFT_UP", "LIFT_DOWN"):
+                active_lift_bay = dc
+                latches_engaged = False
+                hpu_w = round(float(ev.get("power_W", hpu_w)), 2)
+                note = f"{req_id}: {etype} {pid} L{sr}B{sc} -> L{dr}B{dc} (Bay {dc} latch retracted during vertical travel)."
+            else:
+                note = f"{req_id}: {etype} {pid} L{sr}B{sc} -> L{dr}B{dc} (upper drop-latches locked)."
+        elif etype == "DRIVER_EXCHANGE":
+            assert pid is not None
+            req = req_by_id[req_id]
+            if req.action == "retrieve":
+                old_veh = pallet_vehicles[pid]
+                pallet_vehicles[pid] = None
+                note = f"{req_id}: Driver retrieves {old_veh or req.vehicle_id} from ground pallet {pid} at L0 B{ev['bay']}."
+            else:
+                pallet_vehicles[pid] = req.vehicle_id
+                note = f"{req_id}: Driver parks {req.vehicle_id} onto ground pallet {pid} at L0 B{ev['bay']}."
+        elif etype in ("FAULT_LATCHED", "FAULT_INHIBIT"):
+            reasons = ", ".join(str(r) for r in ev.get("reasons", []))
+            note = f"{req_id}: {etype} ({reasons}) - motion halted, drop-latches locked."
+        else:
+            note = f"{req_id}: OIL_THERMAL_COOL_HOLD - passive cooling until {cfg.oil_temp_resume_c:.1f} C."
+
+        steps.append(
+            {
+                "step_index": len(steps),
+                "time_s": t_end,
+                "request_id": req_id,
+                "event_type": etype,
+                "pallet_id": str(pid) if pid is not None else None,
+                "active_lift_bay": active_lift_bay,
+                "from_cell": [int(from_cell[0]), int(from_cell[1])] if from_cell is not None else None,
+                "to_cell": [int(to_cell[0]), int(to_cell[1])] if to_cell is not None else None,
+                "oil_temp_c": oil_c,
+                "hpu_power_w": hpu_w,
+                "latches_engaged": latches_engaged,
+                "note": note,
+                "grid": _snapshot(),
+            }
+        )
+
+    # Verify exact agreement with simulator's finalSlots invariant.
+    expected_final = {
+        (int(s["level"]), int(s["bay"])): (str(s["palletId"]), s["vehicleId"])
+        for s in sim_res["finalSlots"]
+    }
+    actual_final = {
+        (lvl, bay): (grid[lvl][bay], pallet_vehicles[grid[lvl][bay]])
+        for lvl in range(cfg.levels)
+        for bay in range(cfg.bays)
+        if grid[lvl][bay] is not None
+    }
+    if actual_final != expected_final:
+        raise ConfigError(f"replayed puzzle grid final state diverged from AN-MPG-002A finalSlots for {scenario.scenario_id}")
+    return steps
+
+
+def _build_mpg01_sim_and_detail(
+    *,
+    mpg_sim_runs: dict[str, tuple[Any, dict[str, Any]]],
+    mpg_detail: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free MPG-01 AN-MPG-002A simulation & AN-MPG-003A detail/drawing bundle."""
+
+    scenario_labels = {
+        "dining-rush": "2L x 3B Hydraulic Dining Rush (5 cars, 55 L oil, 10 kW HPU)",
+        "tower-4l2b": "4L x 2B All-Chain Vertical Tower (7 cars, 0 L oil)",
+    }
+    scenarios_out: list[dict[str, Any]] = []
+    for skey in ("dining-rush", "tower-4l2b"):
+        smodel, sres = mpg_sim_runs[skey]
+        cfg = smodel.config
+        gs = sres["gridSummary"]
+        pt = sres["powerAndThermal"]
+        tb = pt["reservoirThermalBalance"]
+        si = sres["safetyInterlockSummary"]
+        scenarios_out.append(
+            {
+                "key": skey,
+                "label": scenario_labels[skey],
+                "scenario_id": str(sres["scenarioId"]),
+                "application_id": str(sres["applicationId"]),
+                "input_sha256": str(sres["inputSha256"]),
+                "levels": int(gs["levels"]),
+                "bays": int(gs["bays"]),
+                "capacity_vehicles": int(gs["capacityVehicles"]),
+                "horizontal_slide_levels": [int(v) for v in gs["horizontalSlideLevels"]],
+                "drive_architecture": str(gs["driveArchitecture"]),
+                "oil_temp_inhibit_c": round(float(cfg.oil_temp_inhibit_c), 2),
+                "oil_temp_resume_c": round(float(cfg.oil_temp_resume_c), 2),
+                "ambient_temp_c": round(float(cfg.ambient_temp_c), 2),
+                "grid_summary": {
+                    "total_requests": int(gs["totalRequests"]),
+                    "completed_requests": int(gs["completedRequests"]),
+                    "halted_or_rejected_requests": int(gs["haltedOrRejectedRequests"]),
+                    "total_moves": int(gs["totalMoves"]),
+                    "shuttle_moves": int(gs["shuttleMoves"]),
+                    "lift_up_moves": int(gs["liftUpMoves"]),
+                    "lift_down_moves": int(gs["liftDownMoves"]),
+                    "total_simulated_duration_s": round(float(gs["totalSimulatedDuration_s"]), 3),
+                    "mean_mechanical_retrieval_s": round(float(gs["meanMechanicalRetrieval_s"]), 2),
+                    "p95_mechanical_retrieval_s": round(float(gs["p95MechanicalRetrieval_s"]), 2),
+                    "max_mechanical_retrieval_s": round(float(gs["maxMechanicalRetrieval_s"]), 2),
+                },
+                "power_and_thermal": {
+                    "hpu_nominal_rating_w": round(float(pt["hpuNominalRating_W"]), 2),
+                    "peak_active_hpu_power_w": round(float(pt["peakActiveHpuPower_W"]), 2),
+                    "peak_shuttle_power_w": round(float(pt["peakShuttlePower_W"]), 2),
+                    "uninterlocked_all_bays_peak_power_w": round(float(pt["uninterlockedAllBaysPeakPower_W"]), 2),
+                    "hpu_within_nominal_rating": bool(pt["hpuWithinNominalRating"]),
+                    "sequential_bay_interlock_verified": bool(pt["sequentialBayInterlockVerified"]),
+                    "total_electrical_energy_wh": round(float(pt["totalElectricalEnergy_Wh"]), 3),
+                    "hydraulic_oil_lift_heat_kj": round(float(pt["hydraulicOilLiftHeat_kJ"]), 3),
+                    "hydraulic_oil_lowering_heat_kj": round(float(pt["hydraulicOilLoweringHeat_kJ"]), 3),
+                    "thermal_inhibit_count": int(pt["thermalInhibitCount"]),
+                    "total_thermal_cooling_wait_s": round(float(pt["totalThermalCoolingWait_s"]), 2),
+                    "initial_oil_temp_c": round(float(tb["initialOilTemp_C"]), 3),
+                    "peak_oil_temp_c": round(float(tb["peakOilTemp_C"]), 3),
+                    "final_oil_temp_c": round(float(tb["finalOilTemp_C"]), 3),
+                    "energy_balance_closure_error_j": float(tb["energyBalanceClosureError_J"]),
+                },
+                "safety_summary": {
+                    "final_supervisor_state": str(si["finalSupervisorState"]),
+                    "mutual_exclusion_violations": int(si["mutualExclusionViolations"]),
+                    "double_occupancy_violations": int(si["doubleOccupancyViolations"]),
+                    "faults_injected_count": int(si["faultsInjectedCount"]),
+                    "all_faults_safe_latched_or_inhibited": bool(si["allFaultsSafeLatchedOrInhibited"]),
+                    "all_auto_restarts_blocked": bool(si["allAutoRestartsBlocked"]),
+                    "all_non_zero_resets_blocked": bool(si["allNonZeroResetsBlocked"]),
+                },
+                "fault_responses": [
+                    {
+                        "fault_id": str(fr["faultId"]),
+                        "fault_type": str(fr["faultType"]),
+                        "request_id": str(fr["requestId"]),
+                        "detected_at_s": round(float(fr["detectedAt_s"]), 3),
+                        "safe_state_entered": str(fr["safeStateEntered"]),
+                        "reasons": [str(r) for r in fr["reasons"]],
+                        "motion_halted": bool(fr["motionHalted"]),
+                        "auto_restart_blocked": bool(fr["autoRestartAttemptBlocked"]),
+                        "non_zero_reset_blocked": bool(fr["nonZeroResetBlocked"]),
+                        "arrest_drop_height_m": round(float(fr["arrestDropHeight_m"]), 4),
+                        "note": str(fr["note"]),
+                    }
+                    for fr in sres["faultResponses"]
+                ],
+                "puzzle_steps": _build_mpg_puzzle_steps(smodel, sres),
+                "thermal_points": [
+                    {
+                        "t": round(float(pt_row["time_s"]), 3),
+                        "oil_c": round(float(pt_row["oilTemp_C"]), 3),
+                        "hpu_w": round(float(pt_row["hpuPower_W"]), 2),
+                    }
+                    for pt_row in sres["thermalTrace"]
+                ],
+            }
+        )
+
+    fault_specs = (
+        (
+            FaultKind.HOSE_BURST.value,
+            "Hydraulic Hose Burst / Pressure Loss",
+            InterlockReason.HYDRAULIC_PRESSURE_DROP.value,
+            "FAULT_LATCHED",
+            True,
+            15.0,
+            "Port-mounted CBV locks; passive spring drop-latch engages within 15 mm free drop; hardwired safety relay latches FAULT_LATCHED.",
+        ),
+        (
+            FaultKind.LATCH_STUCK.value,
+            "Anti-Drop Latch Pawl Stuck / Failed to Confirm",
+            InterlockReason.LATCH_FAULT.value,
+            "FAULT_LATCHED",
+            True,
+            0.0,
+            "Dual NC/NO pawl limit switch disagreement opens safety relay loop; vertical and shuttle commands blocked until manual inspection/reset.",
+        ),
+        (
+            FaultKind.LIMIT_SWITCH_STUCK.value,
+            "End-of-Travel Limit Switch Stuck",
+            InterlockReason.LIMIT_SWITCH_FAULT.value,
+            "FAULT_LATCHED",
+            True,
+            0.0,
+            "Contradictory travel-end sensor feedback triggers FAULT_LATCHED via hardwired relay chain (SR-MPG-006 / SR-MPG-007).",
+        ),
+        (
+            FaultKind.LIGHT_CURTAIN_BREACH.value,
+            "Entry Optical Light Curtain Breach",
+            InterlockReason.LIGHT_CURTAIN_BREACH.value,
+            "FAULT_LATCHED",
+            True,
+            0.0,
+            "Hardwired light-curtain OSSD opens safety contactors immediately; remains FAULT_LATCHED after person exits until zero-command manual reset.",
+        ),
+        (
+            FaultKind.ESTOP_PRESS.value,
+            "Hardwired Emergency Stop (E-Stop) Pressed",
+            InterlockReason.ESTOP_TRIPPED.value,
+            "FAULT_LATCHED",
+            True,
+            0.0,
+            "Dual-channel mushroom E-Stop removes actuator coil power independent of PLC/software; passive spring pawls remain engaged.",
+        ),
+        (
+            FaultKind.VEHICLE_OVER_ENVELOPE.value,
+            "Vehicle Over-Height / Over-Weight Entry Envelope",
+            InterlockReason.VEHICLE_OVER_ENVELOPE.value,
+            "INHIBITED",
+            False,
+            0.0,
+            "Optical envelope curtain + load-cell gauge rejects oversize vehicle prior to any pallet motion; clears when vehicle backs out.",
+        ),
+        (
+            FaultKind.ILLEGAL_DROP_COMMAND.value,
+            "Illegal Lower onto Occupied Ground Bay (Mutual Exclusion)",
+            InterlockReason.MUTUAL_EXCLUSION_BLOCK.value,
+            "FAULT_LATCHED",
+            True,
+            0.0,
+            "Hardwired bay mutual-exclusion interlock rejects vertical descent above occupied ground slot and latches FAULT_LATCHED (zero crush).",
+        ),
+    )
+    fault_catalog: list[dict[str, Any]] = []
+    for ftype, label, reason_key, safe_state, req_reset, drop_mm, note in fault_specs:
+        trace = REASON_TRACE_MAP[reason_key]
+        fault_catalog.append(
+            {
+                "fault_type": ftype,
+                "label": label,
+                "reason": reason_key,
+                "safe_state": safe_state,
+                "requires_manual_reset": req_reset,
+                "arrest_drop_mm": drop_mm,
+                "requirements": list(trace["requirements"]),
+                "hazards": list(trace["hazards"]),
+                "interfaces": list(trace["interfaces"]),
+                "response_note": note,
+            }
+        )
+
+    inline_drawings_svg = render_mpg_drawings(mpg_detail, standalone=False)
+    drawing_meta = (
+        ("DWG-MPG-01", MPG_DRAWING_FILES[0], "DWG-MPG-01 LC-MPG-007 Mechanical Anti-Drop Latch Pawl Detail"),
+        ("DWG-MPG-02", MPG_DRAWING_FILES[1], "DWG-MPG-02 2:1 Hydraulic Manifold, CBV Load-Hold & Safety Circuit"),
+        ("DWG-MPG-03", MPG_DRAWING_FILES[2], "DWG-MPG-03 Column Baseplate Connection & 4L x 2B Tower Bracing"),
+    )
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title in drawing_meta:
+        svg_str = inline_drawings_svg[fname]
+        _assert_clean_text(svg_str, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_str)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_str),
+            }
+        )
+
+    return {
+        "sim_analysis_id": "AN-MPG-002A",
+        "detail_analysis_id": "AN-MPG-003A",
+        "platform": "OCE-MPG-01",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "scenarios": scenarios_out,
+        "fault_catalog": fault_catalog,
+        "detail": {
+            "mechanics_input_sha256": str(mpg_detail["mechanicsInputSha256"]),
+            "structural_connections": mpg_detail["structuralConnections"],
+            "drop_latch_detail": mpg_detail["dropLatchDetail"],
+            "hydraulic_manifold": mpg_detail["hydraulicManifold"],
+            "component_fmea": mpg_detail["componentFmea"],
+            "drawings": drawings_out,
+        },
     }
 
 
@@ -907,6 +1372,7 @@ def build_explorer_bundle(
             "results": mpg_mech["results"],
         },
         "acms01_summary": acms01_summary,
+        "mpg01_sim_and_detail": data["mpg01_sim_and_detail"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -4678,7 +5144,7 @@ def _print_and_studio_css() -> str:
       .panel-inner { border: 1px solid #888; }
       .table-wrap { max-block-size: none; overflow: visible; }
       .table-wrap th, .table-wrap td { overflow-wrap: anywhere; }
-      #content-acms tbody th.mono { white-space: normal; }
+      #content-acms tbody th.mono, #content-mpg-sim tbody th.mono, #content-mpg-sim td.mono:last-child { white-space: normal; }
       thead th { position: static; }
       a { color: inherit; text-decoration: none; }
       .acms-studio-link {
@@ -4687,6 +5153,848 @@ def _print_and_studio_css() -> str:
         border: 1px solid #000;
       }
     }
+"""
+
+
+def _mpg_sim_css() -> str:
+    return """    .mpg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: end;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.9rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .mpg-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 220px;
+    }
+    .mpg-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .mpg-select {
+      min-block-size: 38px;
+      padding: 0.35rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .mpg-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin: 0.45rem 0;
+      min-width: 0;
+    }
+    .mpg-btn {
+      appearance: none;
+      min-block-size: 36px;
+      padding: 0.38rem 0.78rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mpg-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .mpg-btn[aria-pressed="true"], .mpg-btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .mpg-btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .mpg-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+      min-width: 0;
+    }
+    .mpg-stage-grid > * {
+      min-width: 0;
+    }
+    .mpg-svg-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.65rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+    }
+    .mpg-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+    .mpg-state-pill {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-right: 0.45rem;
+    }
+    .mpg-state-armed {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .mpg-state-fault {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .mpg-state-inhibit {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .mpg-log-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-top: 0.5rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    #content-mpg-sim tbody th.mono, #content-mpg-sim td.mono:last-child {
+      white-space: nowrap;
+    }
+"""
+
+
+def _mpg_sim_and_detail_tab_js() -> str:
+    return r"""      var MPG_SIM_API = null;
+
+      function renderMpgSim() {
+        var root = document.getElementById("content-mpg-sim");
+        var data = BUNDLE.mpg01_sim_and_detail;
+        if (!root || !data || !data.scenarios || !data.scenarios.length) {
+          return;
+        }
+        var detail = data.detail;
+        var scenariosByKey = {};
+        data.scenarios.forEach(function (sc) {
+          scenariosByKey[sc.key] = sc;
+        });
+
+        root.appendChild(el("h2", { textContent: "OCE-MPG-01 Puzzle Sequencing, Safety Interlock & Detail (AN-MPG-002A / AN-MPG-003A)" }));
+        root.appendChild(el("div", { className: "banner", role: "note" }, [
+          el("strong", { textContent: "SIMULATED_UNREVIEWED | CONCEPT ONLY: " }),
+          document.createTextNode(
+            "Deterministic puzzle-grid sequencing (AN-MPG-002A) and bolted/welded connection, drop-latch timing, " +
+            "hydraulic manifold, component FMEA & engineering drawings (AN-MPG-003A). Zero physical validation, " +
+            "zero PE sign-off, zero functional-safety certification, and zero fabrication or commercial release."
+          )
+        ]));
+
+        // Scenario toolbar & step controls
+        var toolbar = el("div", { className: "mpg-toolbar" });
+        var scField = el("div", { className: "mpg-field" });
+        scField.appendChild(el("label", { for: "mpg-sim-scenario", textContent: "AN-MPG-002A Scenario" }));
+        var scSelect = el("select", { id: "mpg-sim-scenario", className: "mpg-select" });
+        data.scenarios.forEach(function (sc) {
+          scSelect.appendChild(el("option", { value: sc.key, textContent: sc.label }));
+        });
+        scField.appendChild(scSelect);
+        toolbar.appendChild(scField);
+
+        var btnRow = el("div", { className: "mpg-btn-row" });
+        var btnPrev = el("button", { type: "button", id: "mpg-sim-prev", className: "mpg-btn", textContent: "Prev Step" });
+        var btnPlay = el("button", { type: "button", id: "mpg-sim-play", className: "mpg-btn", "aria-pressed": "false", textContent: "Play" });
+        var btnNext = el("button", { type: "button", id: "mpg-sim-next", className: "mpg-btn", textContent: "Next Step" });
+        var btnReset = el("button", { type: "button", id: "mpg-sim-reset", className: "mpg-btn", textContent: "Reset Step 0" });
+        btnRow.appendChild(btnPrev);
+        btnRow.appendChild(btnPlay);
+        btnRow.appendChild(btnNext);
+        btnRow.appendChild(btnReset);
+        toolbar.appendChild(btnRow);
+        root.appendChild(toolbar);
+
+        // Step slider row
+        var stepSliderWrap = el("div", { className: "slider-group" });
+        var stepRow = el("div", { className: "slider-row" });
+        stepRow.appendChild(el("label", { for: "mpg-sim-step", textContent: "Puzzle Timeline Step" }));
+        var stepSlider = el("input", { type: "range", id: "mpg-sim-step", min: "0", max: "1", step: "1", value: "0" });
+        var stepValOut = el("span", { id: "mpg-sim-step-val", className: "mono", textContent: "Step 0 / 0" });
+        stepRow.appendChild(stepSlider);
+        stepRow.appendChild(stepValOut);
+        stepSliderWrap.appendChild(stepRow);
+        var stepLive = el("p", { id: "mpg-sim-live", className: "mono", "aria-live": "polite", textContent: "" });
+        stepSliderWrap.appendChild(stepLive);
+        root.appendChild(stepSliderWrap);
+
+        // Dynamic scenario KPI grid
+        var kpiGrid = el("div", { id: "mpg-sim-kpis", className: "kpi-grid" });
+        root.appendChild(kpiGrid);
+
+        // Side-by-side 2D Puzzle-Grid SVG & Thermal/HPU Chart SVG
+        var stageGrid = el("div", { className: "mpg-stage-grid" });
+        var puzzleWrap = el("div", { className: "mpg-svg-wrap" });
+        puzzleWrap.appendChild(el("h3", { textContent: "1. Live 2D Puzzle-Grid Elevation & Drop-Latch Pawls" }));
+        var puzzleSvg = svgEl("svg", {
+          id: "oce-mpg-puzzle-svg",
+          viewBox: "0 0 600 340",
+          width: "600",
+          height: "340",
+          role: "img",
+          "aria-label": "OCE-MPG-01 2D puzzle parking grid elevation and drop-latch pawls"
+        });
+        puzzleWrap.appendChild(puzzleSvg);
+        stageGrid.appendChild(puzzleWrap);
+
+        var thermalWrap = el("div", { className: "mpg-svg-wrap" });
+        thermalWrap.appendChild(el("h3", { textContent: "2. Oil Thermal Duty T_oil(t) & HPU Power Cap" }));
+        var thermalSvg = svgEl("svg", {
+          id: "oce-mpg-thermal-svg",
+          viewBox: "0 0 600 340",
+          width: "600",
+          height: "340",
+          role: "img",
+          "aria-label": "OCE-MPG-01 hydraulic oil thermal duty and HPU electrical power timeline"
+        });
+        thermalWrap.appendChild(thermalSvg);
+        stageGrid.appendChild(thermalWrap);
+        root.appendChild(stageGrid);
+
+        var activeScenarioKey = data.scenarios[0].key;
+        var activeStepIdx = 0;
+        var playTimer = null;
+
+        function stopPlay() {
+          if (playTimer !== null && typeof clearInterval === "function") {
+            clearInterval(playTimer);
+          }
+          playTimer = null;
+          btnPlay.setAttribute("aria-pressed", "false");
+          btnPlay.textContent = "Play";
+        }
+        MPG_SIM_API = { stopPlay: stopPlay };
+
+        function renderScenarioKpis(sc) {
+          kpiGrid.textContent = "";
+          var gs = sc.grid_summary;
+          var pt = sc.power_and_thermal;
+          var si = sc.safety_summary;
+          var dl = detail.drop_latch_detail;
+          var lowerPct = (pt.hydraulic_oil_lift_heat_kj + pt.hydraulic_oil_lowering_heat_kj) > 0
+            ? (100.0 * pt.hydraulic_oil_lowering_heat_kj / (pt.hydraulic_oil_lift_heat_kj + pt.hydraulic_oil_lowering_heat_kj))
+            : 0.0;
+          var items = [
+            ["Grid & Capacity", String(sc.levels) + "L x " + sc.bays + "B (" + sc.capacity_vehicles + " cars)", sc.drive_architecture],
+            ["Requests & Moves", String(gs.completed_requests) + "/" + gs.total_requests + " OK | " + gs.total_moves + " moves", "Mean mech " + fmt(gs.mean_mechanical_retrieval_s, 1) + " s (p95 " + fmt(gs.p95_mechanical_retrieval_s, 1) + " s)"],
+            ["Peak HPU vs Ceiling", fmt(pt.peak_active_hpu_power_w / 1000.0, 2) + " / " + fmt(pt.hpu_nominal_rating_w / 1000.0, 1) + " kW", "All-bay un-interlocked: " + fmt(pt.uninterlocked_all_bays_peak_power_w / 1000.0, 2) + " kW"],
+            ["Peak Oil / Lowering PE", fmt(pt.peak_oil_temp_c, 2) + " C (inhibit " + fmt(sc.oil_temp_inhibit_c, 0) + " C)", sc.drive_architecture === "hyd_2to1" ? ("Lowering PE: " + fmt(pt.hydraulic_oil_lowering_heat_kj, 1) + " kJ (" + fmt(lowerPct, 1) + "%)") : "0 L hydraulic fluid (all-chain)"],
+            ["Interlock Invariants", String(si.mutual_exclusion_violations) + " excl / " + si.double_occupancy_violations + " dbl-occ", "State: " + si.final_supervisor_state + " | Faults: " + si.faults_injected_count],
+            ["LC-MPG-007 Pawl Timing", fmt(dl.fullStrokeLockTime_ms, 1) + " ms < " + fmt(dl.gravityFreeDropTime_ms, 1) + " ms", "Capture " + fmt(dl.edgeCaptureEngagementTime_ms, 1) + " ms | Shear SF " + fmt(dl.pawlShearSafetyRatio, 2) + "x"]
+          ];
+          items.forEach(function (row) {
+            kpiGrid.appendChild(el("div", { className: "kpi" }, [
+              el("div", { className: "kpi-label", textContent: row[0] }),
+              el("div", { className: "kpi-value", textContent: row[1] }),
+              el("span", { className: "kpi-unit", textContent: row[2] })
+            ]));
+          });
+        }
+
+        function drawPuzzleSvg(sc, step) {
+          puzzleSvg.textContent = "";
+          puzzleSvg.appendChild(svgEl("title", {}, ["OCE-MPG-01 Puzzle Grid Step " + step.step_index + " (" + sc.scenario_id + ")"]));
+          puzzleSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 600, height: 340, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
+          puzzleSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 600, height: 32, fill: "#0f172a" }));
+          puzzleSvg.appendChild(svgEl("text", {
+            x: 12, y: 20, fill: "#f8fafc", "font-family": "monospace", "font-size": 11, "font-weight": "bold"
+          }, [sc.levels + "L x " + sc.bays + "B (" + sc.drive_architecture + ") | Step " + step.step_index + "/" + (sc.puzzle_steps.length - 1) + " | t=" + fmt(step.time_s, 1) + "s | " + step.event_type]));
+
+          var marginL = 62;
+          var marginR = 26;
+          var topY = 50;
+          var botY = 286;
+          var gridW = 600 - marginL - marginR;
+          var gridH = botY - topY;
+          var colW = gridW / sc.bays;
+          var rowH = gridH / sc.levels;
+
+          // Steel header beam and ground concrete slab
+          puzzleSvg.appendChild(svgEl("rect", { x: marginL - 6, y: topY - 10, width: gridW + 12, height: 10, fill: "#1d4ed8", stroke: "#0f172a", "stroke-width": 1 }));
+          puzzleSvg.appendChild(svgEl("rect", { x: marginL - 14, y: botY, width: gridW + 28, height: 12, fill: "#94a3b8", stroke: "#334155", "stroke-width": 1 }));
+
+          // Vertical HSS columns
+          for (var c = 0; c <= sc.bays; c++) {
+            var cx = marginL + c * colW;
+            puzzleSvg.appendChild(svgEl("rect", { x: (cx - 4).toFixed(1), y: topY, width: 8, height: gridH, fill: "#475569", stroke: "#0f172a", "stroke-width": 1 }));
+          }
+
+          // Bay labels along bottom
+          for (var b = 0; b < sc.bays; b++) {
+            var bxCenter = marginL + (b + 0.5) * colW;
+            puzzleSvg.appendChild(svgEl("text", {
+              x: bxCenter.toFixed(1), y: botY + 25, "text-anchor": "middle", fill: "#334155", "font-family": "monospace", "font-size": 10, "font-weight": "bold"
+            }, ["Bay " + b]));
+          }
+
+          // Cells (level 0 is bottom, level levels-1 is top)
+          for (var lvl = 0; lvl < sc.levels; lvl++) {
+            var yTop = botY - (lvl + 1) * rowH;
+            var yBot = botY - lvl * rowH;
+            puzzleSvg.appendChild(svgEl("text", {
+              x: marginL - 10, y: (yTop + rowH * 0.55).toFixed(1), "text-anchor": "end", fill: "#334155", "font-family": "monospace", "font-size": 10, "font-weight": "bold"
+            }, ["L" + lvl]));
+
+            for (var bay = 0; bay < sc.bays; bay++) {
+              var cell = step.grid[lvl][bay];
+              var x0 = marginL + bay * colW + 8;
+              var wCell = colW - 16;
+              var yCellTop = yTop + 6;
+              var hCell = rowH - 12;
+              var isTarget = step.to_cell && step.to_cell[0] === lvl && step.to_cell[1] === bay;
+
+              if (cell.pallet_id === null) {
+                puzzleSvg.appendChild(svgEl("rect", {
+                  x: x0.toFixed(1), y: yCellTop.toFixed(1), width: wCell.toFixed(1), height: hCell.toFixed(1),
+                  rx: 4, fill: "#fef3c7", stroke: "#b45309", "stroke-dasharray": "5,3", "stroke-width": 1.5
+                }));
+                puzzleSvg.appendChild(svgEl("text", {
+                  x: (x0 + wCell * 0.5).toFixed(1), y: (yCellTop + hCell * 0.55).toFixed(1),
+                  "text-anchor": "middle", fill: "#92400e", "font-family": "monospace", "font-size": 10, "font-weight": "bold"
+                }, ["OPEN TRANSFER"]));
+              } else {
+                // Pallet deck beam
+                var deckY = yBot - 14;
+                puzzleSvg.appendChild(svgEl("rect", {
+                  x: (x0 + 2).toFixed(1), y: deckY.toFixed(1), width: (wCell - 4).toFixed(1), height: 8,
+                  rx: 2, fill: isTarget ? "#ea580c" : "#0f766e", stroke: "#0f172a", "stroke-width": 1
+                }));
+                if (cell.vehicle_id) {
+                  var vehH = Math.max(20, Math.min(34, hCell - 20));
+                  var vehY = deckY - vehH - 3;
+                  puzzleSvg.appendChild(svgEl("rect", {
+                    x: (x0 + 10).toFixed(1), y: vehY.toFixed(1), width: (wCell - 20).toFixed(1), height: vehH.toFixed(1),
+                    rx: 5, fill: isTarget ? "#f59e0b" : "#1d4ed8", stroke: "#0f172a", "stroke-width": 1.5
+                  }));
+                  puzzleSvg.appendChild(svgEl("text", {
+                    x: (x0 + wCell * 0.5).toFixed(1), y: (vehY + vehH * 0.48).toFixed(1),
+                    "text-anchor": "middle", fill: "#ffffff", "font-family": "monospace", "font-size": 10, "font-weight": "bold"
+                  }, [cell.vehicle_id]));
+                  puzzleSvg.appendChild(svgEl("text", {
+                    x: (x0 + wCell * 0.5).toFixed(1), y: (vehY + vehH * 0.85).toFixed(1),
+                    "text-anchor": "middle", fill: "#e2e8f0", "font-family": "monospace", "font-size": 8
+                  }, [cell.pallet_id]));
+                } else {
+                  puzzleSvg.appendChild(svgEl("rect", {
+                    x: (x0 + 10).toFixed(1), y: (yCellTop + 6).toFixed(1), width: (wCell - 20).toFixed(1), height: Math.max(16, hCell - 22).toFixed(1),
+                    rx: 4, fill: "#e2e8f0", stroke: "#64748b", "stroke-dasharray": "4,3", "stroke-width": 1.2
+                  }));
+                  puzzleSvg.appendChild(svgEl("text", {
+                    x: (x0 + wCell * 0.5).toFixed(1), y: (yCellTop + hCell * 0.5).toFixed(1),
+                    "text-anchor": "middle", fill: "#334155", "font-family": "monospace", "font-size": 9, "font-weight": "bold"
+                  }, ["EMPTY (" + cell.pallet_id + ")"]));
+                }
+                // Upper-level mechanical drop-latch pawls (LC-MPG-007)
+                if (lvl >= 1) {
+                  var retracted = (!step.latches_engaged && step.active_lift_bay === bay);
+                  var pFill = retracted ? "none" : "#dc2626";
+                  var pStroke = retracted ? "#b45309" : "#7f1d1d";
+                  var pDash = retracted ? "3,2" : "";
+                  var leftAttrs = { x: (x0 - 3).toFixed(1), y: (deckY + 6).toFixed(1), width: 12, height: 6, fill: pFill, stroke: pStroke, "stroke-width": 1.2 };
+                  var rightAttrs = { x: (x0 + wCell - 9).toFixed(1), y: (deckY + 6).toFixed(1), width: 12, height: 6, fill: pFill, stroke: pStroke, "stroke-width": 1.2 };
+                  if (pDash) {
+                    leftAttrs["stroke-dasharray"] = pDash;
+                    rightAttrs["stroke-dasharray"] = pDash;
+                  }
+                  puzzleSvg.appendChild(svgEl("rect", leftAttrs));
+                  puzzleSvg.appendChild(svgEl("rect", rightAttrs));
+                }
+              }
+            }
+          }
+
+          // Active move arrow overlay from_cell -> to_cell
+          if (step.from_cell && step.to_cell) {
+            var fx = marginL + (step.from_cell[1] + 0.5) * colW;
+            var fy = botY - (step.from_cell[0] + 0.5) * rowH;
+            var tx = marginL + (step.to_cell[1] + 0.5) * colW;
+            var ty = botY - (step.to_cell[0] + 0.5) * rowH;
+            puzzleSvg.appendChild(svgEl("line", {
+              x1: fx.toFixed(1), y1: fy.toFixed(1), x2: tx.toFixed(1), y2: ty.toFixed(1),
+              stroke: "#ea580c", "stroke-width": 3, "stroke-dasharray": "6,3"
+            }));
+            puzzleSvg.appendChild(svgEl("circle", { cx: tx.toFixed(1), cy: ty.toFixed(1), r: 5, fill: "#ea580c", stroke: "#ffffff", "stroke-width": 1.5 }));
+          }
+
+          // Bottom legend strip
+          puzzleSvg.appendChild(svgEl("rect", { x: 10, y: 316, width: 12, height: 8, fill: "#dc2626" }));
+          puzzleSvg.appendChild(svgEl("text", { x: 26, y: 324, fill: "#334155", "font-family": "monospace", "font-size": 9 }, ["Locked Pawl (0 W)"]));
+          puzzleSvg.appendChild(svgEl("rect", { x: 146, y: 316, width: 12, height: 8, fill: "none", stroke: "#b45309", "stroke-dasharray": "3,2" }));
+          puzzleSvg.appendChild(svgEl("text", { x: 162, y: 324, fill: "#334155", "font-family": "monospace", "font-size": 9 }, ["Retracted (Lift)"]));
+          puzzleSvg.appendChild(svgEl("rect", { x: 278, y: 316, width: 12, height: 8, fill: "#f59e0b" }));
+          puzzleSvg.appendChild(svgEl("text", { x: 294, y: 324, fill: "#334155", "font-family": "monospace", "font-size": 9 }, ["Active Pallet"]));
+          puzzleSvg.appendChild(svgEl("rect", { x: 394, y: 316, width: 12, height: 8, fill: "#fef3c7", stroke: "#b45309", "stroke-dasharray": "3,2" }));
+          puzzleSvg.appendChild(svgEl("text", { x: 410, y: 324, fill: "#334155", "font-family": "monospace", "font-size": 9 }, ["Open Transfer Cell"]));
+        }
+
+        function drawThermalSvg(sc, step) {
+          thermalSvg.textContent = "";
+          var pts = sc.thermal_points;
+          var pt = sc.power_and_thermal;
+          var tMax = Math.max(60.0, sc.grid_summary.total_simulated_duration_s);
+          var mL = 56, mR = 20;
+          var plotW = 600 - mL - mR;
+          var tx = function (tVal) { return mL + (Math.max(0, Math.min(tMax, tVal)) / tMax) * plotW; };
+
+          thermalSvg.appendChild(svgEl("title", {}, ["OCE-MPG-01 Oil Thermal Duty and HPU Power (" + sc.scenario_id + ")"]));
+          thermalSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 600, height: 340, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1 }));
+          thermalSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 600, height: 32, fill: "#0f172a" }));
+          thermalSvg.appendChild(svgEl("text", {
+            x: 12, y: 20, fill: "#f8fafc", "font-family": "monospace", "font-size": 11, "font-weight": "bold"
+          }, ["T_oil(t) & HPU Power | Now: " + fmt(step.oil_temp_c, 2) + " C, " + fmt(step.hpu_power_w / 1000.0, 2) + " kW @ t=" + fmt(step.time_s, 1) + "s"]));
+
+          // Top panel: Oil Temperature (y = 50..182, temp 28..70 C)
+          var tTop = 50, tBot = 182;
+          var tempMin = 28.0, tempMax = 70.0;
+          var ty = function (cVal) { return tBot - ((Math.max(tempMin, Math.min(tempMax, cVal)) - tempMin) / (tempMax - tempMin)) * (tBot - tTop); };
+          thermalSvg.appendChild(svgEl("rect", { x: mL, y: tTop, width: plotW, height: tBot - tTop, fill: "#ffffff", stroke: "#cbd5e1" }));
+          [32, 45, 55, 65].forEach(function (tickC) {
+            var yPos = ty(tickC);
+            thermalSvg.appendChild(svgEl("line", { x1: mL, y1: yPos.toFixed(1), x2: mL + plotW, y2: yPos.toFixed(1), stroke: tickC === 65 ? "#dc2626" : "#e2e8f0", "stroke-dasharray": tickC === 65 ? "5,3" : "", "stroke-width": tickC === 65 ? 1.5 : 1 }));
+            thermalSvg.appendChild(svgEl("text", { x: mL - 6, y: (yPos + 3).toFixed(1), "text-anchor": "end", fill: tickC === 65 ? "#dc2626" : "#475569", "font-family": "monospace", "font-size": 9 }, [tickC + " C"]));
+          });
+          thermalSvg.appendChild(svgEl("text", { x: mL + 6, y: (ty(65) - 4).toFixed(1), fill: "#dc2626", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, ["65 C OIL INHIBIT THRESHOLD (SR-MPG-010)"]));
+          if (sc.drive_architecture === "chain_hoist") {
+            thermalSvg.appendChild(svgEl("text", { x: mL + plotW * 0.5, y: 118, "text-anchor": "middle", fill: "#0f5da8", "font-family": "monospace", "font-size": 11, "font-weight": "bold" }, ["0 L HYDRAULIC FLUID (ALL-CHAIN TOWER - AMBIENT 32.0 C)"]));
+          }
+          var polyPts = pts.map(function (p) { return tx(p.t).toFixed(1) + "," + ty(p.oil_c).toFixed(1); }).join(" ");
+          thermalSvg.appendChild(svgEl("polyline", { points: polyPts, fill: "none", stroke: "#d97706", "stroke-width": 2.2 }));
+
+          // Bottom panel: Electrical HPU/Lift Power (y = 208..304, 0..12 kW)
+          var pTop = 208, pBot = 304, pMaxKw = 12.0;
+          var py = function (kw) { return pBot - (Math.max(0, Math.min(pMaxKw, kw)) / pMaxKw) * (pBot - pTop); };
+          thermalSvg.appendChild(svgEl("rect", { x: mL, y: pTop, width: plotW, height: pBot - pTop, fill: "#ffffff", stroke: "#cbd5e1" }));
+          [0, 5, 10].forEach(function (tickKw) {
+            var yPos = py(tickKw);
+            thermalSvg.appendChild(svgEl("line", { x1: mL, y1: yPos.toFixed(1), x2: mL + plotW, y2: yPos.toFixed(1), stroke: tickKw === 10 ? "#15803d" : "#e2e8f0", "stroke-dasharray": tickKw === 10 ? "5,3" : "", "stroke-width": tickKw === 10 ? 1.5 : 1 }));
+            thermalSvg.appendChild(svgEl("text", { x: mL - 6, y: (yPos + 3).toFixed(1), "text-anchor": "end", fill: tickKw === 10 ? "#15803d" : "#475569", "font-family": "monospace", "font-size": 9 }, [tickKw + " kW"]));
+          });
+          thermalSvg.appendChild(svgEl("text", { x: mL + 6, y: (py(10) + 11).toFixed(1), fill: "#15803d", "font-family": "monospace", "font-size": 9, "font-weight": "bold" }, ["10.0 kW HPU CEILING (1-BAY SEQUENTIAL INTERLOCK)"]));
+          if (pt.uninterlocked_all_bays_peak_power_w > pt.hpu_nominal_rating_w) {
+            var yUn = py(pt.uninterlocked_all_bays_peak_power_w / 1000.0);
+            thermalSvg.appendChild(svgEl("line", { x1: mL, y1: yUn.toFixed(1), x2: mL + plotW, y2: yUn.toFixed(1), stroke: "#dc2626", "stroke-dasharray": "3,3", "stroke-width": 1.2 }));
+            thermalSvg.appendChild(svgEl("text", { x: mL + plotW - 6, y: (yUn - 3).toFixed(1), "text-anchor": "end", fill: "#dc2626", "font-family": "monospace", "font-size": 8, "font-weight": "bold" }, [fmt(pt.uninterlocked_all_bays_peak_power_w / 1000.0, 2) + " kW 3-BAY UN-INTERLOCKED"]));
+          }
+          for (var i = 0; i < pts.length; i++) {
+            var kw = pts[i].hpu_w / 1000.0;
+            if (kw > 0.2) {
+              var xBar = tx(pts[i].t);
+              var yBar = py(kw);
+              thermalSvg.appendChild(svgEl("rect", {
+                x: (xBar - 2).toFixed(1), y: yBar.toFixed(1), width: 4, height: Math.max(1, pBot - yBar).toFixed(1),
+                fill: "#0f5da8"
+              }));
+            }
+          }
+
+          // Time axis ticks
+          for (var k = 0; k <= 4; k++) {
+            var tv = (tMax * k) / 4.0;
+            var xv = tx(tv);
+            thermalSvg.appendChild(svgEl("text", { x: xv.toFixed(1), y: 319, "text-anchor": "middle", fill: "#475569", "font-family": "monospace", "font-size": 9 }, [Math.round(tv) + "s"]));
+          }
+
+          // Synced step playhead line across both subplots
+          var curX = tx(step.time_s);
+          thermalSvg.appendChild(svgEl("line", { x1: curX.toFixed(1), y1: tTop, x2: curX.toFixed(1), y2: pBot, stroke: "#6941c6", "stroke-width": 2, "stroke-dasharray": "4,2" }));
+          thermalSvg.appendChild(svgEl("circle", { cx: curX.toFixed(1), cy: ty(step.oil_temp_c).toFixed(1), r: 4.5, fill: "#6941c6", stroke: "#ffffff", "stroke-width": 1.5 }));
+          thermalSvg.appendChild(svgEl("text", { x: 12, y: 334, fill: "#475569", "font-family": "monospace", "font-size": 9 }, [
+            "Closure err: " + pt.energy_balance_closure_error_j.toExponential(1) + " J | Lift heat: " + fmt(pt.hydraulic_oil_lift_heat_kj, 1) + " kJ | Lowering PE heat: " + fmt(pt.hydraulic_oil_lowering_heat_kj, 1) + " kJ"
+          ]));
+        }
+
+        function syncStepView() {
+          var sc = scenariosByKey[activeScenarioKey] || data.scenarios[0];
+          var maxStep = sc.puzzle_steps.length - 1;
+          if (activeStepIdx < 0) { activeStepIdx = 0; }
+          if (activeStepIdx > maxStep) { activeStepIdx = maxStep; }
+          stepSlider.setAttribute("max", String(maxStep));
+          stepSlider.value = String(activeStepIdx);
+          stepValOut.textContent = "Step " + activeStepIdx + " / " + maxStep;
+          var step = sc.puzzle_steps[activeStepIdx];
+          stepLive.textContent = "[t=" + fmt(step.time_s, 1) + "s | " + step.event_type + "] " + step.note +
+            " (T_oil=" + fmt(step.oil_temp_c, 2) + " C, HPU=" + fmt(step.hpu_power_w, 0) + " W, Pawls=" + (step.latches_engaged ? "ENGAGED" : "RETRACTED_BAY_" + step.active_lift_bay) + ")";
+          drawPuzzleSvg(sc, step);
+          drawThermalSvg(sc, step);
+        }
+
+        function loadScenario(skey) {
+          stopPlay();
+          activeScenarioKey = scenariosByKey[skey] ? skey : data.scenarios[0].key;
+          scSelect.value = activeScenarioKey;
+          activeStepIdx = 0;
+          renderScenarioKpis(scenariosByKey[activeScenarioKey]);
+          syncStepView();
+        }
+
+        scSelect.addEventListener("change", function () {
+          loadScenario(scSelect.value);
+        });
+        stepSlider.addEventListener("input", function () {
+          stopPlay();
+          activeStepIdx = parseInt(stepSlider.value, 10) || 0;
+          syncStepView();
+        });
+        btnPrev.addEventListener("click", function () {
+          stopPlay();
+          activeStepIdx = Math.max(0, activeStepIdx - 1);
+          syncStepView();
+        });
+        btnNext.addEventListener("click", function () {
+          stopPlay();
+          var sc = scenariosByKey[activeScenarioKey];
+          activeStepIdx = Math.min(sc.puzzle_steps.length - 1, activeStepIdx + 1);
+          syncStepView();
+        });
+        btnReset.addEventListener("click", function () {
+          stopPlay();
+          activeStepIdx = 0;
+          syncStepView();
+        });
+        btnPlay.addEventListener("click", function () {
+          if (playTimer !== null) {
+            stopPlay();
+            return;
+          }
+          var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var sc = scenariosByKey[activeScenarioKey];
+          if (activeStepIdx >= sc.puzzle_steps.length - 1) {
+            activeStepIdx = 0;
+            syncStepView();
+          }
+          if (typeof setInterval !== "function") {
+            activeStepIdx = Math.min(sc.puzzle_steps.length - 1, activeStepIdx + 1);
+            syncStepView();
+            return;
+          }
+          btnPlay.setAttribute("aria-pressed", "true");
+          btnPlay.textContent = "Pause";
+          playTimer = setInterval(function () {
+            var curSc = scenariosByKey[activeScenarioKey];
+            if (activeStepIdx >= curSc.puzzle_steps.length - 1) {
+              stopPlay();
+              return;
+            }
+            activeStepIdx += 1;
+            syncStepView();
+          }, reducedMotion ? 1600 : 750);
+        });
+
+        // Section 3: 7-Fault Hardwired Safety-Interlock Sandbox (CLIENT_PREVIEW_UNREVIEWED)
+        root.appendChild(el("h3", { textContent: "3. 7-Fault Hardwired Safety-Interlock Sandbox (CLIENT_PREVIEW_UNREVIEWED)" }));
+        root.appendChild(el("div", { className: "preview-callout", role: "note" }, [
+          el("strong", { textContent: "CLIENT_PREVIEW_UNREVIEWED INTERLOCK SANDBOX: " }),
+          document.createTextNode(
+            "Mirrors the AN-MPG-002A MpgSafetySupervisor state machine across all 7 fault classes (SR-MPG-001..012, IF-MPG-SAF-002). " +
+            "Proves zero auto-restart on physical fault clearance and rejection of non-zero-command manual reset attempts."
+          )
+        ]));
+
+        var faultsByType = {};
+        data.fault_catalog.forEach(function (f) {
+          faultsByType[f.fault_type] = f;
+        });
+
+        var faultBox = el("div", { className: "card" });
+        var faultBar = el("div", { className: "mpg-toolbar" });
+        var fField = el("div", { className: "mpg-field" });
+        fField.appendChild(el("label", { for: "mpg-fault-select", textContent: "Fault Mode to Inject (7 Modes)" }));
+        var fSelect = el("select", { id: "mpg-fault-select", className: "mpg-select" });
+        data.fault_catalog.forEach(function (f) {
+          fSelect.appendChild(el("option", { value: f.fault_type, textContent: f.label + " (" + f.safe_state + ")" }));
+        });
+        fField.appendChild(fSelect);
+        faultBar.appendChild(fField);
+
+        var fBtns = el("div", { className: "mpg-btn-row" });
+        var btnInject = el("button", { type: "button", id: "mpg-fault-inject", className: "mpg-btn mpg-btn-danger", textContent: "Inject Fault" });
+        var btnClear = el("button", { type: "button", id: "mpg-fault-clear", className: "mpg-btn", textContent: "Clear Physical Condition" });
+        var btnBadReset = el("button", { type: "button", id: "mpg-fault-bad-reset", className: "mpg-btn", textContent: "Attempt Reset w/ Active Cmd" });
+        var btnResetArm = el("button", { type: "button", id: "mpg-fault-reset", className: "mpg-btn mpg-btn-primary", textContent: "Zero-Cmd Manual Reset & Re-Arm" });
+        fBtns.appendChild(btnInject);
+        fBtns.appendChild(btnClear);
+        fBtns.appendChild(btnBadReset);
+        fBtns.appendChild(btnResetArm);
+        faultBar.appendChild(fBtns);
+        faultBox.appendChild(faultBar);
+
+        var faultStateOut = el("p", { id: "mpg-fault-state-out", "aria-live": "polite" });
+        var faultTraceOut = el("p", { id: "mpg-fault-trace-out", className: "mono" });
+        var faultLogBox = el("div", { id: "mpg-fault-log", className: "mpg-log-box" });
+        faultBox.appendChild(faultStateOut);
+        faultBox.appendChild(faultTraceOut);
+        faultBox.appendChild(faultLogBox);
+        root.appendChild(faultBox);
+
+        var supState = "ARMED";
+        var supCauseActive = false;
+        var supActiveFault = null;
+        var supLog = ["[INIT] Supervisor state: ARMED (hardwired safety loop closed, all upper drop-latches verified)."];
+
+        function renderFaultSandbox() {
+          faultStateOut.textContent = "";
+          var pillClass = supState === "ARMED"
+            ? "mpg-state-pill mpg-state-armed"
+            : (supState === "INHIBITED" ? "mpg-state-pill mpg-state-inhibit" : "mpg-state-pill mpg-state-fault");
+          faultStateOut.appendChild(el("span", { className: pillClass, textContent: supState }));
+          var detailTxt = "Physical cause active: " + (supCauseActive ? "YES" : "NO") +
+            " | Motion permitted: " + (supState === "ARMED" ? "YES" : "NO (HALTED)") +
+            " | Drop-latches: ENGAGED (0 W fail-safe)";
+          faultStateOut.appendChild(document.createTextNode(detailTxt));
+
+          if (supActiveFault) {
+            faultTraceOut.textContent =
+              "Active Fault: " + supActiveFault.fault_type + " (" + supActiveFault.reason + ") | " +
+              "Requirements: " + supActiveFault.requirements.join(", ") + " | " +
+              "Hazards: " + supActiveFault.hazards.join(", ") + " | " +
+              "Interfaces: " + supActiveFault.interfaces.join(", ") +
+              (supActiveFault.arrest_drop_mm > 0 ? (" | Max Arrest Drop: " + fmt(supActiveFault.arrest_drop_mm, 1) + " mm") : "");
+          } else {
+            var previewFault = faultsByType[fSelect.value] || data.fault_catalog[0];
+            faultTraceOut.textContent =
+              "Selected Preview: " + previewFault.fault_type + " -> " + previewFault.safe_state + " (" + previewFault.reason + ") | " +
+              "Requirements: " + previewFault.requirements.join(", ") + " | Hazards: " + previewFault.hazards.join(", ");
+          }
+
+          faultLogBox.textContent = "";
+          supLog.slice(-6).forEach(function (entry) {
+            faultLogBox.appendChild(el("div", { textContent: entry }));
+          });
+        }
+
+        fSelect.addEventListener("change", renderFaultSandbox);
+        btnInject.addEventListener("click", function () {
+          var f = faultsByType[fSelect.value] || data.fault_catalog[0];
+          supActiveFault = f;
+          supCauseActive = true;
+          supState = f.safe_state;
+          supLog.push("[INJECT] " + f.fault_type + " -> " + supState + " (" + f.reason + "): " + f.response_note);
+          renderFaultSandbox();
+        });
+        btnClear.addEventListener("click", function () {
+          if (!supActiveFault) {
+            supLog.push("[CLEAR] No active fault to clear; supervisor remains " + supState + ".");
+          } else {
+            supCauseActive = false;
+            if (supActiveFault.requires_manual_reset) {
+              supLog.push("[CLEAR] Physical condition cleared, AUTO-RESTART BLOCKED: supervisor remains FAULT_LATCHED pending zero-command manual reset (SR-MPG-007).");
+            } else {
+              supState = "ARMED";
+              supLog.push("[CLEAR] Over-envelope vehicle exited entry bay (non-latching INHIBITED cleared) -> ARMED.");
+              supActiveFault = null;
+            }
+          }
+          renderFaultSandbox();
+        });
+        btnBadReset.addEventListener("click", function () {
+          if (supState === "FAULT_LATCHED") {
+            supLog.push("[RESET REJECTED] RESET_REQUIRES_ZERO: operator motion command active; manual reset denied, supervisor remains FAULT_LATCHED.");
+          } else {
+            supLog.push("[RESET CHECK] Supervisor is " + supState + " (not FAULT_LATCHED); active motion command reset test applies in FAULT_LATCHED.");
+          }
+          renderFaultSandbox();
+        });
+        btnResetArm.addEventListener("click", function () {
+          if (supState === "ARMED") {
+            supLog.push("[RESET] Supervisor already ARMED.");
+          } else if (supCauseActive) {
+            supLog.push("[RESET REJECTED] RESET_CAUSE_ACTIVE: physical fault condition is still asserted; clear physical condition before manual reset.");
+          } else {
+            supState = "ARMED";
+            supActiveFault = null;
+            supLog.push("[RESET -> RE-ARM] Physical cause clear + zero command verified -> SAFE_STOP -> ARMED (RESET_COMPLETE).");
+          }
+          renderFaultSandbox();
+        });
+        renderFaultSandbox();
+
+        // Section 4: AN-MPG-003A Engineering Drawings & Component FMEA
+        root.appendChild(el("h3", { textContent: "4. AN-MPG-003A Mechanical/Hydraulic Engineering Drawings & Component FMEA" }));
+        var dwgWrap = el("div", { className: "mpg-svg-wrap" });
+        var dwgBtnRow = el("div", { className: "mpg-btn-row" });
+        var dwgBtns = [];
+        detail.drawings.forEach(function (dwg, idx) {
+          var b = el("button", {
+            type: "button",
+            id: "mpg-dwg-btn-" + idx,
+            className: "mpg-btn",
+            "aria-pressed": idx === 0 ? "true" : "false",
+            textContent: dwg.drawing_id + ": " + dwg.filename.replace(/^DWG-MPG-\d+-|\.svg$/g, "").replace(/-/g, " ")
+          });
+          dwgBtns.push(b);
+          dwgBtnRow.appendChild(b);
+        });
+        dwgWrap.appendChild(dwgBtnRow);
+        var dwgSvg = svgEl("svg", {
+          id: "oce-mpg-detail-dwg-svg",
+          viewBox: "0 0 700 428",
+          width: "700",
+          height: "428",
+          role: "img",
+          "aria-label": detail.drawings[0].title,
+          "font-family": "monospace",
+          "font-size": "11"
+        });
+        dwgWrap.appendChild(dwgSvg);
+        var dwgCaption = el("p", { id: "mpg-dwg-caption", className: "mono", textContent: "" });
+        dwgWrap.appendChild(dwgCaption);
+        root.appendChild(dwgWrap);
+
+        function showDrawing(idx) {
+          var dwg = detail.drawings[idx] || detail.drawings[0];
+          dwgBtns.forEach(function (b, bIdx) {
+            b.setAttribute("aria-pressed", bIdx === idx ? "true" : "false");
+          });
+          dwgSvg.setAttribute("viewBox", "0 0 " + dwg.width + " " + dwg.height);
+          dwgSvg.setAttribute("width", String(dwg.width));
+          dwgSvg.setAttribute("height", String(dwg.height));
+          dwgSvg.setAttribute("aria-label", dwg.title);
+          dwgSvg.textContent = "";
+          dwg.elements.forEach(function (elem) {
+            var a = {};
+            (elem.attrs || []).forEach(function (kv) {
+              a[kv.name] = kv.value;
+            });
+            dwgSvg.appendChild(svgEl(elem.tag, a, elem.text ? [elem.text] : []));
+          });
+          dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by oce mpg-detail; CONCEPT ONLY - NOT FOR FABRICATION)";
+        }
+        dwgBtns.forEach(function (b, idx) {
+          b.addEventListener("click", function () {
+            showDrawing(idx);
+          });
+        });
+        showDrawing(0);
+
+        // Connection & Pawl Timing summary table
+        var scConn = detail.structural_connections;
+        var dl = detail.drop_latch_detail;
+        var hm = detail.hydraulic_manifold;
+        root.appendChild(makeTable(
+          "AN-MPG-003A Bolted/Welded Connection & LC-MPG-007 Drop-Latch Pawl Timing Screen (UNREVIEWED SI)",
+          ["Subsystem / Check", "Specification", "2L x 3B Governing", "4L x 2B Tower / Arrest", "Screen Margin"],
+          [
+            [
+              "Column Base Fillet Weld",
+              scConn.columnBaseFilletWeld.electrodeClass + " " + fmt(scConn.columnBaseFilletWeld.weldLeg_mm, 1) + " mm all-around",
+              fmt(scConn.columnBaseFilletWeld.twoLevelWeldStress_MPa, 2) + " MPa",
+              fmt(scConn.columnBaseFilletWeld.fourLevelTowerWeldStress_MPa, 2) + " MPa",
+              { mono: true, text: fmt(scConn.columnBaseFilletWeld.twoLevelWeldSafetyRatio, 1) + "x / " + fmt(scConn.columnBaseFilletWeld.fourLevelTowerWeldSafetyRatio, 1) + "x" }
+            ],
+            [
+              "Baseplate Cantilever Bending",
+              fmt(scConn.baseplateBending.plateWidth_mm, 0) + "x" + fmt(scConn.baseplateBending.plateWidth_mm, 0) + "x" + fmt(scConn.baseplateBending.plateThickness_mm, 0) + " mm A36",
+              fmt(scConn.baseplateBending.twoLevelBendingStress_MPa, 2) + " MPa",
+              fmt(scConn.baseplateBending.fourLevelBendingStress_MPa, 2) + " MPa",
+              { mono: true, text: fmt(scConn.baseplateBending.twoLevelBendingSafetyRatio, 1) + "x / " + fmt(scConn.baseplateBending.fourLevelBendingSafetyRatio, 1) + "x" }
+            ],
+            [
+              "Anchor Bolt Interaction",
+              scConn.anchorBoltInteraction.boltSpec,
+              "Quad = " + fmt(scConn.anchorBoltInteraction.twoLevelQuadraticInteraction, 4),
+              "Quad = " + fmt(scConn.anchorBoltInteraction.fourLevelQuadraticInteraction, 4),
+              { mono: true, text: scConn.anchorBoltInteraction.withinUnitInteractionScreen ? "<= 1.0 PASS (SCREEN)" : "EXCEEDED" }
+            ],
+            [
+              "Header End-Plate Bolts",
+              scConn.headerEndPlateBolts.boltSpec,
+              fmt(scConn.headerEndPlateBolts.governingEndReaction_N / 1000.0, 2) + " kN reaction",
+              fmt(scConn.headerEndPlateBolts.totalNominalShearCapacity_N / 1000.0, 1) + " kN cap",
+              { mono: true, text: fmt(scConn.headerEndPlateBolts.shearSafetyRatio, 1) + "x shear SF" }
+            ],
+            [
+              "LC-MPG-007 Pawl Shear & Pin",
+              dl.pawlMaterial + " (" + dl.pawlShearSection_mm + " mm), D" + fmt(dl.pivotPinDiameter_mm, 0) + " pin",
+              fmt(dl.perPawlEccentricArrestLoad_N / 1000.0, 2) + " kN/pawl",
+              "Clevis Brg SF " + fmt(dl.clevisBearingSafetyRatio, 2) + "x",
+              { mono: true, text: "Pawl " + fmt(dl.pawlShearSafetyRatio, 2) + "x / Pin " + fmt(dl.pivotPinShearSafetyRatio, 2) + "x" }
+            ],
+            [
+              "Passive Spring Engagement Timing",
+              fmt(dl.returnSpringStiffness_N_m, 0) + " N/m, " + fmt(dl.returnSpringPreload_N, 0) + " N preload (0 W fail-safe)",
+              "Capture " + fmt(dl.edgeCaptureEngagementTime_ms, 1) + " ms / Lock " + fmt(dl.fullStrokeLockTime_ms, 1) + " ms",
+              "15 mm Drop " + fmt(dl.gravityFreeDropTime_ms, 1) + " ms",
+              { mono: true, text: dl.springLocksBeforeGravityDrop ? "LOCKS BEFORE DROP" : "TOO SLOW" }
+            ]
+          ]
+        ));
+
+        // Hydraulic Manifold & Containment table
+        root.appendChild(makeTable(
+          "IF-MPG-HYD-001 Hydraulic Manifold, Counterbalance Valve & Secondary Containment Screen",
+          ["Parameter", "Value", "Design / Safety Link"],
+          [
+            ["Operating Pressure (Sym / Ecc)", { mono: true, text: fmt(hm.operatingPressureSymmetric_MPa, 2) + " / " + fmt(hm.operatingPressureEccentric_MPa, 2) + " MPa" }, "100/55 mm 2:1 reeved twin cylinders (1 bay active)"],
+            ["Primary Relief / Hose Working & Burst", { mono: true, text: fmt(hm.primaryReliefSetting_MPa, 2) + " / " + fmt(hm.hoseMinWorkingPressureRating_MPa, 0) + " / " + fmt(hm.hoseMinBurstPressureRating_MPa, 0) + " MPa" }, "SR-MPG-001 (>= 4x burst margin)"],
+            ["Port-Mounted Counterbalance Valve (CBV)", { mono: true, text: fmt(hm.counterbalanceCrackingSetting_MPa, 2) + " MPa (" + fmt(hm.counterbalancePilotRatio, 0) + ":1 pilot)" }, "Hose-burst descent <= " + fmt(hm.hoseBurstBoundedDescentVelocity_mps, 3) + " m/s"],
+            ["50/50 Rotary Gear Flow Divider", { mono: true, text: hm.flowDividerType + " (+/-" + fmt(hm.flowDividerSyncError_pct, 1) + "%)" }, "Max pallet skew <= " + fmt(hm.maxPalletElevationSkew_mm, 1) + " mm; bottom re-sync"],
+            ["Reservoir, Drip Pan, Filter & Inhibit", { mono: true, text: fmt(hm.reservoirVolume_L, 0) + " L tank / >= " + fmt(hm.secondaryDripPanMinimumVolume_L, 1) + " L pan (110%)" }, hm.returnFilterRating + " | " + fmt(hm.oilTempInhibitThreshold_C, 0) + " C inhibit (SR-MPG-010)"]
+          ]
+        ));
+
+        // 10-Item Component FMEA table
+        root.appendChild(makeTable(
+          "AN-MPG-003A Component FMEA (10 Items; All OPEN_UNASSESSED Pending Qualified Review)",
+          ["FMEA ID", "Component", "Failure Mode", "Hardwired Barrier & Safe State", "Trace IDs", "Status"],
+          detail.component_fmea.map(function (item) {
+            return [
+              { mono: true, text: item.fmeaId },
+              item.component,
+              item.failureMode,
+              item.hardwiredProtectiveBarrier + " -> " + item.safeState,
+              { mono: true, text: item.linkedHazards.concat(item.linkedRequirements).join(", ") },
+              { mono: true, text: item.reviewStatus }
+            ];
+          })
+        ));
+
+        loadScenario(activeScenarioKey);
+      }
 """
 
 
@@ -4822,8 +6130,10 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
     inv = bundle["repository_invariants"]
     pkg_ver = bundle["package_version"]
     showroom_css = _showroom_css()
+    mpg_sim_css = _mpg_sim_css()
     print_and_studio_css = _print_and_studio_css()
     showroom_js = _showroom_and_catalog_js()
+    mpg_sim_js = _mpg_sim_and_detail_tab_js()
     acms_js = _acms_tab_js()
 
     script_placeholder = "__OCE_CSP_POLICY__"
@@ -5204,6 +6514,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       * {{ scroll-behavior: auto !important; transition: none !important; }}
     }}
 {showroom_css}
+{mpg_sim_css}
 {print_and_studio_css}
   </style>
   <noscript><style>.tablist{{display:none!important;}}</style></noscript>
@@ -5249,6 +6560,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
         <button type="button" role="tab" id="tab-campaign" aria-controls="panel-campaign" aria-selected="false" tabindex="-1">13-Week Campaign BOM</button>
         <button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Interactive Preview</button>
+        <button type="button" role="tab" id="tab-mpg-sim" aria-controls="panel-mpg-sim" aria-selected="false" tabindex="-1">MPG-01 Puzzle &amp; Detail</button>
         <button type="button" role="tab" id="tab-acms" aria-controls="panel-acms" aria-selected="false" tabindex="-1">ACMS-01 System, Supply &amp; Fleet</button>
       </div>
     </div>
@@ -5300,6 +6612,9 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       </div>
       <div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
         <div class="panel-inner" id="content-preview"></div>
+      </div>
+      <div id="panel-mpg-sim" role="tabpanel" aria-labelledby="tab-mpg-sim" hidden>
+        <div class="panel-inner" id="content-mpg-sim"></div>
       </div>
       <div id="panel-acms" role="tabpanel" aria-labelledby="tab-acms" hidden>
         <div class="panel-inner" id="content-acms"></div>
@@ -5439,6 +6754,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
           "tab-bunker": document.getElementById("panel-bunker"),
           "tab-campaign": document.getElementById("panel-campaign"),
           "tab-preview": document.getElementById("panel-preview"),
+          "tab-mpg-sim": document.getElementById("panel-mpg-sim"),
           "tab-acms": document.getElementById("panel-acms")
         }};
 
@@ -5463,6 +6779,9 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             }} else if (SHOWROOM_API.stopAnimation) {{
               SHOWROOM_API.stopAnimation();
             }}
+          }}
+          if (MPG_SIM_API && selectedTab.id !== "tab-mpg-sim") {{
+            MPG_SIM_API.stopPlay();
           }}
           if (selectedTab.scrollIntoView) {{
             selectedTab.scrollIntoView({{ block: "nearest", inline: "nearest" }});
@@ -6097,6 +7416,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       }}
 
 {showroom_js}
+{mpg_sim_js}
 {acms_js}
       setupTabs();
       renderOverview();
@@ -6108,6 +7428,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       renderBunker();
       renderCampaign();
       renderPreview();
+      renderMpgSim();
       renderAcms();
     }})();"""
 

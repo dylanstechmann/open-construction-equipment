@@ -166,6 +166,12 @@ from .mpg_sim import (
     mpg_sim_svg,
     run_mpg_simulation,
 )
+from .mpg_detail import (
+    MPG_DRAWING_FILES,
+    calculate_mpg_detail,
+    mpg_detail_result_json,
+    render_mpg_drawings,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -806,9 +812,13 @@ def _validate_new_schema_envelopes(
     exp_required = set(exp_schema.get("required", ()))
     if not set(exp_doc).issubset(exp_props) or not exp_required.issubset(exp_doc):
         raise ConfigError("explorer-bundle.schema.json top-level envelope does not match docs/data/explorer-bundle.json")
-    if exp_doc.get("schema_version") == "1.1.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.1.0" and not (exp_required | {"acms01_summary"}).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.1.0 envelope must populate all declared properties including acms01_summary"
+            "explorer-bundle.schema.json 1.1.0 envelope must populate all required properties including acms01_summary"
+        )
+    if exp_doc.get("schema_version") == "1.2.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.2.0 envelope must populate all declared properties including acms01_summary and mpg01_sim_and_detail"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
@@ -848,6 +858,7 @@ def _validate_new_schema_envelopes(
         ("mpg-mechanics-result.schema.json", "mpg-mechanics"),
         ("mpg-sim-result.schema.json", "mpg-sim-dining-rush"),
         ("mpg-sim-result.schema.json", "mpg-sim-tower-4l2b"),
+        ("mpg-detail-result.schema.json", "mpg-detail"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -947,7 +958,11 @@ def _validate_new_schema_envelopes(
             if set(rig_schema.get("required", ())) != set(rig_payload) or set(rig_schema.get("properties", ())) != set(rig_payload):
                 raise ConfigError(f"{schema_file} top-level envelope does not match {rig_key}")
             _validate_against_local_schema(rig_payload, rig_schema, rig_schema.get("$defs", {}), rig_key)
-    for mpg_sim_schema_name in ("mpg-sim-input.schema.json", "mpg-sim-result.schema.json"):
+    for mpg_sim_schema_name in (
+        "mpg-sim-input.schema.json",
+        "mpg-sim-result.schema.json",
+        "mpg-detail-result.schema.json",
+    ):
         _assert_no_open_schema_objects(read_cached_json(root / "schemas" / mpg_sim_schema_name), mpg_sim_schema_name)
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
@@ -2296,13 +2311,15 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         errors.append(f"MPG-01 mechanics analysis: {exc}")
     mpg_sim_checked = 0
-    for sim_key, sim_rel in (
-        ("mpg-sim-dining-rush", MPG_SIM_DINING_RUSH_REL),
-        ("mpg-sim-tower-4l2b", MPG_SIM_TOWER_4L2B_REL),
+    mpg_sim_runs: dict[str, tuple[Any, dict[str, Any]]] = {}
+    for sim_key, bundle_key, sim_rel in (
+        ("mpg-sim-dining-rush", "dining-rush", MPG_SIM_DINING_RUSH_REL),
+        ("mpg-sim-tower-4l2b", "tower-4l2b", MPG_SIM_TOWER_4L2B_REL),
     ):
         try:
             sim_model = load_mpg_sim_input(root / sim_rel)
             sim_res = run_mpg_simulation(sim_model)
+            mpg_sim_runs[bundle_key] = (sim_model, sim_res)
             sim_text = mpg_sim_result_json(sim_res)
             sim_svg = mpg_sim_svg(sim_res)
             sim_xml = generate_mpg_mujoco_xml(sim_model)
@@ -2334,6 +2351,45 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             mpg_sim_checked += 1
         except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
             errors.append(f"MPG-01 simulation ({sim_key}): {exc}")
+    mpg_detail_checked = 0
+    mpg_detail_result = None
+    try:
+        detail_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_detail_result = calculate_mpg_detail(detail_model)
+        detail_text = mpg_detail_result_json(mpg_detail_result)
+        detail_drawings = render_mpg_drawings(mpg_detail_result, standalone=True)
+        if (
+            mpg_detail_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_detail_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_detail_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_detail_result["physicalValidationPerformed"] is not False
+            or mpg_detail_result["fabricationRelease"] is not False
+            or mpg_detail_result["commercialDistributionInScope"] is not False
+            or not mpg_detail_result["dropLatchDetail"]["springLocksBeforeGravityDrop"]
+            or not detail_text.isascii()
+            or tuple(detail_drawings) != MPG_DRAWING_FILES
+        ):
+            raise ConfigError("AN-MPG-003A epistemic, pawl-timing, drawing-set, or ASCII invariant failed")
+        for dwg_name, dwg_svg in detail_drawings.items():
+            if not dwg_svg.isascii():
+                raise ConfigError(f"{dwg_name} must remain pure ASCII")
+            ET.fromstring(dwg_svg)
+        if full_repository:
+            if detail_text != mpg_detail_result_json(calculate_mpg_detail(detail_model)):
+                raise ConfigError("AN-MPG-003A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_det = set(mpg_detail_result["traceIds"]) - mpg01_register_ids
+                for frow in mpg_detail_result["componentFmea"]:
+                    for fkey in ("linkedHazards", "linkedRequirements", "linkedInterfaces"):
+                        missing_det |= set(frow[fkey]) - mpg01_register_ids
+                if missing_det:
+                    raise ConfigError(
+                        f"AN-MPG-003A traces/FMEA missing from hardware/mpg01/ registers: {', '.join(sorted(missing_det))}"
+                    )
+            v050_outputs["mpg-detail"] = parse_json_text(detail_text, "mpg-detail-result")
+        mpg_detail_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 detail/FMEA/drawings (AN-MPG-003A): {exc}")
     fabrication_readiness_checked = 0
     explorer_artifacts_checked = 0
     portfolio_summary_checked = 0
@@ -2504,6 +2560,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 "equipment_database": equipment_catalog_db,
                 "equipment_catalog_report": equipment_catalog_report,
                 "mpg_mechanics": mpg_mechanics_result,
+                "mpg_detail": mpg_detail_result,
+                "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
             }
             _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
             explorer_only_mismatches = [
@@ -2656,6 +2714,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "equipmentCatalogChecked": equipment_catalog_checked,
         "mpgMechanicsChecked": mpg_mechanics_checked,
         "mpgSimChecked": mpg_sim_checked,
+        "mpgDetailChecked": mpg_detail_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
         "portfolioSummaryChecked": portfolio_summary_checked,

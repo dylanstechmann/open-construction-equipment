@@ -182,6 +182,28 @@ def _run_mpg_sim_cli(input_path: Path, output_dir: Path, as_json: bool) -> int:
     return 0
 
 
+def _run_mpg_detail_cli(input_path: Path, output_dir: Path, as_json: bool) -> int:
+    from .mpg_detail import export_mpg_detail, mpg_detail_result_json
+
+    bundle = export_mpg_detail(input_path, output_dir)
+    res = bundle["result"]
+    payload = mpg_detail_result_json(res)
+    if as_json:
+        sys.stdout.write(payload)
+    else:
+        dl = res["dropLatchDetail"]
+        hm = res["hydraulicManifold"]
+        print(
+            f"AN-MPG-003A ({res['acceptanceStatus']} / {res['reviewStatus']}): "
+            f"pawl lock {dl['fullStrokeLockTime_ms']} ms < drop {dl['gravityFreeDropTime_ms']} ms; "
+            f"CBV {hm['counterbalanceCrackingSetting_MPa']} MPa / pan {hm['secondaryDripPanMinimumVolume_L']} L; "
+            f"FMEA={len(res['componentFmea'])} items"
+        )
+        print(f"Artifacts: {', '.join(a['filename'] for a in bundle['artifacts'])} in {output_dir}")
+        print("CONCEPT ONLY (SIMULATED_UNREVIEWED) — synthetic connection/pawl/manifold/FMEA drawings; not for fabrication.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -966,6 +988,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json, timeline.svg, and mpg01_puzzle_physics.xml (default: builds/mpg-sim)",
     )
     mpg_sim.add_argument("--json", action="store_true", help="emit complete AN-MPG-002A result JSON to stdout")
+    mpg_detail = subcommands.add_parser(
+        "mpg-detail",
+        help="run deterministic OCE-MPG-01 structural connection, LC-MPG-007 pawl timing, hydraulic manifold/FMEA & SVG drawing screen (AN-MPG-003A)",
+    )
+    mpg_detail.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_detail.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/mpg-detail",
+        help="output directory for result.json and DWG-MPG-01..03*.svg (default: builds/mpg-detail)",
+    )
+    mpg_detail.add_argument("--json", action="store_true", help="emit complete AN-MPG-003A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2464,6 +2503,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
             sim_input = args.input if args.input is not None else scenario_map[args.scenario]
             return _run_mpg_sim_cli(sim_input, args.output_dir, args.json)
+        if args.command == "mpg-detail":
+            return _run_mpg_detail_cli(args.input, args.output_dir, args.json)
         if args.command == "build-explorer":
             from .explorer import (
                 EXPLORER_BUNDLE_REL,

@@ -53,6 +53,7 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
     "workshopCampaignBomV1Checked",
     "equipmentCatalogChecked",
     "mpgMechanicsChecked",
+    "mpgDetailChecked",
 )
 
 
@@ -343,6 +344,7 @@ def check_installed_new_commands(
         (("mpg-analyze",), "builds/analysis/mpg001/result.json"),
         (("mpg-sim", "--scenario", "dining-rush", "--output-dir", "builds/mpg-sim-dining"), "builds/mpg-sim-dining/result.json"),
         (("mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "builds/mpg-sim-tower"), "builds/mpg-sim-tower/result.json"),
+        (("mpg-detail", "--output-dir", "builds/mpg-detail"), "builds/mpg-detail/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -567,6 +569,13 @@ def check_installed_new_commands(
                 or not (sim_dir / "timeline.svg").is_file()
                 or not (sim_dir / "mpg01_puzzle_physics.xml").is_file()):
             raise RuntimeError(f"installed mpg-sim ({expected_drive}) failed artifact or safety checks")
+    det_rep = reports[("mpg-detail", "--output-dir", "builds/mpg-detail")]
+    det_dir = run_dir / "builds/mpg-detail"
+    if (det_rep["analysisId"] != "AN-MPG-003A"
+            or len(det_rep["componentFmea"]) != 10
+            or not det_rep["dropLatchDetail"]["springLocksBeforeGravityDrop"]
+            or not all((det_dir / fname).is_file() for fname in det_rep["drawingFiles"])):
+        raise RuntimeError("installed mpg-detail failed artifact or FMEA checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

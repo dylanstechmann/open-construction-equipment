@@ -399,6 +399,15 @@ def main() -> int:
             [*cli_base, "mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "{output}", "--json"],
             ("result.json", "timeline.svg", "mpg01_puzzle_physics.xml"),
         ),
+        "mpg-detail": (
+            [*cli_base, "mpg-detail", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-01-drop-latch-pawl-detail.svg",
+                "DWG-MPG-02-hydraulic-manifold-schematic.svg",
+                "DWG-MPG-03-column-baseplate-and-4l2b-tower.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -460,6 +469,7 @@ def main() -> int:
             or validation_doc.get("acmsStudiosChecked") != 3
             or validation_doc.get("ctl01TbdSizingChecked") != 4
             or validation_doc.get("mpgSimChecked") != 2
+            or validation_doc.get("mpgDetailChecked") != 1
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
             or validation_doc.get("acmsHardwarePackagesChecked") != 5
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
@@ -1396,6 +1406,20 @@ process.stdout.write(JSON.stringify({
             raise RuntimeError(f"{sim_label} AN-MPG-002A invariants failed")
         ET.fromstring(sim_svg_b.decode("ascii"))
         ET.fromstring(sim_xml_b.decode("ascii"))
+    det_json_b, *det_svg_bs = dual_results["mpg-detail"]
+    det_doc = json.loads(det_json_b)
+    if (det_doc["analysisId"] != "AN-MPG-003A"
+            or det_doc["status"] != "SIMULATED_UNREVIEWED"
+            or det_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or det_doc["reviewStatus"] != "UNREVIEWED"
+            or det_doc["physicalValidationPerformed"] is not False
+            or det_doc["fabricationRelease"] is not False
+            or det_doc["commercialDistributionInScope"] is not False
+            or not det_doc["dropLatchDetail"]["springLocksBeforeGravityDrop"]
+            or len(det_doc["componentFmea"]) != 10):
+        raise RuntimeError("AN-MPG-003A detail/FMEA invariants failed")
+    for det_svg_b in det_svg_bs:
+        ET.fromstring(det_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

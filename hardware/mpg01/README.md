@@ -16,6 +16,7 @@ This concept focuses exclusively on **mechanical engineering, structural framing
 - `mechanical/load-case-register.csv`: preliminary structural, actuation, thermal, and foundation load cases (`LC-MPG-001`..`LC-MPG-008`) linked to `AN-MPG-001A`.
 - `analysis/AN-MPG-001A-mechanics-hydraulics-chain.md`: deterministic SI equations for `oce mpg-analyze` / `oce analyze --case mpg001`.
 - `analysis/AN-MPG-002A-puzzle-sequencing-thermal-interlock.md`: deterministic puzzle-grid BFS sequencing, hardwired safety-interlock supervisor (`SR-MPG-001`..`012`), bulk oil thermal ODE, and MuJoCo 3.x MJCF generator for `oce mpg-sim` (`examples/mpg01/synthetic-{dining-rush,tower-4l2b}.json`).
+- `analysis/AN-MPG-003A-connections-latch-manifold-fmea.md`: bolted/welded column-base and header-end-plate connection screens, `LC-MPG-007` drop-latch pawl passive-spring timing, `IF-MPG-HYD-001` hydraulic manifold/CBV/secondary-containment sizing, 10-item Component FMEA (`FMEA-MPG-01`..`10`, all `OPEN_UNASSESSED`), and 3 deterministic pure-ASCII SVG drawings (`DWG-MPG-01..03*.svg`) for `oce mpg-detail` and the offline Explorer `MPG-01 Puzzle & Detail` tab.
 - `bom/mpg01-bom.csv`: generic make/buy concept BOM (compatible with `oce bom --bom hardware/mpg01/bom/mpg01-bom.csv`) with zero vendor part numbers or commercial quotes.
 - `cad/`: parametric CERN-OHL-S-2.0 OpenSCAD envelope visualization (`parameters.scad`, `mpg01_concept.scad`) compatible with programmatic OpenSCAD, FreeCAD Python, and open CAM pipelines (e.g., Kiri:Moto).
 
@@ -35,4 +36,4 @@ The reference concept packs **5 vehicle pallets** into a **2-level x 3-bay** bol
 ## Research workflow notes
 
 - Programmatic geometry lives in OpenSCAD (`cad/parameters.scad`, `cad/mpg01_concept.scad`) and in the canonical `hardware/catalog/equipment-database.json` showroom geometry, which exports natively to Wavefront OBJ/MTL, ASCII STL, glTF 2.0 (`.gltf`), Kiri:Moto CAM manifest, OpenSCAD, Blender Python, FreeCAD Python, and Godot 4 `.tscn` via `oce showroom-export`.
-- No dimensional datum, weld size, fastener torque, hydraulic relief pressure, or anchor-bolt rating is released in this Phase 0 concept baseline.
+- No dimensional datum, weld size, fastener torque, hydraulic relief pressure, or anchor-bolt rating is released in this Phase 0 concept baseline; all `AN-MPG-001A`, `AN-MPG-002A`, and `AN-MPG-003A` numbers are `SIMULATED_UNREVIEWED` / `NOT_ASSESSED` conceptual screening values with physical validation and qualified review pending.

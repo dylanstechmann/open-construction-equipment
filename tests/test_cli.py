@@ -35,11 +35,11 @@ class CliTests(unittest.TestCase):
             "fab-readiness", "implement-matrix", "emit-settlement-003", "cap-inc-fab-plan",
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
-            "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim",
+            "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail",
             "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 43)
+        self.assertEqual(len(expected_commands), 44)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -562,6 +562,21 @@ class CliTests(unittest.TestCase):
             self.assertIn("AN-MPG-002A", res_sim_txt.stdout)
             self.assertIn("mpg01_puzzle_physics.xml", res_sim_txt.stdout)
 
+            out_det = Path(directory) / "mpg-detail"
+            res_det = self.run_cli("mpg-detail", "--output-dir", out_det, "--json")
+            self.assertEqual(res_det.returncode, 0, res_det.stderr)
+            det_doc = json.loads(res_det.stdout)
+            self.assertEqual(det_doc["analysisId"], "AN-MPG-003A")
+            self.assertEqual(len(det_doc["componentFmea"]), 10)
+            for fname in ("result.json", *det_doc["drawingFiles"]):
+                self.assertTrue((out_det / fname).is_file(), fname)
+
+            out_det_txt = Path(directory) / "mpg-detail-txt"
+            res_det_txt = self.run_cli("mpg-detail", "--output-dir", out_det_txt)
+            self.assertEqual(res_det_txt.returncode, 0, res_det_txt.stderr)
+            self.assertIn("AN-MPG-003A", res_det_txt.stdout)
+            self.assertIn("DWG-MPG-01-drop-latch-pawl-detail.svg", res_det_txt.stdout)
+
     def test_symlink_output_rejected_for_catalog_mpg_and_portfolio_summary(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
@@ -576,6 +591,7 @@ class CliTests(unittest.TestCase):
                 ("catalog", "--output-dir", sym_dir),
                 ("mpg-analyze", "--output-dir", sym_dir),
                 ("mpg-sim", "--output-dir", sym_dir),
+                ("mpg-detail", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)

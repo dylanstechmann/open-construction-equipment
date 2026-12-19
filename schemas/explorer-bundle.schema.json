@@ -36,13 +36,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.1.0"
+            "enum": [
+              "1.1.0",
+              "1.2.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "acms01_summary"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_sim_and_detail"
         ]
       }
     }
@@ -54,7 +71,8 @@
     "schema_version": {
       "enum": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ]
     },
     "repository": {
@@ -3466,6 +3484,9 @@
           }
         }
       }
+    },
+    "mpg01_sim_and_detail": {
+      "$ref": "#/$defs/mpg01SimAndDetail"
     }
   },
   "$defs": {
@@ -4057,6 +4078,658 @@
         "replacement_units": { "type": "integer", "minimum": 0 },
         "replacement_mass_kg": { "type": "number", "minimum": 0 },
         "synthetic_replacement_cost_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "mpg01SimAndDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sim_analysis_id",
+        "detail_analysis_id",
+        "platform",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "scenarios",
+        "fault_catalog",
+        "detail"
+      ],
+      "properties": {
+        "sim_analysis_id": { "const": "AN-MPG-002A" },
+        "detail_analysis_id": { "const": "AN-MPG-003A" },
+        "platform": { "const": "OCE-MPG-01" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "scenarios": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/mpgSimScenarioBundle" }
+        },
+        "fault_catalog": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/mpgFaultCatalogItem" }
+        },
+        "detail": { "$ref": "#/$defs/mpgDetailBundle" }
+      }
+    },
+    "mpgSimScenarioBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "scenario_id",
+        "application_id",
+        "input_sha256",
+        "levels",
+        "bays",
+        "capacity_vehicles",
+        "horizontal_slide_levels",
+        "drive_architecture",
+        "oil_temp_inhibit_c",
+        "oil_temp_resume_c",
+        "ambient_temp_c",
+        "grid_summary",
+        "power_and_thermal",
+        "safety_summary",
+        "fault_responses",
+        "puzzle_steps",
+        "thermal_points"
+      ],
+      "properties": {
+        "key": { "enum": ["dining-rush", "tower-4l2b"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "scenario_id": { "$ref": "#/$defs/nonEmptyString" },
+        "application_id": { "$ref": "#/$defs/idToken" },
+        "input_sha256": { "$ref": "#/$defs/sha256" },
+        "levels": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "bays": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "capacity_vehicles": { "type": "integer", "minimum": 1 },
+        "horizontal_slide_levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "drive_architecture": { "enum": ["hyd_2to1", "chain_hoist"] },
+        "oil_temp_inhibit_c": { "type": "number", "exclusiveMinimum": 0 },
+        "oil_temp_resume_c": { "type": "number", "exclusiveMinimum": 0 },
+        "ambient_temp_c": { "type": "number" },
+        "grid_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_requests",
+            "completed_requests",
+            "halted_or_rejected_requests",
+            "total_moves",
+            "shuttle_moves",
+            "lift_up_moves",
+            "lift_down_moves",
+            "total_simulated_duration_s",
+            "mean_mechanical_retrieval_s",
+            "p95_mechanical_retrieval_s",
+            "max_mechanical_retrieval_s"
+          ],
+          "properties": {
+            "total_requests": { "type": "integer", "minimum": 1 },
+            "completed_requests": { "type": "integer", "minimum": 0 },
+            "halted_or_rejected_requests": { "type": "integer", "minimum": 0 },
+            "total_moves": { "type": "integer", "minimum": 0 },
+            "shuttle_moves": { "type": "integer", "minimum": 0 },
+            "lift_up_moves": { "type": "integer", "minimum": 0 },
+            "lift_down_moves": { "type": "integer", "minimum": 0 },
+            "total_simulated_duration_s": { "type": "number", "minimum": 0 },
+            "mean_mechanical_retrieval_s": { "type": "number", "minimum": 0 },
+            "p95_mechanical_retrieval_s": { "type": "number", "minimum": 0 },
+            "max_mechanical_retrieval_s": { "type": "number", "minimum": 0 }
+          }
+        },
+        "power_and_thermal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hpu_nominal_rating_w",
+            "peak_active_hpu_power_w",
+            "peak_shuttle_power_w",
+            "uninterlocked_all_bays_peak_power_w",
+            "hpu_within_nominal_rating",
+            "sequential_bay_interlock_verified",
+            "total_electrical_energy_wh",
+            "hydraulic_oil_lift_heat_kj",
+            "hydraulic_oil_lowering_heat_kj",
+            "thermal_inhibit_count",
+            "total_thermal_cooling_wait_s",
+            "initial_oil_temp_c",
+            "peak_oil_temp_c",
+            "final_oil_temp_c",
+            "energy_balance_closure_error_j"
+          ],
+          "properties": {
+            "hpu_nominal_rating_w": { "type": "number", "exclusiveMinimum": 0 },
+            "peak_active_hpu_power_w": { "type": "number", "minimum": 0 },
+            "peak_shuttle_power_w": { "type": "number", "minimum": 0 },
+            "uninterlocked_all_bays_peak_power_w": { "type": "number", "minimum": 0 },
+            "hpu_within_nominal_rating": { "type": "boolean" },
+            "sequential_bay_interlock_verified": { "type": "boolean" },
+            "total_electrical_energy_wh": { "type": "number", "minimum": 0 },
+            "hydraulic_oil_lift_heat_kj": { "type": "number", "minimum": 0 },
+            "hydraulic_oil_lowering_heat_kj": { "type": "number", "minimum": 0 },
+            "thermal_inhibit_count": { "type": "integer", "minimum": 0 },
+            "total_thermal_cooling_wait_s": { "type": "number", "minimum": 0 },
+            "initial_oil_temp_c": { "type": "number" },
+            "peak_oil_temp_c": { "type": "number" },
+            "final_oil_temp_c": { "type": "number" },
+            "energy_balance_closure_error_j": { "type": "number", "minimum": 0 }
+          }
+        },
+        "safety_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "final_supervisor_state",
+            "mutual_exclusion_violations",
+            "double_occupancy_violations",
+            "faults_injected_count",
+            "all_faults_safe_latched_or_inhibited",
+            "all_auto_restarts_blocked",
+            "all_non_zero_resets_blocked"
+          ],
+          "properties": {
+            "final_supervisor_state": { "enum": ["SAFE_STOP", "ARMED", "INHIBITED", "FAULT_LATCHED"] },
+            "mutual_exclusion_violations": { "const": 0 },
+            "double_occupancy_violations": { "const": 0 },
+            "faults_injected_count": { "type": "integer", "minimum": 0 },
+            "all_faults_safe_latched_or_inhibited": { "type": "boolean" },
+            "all_auto_restarts_blocked": { "type": "boolean" },
+            "all_non_zero_resets_blocked": { "type": "boolean" }
+          }
+        },
+        "fault_responses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fault_id",
+              "fault_type",
+              "request_id",
+              "detected_at_s",
+              "safe_state_entered",
+              "reasons",
+              "motion_halted",
+              "auto_restart_blocked",
+              "non_zero_reset_blocked",
+              "arrest_drop_height_m",
+              "note"
+            ],
+            "properties": {
+              "fault_id": { "$ref": "#/$defs/nonEmptyString" },
+              "fault_type": { "$ref": "#/$defs/nonEmptyString" },
+              "request_id": { "$ref": "#/$defs/nonEmptyString" },
+              "detected_at_s": { "type": "number", "minimum": 0 },
+              "safe_state_entered": { "enum": ["SAFE_STOP", "ARMED", "INHIBITED", "FAULT_LATCHED"] },
+              "reasons": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } },
+              "motion_halted": { "const": true },
+              "auto_restart_blocked": { "const": true },
+              "non_zero_reset_blocked": { "const": true },
+              "arrest_drop_height_m": { "type": "number", "minimum": 0 },
+              "note": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        },
+        "puzzle_steps": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step_index",
+              "time_s",
+              "request_id",
+              "event_type",
+              "pallet_id",
+              "active_lift_bay",
+              "from_cell",
+              "to_cell",
+              "oil_temp_c",
+              "hpu_power_w",
+              "latches_engaged",
+              "note",
+              "grid"
+            ],
+            "properties": {
+              "step_index": { "type": "integer", "minimum": 0 },
+              "time_s": { "type": "number", "minimum": 0 },
+              "request_id": { "$ref": "#/$defs/nonEmptyString" },
+              "event_type": { "$ref": "#/$defs/nonEmptyString" },
+              "pallet_id": { "type": ["string", "null"] },
+              "active_lift_bay": { "type": ["integer", "null"], "minimum": 0 },
+              "from_cell": {
+                "type": ["array", "null"],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "integer", "minimum": 0 }
+              },
+              "to_cell": {
+                "type": ["array", "null"],
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "integer", "minimum": 0 }
+              },
+              "oil_temp_c": { "type": "number" },
+              "hpu_power_w": { "type": "number", "minimum": 0 },
+              "latches_engaged": { "type": "boolean" },
+              "note": { "$ref": "#/$defs/nonEmptyString" },
+              "grid": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["pallet_id", "vehicle_id"],
+                    "properties": {
+                      "pallet_id": { "type": ["string", "null"] },
+                      "vehicle_id": { "type": ["string", "null"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "thermal_points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "oil_c", "hpu_w"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0 },
+              "oil_c": { "type": "number" },
+              "hpu_w": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "mpgFaultCatalogItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fault_type",
+        "label",
+        "reason",
+        "safe_state",
+        "requires_manual_reset",
+        "arrest_drop_mm",
+        "requirements",
+        "hazards",
+        "interfaces",
+        "response_note"
+      ],
+      "properties": {
+        "fault_type": {
+          "enum": [
+            "hose_burst",
+            "latch_stuck",
+            "limit_switch_stuck",
+            "light_curtain_breach",
+            "estop_press",
+            "vehicle_over_envelope",
+            "illegal_drop_command"
+          ]
+        },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "reason": { "$ref": "#/$defs/nonEmptyString" },
+        "safe_state": { "enum": ["FAULT_LATCHED", "INHIBITED"] },
+        "requires_manual_reset": { "type": "boolean" },
+        "arrest_drop_mm": { "type": "number", "minimum": 0 },
+        "requirements": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^SR-MPG-\\d{3}$" } },
+        "hazards": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^HZ-MPG-\\d{3}$" } },
+        "interfaces": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^IF-MPG-[A-Z]+-\\d{3}$" } },
+        "response_note": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "mpgDetailBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanics_input_sha256",
+        "structural_connections",
+        "drop_latch_detail",
+        "hydraulic_manifold",
+        "component_fmea",
+        "drawings"
+      ],
+      "properties": {
+        "mechanics_input_sha256": { "$ref": "#/$defs/sha256" },
+        "structural_connections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columnBaseFilletWeld",
+            "baseplateBending",
+            "anchorBoltInteraction",
+            "headerEndPlateBolts"
+          ],
+          "properties": {
+            "columnBaseFilletWeld": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "electrodeClass",
+                "weldLeg_mm",
+                "effectiveThroat_mm",
+                "nominalShearCapacity_MPa",
+                "twoLevelWeldStress_MPa",
+                "twoLevelWeldSafetyRatio",
+                "fourLevelTowerWeldStress_MPa",
+                "fourLevelTowerWeldSafetyRatio"
+              ],
+              "properties": {
+                "electrodeClass": { "$ref": "#/$defs/nonEmptyString" },
+                "weldLeg_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "effectiveThroat_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "nominalShearCapacity_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelWeldStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelWeldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelTowerWeldStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelTowerWeldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "baseplateBending": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "plateWidth_mm",
+                "plateThickness_mm",
+                "plateYieldStrength_MPa",
+                "twoLevelCantilever_mm",
+                "twoLevelBendingStress_MPa",
+                "twoLevelBendingSafetyRatio",
+                "fourLevelCantilever_mm",
+                "fourLevelBendingStress_MPa",
+                "fourLevelBendingSafetyRatio"
+              ],
+              "properties": {
+                "plateWidth_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "plateThickness_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "plateYieldStrength_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelCantilever_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelBendingSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelCantilever_mm": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+                "fourLevelBendingSafetyRatio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "anchorBoltInteraction": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "boltSpec",
+                "nominalTensionPerBolt_N",
+                "nominalShearPerBolt_N",
+                "twoLevelTensionPerBolt_N",
+                "twoLevelShearPerBolt_N",
+                "twoLevelQuadraticInteraction",
+                "fourLevelTensionPerBolt_N",
+                "fourLevelShearPerBolt_N",
+                "fourLevelQuadraticInteraction",
+                "withinUnitInteractionScreen"
+              ],
+              "properties": {
+                "boltSpec": { "$ref": "#/$defs/nonEmptyString" },
+                "nominalTensionPerBolt_N": { "type": "number", "exclusiveMinimum": 0 },
+                "nominalShearPerBolt_N": { "type": "number", "exclusiveMinimum": 0 },
+                "twoLevelTensionPerBolt_N": { "type": "number", "minimum": 0 },
+                "twoLevelShearPerBolt_N": { "type": "number", "minimum": 0 },
+                "twoLevelQuadraticInteraction": { "type": "number", "minimum": 0 },
+                "fourLevelTensionPerBolt_N": { "type": "number", "minimum": 0 },
+                "fourLevelShearPerBolt_N": { "type": "number", "minimum": 0 },
+                "fourLevelQuadraticInteraction": { "type": "number", "minimum": 0 },
+                "withinUnitInteractionScreen": { "type": "boolean" }
+              }
+            },
+            "headerEndPlateBolts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "boltSpec",
+                "governingEndReaction_N",
+                "totalNominalShearCapacity_N",
+                "shearSafetyRatio"
+              ],
+              "properties": {
+                "boltSpec": { "$ref": "#/$defs/nonEmptyString" },
+                "governingEndReaction_N": { "type": "number", "exclusiveMinimum": 0 },
+                "totalNominalShearCapacity_N": { "type": "number", "exclusiveMinimum": 0 },
+                "shearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        },
+        "drop_latch_detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "loadCaseId",
+            "requirementIds",
+            "pawlMaterial",
+            "pawlShearSection_mm",
+            "palletOverlapWhenEngaged_mm",
+            "retractClearanceStroke_mm",
+            "parkedFreeDropAirGap_mm",
+            "perPawlEccentricArrestLoad_N",
+            "pawlShearSafetyRatio",
+            "pivotPinDiameter_mm",
+            "pivotPinDoubleShearStress_MPa",
+            "pivotPinShearSafetyRatio",
+            "clevisBearingStress_MPa",
+            "clevisBearingSafetyRatio",
+            "returnSpringStiffness_N_m",
+            "returnSpringPreload_N",
+            "pawlMovingMass_kg",
+            "edgeCaptureEngagementTime_ms",
+            "fullStrokeLockTime_ms",
+            "gravityFreeDropTime_ms",
+            "springLocksBeforeGravityDrop",
+            "solenoidActuationForceVia2to1Lever_N",
+            "solenoidHoldPower_W",
+            "zeroPowerFailSafeEngaged"
+          ],
+          "properties": {
+            "loadCaseId": { "const": "LC-MPG-007" },
+            "requirementIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } },
+            "pawlMaterial": { "$ref": "#/$defs/nonEmptyString" },
+            "pawlShearSection_mm": { "$ref": "#/$defs/nonEmptyString" },
+            "palletOverlapWhenEngaged_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "retractClearanceStroke_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "parkedFreeDropAirGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "perPawlEccentricArrestLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+            "pawlShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "pivotPinDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "pivotPinDoubleShearStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "pivotPinShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "clevisBearingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "clevisBearingSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "returnSpringStiffness_N_m": { "type": "number", "exclusiveMinimum": 0 },
+            "returnSpringPreload_N": { "type": "number", "exclusiveMinimum": 0 },
+            "pawlMovingMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "edgeCaptureEngagementTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "fullStrokeLockTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "gravityFreeDropTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "springLocksBeforeGravityDrop": { "type": "boolean" },
+            "solenoidActuationForceVia2to1Lever_N": { "type": "number", "exclusiveMinimum": 0 },
+            "solenoidHoldPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "zeroPowerFailSafeEngaged": { "const": true }
+          }
+        },
+        "hydraulic_manifold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "interfaceId",
+            "requirementIds",
+            "sharedHpuRating_W",
+            "singleBayFlow_L_min",
+            "operatingPressureSymmetric_MPa",
+            "operatingPressureEccentric_MPa",
+            "primaryReliefSetting_MPa",
+            "hoseMinWorkingPressureRating_MPa",
+            "hoseMinBurstPressureRating_MPa",
+            "counterbalanceCrackingSetting_MPa",
+            "counterbalancePilotRatio",
+            "counterbalancePilotOpenPressure_MPa",
+            "hoseBurstBoundedDescentVelocity_mps",
+            "flowDividerType",
+            "flowDividerSyncError_pct",
+            "maxRodSyncSkewPerStroke_mm",
+            "maxPalletElevationSkew_mm",
+            "returnFilterRating",
+            "oilTempInhibitThreshold_C",
+            "reservoirVolume_L",
+            "secondaryDripPanMinimumVolume_L",
+            "sequentialBaySolenoidInterlockRequired"
+          ],
+          "properties": {
+            "interfaceId": { "const": "IF-MPG-HYD-001" },
+            "requirementIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } },
+            "sharedHpuRating_W": { "type": "number", "exclusiveMinimum": 0 },
+            "singleBayFlow_L_min": { "type": "number", "exclusiveMinimum": 0 },
+            "operatingPressureSymmetric_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "operatingPressureEccentric_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "primaryReliefSetting_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "hoseMinWorkingPressureRating_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "hoseMinBurstPressureRating_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "counterbalanceCrackingSetting_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "counterbalancePilotRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "counterbalancePilotOpenPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "hoseBurstBoundedDescentVelocity_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "flowDividerType": { "$ref": "#/$defs/nonEmptyString" },
+            "flowDividerSyncError_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "maxRodSyncSkewPerStroke_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "maxPalletElevationSkew_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "returnFilterRating": { "$ref": "#/$defs/nonEmptyString" },
+            "oilTempInhibitThreshold_C": { "type": "number", "exclusiveMinimum": 0 },
+            "reservoirVolume_L": { "type": "number", "exclusiveMinimum": 0 },
+            "secondaryDripPanMinimumVolume_L": { "type": "number", "exclusiveMinimum": 0 },
+            "sequentialBaySolenoidInterlockRequired": { "type": "boolean" }
+          }
+        },
+        "component_fmea": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fmeaId",
+              "component",
+              "failureMode",
+              "localAndSystemEffect",
+              "hardwiredProtectiveBarrier",
+              "detectionMethod",
+              "safeState",
+              "linkedHazards",
+              "linkedRequirements",
+              "linkedInterfaces",
+              "reviewStatus"
+            ],
+            "properties": {
+              "fmeaId": { "type": "string", "pattern": "^FMEA-MPG-\\d{2}$" },
+              "component": { "$ref": "#/$defs/nonEmptyString" },
+              "failureMode": { "$ref": "#/$defs/nonEmptyString" },
+              "localAndSystemEffect": { "$ref": "#/$defs/nonEmptyString" },
+              "hardwiredProtectiveBarrier": { "$ref": "#/$defs/nonEmptyString" },
+              "detectionMethod": { "$ref": "#/$defs/nonEmptyString" },
+              "safeState": { "$ref": "#/$defs/nonEmptyString" },
+              "linkedHazards": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^HZ-MPG-\\d{3}$" } },
+              "linkedRequirements": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^SR-MPG-\\d{3}$" } },
+              "linkedInterfaces": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^IF-MPG-[A-Z]+-\\d{3}$" } },
+              "reviewStatus": { "const": "OPEN_UNASSESSED" }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
+            "properties": {
+              "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03"] },
+              "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
+              "title": { "$ref": "#/$defs/nonEmptyString" },
+              "width": { "type": "integer", "minimum": 100 },
+              "height": { "type": "integer", "minimum": 100 },
+              "elements": {
+                "type": "array",
+                "minItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["tag", "attrs", "text"],
+                  "properties": {
+                    "tag": { "enum": ["title", "rect", "line", "polyline", "circle", "text"] },
+                    "attrs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["name", "value"],
+                        "properties": {
+                          "name": {
+                            "enum": [
+                              "x",
+                              "y",
+                              "width",
+                              "height",
+                              "rx",
+                              "cx",
+                              "cy",
+                              "r",
+                              "x1",
+                              "y1",
+                              "x2",
+                              "y2",
+                              "points",
+                              "fill",
+                              "stroke",
+                              "stroke-width",
+                              "stroke-dasharray",
+                              "font-size",
+                              "font-weight",
+                              "text-anchor"
+                            ]
+                          },
+                          "value": { "type": "string" }
+                        }
+                      }
+                    },
+                    "text": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

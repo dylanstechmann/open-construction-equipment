@@ -256,6 +256,7 @@ class PackagingTests(unittest.TestCase):
                     ["mpg-analyze", "--json"],
                     ["mpg-sim", "--scenario", "dining-rush", "--json"],
                     ["mpg-sim", "--scenario", "tower-4l2b", "--json"],
+                    ["mpg-detail", "--json"],
                 )
                 for args in wheel_commands:
                     with self.subTest(command=args):
