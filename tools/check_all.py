@@ -430,6 +430,13 @@ def main() -> int:
                 "DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg",
             ),
         ),
+        "mpg-lift-sync": (
+            [*cli_base, "mpg-lift-sync", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -499,6 +506,7 @@ def main() -> int:
             or validation_doc.get("mpgBenchChecked") != 1
             or validation_doc.get("mpgElectricalChecked") != 1
             or validation_doc.get("mpgFrameChecked") != 1
+            or validation_doc.get("mpgLiftSyncChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1511,6 +1519,27 @@ process.stdout.write(JSON.stringify({
             or not frame_doc["degradedSingleBayRecovery"]["scenarios"]["tower4L2B"]["allRecoverySequencesSafetyVerified"]):
         raise RuntimeError("AN-MPG-006A portal frame stiffness or degraded recovery invariants failed")
     ET.fromstring(frame_svg_b.decode("ascii"))
+    ls_json_b, ls_svg_b = dual_results["mpg-lift-sync"]
+    ls_doc = json.loads(ls_json_b)
+    if (ls_doc["analysisId"] != "AN-MPG-007A"
+            or ls_doc["status"] != "SIMULATED_UNREVIEWED"
+            or ls_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or ls_doc["reviewStatus"] != "UNREVIEWED"
+            or ls_doc["physicalValidationPerformed"] is not False
+            or ls_doc["fabricationRelease"] is not False
+            or ls_doc["commercialDistributionInScope"] is not False
+            or ls_doc["hydraulicSyncDesignStatus"] != "TBD"
+            or ls_doc["palletStructuralStatus"] != "TBD"
+            or not ls_doc["palletGrillageScreen"]["anMpg001aSymmetricCrossCheck"]["exactAnalyticalAgreement"]
+            or not ls_doc["palletGrillageScreen"]["summary"]["allEquilibriumResidualsVerified"]
+            or not ls_doc["palletGrillageScreen"]["summary"]["anyCaseExceedsScalar115"]
+            or not ls_doc["dualCylinderSyncAndBinding"]["guideShoeBindingScreen"]["recommendedHeightNonLockingUnderSeizedRoller"]
+            or not ls_doc["dualCylinderSyncAndBinding"]["guideShoeBindingScreen"]["short300mmCarriageSeizedRollerSelfLocks"]
+            or not ls_doc["dualCylinderSyncAndBinding"]["hoseBurstTransientScreen"]["maintainsPositivePawlEngagement"]
+            or not ls_doc["wheelChockRetentionScreen"]["summary"]["lowProfile50mmFailsSuvRunawayCrash"]
+            or not ls_doc["wheelChockRetentionScreen"]["summary"]["cadMatched90mmRetainsAllTiresUnderCrash"]):
+        raise RuntimeError("AN-MPG-007A lift sync, guide binding, pallet grillage, or wheel-chock invariants failed")
+    ET.fromstring(ls_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

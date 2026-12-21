@@ -36,10 +36,10 @@ class CliTests(unittest.TestCase):
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
-            "mpg-electrical", "mpg-frame", "build-explorer", "portfolio-summary",
+            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 47)
+        self.assertEqual(len(expected_commands), 48)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -602,6 +602,7 @@ class CliTests(unittest.TestCase):
                 ("mpg-bench", "--output-dir", sym_dir),
                 ("mpg-electrical", "--output-dir", sym_dir),
                 ("mpg-frame", "--output-dir", sym_dir),
+                ("mpg-lift-sync", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -670,32 +671,6 @@ class CliTests(unittest.TestCase):
             bad_res = self.run_cli("mpg-bench", "--records", bad_rec, "--output-dir", bad_dir, "--json")
             self.assertEqual(bad_res.returncode, 2)
             self.assertIn("ERROR:", bad_res.stderr)
-            self.assertNotIn("Traceback", bad_res.stderr)
-            self.assertFalse(bad_dir.exists())
-
-    def test_mpg_frame_cli_outputs_and_fail_closed(self):
-        with tempfile.TemporaryDirectory() as directory:
-            out_dir = Path(directory) / "mpg-frame"
-            res = self.run_cli("mpg-frame", "--output-dir", out_dir, "--json")
-            self.assertEqual(res.returncode, 0, res.stderr)
-            payload = json.loads(res.stdout)
-            self.assertEqual(payload["analysisId"], "AN-MPG-006A")
-            self.assertEqual(payload["structuralDesignStatus"], "TBD")
-            self.assertTrue(payload["portalFrameSummary"]["allEquilibriumResidualsVerified"])
-            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
-            self.assertTrue((out_dir / "DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg").is_file())
-
-            out_txt = Path(directory) / "mpg-frame-txt"
-            res_txt = self.run_cli("mpg-frame", "--output-dir", out_txt)
-            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
-            self.assertIn("AN-MPG-006A", res_txt.stdout)
-            self.assertIn("DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg", res_txt.stdout)
-
-            bad_in = Path(directory) / "bad-frame.json"
-            bad_in.write_text("{}", encoding="ascii")
-            bad_dir = Path(directory) / "bad-frame-out"
-            bad_res = self.run_cli("mpg-frame", "--input", bad_in, "--output-dir", bad_dir, "--json")
-            self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())
 
@@ -795,6 +770,33 @@ class CliTests(unittest.TestCase):
             bad_in.write_text("{}", encoding="ascii")
             bad_dir = Path(directory) / "bad-frame-out"
             bad_res = self.run_cli("mpg-frame", "--input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+    def test_mpg_lift_sync_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-lift-sync"
+            res = self.run_cli("mpg-lift-sync", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-007A")
+            self.assertEqual(payload["hydraulicSyncDesignStatus"], "TBD")
+            self.assertEqual(payload["palletStructuralStatus"], "TBD")
+            self.assertTrue(payload["palletGrillageScreen"]["summary"]["allEquilibriumResidualsVerified"])
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue((out_dir / "DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg").is_file())
+
+            out_txt = Path(directory) / "mpg-lift-sync-txt"
+            res_txt = self.run_cli("mpg-lift-sync", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-007A", res_txt.stdout)
+            self.assertIn("DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg", res_txt.stdout)
+
+            bad_in = Path(directory) / "bad-lift-sync.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-lift-sync-out"
+            bad_res = self.run_cli("mpg-lift-sync", "--input", bad_in, "--output-dir", bad_dir, "--json")
             self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())

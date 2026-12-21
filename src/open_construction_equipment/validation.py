@@ -195,6 +195,12 @@ from .mpg_frame import (
     mpg_frame_result_json,
     render_mpg_frame_drawing,
 )
+from .mpg_lift_sync import (
+    MPG_LIFT_SYNC_DRAWING_FILE,
+    calculate_mpg_lift_sync,
+    mpg_lift_sync_result_json,
+    render_mpg_lift_sync_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -899,6 +905,7 @@ def _validate_new_schema_envelopes(
         ("mpg-bench-result.schema.json", "mpg-bench"),
         ("mpg-electrical-result.schema.json", "mpg-electrical"),
         ("mpg-frame-result.schema.json", "mpg-frame"),
+        ("mpg-lift-sync-result.schema.json", "mpg-lift-sync"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1006,6 +1013,7 @@ def _validate_new_schema_envelopes(
         "mpg-bench-result.schema.json",
         "mpg-electrical-result.schema.json",
         "mpg-frame-result.schema.json",
+        "mpg-lift-sync-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1014,6 +1022,7 @@ def _validate_new_schema_envelopes(
         ("mpg-bench-input.schema.json", read_cached_json(root / MPG_BENCH_RECORDS_REL), "mpg-bench-input"),
         ("mpg-bench-result.schema.json", outputs.get("mpg-bench"), "mpg-bench-result"),
         ("mpg-frame-result.schema.json", outputs.get("mpg-frame"), "mpg-frame-result"),
+        ("mpg-lift-sync-result.schema.json", outputs.get("mpg-lift-sync"), "mpg-lift-sync-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -2625,6 +2634,54 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_frame_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 portal frame & degraded recovery (AN-MPG-006A): {exc}")
+    mpg_lift_sync_checked = 0
+    try:
+        ls_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_lift_sync_result = calculate_mpg_lift_sync(ls_mech_model)
+        ls_text = mpg_lift_sync_result_json(mpg_lift_sync_result)
+        ls_svg = render_mpg_lift_sync_drawing(mpg_lift_sync_result, standalone=True)
+        pg_sum = mpg_lift_sync_result["palletGrillageScreen"]["summary"]
+        pg_xchk = mpg_lift_sync_result["palletGrillageScreen"]["anMpg001aSymmetricCrossCheck"]
+        ls_bind = mpg_lift_sync_result["dualCylinderSyncAndBinding"]["guideShoeBindingScreen"]
+        ls_hb = mpg_lift_sync_result["dualCylinderSyncAndBinding"]["hoseBurstTransientScreen"]
+        wc_sum = mpg_lift_sync_result["wheelChockRetentionScreen"]["summary"]
+        if (
+            mpg_lift_sync_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_lift_sync_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_lift_sync_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_lift_sync_result["physicalValidationPerformed"] is not False
+            or mpg_lift_sync_result["fabricationRelease"] is not False
+            or mpg_lift_sync_result["commercialDistributionInScope"] is not False
+            or mpg_lift_sync_result["hydraulicSyncDesignStatus"] != "TBD"
+            or mpg_lift_sync_result["palletStructuralStatus"] != "TBD"
+            or not pg_xchk["exactAnalyticalAgreement"]
+            or not pg_sum["allEquilibriumResidualsVerified"]
+            or pg_sum["maxForceEquilibriumResidual_N"] >= 1e-7
+            or not pg_sum["anyCaseExceedsScalar115"]
+            or not ls_bind["recommendedHeightNonLockingUnderSeizedRoller"]
+            or not ls_bind["short300mmCarriageSeizedRollerSelfLocks"]
+            or not ls_hb["maintainsPositivePawlEngagement"]
+            or not wc_sum["lowProfile50mmFailsSuvRunawayCrash"]
+            or not wc_sum["cadMatched90mmRetainsAllTiresUnderCrash"]
+            or mpg_lift_sync_result["drawingFiles"] != [MPG_LIFT_SYNC_DRAWING_FILE]
+            or not ls_text.isascii()
+            or not ls_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-007A epistemic, grillage, binding, hose-burst, wheel-chock, drawing, or ASCII invariant failed")
+        ET.fromstring(ls_svg)
+        if full_repository:
+            if ls_text != mpg_lift_sync_result_json(calculate_mpg_lift_sync(ls_mech_model)):
+                raise ConfigError("AN-MPG-007A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_ls = set(mpg_lift_sync_result["traceIds"]) - mpg01_register_ids
+                if missing_ls:
+                    raise ConfigError(
+                        f"AN-MPG-007A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_ls))}"
+                    )
+            v050_outputs["mpg-lift-sync"] = parse_json_text(ls_text, "mpg-lift-sync-result")
+        mpg_lift_sync_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 lift sync, guide binding & pallet grillage (AN-MPG-007A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3006,6 +3063,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgBenchChecked": mpg_bench_checked,
         "mpgElectricalChecked": mpg_electrical_checked,
         "mpgFrameChecked": mpg_frame_checked,
+        "mpgLiftSyncChecked": mpg_lift_sync_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

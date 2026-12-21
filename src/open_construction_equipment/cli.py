@@ -321,6 +321,42 @@ def _run_mpg_frame_cli(
     return 0
 
 
+def _run_mpg_lift_sync_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_lift_sync import (
+        MPG_LIFT_SYNC_DRAWING_FILE,
+        export_mpg_lift_sync,
+        mpg_lift_sync_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res, _, _ = export_mpg_lift_sync(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_lift_sync_result_json(res))
+    else:
+        pg = res["palletGrillageScreen"]["summary"]
+        ls = res["dualCylinderSyncAndBinding"]
+        hb = ls["hoseBurstTransientScreen"]
+        gb = ls["guideShoeBindingScreen"]
+        wc = res["wheelChockRetentionScreen"]["summary"]
+        print(
+            f"AN-MPG-007A ({res['acceptanceStatus']} / {res['reviewStatus']} / "
+            f"hydSync={res['hydraulicSyncDesignStatus']} / pallet={res['palletStructuralStatus']}) "
+            f"govSide={pg['governingSideEccentricityFactor']:.4f}x ({pg['governingSideEccentricityCase']}) "
+            f"govDefl={pg['governingStringerDeflection_mm']:.2f} mm "
+            f"hoseBurstSkew={hb['worstCaseTransientSkew_mm']:.2f} mm (pawlMargin={hb['remainingPawlOverlapMargin_mm']:.1f} mm) "
+            f"H0.9mSeizedB={gb['recommendedHeightSeizedRollerBindingIndex']:.3f} "
+            f"chock90mmSuvCrashSF={wc['cadMatched90mmSuvCrashSafetyRatio']:.2f}x"
+        )
+        print(f"Artifacts: result.json, {MPG_LIFT_SYNC_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-HYD-002 and DI-MPG-STR-001 remain TBD; no physical validation or fabrication release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1217,6 +1253,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg (default: builds/analysis/mpg-frame)",
     )
     mpg_frame.add_argument("--json", action="store_true", help="emit complete AN-MPG-006A result JSON to stdout")
+    mpg_lift_sync = subcommands.add_parser(
+        "mpg-lift-sync",
+        help="run deterministic OCE-MPG-01 dual-cylinder lift sync ODE, guide-shoe binding, 4-wheel pallet grillage & wheel-chock screen (AN-MPG-007A)",
+    )
+    mpg_lift_sync.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_lift_sync.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-lift-sync",
+        help="output directory for result.json and DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg (default: builds/analysis/mpg-lift-sync)",
+    )
+    mpg_lift_sync.add_argument("--json", action="store_true", help="emit complete AN-MPG-007A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2739,6 +2792,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.input,
                 args.dining_scenario,
                 args.tower_scenario,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-lift-sync":
+            return _run_mpg_lift_sync_cli(
+                args.input,
                 args.output_dir,
                 args.json,
             )

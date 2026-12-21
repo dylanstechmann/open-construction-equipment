@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-lift-sync-result.schema.json",
+  "title": "OCE-MPG-01 dual-cylinder lift sync, guide-shoe binding & eccentric pallet grillage result (AN-MPG-007A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_lift_sync / oce mpg-lift-sync.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "hydraulicSyncDesignStatus",
+    "palletStructuralStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "palletGrillageScreen",
+    "dualCylinderSyncAndBinding",
+    "wheelChockRetentionScreen",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-lift-sync-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-007A" },
+    "analysisType": { "const": "MPG_LIFT_SYNC_GUIDE_BINDING_AND_PALLET_GRILLAGE_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "hydraulicSyncDesignStatus": { "const": "TBD" },
+    "palletStructuralStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "palletGrillageScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "palletClearSpan_m",
+        "stringerCenterSpacing_m",
+        "perSideStringerInertia_m4",
+        "perSideStringerSectionModulus_m3",
+        "lOver360DeflectionLimit_mm",
+        "anMpg001aScalarEccentricFactor",
+        "anMpg001aSymmetricCrossCheck",
+        "summary",
+        "cases",
+        "transverseDeckCrossRibScreen"
+      ],
+      "properties": {
+        "palletClearSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+        "stringerCenterSpacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "perSideStringerInertia_m4": { "type": "number", "exclusiveMinimum": 0 },
+        "perSideStringerSectionModulus_m3": { "type": "number", "exclusiveMinimum": 0 },
+        "lOver360DeflectionLimit_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "anMpg001aScalarEccentricFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "anMpg001aSymmetricCrossCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anMpg001aMaxMoment_Nm",
+            "grillageSolverMaxMoment_Nm",
+            "momentRelativeError",
+            "anMpg001aDeflection_mm",
+            "grillageSolverDeflection_mm",
+            "deflectionRelativeError",
+            "exactAnalyticalAgreement"
+          ],
+          "properties": {
+            "anMpg001aMaxMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+            "grillageSolverMaxMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+            "momentRelativeError": { "type": "number", "minimum": 0 },
+            "anMpg001aDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "grillageSolverDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "deflectionRelativeError": { "type": "number", "minimum": 0 },
+            "exactAnalyticalAgreement": { "type": "boolean" }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allEquilibriumResidualsVerified",
+            "maxForceEquilibriumResidual_N",
+            "maxMomentEquilibriumResidual_Nm",
+            "governingSideEccentricityCase",
+            "governingSideEccentricityFactor",
+            "anyCaseExceedsScalar115",
+            "governingDeflectionCase",
+            "governingStringerDeflection_mm",
+            "governingStringerStress_MPa",
+            "allCasesMeetLOver360"
+          ],
+          "properties": {
+            "allEquilibriumResidualsVerified": { "type": "boolean" },
+            "maxForceEquilibriumResidual_N": { "type": "number", "minimum": 0 },
+            "maxMomentEquilibriumResidual_Nm": { "type": "number", "minimum": 0 },
+            "governingSideEccentricityCase": { "$ref": "#/$defs/nonEmptyString" },
+            "governingSideEccentricityFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "anyCaseExceedsScalar115": { "type": "boolean" },
+            "governingDeflectionCase": { "$ref": "#/$defs/nonEmptyString" },
+            "governingStringerDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "governingStringerStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "allCasesMeetLOver360": { "type": "boolean" }
+          }
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "BASELINE_SYMMETRIC",
+            "FRONT_HEAVY_ICE_OFFSET",
+            "REAR_HEAVY_EV_OFFSET",
+            "EXTREME_CURB_HUG_MISPARK"
+          ],
+          "properties": {
+            "BASELINE_SYMMETRIC": { "$ref": "#/$defs/grillageCase" },
+            "FRONT_HEAVY_ICE_OFFSET": { "$ref": "#/$defs/grillageCase" },
+            "REAR_HEAVY_EV_OFFSET": { "$ref": "#/$defs/grillageCase" },
+            "EXTREME_CURB_HUG_MISPARK": { "$ref": "#/$defs/grillageCase" }
+          }
+        },
+        "transverseDeckCrossRibScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sectionLabel",
+            "ribSpan_m",
+            "governingWheelLoadPerRib_N",
+            "maxBendingMoment_Nm",
+            "maxBendingStress_MPa",
+            "yieldSafetyRatio",
+            "maxDeflection_mm",
+            "lOver360Limit_mm",
+            "meetsLOver360Screen"
+          ],
+          "properties": {
+            "sectionLabel": { "$ref": "#/$defs/nonEmptyString" },
+            "ribSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+            "governingWheelLoadPerRib_N": { "type": "number", "exclusiveMinimum": 0 },
+            "maxBendingMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+            "maxBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "yieldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "maxDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "lOver360Limit_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "meetsLOver360Screen": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "dualCylinderSyncAndBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clearGuideSpan_m",
+        "recommendedShoeSpacing_m",
+        "guideClearancePerSide_mm",
+        "passiveFreeTilt_mrad",
+        "passiveFreeSkewBeforeGuideContact_mm",
+        "hardwiredSkewTripSetpoint_mm",
+        "syncScenarios",
+        "hoseBurstTransientScreen",
+        "guideShoeBindingScreen"
+      ],
+      "properties": {
+        "clearGuideSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+        "recommendedShoeSpacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "guideClearancePerSide_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "passiveFreeTilt_mrad": { "type": "number", "exclusiveMinimum": 0 },
+        "passiveFreeSkewBeforeGuideContact_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "hardwiredSkewTripSetpoint_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "syncScenarios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "NOMINAL_SYMMETRIC_20C",
+            "ECCENTRIC_EV_HOT_65C",
+            "EXTREME_MISPARK_WORN_DIVIDER_5PCT"
+          ],
+          "properties": {
+            "NOMINAL_SYMMETRIC_20C": { "$ref": "#/$defs/syncScenario" },
+            "ECCENTRIC_EV_HOT_65C": { "$ref": "#/$defs/syncScenario" },
+            "EXTREME_MISPARK_WORN_DIVIDER_5PCT": { "$ref": "#/$defs/syncScenario" }
+          }
+        },
+        "hoseBurstTransientScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cbvSeatingDelay_ms",
+            "cbvSeatingFreeDrop_mm",
+            "oppositeCylinderStopTime_ms",
+            "oppositeCylinderOvertravel_mm",
+            "pawlAirGapDescent_mm",
+            "boundedCbvDescentVelocity_mps",
+            "cbvBleedTimeToPawlArrest_s",
+            "worstCaseTransientSkew_mm",
+            "worstCaseTransientTilt_deg",
+            "horizontalCarriageRackingShift_mm",
+            "nominalPawlNoseOverlap_mm",
+            "remainingPawlOverlapMargin_mm",
+            "maintainsPositivePawlEngagement"
+          ],
+          "properties": {
+            "cbvSeatingDelay_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "cbvSeatingFreeDrop_mm": { "type": "number", "minimum": 0 },
+            "oppositeCylinderStopTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "oppositeCylinderOvertravel_mm": { "type": "number", "minimum": 0 },
+            "pawlAirGapDescent_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "boundedCbvDescentVelocity_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "cbvBleedTimeToPawlArrest_s": { "type": "number", "exclusiveMinimum": 0 },
+            "worstCaseTransientSkew_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "worstCaseTransientTilt_deg": { "type": "number", "exclusiveMinimum": 0 },
+            "horizontalCarriageRackingShift_mm": { "type": "number", "minimum": 0 },
+            "nominalPawlNoseOverlap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "remainingPawlOverlapMargin_mm": { "type": "number" },
+            "maintainsPositivePawlEngagement": { "type": "boolean" }
+          }
+        },
+        "guideShoeBindingScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "criticalHeightFormula",
+            "criticalMinHeightByRegime_m",
+            "recommendedHeightNonLockingUnderSeizedRoller",
+            "recommendedHeightSeizedRollerBindingIndex",
+            "short300mmCarriageSeizedRollerSelfLocks",
+            "matrix"
+          ],
+          "properties": {
+            "criticalHeightFormula": { "$ref": "#/$defs/nonEmptyString" },
+            "criticalMinHeightByRegime_m": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "camFollowerRoller",
+                "uhmwpeCleanDry",
+                "uhmwpeWornDusty",
+                "seizedRollerDrySteel"
+              ],
+              "properties": {
+                "camFollowerRoller": { "type": "number", "exclusiveMinimum": 0 },
+                "uhmwpeCleanDry": { "type": "number", "exclusiveMinimum": 0 },
+                "uhmwpeWornDusty": { "type": "number", "exclusiveMinimum": 0 },
+                "seizedRollerDrySteel": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "recommendedHeightNonLockingUnderSeizedRoller": { "type": "boolean" },
+            "recommendedHeightSeizedRollerBindingIndex": { "type": "number", "exclusiveMinimum": 0 },
+            "short300mmCarriageSeizedRollerSelfLocks": { "type": "boolean" },
+            "matrix": {
+              "type": "array",
+              "minItems": 16,
+              "maxItems": 16,
+              "items": { "$ref": "#/$defs/bindingMatrixRow" }
+            }
+          }
+        }
+      }
+    },
+    "wheelChockRetentionScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluationDeckTilt_deg",
+        "demandAccelerations_g",
+        "hardStopCrashForceSynced_N",
+        "evaluations",
+        "summary",
+        "boltedChockAnchorScreen"
+      ],
+      "properties": {
+        "evaluationDeckTilt_deg": { "type": "number", "minimum": 0 },
+        "demandAccelerations_g": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shuttleNormalBraking_g",
+            "shuttleEmergencyBraking_g",
+            "seismicLcMpg008_g",
+            "runawayHardStopCrashAnMpg005a_g"
+          ],
+          "properties": {
+            "shuttleNormalBraking_g": { "type": "number", "exclusiveMinimum": 0 },
+            "shuttleEmergencyBraking_g": { "type": "number", "exclusiveMinimum": 0 },
+            "seismicLcMpg008_g": { "type": "number", "exclusiveMinimum": 0 },
+            "runawayHardStopCrashAnMpg005a_g": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "hardStopCrashForceSynced_N": { "type": "number", "exclusiveMinimum": 0 },
+        "evaluations": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/wheelChockEval" }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lowProfile50mmFailsSuvRunawayCrash",
+            "cadMatched90mmRetainsAllTiresUnderCrash",
+            "cadMatched90mmSuvCrashSafetyRatio",
+            "cadMatched90mmSuvSeismicSafetyRatio"
+          ],
+          "properties": {
+            "lowProfile50mmFailsSuvRunawayCrash": { "type": "boolean" },
+            "cadMatched90mmRetainsAllTiresUnderCrash": { "type": "boolean" },
+            "cadMatched90mmSuvCrashSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "cadMatched90mmSuvSeismicSafetyRatio": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "boltedChockAnchorScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boltSpec",
+            "governingStopShearDemand_N",
+            "totalNominalShearCapacity_N",
+            "shearSafetyRatio",
+            "meetsMinShearScreen"
+          ],
+          "properties": {
+            "boltSpec": { "$ref": "#/$defs/nonEmptyString" },
+            "governingStopShearDemand_N": { "type": "number", "exclusiveMinimum": 0 },
+            "totalNominalShearCapacity_N": { "type": "number", "exclusiveMinimum": 0 },
+            "shearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "meetsMinShearScreen": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "grillageCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "frontAxleFraction",
+        "wheelbase_m",
+        "trackWidth_m",
+        "lateralOffset_m",
+        "longitudinalOffset_m",
+        "wheelPositions_m",
+        "wheelStaticLoads_N",
+        "leftSideTotalStaticLoad_N",
+        "rightSideTotalStaticLoad_N",
+        "heavySide",
+        "heavySideStaticLoad_N",
+        "lightSideStaticLoad_N",
+        "heavySideLoadShare_pct",
+        "effectiveSideEccentricityFactor",
+        "exceedsAnMpg001aScalar115",
+        "governingCornerDynamicReaction_N",
+        "cornerEccentricityRatio",
+        "governingStringerDynamicMoment_Nm",
+        "governingStringerBendingStress_MPa",
+        "governingStringerYieldSafetyRatio",
+        "governingStringerMaxDeflection_mm",
+        "governingStringerSpanOverDeflection",
+        "meetsLOver360Screen",
+        "forceEquilibriumResidual_N",
+        "momentEquilibriumResidual_Nm"
+      ],
+      "properties": {
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "frontAxleFraction": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "wheelbase_m": { "type": "number", "exclusiveMinimum": 0 },
+        "trackWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+        "lateralOffset_m": { "type": "number" },
+        "longitudinalOffset_m": { "type": "number" },
+        "wheelPositions_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rearAxleY_m", "frontAxleY_m", "leftTireX_m", "rightTireX_m"],
+          "properties": {
+            "rearAxleY_m": { "type": "number" },
+            "frontAxleY_m": { "type": "number" },
+            "leftTireX_m": { "type": "number" },
+            "rightTireX_m": { "type": "number" }
+          }
+        },
+        "wheelStaticLoads_N": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["frontLeft", "frontRight", "rearLeft", "rearRight"],
+          "properties": {
+            "frontLeft": { "type": "number", "exclusiveMinimum": 0 },
+            "frontRight": { "type": "number", "exclusiveMinimum": 0 },
+            "rearLeft": { "type": "number", "exclusiveMinimum": 0 },
+            "rearRight": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "leftSideTotalStaticLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "rightSideTotalStaticLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "heavySide": { "enum": ["left", "right"] },
+        "heavySideStaticLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "lightSideStaticLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "heavySideLoadShare_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "effectiveSideEccentricityFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "exceedsAnMpg001aScalar115": { "type": "boolean" },
+        "governingCornerDynamicReaction_N": { "type": "number", "exclusiveMinimum": 0 },
+        "cornerEccentricityRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "governingStringerDynamicMoment_Nm": { "type": "number", "exclusiveMinimum": 0 },
+        "governingStringerBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "governingStringerYieldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "governingStringerMaxDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "governingStringerSpanOverDeflection": { "type": "number", "exclusiveMinimum": 0 },
+        "meetsLOver360Screen": { "type": "boolean" },
+        "forceEquilibriumResidual_N": { "type": "number", "minimum": 0 },
+        "momentEquilibriumResidual_Nm": { "type": "number", "minimum": 0 }
+      }
+    },
+    "syncScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oilTemp_C",
+        "oilKinematicViscosity_cSt",
+        "dividerNominalError_pct",
+        "guideFrictionCoeff",
+        "primaryReliefSetting_MPa",
+        "reliefValveActivatedIfUnprotected",
+        "integrationStep_s",
+        "liftDuration_s",
+        "maxPressureDifferential_MPa",
+        "unprotectedEndOfStrokeSkew_mm",
+        "unprotectedTiltAngle_deg",
+        "exceedsPassiveGuideClearance",
+        "triggersSkewProximityTrip",
+        "skewTripTime_s",
+        "protectedMaxSkew_mm",
+        "protectedTiltAngle_deg",
+        "maxGuideShoeNormalForce_N",
+        "maxGuideFrictionDrag_N",
+        "traceSamples"
+      ],
+      "properties": {
+        "oilTemp_C": { "type": "number" },
+        "oilKinematicViscosity_cSt": { "type": "number", "exclusiveMinimum": 0 },
+        "dividerNominalError_pct": { "type": "number", "minimum": 0 },
+        "guideFrictionCoeff": { "type": "number", "exclusiveMinimum": 0 },
+        "primaryReliefSetting_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "reliefValveActivatedIfUnprotected": { "type": "boolean" },
+        "integrationStep_s": { "type": "number", "exclusiveMinimum": 0 },
+        "liftDuration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "maxPressureDifferential_MPa": { "type": "number", "minimum": 0 },
+        "unprotectedEndOfStrokeSkew_mm": { "type": "number", "minimum": 0 },
+        "unprotectedTiltAngle_deg": { "type": "number", "minimum": 0 },
+        "exceedsPassiveGuideClearance": { "type": "boolean" },
+        "triggersSkewProximityTrip": { "type": "boolean" },
+        "skewTripTime_s": { "type": ["number", "null"] },
+        "protectedMaxSkew_mm": { "type": "number", "minimum": 0 },
+        "protectedTiltAngle_deg": { "type": "number", "minimum": 0 },
+        "maxGuideShoeNormalForce_N": { "type": "number", "minimum": 0 },
+        "maxGuideFrictionDrag_N": { "type": "number", "minimum": 0 },
+        "traceSamples": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["time_s", "palletSkew_mm"],
+            "properties": {
+              "time_s": { "type": "number", "minimum": 0 },
+              "palletSkew_mm": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "bindingMatrixRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shoeSpacing_m",
+        "regimeId",
+        "regimeLabel",
+        "frictionCoefficient",
+        "guideSpan_m",
+        "criticalMinShoeSpacing_m",
+        "bindingIndex",
+        "antiJamSafetyRatio",
+        "selfLocksInSingleSideJam"
+      ],
+      "properties": {
+        "shoeSpacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "regimeId": { "$ref": "#/$defs/nonEmptyString" },
+        "regimeLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "frictionCoefficient": { "type": "number", "exclusiveMinimum": 0 },
+        "guideSpan_m": { "type": "number", "exclusiveMinimum": 0 },
+        "criticalMinShoeSpacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "bindingIndex": { "type": "number", "exclusiveMinimum": 0 },
+        "antiJamSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "selfLocksInSingleSideJam": { "type": "boolean" }
+      }
+    },
+    "wheelChockEval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chockHeight_mm",
+        "tireClassId",
+        "tireLabel",
+        "tireRadius_m",
+        "flatDeckClimb_g",
+        "skewedDeckHorizontalClimb_g",
+        "skewedDeckParallelClimb_g",
+        "seismicSafetyRatio",
+        "runawayCrashSafetyRatio",
+        "retainsUnderSeismic",
+        "retainsUnderRunawayCrash"
+      ],
+      "properties": {
+        "chockHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "tireClassId": { "$ref": "#/$defs/nonEmptyString" },
+        "tireLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "tireRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "flatDeckClimb_g": { "type": "number", "minimum": 0 },
+        "skewedDeckHorizontalClimb_g": { "type": "number", "minimum": 0 },
+        "skewedDeckParallelClimb_g": { "type": "number", "minimum": 0 },
+        "seismicSafetyRatio": { "type": "number", "minimum": 0 },
+        "runawayCrashSafetyRatio": { "type": "number", "minimum": 0 },
+        "retainsUnderSeismic": { "type": "boolean" },
+        "retainsUnderRunawayCrash": { "type": "boolean" }
+      }
+    }
+  }
+}
