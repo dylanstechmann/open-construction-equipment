@@ -38,7 +38,8 @@
           "schema_version": {
             "enum": [
               "1.1.0",
-              "1.2.0"
+              "1.2.0",
+              "1.3.0"
             ]
           }
         }
@@ -53,13 +54,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.2.0"
+            "enum": [
+              "1.2.0",
+              "1.3.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_sim_and_detail"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.3.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_lifecycle_and_safety"
         ]
       }
     }
@@ -72,7 +90,8 @@
       "enum": [
         "1.0.0",
         "1.1.0",
-        "1.2.0"
+        "1.2.0",
+        "1.3.0"
       ]
     },
     "repository": {
@@ -3487,6 +3506,9 @@
     },
     "mpg01_sim_and_detail": {
       "$ref": "#/$defs/mpg01SimAndDetail"
+    },
+    "mpg01_lifecycle_and_safety": {
+      "$ref": "#/$defs/mpg01LifecycleAndSafety"
     }
   },
   "$defs": {
@@ -4670,64 +4692,243 @@
           "minItems": 3,
           "maxItems": 3,
           "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpgDrawingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
+      "properties": {
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05"] },
+        "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "width": { "type": "integer", "minimum": 100 },
+        "height": { "type": "integer", "minimum": 100 },
+        "elements": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
+            "required": ["tag", "attrs", "text"],
             "properties": {
-              "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03"] },
-              "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
-              "title": { "$ref": "#/$defs/nonEmptyString" },
-              "width": { "type": "integer", "minimum": 100 },
-              "height": { "type": "integer", "minimum": 100 },
-              "elements": {
+              "tag": { "enum": ["title", "rect", "line", "polyline", "polygon", "circle", "text"] },
+              "attrs": {
                 "type": "array",
-                "minItems": 5,
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["tag", "attrs", "text"],
+                  "required": ["name", "value"],
                   "properties": {
-                    "tag": { "enum": ["title", "rect", "line", "polyline", "circle", "text"] },
-                    "attrs": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": ["name", "value"],
-                        "properties": {
-                          "name": {
-                            "enum": [
-                              "x",
-                              "y",
-                              "width",
-                              "height",
-                              "rx",
-                              "cx",
-                              "cy",
-                              "r",
-                              "x1",
-                              "y1",
-                              "x2",
-                              "y2",
-                              "points",
-                              "fill",
-                              "stroke",
-                              "stroke-width",
-                              "stroke-dasharray",
-                              "font-size",
-                              "font-weight",
-                              "text-anchor"
-                            ]
-                          },
-                          "value": { "type": "string" }
-                        }
-                      }
+                    "name": {
+                      "enum": [
+                        "x",
+                        "y",
+                        "width",
+                        "height",
+                        "rx",
+                        "cx",
+                        "cy",
+                        "r",
+                        "x1",
+                        "y1",
+                        "x2",
+                        "y2",
+                        "points",
+                        "fill",
+                        "stroke",
+                        "stroke-width",
+                        "stroke-dasharray",
+                        "font-size",
+                        "font-weight",
+                        "text-anchor"
+                      ]
                     },
-                    "text": { "type": "string" }
+                    "value": { "type": "string" }
                   }
+                }
+              },
+              "text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "mpg01LifecycleAndSafety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "bench_analysis_id",
+        "electrical_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "protection_settings_status",
+        "chain_and_bench",
+        "electrical_and_safety",
+        "firmware_parity",
+        "maintenance",
+        "manufacturing",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "bench_analysis_id": { "const": "AN-MPG-004A" },
+        "electrical_analysis_id": { "const": "AN-MPG-005A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "protection_settings_status": { "const": "TBD" },
+        "chain_and_bench": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "data_provenance",
+            "records_sha256",
+            "runs_supplied",
+            "runs_required",
+            "all_gates_pass",
+            "vertical_chain_governing_mode",
+            "vertical_chain_governing_life_yr",
+            "vertical_chain_fatigue_to_wear_ratio",
+            "shuttle_tight_side_tension_N",
+            "shuttle_catenary_sag_mm",
+            "shuttle_max_sag_mm",
+            "sprocket_chordal_variation_pct",
+            "wear_gauge_nominal_mm",
+            "wear_gauge_warn_mm",
+            "wear_gauge_nogo_mm",
+            "gates"
+          ],
+          "properties": {
+            "data_provenance": { "const": "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE" },
+            "records_sha256": { "$ref": "#/$defs/sha256" },
+            "runs_supplied": { "type": "integer", "minimum": 1 },
+            "runs_required": { "type": "integer", "minimum": 1 },
+            "all_gates_pass": { "type": "boolean" },
+            "vertical_chain_governing_mode": { "$ref": "#/$defs/nonEmptyString" },
+            "vertical_chain_governing_life_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "vertical_chain_fatigue_to_wear_ratio": { "type": "number", "exclusiveMinimum": 0 },
+            "shuttle_tight_side_tension_N": { "type": "number", "exclusiveMinimum": 0 },
+            "shuttle_catenary_sag_mm": { "type": "number", "minimum": 0 },
+            "shuttle_max_sag_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "sprocket_chordal_variation_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "wear_gauge_nominal_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wear_gauge_warn_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wear_gauge_nogo_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "gates": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["gate_name", "status", "runs_supplied", "runs_required", "failed_checks_count"],
+                "properties": {
+                  "gate_name": { "$ref": "#/$defs/nonEmptyString" },
+                  "status": { "enum": ["PASS", "FAIL", "INSUFFICIENT"] },
+                  "runs_supplied": { "type": "integer", "minimum": 0 },
+                  "runs_required": { "type": "integer", "minimum": 1 },
+                  "failed_checks_count": { "type": "integer", "minimum": 0 }
                 }
               }
             }
+          }
+        },
+        "electrical_and_safety": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "electrical_input_sha256",
+            "mains_and_power",
+            "vfd_and_hard_stop",
+            "light_curtain",
+            "safety_chain",
+            "sensor_matrix"
+          ],
+          "properties": {
+            "electrical_input_sha256": { "$ref": "#/$defs/sha256" },
+            "mains_and_power": { "type": "object" },
+            "vfd_and_hard_stop": { "type": "object" },
+            "light_curtain": { "type": "object" },
+            "safety_chain": { "type": "object" },
+            "sensor_matrix": { "type": "object" }
+          }
+        },
+        "firmware_parity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "directory",
+            "header_file",
+            "namespace_symbol",
+            "safety_rated",
+            "canonical_fault_reasons_count"
+          ],
+          "properties": {
+            "directory": { "const": "firmware/mpg01" },
+            "header_file": { "const": "firmware/mpg01/interlock_gate.hpp" },
+            "namespace_symbol": { "const": "oce::mpg01::InterlockGate" },
+            "safety_rated": { "const": false },
+            "canonical_fault_reasons_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "directory",
+            "interval_status",
+            "service_intervals_count",
+            "procedures_count"
+          ],
+          "properties": {
+            "directory": { "const": "maintenance/mpg01" },
+            "interval_status": { "const": "PROPOSED_NOT_OEM_SCHEDULE" },
+            "service_intervals_count": { "type": "integer", "minimum": 1 },
+            "procedures_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "manufacturing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "directory",
+            "template_status",
+            "fabrication_release",
+            "operations_count",
+            "qc_gates_count",
+            "hold_points_count",
+            "tooling_capabilities_count",
+            "work_instructions_count"
+          ],
+          "properties": {
+            "directory": { "const": "manufacturing/mpg01" },
+            "template_status": { "const": "unreleased_template" },
+            "fabrication_release": { "const": false },
+            "operations_count": { "type": "integer", "minimum": 1 },
+            "qc_gates_count": { "type": "integer", "minimum": 1 },
+            "hold_points_count": { "type": "integer", "minimum": 1 },
+            "tooling_capabilities_count": { "type": "integer", "minimum": 1 },
+            "work_instructions_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
           }
         }
       }

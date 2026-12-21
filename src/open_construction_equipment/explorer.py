@@ -16,6 +16,7 @@ closed with exit 2 outside a full source checkout.
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import os
@@ -57,6 +58,21 @@ from .mpg_detail import (
     calculate_mpg_detail,
     render_mpg_drawings,
 )
+from .mpg_bench import (
+    MPG_BENCH_DRAWING_FILE,
+    MPG_BENCH_RECORDS_REL,
+    calculate_mpg_bench,
+    governing_chain_life,
+    load_mpg_bench_records,
+    render_mpg_bench_drawing,
+)
+from .mpg_electrical import (
+    MPG_ELECTRICAL_DRAWING_FILE,
+    MPG_ELECTRICAL_INPUT_REL,
+    calculate_mpg_electrical,
+    load_mpg_electrical_input,
+    render_mpg_electrical_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -86,7 +102,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.2.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.3.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -120,8 +136,12 @@ _REQUIRED_SOURCE_FILES = (
     "projects/acms01/cad/room-assembly.scad",
     "hardware/catalog/equipment-database.json",
     "examples/analysis/synthetic-mpg001.json",
+    "examples/analysis/synthetic-mpg005-electrical.json",
     "examples/mpg01/synthetic-dining-rush.json",
     "examples/mpg01/synthetic-tower-4l2b.json",
+    "examples/mpg01/synthetic-bench-runs.json",
+    "maintenance/mpg01/service-intervals.json",
+    "manufacturing/mpg01/quality-control-plan.csv",
     "examples/fabrication-readiness/readiness.json",
 )
 _PINNED_REPO_ARTIFACTS = (
@@ -271,6 +291,25 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_sim_runs=mpg_sim_runs,
             mpg_detail=mpg_detail,
         )
+    mpg_bench = cache.get("mpg_bench")
+    if mpg_bench is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        bench_records = load_mpg_bench_records(root / MPG_BENCH_RECORDS_REL)
+        mpg_bench = calculate_mpg_bench(mpg_mech_model, bench_records)
+    mpg_electrical = cache.get("mpg_electrical")
+    if mpg_electrical is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_electrical = calculate_mpg_electrical(mpg_mech_model, elec_model)
+    mpg01_lifecycle_and_safety = cache.get("mpg01_lifecycle_and_safety")
+    if mpg01_lifecycle_and_safety is None:
+        mpg01_lifecycle_and_safety = _build_mpg01_lifecycle_and_safety(
+            root=root,
+            mpg_bench=mpg_bench,
+            mpg_electrical=mpg_electrical,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -293,8 +332,11 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "equipment_catalog_report": eq_report,
         "mpg_mechanics": mpg_mech,
         "mpg_detail": mpg_detail,
+        "mpg_bench": mpg_bench,
+        "mpg_electrical": mpg_electrical,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
+        "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
         "acms01_summary": acms01_summary,
     }
 
@@ -302,7 +344,7 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
 def _parse_mpg_svg_elements(svg_text: str) -> list[dict[str, Any]]:
     """Parse flat pure-ASCII SVG primitives from render_mpg_drawings(standalone=False) into strict JSON dicts."""
 
-    allowed_tags = {"title", "rect", "line", "polyline", "circle", "text"}
+    allowed_tags = {"title", "rect", "line", "polyline", "polygon", "circle", "text"}
     allowed_attrs = {
         "x",
         "y",
@@ -718,6 +760,138 @@ def _build_mpg01_sim_and_detail(
             "component_fmea": mpg_detail["componentFmea"],
             "drawings": drawings_out,
         },
+    }
+
+
+def _build_mpg01_lifecycle_and_safety(
+    *,
+    root: Path,
+    mpg_bench: dict[str, Any],
+    mpg_electrical: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact Explorer v1.3.0 payload for Wave 10 (AN-MPG-004A/firmware/maintenance) & Wave 11 (AN-MPG-005A/manufacturing)."""
+    cf = mpg_bench["chainFatigueAndWear"]
+    vert = cf["verticalLiftChain"]
+    shut = cf["horizontalShuttleChain"]
+    spr = cf["sprocketAndChordalAction"]
+    gauge = cf["wearGaugeAndSlackSwitch"]
+    _, vert_life_yr = governing_chain_life(vert)
+    ra = mpg_bench["recordAnalysis"]
+    gates_out = []
+    for gname, ginfo in ra["gateDiagnostics"].items():
+        failed_cnt = sum(1 for c in ginfo["checks"] if not c["passed"])
+        gates_out.append(
+            {
+                "gate_name": gname,
+                "status": str(ra["gateStatus"][gname]),
+                "runs_supplied": int(ginfo["runsSupplied"]),
+                "runs_required": int(ginfo["runsRequired"]),
+                "failed_checks_count": int(failed_cnt),
+            }
+        )
+
+    maint_plan = load_json(root / "maintenance/mpg01/service-intervals.json")
+    maint_procs = sorted((root / "maintenance/mpg01/procedures").glob("PR-MPG-*.md"))
+    with (root / "manufacturing/mpg01/process-plan.csv").open(newline="", encoding="utf-8") as handle:
+        mfg_ops = list(csv.DictReader(handle, strict=True))
+    with (root / "manufacturing/mpg01/quality-control-plan.csv").open(newline="", encoding="utf-8") as handle:
+        mfg_qcs = list(csv.DictReader(handle, strict=True))
+    with (root / "manufacturing/mpg01/tooling-register.csv").open(newline="", encoding="utf-8") as handle:
+        mfg_tools = list(csv.DictReader(handle, strict=True))
+    mfg_wis = sorted((root / "manufacturing/mpg01/work-instructions").glob("WI-MPG-*.md"))
+    hold_points = sum(1 for row in mfg_qcs if "H" in row.get("gate", ""))
+
+    dwg4_svg = render_mpg_bench_drawing(mpg_bench, standalone=False).replace(' xmlns="http://www.w3.org/2000/svg"', "", 1)
+    dwg5_svg = render_mpg_electrical_drawing(mpg_electrical, standalone=False)
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_str in (
+        (
+            "DWG-MPG-04",
+            MPG_BENCH_DRAWING_FILE,
+            "DWG-MPG-04 LC-MPG-007 / IF-MPG-HYD-001 Proof Bench & ANSI #80 Chain Gauge",
+            dwg4_svg,
+        ),
+        (
+            "DWG-MPG-05",
+            MPG_ELECTRICAL_DRAWING_FILE,
+            "DWG-MPG-05 Electrical Power, Hardwired Safety Chain & ISO 13855 Curtain Zone",
+            dwg5_svg,
+        ),
+    ):
+        _assert_clean_text(svg_str, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_str)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_str),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "bench_analysis_id": "AN-MPG-004A",
+        "electrical_analysis_id": "AN-MPG-005A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "protection_settings_status": "TBD",
+        "chain_and_bench": {
+            "data_provenance": str(ra["dataProvenance"]),
+            "records_sha256": str(ra["recordsSha256"]),
+            "runs_supplied": int(ra["runsSupplied"]),
+            "runs_required": int(ra["runsRequired"]),
+            "all_gates_pass": bool(ra["allGatesPass"]),
+            "vertical_chain_governing_mode": str(vert["governingRetirementMode"]),
+            "vertical_chain_governing_life_yr": round(float(vert_life_yr), 2),
+            "vertical_chain_fatigue_to_wear_ratio": round(float(vert["fatigueToWearLifeRatio"]), 2),
+            "shuttle_tight_side_tension_N": round(float(shut["tightSidePeakTension_N"]), 2),
+            "shuttle_catenary_sag_mm": round(float(shut["catenarySag_mm"]), 2),
+            "shuttle_max_sag_mm": round(float(shut["maxAllowableCatenarySag_mm"]), 2),
+            "sprocket_chordal_variation_pct": round(float(spr["nominalChordalSpeedVariation_pct"]), 3),
+            "wear_gauge_nominal_mm": round(float(gauge["nominalTenPitchLength_mm"]), 2),
+            "wear_gauge_warn_mm": round(float(gauge["warningTenPitchLength_mm"]), 2),
+            "wear_gauge_nogo_mm": round(float(gauge["retireTenPitchLength_mm"]), 2),
+            "gates": gates_out,
+        },
+        "electrical_and_safety": {
+            "electrical_input_sha256": str(mpg_electrical["electricalInputSha256"]),
+            "mains_and_power": mpg_electrical["mainsAndPowerDistribution"],
+            "vfd_and_hard_stop": mpg_electrical["vfdBrakingAndHardStop"],
+            "light_curtain": mpg_electrical["lightCurtainAndEnvelopeSafety"],
+            "safety_chain": mpg_electrical["hardwiredSafetyChain"],
+            "sensor_matrix": mpg_electrical["sensorValidityMatrix"],
+        },
+        "firmware_parity": {
+            "directory": "firmware/mpg01",
+            "header_file": "firmware/mpg01/interlock_gate.hpp",
+            "namespace_symbol": "oce::mpg01::InterlockGate",
+            "safety_rated": False,
+            "canonical_fault_reasons_count": len(InterlockReason),
+        },
+        "maintenance": {
+            "directory": "maintenance/mpg01",
+            "interval_status": str(maint_plan["intervalStatus"]),
+            "service_intervals_count": len(maint_plan["items"]),
+            "procedures_count": len(maint_procs),
+        },
+        "manufacturing": {
+            "directory": "manufacturing/mpg01",
+            "template_status": "unreleased_template",
+            "fabrication_release": False,
+            "operations_count": len(mfg_ops),
+            "qc_gates_count": len(mfg_qcs),
+            "hold_points_count": int(hold_points),
+            "tooling_capabilities_count": len(mfg_tools),
+            "work_instructions_count": len(mfg_wis),
+        },
+        "drawings": drawings_out,
     }
 
 
@@ -1373,6 +1547,7 @@ def build_explorer_bundle(
         },
         "acms01_summary": acms01_summary,
         "mpg01_sim_and_detail": data["mpg01_sim_and_detail"],
+        "mpg01_lifecycle_and_safety": data["mpg01_lifecycle_and_safety"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -5317,13 +5492,14 @@ def _mpg_sim_and_detail_tab_js() -> str:
           scenariosByKey[sc.key] = sc;
         });
 
-        root.appendChild(el("h2", { textContent: "OCE-MPG-01 Puzzle Sequencing, Safety Interlock & Detail (AN-MPG-002A / AN-MPG-003A)" }));
+        root.appendChild(el("h2", { textContent: "OCE-MPG-01 Puzzle Sequencing, Safety Chain, Proof Bench & Detail (AN-MPG-002A..005A)" }));
         root.appendChild(el("div", { className: "banner", role: "note" }, [
           el("strong", { textContent: "SIMULATED_UNREVIEWED | CONCEPT ONLY: " }),
           document.createTextNode(
-            "Deterministic puzzle-grid sequencing (AN-MPG-002A) and bolted/welded connection, drop-latch timing, " +
-            "hydraulic manifold, component FMEA & engineering drawings (AN-MPG-003A). Zero physical validation, " +
-            "zero PE sign-off, zero functional-safety certification, and zero fabrication or commercial release."
+            "Deterministic puzzle-grid sequencing (AN-MPG-002A), bolted/welded connections, drop-latch timing, " +
+            "hydraulic manifold & FMEA (AN-MPG-003A), ANSI #80 chain fatigue & 37-run proof bench (AN-MPG-004A), " +
+            "electrical/VFD/ISO 13855 safety chain & 24-sensor validity (AN-MPG-005A), and unreleased maintenance/" +
+            "manufacturing templates. Zero physical validation, zero PE sign-off, zero PL/SIL certification, and zero fabrication release."
           )
         ]));
 
@@ -5853,12 +6029,14 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A Engineering Drawings & Component FMEA
-        root.appendChild(el("h3", { textContent: "4. AN-MPG-003A Mechanical/Hydraulic Engineering Drawings & Component FMEA" }));
+        // Section 4: AN-MPG-003A..005A Engineering Drawings & Component FMEA
+        var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
+        var allDrawings = detail.drawings.concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..05) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
-        detail.drawings.forEach(function (dwg, idx) {
+        allDrawings.forEach(function (dwg, idx) {
           var b = el("button", {
             type: "button",
             id: "mpg-dwg-btn-" + idx,
@@ -5876,7 +6054,7 @@ def _mpg_sim_and_detail_tab_js() -> str:
           width: "700",
           height: "428",
           role: "img",
-          "aria-label": detail.drawings[0].title,
+          "aria-label": allDrawings[0].title,
           "font-family": "monospace",
           "font-size": "11"
         });
@@ -5886,7 +6064,7 @@ def _mpg_sim_and_detail_tab_js() -> str:
         root.appendChild(dwgWrap);
 
         function showDrawing(idx) {
-          var dwg = detail.drawings[idx] || detail.drawings[0];
+          var dwg = allDrawings[idx] || allDrawings[0];
           dwgBtns.forEach(function (b, bIdx) {
             b.setAttribute("aria-pressed", bIdx === idx ? "true" : "false");
           });
@@ -5902,7 +6080,10 @@ def _mpg_sim_and_detail_tab_js() -> str:
             });
             dwgSvg.appendChild(svgEl(elem.tag, a, elem.text ? [elem.text] : []));
           });
-          dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by oce mpg-detail; CONCEPT ONLY - NOT FOR FABRICATION)";
+          var srcCli = dwg.drawing_id === "DWG-MPG-04"
+            ? "oce mpg-bench"
+            : (dwg.drawing_id === "DWG-MPG-05" ? "oce mpg-electrical" : "oce mpg-detail");
+          dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
         }
         dwgBtns.forEach(function (b, idx) {
           b.addEventListener("click", function () {
@@ -5992,6 +6173,121 @@ def _mpg_sim_and_detail_tab_js() -> str:
             ];
           })
         ));
+
+        if (lifecycle) {
+          var cb = lifecycle.chain_and_bench;
+          var es = lifecycle.electrical_and_safety;
+          var mains = es.mains_and_power;
+          var vfd = es.vfd_and_hard_stop;
+          var lc = es.light_curtain;
+          var sChain = es.safety_chain;
+          var sMat = es.sensor_matrix;
+
+          root.appendChild(el("h3", { textContent: "5. AN-MPG-004A Chain Fatigue & Proof Bench + AN-MPG-005A Electrical / ISO 13855 Safety Chain" }));
+          root.appendChild(makeTable(
+            "AN-MPG-004A ANSI #80 Chain Fatigue & 7-Gate Proof-Bench Self-Test (" + cb.data_provenance + ")",
+            ["Check / Gate", "Metric / Coverage", "Result / Boundary"],
+            [
+              ["Vertical 2:1 Lift Chain", cb.vertical_chain_governing_mode + " (" + fmt(cb.vertical_chain_governing_life_yr, 2) + " yr)", "Fatigue/Wear ratio " + fmt(cb.vertical_chain_fatigue_to_wear_ratio, 1) + "x | Chordal " + fmt(cb.sprocket_chordal_variation_pct, 3) + "%"],
+              ["Shuttle Loop & 10-Pitch Gauge", "Tight " + fmt(cb.shuttle_tight_side_tension_N, 1) + " N | Sag " + fmt(cb.shuttle_catenary_sag_mm, 2) + " / " + fmt(cb.shuttle_max_sag_mm, 2) + " mm", "Gauge: " + fmt(cb.wear_gauge_nominal_mm, 2) + " / " + fmt(cb.wear_gauge_warn_mm, 2) + " / " + fmt(cb.wear_gauge_nogo_mm, 2) + " mm (NO-GO 2.0%)"]
+            ].concat(cb.gates.map(function (g) {
+              return [
+                { mono: true, text: g.gate_name },
+                { mono: true, text: String(g.runs_supplied) + " / " + String(g.runs_required) + " runs (" + String(g.failed_checks_count) + " fails)" },
+                { mono: true, text: g.status + " (SELF-TEST ONLY)" }
+              ];
+            }))
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-005A Electrical Feeder, VFD Hard-Stop, ISO 13855 Curtain & Dual-Channel Safety Chain (protectionSettingsStatus=TBD)",
+            ["Subsystem / Interface", "Computed Screening Value", "Safety / Release Boundary"],
+            [
+              ["Mains Feeder & Drop (IF-MPG-ELC-001)", { mono: true, text: fmt(mains.sequentialInterlockPeakCurrent_A, 2) + " A seq peak | dV HPU " + fmt(mains.hpuTotalVoltageDrop_pct, 2) + "% / Shuttle " + fmt(mains.shuttleTotalVoltageDrop_pct, 2) + "%" }, "DOL " + fmt(mains.hpuDolInrushCurrent_A, 1) + " A vs Soft-Start " + fmt(mains.hpuSoftStartInrushCurrent_A, 1) + " A | PE <= " + fmt(mains.peBondMaxResistanceTarget_Ohm, 2) + " Ohm"],
+              ["24 V DC PSU & VFD LOTO Bleed", { mono: true, text: fmt(mains.auxControlBusCurrent_A, 2) + " A / " + fmt(mains.auxPsuRating_A, 0) + " A (" + fmt(mains.auxPsuHeadroom_pct, 1) + "% spare)" }, "DC-bus bleed to " + fmt(mains.vfdSafeTouchVoltage_V, 0) + " V: " + fmt(mains.vfdDcBusBleedNominalTime_s, 1) + " s nom / " + fmt(mains.vfdDcBusBleedChopperTime_s, 1) + " s peak"],
+              ["VFD Braking, Holding Brake & Hard Stop", { mono: true, text: "Runaway F_peak " + fmt(vfd.hardStopPeakArrestForce_N / 1000.0, 2) + " kN | Anchor SF " + fmt(vfd.hardStopAnchorShearSafetyRatio, 1) + "x" }, "Holding brake " + fmt(vfd.holdingBrakeStaticTorque_Nm, 0) + " Nm (slope SF " + fmt(vfd.holdingBrakeSlopeSafetyRatio, 1) + "x) | R_brk " + fmt(vfd.brakingResistor_Ohm, 0) + " Ohm"],
+              ["ISO 13855 Light-Curtain Setback", { mono: true, text: "S=" + fmt(lc.governingRequiredSetback_mm, 1) + " mm vs Apron " + fmt(lc.entryApronSetback_mm, 1) + " mm (margin " + (lc.setbackMargin_mm >= 0 ? "+" : "") + fmt(lc.setbackMargin_mm, 1) + " mm)" }, lc.intrusionRegime + " (d=" + fmt(lc.curtainBeamResolution_mm, 0) + " mm, C=" + fmt(lc.intrusionDistanceC_mm, 0) + " mm) | T_stop " + fmt(lc.shuttleStopTimeBudget_ms, 1) + " / " + fmt(lc.liftStopTimeBudget_ms, 1) + " ms"],
+              ["Hardwired Dual-Channel Safety Relay", { mono: true, text: "2-ch + KM1/KM2 EDM | MTTFd " + fmt(sChain.singleChannelMttfdCapped_yr, 0) + " yr cap | DC " + fmt(sChain.diagnosticCoverageAvg_pct, 0) + "% | CCF " + String(sChain.commonCauseFailureScore) }, sChain.certificationStatus + " | PLC galvanic read-only barrier"]
+            ]
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED ISO 13855 Light-Curtain Setback & Hard-Stop preview
+          var isoBox = el("div", { className: "slider-group" });
+          isoBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive ISO 13855 Light-Curtain Setback & Runaway Hard-Stop Sensitivity" }));
+          var isoRow1 = el("div", { className: "slider-row" });
+          isoRow1.appendChild(el("label", { for: "mpg-iso-beam-res", textContent: "Curtain Beam Resolution d (mm)" }));
+          var beamSel = el("select", { id: "mpg-iso-beam-res", className: "mpg-select" });
+          [
+            ["14", "14 mm (finger detection, C = 0 mm)"],
+            ["30", "30 mm (hand detection, C = 128 mm - baseline)"],
+            ["40", "40 mm (hand limit, C = 208 mm)"],
+            ["70", "70 mm (coarse arm reach-through, C = 850 mm)"]
+          ].forEach(function (opt) {
+            var o = el("option", { value: opt[0], textContent: opt[1] });
+            if (opt[0] === "30") { o.setAttribute("selected", "selected"); }
+            beamSel.appendChild(o);
+          });
+          beamSel.value = "30";
+          isoRow1.appendChild(beamSel);
+          isoBox.appendChild(isoRow1);
+
+          var isoRow2 = el("div", { className: "slider-row" });
+          isoRow2.appendChild(el("label", { for: "mpg-iso-apron", textContent: "Entry Apron Setback (mm)" }));
+          var apronSlider = el("input", { type: "range", id: "mpg-iso-apron", min: "200", max: "1200", step: "10", value: String(Math.round(lc.entryApronSetback_mm)) });
+          var apronVal = el("span", { id: "mpg-iso-apron-val", className: "mono", textContent: fmt(lc.entryApronSetback_mm, 0) + " mm" });
+          isoRow2.appendChild(apronSlider);
+          isoRow2.appendChild(apronVal);
+          isoBox.appendChild(isoRow2);
+
+          var isoOut = el("p", { id: "mpg-iso-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          isoBox.appendChild(isoOut);
+          root.appendChild(isoBox);
+
+          function updateIsoPreview() {
+            var dMm = Number(beamSel.value || "30");
+            var apron = Number(apronSlider.value || lc.entryApronSetback_mm);
+            var cVal = dMm <= 14 ? 0.0 : (dMm <= 40 ? 8.0 * (dMm - 14.0) : 850.0);
+            var regime = dMm <= 14 ? "FINGER_LE_14MM" : (dMm <= 40 ? "HAND_14_TO_40MM" : "ARM_GT_40MM");
+            var tGov = Math.max(lc.shuttleStopTimeBudget_ms, lc.liftStopTimeBudget_ms);
+            var sReq = lc.approachSpeedK_mm_s * (tGov / 1000.0) + cVal;
+            var margin = apron - sReq;
+            apronVal.textContent = fmt(apron, 0) + " mm";
+            isoOut.textContent =
+              "ISO 13855 CLIENT_PREVIEW_UNREVIEWED: d=" + fmt(dMm, 0) + " mm (" + regime + ", C=" + fmt(cVal, 0) + " mm) | " +
+              "S_req=" + fmt(sReq, 1) + " mm vs Apron " + fmt(apron, 0) + " mm -> Margin " +
+              (margin >= 0 ? "+" : "") + fmt(margin, 1) + " mm (" + (margin >= 0 ? "WITHIN SCREEN" : "EXCEEDS APRON - INCREASE SETBACK OR FINER BEAM") + ")";
+          }
+          beamSel.addEventListener("change", updateIsoPreview);
+          apronSlider.addEventListener("input", updateIsoPreview);
+          updateIsoPreview();
+
+          root.appendChild(makeTable(
+            "IF-MPG-DAT-001 Sensor Validity & Discordance Matrix (" + sMat.bomSensorItemId + ": " + String(sMat.bomSensorTotalCount) + " Sensors + " + sMat.safetyKitItemId + ")",
+            ["Group", "BOM / Qty", "Sensor Role", "Debounce & Discordance Rule", "Latched Fault"],
+            sMat.groups.map(function (grp) {
+              return [
+                { mono: true, text: grp.groupId },
+                { mono: true, text: grp.bomItemId + " (" + String(grp.countInBomSen001) + ")" },
+                grp.sensorRole,
+                fmt(grp.debounce_ms, 0) + " ms | " + grp.discordanceRule,
+                { mono: true, text: grp.latchedInterlockReason }
+              ];
+            })
+          ));
+
+          var fw = lifecycle.firmware_parity;
+          var mt = lifecycle.maintenance;
+          var mf = lifecycle.manufacturing;
+          root.appendChild(makeTable(
+            "OCE-MPG-01 Lifecycle Pillars (Firmware Host Reference, Maintenance & Unreleased Manufacturing Controls)",
+            ["Pillar", "Directory / Artifact", "Scope", "Release Status"],
+            [
+              ["C++17 Safety-Interlock Parity", { mono: true, text: fw.header_file }, fw.namespace_symbol + " (" + String(fw.canonical_fault_reasons_count) + " canonical InterlockReason codes)", { mono: true, text: "NON-SAFETY HOST REFERENCE" }],
+              ["Proposed Maintenance Package", { mono: true, text: mt.directory }, String(mt.service_intervals_count) + " intervals (SVC-MPG-001..014) + " + String(mt.procedures_count) + " procedures (PR-MPG-001..008)", { mono: true, text: mt.interval_status }],
+              ["Unreleased Manufacturing & Erection", { mono: true, text: mf.directory }, String(mf.operations_count) + " ops (OP-MPG-000..150), " + String(mf.qc_gates_count) + " QC gates (" + String(mf.hold_points_count) + " H-gates), " + String(mf.work_instructions_count) + " work instructions", { mono: true, text: mf.template_status + " (release=false)" }]
+            ]
+          ));
+        }
 
         loadScenario(activeScenarioKey);
       }
@@ -6560,7 +6856,7 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
         <button type="button" role="tab" id="tab-bunker" aria-controls="panel-bunker" aria-selected="false" tabindex="-1">BUNKER-01 &amp; Gates</button>
         <button type="button" role="tab" id="tab-campaign" aria-controls="panel-campaign" aria-selected="false" tabindex="-1">13-Week Campaign BOM</button>
         <button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Interactive Preview</button>
-        <button type="button" role="tab" id="tab-mpg-sim" aria-controls="panel-mpg-sim" aria-selected="false" tabindex="-1">MPG-01 Puzzle &amp; Detail</button>
+        <button type="button" role="tab" id="tab-mpg-sim" aria-controls="panel-mpg-sim" aria-selected="false" tabindex="-1">MPG-01 Puzzle, Safety &amp; Detail</button>
         <button type="button" role="tab" id="tab-acms" aria-controls="panel-acms" aria-selected="false" tabindex="-1">ACMS-01 System, Supply &amp; Fleet</button>
       </div>
     </div>

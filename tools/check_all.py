@@ -236,7 +236,7 @@ def validate_generated_cad_sources(scene, output_dir: Path | None = None) -> Non
 
 
 def main() -> int:
-    require(run([sys.executable, "-m", "compileall", "-q", "src", "tests", "tools", "firmware/ctl01", "firmware/acms_v2"]), "Python compile")
+    require(run([sys.executable, "-m", "compileall", "-q", "src", "tests", "tools", "firmware/ctl01", "firmware/acms_v2", "firmware/mpg01"]), "Python compile")
     run_python_tests()
     cli_base = [sys.executable, "-m", "open_construction_equipment"]
     dual_artifact_specs = {
@@ -408,6 +408,21 @@ def main() -> int:
                 "DWG-MPG-03-column-baseplate-and-4l2b-tower.svg",
             ),
         ),
+        "mpg-bench": (
+            [*cli_base, "mpg-bench", "--output-dir", "{output}", "--require-pass", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-04-proof-bench-and-chain-gauge.svg",
+                "report.html",
+            ),
+        ),
+        "mpg-electrical": (
+            [*cli_base, "mpg-electrical", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -436,6 +451,9 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as executor:
         validate_future = executor.submit(run_json_twice, [*cli_base, "validate", "--json"], "validate")
         maint_future = executor.submit(run_json_twice, [*cli_base, "maintenance", "--json"], "maintenance")
+        maint_mpg01_future = executor.submit(
+            run_json_twice, [*cli_base, "maintenance", "--platform", "mpg01", "--json"], "maintenance-mpg01"
+        )
         bom_future = executor.submit(run_json_twice, [*cli_base, "bom", "--json"], "bom")
         explorer_future = executor.submit(run_json_twice, [*cli_base, "build-explorer", "--check", "--json"], "build-explorer")
         portfolio_future = executor.submit(
@@ -452,6 +470,7 @@ def main() -> int:
         }
         validation = validate_future.result()
         maint_future.result()
+        maint_mpg01_stdout = maint_mpg01_future.result()
         bom_future.result()
         explorer_json_stdout = explorer_future.result()
         portfolio_json_stdout = portfolio_future.result()
@@ -470,6 +489,10 @@ def main() -> int:
             or validation_doc.get("ctl01TbdSizingChecked") != 4
             or validation_doc.get("mpgSimChecked") != 2
             or validation_doc.get("mpgDetailChecked") != 1
+            or validation_doc.get("mpgBenchChecked") != 1
+            or validation_doc.get("mpgElectricalChecked") != 1
+            or validation_doc.get("mpgManufacturingGatesChecked") != 20
+            or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
             or validation_doc.get("acmsHardwarePackagesChecked") != 5
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
@@ -1420,6 +1443,48 @@ process.stdout.write(JSON.stringify({
         raise RuntimeError("AN-MPG-003A detail/FMEA invariants failed")
     for det_svg_b in det_svg_bs:
         ET.fromstring(det_svg_b.decode("ascii"))
+    bench_json_b, bench_svg_b, bench_html_b = dual_results["mpg-bench"]
+    bench_doc = json.loads(bench_json_b)
+    if (bench_doc["analysisId"] != "AN-MPG-004A"
+            or bench_doc["status"] != "SIMULATED_UNREVIEWED"
+            or bench_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or bench_doc["reviewStatus"] != "UNREVIEWED"
+            or bench_doc["physicalValidationPerformed"] is not False
+            or bench_doc["fabricationRelease"] is not False
+            or bench_doc["commercialDistributionInScope"] is not False
+            or bench_doc["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or not bench_doc["recordAnalysis"]["allRequiredMatrixRunsPresent"]
+            or not bench_doc["recordAnalysis"]["allGatesPass"]):
+        raise RuntimeError("AN-MPG-004A chain fatigue & proof-bench invariants failed")
+    ET.fromstring(bench_svg_b.decode("ascii"))
+    bench_html = bench_html_b.decode("ascii")
+    diagnostics = bench_doc["recordAnalysis"]["gateDiagnostics"]
+    if (len(diagnostics) != 7
+            or bench_html.count('<details class="gate">') != 7
+            or bench_html.count('<tr data-run=') != sum(len(d["checks"]) for d in diagnostics.values())
+            or bench_doc["recordAnalysis"]["recordsSha256"] not in bench_html):
+        raise RuntimeError("AN-MPG-004A offline report coverage or provenance mismatch")
+    mpg_maint_doc = json.loads(maint_mpg01_stdout)
+    if (mpg_maint_doc["platform"] != "OCE-MPG-01"
+            or mpg_maint_doc["intervalStatus"] != "PROPOSED_NOT_OEM_SCHEDULE"
+            or mpg_maint_doc["summary"]["total"] != 14):
+        raise RuntimeError("OCE-MPG-01 maintenance invariants failed")
+    elec_json_b, elec_svg_b = dual_results["mpg-electrical"]
+    elec_doc = json.loads(elec_json_b)
+    if (elec_doc["analysisId"] != "AN-MPG-005A"
+            or elec_doc["status"] != "SIMULATED_UNREVIEWED"
+            or elec_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or elec_doc["reviewStatus"] != "UNREVIEWED"
+            or elec_doc["physicalValidationPerformed"] is not False
+            or elec_doc["fabricationRelease"] is not False
+            or elec_doc["commercialDistributionInScope"] is not False
+            or elec_doc["protectionSettingsStatus"] != "TBD"
+            or not elec_doc["lightCurtainAndEnvelopeSafety"]["meetsSetbackScreen"]
+            or not elec_doc["vfdBrakingAndHardStop"]["hardStopMeetsMinShearScreen"]
+            or elec_doc["sensorValidityMatrix"]["bomSensorTotalCount"] != 24
+            or elec_doc["mainsAndPowerDistribution"]["vfdDcBusBleedChopperTime_s"] <= 50.0):
+        raise RuntimeError("AN-MPG-005A electrical/VFD/ISO 13855/24-sensor invariants failed")
+    ET.fromstring(elec_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),
@@ -1570,6 +1635,7 @@ process.stdout.write(JSON.stringify({
     print("Generated CAD XML/Python/OpenSCAD checks passed; external tools not executed:", json.dumps(external_tool_report(), sort_keys=True))
     require(run([sys.executable, "firmware/ctl01/run_host_tests.py"]), "firmware host tests")
     require(run([sys.executable, "firmware/acms_v2/run_host_tests.py"]), "ACMS-V2 firmware host tests")
+    require(run([sys.executable, "firmware/mpg01/run_host_tests.py"]), "MPG-01 firmware host tests")
     require(run([sys.executable, "tools/wheel_smoke.py"], timeout=240), "offline wheel smoke")
     print(static_openscad_check())
     print("ALL CHECKS PASSED — SIMULATION ONLY; no physical validation performed.")

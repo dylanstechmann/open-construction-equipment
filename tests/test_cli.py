@@ -35,11 +35,11 @@ class CliTests(unittest.TestCase):
             "fab-readiness", "implement-matrix", "emit-settlement-003", "cap-inc-fab-plan",
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
-            "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail",
-            "build-explorer", "portfolio-summary",
+            "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
+            "mpg-electrical", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 44)
+        self.assertEqual(len(expected_commands), 46)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -95,7 +95,14 @@ class CliTests(unittest.TestCase):
     def test_maintenance_and_bom_json(self):
         maintenance = self.run_cli("maintenance", "--json")
         self.assertEqual(maintenance.returncode, 0, maintenance.stderr)
-        self.assertEqual(json.loads(maintenance.stdout)["summary"]["total"], 20)
+        ctl_maint = json.loads(maintenance.stdout)
+        self.assertEqual(ctl_maint["platform"], "OCE-CTL-01")
+        self.assertEqual(ctl_maint["summary"]["total"], 20)
+        mpg_maint_res = self.run_cli("maintenance", "--platform", "mpg01", "--json")
+        self.assertEqual(mpg_maint_res.returncode, 0, mpg_maint_res.stderr)
+        mpg_maint = json.loads(mpg_maint_res.stdout)
+        self.assertEqual(mpg_maint["platform"], "OCE-MPG-01")
+        self.assertEqual(mpg_maint["summary"]["total"], 14)
         bom = self.run_cli("bom", "--json")
         self.assertEqual(bom.returncode, 0, bom.stderr)
         self.assertEqual(json.loads(bom.stdout)["itemCount"], 63)
@@ -592,6 +599,8 @@ class CliTests(unittest.TestCase):
                 ("mpg-analyze", "--output-dir", sym_dir),
                 ("mpg-sim", "--output-dir", sym_dir),
                 ("mpg-detail", "--output-dir", sym_dir),
+                ("mpg-bench", "--output-dir", sym_dir),
+                ("mpg-electrical", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -638,6 +647,104 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(bad.returncode, 2)
             self.assertFalse(missing_float_dir.exists())
+
+    def test_mpg_bench_cli_outputs_fail_closed_and_gate_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "bench"
+            res = self.run_cli("mpg-bench", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-004A")
+            self.assertFalse(payload["physicalValidationPerformed"])
+            self.assertTrue(payload["recordAnalysis"]["allGatesPass"])
+            self.assertEqual((out_dir / "result.json").read_text(encoding="utf-8"), res.stdout)
+            svg_path = out_dir / "DWG-MPG-04-proof-bench-and-chain-gauge.svg"
+            self.assertTrue(svg_path.is_file())
+            ET.fromstring(svg_path.read_text(encoding="ascii"))
+
+            # Fail closed on malformed records without creating output directory
+            bad_rec = Path(directory) / "empty.json"
+            bad_rec.write_text("{}", encoding="utf-8")
+            bad_dir = Path(directory) / "bad-out"
+            bad_res = self.run_cli("mpg-bench", "--records", bad_rec, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertIn("ERROR:", bad_res.stderr)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+            # Valid JSON with a failing gate exits 0 and reports allGatesPass=False
+            failing = json.loads((ROOT / "examples/mpg01/synthetic-bench-runs.json").read_text(encoding="utf-8"))
+            next(r for r in failing["runs"] if r["runId"] == "HYD-H6")["hoseBurstPeakDescent_mps"] = 0.035
+            fail_path = Path(directory) / "failing-runs.json"
+            fail_path.write_text(json.dumps(failing), encoding="utf-8")
+            fail_dir = Path(directory) / "fail-out"
+            fail_res = self.run_cli("mpg-bench", "--records", fail_path, "--output-dir", fail_dir, "--json")
+            self.assertEqual(fail_res.returncode, 0, fail_res.stderr)
+            fail_payload = json.loads(fail_res.stdout)
+            self.assertFalse(fail_payload["recordAnalysis"]["allGatesPass"])
+            self.assertEqual(fail_payload["recordAnalysis"]["gateStatus"]["hoseBurstBoundedDescent"], "FAIL")
+
+    def test_mpg_bench_require_pass_and_readable_failure_diagnostics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "runs.json"
+            out = Path(directory) / "report"
+            base_args = ("mpg-bench", "--records", path, "--output-dir", out)
+            args = (*base_args, "--require-pass")
+            records = json.loads((ROOT / "examples/mpg01/synthetic-bench-runs.json").read_text())
+            path.write_text(json.dumps(records))
+            passed = self.run_cli(*args, "--json")
+            self.assertEqual(passed.returncode, 0, passed.stderr)
+            self.assertTrue(json.loads(passed.stdout)["recordAnalysis"]["allGatesPass"])
+
+            records["runs"] = [r for r in records["runs"] if r["runId"] != "HYD-H5"]
+            path.write_text(json.dumps(records))
+            incomplete = self.run_cli(*args, "--json")
+            self.assertEqual(incomplete.returncode, 1, incomplete.stderr)
+            self.assertEqual(incomplete.stdout, (out / "result.json").read_text())
+            self.assertIn("INSUFFICIENT", (out / "report.html").read_text())
+            self.assertEqual(self.run_cli(*base_args).returncode, 0)
+
+            next(r for r in records["runs"] if r["runId"] == "HYD-H6")["hoseBurstPeakDescent_mps"] = 0.035
+            path.write_text(json.dumps(records))
+            failure = self.run_cli(*args)
+            self.assertEqual(failure.returncode, 1, failure.stderr)
+            self.assertIn("FAIL hoseBurstBoundedDescent (3/4)", failure.stdout)
+            self.assertIn("Missing runs: HYD-H5", failure.stdout)
+            self.assertIn("HYD-H6 hoseBurstPeakDescent_mps=0.035 (expected <= 0.028 m/s)", failure.stdout)
+            self.assertIn("report.html", failure.stdout)
+            self.assertIn('data-run="HYD-H6" class="FAIL"', (out / "report.html").read_text())
+
+            path.write_text("{}")
+            invalid = self.run_cli(*args)
+            self.assertEqual(invalid.returncode, 2, invalid.stderr)
+            self.assertNotIn("Traceback", invalid.stderr)
+
+    def test_mpg_electrical_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-electrical"
+            res = self.run_cli("mpg-electrical", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-005A")
+            self.assertEqual(payload["protectionSettingsStatus"], "TBD")
+            self.assertEqual(payload["sensorValidityMatrix"]["bomSensorTotalCount"], 24)
+            self.assertTrue(payload["lightCurtainAndEnvelopeSafety"]["meetsSetbackScreen"])
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue((out_dir / "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg").is_file())
+
+            out_txt = Path(directory) / "mpg-electrical-txt"
+            res_txt = self.run_cli("mpg-electrical", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-005A", res_txt.stdout)
+            self.assertIn("DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg", res_txt.stdout)
+
+            bad_in = Path(directory) / "bad-elec.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-out"
+            bad_res = self.run_cli("mpg-electrical", "--electrical-input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,648 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-bench-result.schema.json",
+  "title": "OCE-MPG-01 roller-chain fatigue and proof-bench result (AN-MPG-004A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_bench / oce mpg-bench.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "chainFatigueAndWear",
+    "benchRigMechanics",
+    "testMatrix",
+    "recordAnalysis",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-bench-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-004A" },
+    "analysisType": { "const": "MPG_CHAIN_FATIGUE_AND_PROOF_BENCH_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "mechanicsInputSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "chainFatigueAndWear": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traceId",
+        "requirementIds",
+        "chainDesignation",
+        "chainGeometry",
+        "sprocketAndChordalAction",
+        "verticalLiftChain",
+        "horizontalShuttleChain",
+        "wearGaugeAndSlackSwitch"
+      ],
+      "properties": {
+        "traceId": { "const": "DI-MPG-CHN-001" },
+        "requirementIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^SR-MPG-[0-9]{3}$" }
+        },
+        "chainDesignation": { "type": "string", "minLength": 1 },
+        "chainGeometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pitch_mm",
+            "rollerDiameter_mm",
+            "pinDiameter_mm",
+            "bushingLength_mm",
+            "projectedBearingArea_mm2",
+            "linearMass_kg_m",
+            "ultimateTensileStrength_N"
+          ],
+          "properties": {
+            "pitch_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "rollerDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "pinDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "bushingLength_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "projectedBearingArea_mm2": { "type": "number", "exclusiveMinimum": 0 },
+            "linearMass_kg_m": { "type": "number", "exclusiveMinimum": 0 },
+            "ultimateTensileStrength_N": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "sprocketAndChordalAction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominalToothCount",
+            "nominalPitchRadius_m",
+            "nominalChordalSpeedVariation_pct",
+            "comparisonToothCount",
+            "comparisonPitchRadius_m",
+            "comparisonChordalSpeedVariation_pct",
+            "minimumRecommendedTeeth"
+          ],
+          "properties": {
+            "nominalToothCount": { "type": "integer", "minimum": 10 },
+            "nominalPitchRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalChordalSpeedVariation_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "comparisonToothCount": { "type": "integer", "minimum": 10 },
+            "comparisonPitchRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+            "comparisonChordalSpeedVariation_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "minimumRecommendedTeeth": { "type": "integer", "minimum": 12 }
+          }
+        },
+        "verticalLiftChain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "linkedBomId",
+            "chainsPerBay",
+            "staticTensionPerChain_N",
+            "peakDynamicEccentricTension_N",
+            "tensionerPreload_N",
+            "staticSafetyFactor",
+            "peakDynamicEccentricSafetyFactor",
+            "pinBushingBearingPressure_MPa",
+            "pinBushingPv_MPa_mps",
+            "fatigueModel",
+            "fatigueLife_yr",
+            "wearRetirementLimit_pct",
+            "wearRetirementLife_cycles",
+            "wearRetirementLife_yr",
+            "fatigueToWearLifeRatio",
+            "governingRetirementMode"
+          ],
+          "properties": {
+            "linkedBomId": { "const": "BOM-MPG-LFT-001" },
+            "chainsPerBay": { "type": "integer", "minimum": 1 },
+            "staticTensionPerChain_N": { "type": "number", "exclusiveMinimum": 0 },
+            "peakDynamicEccentricTension_N": { "type": "number", "exclusiveMinimum": 0 },
+            "tensionerPreload_N": { "type": "number", "minimum": 0 },
+            "staticSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "peakDynamicEccentricSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "pinBushingBearingPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "pinBushingPv_MPa_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "fatigueModel": { "$ref": "#/$defs/goodmanBasquin" },
+            "fatigueLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "wearRetirementLimit_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "wearRetirementLife_cycles": { "type": "number", "exclusiveMinimum": 0 },
+            "wearRetirementLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "fatigueToWearLifeRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "governingRetirementMode": {
+              "type": "string",
+              "enum": ["WEAR_ELONGATION_GOVERNS", "LINK_PLATE_FATIGUE_GOVERNS"]
+            }
+          }
+        },
+        "horizontalShuttleChain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "linkedBomId",
+            "tensionerPreload_N",
+            "palletPullForce_N",
+            "tightSidePeakTension_N",
+            "tightSideSafetyFactor",
+            "spanLength_m",
+            "catenarySag_mm",
+            "maxAllowableCatenarySag_mm",
+            "withinCatenarySagLimit",
+            "fatigueModel",
+            "fatigueLife_yr",
+            "wearRetirementLife_cycles",
+            "wearRetirementLife_yr",
+            "fatigueToWearLifeRatio",
+            "governingRetirementMode"
+          ],
+          "properties": {
+            "linkedBomId": { "const": "BOM-MPG-SHT-001" },
+            "tensionerPreload_N": { "type": "number", "exclusiveMinimum": 0 },
+            "palletPullForce_N": { "type": "number", "exclusiveMinimum": 0 },
+            "tightSidePeakTension_N": { "type": "number", "exclusiveMinimum": 0 },
+            "tightSideSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "spanLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "catenarySag_mm": { "type": "number", "minimum": 0 },
+            "maxAllowableCatenarySag_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "withinCatenarySagLimit": { "type": "boolean" },
+            "fatigueModel": { "$ref": "#/$defs/goodmanBasquin" },
+            "fatigueLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "wearRetirementLife_cycles": { "type": "number", "exclusiveMinimum": 0 },
+            "wearRetirementLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "fatigueToWearLifeRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "governingRetirementMode": {
+              "type": "string",
+              "enum": ["WEAR_ELONGATION_GOVERNS", "LINK_PLATE_FATIGUE_GOVERNS"]
+            }
+          }
+        },
+        "wearGaugeAndSlackSwitch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gaugePitchCount",
+            "nominalTenPitchLength_mm",
+            "warningThreshold_pct",
+            "warningTenPitchLength_mm",
+            "retireThreshold_pct",
+            "retireTenPitchLength_mm",
+            "toothPitchClimbOnset_pct",
+            "pitchClimbSafetyMargin_pct",
+            "slackSwitchTensionTrip_N",
+            "slackSwitchIdlerTravel_mm",
+            "maxSlackFaultLatchLatency_ms"
+          ],
+          "properties": {
+            "gaugePitchCount": { "type": "integer", "minimum": 1 },
+            "nominalTenPitchLength_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "warningThreshold_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "warningTenPitchLength_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "retireThreshold_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "retireTenPitchLength_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "toothPitchClimbOnset_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "pitchClimbSafetyMargin_pct": { "type": "number" },
+            "slackSwitchTensionTrip_N": { "type": "number", "exclusiveMinimum": 0 },
+            "slackSwitchIdlerTravel_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "maxSlackFaultLatchLatency_ms": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "benchRigMechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loadCaseIds",
+        "interfaceIds",
+        "nominalCarriageMass_kg",
+        "proofOverloadFactor",
+        "proofCarriageMass_kg",
+        "testFrameColumnSpec",
+        "benchColumnPeakArrestStress_MPa",
+        "benchColumnYieldSafetyRatio",
+        "benchColumnEulerSafetyRatio",
+        "expectedEccentricPawlArrest15mm_N",
+        "expectedEccentricPawlArrest20mm_N",
+        "expectedEccentricPawlArrest25mm_N",
+        "pawlYieldStrength_MPa",
+        "pawlShearYieldCapacity_N",
+        "pawlShearYieldCeilingSF2_N",
+        "pivotPinDoubleShearCeilingSF2_N",
+        "nominalEdgeCaptureTime_ms",
+        "nominalFullStrokeLockTime_ms",
+        "operational15mmFreeDropTime_ms",
+        "phase1FreeDropTimes_ms",
+        "cbvCrackingSetting_MPa",
+        "primaryReliefSetting_MPa",
+        "hoseBurstMaxDescentVelocity_mps",
+        "secondaryDripPanMinimumVolume_L",
+        "quickDumpValveMaxOpeningTime_ms",
+        "instrumentationRequirements"
+      ],
+      "properties": {
+        "loadCaseIds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "interfaceIds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "nominalCarriageMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "proofOverloadFactor": { "type": "number", "minimum": 1.0 },
+        "proofCarriageMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "testFrameColumnSpec": { "type": "string", "minLength": 1 },
+        "benchColumnPeakArrestStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "benchColumnYieldSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "benchColumnEulerSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "expectedEccentricPawlArrest15mm_N": { "type": "number", "exclusiveMinimum": 0 },
+        "expectedEccentricPawlArrest20mm_N": { "type": "number", "exclusiveMinimum": 0 },
+        "expectedEccentricPawlArrest25mm_N": { "type": "number", "exclusiveMinimum": 0 },
+        "pawlYieldStrength_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "pawlShearYieldCapacity_N": { "type": "number", "exclusiveMinimum": 0 },
+        "pawlShearYieldCeilingSF2_N": { "type": "number", "exclusiveMinimum": 0 },
+        "pivotPinDoubleShearCeilingSF2_N": { "type": "number", "exclusiveMinimum": 0 },
+        "nominalEdgeCaptureTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "nominalFullStrokeLockTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "operational15mmFreeDropTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "phase1FreeDropTimes_ms": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "cbvCrackingSetting_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "primaryReliefSetting_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "hoseBurstMaxDescentVelocity_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "secondaryDripPanMinimumVolume_L": { "type": "number", "exclusiveMinimum": 0 },
+        "quickDumpValveMaxOpeningTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "instrumentationRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "daqMinSampleRate_Hz",
+            "arrestLoadCellRating_N",
+            "lvdtResolution_mm",
+            "pressureTransducerRating_MPa",
+            "highSpeedOpticalPawlGateRequired"
+          ],
+          "properties": {
+            "daqMinSampleRate_Hz": { "type": "integer", "minimum": 100 },
+            "arrestLoadCellRating_N": { "type": "number", "exclusiveMinimum": 0 },
+            "lvdtResolution_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "pressureTransducerRating_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "highSpeedOpticalPawlGateRequired": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "testMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase1ArrayId",
+        "phase1Factors",
+        "phase1ReplicatesPerCondition",
+        "phase1Conditions",
+        "phase1DropLatchCount",
+        "phase2HydCbvBurstSpecs",
+        "phase2HydCbvBurstCount",
+        "phase3ChainSlackGaugeSpecs",
+        "phase3ChainSlackGaugeCount",
+        "faultTriggeringRunCount",
+        "totalRequiredRuns"
+      ],
+      "properties": {
+        "phase1ArrayId": { "const": "L9(3^4)" },
+        "phase1Factors": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "unit", "levels"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "unit": { "type": "string", "minLength": 1 },
+              "levels": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+            }
+          }
+        },
+        "phase1ReplicatesPerCondition": { "const": 3 },
+        "phase1Conditions": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conditionId",
+              "replicates",
+              "payloadMass_kg",
+              "freeDropAirGap_mm",
+              "ambientGreaseTemp_C",
+              "lateralEccentricityFactor"
+            ],
+            "properties": {
+              "conditionId": { "type": "string", "pattern": "^DL-R[1-9]$" },
+              "replicates": { "const": 3 },
+              "payloadMass_kg": { "type": "number" },
+              "freeDropAirGap_mm": { "type": "number" },
+              "ambientGreaseTemp_C": { "type": "number" },
+              "lateralEccentricityFactor": { "type": "number" }
+            }
+          }
+        },
+        "phase1DropLatchCount": { "const": 27 },
+        "phase2HydCbvBurstSpecs": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["runId", "subtest", "payloadMass_kg", "oilTemp_C", "loadFactor"],
+                "properties": {
+                  "runId": { "type": "string", "pattern": "^HYD-H[1-2]$" },
+                  "subtest": { "const": "static_hold" },
+                  "payloadMass_kg": { "type": "number" },
+                  "oilTemp_C": { "type": "number" },
+                  "loadFactor": { "type": "number" }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["runId", "subtest", "payloadMass_kg", "oilTemp_C", "lateralEccentricityFactor"],
+                "properties": {
+                  "runId": { "type": "string", "pattern": "^HYD-H[3-6]$" },
+                  "subtest": { "const": "hose_burst" },
+                  "payloadMass_kg": { "type": "number" },
+                  "oilTemp_C": { "type": "number" },
+                  "lateralEccentricityFactor": { "type": "number" }
+                }
+              }
+            ]
+          }
+        },
+        "phase2HydCbvBurstCount": { "const": 6 },
+        "phase3ChainSlackGaugeSpecs": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["runId", "referenceElongation_pct"],
+            "properties": {
+              "runId": { "type": "string", "pattern": "^CHN-C[1-4]$" },
+              "referenceElongation_pct": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "phase3ChainSlackGaugeCount": { "const": 4 },
+        "faultTriggeringRunCount": { "const": 35 },
+        "totalRequiredRuns": { "const": 37 }
+      }
+    },
+    "recordAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataProvenance",
+        "recordsSha256",
+        "runsSupplied",
+        "runsRequired",
+        "allRequiredMatrixRunsPresent",
+        "missingRunIds",
+        "phaseSummaries",
+        "gateStatus",
+        "gateDiagnostics",
+        "allGatesPass"
+      ],
+      "properties": {
+        "dataProvenance": {
+          "type": "string",
+          "enum": ["SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE", "USER_SUPPLIED_UNREVIEWED"]
+        },
+        "recordsSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "runsSupplied": { "type": "integer", "minimum": 1, "maximum": 37 },
+        "runsRequired": { "const": 37 },
+        "allRequiredMatrixRunsPresent": { "type": "boolean" },
+        "missingRunIds": { "$ref": "#/$defs/runIds" },
+        "phaseSummaries": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phase1DropLatch", "phase2HydCbvBurst", "phase3ChainSlackGauge"],
+          "properties": {
+            "phase1DropLatch": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runsSupplied",
+                "runsRequired",
+                "maxPawlFullLockTime_ms",
+                "minTimeMarginBeforeGravityDrop_ms",
+                "maxPeakPawlArrestLoad_N",
+                "maxResidualPermanentSet_mm"
+              ],
+              "properties": {
+                "runsSupplied": { "type": "integer", "minimum": 0, "maximum": 27 },
+                "runsRequired": { "const": 27 },
+                "maxPawlFullLockTime_ms": { "type": ["number", "null"] },
+                "minTimeMarginBeforeGravityDrop_ms": { "type": ["number", "null"] },
+                "maxPeakPawlArrestLoad_N": { "type": ["number", "null"] },
+                "maxResidualPermanentSet_mm": { "type": ["number", "null"] }
+              }
+            },
+            "phase2HydCbvBurst": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "staticHoldRunsSupplied",
+                "staticHoldRunsRequired",
+                "hoseBurstRunsSupplied",
+                "hoseBurstRunsRequired",
+                "maxCbvCreep_mm_per_h",
+                "maxHoseBurstDescent_mps",
+                "maxHoseBurstArrestDrop_mm",
+                "maxSpilledOil_mL"
+              ],
+              "properties": {
+                "staticHoldRunsSupplied": { "type": "integer", "minimum": 0, "maximum": 2 },
+                "staticHoldRunsRequired": { "const": 2 },
+                "hoseBurstRunsSupplied": { "type": "integer", "minimum": 0, "maximum": 4 },
+                "hoseBurstRunsRequired": { "const": 4 },
+                "maxCbvCreep_mm_per_h": { "type": ["number", "null"] },
+                "maxHoseBurstDescent_mps": { "type": ["number", "null"] },
+                "maxHoseBurstArrestDrop_mm": { "type": ["number", "null"] },
+                "maxSpilledOil_mL": { "type": ["number", "null"] }
+              }
+            },
+            "phase3ChainSlackGauge": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runsSupplied",
+                "runsRequired",
+                "maxSlackSwitchTrip_ms",
+                "maxGaugeAbsoluteError_mm"
+              ],
+              "properties": {
+                "runsSupplied": { "type": "integer", "minimum": 0, "maximum": 4 },
+                "runsRequired": { "const": 4 },
+                "maxSlackSwitchTrip_ms": { "type": ["number", "null"] },
+                "maxGaugeAbsoluteError_mm": { "type": ["number", "null"] }
+              }
+            }
+          }
+        },
+        "gateStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pawlLockBeforeGravityDrop",
+            "latchArrestLoadAndYieldMargin",
+            "cbvZeroCreepHolding",
+            "hoseBurstBoundedDescent",
+            "slackChainFaultLatchLatency",
+            "chainPitchElongationGauge",
+            "zeroUncommandedRestart"
+          ],
+          "properties": {
+            "pawlLockBeforeGravityDrop": { "$ref": "#/$defs/gateState" },
+            "latchArrestLoadAndYieldMargin": { "$ref": "#/$defs/gateState" },
+            "cbvZeroCreepHolding": { "$ref": "#/$defs/gateState" },
+            "hoseBurstBoundedDescent": { "$ref": "#/$defs/gateState" },
+            "slackChainFaultLatchLatency": { "$ref": "#/$defs/gateState" },
+            "chainPitchElongationGauge": { "$ref": "#/$defs/gateState" },
+            "zeroUncommandedRestart": { "$ref": "#/$defs/gateState" }
+          }
+        },
+        "gateDiagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pawlLockBeforeGravityDrop",
+            "latchArrestLoadAndYieldMargin",
+            "cbvZeroCreepHolding",
+            "hoseBurstBoundedDescent",
+            "slackChainFaultLatchLatency",
+            "chainPitchElongationGauge",
+            "zeroUncommandedRestart"
+          ],
+          "properties": {
+            "pawlLockBeforeGravityDrop": { "$ref": "#/$defs/gateDetail" },
+            "latchArrestLoadAndYieldMargin": { "$ref": "#/$defs/gateDetail" },
+            "cbvZeroCreepHolding": { "$ref": "#/$defs/gateDetail" },
+            "hoseBurstBoundedDescent": { "$ref": "#/$defs/gateDetail" },
+            "slackChainFaultLatchLatency": { "$ref": "#/$defs/gateDetail" },
+            "chainPitchElongationGauge": { "$ref": "#/$defs/gateDetail" },
+            "zeroUncommandedRestart": { "$ref": "#/$defs/gateDetail" }
+          }
+        },
+        "allGatesPass": { "type": "boolean" }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-04-proof-bench-and-chain-gauge.svg" }
+    },
+    "exclusions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  },
+  "$defs": {
+    "gateState": { "type": "string", "enum": ["PASS", "FAIL", "INSUFFICIENT"] },
+    "runIds": {
+      "type": "array", "maxItems": 37, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/runId" }
+    },
+    "runId": { "type": "string", "pattern": "^(DL-R[1-9]-[1-3]|HYD-H[1-6]|CHN-C[1-4])$" },
+    "gateDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runsRequired", "runsSupplied", "missingRunIds", "failedRunIds", "checks"],
+      "properties": {
+        "runsRequired": { "type": "integer", "enum": [2, 4, 27, 35] },
+        "runsSupplied": { "type": "integer", "minimum": 0, "maximum": 35 },
+        "missingRunIds": { "$ref": "#/$defs/runIds" },
+        "failedRunIds": { "$ref": "#/$defs/runIds" },
+        "checks": { "type": "array", "maxItems": 70, "items": { "$ref": "#/$defs/readingCheck" } }
+      }
+    },
+    "readingCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "field", "observed", "operator", "limit", "unit", "passed"],
+      "properties": {
+        "runId": { "$ref": "#/$defs/runId" },
+        "field": {
+          "enum": [
+            "pawlEngagedSwitchConfirmed", "pawlFullLockTime_ms", "peakPawlArrestLoad_N",
+            "residualPermanentSet_mm", "cbvCreep_mm_per_h", "cbvReliefPressure_MPa",
+            "hoseBurstPeakDescent_mps", "arrestDrop_mm", "spilledOil_mL", "slackSwitchTrip_ms",
+            "safetyRelayLatched", "measuredTenPitch_mm", "retireFlagged",
+            "autoRestartBlocked", "nonZeroResetBlocked"
+          ]
+        },
+        "observed": { "type": ["number", "boolean"] },
+        "operator": { "enum": ["<", "<=", "==", "betweenInclusive"] },
+        "limit": {
+          "oneOf": [
+            { "type": ["number", "boolean"] },
+            { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+          ]
+        },
+        "unit": { "enum": [null, "ms", "N", "mm", "mm/h", "MPa", "m/s", "mL"] },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "goodmanBasquin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alternatingTension_N",
+        "meanTension_N",
+        "goodmanEquivalentAlternating_N",
+        "syntheticEnduranceRef_N",
+        "basquinFatigueLife_cycles"
+      ],
+      "properties": {
+        "alternatingTension_N": { "type": "number", "exclusiveMinimum": 0 },
+        "meanTension_N": { "type": "number", "exclusiveMinimum": 0 },
+        "goodmanEquivalentAlternating_N": { "type": "number", "exclusiveMinimum": 0 },
+        "syntheticEnduranceRef_N": { "type": "number", "exclusiveMinimum": 0 },
+        "basquinFatigueLife_cycles": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

@@ -947,13 +947,16 @@ class MpgInterlockSupervisor:
 
     def check_vehicle_envelope(self, vehicle: VehicleSpec) -> InterlockDecision:
         """SR-MPG-005 / HZ-MPG-008: Check mass and dimensional envelope before accepting vehicle."""
-        exceeded = (
-            vehicle.mass_kg > self.cfg.max_vehicle_mass_kg
-            or vehicle.length_m > self.cfg.max_vehicle_length_m
-            or vehicle.width_m > self.cfg.max_vehicle_width_m
-            or vehicle.height_m > self.cfg.max_vehicle_height_m
+        def _valid_positive_bound(val: float, limit: float) -> bool:
+            return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val) and 0.0 < val <= limit
+
+        within_bounds = (
+            _valid_positive_bound(vehicle.mass_kg, self.cfg.max_vehicle_mass_kg)
+            and _valid_positive_bound(vehicle.length_m, self.cfg.max_vehicle_length_m)
+            and _valid_positive_bound(vehicle.width_m, self.cfg.max_vehicle_width_m)
+            and _valid_positive_bound(vehicle.height_m, self.cfg.max_vehicle_height_m)
         )
-        if exceeded:
+        if not within_bounds:
             return InterlockDecision(
                 MpgSupervisorState.INHIBITED,
                 False,
@@ -982,6 +985,23 @@ class MpgInterlockSupervisor:
         latching_causes: list[str] = []
         arrest_drop_m = 0.0
 
+        telemetry_invalid = (
+            isinstance(oil_temp_c, bool)
+            or not isinstance(oil_temp_c, (int, float))
+            or not math.isfinite(oil_temp_c)
+            or isinstance(active_hpu_power_w, bool)
+            or not isinstance(active_hpu_power_w, (int, float))
+            or not math.isfinite(active_hpu_power_w)
+            or active_hpu_power_w < 0.0
+            or isinstance(requested_move_hpu_power_w, bool)
+            or not isinstance(requested_move_hpu_power_w, (int, float))
+            or not math.isfinite(requested_move_hpu_power_w)
+            or requested_move_hpu_power_w < 0.0
+            or isinstance(active_lift_bays, bool)
+            or not isinstance(active_lift_bays, int)
+            or active_lift_bays < 0
+        )
+
         if estop_active:
             latching_causes.append(InterlockReason.ESTOP_TRIPPED.value)
         if light_curtain_breached:
@@ -991,7 +1011,7 @@ class MpgInterlockSupervisor:
             arrest_drop_m = self.cfg.latch_free_drop_height_m
         if latch_fault:
             latching_causes.append(InterlockReason.LATCH_FAULT.value)
-        if limit_switch_fault:
+        if limit_switch_fault or telemetry_invalid:
             latching_causes.append(InterlockReason.LIMIT_SWITCH_FAULT.value)
         if slack_chain_fault:
             latching_causes.append(InterlockReason.SLACK_CHAIN_FAULT.value)
@@ -999,23 +1019,35 @@ class MpgInterlockSupervisor:
         # SR-MPG-003 / SR-MPG-007: Hardwired mutual exclusion check independent of sequencer!
         sr, sc = move.from_cell
         dr, dc = move.to_cell
-        if not (0 <= sr < self.cfg.levels and 0 <= sc < self.cfg.bays and 0 <= dr < self.cfg.levels and 0 <= dc < self.cfg.bays):
+        grid_shape_ok = len(grid) == self.cfg.levels and all(len(row) == self.cfg.bays for row in grid)
+        if not grid_shape_ok or not (
+            0 <= sr < self.cfg.levels and 0 <= sc < self.cfg.bays and 0 <= dr < self.cfg.levels and 0 <= dc < self.cfg.bays
+        ):
             latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
         else:
-            if grid[dr][dc] is not None:
+            if grid[sr][sc] is None or grid[dr][dc] is not None:
                 latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
             if move.move_kind in (MoveKind.SHUTTLE_LEFT, MoveKind.SHUTTLE_RIGHT):
-                if sr not in self.cfg.horizontal_slide_levels or sr != dr or abs(sc - dc) != 1:
+                expected_dc = sc - 1 if move.move_kind is MoveKind.SHUTTLE_LEFT else sc + 1
+                if sr not in self.cfg.horizontal_slide_levels or sr != dr or dc != expected_dc:
                     latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
                 if active_vertical_bays and (sc in active_vertical_bays or dc in active_vertical_bays):
                     latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
-            else:
-                if sc != dc or abs(sr - dr) != 1:
+            elif move.move_kind is MoveKind.LIFT_UP:
+                if sc != dc or dr != sr + 1:
                     latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
+            elif move.move_kind is MoveKind.LIFT_DOWN:
+                if sc != dc or dr != sr - 1:
+                    latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
+            else:
+                latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
 
         if latching_causes:
+            if self.state is MpgSupervisorState.FAULT_LATCHED:
+                self._latched = tuple(dict.fromkeys((*self._latched, *latching_causes)))
+            else:
+                self._latched = tuple(dict.fromkeys(latching_causes))
             self.state = MpgSupervisorState.FAULT_LATCHED
-            self._latched = tuple(dict.fromkeys(latching_causes))
             return InterlockDecision(self.state, False, self._latched, required_arrest_drop_m=arrest_drop_m)
 
         # Latched faults NEVER clear automatically when inputs return to nominal (SR-MPG-004).

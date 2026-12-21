@@ -16305,6 +16305,5554 @@
     ]
   },
   "fabrication_release": false,
+  "mpg01_lifecycle_and_safety": {
+    "acceptance_status": "NOT_ASSESSED",
+    "bench_analysis_id": "AN-MPG-004A",
+    "chain_and_bench": {
+      "all_gates_pass": true,
+      "data_provenance": "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE",
+      "gates": [
+        {
+          "failed_checks_count": 0,
+          "gate_name": "pawlLockBeforeGravityDrop",
+          "runs_required": 27,
+          "runs_supplied": 27,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "latchArrestLoadAndYieldMargin",
+          "runs_required": 27,
+          "runs_supplied": 27,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "cbvZeroCreepHolding",
+          "runs_required": 2,
+          "runs_supplied": 2,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "hoseBurstBoundedDescent",
+          "runs_required": 4,
+          "runs_supplied": 4,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "slackChainFaultLatchLatency",
+          "runs_required": 4,
+          "runs_supplied": 4,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "chainPitchElongationGauge",
+          "runs_required": 4,
+          "runs_supplied": 4,
+          "status": "PASS"
+        },
+        {
+          "failed_checks_count": 0,
+          "gate_name": "zeroUncommandedRestart",
+          "runs_required": 35,
+          "runs_supplied": 35,
+          "status": "PASS"
+        }
+      ],
+      "records_sha256": "10ce3e0ebeb3a0c46852d84f3ef2798e3f096469fb1cec3f21e166c07874da4a",
+      "runs_required": 37,
+      "runs_supplied": 37,
+      "shuttle_catenary_sag_mm": 17.95,
+      "shuttle_max_sag_mm": 39.0,
+      "shuttle_tight_side_tension_N": 4881.14,
+      "sprocket_chordal_variation_pct": 1.231,
+      "vertical_chain_fatigue_to_wear_ratio": 288.76,
+      "vertical_chain_governing_life_yr": 7.83,
+      "vertical_chain_governing_mode": "WEAR_ELONGATION_GOVERNS",
+      "wear_gauge_nogo_mm": 259.08,
+      "wear_gauge_nominal_mm": 254.0,
+      "wear_gauge_warn_mm": 257.81
+    },
+    "commercial_distribution_in_scope": false,
+    "drawings": [
+      {
+        "drawing_id": "DWG-MPG-04",
+        "elements": [
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "720"
+              },
+              {
+                "name": "width",
+                "value": "1120"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "height",
+                "value": "34"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "width",
+                "value": "1088"
+              },
+              {
+                "name": "x",
+                "value": "16"
+              },
+              {
+                "name": "y",
+                "value": "14"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "560"
+              },
+              {
+                "name": "y",
+                "value": "36"
+              }
+            ],
+            "tag": "text",
+            "text": "CONCEPT ONLY - SIMULATED_UNREVIEWED - NOT FOR FABRICATION OR CERTIFICATION"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "16"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "70"
+              }
+            ],
+            "tag": "text",
+            "text": "DWG-MPG-04: OCE-MPG-01 Proof Bench (LC-MPG-007 / IF-MPG-HYD-001) & ANSI #80 Chain Gauge (DI-MPG-CHN-001)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "88"
+              }
+            ],
+            "tag": "text",
+            "text": "Analysis: AN-MPG-004A | Provenance: SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE | Runs: 37/37 | physicalValidationPerformed=false"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "598"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "585"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "102"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "124"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL A: LC-MPG-007 & IF-MPG-HYD-001 INSTRUMENTED PROOF BENCH"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "height",
+                "value": "400"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "28"
+              },
+              {
+                "name": "x",
+                "value": "95"
+              },
+              {
+                "name": "y",
+                "value": "160"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "height",
+                "value": "400"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "28"
+              },
+              {
+                "name": "x",
+                "value": "335"
+              },
+              {
+                "name": "y",
+                "value": "160"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "height",
+                "value": "22"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "288"
+              },
+              {
+                "name": "x",
+                "value": "85"
+              },
+              {
+                "name": "y",
+                "value": "146"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#64748b"
+              },
+              {
+                "name": "height",
+                "value": "18"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "308"
+              },
+              {
+                "name": "x",
+                "value": "75"
+              },
+              {
+                "name": "y",
+                "value": "560"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dbeafe"
+              },
+              {
+                "name": "height",
+                "value": "130"
+              },
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "30"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "168"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "4"
+              },
+              {
+                "name": "x1",
+                "value": "229"
+              },
+              {
+                "name": "x2",
+                "value": "229"
+              },
+              {
+                "name": "y1",
+                "value": "298"
+              },
+              {
+                "name": "y2",
+                "value": "355"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "cx",
+                "value": "229"
+              },
+              {
+                "name": "cy",
+                "value": "355"
+              },
+              {
+                "name": "fill",
+                "value": "#fef08a"
+              },
+              {
+                "name": "r",
+                "value": "14"
+              },
+              {
+                "name": "stroke",
+                "value": "#854d0e"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              }
+            ],
+            "tag": "circle",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e3a8a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "229"
+              },
+              {
+                "name": "y",
+                "value": "236"
+              }
+            ],
+            "tag": "text",
+            "text": "2:1"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#e2e8f0"
+              },
+              {
+                "name": "height",
+                "value": "42"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "188"
+              },
+              {
+                "name": "x",
+                "value": "135"
+              },
+              {
+                "name": "y",
+                "value": "380"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "229"
+              },
+              {
+                "name": "y",
+                "value": "405"
+              }
+            ],
+            "tag": "text",
+            "text": "TEST CARRIAGE (380-3225 kg)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dc2626"
+              },
+              {
+                "name": "points",
+                "value": "123,418 143,418 143,432 123,426"
+              },
+              {
+                "name": "stroke",
+                "value": "#7f1d1d"
+              }
+            ],
+            "tag": "polygon",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dc2626"
+              },
+              {
+                "name": "points",
+                "value": "335,418 315,418 315,432 335,426"
+              },
+              {
+                "name": "stroke",
+                "value": "#7f1d1d"
+              }
+            ],
+            "tag": "polygon",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "28"
+              },
+              {
+                "name": "stroke",
+                "value": "#b45309"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "248"
+              },
+              {
+                "name": "x",
+                "value": "105"
+              },
+              {
+                "name": "y",
+                "value": "532"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "229"
+              },
+              {
+                "name": "y",
+                "value": "550"
+              }
+            ],
+            "tag": "text",
+            "text": "SECONDARY DRIP PAN >= 60.5 L (110% HPU)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#eff6ff"
+              },
+              {
+                "name": "height",
+                "value": "86"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "170"
+              },
+              {
+                "name": "x",
+                "value": "410"
+              },
+              {
+                "name": "y",
+                "value": "210"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e3a8a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "495"
+              },
+              {
+                "name": "y",
+                "value": "230"
+              }
+            ],
+            "tag": "text",
+            "text": "IF-MPG-HYD-001 RIG"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "248"
+              }
+            ],
+            "tag": "text",
+            "text": "CBV crack: 6.21 MPa"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "264"
+              }
+            ],
+            "tag": "text",
+            "text": "Burst <= 0.028 m/s"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "280"
+              }
+            ],
+            "tag": "text",
+            "text": "Dump valve <= 15 ms"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "244"
+              },
+              {
+                "name": "x2",
+                "value": "410"
+              },
+              {
+                "name": "y1",
+                "value": "250"
+              },
+              {
+                "name": "y2",
+                "value": "250"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "148"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#475569"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.2"
+              },
+              {
+                "name": "width",
+                "value": "170"
+              },
+              {
+                "name": "x",
+                "value": "410"
+              },
+              {
+                "name": "y",
+                "value": "320"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "495"
+              },
+              {
+                "name": "y",
+                "value": "340"
+              }
+            ],
+            "tag": "text",
+            "text": "INSTRUMENTATION"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "358"
+              }
+            ],
+            "tag": "text",
+            "text": "DAQ: >= 1000 Hz"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "374"
+              }
+            ],
+            "tag": "text",
+            "text": "Load cell: 150 kN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "390"
+              }
+            ],
+            "tag": "text",
+            "text": "LVDT: +/- 0.05 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "406"
+              }
+            ],
+            "tag": "text",
+            "text": "Pressure: 40 MPa"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "422"
+              }
+            ],
+            "tag": "text",
+            "text": "Optical pawl gate"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "438"
+              }
+            ],
+            "tag": "text",
+            "text": "Gaps: 15/20/25 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "420"
+              },
+              {
+                "name": "y",
+                "value": "454"
+              }
+            ],
+            "tag": "text",
+            "text": "Temp: -10/20/50 C"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "608"
+              }
+            ],
+            "tag": "text",
+            "text": "Pawl lock (nom): 41.25 ms vs 15.0 mm free drop: 55.31 ms"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Expected eccentric arrest (15/25 mm): 71321 / 86872 N/pawl"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "648"
+              }
+            ],
+            "tag": "text",
+            "text": "Gate 2 ceiling (450 MPa, SF>=2.0): 129825.0 N/pawl"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "668"
+              }
+            ],
+            "tag": "text",
+            "text": "Bench HSS 180x180x9.5 mm col yield SF: 23.64 | Euler SF: 105.84"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#64748b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "688"
+              }
+            ],
+            "tag": "text",
+            "text": "Phase 1 L9: 27 runs | Phase 2 CBV/Burst: 6 runs | Phase 3 Chain: 4 runs (Total 37)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "295"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "484"
+              },
+              {
+                "name": "x",
+                "value": "620"
+              },
+              {
+                "name": "y",
+                "value": "102"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "634"
+              },
+              {
+                "name": "y",
+                "value": "124"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL B: DI-MPG-CHN-001 ANSI #80 WEAR GAUGE & SLACK SWITCH"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#e2e8f0"
+              },
+              {
+                "name": "height",
+                "value": "22"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.2"
+              },
+              {
+                "name": "width",
+                "value": "380"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "144"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#bbf7d0"
+              },
+              {
+                "name": "height",
+                "value": "22"
+              },
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "width",
+                "value": "330"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "144"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fde68a"
+              },
+              {
+                "name": "height",
+                "value": "22"
+              },
+              {
+                "name": "stroke",
+                "value": "#b45309"
+              },
+              {
+                "name": "width",
+                "value": "25"
+              },
+              {
+                "name": "x",
+                "value": "970"
+              },
+              {
+                "name": "y",
+                "value": "144"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fecaca"
+              },
+              {
+                "name": "height",
+                "value": "22"
+              },
+              {
+                "name": "stroke",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "width",
+                "value": "25"
+              },
+              {
+                "name": "x",
+                "value": "995"
+              },
+              {
+                "name": "y",
+                "value": "144"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "182"
+              }
+            ],
+            "tag": "text",
+            "text": "Nom 10P: 254.00 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "805"
+              },
+              {
+                "name": "y",
+                "value": "182"
+              }
+            ],
+            "tag": "text",
+            "text": "Warn 1.5%: 257.81 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "958"
+              },
+              {
+                "name": "y",
+                "value": "182"
+              }
+            ],
+            "tag": "text",
+            "text": "NO-GO 2.0%: 259.08 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "212"
+              }
+            ],
+            "tag": "text",
+            "text": "Vertical Lift Chain: F_stat=12650.6 N, F_peak=18747.6 N (SF 4.53)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "232"
+              }
+            ],
+            "tag": "text",
+            "text": "Pin-Bushing Pressure: 99.46 MPa | PV: 8.454 MPa*m/s"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "252"
+              }
+            ],
+            "tag": "text",
+            "text": "Shuttle Loop: F_pre=1200 N + F_pull=3681.1 N = 4881.1 N (SF 17.41)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "272"
+              }
+            ],
+            "tag": "text",
+            "text": "Shuttle Catenary Sag: 17.95 mm <= 39.00 mm (1.5% of 2.6 m)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "292"
+              }
+            ],
+            "tag": "text",
+            "text": "Sprocket Z=20: chordal 1.231% (vs Z=15: 2.185%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "312"
+              }
+            ],
+            "tag": "text",
+            "text": "Lift: WEAR_ELONGATION_GOVERNS (57143 cyc / 7.83 yr)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "332"
+              }
+            ],
+            "tag": "text",
+            "text": "Fatigue/Wear Ratio: 288.8x | Pitch-climb margin: 1.00%"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "352"
+              }
+            ],
+            "tag": "text",
+            "text": "Slack-Chain Switch (SR-MPG-012): trip <= 150 N / 12 mm, <= 25 ms"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#64748b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "376"
+              }
+            ],
+            "tag": "text",
+            "text": "DI-MPG-CHN-001 remains TBD. Vendor data and physical tests pending."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "290"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "484"
+              },
+              {
+                "name": "x",
+                "value": "620"
+              },
+              {
+                "name": "y",
+                "value": "410"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "634"
+              },
+              {
+                "name": "y",
+                "value": "432"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL C: AN-MPG-004A 7-GATE ANALYZER SUMMARY"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "634"
+              },
+              {
+                "name": "y",
+                "value": "454"
+              }
+            ],
+            "tag": "text",
+            "text": "All Required Runs Present: true | All Gates Pass: true"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "485"
+              }
+            ],
+            "tag": "text",
+            "text": "pawlLockBeforeGravityDrop"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "473"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "485"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "509"
+              }
+            ],
+            "tag": "text",
+            "text": "latchArrestLoadAndYieldMargin"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "497"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "509"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "533"
+              }
+            ],
+            "tag": "text",
+            "text": "cbvZeroCreepHolding"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "521"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "533"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "557"
+              }
+            ],
+            "tag": "text",
+            "text": "hoseBurstBoundedDescent"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "545"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "557"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "581"
+              }
+            ],
+            "tag": "text",
+            "text": "slackChainFaultLatchLatency"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "569"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "581"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "605"
+              }
+            ],
+            "tag": "text",
+            "text": "chainPitchElongationGauge"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "593"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "605"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "629"
+              }
+            ],
+            "tag": "text",
+            "text": "zeroUncommandedRestart"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "height",
+                "value": "17"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "width",
+                "value": "110"
+              },
+              {
+                "name": "x",
+                "value": "900"
+              },
+              {
+                "name": "y",
+                "value": "617"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "955"
+              },
+              {
+                "name": "y",
+                "value": "629"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "636"
+              },
+              {
+                "name": "y",
+                "value": "676"
+              }
+            ],
+            "tag": "text",
+            "text": "Gates assess supplied records only. No physical validation or release."
+          }
+        ],
+        "filename": "DWG-MPG-04-proof-bench-and-chain-gauge.svg",
+        "height": 720,
+        "title": "DWG-MPG-04 LC-MPG-007 / IF-MPG-HYD-001 Proof Bench & ANSI #80 Chain Gauge",
+        "width": 1120
+      },
+      {
+        "drawing_id": "DWG-MPG-05",
+        "elements": [
+          {
+            "attrs": [],
+            "tag": "title",
+            "text": "DWG-MPG-05 OCE-MPG-01 Electrical Power, Hardwired Safety Chain and ISO 13855 Curtain Zone"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "720"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "width",
+                "value": "1120"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "height",
+                "value": "34"
+              },
+              {
+                "name": "width",
+                "value": "1120"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "560"
+              },
+              {
+                "name": "y",
+                "value": "22"
+              }
+            ],
+            "tag": "text",
+            "text": "CONCEPT ONLY - SIMULATED_UNREVIEWED - NOT FOR FABRICATION OR CERTIFICATION"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "16"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "text",
+            "text": "DWG-MPG-05: OCE-MPG-01 ELECTRICAL POWER, HARDWIRED SAFETY CHAIN & ISO 13855 CURTAIN ZONE (AN-MPG-005A)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "78"
+              }
+            ],
+            "tag": "text",
+            "text": "Interfaces: IF-MPG-ELC-001/002, IF-MPG-DAT-001, IF-MPG-SAF-001/002 | Protection Settings: TBD | Certification: NOT CERTIFIED PL/SIL"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "295"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "525"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "96"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "118"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL A: IF-MPG-ELC-001/002 MAINS, CONTACTORS & VFD POWER"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "44"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#b45309"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "128"
+              },
+              {
+                "name": "x",
+                "value": "36"
+              },
+              {
+                "name": "y",
+                "value": "134"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "100"
+              },
+              {
+                "name": "y",
+                "value": "153"
+              }
+            ],
+            "tag": "text",
+            "text": "LOCKABLE MAINS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#78350f"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "100"
+              },
+              {
+                "name": "y",
+                "value": "169"
+              }
+            ],
+            "tag": "text",
+            "text": "400V 3-PH 50Hz"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "164"
+              },
+              {
+                "name": "x2",
+                "value": "206"
+              },
+              {
+                "name": "y1",
+                "value": "156"
+              },
+              {
+                "name": "y2",
+                "value": "156"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "44"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "136"
+              },
+              {
+                "name": "x",
+                "value": "206"
+              },
+              {
+                "name": "y",
+                "value": "134"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "274"
+              },
+              {
+                "name": "y",
+                "value": "153"
+              }
+            ],
+            "tag": "text",
+            "text": "KM1 + KM2 SERIES"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "274"
+              },
+              {
+                "name": "y",
+                "value": "169"
+              }
+            ],
+            "tag": "text",
+            "text": "SAFETY CONTACTORS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "342"
+              },
+              {
+                "name": "x2",
+                "value": "386"
+              },
+              {
+                "name": "y1",
+                "value": "156"
+              },
+              {
+                "name": "y2",
+                "value": "156"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "364"
+              },
+              {
+                "name": "x2",
+                "value": "364"
+              },
+              {
+                "name": "y1",
+                "value": "156"
+              },
+              {
+                "name": "y2",
+                "value": "278"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "364"
+              },
+              {
+                "name": "x2",
+                "value": "386"
+              },
+              {
+                "name": "y1",
+                "value": "216"
+              },
+              {
+                "name": "y2",
+                "value": "216"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "364"
+              },
+              {
+                "name": "x2",
+                "value": "386"
+              },
+              {
+                "name": "y1",
+                "value": "278"
+              },
+              {
+                "name": "y2",
+                "value": "278"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dbeafe"
+              },
+              {
+                "name": "height",
+                "value": "44"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "144"
+              },
+              {
+                "name": "x",
+                "value": "386"
+              },
+              {
+                "name": "y",
+                "value": "134"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e3a8a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "153"
+              }
+            ],
+            "tag": "text",
+            "text": "10 kW HPU (1 BAY)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e40af"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "169"
+              }
+            ],
+            "tag": "text",
+            "text": "FLC 19.3A | dV 1.13%"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#e0e7ff"
+              },
+              {
+                "name": "height",
+                "value": "48"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#4338ca"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "144"
+              },
+              {
+                "name": "x",
+                "value": "386"
+              },
+              {
+                "name": "y",
+                "value": "194"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#312e81"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "212"
+              }
+            ],
+            "tag": "text",
+            "text": "2x 2.2 kW SHUTTLE VFD"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#3730a3"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "227"
+              }
+            ],
+            "tag": "text",
+            "text": "Rbrk 68 Ohm | Bleed 96.8s"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#3730a3"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "238"
+              }
+            ],
+            "tag": "text",
+            "text": "Brake 450 Nm (SF 12.4x)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "44"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "144"
+              },
+              {
+                "name": "x",
+                "value": "386"
+              },
+              {
+                "name": "y",
+                "value": "256"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#14532d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "275"
+              }
+            ],
+            "tag": "text",
+            "text": "24V DC SELV PSU"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "458"
+              },
+              {
+                "name": "y",
+                "value": "291"
+              }
+            ],
+            "tag": "text",
+            "text": "14.6A / 20A (27% spare)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "94"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "306"
+              },
+              {
+                "name": "x",
+                "value": "36"
+              },
+              {
+                "name": "y",
+                "value": "206"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "48"
+              },
+              {
+                "name": "y",
+                "value": "226"
+              }
+            ],
+            "tag": "text",
+            "text": "FEEDER, INRUSH & LOTO BLEED SCREEN (TBD)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "48"
+              },
+              {
+                "name": "y",
+                "value": "244"
+              }
+            ],
+            "tag": "text",
+            "text": "Seq Peak: 14.21 kW (24.3 A) vs Conn 16.71 kW"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "48"
+              },
+              {
+                "name": "y",
+                "value": "260"
+              }
+            ],
+            "tag": "text",
+            "text": "HPU Inrush: DOL 115.8 A vs Soft-Start 34.7 A"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "48"
+              },
+              {
+                "name": "y",
+                "value": "276"
+              }
+            ],
+            "tag": "text",
+            "text": "VFD Bleed to 50 V: 88.0 s nom / 96.8 s peak"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "48"
+              },
+              {
+                "name": "y",
+                "value": "292"
+              }
+            ],
+            "tag": "text",
+            "text": "PE Ground Bond Screen: <= 0.10 Ohm (SR-MPG-011)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "6,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "36"
+              },
+              {
+                "name": "x2",
+                "value": "530"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "322"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "36"
+              },
+              {
+                "name": "y",
+                "value": "340"
+              }
+            ],
+            "tag": "text",
+            "text": "PROTECTIVE EARTH (PE) CONTINUITY BOND BUS (GANTRY + HPU + CABINET)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "36"
+              },
+              {
+                "name": "y",
+                "value": "362"
+              }
+            ],
+            "tag": "text",
+            "text": "Hard-Stop Runaway (0.24 m/s): F_peak 14.97 kN | Anchor SF 15.1x (4x M16 Class 8.8 (At=157 mm2, Fu=800 MPa))"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "36"
+              },
+              {
+                "name": "y",
+                "value": "378"
+              }
+            ],
+            "tag": "text",
+            "text": "All breaker, overload, and cable ratings remain TBD pending PE/electrical sign-off."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "295"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "540"
+              },
+              {
+                "name": "x",
+                "value": "560"
+              },
+              {
+                "name": "y",
+                "value": "96"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "574"
+              },
+              {
+                "name": "y",
+                "value": "118"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL B: IF-MPG-SAF-001/002 HARDWIRED DUAL-CHANNEL SAFETY CHAIN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef2f2"
+              },
+              {
+                "name": "height",
+                "value": "126"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "145"
+              },
+              {
+                "name": "x",
+                "value": "576"
+              },
+              {
+                "name": "y",
+                "value": "136"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "648"
+              },
+              {
+                "name": "y",
+                "value": "154"
+              }
+            ],
+            "tag": "text",
+            "text": "PROTECTIVE INPUTS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "172"
+              }
+            ],
+            "tag": "text",
+            "text": "- Dual-Ch E-Stop (NC)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "188"
+              }
+            ],
+            "tag": "text",
+            "text": "- OSSD Light Curtain"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "204"
+              }
+            ],
+            "tag": "text",
+            "text": "- Envelope + Load Cell"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "220"
+              }
+            ],
+            "tag": "text",
+            "text": "- 2x Slack-Chain NC"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "236"
+              }
+            ],
+            "tag": "text",
+            "text": "- 65 C Oil Thermal NC"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "252"
+              }
+            ],
+            "tag": "text",
+            "text": "- Zero-Cmd Manual Reset"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "721"
+              },
+              {
+                "name": "x2",
+                "value": "762"
+              },
+              {
+                "name": "y1",
+                "value": "176"
+              },
+              {
+                "name": "y2",
+                "value": "176"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "721"
+              },
+              {
+                "name": "x2",
+                "value": "762"
+              },
+              {
+                "name": "y1",
+                "value": "218"
+              },
+              {
+                "name": "y2",
+                "value": "218"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "741"
+              },
+              {
+                "name": "y",
+                "value": "170"
+              }
+            ],
+            "tag": "text",
+            "text": "CH A"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "741"
+              },
+              {
+                "name": "y",
+                "value": "212"
+              }
+            ],
+            "tag": "text",
+            "text": "CH B"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "126"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#991b1b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "width",
+                "value": "150"
+              },
+              {
+                "name": "x",
+                "value": "762"
+              },
+              {
+                "name": "y",
+                "value": "136"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "156"
+              }
+            ],
+            "tag": "text",
+            "text": "SAFETY RELAY"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "172"
+              }
+            ],
+            "tag": "text",
+            "text": "2-CHANNEL + EDM"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "192"
+              }
+            ],
+            "tag": "text",
+            "text": "MTTFd(ch): 100 yr cap"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "208"
+              }
+            ],
+            "tag": "text",
+            "text": "DCavg: 90% | CCF: 70"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "226"
+              }
+            ],
+            "tag": "text",
+            "text": "ZERO AUTO-RESTART"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "837"
+              },
+              {
+                "name": "y",
+                "value": "244"
+              }
+            ],
+            "tag": "text",
+            "text": "(SR-MPG-004 / NOT PL/SIL)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "912"
+              },
+              {
+                "name": "x2",
+                "value": "948"
+              },
+              {
+                "name": "y1",
+                "value": "176"
+              },
+              {
+                "name": "y2",
+                "value": "176"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "912"
+              },
+              {
+                "name": "x2",
+                "value": "948"
+              },
+              {
+                "name": "y1",
+                "value": "218"
+              },
+              {
+                "name": "y2",
+                "value": "218"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fff7ed"
+              },
+              {
+                "name": "height",
+                "value": "126"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#c2410c"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "138"
+              },
+              {
+                "name": "x",
+                "value": "948"
+              },
+              {
+                "name": "y",
+                "value": "136"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#9a3412"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "1017"
+              },
+              {
+                "name": "y",
+                "value": "156"
+              }
+            ],
+            "tag": "text",
+            "text": "ACTUATOR INHIBIT"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7c2d12"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "956"
+              },
+              {
+                "name": "y",
+                "value": "176"
+              }
+            ],
+            "tag": "text",
+            "text": "- Drop KM1 & KM2"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7c2d12"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "956"
+              },
+              {
+                "name": "y",
+                "value": "194"
+              }
+            ],
+            "tag": "text",
+            "text": "- Close CBV Pilots"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7c2d12"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "956"
+              },
+              {
+                "name": "y",
+                "value": "212"
+              }
+            ],
+            "tag": "text",
+            "text": "- Engage Holding Brake"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7c2d12"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "956"
+              },
+              {
+                "name": "y",
+                "value": "230"
+              }
+            ],
+            "tag": "text",
+            "text": "- De-energize Latches"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7c2d12"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "956"
+              },
+              {
+                "name": "y",
+                "value": "248"
+              }
+            ],
+            "tag": "text",
+            "text": "- EDM Feedback Loop"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "6,4"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "x1",
+                "value": "576"
+              },
+              {
+                "name": "x2",
+                "value": "1086"
+              },
+              {
+                "name": "y1",
+                "value": "286"
+              },
+              {
+                "name": "y2",
+                "value": "286"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "831"
+              },
+              {
+                "name": "y",
+                "value": "280"
+              }
+            ],
+            "tag": "text",
+            "text": "GALVANIC READ-ONLY BOUNDARY (SR-MPG-007: SOFTWARE CANNOT BYPASS HARDWIRED SAFETY)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f1f5f9"
+              },
+              {
+                "name": "height",
+                "value": "76"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#475569"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.2"
+              },
+              {
+                "name": "width",
+                "value": "510"
+              },
+              {
+                "name": "x",
+                "value": "576"
+              },
+              {
+                "name": "y",
+                "value": "300"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "588"
+              },
+              {
+                "name": "y",
+                "value": "320"
+              }
+            ],
+            "tag": "text",
+            "text": "IF-MPG-DAT-001 SEQUENCING PLC & 24-SENSOR VALIDITY (BOM-MPG-SEN-001: 24 SENSORS)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "588"
+              },
+              {
+                "name": "y",
+                "value": "338"
+              }
+            ],
+            "tag": "text",
+            "text": "12 Drop-Latch NC + 6 Lift End + 4 Shuttle End + 2 Slack-Chain | Debounce 20 ms"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "588"
+              },
+              {
+                "name": "y",
+                "value": "354"
+              }
+            ],
+            "tag": "text",
+            "text": "Watchdogs: Lift 36.18 s / Shuttle 25.34 s | Parity: firmware/mpg01/interlock_gate.hpp"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#64748b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "588"
+              },
+              {
+                "name": "y",
+                "value": "370"
+              }
+            ],
+            "tag": "text",
+            "text": "Non-safety-rated sequencing control only; read-only telemetry to research/simulation software."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "292"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "1080"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "408"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "430"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL C: SR-MPG-005 / SR-MPG-006 BAY ENTRY ISO 13855 LIGHT-CURTAIN SETBACK & SHUTTLE HARD-STOP PLAN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "196"
+              },
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.2"
+              },
+              {
+                "name": "width",
+                "value": "490"
+              },
+              {
+                "name": "x",
+                "value": "56"
+              },
+              {
+                "name": "y",
+                "value": "454"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#e2e8f0"
+              },
+              {
+                "name": "height",
+                "value": "130"
+              },
+              {
+                "name": "stroke",
+                "value": "#475569"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "142"
+              },
+              {
+                "name": "x",
+                "value": "76"
+              },
+              {
+                "name": "y",
+                "value": "474"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "147"
+              },
+              {
+                "name": "y",
+                "value": "534"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 0 (OPEN LANE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "147"
+              },
+              {
+                "name": "y",
+                "value": "550"
+              }
+            ],
+            "tag": "text",
+            "text": "TRANSFER ZONE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dbeafe"
+              },
+              {
+                "name": "height",
+                "value": "130"
+              },
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "142"
+              },
+              {
+                "name": "x",
+                "value": "230"
+              },
+              {
+                "name": "y",
+                "value": "474"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e3a8a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "301"
+              },
+              {
+                "name": "y",
+                "value": "534"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 1 PALLET"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e40af"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "301"
+              },
+              {
+                "name": "y",
+                "value": "550"
+              }
+            ],
+            "tag": "text",
+            "text": "4.90x2.05x1.85 m"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dbeafe"
+              },
+              {
+                "name": "height",
+                "value": "130"
+              },
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "142"
+              },
+              {
+                "name": "x",
+                "value": "384"
+              },
+              {
+                "name": "y",
+                "value": "474"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e3a8a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "455"
+              },
+              {
+                "name": "y",
+                "value": "534"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 2 PALLET"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e40af"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "455"
+              },
+              {
+                "name": "y",
+                "value": "550"
+              }
+            ],
+            "tag": "text",
+            "text": "Mass <= 2178 kg trip"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ea580c"
+              },
+              {
+                "name": "points",
+                "value": "64,530 76,530 76,554 64,554"
+              },
+              {
+                "name": "stroke",
+                "value": "#7c2d12"
+              }
+            ],
+            "tag": "polygon",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ea580c"
+              },
+              {
+                "name": "points",
+                "value": "526,530 538,530 538,554 526,554"
+              },
+              {
+                "name": "stroke",
+                "value": "#7c2d12"
+              }
+            ],
+            "tag": "polygon",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#c2410c"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "301"
+              },
+              {
+                "name": "y",
+                "value": "467"
+              }
+            ],
+            "tag": "text",
+            "text": "ORANGE: BOLTED ELASTOMER HARD STOPS (25 mm) + DUAL END-OF-TRAVEL SWITCHES"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "8,4"
+              },
+              {
+                "name": "stroke-width",
+                "value": "3"
+              },
+              {
+                "name": "x1",
+                "value": "66"
+              },
+              {
+                "name": "x2",
+                "value": "536"
+              },
+              {
+                "name": "y1",
+                "value": "636"
+              },
+              {
+                "name": "y2",
+                "value": "636"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "cx",
+                "value": "66"
+              },
+              {
+                "name": "cy",
+                "value": "636"
+              },
+              {
+                "name": "fill",
+                "value": "#dc2626"
+              },
+              {
+                "name": "r",
+                "value": "5"
+              }
+            ],
+            "tag": "circle",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "cx",
+                "value": "536"
+              },
+              {
+                "name": "cy",
+                "value": "636"
+              },
+              {
+                "name": "fill",
+                "value": "#dc2626"
+              },
+              {
+                "name": "r",
+                "value": "5"
+              }
+            ],
+            "tag": "circle",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "x1",
+                "value": "210"
+              },
+              {
+                "name": "x2",
+                "value": "210"
+              },
+              {
+                "name": "y1",
+                "value": "604"
+              },
+              {
+                "name": "y2",
+                "value": "636"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dc2626"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "301"
+              },
+              {
+                "name": "y",
+                "value": "625"
+              }
+            ],
+            "tag": "text",
+            "text": "ENTRY LIGHT CURTAIN (d=30 mm) | Apron 420 mm >= S=286.4 mm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "226"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#475569"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.2"
+              },
+              {
+                "name": "width",
+                "value": "510"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "454"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "476"
+              }
+            ],
+            "tag": "text",
+            "text": "ISO 13855 STOPPING-TIME & SETBACK SCREEN (UNREVIEWED)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "498"
+              }
+            ],
+            "tag": "text",
+            "text": "Formula: S = K * T_stop + C(d) | K = 1600 mm/s | Regime: HAND_14_TO_40MM (C = 128.0 mm)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "518"
+              }
+            ],
+            "tag": "text",
+            "text": "Shuttle Stop Budget T_stop: 99.0 ms -> S_shuttle = 286.4 mm (overtravel 12.2 mm)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "538"
+              }
+            ],
+            "tag": "text",
+            "text": "Lift Stop Budget T_stop:    89.0 ms -> S_lift    = 270.4 mm (overtravel 6.1 mm)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "560"
+              }
+            ],
+            "tag": "text",
+            "text": "Governing Setback Margin: +133.6 mm (Apron 420.0 mm vs Req 286.4 mm)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "584"
+              }
+            ],
+            "tag": "text",
+            "text": "Vehicle Optical Envelope: 4.90 m L x 2.05 m W x 1.85 m H (SR-MPG-005)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "604"
+              }
+            ],
+            "tag": "text",
+            "text": "Load-Cell Gross Lockout: 2178.0 kg conservative trip for 2200 kg target"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "626"
+              }
+            ],
+            "tag": "text",
+            "text": "VFD Braking Resistor: 68 Ohm, avg 1.96 W (0.49% of cont rating)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "646"
+              }
+            ],
+            "tag": "text",
+            "text": "Low-Friction Fault (mu=0.03): emerg braking 66.3 W"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "584"
+              },
+              {
+                "name": "y",
+                "value": "668"
+              }
+            ],
+            "tag": "text",
+            "text": "Physical timed stopping test & qualified functional-safety audit required before any hardware use."
+          }
+        ],
+        "filename": "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg",
+        "height": 720,
+        "title": "DWG-MPG-05 Electrical Power, Hardwired Safety Chain & ISO 13855 Curtain Zone",
+        "width": 1120
+      }
+    ],
+    "electrical_analysis_id": "AN-MPG-005A",
+    "electrical_and_safety": {
+      "electrical_input_sha256": "3c0b8b1b3c6ca0796d7f300e2a10a8ebb63abc65a5889c3b826e0984da22a9b1",
+      "light_curtain": {
+        "approachSpeedK_mm_s": 1600.0,
+        "curtainBeamResolution_mm": 30.0,
+        "entryApronSetback_mm": 420.0,
+        "governingRequiredSetback_mm": 286.4,
+        "grossMassConservativeTrip_kg": 2178.0,
+        "grossMassLockoutTarget_kg": 2200.0,
+        "intrusionDistanceC_mm": 128.0,
+        "intrusionRegime": "HAND_14_TO_40MM",
+        "liftEstopOvertravel_mm": 6.08,
+        "liftStopTimeBudget_ms": 89.0,
+        "meetsSetbackScreen": true,
+        "requiredLiftSetback_mm": 270.4,
+        "requiredShuttleSetback_mm": 286.4,
+        "setbackMargin_mm": 133.6,
+        "shuttleEstopOvertravel_mm": 12.24,
+        "shuttleStopTimeBudget_ms": 99.0,
+        "vehicleEnvelopeLimits_m": {
+          "height_m": 1.85,
+          "length_m": 4.9,
+          "width_m": 2.05
+        }
+      },
+      "mains_and_power": {
+        "auxControlBusCurrent_A": 14.58,
+        "auxControlLoad_W": 350.0,
+        "auxPsuHeadroom_pct": 27.08,
+        "auxPsuRating_A": 20.0,
+        "connectedNameplateTotalPower_W": 16713.64,
+        "feederVoltageDrop_pct": 0.678,
+        "hpuBranchVoltageDrop_pct": 0.449,
+        "hpuDolInrushCurrent_A": 115.78,
+        "hpuFullLoadCurrent_A": 19.3,
+        "hpuNameplateElectricalInput_W": 11363.64,
+        "hpuOneBayActiveElectrical_W": 3749.17,
+        "hpuSoftStartInrushCurrent_A": 34.73,
+        "hpuTotalVoltageDrop_pct": 1.127,
+        "lineToLineVoltage_V": 400.0,
+        "lockableMainsDisconnectRequired": true,
+        "peBondMaxResistanceTarget_Ohm": 0.1,
+        "protectionSettingsStatus": "TBD",
+        "sequentialInterlockPeakCurrent_A": 24.26,
+        "sequentialInterlockPeakPower_W": 14213.64,
+        "shuttleBranchVoltageDrop_pct": 0.246,
+        "shuttleNameplateFullLoadCurrent_A": 4.4,
+        "shuttleOperationalPeakElectrical_W": 755.11,
+        "shuttleTotalVoltageDrop_pct": 0.923,
+        "supplyFrequency_Hz": 50.0,
+        "vfdDcBusBleedChopperTime_s": 96.82,
+        "vfdDcBusBleedNominalTime_s": 88.02,
+        "vfdSafeTouchVoltage_V": 50.0,
+        "withinFivePctTotalDropScreen": true
+      },
+      "safety_chain": {
+        "annualDemandCycles": 14600.0,
+        "architectureSummary": "Dual-channel positively-guided safety relay monitoring dual-channel E-stops, OSSD light curtains, and slack-chain switches, driving redundant series power contactors KM1/KM2 with EDM feedback and manual zero-command reset; sequencing PLC isolated behind read-only galvanic telemetry barrier.",
+        "certificationStatus": "CONCEPT_SCREEN_NOT_CERTIFIED_PL_SIL",
+        "channelCount": 2,
+        "commonCauseFailureScore": 70,
+        "diagnosticCoverageAvg_pct": 90.0,
+        "edmFeedbackMonitored": true,
+        "manualZeroCommandResetRequired": true,
+        "meetsConceptualCcfFloor": true,
+        "plcGalvanicReadOnlyBoundary": true,
+        "protectionSettingsStatus": "TBD",
+        "seriesContactors": [
+          "KM1_PRIMARY_ACTUATOR_ENABLE",
+          "KM2_REDUNDANT_ACTUATOR_ENABLE"
+        ],
+        "singleChannelMttfdCapped_yr": 100.0,
+        "singleChannelMttfdUncapped_yr": 456.62,
+        "zeroAutoRestartEnforced": true
+      },
+      "sensor_matrix": {
+        "bomSensorItemId": "BOM-MPG-SEN-001",
+        "bomSensorTotalCount": 24,
+        "debounceWindow_ms": 20.0,
+        "groups": [
+          {
+            "bomItemId": "BOM-MPG-SEN-001",
+            "countInBomSen001": 12,
+            "debounce_ms": 20.0,
+            "discordanceRule": "Any corner switch fails to confirm locked within 103.1 ms after solenoid de-energization or disagrees across 4 corners",
+            "groupId": "SEN-GRP-01",
+            "latchedInterlockReason": "LATCH_FAULT",
+            "linkedInterfaces": [
+              "IF-MPG-DAT-001",
+              "IF-MPG-SAF-001"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-002",
+              "SR-MPG-003"
+            ],
+            "sensorRole": "Positive mechanical drop-latch engaged switches (4 corners x 3 upper stalls)",
+            "signalType": "24 V DC NC positive-opening limit switch"
+          },
+          {
+            "bomItemId": "BOM-MPG-SEN-001",
+            "countInBomSen001": 6,
+            "debounce_ms": 20.0,
+            "discordanceRule": "Upper and lower switches simultaneously active, or bay fails to reach target within 36.18 s watchdog",
+            "groupId": "SEN-GRP-02",
+            "latchedInterlockReason": "LIMIT_SWITCH_FAULT",
+            "linkedInterfaces": [
+              "IF-MPG-DAT-001",
+              "IF-MPG-MEC-002"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-003",
+              "SR-MPG-007"
+            ],
+            "sensorRole": "Vertical lift upper and lower home end-of-travel switches (2 x 3 upper bays)",
+            "signalType": "24 V DC inductive proximity + positive-opening over-travel limit"
+          },
+          {
+            "bomItemId": "BOM-MPG-SEN-001",
+            "countInBomSen001": 4,
+            "debounce_ms": 20.0,
+            "discordanceRule": "Left and right end limits simultaneously active, or shift exceeds 25.34 s watchdog before target confirmation",
+            "groupId": "SEN-GRP-03",
+            "latchedInterlockReason": "LIMIT_SWITCH_FAULT",
+            "linkedInterfaces": [
+              "IF-MPG-DAT-001",
+              "IF-MPG-ELC-002"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-003",
+              "SR-MPG-006"
+            ],
+            "sensorRole": "Horizontal shuttle dual end-of-travel limit switches (2 ends x 2 loops)",
+            "signalType": "24 V DC dual-stage end-of-travel + hardwired over-travel cut-out"
+          },
+          {
+            "bomItemId": "BOM-MPG-SEN-001",
+            "countInBomSen001": 2,
+            "debounce_ms": 0.0,
+            "discordanceRule": "Zero-debounce direct hardwired drop when chain tension <= 150 N or idler travel >= 12 mm",
+            "groupId": "SEN-GRP-04",
+            "latchedInterlockReason": "SLACK_CHAIN_FAULT",
+            "linkedInterfaces": [
+              "IF-MPG-DAT-001",
+              "IF-MPG-SAF-001"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-012"
+            ],
+            "sensorRole": "Slack-chain detection switches (2:1 lift reeving + horizontal shuttle loop)",
+            "signalType": "24 V DC spring-idler NC positive-opening switch"
+          },
+          {
+            "bomItemId": "BOM-MPG-SAF-001",
+            "countInBomSen001": 0,
+            "debounce_ms": 0.0,
+            "discordanceRule": "OSSD channel mismatch > 14.0 ms, person breach, envelope > 4.90x2.05x1.85 m, or mass > 2178.0 kg",
+            "groupId": "SEN-GRP-05",
+            "latchedInterlockReason": "LIGHT_CURTAIN_BREACH",
+            "linkedInterfaces": [
+              "IF-MPG-SAF-002"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-005",
+              "SR-MPG-007"
+            ],
+            "sensorRole": "Entry optical light curtains & vehicle envelope / gross-weight gate",
+            "signalType": "Dual-channel OSSD safety curtain + photo-eye envelope + gross load cells"
+          },
+          {
+            "bomItemId": "BOM-MPG-SAF-001",
+            "countInBomSen001": 0,
+            "debounce_ms": 0.0,
+            "discordanceRule": "Dual-channel E-stop discrepancy, KM1/KM2 EDM feedback weld fault, or reservoir oil >= 65 C",
+            "groupId": "SEN-GRP-06",
+            "latchedInterlockReason": "ESTOP_TRIPPED",
+            "linkedInterfaces": [
+              "IF-MPG-SAF-001",
+              "IF-MPG-HYD-001"
+            ],
+            "linkedRequirements": [
+              "SR-MPG-004",
+              "SR-MPG-010"
+            ],
+            "sensorRole": "Hardwired dual-channel E-stop loop & HPU 65 C oil thermal switch",
+            "signalType": "24 V DC redundant NC E-stop chain + bimetallic NC reservoir thermal switch"
+          }
+        ],
+        "liftWatchdogTimeout_s": 36.18,
+        "safetyKitItemId": "BOM-MPG-SAF-001",
+        "shuttleWatchdogTimeout_s": 25.34
+      },
+      "vfd_and_hard_stop": {
+        "brakingResistorAverageCyclePower_W": 1.955,
+        "brakingResistorChopperPeakPower_W": 7623.53,
+        "brakingResistorThermalUtilization_pct": 0.489,
+        "brakingResistor_Ohm": 68.0,
+        "floorSlopeTolerance_deg": 1.0,
+        "hardStopAnchorShearSafetyRatio": 15.1,
+        "hardStopAnchorSpec": "4x M16 Class 8.8 (At=157 mm2, Fu=800 MPa)",
+        "hardStopBufferStroke_mm": 25.0,
+        "hardStopMeetsMinShearScreen": true,
+        "hardStopPeakArrestForce_N": 14970.94,
+        "hardStopTotalNominalShearCapacity_N": 226080.0,
+        "holdingBrakeDriveTorqueRatio": 1.49,
+        "holdingBrakeSlopeSafetyRatio": 12.43,
+        "holdingBrakeStaticTorque_Nm": 450.0,
+        "loadedPalletMass_kg": 2580.0,
+        "lowFrictionEmergencyBrakingPower_W": 66.26,
+        "lowFrictionFaultDecel_mps2": 0.294,
+        "motorStallThrustEstimate_N": 10725.0,
+        "nominalKineticEnergy_J": 33.024,
+        "nominalShuttleVelocity_mps": 0.16,
+        "peakShuttleDriveSprocketTorque_Nm": 301.85,
+        "runawayKineticEnergy_J": 74.304,
+        "runawayShuttleVelocity_mps": 0.24,
+        "slopeHoldingForce_N": 441.57,
+        "slopeHoldingSprocketTorque_Nm": 36.21,
+        "uhmwpeFrictionDecel_mps2": 1.177
+      }
+    },
+    "fabrication_release": false,
+    "firmware_parity": {
+      "canonical_fault_reasons_count": 17,
+      "directory": "firmware/mpg01",
+      "header_file": "firmware/mpg01/interlock_gate.hpp",
+      "namespace_symbol": "oce::mpg01::InterlockGate",
+      "safety_rated": false
+    },
+    "maintenance": {
+      "directory": "maintenance/mpg01",
+      "interval_status": "PROPOSED_NOT_OEM_SCHEDULE",
+      "procedures_count": 8,
+      "service_intervals_count": 14
+    },
+    "manufacturing": {
+      "directory": "manufacturing/mpg01",
+      "fabrication_release": false,
+      "hold_points_count": 20,
+      "operations_count": 16,
+      "qc_gates_count": 20,
+      "template_status": "unreleased_template",
+      "tooling_capabilities_count": 14,
+      "work_instructions_count": 8
+    },
+    "physical_validation_performed": false,
+    "platform": "OCE-MPG-01",
+    "protection_settings_status": "TBD",
+    "review_status": "UNREVIEWED",
+    "status": "SIMULATED_UNREVIEWED"
+  },
   "mpg01_sim_and_detail": {
     "acceptance_status": "NOT_ASSESSED",
     "commercial_distribution_in_scope": false,
@@ -27641,12 +33189,12 @@
     "external_cdn_dependencies": 0,
     "runtime_dependencies_count": 0,
     "scad_in_src_or_wheel": 0,
-    "schema_count_strict": 64,
-    "schema_count_total": 65,
+    "schema_count_strict": 70,
+    "schema_count_total": 71,
     "tracked_openscad_source_count": 46
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "showroom_geometries": {
     "ACMS-BATCHER-01": {
       "default": [

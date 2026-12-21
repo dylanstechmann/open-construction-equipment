@@ -204,6 +204,81 @@ def _run_mpg_detail_cli(input_path: Path, output_dir: Path, as_json: bool) -> in
     return 0
 
 
+def _run_mpg_bench_cli(
+    input_path: Path, records_path: Path, output_dir: Path, as_json: bool, require_pass: bool,
+) -> int:
+    from .mpg_bench import (
+        MPG_BENCH_DRAWING_FILE,
+        export_mpg_bench,
+        governing_chain_life,
+        load_mpg_bench_records,
+        mpg_bench_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    model = load_mpg_mechanics_input(input_path)
+    records = load_mpg_bench_records(records_path)
+    res, _, _ = export_mpg_bench(model, records, output_dir)
+    ra = res["recordAnalysis"]
+    if as_json:
+        sys.stdout.write(mpg_bench_result_json(res))
+    else:
+        from .mpg_bench_report import format_limit
+
+        ch = res["chainFatigueAndWear"]["verticalLiftChain"]
+        _, life_years = governing_chain_life(ch)
+        print(
+            f"AN-MPG-004A ({res['acceptanceStatus']} / {res['reviewStatus']}) "
+            f"chain governing={ch['governingRetirementMode']} ({life_years} yr) "
+            f"bench runs={ra['runsSupplied']}/{ra['runsRequired']} allGatesPass={ra['allGatesPass']} "
+            f"({ra['dataProvenance']})"
+        )
+        for name, info in ra["gateDiagnostics"].items():
+            print(f"{ra['gateStatus'][name]} {name} ({info['runsSupplied']}/{info['runsRequired']})")
+            if info["missingRunIds"]:
+                print(f"  Missing runs: {', '.join(info['missingRunIds'])}")
+            for check in info["checks"]:
+                if not check["passed"]:
+                    print(f"  {check['runId']} {check['field']}={check['observed']} "
+                          f"(expected {format_limit(check)})")
+        print(f"Artifacts: result.json, report.html, {MPG_BENCH_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. No physical validation or fabrication release.")
+    return 1 if require_pass and not ra["allGatesPass"] else 0
+
+
+def _run_mpg_electrical_cli(
+    input_path: Path, electrical_input_path: Path, output_dir: Path, as_json: bool,
+) -> int:
+    from .mpg_electrical import (
+        MPG_ELECTRICAL_DRAWING_FILE,
+        export_mpg_electrical,
+        load_mpg_electrical_input,
+        mpg_electrical_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    elec_model = load_mpg_electrical_input(electrical_input_path)
+    res, _, _ = export_mpg_electrical(mech_model, elec_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_electrical_result_json(res))
+    else:
+        mains = res["mainsAndPowerDistribution"]
+        vfd = res["vfdBrakingAndHardStop"]
+        lc = res["lightCurtainAndEnvelopeSafety"]
+        sm = res["sensorValidityMatrix"]
+        print(
+            f"AN-MPG-005A ({res['acceptanceStatus']} / {res['reviewStatus']} / protection={res['protectionSettingsStatus']}) "
+            f"seqPeak={mains['sequentialInterlockPeakCurrent_A']} A vDrop={mains['hpuTotalVoltageDrop_pct']}% "
+            f"bleed={mains['vfdDcBusBleedChopperTime_s']} s hardStopSF={vfd['hardStopAnchorShearSafetyRatio']}x "
+            f"curtainSetback={lc['governingRequiredSetback_mm']} mm (margin {lc['setbackMargin_mm']:+.1f} mm) "
+            f"sensors={sm['bomSensorTotalCount']}"
+        )
+        print(f"Artifacts: result.json, {MPG_ELECTRICAL_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. No physical validation, PL/SIL certification, or fabrication release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -221,8 +296,24 @@ def build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--output-dir", type=Path, default=Path.cwd() / "builds/demo")
     simulate.add_argument("--json", action="store_true", help="emit the complete result JSON to stdout")
     maintenance = subcommands.add_parser("maintenance", help="calculate due items from proposed intervals and supplied records")
-    maintenance.add_argument("--plan", type=Path, default=data_root / "maintenance/ctl01/service-intervals.json")
-    maintenance.add_argument("--records", type=Path, default=data_root / "examples/maintenance/synthetic-service-history.json")
+    maintenance.add_argument(
+        "--platform",
+        choices=("ctl01", "mpg01"),
+        default="ctl01",
+        help="platform default plan/records pair (default: ctl01)",
+    )
+    maintenance.add_argument(
+        "--plan",
+        type=Path,
+        default=None,
+        help="service-intervals.json path (overrides --platform default)",
+    )
+    maintenance.add_argument(
+        "--records",
+        type=Path,
+        default=None,
+        help="service history JSON path (overrides --platform default)",
+    )
     maintenance.add_argument("--json", action="store_true", help="emit the full maintenance report as JSON")
     bom = subcommands.add_parser("bom", help="summarize the concept BOM by subsystem and safety criticality")
     bom.add_argument("--bom", type=Path, default=data_root / "hardware/ctl01/bom/ctl01-bom.csv")
@@ -1005,6 +1096,56 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-01..03*.svg (default: builds/mpg-detail)",
     )
     mpg_detail.add_argument("--json", action="store_true", help="emit complete AN-MPG-003A result JSON to stdout")
+    mpg_bench = subcommands.add_parser(
+        "mpg-bench",
+        help="run deterministic OCE-MPG-01 roller-chain S-N fatigue (DI-MPG-CHN-001) & LC-MPG-007/IF-MPG-HYD-001 proof-bench suite (AN-MPG-004A)",
+    )
+    mpg_bench.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_bench.add_argument(
+        "--records",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-bench-runs.json",
+        help="strict AN-MPG-004A proof-bench run-records JSON (default: synthetic self-test fixture)",
+    )
+    mpg_bench.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-bench",
+        help="output directory for result.json, report.html and DWG-MPG-04-proof-bench-and-chain-gauge.svg (default: builds/analysis/mpg-bench)",
+    )
+    mpg_bench.add_argument(
+        "--require-pass", action="store_true",
+        help="exit 1 after writing reports if any gate fails or has insufficient runs",
+    )
+    mpg_bench.add_argument("--json", action="store_true", help="emit complete AN-MPG-004A result JSON to stdout")
+    mpg_electrical = subcommands.add_parser(
+        "mpg-electrical",
+        help="run deterministic OCE-MPG-01 electrical feeder, VFD/hard-stop, ISO 13855 curtain, 24-sensor & hardwired safety-chain screen (AN-MPG-005A)",
+    )
+    mpg_electrical.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_electrical.add_argument(
+        "--electrical-input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg005-electrical.json",
+        help="strict SI synthetic OCE-MPG-01 electrical and safety-chain input JSON",
+    )
+    mpg_electrical.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-electrical",
+        help="output directory for result.json and DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg (default: builds/analysis/mpg-electrical)",
+    )
+    mpg_electrical.add_argument("--json", action="store_true", help="emit complete AN-MPG-005A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -1356,7 +1497,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "maintenance":
             from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
 
-            plan, history = load_service_plan(args.plan), load_service_history(args.records)
+            default_pairs = {
+                "ctl01": (
+                    data_root / "maintenance/ctl01/service-intervals.json",
+                    data_root / "examples/maintenance/synthetic-service-history.json",
+                ),
+                "mpg01": (
+                    data_root / "maintenance/mpg01/service-intervals.json",
+                    data_root / "examples/maintenance/synthetic-mpg01-service-history.json",
+                ),
+            }
+            default_plan, default_records = default_pairs[args.platform]
+            plan_path = args.plan if args.plan is not None else default_plan
+            records_path = args.records if args.records is not None else default_records
+            plan, history = load_service_plan(plan_path), load_service_history(records_path)
             report = evaluate_maintenance(plan, history)
             _emit(report, args.json)
             if not args.json:
@@ -2505,6 +2659,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_mpg_sim_cli(sim_input, args.output_dir, args.json)
         if args.command == "mpg-detail":
             return _run_mpg_detail_cli(args.input, args.output_dir, args.json)
+        if args.command == "mpg-bench":
+            return _run_mpg_bench_cli(args.input, args.records, args.output_dir, args.json, args.require_pass)
+        if args.command == "mpg-electrical":
+            return _run_mpg_electrical_cli(args.input, args.electrical_input, args.output_dir, args.json)
         if args.command == "build-explorer":
             from .explorer import (
                 EXPLORER_BUNDLE_REL,

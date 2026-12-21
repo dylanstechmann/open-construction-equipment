@@ -9,8 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from .config import ConfigError, _keys, load_json
+from .geohazard_rural import reject_private_location_data
 
 _MAX_INTERVAL_DAYS = (datetime.max.date() - datetime.min.date()).days
+SUPPORTED_MAINTENANCE_PLATFORMS: dict[str, tuple[str, str]] = {
+    "OCE-CTL-01": ("OCE-CTL-01-service-interval-plan", "OCE-CTL-01-service-history"),
+    "OCE-MPG-01": ("OCE-MPG-01-service-interval-plan", "OCE-MPG-01-service-history"),
+}
 
 
 def _timestamp(value: Any, name: str) -> datetime:
@@ -47,6 +52,7 @@ def _validate_plan(data: dict[str, Any], valid_service_ids: set[str] | None = No
                    require_metadata: bool = True) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ConfigError("service plan must be an object")
+    reject_private_location_data(data, "service plan")
     required_keys = {"recordType", "platform", "intervalStatus", "items"} if require_metadata else {"items"}
     optional_keys = (
         {"spdxLicenseIdentifier", "schemaVersion", "notice"}
@@ -57,10 +63,11 @@ def _validate_plan(data: dict[str, Any], valid_service_ids: set[str] | None = No
     for meta_key in ("spdxLicenseIdentifier", "schemaVersion", "notice"):
         if meta_key in data:
             _identifier(data[meta_key], f"service plan.{meta_key}")
-    if (require_metadata or "recordType" in data or "platform" in data) and (
-            data.get("recordType") != "OCE-CTL-01-service-interval-plan" or
-            data.get("platform") != "OCE-CTL-01"):
-        raise ConfigError("service plan recordType/platform is invalid")
+    if require_metadata or "recordType" in data or "platform" in data:
+        platform = data.get("platform")
+        expected_pair = SUPPORTED_MAINTENANCE_PLATFORMS.get(platform) if isinstance(platform, str) else None
+        if expected_pair is None or data.get("recordType") != expected_pair[0]:
+            raise ConfigError("service plan recordType/platform is invalid")
     if (require_metadata or "intervalStatus" in data) and data.get("intervalStatus") != "PROPOSED_NOT_OEM_SCHEDULE":
         raise ConfigError("service plan must remain PROPOSED_NOT_OEM_SCHEDULE")
     items = data.get("items")
@@ -109,6 +116,7 @@ def load_service_plan(path: str | Path, valid_service_ids: set[str] | None = Non
 def _validate_history(data: dict[str, Any], valid_service_ids: set[str] | None = None) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ConfigError("service history must be an object")
+    reject_private_location_data(data, "service history")
     _keys(
         data,
         {"recordType", "platform", "asOf", "operatingHours", "useCount", "completedServices", "events"},
@@ -118,7 +126,9 @@ def _validate_history(data: dict[str, Any], valid_service_ids: set[str] | None =
     for meta_key in ("spdxLicenseIdentifier", "schemaVersion", "syntheticNotice"):
         if meta_key in data:
             _identifier(data[meta_key], f"service history.{meta_key}")
-    if data.get("recordType") != "OCE-CTL-01-service-history" or data.get("platform") != "OCE-CTL-01":
+    platform = data.get("platform")
+    expected_pair = SUPPORTED_MAINTENANCE_PLATFORMS.get(platform) if isinstance(platform, str) else None
+    if expected_pair is None or data.get("recordType") != expected_pair[1]:
         raise ConfigError("service history recordType/platform is invalid")
     as_of = _timestamp(data.get("asOf"), "asOf")
     _finite(data.get("operatingHours"), "operatingHours")
@@ -206,6 +216,8 @@ def evaluate_maintenance(plan: dict[str, Any], history: dict[str, Any]) -> dict[
     # Direct callers receive the same consistency checks as file/CLI callers.
     _validate_plan(plan, require_metadata=False)
     _validate_history(history)
+    if "platform" in plan and plan["platform"] != history["platform"]:
+        raise ConfigError(f"service plan/history platform mismatch: {plan['platform']} != {history['platform']}")
     now = _timestamp(history["asOf"], "asOf")
     current_hours, current_uses = float(history["operatingHours"]), float(history["useCount"])
     completions = {item["serviceId"]: item for item in history["completedServices"]}
@@ -250,7 +262,7 @@ def evaluate_maintenance(plan: dict[str, Any], history: dict[str, Any]) -> dict[
         })
     return {
         "schemaVersion": "1.0.0",
-        "platform": "OCE-CTL-01",
+        "platform": history["platform"],
         "intervalStatus": "PROPOSED_NOT_OEM_SCHEDULE",
         "historyNotice": history.get("syntheticNotice", "SUPPLIED_RECORDS_NOT_INDEPENDENTLY_VERIFIED"),
         "asOf": history["asOf"],

@@ -172,6 +172,23 @@ from .mpg_detail import (
     mpg_detail_result_json,
     render_mpg_drawings,
 )
+from .mpg_bench import (
+    MPG_BENCH_DRAWING_FILE,
+    MPG_BENCH_RECORDS_REL,
+    MPG_BENCH_SYNTHETIC_PROVENANCE,
+    calculate_mpg_bench,
+    load_mpg_bench_records,
+    mpg_bench_result_json,
+    render_mpg_bench_drawing,
+)
+from .mpg_electrical import (
+    MPG_ELECTRICAL_DRAWING_FILE,
+    MPG_ELECTRICAL_INPUT_REL,
+    calculate_mpg_electrical,
+    load_mpg_electrical_input,
+    mpg_electrical_result_json,
+    render_mpg_electrical_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -209,7 +226,7 @@ from .geohazard_rural import (
     parse_geohazard_input,
     screen_candidate_parcels,
 )
-from .maintenance import load_service_history, load_service_plan
+from .maintenance import evaluate_maintenance, load_service_history, load_service_plan
 from .operations_handoff import (
     DEFAULT_OPERATING_CYCLE_DAYS,
     build_operating_cycles,
@@ -794,6 +811,7 @@ def _validate_new_schema_envelopes(
         ("portfolio-summary.schema.json", "docs/data/portfolio-summary.json"),
         ("equipment-database.schema.json", CATALOG_DATABASE_REL),
         ("mpg-mechanics-input.schema.json", MPG_INPUT_REL),
+        ("mpg-electrical-input.schema.json", MPG_ELECTRICAL_INPUT_REL),
         ("mpg-sim-input.schema.json", MPG_SIM_DINING_RUSH_REL),
         ("mpg-sim-input.schema.json", MPG_SIM_TOWER_4L2B_REL),
     )
@@ -816,15 +834,22 @@ def _validate_new_schema_envelopes(
         raise ConfigError(
             "explorer-bundle.schema.json 1.1.0 envelope must populate all required properties including acms01_summary"
         )
-    if exp_doc.get("schema_version") == "1.2.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.2.0" and not (exp_required | {"acms01_summary", "mpg01_sim_and_detail"}).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.2.0 envelope must populate all declared properties including acms01_summary and mpg01_sim_and_detail"
+            "explorer-bundle.schema.json 1.2.0 envelope must populate all required properties including acms01_summary and mpg01_sim_and_detail"
+        )
+    if exp_doc.get("schema_version") == "1.3.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.3.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, and mpg01_lifecycle_and_safety"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
         ("mission.schema.json", "examples/missions/synthetic-yard.json"),
         ("service-interval-plan.schema.json", "maintenance/ctl01/service-intervals.json"),
         ("service-history.schema.json", "examples/maintenance/synthetic-service-history.json"),
+        ("mpg-service-interval-plan.schema.json", "maintenance/mpg01/service-intervals.json"),
+        ("mpg-service-history.schema.json", "examples/maintenance/synthetic-mpg01-service-history.json"),
+        ("mpg-bench-input.schema.json", MPG_BENCH_RECORDS_REL),
     )
     for schema_name, example_name in subset_input_pairs:
         schema = read_cached_json(root / "schemas" / schema_name)
@@ -859,6 +884,8 @@ def _validate_new_schema_envelopes(
         ("mpg-sim-result.schema.json", "mpg-sim-dining-rush"),
         ("mpg-sim-result.schema.json", "mpg-sim-tower-4l2b"),
         ("mpg-detail-result.schema.json", "mpg-detail"),
+        ("mpg-bench-result.schema.json", "mpg-bench"),
+        ("mpg-electrical-result.schema.json", "mpg-electrical"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -962,8 +989,21 @@ def _validate_new_schema_envelopes(
         "mpg-sim-input.schema.json",
         "mpg-sim-result.schema.json",
         "mpg-detail-result.schema.json",
+        "mpg-bench-input.schema.json",
+        "mpg-bench-result.schema.json",
+        "mpg-service-interval-plan.schema.json",
+        "mpg-service-history.schema.json",
     ):
         _assert_no_open_schema_objects(read_cached_json(root / "schemas" / mpg_sim_schema_name), mpg_sim_schema_name)
+    for local_schema_name, local_payload_obj, local_label in (
+        ("mpg-bench-input.schema.json", read_cached_json(root / MPG_BENCH_RECORDS_REL), "mpg-bench-input"),
+        ("mpg-bench-result.schema.json", outputs.get("mpg-bench"), "mpg-bench-result"),
+        ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
+        ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
+    ):
+        if local_payload_obj is not None:
+            local_schema = read_cached_json(root / "schemas" / local_schema_name)
+            _validate_against_local_schema(local_payload_obj, local_schema, local_schema.get("$defs", {}), local_label)
     cat_out_schema = read_cached_json(root / "schemas/equipment-catalog-report.schema.json")
     if cat_out_schema.get("additionalProperties") is not False:
         raise ConfigError("equipment-catalog-report.schema.json must reject additional properties")
@@ -1591,6 +1631,49 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                     raise ValueError(f"{row['service_id']} references missing {procedure}")
     except (OSError, csv.Error, ConfigError, ValueError, KeyError) as exc:
         errors.append(f"maintenance cross-references: {exc}")
+    mpg_maintenance_service_ids_checked = 0
+    try:
+        mpg_schedule_path = root / "maintenance/mpg01/service-schedule.csv"
+        with mpg_schedule_path.open(newline="", encoding="utf-8") as handle:
+            mpg_rows = list(csv.DictReader(handle, strict=True))
+        mpg_service_ids = {row["service_id"] for row in mpg_rows}
+        if len(mpg_rows) != 14 or len(mpg_service_ids) != 14 or mpg_service_ids != {f"SVC-MPG-{i:03d}" for i in range(1, 15)}:
+            raise ValueError(f"expected 14 stable SVC-MPG-001..014 IDs, found {len(mpg_service_ids)}")
+        mpg_plan = load_service_plan(root / "maintenance/mpg01/service-intervals.json", mpg_service_ids)
+        mpg_hist = load_service_history(root / "examples/maintenance/synthetic-mpg01-service-history.json", mpg_service_ids)
+        mpg_maint_report = evaluate_maintenance(mpg_plan, mpg_hist)
+        if mpg_maint_report.get("platform") != "OCE-MPG-01" or mpg_maint_report["summary"]["total"] != 14:
+            raise ValueError("OCE-MPG-01 maintenance evaluation summary mismatch")
+        available_mpg_procs = {
+            match.group(0)
+            for path in (root / "maintenance/mpg01/procedures").glob("*.md")
+            if (match := re.match(r"PR-MPG-\d{3}", path.name))
+        }
+        for row in mpg_rows:
+            for procedure in row["linked_procedure"].split(";"):
+                if procedure not in available_mpg_procs:
+                    raise ValueError(f"{row['service_id']} references missing {procedure}")
+        if full_repository:
+            with (root / "hardware/mpg01/bom/mpg01-bom.csv").open(newline="", encoding="utf-8") as handle:
+                mpg_bom_ids = {row["item_id"] for row in csv.DictReader(handle, strict=True)}
+            with (root / "maintenance/mpg01/parts-register.csv").open(newline="", encoding="utf-8") as handle:
+                for row in csv.DictReader(handle, strict=True):
+                    for bom_ref in row["linked_bom_item"].split(";"):
+                        if bom_ref not in mpg_bom_ids:
+                            raise ValueError(f"{row['part_id']} references unknown MPG-01 BOM item {bom_ref}")
+            with (root / "maintenance/mpg01/torque-register.csv").open(newline="", encoding="utf-8") as handle:
+                for row in csv.DictReader(handle, strict=True):
+                    if row["linked_bom"] not in mpg_bom_ids:
+                        raise ValueError(f"{row['joint_id']} references unknown MPG-01 BOM item {row['linked_bom']}")
+            tpl_doc = load_json(root / "maintenance/mpg01/service-record-template.json")
+            if (
+                tpl_doc.get("templateStatus") != "UNRELEASED_TEMPLATE_NOT_EVIDENCE"
+                or tpl_doc.get("record", {}).get("returnToService", {}).get("allowed") is not False
+            ):
+                raise ValueError("maintenance/mpg01/service-record-template.json release boundary failed")
+        mpg_maintenance_service_ids_checked = len(mpg_service_ids)
+    except (OSError, csv.Error, ConfigError, ValueError, KeyError) as exc:
+        errors.append(f"MPG-01 maintenance cross-references: {exc}")
     try:
         load_simulation_config(root / "configs/ctl01.simulation.json")
         load_mission_config(root / "examples/missions/synthetic-yard.json")
@@ -2390,6 +2473,137 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_detail_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 detail/FMEA/drawings (AN-MPG-003A): {exc}")
+    mpg_bench_checked = 0
+    mpg_bench_result = None
+    try:
+        bench_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        bench_records = load_mpg_bench_records(root / MPG_BENCH_RECORDS_REL)
+        mpg_bench_result = calculate_mpg_bench(bench_model, bench_records)
+        bench_text = mpg_bench_result_json(mpg_bench_result)
+        bench_svg = render_mpg_bench_drawing(mpg_bench_result, standalone=True)
+        if (
+            mpg_bench_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_bench_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_bench_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_bench_result["physicalValidationPerformed"] is not False
+            or mpg_bench_result["fabricationRelease"] is not False
+            or mpg_bench_result["commercialDistributionInScope"] is not False
+            or mpg_bench_result["recordAnalysis"]["dataProvenance"] != MPG_BENCH_SYNTHETIC_PROVENANCE
+            or not mpg_bench_result["recordAnalysis"]["allRequiredMatrixRunsPresent"]
+            or not mpg_bench_result["recordAnalysis"]["allGatesPass"]
+            or mpg_bench_result["drawingFiles"] != [MPG_BENCH_DRAWING_FILE]
+            or not bench_text.isascii()
+            or not bench_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-004A epistemic, gate, drawing, or ASCII invariant failed")
+        ET.fromstring(bench_svg)
+        if full_repository:
+            if bench_text != mpg_bench_result_json(calculate_mpg_bench(bench_model, bench_records)):
+                raise ConfigError("AN-MPG-004A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_bench = set(mpg_bench_result["traceIds"]) - mpg01_register_ids
+                if missing_bench:
+                    raise ConfigError(
+                        f"AN-MPG-004A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_bench))}"
+                    )
+            v050_outputs["mpg-bench"] = parse_json_text(bench_text, "mpg-bench-result")
+        mpg_bench_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 chain fatigue & proof bench (AN-MPG-004A): {exc}")
+    mpg_electrical_checked = 0
+    mpg_electrical_result = None
+    try:
+        elec_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        elec_input = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_electrical_result = calculate_mpg_electrical(elec_mech_model, elec_input)
+        elec_text = mpg_electrical_result_json(mpg_electrical_result)
+        elec_svg = render_mpg_electrical_drawing(mpg_electrical_result, standalone=True)
+        if (
+            mpg_electrical_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_electrical_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_electrical_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_electrical_result["physicalValidationPerformed"] is not False
+            or mpg_electrical_result["fabricationRelease"] is not False
+            or mpg_electrical_result["commercialDistributionInScope"] is not False
+            or mpg_electrical_result["protectionSettingsStatus"] != "TBD"
+            or not mpg_electrical_result["lightCurtainAndEnvelopeSafety"]["meetsSetbackScreen"]
+            or not mpg_electrical_result["vfdBrakingAndHardStop"]["hardStopMeetsMinShearScreen"]
+            or mpg_electrical_result["sensorValidityMatrix"]["bomSensorTotalCount"] != 24
+            or mpg_electrical_result["drawingFiles"] != [MPG_ELECTRICAL_DRAWING_FILE]
+            or not elec_text.isascii()
+            or not elec_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-005A epistemic, setback, hard-stop, sensor-count, drawing, or ASCII invariant failed")
+        ET.fromstring(elec_svg)
+        if full_repository:
+            if elec_text != mpg_electrical_result_json(calculate_mpg_electrical(elec_mech_model, elec_input)):
+                raise ConfigError("AN-MPG-005A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_elec = set(mpg_electrical_result["traceIds"]) - mpg01_register_ids
+                for sgrp in mpg_electrical_result["sensorValidityMatrix"]["groups"]:
+                    missing_elec |= set(sgrp["linkedRequirements"]) - mpg01_register_ids
+                    missing_elec |= set(sgrp["linkedInterfaces"]) - mpg01_register_ids
+                if missing_elec:
+                    raise ConfigError(
+                        f"AN-MPG-005A traces missing from hardware/mpg01/ registers: {', '.join(sorted(missing_elec))}"
+                    )
+            with (root / "hardware/mpg01/bom/mpg01-bom.csv").open(newline="", encoding="utf-8") as handle:
+                mpg_bom_qty = {r["item_id"]: int(r["quantity"]) for r in csv.DictReader(handle, strict=True)}
+            if mpg_bom_qty.get("BOM-MPG-SEN-001") != mpg_electrical_result["sensorValidityMatrix"]["bomSensorTotalCount"]:
+                raise ConfigError("AN-MPG-005A sensor count disagrees with hardware/mpg01/bom/mpg01-bom.csv BOM-MPG-SEN-001")
+            v050_outputs["mpg-electrical"] = parse_json_text(elec_text, "mpg-electrical-result")
+        mpg_electrical_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, csv.Error) as exc:
+        errors.append(f"MPG-01 electrical, VFD & safety chain (AN-MPG-005A): {exc}")
+    mpg_manufacturing_gates_checked = 0
+    if full_repository:
+        try:
+            with (root / "hardware/mpg01/safety/safety-requirements.csv").open(newline="", encoding="utf-8") as handle:
+                mpg_sr_ids = {row["requirement_id"] for row in csv.DictReader(handle, strict=True)}
+            with (root / "hardware/mpg01/bom/mpg01-bom.csv").open(newline="", encoding="utf-8") as handle:
+                mpg_bom_ids = {row["item_id"] for row in csv.DictReader(handle, strict=True)}
+            with (root / "manufacturing/mpg01/process-plan.csv").open(newline="", encoding="utf-8") as handle:
+                mfg_ops = list(csv.DictReader(handle, strict=True))
+            expected_ops = {f"OP-MPG-{i * 10:03d}" for i in range(16)}
+            actual_ops = {row["operation_id"] for row in mfg_ops}
+            if len(mfg_ops) != 16 or actual_ops != expected_ops:
+                raise ConfigError(f"manufacturing/mpg01/process-plan.csv expected 16 OP-MPG-000..150 rows, found {len(mfg_ops)}")
+            for row in mfg_ops:
+                if row.get("status") != "unreleased_template":
+                    raise ConfigError(f"manufacturing/mpg01/process-plan.csv {row['operation_id']} status must remain unreleased_template")
+            with (root / "manufacturing/mpg01/quality-control-plan.csv").open(newline="", encoding="utf-8") as handle:
+                mfg_qcs = list(csv.DictReader(handle, strict=True))
+            expected_qcs = {f"QC-MPG-{i:03d}" for i in range(1, 21)}
+            actual_qcs = {row["qc_id"] for row in mfg_qcs}
+            if len(mfg_qcs) != 20 or actual_qcs != expected_qcs:
+                raise ConfigError(f"manufacturing/mpg01/quality-control-plan.csv expected 20 QC-MPG-001..020 rows, found {len(mfg_qcs)}")
+            for row in mfg_qcs:
+                if row.get("status") != "unreleased_template":
+                    raise ConfigError(f"manufacturing/mpg01/quality-control-plan.csv {row['qc_id']} status must remain unreleased_template")
+                for req_id in row["linked_requirements"].split(";"):
+                    if req_id not in mpg_sr_ids:
+                        raise ConfigError(f"manufacturing/mpg01/quality-control-plan.csv {row['qc_id']} references unknown {req_id}")
+                for bom_id in row["linked_bom"].split(";"):
+                    if bom_id not in mpg_bom_ids:
+                        raise ConfigError(f"manufacturing/mpg01/quality-control-plan.csv {row['qc_id']} references unknown {bom_id}")
+            with (root / "manufacturing/mpg01/tooling-register.csv").open(newline="", encoding="utf-8") as handle:
+                mfg_tools = list(csv.DictReader(handle, strict=True))
+            if len(mfg_tools) != 14 or {row["tool_id"] for row in mfg_tools} != {f"TL-MPG-{i:03d}" for i in range(1, 15)}:
+                raise ConfigError("manufacturing/mpg01/tooling-register.csv must contain 14 TL-MPG-001..014 entries")
+            for row in mfg_tools:
+                if not str(row.get("status", "")).startswith("TBD_"):
+                    raise ConfigError(f"manufacturing/mpg01/tooling-register.csv {row['tool_id']} status must remain TBD_*")
+            wi_prefixes = {
+                match.group(0)
+                for path in (root / "manufacturing/mpg01/work-instructions").glob("WI-MPG-*.md")
+                if (match := re.match(r"WI-MPG-\d{3}", path.name))
+            }
+            expected_wis = {f"WI-MPG-{i * 10:03d}" for i in range(1, 9)}
+            if wi_prefixes != expected_wis:
+                raise ConfigError(f"manufacturing/mpg01/work-instructions expected WI-MPG-010..080, found {sorted(wi_prefixes)}")
+            mpg_manufacturing_gates_checked = len(mfg_qcs)
+        except (ConfigError, OSError, csv.Error, KeyError, ValueError) as exc:
+            errors.append(f"MPG-01 unreleased manufacturing controls: {exc}")
     fabrication_readiness_checked = 0
     explorer_artifacts_checked = 0
     portfolio_summary_checked = 0
@@ -2561,6 +2775,8 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 "equipment_catalog_report": equipment_catalog_report,
                 "mpg_mechanics": mpg_mechanics_result,
                 "mpg_detail": mpg_detail_result,
+                "mpg_bench": mpg_bench_result,
+                "mpg_electrical": mpg_electrical_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
             }
             _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
@@ -2682,6 +2898,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "jsonFilesChecked": len(json_files),
         "csvFilesChecked": len(csv_files),
         "serviceIdsChecked": 20,
+        "mpgMaintenanceServiceIdsChecked": mpg_maintenance_service_ids_checked,
         "analysisInputsChecked": 1 if analysis_model is not None else 0,
         "analysisLc002InputsChecked": extended_analysis_checked["lc002"],
         "analysisLc003InputsChecked": extended_analysis_checked["lc003"],
@@ -2715,6 +2932,9 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgMechanicsChecked": mpg_mechanics_checked,
         "mpgSimChecked": mpg_sim_checked,
         "mpgDetailChecked": mpg_detail_checked,
+        "mpgBenchChecked": mpg_bench_checked,
+        "mpgElectricalChecked": mpg_electrical_checked,
+        "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
         "portfolioSummaryChecked": portfolio_summary_checked,

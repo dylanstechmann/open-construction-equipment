@@ -1,0 +1,165 @@
+{
+  "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+  "schemaVersion": "1.0.0",
+  "recordType": "OCE-MPG-01-service-interval-plan",
+  "platform": "OCE-MPG-01",
+  "intervalStatus": "PROPOSED_NOT_OEM_SCHEDULE",
+  "notice": "Proposed AI-assisted learning-project intervals only; never an OEM manual, certified lift inspection schedule, or authorization for physical maintenance.",
+  "items": [
+    {
+      "serviceId": "SVC-MPG-001",
+      "intervalHours": null,
+      "intervalDays": 1,
+      "everyUse": true,
+      "eventTriggers": [
+        "safety_interlock_fault",
+        "power_restoration"
+      ],
+      "basis": "PROPOSED pre-start walkaround, fixed guard, dual-channel E-stop, and light-curtain check (SR-MPG-004, SR-MPG-005); OEM/legal lift schedule takes precedence."
+    },
+    {
+      "serviceId": "SVC-MPG-002",
+      "intervalHours": 50,
+      "intervalDays": 30,
+      "everyUse": false,
+      "eventTriggers": [
+        "envelope_exceedance",
+        "sensor_fault"
+      ],
+      "basis": "PROPOSED optical vehicle envelope gauge (2200 kg, 4.90 x 2.05 x 1.85 m) and bay occupancy sensor check (SR-MPG-005)."
+    },
+    {
+      "serviceId": "SVC-MPG-003",
+      "intervalHours": 100,
+      "intervalDays": 30,
+      "everyUse": false,
+      "eventTriggers": [
+        "drop_latch_arrest_event",
+        "latch_fault",
+        "cold_ambient_below_0C"
+      ],
+      "basis": "PROPOSED passive mechanical drop-latch pawl engagement, helical return-spring drag, and positive limit-switch check (SR-MPG-002, LC-MPG-007)."
+    },
+    {
+      "serviceId": "SVC-MPG-004",
+      "intervalHours": 250,
+      "intervalDays": 90,
+      "everyUse": false,
+      "eventTriggers": [
+        "hydraulic_pressure_drop",
+        "hose_burst_or_leak"
+      ],
+      "basis": "PROPOSED cylinder port-mounted counterbalance valve static load-holding and zero-creep verification (SR-MPG-001, IF-MPG-HYD-001)."
+    },
+    {
+      "serviceId": "SVC-MPG-005",
+      "intervalHours": 100,
+      "intervalDays": 30,
+      "everyUse": false,
+      "eventTriggers": [
+        "hose_burst_or_leak",
+        "oil_spill_detected"
+      ],
+      "basis": "PROPOSED hydraulic hose, fitting, abrasion sleeve, and 60.5 L secondary drip-pan containment inspection (SR-MPG-010, IF-MPG-HYD-001)."
+    },
+    {
+      "serviceId": "SVC-MPG-006",
+      "intervalHours": 500,
+      "intervalDays": 180,
+      "everyUse": false,
+      "eventTriggers": [
+        "oil_overtemp_inhibit",
+        "filter_bypass_indicator"
+      ],
+      "basis": "PROPOSED ISO 46 oil sample, 10 um beta>=200 return filter element, and 65 C inhibit / 60 C resume thermal-switch calibration check (SR-MPG-010)."
+    },
+    {
+      "serviceId": "SVC-MPG-007",
+      "intervalHours": 1500,
+      "intervalDays": 1095,
+      "everyUse": false,
+      "eventTriggers": [
+        "oil_contamination_confirmed"
+      ],
+      "basis": "PROPOSED ISO 46 hydraulic oil replacement at 1500 HPU operating hours or 3-year (1095-day) calendar oxidation cap synced with AN-MPG-001A."
+    },
+    {
+      "serviceId": "SVC-MPG-008",
+      "intervalHours": 250,
+      "intervalDays": 90,
+      "everyUse": false,
+      "eventTriggers": [
+        "slack_chain_fault",
+        "chain_elongation_above_1p5_pct"
+      ],
+      "basis": "PROPOSED 2:1 reeving sheave, 35 mm alloy pin, ANSI #80 vertical lift-chain 10-pitch wear gauge (254.00/257.81/259.08 mm), and slack-chain switch check (SR-MPG-012, DI-MPG-CHN-001)."
+    },
+    {
+      "serviceId": "SVC-MPG-009",
+      "intervalHours": 250,
+      "intervalDays": 90,
+      "everyUse": false,
+      "eventTriggers": [
+        "slack_chain_fault",
+        "shuttle_overtravel"
+      ],
+      "basis": "PROPOSED horizontal shuttle ANSI #80 chain screw-tensioner preload, catenary sag (<= 39 mm), and 10-pitch wear-gauge inspection (SR-MPG-012, DI-MPG-CHN-001)."
+    },
+    {
+      "serviceId": "SVC-MPG-010",
+      "intervalHours": 500,
+      "intervalDays": 180,
+      "everyUse": false,
+      "eventTriggers": [
+        "shuttle_overtravel",
+        "unusual_shuttle_noise"
+      ],
+      "basis": "PROPOSED UHMWPE sacrificial slide-rail wear thickness (4.0 mm allowance, dry non-lubricated) and bolted mechanical bay hard-stop inspection (SR-MPG-006, IF-MPG-MEC-003)."
+    },
+    {
+      "serviceId": "SVC-MPG-011",
+      "intervalHours": 250,
+      "intervalDays": 90,
+      "everyUse": false,
+      "eventTriggers": [
+        "mutual_exclusion_block",
+        "limit_switch_fault"
+      ],
+      "basis": "PROPOSED 24x limit/proximity sensor plausibility and hardwired lift-vs-shuttle mutual-exclusion dry-cycle test (SR-MPG-003, SR-MPG-006, SR-MPG-007)."
+    },
+    {
+      "serviceId": "SVC-MPG-012",
+      "intervalHours": 500,
+      "intervalDays": 180,
+      "everyUse": false,
+      "eventTriggers": [
+        "seismic_or_impact_event",
+        "drop_latch_arrest_event"
+      ],
+      "basis": "PROPOSED gantry HSS columns, baseplates, M24 anchor and M20 header bolt torque witness, and critical fillet weld visual/NDT audit (SR-MPG-008, SR-MPG-009, SR-MPG-014)."
+    },
+    {
+      "serviceId": "SVC-MPG-013",
+      "intervalHours": null,
+      "intervalDays": 180,
+      "everyUse": false,
+      "eventTriggers": [
+        "before_any_under_pallet_work",
+        "service_prop_impact"
+      ],
+      "basis": "PROPOSED lockable energy-isolation hardware and rated mechanical service-prop proof inspection before any under-pallet access (SR-MPG-011, SR-MPG-013)."
+    },
+    {
+      "serviceId": "SVC-MPG-014",
+      "intervalHours": null,
+      "intervalDays": 365,
+      "everyUse": false,
+      "eventTriggers": [
+        "safety_interlock_fault",
+        "drop_latch_arrest_event",
+        "structural_or_hydraulic_repair"
+      ],
+      "basis": "PROPOSED post-fault/post-service interlock restoration checklist, serialized unit genealogy, and bolt-torque witness log audit (SR-MPG-013, SR-MPG-014)."
+    }
+  ]
+}

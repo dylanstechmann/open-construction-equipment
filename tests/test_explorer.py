@@ -831,12 +831,23 @@ if (mpgFaultSel && mpgFaultInject && mpgFaultClear && mpgFaultBadReset && mpgFau
   mpgFaultLogFinal = byId["mpg-fault-log"].textContent;
 }
 const mpgDwgCaptions = [];
-for (let d = 0; d < 3; d++) {
+for (let d = 0; d < 5; d++) {
   const db = byId["mpg-dwg-btn-" + d];
   if (db) {
     db.dispatchEvent("click");
     mpgDwgCaptions.push(byId["mpg-dwg-caption"] ? byId["mpg-dwg-caption"].textContent : "");
   }
+}
+const mpgIsoBeamSel = byId["mpg-iso-beam-res"];
+const mpgIsoApronSlider = byId["mpg-iso-apron"];
+let mpgIsoDefaultOut = byId["mpg-iso-preview-out"] ? byId["mpg-iso-preview-out"].textContent : "";
+let mpgIsoCoarseOut = "";
+if (mpgIsoBeamSel && mpgIsoApronSlider) {
+  mpgIsoBeamSel.value = "70";
+  mpgIsoBeamSel.dispatchEvent("change");
+  mpgIsoCoarseOut = byId["mpg-iso-preview-out"] ? byId["mpg-iso-preview-out"].textContent : "";
+  mpgIsoBeamSel.value = "30";
+  mpgIsoBeamSel.dispatchEvent("change");
 }
 
 // Verify all 7 SVG charts (4 original + 3 MPG-01 Puzzle/Thermal/Detail) and Economics Y-axis non-overlap geometry using stable IDs.
@@ -932,6 +943,8 @@ process.stdout.write(JSON.stringify({
   mpgFaultAfterGoodReset,
   mpgFaultLogFinal,
   mpgDwgCaptions,
+  mpgIsoDefaultOut,
+  mpgIsoCoarseOut,
   drillText,
   drillMpgChainText,
   kitResultsText,
@@ -1164,10 +1177,20 @@ process.stdout.write(JSON.stringify({
         self.assertIn("AUTO-RESTART BLOCKED", result["mpgFaultLogFinal"])
         self.assertIn("RESET_REQUIRES_ZERO", result["mpgFaultLogFinal"])
         self.assertIn("RESET_COMPLETE", result["mpgFaultLogFinal"])
-        self.assertEqual(len(result["mpgDwgCaptions"]), 3)
+        self.assertEqual(len(result["mpgDwgCaptions"]), 5)
         self.assertIn("DWG-MPG-01-drop-latch-pawl-detail.svg", result["mpgDwgCaptions"][0])
         self.assertIn("DWG-MPG-02-hydraulic-manifold-schematic.svg", result["mpgDwgCaptions"][1])
         self.assertIn("DWG-MPG-03-column-baseplate-and-4l2b-tower.svg", result["mpgDwgCaptions"][2])
+        self.assertIn("DWG-MPG-04-proof-bench-and-chain-gauge.svg", result["mpgDwgCaptions"][3])
+        self.assertIn("oce mpg-bench", result["mpgDwgCaptions"][3])
+        self.assertIn("DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg", result["mpgDwgCaptions"][4])
+        self.assertIn("oce mpg-electrical", result["mpgDwgCaptions"][4])
+        self.assertIn("AN-MPG-004A", result["mpgSimPanelText"])
+        self.assertIn("AN-MPG-005A", result["mpgSimPanelText"])
+        self.assertIn("manufacturing/mpg01", result["mpgSimPanelText"])
+        self.assertIn("WITHIN SCREEN", result["mpgIsoDefaultOut"])
+        self.assertIn("ARM_GT_40MM", result["mpgIsoCoarseOut"])
+        self.assertIn("EXCEEDS APRON", result["mpgIsoCoarseOut"])
         self.assertIn("DOES NOT SERVE", result["acmsPanelText"])
         self.assertIn("0 / 12", result["acmsPanelText"])
         self.assertIn("17 classes", result["acmsPanelText"])
@@ -1255,7 +1278,7 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["schema_version"], "1.0.0")
         self.assertEqual(receipt["package_version"], "0.5.0")
         bundle_doc = json.loads(bundle_bytes.decode("ascii"))
-        self.assertEqual(bundle_doc["schema_version"], "1.2.0")
+        self.assertEqual(bundle_doc["schema_version"], "1.3.0")
         mpg_sd = bundle_doc["mpg01_sim_and_detail"]
         self.assertEqual(mpg_sd["sim_analysis_id"], "AN-MPG-002A")
         self.assertEqual(mpg_sd["detail_analysis_id"], "AN-MPG-003A")
@@ -1263,6 +1286,14 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(len(mpg_sd["fault_catalog"]), 7)
         self.assertEqual(len(mpg_sd["detail"]["component_fmea"]), 10)
         self.assertEqual(len(mpg_sd["detail"]["drawings"]), 3)
+        mpg_lc = bundle_doc["mpg01_lifecycle_and_safety"]
+        self.assertEqual(mpg_lc["bench_analysis_id"], "AN-MPG-004A")
+        self.assertEqual(mpg_lc["electrical_analysis_id"], "AN-MPG-005A")
+        self.assertEqual(mpg_lc["protection_settings_status"], "TBD")
+        self.assertEqual(len(mpg_lc["chain_and_bench"]["gates"]), 7)
+        self.assertEqual(mpg_lc["electrical_and_safety"]["sensor_matrix"]["bomSensorTotalCount"], 24)
+        self.assertEqual(mpg_lc["manufacturing"]["qc_gates_count"], 20)
+        self.assertEqual(len(mpg_lc["drawings"]), 2)
         acms_sum = bundle_doc["acms01_summary"]
         self.assertEqual(acms_sum["corpus_pins_matched"], acms_sum["corpus_pins_total"])
         self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
@@ -1334,23 +1365,34 @@ process.stdout.write(JSON.stringify({
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
         doc = json.loads((ROOT / EXPLORER_BUNDLE_REL).read_text(encoding="ascii"))
-        self.assertEqual(doc["schema_version"], "1.2.0")
+        self.assertEqual(doc["schema_version"], "1.3.0")
         validator.validate(doc)
 
-        # Backward compatibility: checkpoint 1.0.0 (no acms01_summary, no mpg01_sim_and_detail)
-        # and checkpoint 1.1.0 (has acms01_summary, no mpg01_sim_and_detail) remain valid.
+        # Backward compatibility: checkpoints 1.0.0, 1.1.0, and 1.2.0 remain valid.
         compat_v100 = copy.deepcopy(doc)
         compat_v100["schema_version"] = "1.0.0"
         del compat_v100["acms01_summary"]
         del compat_v100["mpg01_sim_and_detail"]
+        del compat_v100["mpg01_lifecycle_and_safety"]
         validator.validate(compat_v100)
 
         compat_v110 = copy.deepcopy(doc)
         compat_v110["schema_version"] = "1.1.0"
         del compat_v110["mpg01_sim_and_detail"]
+        del compat_v110["mpg01_lifecycle_and_safety"]
         validator.validate(compat_v110)
 
-        # Negative cases: missing acms01_summary or mpg01_sim_and_detail on 1.2.0, unknown key, etc.
+        compat_v120 = copy.deepcopy(doc)
+        compat_v120["schema_version"] = "1.2.0"
+        del compat_v120["mpg01_lifecycle_and_safety"]
+        validator.validate(compat_v120)
+
+        # Negative cases: missing mpg01_lifecycle_and_safety on 1.3.0, missing mpg01_sim_and_detail, unknown key, etc.
+        bad_v130_no_lc = copy.deepcopy(doc)
+        del bad_v130_no_lc["mpg01_lifecycle_and_safety"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v130_no_lc)
+
         bad_v120_no_mpg = copy.deepcopy(doc)
         del bad_v120_no_mpg["mpg01_sim_and_detail"]
         with self.assertRaises(jsonschema.ValidationError):

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-bench-input.schema.json",
+  "title": "OCE-MPG-01 proof-bench run records input (AN-MPG-004A)",
+  "description": "Strict Draft 2020-12 schema for LC-MPG-007 drop-latch, IF-MPG-HYD-001 CBV/hose-burst, and DI-MPG-CHN-001 slack-chain/wear-gauge bench run records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "dataProvenance",
+    "physicalValidationPerformed",
+    "syntheticNotice",
+    "runs"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "enum": ["CERN-OHL-S-2.0", "Apache-2.0", "CC-BY-SA-4.0"]
+    },
+    "schema": { "const": "open-construction-equipment/mpg-bench-input/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-004A" },
+    "dataProvenance": {
+      "type": "string",
+      "enum": [
+        "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE",
+        "USER_SUPPLIED_UNREVIEWED"
+      ]
+    },
+    "physicalValidationPerformed": { "const": false },
+    "syntheticNotice": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 37,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/dropLatchRun" },
+          { "$ref": "#/$defs/hydStaticHoldRun" },
+          { "$ref": "#/$defs/hydHoseBurstRun" },
+          { "$ref": "#/$defs/chainSlackGaugeRun" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "dropLatchRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "runId",
+        "replicate",
+        "payloadMass_kg",
+        "freeDropAirGap_mm",
+        "ambientGreaseTemp_C",
+        "lateralEccentricityFactor",
+        "pawlFullLockTime_ms",
+        "pawlEngagedSwitchConfirmed",
+        "peakPawlArrestLoad_N",
+        "residualPermanentSet_mm",
+        "autoRestartBlocked",
+        "nonZeroResetBlocked"
+      ],
+      "properties": {
+        "phase": { "const": "DROP_LATCH_L9" },
+        "runId": { "type": "string", "pattern": "^DL-R[1-9]-[1-3]$" },
+        "replicate": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "payloadMass_kg": { "type": "number", "enum": [380.0, 1480.0, 2580.0] },
+        "freeDropAirGap_mm": { "type": "number", "enum": [15.0, 20.0, 25.0] },
+        "ambientGreaseTemp_C": { "type": "number", "enum": [-10.0, 20.0, 50.0] },
+        "lateralEccentricityFactor": { "type": "number", "enum": [1.0, 1.08, 1.15] },
+        "pawlFullLockTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "pawlEngagedSwitchConfirmed": { "type": "boolean" },
+        "peakPawlArrestLoad_N": { "type": "number", "minimum": 0 },
+        "residualPermanentSet_mm": { "type": "number", "minimum": 0 },
+        "autoRestartBlocked": { "type": "boolean" },
+        "nonZeroResetBlocked": { "type": "boolean" }
+      }
+    },
+    "hydStaticHoldRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "subtest",
+        "runId",
+        "payloadMass_kg",
+        "oilTemp_C",
+        "loadFactor",
+        "cbvCreep_mm_per_h",
+        "cbvReliefPressure_MPa",
+        "hoseBurstPeakDescent_mps",
+        "arrestDrop_mm",
+        "spilledOil_mL",
+        "autoRestartBlocked",
+        "nonZeroResetBlocked"
+      ],
+      "properties": {
+        "phase": { "const": "HYD_CBV_BURST" },
+        "subtest": { "const": "static_hold" },
+        "runId": { "type": "string", "pattern": "^HYD-H[1-2]$" },
+        "payloadMass_kg": { "type": "number", "enum": [2580.0, 3225.0] },
+        "oilTemp_C": { "type": "number", "enum": [20.0, 60.0] },
+        "loadFactor": { "type": "number", "enum": [1.0, 1.25] },
+        "cbvCreep_mm_per_h": { "type": "number", "minimum": 0 },
+        "cbvReliefPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "hoseBurstPeakDescent_mps": { "type": "null" },
+        "arrestDrop_mm": { "type": "null" },
+        "spilledOil_mL": { "type": "null" },
+        "autoRestartBlocked": { "type": "null" },
+        "nonZeroResetBlocked": { "type": "null" }
+      }
+    },
+    "hydHoseBurstRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "subtest",
+        "runId",
+        "payloadMass_kg",
+        "oilTemp_C",
+        "lateralEccentricityFactor",
+        "cbvCreep_mm_per_h",
+        "cbvReliefPressure_MPa",
+        "hoseBurstPeakDescent_mps",
+        "arrestDrop_mm",
+        "spilledOil_mL",
+        "autoRestartBlocked",
+        "nonZeroResetBlocked"
+      ],
+      "properties": {
+        "phase": { "const": "HYD_CBV_BURST" },
+        "subtest": { "const": "hose_burst" },
+        "runId": { "type": "string", "pattern": "^HYD-H[3-6]$" },
+        "payloadMass_kg": { "type": "number", "enum": [380.0, 1480.0, 2580.0] },
+        "oilTemp_C": { "type": "number", "enum": [20.0, 45.0, 60.0] },
+        "lateralEccentricityFactor": { "type": "number", "enum": [1.0, 1.15] },
+        "cbvCreep_mm_per_h": { "type": "null" },
+        "cbvReliefPressure_MPa": { "type": "null" },
+        "hoseBurstPeakDescent_mps": { "type": "number", "minimum": 0 },
+        "arrestDrop_mm": { "type": "number", "minimum": 0 },
+        "spilledOil_mL": { "type": "number", "minimum": 0 },
+        "autoRestartBlocked": { "type": "boolean" },
+        "nonZeroResetBlocked": { "type": "boolean" }
+      }
+    },
+    "chainSlackGaugeRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "runId",
+        "referenceElongation_pct",
+        "slackSwitchTrip_ms",
+        "safetyRelayLatched",
+        "measuredTenPitch_mm",
+        "retireFlagged",
+        "autoRestartBlocked",
+        "nonZeroResetBlocked"
+      ],
+      "properties": {
+        "phase": { "const": "CHAIN_SLACK_GAUGE" },
+        "runId": { "type": "string", "pattern": "^CHN-C[1-4]$" },
+        "referenceElongation_pct": { "type": "number", "enum": [0.0, 1.0, 1.5, 2.05] },
+        "slackSwitchTrip_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "safetyRelayLatched": { "type": "boolean" },
+        "measuredTenPitch_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "retireFlagged": { "type": "boolean" },
+        "autoRestartBlocked": { "type": "boolean" },
+        "nonZeroResetBlocked": { "type": "boolean" }
+      }
+    }
+  }
+}

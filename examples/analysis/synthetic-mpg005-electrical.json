@@ -1,0 +1,675 @@
+{
+  "spdxLicenseIdentifier": "CERN-OHL-S-2.0",
+  "schemaVersion": "1.0.0",
+  "platform": "OCE-MPG-01",
+  "analysisId": "AN-MPG-005A",
+  "analysisType": "MPG_ELECTRICAL_VFD_HARDSTOP_SENSOR_SAFETY_CHAIN_SCREEN",
+  "analysisStatus": "AGENT_AUTHORED_UNREVIEWED",
+  "acceptanceStatus": "NOT_ASSESSED",
+  "reviewStatus": "UNREVIEWED",
+  "physicalValidationPerformed": false,
+  "fabricationRelease": false,
+  "commercialDistributionInScope": false,
+  "protectionSettingsStatus": "TBD",
+  "syntheticNotice": "Every numeric electrical, VFD, mechanical hard-stop, ISO 13855 light-curtain, safety-relay, and sensor-diagnostic input is hypothetical and agent-authored in strict SI units for OCE-MPG-01 concept screening only; all protection settings, breaker trips, PL/SIL targets, and wiring schematics remain TBD, not measured, and not owner-supplied.",
+  "unitSystem": "SI",
+  "coordinateConvention": "RIGHT_HANDED_LOCAL_METRES_Z_UP",
+  "traceIds": [
+    "DI-MPG-ENV-L001",
+    "DI-MPG-ENV-D001",
+    "DI-MPG-ENV-H001",
+    "DI-MPG-PAY-001",
+    "DI-MPG-HYD-P001",
+    "DI-MPG-SHUT-P001",
+    "DI-MPG-SAF-001",
+    "IF-MPG-MEC-003",
+    "IF-MPG-ELC-001",
+    "IF-MPG-ELC-002",
+    "IF-MPG-DAT-001",
+    "IF-MPG-SAF-001",
+    "IF-MPG-SAF-002",
+    "HZ-MPG-002",
+    "HZ-MPG-003",
+    "HZ-MPG-007",
+    "HZ-MPG-008",
+    "HZ-MPG-009",
+    "HZ-MPG-010",
+    "HZ-MPG-012",
+    "SR-MPG-002",
+    "SR-MPG-003",
+    "SR-MPG-004",
+    "SR-MPG-005",
+    "SR-MPG-006",
+    "SR-MPG-007",
+    "SR-MPG-010",
+    "SR-MPG-011",
+    "SR-MPG-012",
+    "LC-MPG-006"
+  ],
+  "inputs": {
+    "supply": {
+      "lineToLineVoltage_V": {
+        "value": 400.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 400 V three-phase nominal mains line-to-line voltage for concept feeder screening; site supply remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "HZ-MPG-009"]
+        }
+      },
+      "supplyFrequency_Hz": {
+        "value": 50.0,
+        "unit": "Hz",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 50 Hz mains frequency assumption for concept motor/VFD screening; jurisdiction supply remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001"]
+        }
+      },
+      "feederLength_m": {
+        "value": 30.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 30 m one-way copper feeder cable run from site panel to gantry disconnect; site routing remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "SR-MPG-011"]
+        }
+      },
+      "feederCopperArea_mm2": {
+        "value": 10.0,
+        "unit": "mm^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 10 mm^2 copper feeder conductor cross-section for voltage-drop screening; wire sizing remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "HZ-MPG-009"]
+        }
+      },
+      "hpuBranchLength_m": {
+        "value": 10.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 10 m copper branch run from safety cabinet to 10 kW HPU motor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "hpuBranchCopperArea_mm2": {
+        "value": 4.0,
+        "unit": "mm^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 4 mm^2 copper branch conductor cross-section for 10 kW HPU voltage-drop screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "shuttleBranchLength_m": {
+        "value": 15.0,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 15 m copper branch run from VFD cabinet to horizontal shuttle motor; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "DI-MPG-SHUT-P001"]
+        }
+      },
+      "shuttleBranchCopperArea_mm2": {
+        "value": 2.5,
+        "unit": "mm^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2.5 mm^2 copper branch conductor cross-section for 2.2 kW shuttle motor voltage-drop screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "DI-MPG-SHUT-P001"]
+        }
+      },
+      "copperResistivity75C_Ohm_m": {
+        "value": 2.15e-8,
+        "unit": "Ohm*m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Textbook nominal annealed copper resistivity at 75 C for concept voltage-drop screening; not measured cable resistance and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001"]
+        }
+      },
+      "hpuPowerFactor": {
+        "value": 0.85,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical induction-motor power factor for 10 kW HPU current screening; motor datasheet remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-HYD-P001", "IF-MPG-ELC-001"]
+        }
+      },
+      "shuttlePowerFactor": {
+        "value": 0.82,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical geared shuttle motor power factor for current screening; motor datasheet remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001", "IF-MPG-ELC-002"]
+        }
+      },
+      "auxControlLoad_W": {
+        "value": 350.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 24 V DC auxiliary control load covering 4x 36 W active latch solenoids, 24 sensors, safety relays, and sequencing controller; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "IF-MPG-DAT-001", "IF-MPG-SAF-001"]
+        }
+      },
+      "auxControlVoltage_V": {
+        "value": 24.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 24 V DC SELV control and safety-chain voltage assumption; power supply selection remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "IF-MPG-SAF-001"]
+        }
+      },
+      "auxPsuRating_A": {
+        "value": 20.0,
+        "unit": "A",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 20 A 24 V DC power-supply current rating for auxiliary headroom screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "IF-MPG-SAF-001"]
+        }
+      },
+      "hpuInrushDolMultiplier": {
+        "value": 6.0,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical direct-on-line locked-rotor current multiplier for 10 kW HPU inrush comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "HZ-MPG-009"]
+        }
+      },
+      "hpuInrushSoftStartMultiplier": {
+        "value": 1.8,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical soft-starter/VFD current-limited startup multiplier for HPU feeder dip comparison; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "DI-MPG-HYD-P001"]
+        }
+      },
+      "peBondMaxResistance_Ohm": {
+        "value": 0.1,
+        "unit": "Ohm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical protective-earth bonding continuity screening threshold; final electrical code acceptance remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-001", "HZ-MPG-009", "SR-MPG-011"]
+        }
+      }
+    },
+    "vfdAndHardStop": {
+      "shuttleMotorNominalPower_W": {
+        "value": 2200.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 2.2 kW nominal horizontal shuttle gearmotor target synced with DI-MPG-SHUT-P001; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-SHUT-P001", "IF-MPG-ELC-002", "LC-MPG-006"]
+        }
+      },
+      "vfdDcBusNominal_V": {
+        "value": 565.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical rectified 400 V three-phase VFD DC-bus nominal voltage (~sqrt(2)*400 V) for LOTO bleed screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "HZ-MPG-009", "SR-MPG-011"]
+        }
+      },
+      "vfdDcBusChopperThreshold_V": {
+        "value": 720.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical VFD braking-chopper activation voltage threshold for peak bleed and resistor screening; VFD settings remain TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "HZ-MPG-009"]
+        }
+      },
+      "vfdDcBusCapacitance_uF": {
+        "value": 1100.0,
+        "unit": "uF",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical lumped 2.2 kW VFD DC-bus capacitance for LOTO capacitor discharge-time screening; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-011"]
+        }
+      },
+      "vfdBleedResistance_kOhm": {
+        "value": 33.0,
+        "unit": "kOhm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical internal DC-bus bleed resistance for LOTO discharge timing screening; actual VFD bleed network remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-011"]
+        }
+      },
+      "vfdSafeTouchVoltage_V": {
+        "value": 50.0,
+        "unit": "V",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 50 V DC touch-safe bleed threshold aligned with AN-ELC-001A before zero-voltage verification; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["HZ-MPG-009", "SR-MPG-011"]
+        }
+      },
+      "brakingResistor_Ohm": {
+        "value": 68.0,
+        "unit": "Ohm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 68 Ohm external dynamic braking resistor for shuttle VFD fault-deceleration screening; selection remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-006"]
+        }
+      },
+      "brakingResistorContinuousRating_W": {
+        "value": 400.0,
+        "unit": "W",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 400 W continuous thermal rating for shuttle VFD braking resistor screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-006"]
+        }
+      },
+      "lowFrictionFaultMu": {
+        "value": 0.03,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical wet/oil-contaminated UHMWPE rail friction lower bound for worst-case shuttle stopping and braking screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "LC-MPG-006", "SR-MPG-006"]
+        }
+      },
+      "runawaySpeedFactor": {
+        "value": 1.5,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.5x overspeed multiplier for VFD runaway impact into mechanical hard stops; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["HZ-MPG-002", "SR-MPG-006", "IF-MPG-MEC-003"]
+        }
+      },
+      "hardStopBufferStroke_m": {
+        "value": 0.025,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 25 mm polyurethane elastomer end-stop compression stroke for runaway crash-energy screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "SR-MPG-006"]
+        }
+      },
+      "hardStopBufferEfficiency": {
+        "value": 0.7,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical elastomer buffer energy-absorption efficiency factor (ratio of mean to peak crush force); not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "SR-MPG-006"]
+        }
+      },
+      "hardStopAnchorCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical four bolted anchors per horizontal shuttle end-stop bracket for shear screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "SR-MPG-006"]
+        }
+      },
+      "hardStopAnchorTensileArea_mm2": {
+        "value": 157.0,
+        "unit": "mm^2",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Textbook nominal M16 coarse-thread tensile stress area for concept end-stop anchor shear screening; not released fastener sizing and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "SR-MPG-006"]
+        }
+      },
+      "hardStopAnchorUltimate_MPa": {
+        "value": 800.0,
+        "unit": "MPa",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Textbook nominal ISO Class 8.8 ultimate tensile strength for concept end-stop bolt shear screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-MEC-003", "SR-MPG-006"]
+        }
+      },
+      "floorSlopeTolerance_deg": {
+        "value": 1.0,
+        "unit": "deg",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.0 degree slab floor slope tolerance for shuttle holding-brake static retention screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-006"]
+        }
+      },
+      "holdingBrakeStaticTorque_Nm": {
+        "value": 450.0,
+        "unit": "N*m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical spring-applied holding brake static torque reflected at shuttle drive sprocket shaft; brake sizing remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-006"]
+        }
+      }
+    },
+    "safetyChainAndCurtain": {
+      "curtainBeamResolution_mm": {
+        "value": 30.0,
+        "unit": "mm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 30 mm hand-detection optical light-curtain beam resolution for ISO 13855 setback screening; device selection remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-002", "HZ-MPG-002", "SR-MPG-005"]
+        }
+      },
+      "curtainResponseTime_ms": {
+        "value": 14.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical optical light-curtain OSSD output response time for stopping-time budget screening; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-002", "SR-MPG-005"]
+        }
+      },
+      "safetyRelayResponseTime_ms": {
+        "value": 18.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical dual-channel safety relay drop-out response time for stopping-time screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004"]
+        }
+      },
+      "contactorDropTime_ms": {
+        "value": 22.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical dual series power contactor KM1/KM2 opening time for stopping-time screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004"]
+        }
+      },
+      "shuttleBrakeEngageTime_ms": {
+        "value": 45.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical spring-applied shuttle holding-brake engagement time after contactor drop; requires timed physical measurement and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-ELC-002", "SR-MPG-005", "SR-MPG-006"]
+        }
+      },
+      "hydraulicValveCloseTime_ms": {
+        "value": 35.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical hydraulic solenoid directional/CBV pilot closure time after safety-relay de-energization; not measured and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004", "SR-MPG-005"]
+        }
+      },
+      "entryApronSetback_mm": {
+        "value": 420.0,
+        "unit": "mm",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 420 mm mounting offset between front light curtain plane and nearest pinch/moving pallet edge; layout remains TBD and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-002", "DI-MPG-ENV-D001", "SR-MPG-005"]
+        }
+      },
+      "approachSpeedK_mm_s": {
+        "value": 1600.0,
+        "unit": "mm/s",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conceptual 1600 mm/s approach-speed constant for preliminary optical-curtain distance screening (ISO 13855 style; full standard review TBD); not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-002", "SR-MPG-005"]
+        }
+      },
+      "vehicleEnvelopeLength_m": {
+        "value": 4.9,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical maximum vehicle length optical gate synced with mpg_sim.py and firmware/mpg01/interlock_gate.hpp; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-D001", "HZ-MPG-008", "SR-MPG-005"]
+        }
+      },
+      "vehicleEnvelopeWidth_m": {
+        "value": 2.05,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical maximum vehicle width optical gate synced with mpg_sim.py and firmware/mpg01/interlock_gate.hpp; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-L001", "HZ-MPG-008", "SR-MPG-005"]
+        }
+      },
+      "vehicleEnvelopeHeight_m": {
+        "value": 1.85,
+        "unit": "m",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical maximum vehicle height optical gate synced with mpg_sim.py and firmware/mpg01/interlock_gate.hpp; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-ENV-H001", "HZ-MPG-008", "SR-MPG-005"]
+        }
+      },
+      "loadCellAccuracy_pct": {
+        "value": 1.0,
+        "unit": "%",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical +/-1.0% full-scale pallet gross-weight load-cell accuracy band for conservative lockout screening; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["DI-MPG-PAY-001", "HZ-MPG-008", "SR-MPG-005"]
+        }
+      },
+      "safetyRelayB10dCycles": {
+        "value": 2000000,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical B10d mechanical-electrical cycle rating for conceptual safety-relay MTTFd screening; not vendor certified and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "DI-MPG-SAF-001", "SR-MPG-004"]
+        }
+      },
+      "contactorB10dCycles": {
+        "value": 1000000,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical B10d cycle rating for conceptual series power contactors KM1/KM2 MTTFd screening; not vendor certified and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004"]
+        }
+      },
+      "diagnosticCoverageAvg_pct": {
+        "value": 90.0,
+        "unit": "%",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical average diagnostic coverage screening assumption from EDM contactor feedback and dual-channel cross-monitoring; not certified PL/SIL and not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004", "SR-MPG-007"]
+        }
+      },
+      "commonCauseFailureScore": {
+        "value": 70,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical conceptual common-cause failure checklist score (>=65 screening floor) pending qualified functional-safety audit; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-SAF-001", "SR-MPG-004", "SR-MPG-007"]
+        }
+      }
+    },
+    "sensorDiagnostics": {
+      "debounceWindow_ms": {
+        "value": 20.0,
+        "unit": "ms",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 20 ms input debounce window for mechanical limit switches and inductive proximity sensors; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "HZ-MPG-003", "SR-MPG-003"]
+        }
+      },
+      "watchdogMarginFactor": {
+        "value": 1.5,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Hypothetical 1.5x motion-duration timeout multiplier for stuck-sensor watchdog fault latching; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "HZ-MPG-003", "SR-MPG-003", "SR-MPG-007"]
+        }
+      },
+      "latchSwitchesCount": {
+        "value": 12,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conceptual 12 positive drop-latch engagement switches (4 corners x 3 upper stalls) synced to BOM-MPG-LAT-001 and BOM-MPG-SEN-001; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "SR-MPG-002"]
+        }
+      },
+      "liftEndSwitchesCount": {
+        "value": 6,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conceptual 6 vertical lift upper/lower end-of-travel switches (2 x 3 upper bays) synced to BOM-MPG-SEN-001; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "SR-MPG-003"]
+        }
+      },
+      "shuttleEndSwitchesCount": {
+        "value": 4,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conceptual 4 horizontal shuttle dual end-of-travel switches (2 ends x 2 shuttle loops) synced to BOM-MPG-SEN-001 and SR-MPG-006; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "SR-MPG-006"]
+        }
+      },
+      "slackChainSwitchesCount": {
+        "value": 2,
+        "unit": "1",
+        "provenance": {
+          "sourceType": "SYNTHETIC_AGENT_AUTHORED",
+          "statement": "Conceptual 2 slack-chain detection limit switches (lift reeving + horizontal shuttle) synced to BOM-MPG-SEN-001 and SR-MPG-012; not owner-supplied.",
+          "cadDerived": false,
+          "ownerSupplied": false,
+          "traceIds": ["IF-MPG-DAT-001", "HZ-MPG-007", "SR-MPG-012"]
+        }
+      }
+    }
+  }
+}

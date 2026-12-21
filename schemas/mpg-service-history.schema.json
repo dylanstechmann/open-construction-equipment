@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oce-mpg-01/mpg-service-history.schema.json",
+  "title": "Supplied OCE-MPG-01 service history",
+  "description": "Strict Draft 2020-12 interchange schema for OCE-MPG-01 supplied service histories. Runtime additionally enforces UTC-offset ISO-8601 timestamps, unique latest completion per SVC-MPG-### ID, non-future records, and monotonic operatingHours/useCount chronology.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordType",
+    "platform",
+    "asOf",
+    "operatingHours",
+    "useCount",
+    "completedServices",
+    "events"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "recordType": {
+      "const": "OCE-MPG-01-service-history"
+    },
+    "platform": {
+      "const": "OCE-MPG-01"
+    },
+    "syntheticNotice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "operatingHours": {
+      "type": "number",
+      "minimum": 0
+    },
+    "useCount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "completedServices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "serviceId",
+          "completedAt",
+          "operatingHours",
+          "useCount",
+          "sourceRecordId",
+          "recordStatus"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "serviceId": {
+            "type": "string",
+            "pattern": "^SVC-MPG-[0-9]{3}$"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "operatingHours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "useCount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sourceRecordId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "recordStatus": {
+            "enum": [
+              "SYNTHETIC_NOT_EVIDENCE",
+              "RECORDED_UNREVIEWED",
+              "REVIEWED"
+            ]
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "eventType",
+          "occurredAt",
+          "operatingHours",
+          "useCount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "operatingHours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "useCount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

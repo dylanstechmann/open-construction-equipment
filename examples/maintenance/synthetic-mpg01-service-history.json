@@ -1,0 +1,132 @@
+{
+  "spdxLicenseIdentifier": "CC-BY-SA-4.0",
+  "schemaVersion": "1.0.0",
+  "recordType": "OCE-MPG-01-service-history",
+  "platform": "OCE-MPG-01",
+  "syntheticNotice": "SYNTHETIC EXAMPLE ONLY (NOT PHYSICAL EVIDENCE): Exercises overdue, due (every-use, missing completion, event-triggered), and current calculations for OCE-MPG-01 proposed intervals.",
+  "asOf": "2026-12-19T12:00:00Z",
+  "operatingHours": 560.0,
+  "useCount": 185,
+  "completedServices": [
+    {
+      "serviceId": "SVC-MPG-001",
+      "completedAt": "2026-12-19T06:00:00Z",
+      "operatingHours": 558.0,
+      "useCount": 184,
+      "sourceRecordId": "SYNTHETIC-MPG-001",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-002",
+      "completedAt": "2026-12-01T10:00:00Z",
+      "operatingHours": 520.0,
+      "useCount": 170,
+      "sourceRecordId": "SYNTHETIC-MPG-002",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-003",
+      "completedAt": "2026-11-25T10:00:00Z",
+      "operatingHours": 490.0,
+      "useCount": 160,
+      "sourceRecordId": "SYNTHETIC-MPG-003",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-004",
+      "completedAt": "2026-09-01T10:00:00Z",
+      "operatingHours": 300.0,
+      "useCount": 100,
+      "sourceRecordId": "SYNTHETIC-MPG-004",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-005",
+      "completedAt": "2026-12-05T10:00:00Z",
+      "operatingHours": 530.0,
+      "useCount": 175,
+      "sourceRecordId": "SYNTHETIC-MPG-005",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-006",
+      "completedAt": "2026-08-01T10:00:00Z",
+      "operatingHours": 220.0,
+      "useCount": 75,
+      "sourceRecordId": "SYNTHETIC-MPG-006",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-007",
+      "completedAt": "2026-01-15T10:00:00Z",
+      "operatingHours": 10.0,
+      "useCount": 5,
+      "sourceRecordId": "SYNTHETIC-MPG-007",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-008",
+      "completedAt": "2026-11-15T10:00:00Z",
+      "operatingHours": 470.0,
+      "useCount": 152,
+      "sourceRecordId": "SYNTHETIC-MPG-008",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-009",
+      "completedAt": "2026-11-15T10:30:00Z",
+      "operatingHours": 470.0,
+      "useCount": 152,
+      "sourceRecordId": "SYNTHETIC-MPG-009",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-010",
+      "completedAt": "2026-09-15T10:00:00Z",
+      "operatingHours": 340.0,
+      "useCount": 112,
+      "sourceRecordId": "SYNTHETIC-MPG-010",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-011",
+      "completedAt": "2026-11-20T10:00:00Z",
+      "operatingHours": 480.0,
+      "useCount": 156,
+      "sourceRecordId": "SYNTHETIC-MPG-011",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-012",
+      "completedAt": "2026-10-01T10:00:00Z",
+      "operatingHours": 380.0,
+      "useCount": 125,
+      "sourceRecordId": "SYNTHETIC-MPG-012",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    },
+    {
+      "serviceId": "SVC-MPG-014",
+      "completedAt": "2026-10-01T12:00:00Z",
+      "operatingHours": 380.0,
+      "useCount": 125,
+      "sourceRecordId": "SYNTHETIC-MPG-014",
+      "recordStatus": "SYNTHETIC_NOT_EVIDENCE"
+    }
+  ],
+  "events": [
+    {
+      "eventType": "drop_latch_arrest_event",
+      "occurredAt": "2026-12-18T16:00:00Z",
+      "operatingHours": 555.0,
+      "useCount": 183,
+      "synthetic": true
+    },
+    {
+      "eventType": "chain_elongation_above_1p5_pct",
+      "occurredAt": "2026-12-18T17:00:00Z",
+      "operatingHours": 556.0,
+      "useCount": 183,
+      "synthetic": true
+    }
+  ]
+}

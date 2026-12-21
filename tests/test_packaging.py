@@ -66,6 +66,8 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/projects/bunker01",
             "share/open-construction-equipment/maintenance/ctl01",
             "share/open-construction-equipment/maintenance/ctl01/procedures",
+            "share/open-construction-equipment/maintenance/mpg01",
+            "share/open-construction-equipment/maintenance/mpg01/procedures",
             "share/open-construction-equipment/hardware/ctl01/bom",
             "share/open-construction-equipment/hardware/mpg01/bom",
             "share/open-construction-equipment/hardware/acms-printer01/bom",
@@ -257,6 +259,9 @@ class PackagingTests(unittest.TestCase):
                     ["mpg-sim", "--scenario", "dining-rush", "--json"],
                     ["mpg-sim", "--scenario", "tower-4l2b", "--json"],
                     ["mpg-detail", "--json"],
+                    ["mpg-bench", "--json"],
+                    ["mpg-electrical", "--json"],
+                    ["maintenance", "--platform", "mpg01", "--json"],
                 )
                 for args in wheel_commands:
                     with self.subTest(command=args):

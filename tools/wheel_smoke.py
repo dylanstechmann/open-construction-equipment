@@ -54,6 +54,8 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
     "equipmentCatalogChecked",
     "mpgMechanicsChecked",
     "mpgDetailChecked",
+    "mpgBenchChecked",
+    "mpgElectricalChecked",
 )
 
 
@@ -118,6 +120,11 @@ def check_wheel_archive(wheel: Path, repo_root: Path = ROOT) -> None:
         )
         if acms_members:
             raise RuntimeError(f"wheel must contain 0 projects/acms01/ entries, found: {', '.join(acms_members)}")
+        mfg_members = sorted(
+            name for name in names if "/manufacturing/" in name or name.startswith("manufacturing/")
+        )
+        if mfg_members:
+            raise RuntimeError(f"wheel must contain 0 manufacturing/ entries, found: {', '.join(mfg_members)}")
         license_dirs = {
             name.split(".dist-info/licenses/")[0] + ".dist-info/licenses"
             for name in names
@@ -168,6 +175,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation.get("acmsHardwareAnalysesChecked") != 5
             or validation.get("ctl01TbdSizingChecked") != 4
             or validation.get("mpgSimChecked") != 2
+            or validation.get("mpgManufacturingGatesChecked") != 0
             or validation.get("jsonFilesChecked", 0) <= 0
             or validation.get("csvFilesChecked", 0) <= 0
             or validation["errors"]):
@@ -181,6 +189,7 @@ def check_package_validation(validation: dict[str, Any]) -> None:
         )
     expected_counts = {
         "serviceIdsChecked": 20,
+        "mpgMaintenanceServiceIdsChecked": 14,
         "analysisTraceIdsChecked": 9,
         "extendedAnalysisTraceIdsChecked": 69,
         "bunkerWorkPackagesChecked": 22,
@@ -345,6 +354,8 @@ def check_installed_new_commands(
         (("mpg-sim", "--scenario", "dining-rush", "--output-dir", "builds/mpg-sim-dining"), "builds/mpg-sim-dining/result.json"),
         (("mpg-sim", "--scenario", "tower-4l2b", "--output-dir", "builds/mpg-sim-tower"), "builds/mpg-sim-tower/result.json"),
         (("mpg-detail", "--output-dir", "builds/mpg-detail"), "builds/mpg-detail/result.json"),
+        (("mpg-bench", "--output-dir", "builds/mpg-bench"), "builds/mpg-bench/result.json"),
+        (("mpg-electrical", "--output-dir", "builds/mpg-electrical"), "builds/mpg-electrical/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -576,6 +587,26 @@ def check_installed_new_commands(
             or not det_rep["dropLatchDetail"]["springLocksBeforeGravityDrop"]
             or not all((det_dir / fname).is_file() for fname in det_rep["drawingFiles"])):
         raise RuntimeError("installed mpg-detail failed artifact or FMEA checks")
+    bench_rep = reports[("mpg-bench", "--output-dir", "builds/mpg-bench")]
+    bench_dir = run_dir / "builds/mpg-bench"
+    if (bench_rep["analysisId"] != "AN-MPG-004A"
+            or bench_rep["physicalValidationPerformed"] is not False
+            or bench_rep["recordAnalysis"]["dataProvenance"] != "SYNTHETIC_ANALYZER_SELF_TEST_NOT_EVIDENCE"
+            or not bench_rep["recordAnalysis"]["allRequiredMatrixRunsPresent"]
+            or not bench_rep["recordAnalysis"]["allGatesPass"]
+            or len(bench_rep["recordAnalysis"]["gateDiagnostics"]) != 7
+            or not (bench_dir / "DWG-MPG-04-proof-bench-and-chain-gauge.svg").is_file()
+            or bench_rep["recordAnalysis"]["recordsSha256"] not in (bench_dir / "report.html").read_text("ascii")):
+        raise RuntimeError("installed mpg-bench failed artifact, epistemic, or 7-gate checks")
+    elec_rep = reports[("mpg-electrical", "--output-dir", "builds/mpg-electrical")]
+    elec_dir = run_dir / "builds/mpg-electrical"
+    if (elec_rep["analysisId"] != "AN-MPG-005A"
+            or elec_rep["physicalValidationPerformed"] is not False
+            or elec_rep["protectionSettingsStatus"] != "TBD"
+            or elec_rep["sensorValidityMatrix"]["bomSensorTotalCount"] != 24
+            or not elec_rep["lightCurtainAndEnvelopeSafety"]["meetsSetbackScreen"]
+            or not (elec_dir / "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg").is_file()):
+        raise RuntimeError("installed mpg-electrical failed artifact, epistemic, or safety-chain checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
@@ -752,8 +783,11 @@ def main(argv: list[str] | None = None) -> int:
         if not compared["graphMatches"]:
             raise RuntimeError("installed compare-bunker-schedule failed on default BUNKER-01 result")
         maintenance = json.loads(_run([str(oce), "maintenance", "--json"], cwd=run_dir, env=installed_env))
-        if maintenance["summary"]["total"] != 20:
-            raise RuntimeError("installed maintenance data is incomplete")
+        if maintenance["summary"]["total"] != 20 or maintenance["platform"] != "OCE-CTL-01":
+            raise RuntimeError("installed CTL-01 maintenance data is incomplete")
+        mpg_maint = json.loads(_run([str(oce), "maintenance", "--platform", "mpg01", "--json"], cwd=run_dir, env=installed_env))
+        if mpg_maint["summary"]["total"] != 14 or mpg_maint["platform"] != "OCE-MPG-01":
+            raise RuntimeError("installed MPG-01 maintenance data is incomplete")
         bom = json.loads(_run([str(oce), "bom", "--json"], cwd=run_dir, env=installed_env))
         if bom["itemCount"] != 63:
             raise RuntimeError("installed BOM data is incomplete")

@@ -240,6 +240,69 @@ class MaintenanceTests(unittest.TestCase):
             mutate(changed)
             self.assertFalse(history_validator.is_valid(changed))
 
+    def test_mpg01_maintenance_plan_history_cross_platform_and_privacy(self):
+        mpg_ids = {f"SVC-MPG-{i:03d}" for i in range(1, 15)}
+        mpg_plan = load_service_plan(ROOT / "maintenance/mpg01/service-intervals.json", mpg_ids)
+        mpg_history = load_service_history(ROOT / "examples/maintenance/synthetic-mpg01-service-history.json", mpg_ids)
+        self.assertEqual(len(mpg_plan["items"]), 14)
+
+        report = evaluate_maintenance(mpg_plan, mpg_history)
+        self.assertEqual(report["platform"], "OCE-MPG-01")
+        self.assertEqual(report["intervalStatus"], "PROPOSED_NOT_OEM_SCHEDULE")
+        self.assertEqual(report["summary"]["total"], 14)
+        self.assertGreater(report["summary"]["overdue"], 0)
+        self.assertGreater(report["summary"]["due"], 0)
+        self.assertGreater(report["summary"]["current"], 0)
+        by_id = {item["serviceId"]: item for item in report["items"]}
+        self.assertIn("EVERY_USE", by_id["SVC-MPG-001"]["reasons"])
+        self.assertIn("EVENT_TRIGGER", by_id["SVC-MPG-003"]["reasons"])
+        self.assertIn("NO_COMPLETION_RECORD", by_id["SVC-MPG-013"]["reasons"])
+
+        # Cross-platform mismatch must fail closed
+        ctl_plan = load_service_plan(ROOT / "maintenance/ctl01/service-intervals.json")
+        ctl_history = load_service_history(ROOT / "examples/maintenance/synthetic-service-history.json")
+        with self.assertRaisesRegex(ConfigError, "platform mismatch"):
+            evaluate_maintenance(mpg_plan, ctl_history)
+        with self.assertRaisesRegex(ConfigError, "platform mismatch"):
+            evaluate_maintenance(ctl_plan, mpg_history)
+
+        # Privacy fail-closed rejection on plan/history & recordType/platform mismatch
+        with tempfile.TemporaryDirectory() as directory:
+            priv_path = Path(directory) / "priv-history.json"
+            bad_priv = copy.deepcopy(mpg_history)
+            bad_priv["latitude"] = 40.7128
+            priv_path.write_text(json.dumps(bad_priv), encoding="utf-8")
+            with self.assertRaises(ConfigError):
+                load_service_history(priv_path)
+
+            priv_plan_path = Path(directory) / "priv-plan.json"
+            bad_priv_plan = copy.deepcopy(mpg_plan)
+            bad_priv_plan["streetAddress"] = "123 Private Ln"
+            priv_plan_path.write_text(json.dumps(bad_priv_plan), encoding="utf-8")
+            with self.assertRaises(ConfigError):
+                load_service_plan(priv_plan_path)
+
+            bad_pair_path = Path(directory) / "bad-pair-plan.json"
+            bad_pair = copy.deepcopy(mpg_plan)
+            bad_pair["recordType"] = "OCE-CTL-01-service-interval-plan"
+            bad_pair_path.write_text(json.dumps(bad_pair), encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "recordType/platform"):
+                load_service_plan(bad_pair_path)
+
+    @unittest.skipUnless(importlib.util.find_spec("jsonschema"), "optional jsonschema is not installed")
+    def test_mpg01_service_schemas_are_strict_draft_2020_12(self):
+        import jsonschema
+
+        plan_schema = json.loads((ROOT / "schemas/mpg-service-interval-plan.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(plan_schema)
+        plan_doc = json.loads((ROOT / "maintenance/mpg01/service-intervals.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(plan_schema).validate(plan_doc)
+
+        hist_schema = json.loads((ROOT / "schemas/mpg-service-history.schema.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator.check_schema(hist_schema)
+        hist_doc = json.loads((ROOT / "examples/maintenance/synthetic-mpg01-service-history.json").read_text(encoding="utf-8"))
+        jsonschema.Draft202012Validator(hist_schema).validate(hist_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

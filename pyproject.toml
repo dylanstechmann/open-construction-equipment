@@ -32,7 +32,10 @@ include = ["open_construction_equipment*"]
 [tool.setuptools.data-files]
 "share/open-construction-equipment/configs" = ["configs/ctl01.simulation.json"]
 "share/open-construction-equipment/examples/missions" = ["examples/missions/synthetic-yard.json"]
-"share/open-construction-equipment/examples/maintenance" = ["examples/maintenance/synthetic-service-history.json"]
+"share/open-construction-equipment/examples/maintenance" = [
+  "examples/maintenance/synthetic-service-history.json",
+  "examples/maintenance/synthetic-mpg01-service-history.json",
+]
 "share/open-construction-equipment/examples/analysis" = [
   "examples/analysis/synthetic-lc001.json",
   "examples/analysis/synthetic-lc002.json",
@@ -40,6 +43,7 @@ include = ["open_construction_equipment*"]
   "examples/analysis/synthetic-hyd001.json",
   "examples/analysis/synthetic-elc001.json",
   "examples/analysis/synthetic-mpg001.json",
+  "examples/analysis/synthetic-mpg005-electrical.json",
   "examples/analysis/synthetic-brk001.json",
   "examples/analysis/synthetic-str001.json",
   "examples/analysis/synthetic-hyd002.json",
@@ -57,6 +61,7 @@ include = ["open_construction_equipment*"]
 "share/open-construction-equipment/examples/mpg01" = [
   "examples/mpg01/synthetic-dining-rush.json",
   "examples/mpg01/synthetic-tower-4l2b.json",
+  "examples/mpg01/synthetic-bench-runs.json",
 ]
 "share/open-construction-equipment/examples/physics" = ["examples/physics/synthetic-physics.json"]
 "share/open-construction-equipment/examples/cad" = ["examples/cad/synthetic-scene.json"]
@@ -127,6 +132,11 @@ include = ["open_construction_equipment*"]
   "maintenance/ctl01/service-schedule.csv",
 ]
 "share/open-construction-equipment/maintenance/ctl01/procedures" = ["maintenance/ctl01/procedures/*.md"]
+"share/open-construction-equipment/maintenance/mpg01" = [
+  "maintenance/mpg01/service-intervals.json",
+  "maintenance/mpg01/service-schedule.csv",
+]
+"share/open-construction-equipment/maintenance/mpg01/procedures" = ["maintenance/mpg01/procedures/*.md"]
 "share/open-construction-equipment/hardware/ctl01/bom" = ["hardware/ctl01/bom/ctl01-bom.csv"]
 "share/open-construction-equipment/hardware/mpg01/bom" = ["hardware/mpg01/bom/mpg01-bom.csv"]
 "share/open-construction-equipment/hardware/acms-printer01/bom" = ["hardware/acms-printer01/bom/acms-printer01-bom.csv"]
