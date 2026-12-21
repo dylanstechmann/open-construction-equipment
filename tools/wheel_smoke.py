@@ -56,6 +56,7 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
     "mpgDetailChecked",
     "mpgBenchChecked",
     "mpgElectricalChecked",
+    "mpgFrameChecked",
 )
 
 
@@ -356,6 +357,7 @@ def check_installed_new_commands(
         (("mpg-detail", "--output-dir", "builds/mpg-detail"), "builds/mpg-detail/result.json"),
         (("mpg-bench", "--output-dir", "builds/mpg-bench"), "builds/mpg-bench/result.json"),
         (("mpg-electrical", "--output-dir", "builds/mpg-electrical"), "builds/mpg-electrical/result.json"),
+        (("mpg-frame", "--output-dir", "builds/mpg-frame"), "builds/mpg-frame/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -607,6 +609,14 @@ def check_installed_new_commands(
             or not elec_rep["lightCurtainAndEnvelopeSafety"]["meetsSetbackScreen"]
             or not (elec_dir / "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg").is_file()):
         raise RuntimeError("installed mpg-electrical failed artifact, epistemic, or safety-chain checks")
+    frame_rep = reports[("mpg-frame", "--output-dir", "builds/mpg-frame")]
+    frame_dir = run_dir / "builds/mpg-frame"
+    if (frame_rep["analysisId"] != "AN-MPG-006A"
+            or frame_rep["physicalValidationPerformed"] is not False
+            or frame_rep["structuralDesignStatus"] != "TBD"
+            or not frame_rep["portalFrameSummary"]["allEquilibriumResidualsVerified"]
+            or not (frame_dir / "DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg").is_file()):
+        raise RuntimeError("installed mpg-frame failed artifact, epistemic, or frame-solver checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

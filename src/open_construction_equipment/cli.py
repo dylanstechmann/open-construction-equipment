@@ -279,6 +279,48 @@ def _run_mpg_electrical_cli(
     return 0
 
 
+def _run_mpg_frame_cli(
+    input_path: Path,
+    dining_scenario_path: Path,
+    tower_scenario_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_frame import (
+        MPG_FRAME_DRAWING_FILE,
+        export_mpg_frame,
+        mpg_frame_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_sim import load_mpg_sim_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    dining_model = load_mpg_sim_input(dining_scenario_path)
+    tower_model = load_mpg_sim_input(tower_scenario_path)
+    res, _, _ = export_mpg_frame(mech_model, dining_model, tower_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_frame_result_json(res))
+    else:
+        ps = res["portalFrameSummary"]
+        c2u = res["portalFrameCases"]["twoLevelUnbracedSway"]
+        c2b = res["portalFrameCases"]["twoLevelBraced"]
+        c4u = res["portalFrameCases"]["fourLevelTowerUnbracedSway"]
+        c4b = res["portalFrameCases"]["fourLevelTowerBraced"]
+        r2 = res["degradedSingleBayRecovery"]["scenarios"]["diningRush2L3B"]
+        r4 = res["degradedSingleBayRecovery"]["scenarios"]["tower4L2B"]
+        print(
+            f"AN-MPG-006A ({res['acceptanceStatus']} / {res['reviewStatus']} / structural={res['structuralDesignStatus']}) "
+            f"2L drift {c2u['maxLateralDrift_mm']:.2f}->{c2b['maxLateralDrift_mm']:.2f} mm ({ps['twoLevelDriftReductionFactor']:.1f}x) "
+            f"4L drift {c4u['maxLateralDrift_mm']:.2f}->{c4b['maxLateralDrift_mm']:.2f} mm ({ps['fourLevelTowerDriftReductionFactor']:.1f}x) "
+            f"maxResidual={ps['maxEquilibriumResidualAcrossCases_N']:.2e} N "
+            f"worstDegraded 2L={r2['worstCaseEvacuableVehicles']}/{r2['totalParkedVehicles']} (Bay {r2['worstCaseFaultBay']} {r2['worstCaseFaultMode']}) "
+            f"4L={r4['worstCaseEvacuableVehicles']}/{r4['totalParkedVehicles']} (Bay {r4['worstCaseFaultBay']} {r4['worstCaseFaultMode']})"
+        )
+        print(f"Artifacts: result.json, {MPG_FRAME_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001 remains TBD; no physical validation or fabrication release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1146,6 +1188,35 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg (default: builds/analysis/mpg-electrical)",
     )
     mpg_electrical.add_argument("--json", action="store_true", help="emit complete AN-MPG-005A result JSON to stdout")
+    mpg_frame = subcommands.add_parser(
+        "mpg-frame",
+        help="run deterministic OCE-MPG-01 2D portal-frame stiffness (AISC H1) & degraded single-bay recovery BFS (AN-MPG-006A)",
+    )
+    mpg_frame.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_frame.add_argument(
+        "--dining-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-dining-rush.json",
+        help="strict SI synthetic 2L x 3B puzzle scenario JSON for degraded single-bay recovery BFS",
+    )
+    mpg_frame.add_argument(
+        "--tower-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-tower-4l2b.json",
+        help="strict SI synthetic 4L x 2B puzzle scenario JSON for degraded single-bay recovery BFS",
+    )
+    mpg_frame.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-frame",
+        help="output directory for result.json and DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg (default: builds/analysis/mpg-frame)",
+    )
+    mpg_frame.add_argument("--json", action="store_true", help="emit complete AN-MPG-006A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2663,6 +2734,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_mpg_bench_cli(args.input, args.records, args.output_dir, args.json, args.require_pass)
         if args.command == "mpg-electrical":
             return _run_mpg_electrical_cli(args.input, args.electrical_input, args.output_dir, args.json)
+        if args.command == "mpg-frame":
+            return _run_mpg_frame_cli(
+                args.input,
+                args.dining_scenario,
+                args.tower_scenario,
+                args.output_dir,
+                args.json,
+            )
         if args.command == "build-explorer":
             from .explorer import (
                 EXPLORER_BUNDLE_REL,

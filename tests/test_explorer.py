@@ -98,7 +98,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertNotIn("'unsafe-inline'", script_src_part)
 
         # Compact acms01_summary & Study 1-2 ~1.05 MB trace exclusion in explorer-bundle.json.
-        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 46)
+        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 47)
         for trace_token in (
             "material-to-mansion/service-bay/1",
             "material-to-mansion/room-assembly/1",
@@ -831,7 +831,7 @@ if (mpgFaultSel && mpgFaultInject && mpgFaultClear && mpgFaultBadReset && mpgFau
   mpgFaultLogFinal = byId["mpg-fault-log"].textContent;
 }
 const mpgDwgCaptions = [];
-for (let d = 0; d < 5; d++) {
+for (let d = 0; d < 6; d++) {
   const db = byId["mpg-dwg-btn-" + d];
   if (db) {
     db.dispatchEvent("click");
@@ -848,6 +848,20 @@ if (mpgIsoBeamSel && mpgIsoApronSlider) {
   mpgIsoCoarseOut = byId["mpg-iso-preview-out"] ? byId["mpg-iso-preview-out"].textContent : "";
   mpgIsoBeamSel.value = "30";
   mpgIsoBeamSel.dispatchEvent("change");
+}
+const mpgDegScSel = byId["mpg-deg-scenario"];
+const mpgDegModeSel = byId["mpg-deg-mode"];
+const mpgDegBaySel = byId["mpg-deg-bay"];
+let mpgDegDefaultOut = byId["mpg-deg-preview-out"] ? byId["mpg-deg-preview-out"].textContent : "";
+let mpgDegTowerWorstOut = "";
+if (mpgDegScSel && mpgDegModeSel && mpgDegBaySel) {
+  mpgDegScSel.value = "tower4L2B";
+  mpgDegScSel.dispatchEvent("change");
+  mpgDegModeSel.value = "COMBINED_BAY_IMMOBILIZED";
+  mpgDegModeSel.dispatchEvent("change");
+  mpgDegBaySel.value = "0";
+  mpgDegBaySel.dispatchEvent("change");
+  mpgDegTowerWorstOut = byId["mpg-deg-preview-out"] ? byId["mpg-deg-preview-out"].textContent : "";
 }
 
 // Verify all 7 SVG charts (4 original + 3 MPG-01 Puzzle/Thermal/Detail) and Economics Y-axis non-overlap geometry using stable IDs.
@@ -945,6 +959,8 @@ process.stdout.write(JSON.stringify({
   mpgDwgCaptions,
   mpgIsoDefaultOut,
   mpgIsoCoarseOut,
+  mpgDegDefaultOut,
+  mpgDegTowerWorstOut,
   drillText,
   drillMpgChainText,
   kitResultsText,
@@ -1177,7 +1193,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn("AUTO-RESTART BLOCKED", result["mpgFaultLogFinal"])
         self.assertIn("RESET_REQUIRES_ZERO", result["mpgFaultLogFinal"])
         self.assertIn("RESET_COMPLETE", result["mpgFaultLogFinal"])
-        self.assertEqual(len(result["mpgDwgCaptions"]), 5)
+        self.assertEqual(len(result["mpgDwgCaptions"]), 6)
         self.assertIn("DWG-MPG-01-drop-latch-pawl-detail.svg", result["mpgDwgCaptions"][0])
         self.assertIn("DWG-MPG-02-hydraulic-manifold-schematic.svg", result["mpgDwgCaptions"][1])
         self.assertIn("DWG-MPG-03-column-baseplate-and-4l2b-tower.svg", result["mpgDwgCaptions"][2])
@@ -1185,12 +1201,20 @@ process.stdout.write(JSON.stringify({
         self.assertIn("oce mpg-bench", result["mpgDwgCaptions"][3])
         self.assertIn("DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg", result["mpgDwgCaptions"][4])
         self.assertIn("oce mpg-electrical", result["mpgDwgCaptions"][4])
+        self.assertIn("DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg", result["mpgDwgCaptions"][5])
+        self.assertIn("oce mpg-frame", result["mpgDwgCaptions"][5])
         self.assertIn("AN-MPG-004A", result["mpgSimPanelText"])
         self.assertIn("AN-MPG-005A", result["mpgSimPanelText"])
+        self.assertIn("AN-MPG-006A", result["mpgSimPanelText"])
+        self.assertIn("subassemblies.scad", result["mpgSimPanelText"])
         self.assertIn("manufacturing/mpg01", result["mpgSimPanelText"])
         self.assertIn("WITHIN SCREEN", result["mpgIsoDefaultOut"])
         self.assertIn("ARM_GT_40MM", result["mpgIsoCoarseOut"])
         self.assertIn("EXCEEDS APRON", result["mpgIsoCoarseOut"])
+        self.assertIn("DEGRADED RECOVERY CLIENT_PREVIEW_UNREVIEWED:", result["mpgDegDefaultOut"])
+        self.assertIn("VEH_104, VEH_105", result["mpgDegDefaultOut"])
+        self.assertIn("1/7", result["mpgDegTowerWorstOut"])
+        self.assertIn("PR-MPG-002", result["mpgDegTowerWorstOut"])
         self.assertIn("DOES NOT SERVE", result["acmsPanelText"])
         self.assertIn("0 / 12", result["acmsPanelText"])
         self.assertIn("17 classes", result["acmsPanelText"])
@@ -1278,7 +1302,7 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["schema_version"], "1.0.0")
         self.assertEqual(receipt["package_version"], "0.5.0")
         bundle_doc = json.loads(bundle_bytes.decode("ascii"))
-        self.assertEqual(bundle_doc["schema_version"], "1.3.0")
+        self.assertEqual(bundle_doc["schema_version"], "1.4.0")
         mpg_sd = bundle_doc["mpg01_sim_and_detail"]
         self.assertEqual(mpg_sd["sim_analysis_id"], "AN-MPG-002A")
         self.assertEqual(mpg_sd["detail_analysis_id"], "AN-MPG-003A")
@@ -1294,6 +1318,14 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(mpg_lc["electrical_and_safety"]["sensor_matrix"]["bomSensorTotalCount"], 24)
         self.assertEqual(mpg_lc["manufacturing"]["qc_gates_count"], 20)
         self.assertEqual(len(mpg_lc["drawings"]), 2)
+        mpg_fr = bundle_doc["mpg01_frame_and_recovery"]
+        self.assertEqual(mpg_fr["analysis_id"], "AN-MPG-006A")
+        self.assertEqual(mpg_fr["structural_design_status"], "TBD")
+        self.assertEqual(len(mpg_fr["portal_frame_cases"]), 4)
+        self.assertEqual(len(mpg_fr["degraded_recovery"]["scenarios"]), 2)
+        self.assertEqual(len(mpg_fr["drawings"]), 1)
+        self.assertEqual(mpg_fr["drawings"][0]["drawing_id"], "DWG-MPG-06")
+        self.assertEqual(mpg_fr["cad_subassemblies"]["showroom_grounded_safety_primitives_count"], 6)
         acms_sum = bundle_doc["acms01_summary"]
         self.assertEqual(acms_sum["corpus_pins_matched"], acms_sum["corpus_pins_total"])
         self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
@@ -1304,7 +1336,7 @@ process.stdout.write(JSON.stringify({
         self.assertTrue(any(p["screen_budget_exceeded"] for p in acms_sum["tier_a_hardware_packages"]))
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
-        self.assertEqual(receipt["tracked_openscad_source_count"], 46)
+        self.assertEqual(receipt["tracked_openscad_source_count"], 47)
         self.assertIs(receipt["physical_validation_performed"], False)
         self.assertIs(receipt["construction_authorized"], False)
         self.assertIs(receipt["fabrication_release"], False)
@@ -1365,29 +1397,41 @@ process.stdout.write(JSON.stringify({
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
         doc = json.loads((ROOT / EXPLORER_BUNDLE_REL).read_text(encoding="ascii"))
-        self.assertEqual(doc["schema_version"], "1.3.0")
+        self.assertEqual(doc["schema_version"], "1.4.0")
         validator.validate(doc)
 
-        # Backward compatibility: checkpoints 1.0.0, 1.1.0, and 1.2.0 remain valid.
+        # Backward compatibility: checkpoints 1.0.0, 1.1.0, 1.2.0, and 1.3.0 remain valid.
         compat_v100 = copy.deepcopy(doc)
         compat_v100["schema_version"] = "1.0.0"
         del compat_v100["acms01_summary"]
         del compat_v100["mpg01_sim_and_detail"]
         del compat_v100["mpg01_lifecycle_and_safety"]
+        del compat_v100["mpg01_frame_and_recovery"]
         validator.validate(compat_v100)
 
         compat_v110 = copy.deepcopy(doc)
         compat_v110["schema_version"] = "1.1.0"
         del compat_v110["mpg01_sim_and_detail"]
         del compat_v110["mpg01_lifecycle_and_safety"]
+        del compat_v110["mpg01_frame_and_recovery"]
         validator.validate(compat_v110)
 
         compat_v120 = copy.deepcopy(doc)
         compat_v120["schema_version"] = "1.2.0"
         del compat_v120["mpg01_lifecycle_and_safety"]
+        del compat_v120["mpg01_frame_and_recovery"]
         validator.validate(compat_v120)
 
-        # Negative cases: missing mpg01_lifecycle_and_safety on 1.3.0, missing mpg01_sim_and_detail, unknown key, etc.
+        compat_v130 = copy.deepcopy(doc)
+        compat_v130["schema_version"] = "1.3.0"
+        del compat_v130["mpg01_frame_and_recovery"]
+        validator.validate(compat_v130)
+
+        # Negative cases: missing mpg01_frame_and_recovery on 1.4.0, missing mpg01_lifecycle_and_safety, etc.
+        bad_v140_no_fr = copy.deepcopy(doc)
+        del bad_v140_no_fr["mpg01_frame_and_recovery"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v140_no_fr)
         bad_v130_no_lc = copy.deepcopy(doc)
         del bad_v130_no_lc["mpg01_lifecycle_and_safety"]
         with self.assertRaises(jsonschema.ValidationError):

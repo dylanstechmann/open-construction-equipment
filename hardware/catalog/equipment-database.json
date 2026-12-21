@@ -2991,6 +2991,120 @@
           "part_id": null,
           "subsystem": "ReferenceEnvelope",
           "motion_role": "static"
+        },
+        {
+          "id": "hard_stop_fl",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Front Left, 25 mm Elastomer)",
+          "shape": "box",
+          "center_m": [
+            -3.83,
+            -1.9,
+            0.07
+          ],
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Shuttle",
+          "motion_role": "static"
+        },
+        {
+          "id": "hard_stop_fr",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Front Right, 25 mm Elastomer)",
+          "shape": "box",
+          "center_m": [
+            3.83,
+            -1.9,
+            0.07
+          ],
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Shuttle",
+          "motion_role": "static"
+        },
+        {
+          "id": "hard_stop_rl",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Rear Left, 25 mm Elastomer)",
+          "shape": "box",
+          "center_m": [
+            -3.83,
+            1.9,
+            0.07
+          ],
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Shuttle",
+          "motion_role": "static"
+        },
+        {
+          "id": "hard_stop_rr",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Rear Right, 25 mm Elastomer)",
+          "shape": "box",
+          "center_m": [
+            3.83,
+            1.9,
+            0.07
+          ],
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Shuttle",
+          "motion_role": "static"
+        },
+        {
+          "id": "curtain_post_l",
+          "label": "ISO 13855 Front Entry Light-Curtain Transmitter Post (Left, 1.85 m)",
+          "shape": "box",
+          "center_m": [
+            -3.9,
+            -2.72,
+            0.95
+          ],
+          "size_m": [
+            0.06,
+            0.06,
+            1.85
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "curtain_post_r",
+          "label": "ISO 13855 Front Entry Light-Curtain Receiver Post (Right, 1.85 m)",
+          "shape": "box",
+          "center_m": [
+            3.9,
+            -2.72,
+            0.95
+          ],
+          "size_m": [
+            0.06,
+            0.06,
+            1.85
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
         }
       ],
       "variant_overrides": {

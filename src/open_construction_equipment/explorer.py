@@ -73,6 +73,11 @@ from .mpg_electrical import (
     load_mpg_electrical_input,
     render_mpg_electrical_drawing,
 )
+from .mpg_frame import (
+    MPG_FRAME_DRAWING_FILE,
+    calculate_mpg_frame,
+    render_mpg_frame_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -102,7 +107,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.3.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.4.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -126,6 +131,7 @@ _REQUIRED_SOURCE_FILES = (
     "hardware/ctl01/cad/parameters.scad",
     "hardware/mpg01/cad/mpg01_concept.scad",
     "hardware/mpg01/cad/parameters.scad",
+    "hardware/mpg01/cad/subassemblies.scad",
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_RIG_BENCH_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
@@ -310,6 +316,18 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_bench=mpg_bench,
             mpg_electrical=mpg_electrical,
         )
+    mpg_frame = cache.get("mpg_frame")
+    if mpg_frame is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_frame = calculate_mpg_frame(
+            mpg_mech_model,
+            mpg_sim_runs["dining-rush"][0],
+            mpg_sim_runs["tower-4l2b"][0],
+        )
+    mpg01_frame_and_recovery = cache.get("mpg01_frame_and_recovery")
+    if mpg01_frame_and_recovery is None:
+        mpg01_frame_and_recovery = _build_mpg01_frame_and_recovery(mpg_frame=mpg_frame)
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -334,9 +352,11 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_detail": mpg_detail,
         "mpg_bench": mpg_bench,
         "mpg_electrical": mpg_electrical,
+        "mpg_frame": mpg_frame,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
+        "mpg01_frame_and_recovery": mpg01_frame_and_recovery,
         "acms01_summary": acms01_summary,
     }
 
@@ -890,6 +910,144 @@ def _build_mpg01_lifecycle_and_safety(
             "hold_points_count": int(hold_points),
             "tooling_capabilities_count": len(mfg_tools),
             "work_instructions_count": len(mfg_wis),
+        },
+        "drawings": drawings_out,
+    }
+
+
+def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, Any]:
+    """Build compact AN-MPG-006A 2D portal frame stiffness, degraded recovery & sub-assembly CAD block."""
+    ps = mpg_frame["portalFrameSummary"]
+    case_order = (
+        "twoLevelUnbracedSway",
+        "twoLevelBraced",
+        "fourLevelTowerUnbracedSway",
+        "fourLevelTowerBraced",
+    )
+    cases_out: list[dict[str, Any]] = []
+    for ckey in case_order:
+        c = mpg_frame["portalFrameCases"][ckey]
+        bp = c["baseplateReactionEnvelope"]
+        eq = c["equilibriumCheck"]
+        cases_out.append(
+            {
+                "case_id": str(c["caseId"]),
+                "configuration_label": str(c["configurationLabel"]),
+                "bracing_mode": str(c["bracingMode"]),
+                "column_section": str(c["columnSectionLabel"]),
+                "brace_section": str(c["braceSectionLabel"]),
+                "total_height_m": round(float(c["totalHeight_m"]), 3),
+                "governing_lateral_source": str(c["governingLateralSource"]),
+                "applied_lateral_kn": round(float(c["appliedTotalLateralPerPlane_N"]) / 1000.0, 2),
+                "max_drift_mm": round(float(c["maxLateralDrift_mm"]), 4),
+                "drift_denominator": round(float(c["driftDenominator"]), 1),
+                "meets_h400": bool(c["meetsHOver400DriftScreen"]),
+                "max_column_moment_knm": round(float(c["maxColumnBendingMoment_Nm"]) / 1000.0, 2),
+                "max_brace_axial_kn": round(float(c["maxBraceAxialForce_N"]) / 1000.0, 2),
+                "aisc_ir": round(float(c["governingAiscInteractionRatio"]), 4),
+                "aisc_equation": str(c["governingAiscEquation"]),
+                "governing_member_id": str(c["governingMemberId"]),
+                "baseplate_comp_kn": round(float(bp["maxVerticalCompression_N"]) / 1000.0, 2),
+                "baseplate_uplift_kn": round(float(bp["maxVerticalUplift_N"]) / 1000.0, 2),
+                "baseplate_shear_kn": round(float(bp["maxHorizontalShear_N"]) / 1000.0, 2),
+                "max_residual_n": float(eq["maxFreeDofResidual_N"]),
+                "equilibrium_verified": bool(eq["equilibriumVerified"]),
+            }
+        )
+
+    rec = mpg_frame["degradedSingleBayRecovery"]
+    sc_labels = {
+        "diningRush2L3B": "2L x 3B Compact Gantry (5 cars, 3 bays)",
+        "tower4L2B": "4L x 2B Vertical Tower (7 cars, 2 bays)",
+    }
+    rec_scenarios: list[dict[str, Any]] = []
+    for skey in ("diningRush2L3B", "tower4L2B"):
+        sc = rec["scenarios"][skey]
+        rec_scenarios.append(
+            {
+                "key": skey,
+                "label": sc_labels[skey],
+                "scenario_id": str(sc["scenarioId"]),
+                "levels": int(sc["levels"]),
+                "bays": int(sc["bays"]),
+                "total_parked_vehicles": int(sc["totalParkedVehicles"]),
+                "worst_case_fault_bay": int(sc["worstCaseFaultBay"]),
+                "worst_case_fault_mode": str(sc["worstCaseFaultMode"]),
+                "worst_case_evacuable": int(sc["worstCaseEvacuableVehicles"]),
+                "worst_case_trapped": int(sc["worstCaseTrappedVehicles"]),
+                "worst_case_evacuation_rate_pct": round(float(sc["worstCaseEvacuationRate_pct"]), 2),
+                "cases": [
+                    {
+                        "fault_bay": int(fc["faultBay"]),
+                        "fault_mode": str(fc["faultMode"]),
+                        "evacuable_count": int(fc["evacuableCount"]),
+                        "trapped_count": int(fc["trappedCount"]),
+                        "evacuation_rate_pct": round(float(fc["evacuationRate_pct"]), 2),
+                        "evacuable_vehicle_ids": [str(v) for v in fc["evacuableVehicleIds"]],
+                        "trapped_vehicle_ids": [str(v) for v in fc["trappedVehicleIds"]],
+                        "max_recovery_moves": int(fc["maxRecoveryMoves"]),
+                        "max_recovery_time_s": round(float(fc["maxRecoveryTime_s"]), 2),
+                        "requires_manual_recovery": bool(fc["requiresManualRecoveryProcedure"]),
+                    }
+                    for fc in sc["cases"]
+                ],
+            }
+        )
+
+    dwg6_svg = render_mpg_frame_drawing(mpg_frame, standalone=False)
+    _assert_clean_text(dwg6_svg, MPG_FRAME_DRAWING_FILE, forbid_external_urls=True)
+    root_svg = ET.fromstring(dwg6_svg)
+    drawings_out = [
+        {
+            "drawing_id": "DWG-MPG-06",
+            "filename": MPG_FRAME_DRAWING_FILE,
+            "title": "DWG-MPG-06 2D Portal Frame Stiffness, Drift & Degraded Single-Bay Recovery",
+            "width": int(root_svg.attrib["width"]),
+            "height": int(root_svg.attrib["height"]),
+            "elements": _parse_mpg_svg_elements(dwg6_svg),
+        }
+    ]
+
+    return {
+        "platform": "OCE-MPG-01",
+        "analysis_id": "AN-MPG-006A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "structural_design_status": "TBD",
+        "mechanics_input_sha256": str(mpg_frame["mechanicsInputSha256"]),
+        "portal_frame_summary": {
+            "solver_method": str(ps["solverMethod"]),
+            "all_equilibrium_residuals_verified": bool(ps["allEquilibriumResidualsVerified"]),
+            "max_equilibrium_residual_n": float(ps["maxEquilibriumResidualAcrossCases_N"]),
+            "two_level_drift_reduction_factor": round(float(ps["twoLevelDriftReductionFactor"]), 2),
+            "four_level_tower_drift_reduction_factor": round(float(ps["fourLevelTowerDriftReductionFactor"]), 2),
+        },
+        "portal_frame_cases": cases_out,
+        "degraded_recovery": {
+            "fault_modes": [str(m) for m in rec["faultModes"]],
+            "recovery_procedure_ref": str(rec["recoveryProcedureRef"]),
+            "scenarios": rec_scenarios,
+        },
+        "cad_subassemblies": {
+            "source_files": [
+                "hardware/mpg01/cad/parameters.scad",
+                "hardware/mpg01/cad/mpg01_concept.scad",
+                "hardware/mpg01/cad/subassemblies.scad",
+            ],
+            "license": "CERN-OHL-S-2.0",
+            "readiness_level": "R0",
+            "render_modes": ["full", "drop_latch", "sheave_clevis", "baseplate", "hard_stop"],
+            "modules": [
+                "drop_latch_pawl_assembly",
+                "reeving_sheave_clevis_assembly",
+                "column_baseplate_anchor_assembly",
+                "shuttle_hard_stop_and_curtain_assembly",
+            ],
+            "showroom_grounded_safety_primitives_count": 6,
         },
         "drawings": drawings_out,
     }
@@ -1548,6 +1706,7 @@ def build_explorer_bundle(
         "acms01_summary": acms01_summary,
         "mpg01_sim_and_detail": data["mpg01_sim_and_detail"],
         "mpg01_lifecycle_and_safety": data["mpg01_lifecycle_and_safety"],
+        "mpg01_frame_and_recovery": data["mpg01_frame_and_recovery"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -5492,14 +5651,15 @@ def _mpg_sim_and_detail_tab_js() -> str:
           scenariosByKey[sc.key] = sc;
         });
 
-        root.appendChild(el("h2", { textContent: "OCE-MPG-01 Puzzle Sequencing, Safety Chain, Proof Bench & Detail (AN-MPG-002A..005A)" }));
+        root.appendChild(el("h2", { textContent: "OCE-MPG-01 Puzzle Sequencing, Frame Stiffness, Safety Chain, Proof Bench & Detail (AN-MPG-002A..006A)" }));
         root.appendChild(el("div", { className: "banner", role: "note" }, [
           el("strong", { textContent: "SIMULATED_UNREVIEWED | CONCEPT ONLY: " }),
           document.createTextNode(
             "Deterministic puzzle-grid sequencing (AN-MPG-002A), bolted/welded connections, drop-latch timing, " +
             "hydraulic manifold & FMEA (AN-MPG-003A), ANSI #80 chain fatigue & 37-run proof bench (AN-MPG-004A), " +
-            "electrical/VFD/ISO 13855 safety chain & 24-sensor validity (AN-MPG-005A), and unreleased maintenance/" +
-            "manufacturing templates. Zero physical validation, zero PE sign-off, zero PL/SIL certification, and zero fabrication release."
+            "electrical/VFD/ISO 13855 safety chain & 24-sensor validity (AN-MPG-005A), 2D portal frame stiffness " +
+            "& degraded single-bay failure recovery BFS (AN-MPG-006A), and unreleased maintenance/manufacturing " +
+            "templates. Zero physical validation, zero PE sign-off, zero PL/SIL certification, and zero fabrication release."
           )
         ]));
 
@@ -6029,10 +6189,13 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..005A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..006A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
-        var allDrawings = detail.drawings.concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..05) & Component FMEA" }));
+        var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
+        var allDrawings = detail.drawings
+          .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
+          .concat(frameRec && frameRec.drawings ? frameRec.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..06) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -6082,7 +6245,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
           });
           var srcCli = dwg.drawing_id === "DWG-MPG-04"
             ? "oce mpg-bench"
-            : (dwg.drawing_id === "DWG-MPG-05" ? "oce mpg-electrical" : "oce mpg-detail");
+            : (dwg.drawing_id === "DWG-MPG-05"
+              ? "oce mpg-electrical"
+              : (dwg.drawing_id === "DWG-MPG-06" ? "oce mpg-frame" : "oce mpg-detail"));
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
         }
         dwgBtns.forEach(function (b, idx) {
@@ -6278,15 +6443,150 @@ def _mpg_sim_and_detail_tab_js() -> str:
           var fw = lifecycle.firmware_parity;
           var mt = lifecycle.maintenance;
           var mf = lifecycle.manufacturing;
+          var pillarRows = [
+            ["C++17 Safety-Interlock Parity", { mono: true, text: fw.header_file }, fw.namespace_symbol + " (" + String(fw.canonical_fault_reasons_count) + " canonical InterlockReason codes)", { mono: true, text: "NON-SAFETY HOST REFERENCE" }],
+            ["Proposed Maintenance Package", { mono: true, text: mt.directory }, String(mt.service_intervals_count) + " intervals (SVC-MPG-001..014) + " + String(mt.procedures_count) + " procedures (PR-MPG-001..008)", { mono: true, text: mt.interval_status }],
+            ["Unreleased Manufacturing & Erection", { mono: true, text: mf.directory }, String(mf.operations_count) + " ops (OP-MPG-000..150), " + String(mf.qc_gates_count) + " QC gates (" + String(mf.hold_points_count) + " H-gates), " + String(mf.work_instructions_count) + " work instructions", { mono: true, text: mf.template_status + " (release=false)" }]
+          ];
+          if (frameRec && frameRec.cad_subassemblies) {
+            var cadSub = frameRec.cad_subassemblies;
+            pillarRows.push([
+              "Parametric Sub-Assembly CAD",
+              { mono: true, text: cadSub.source_files.join(", ") },
+              String(cadSub.modules.length) + " modules (" + cadSub.render_modes.join("/") + ") + " + String(cadSub.showroom_grounded_safety_primitives_count) + " grounded 3D showroom safety primitives",
+              { mono: true, text: cadSub.readiness_level + " (" + cadSub.license + ", NOT fab CAD)" }
+            ]);
+          }
           root.appendChild(makeTable(
-            "OCE-MPG-01 Lifecycle Pillars (Firmware Host Reference, Maintenance & Unreleased Manufacturing Controls)",
+            "OCE-MPG-01 Lifecycle Pillars (Firmware Host Reference, Maintenance, Unreleased Manufacturing & Sub-Assembly CAD)",
             ["Pillar", "Directory / Artifact", "Scope", "Release Status"],
-            [
-              ["C++17 Safety-Interlock Parity", { mono: true, text: fw.header_file }, fw.namespace_symbol + " (" + String(fw.canonical_fault_reasons_count) + " canonical InterlockReason codes)", { mono: true, text: "NON-SAFETY HOST REFERENCE" }],
-              ["Proposed Maintenance Package", { mono: true, text: mt.directory }, String(mt.service_intervals_count) + " intervals (SVC-MPG-001..014) + " + String(mt.procedures_count) + " procedures (PR-MPG-001..008)", { mono: true, text: mt.interval_status }],
-              ["Unreleased Manufacturing & Erection", { mono: true, text: mf.directory }, String(mf.operations_count) + " ops (OP-MPG-000..150), " + String(mf.qc_gates_count) + " QC gates (" + String(mf.hold_points_count) + " H-gates), " + String(mf.work_instructions_count) + " work instructions", { mono: true, text: mf.template_status + " (release=false)" }]
-            ]
+            pillarRows
           ));
+        }
+
+        if (frameRec) {
+          var pfs = frameRec.portal_frame_summary;
+          root.appendChild(el("h3", { textContent: "6. AN-MPG-006A 2D Portal Frame Stiffness (DI-MPG-STR-001) & Degraded Single-Bay Recovery (DI-MPG-CAP-001)" }));
+          root.appendChild(makeTable(
+            "AN-MPG-006A 2D Euler-Bernoulli Direct-Stiffness Portal Frame Screen (2L drift " + fmt(pfs.two_level_drift_reduction_factor, 1) + "x / 4L drift " + fmt(pfs.four_level_tower_drift_reduction_factor, 1) + "x stiffer braced; max residual " + pfs.max_equilibrium_residual_n.toExponential(2) + " N)",
+            ["Portal Case", "Section / Bracing", "Lateral Load", "Max Drift", "M_col (kNm)", "AISC H1 IR", "Baseplate Comp / Shear", "Residual (N)"],
+            frameRec.portal_frame_cases.map(function (pc) {
+              return [
+                { mono: true, text: pc.case_id },
+                pc.column_section + " / " + pc.brace_section,
+                pc.governing_lateral_source + " (" + fmt(pc.applied_lateral_kn, 2) + " kN)",
+                { mono: true, text: fmt(pc.max_drift_mm, 2) + " mm (H/" + fmt(pc.drift_denominator, 0) + ")" },
+                { mono: true, text: fmt(pc.max_column_moment_knm, 2) },
+                { mono: true, text: fmt(pc.aisc_ir, 4) + " (" + pc.aisc_equation + ")" },
+                { mono: true, text: fmt(pc.baseplate_comp_kn, 1) + " / " + fmt(pc.baseplate_shear_kn, 1) + " kN" },
+                { mono: true, text: pc.max_residual_n.toExponential(2) }
+              ];
+            })
+          ));
+
+          var dr = frameRec.degraded_recovery;
+          root.appendChild(makeTable(
+            "DI-MPG-CAP-001 Degraded Single-Bay Failure Recovery Summary (Exact BFS; Trapped Vehicles Require " + dr.recovery_procedure_ref + ")",
+            ["Scenario", "Grid", "Parked", "Worst Single-Point Bay / Mode", "Worst Evacuable", "Worst Trapped", "Evac Rate"],
+            dr.scenarios.map(function (sc) {
+              return [
+                sc.label,
+                { mono: true, text: String(sc.levels) + "L x " + String(sc.bays) + "B" },
+                { mono: true, text: String(sc.total_parked_vehicles) },
+                { mono: true, text: "Bay " + String(sc.worst_case_fault_bay) + " " + sc.worst_case_fault_mode },
+                { mono: true, text: String(sc.worst_case_evacuable) + "/" + String(sc.total_parked_vehicles) },
+                { mono: true, text: String(sc.worst_case_trapped) },
+                { mono: true, text: fmt(sc.worst_case_evacuation_rate_pct, 1) + "%" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED Degraded Single-Bay Fault Selector
+          var degBox = el("div", { className: "slider-group" });
+          degBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive DI-MPG-CAP-001 Degraded Single-Bay Fault Recovery Selector" }));
+          var degScRow = el("div", { className: "slider-row" });
+          degScRow.appendChild(el("label", { for: "mpg-deg-scenario", textContent: "Garage Configuration" }));
+          var degScSel = el("select", { id: "mpg-deg-scenario", className: "mpg-select" });
+          dr.scenarios.forEach(function (sc, idx) {
+            var opt = el("option", { value: sc.key, textContent: sc.label });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            degScSel.appendChild(opt);
+          });
+          degScSel.value = dr.scenarios[0].key;
+          degScRow.appendChild(degScSel);
+          degBox.appendChild(degScRow);
+
+          var degModeRow = el("div", { className: "slider-row" });
+          degModeRow.appendChild(el("label", { for: "mpg-deg-mode", textContent: "Injected Single-Bay Fault Mode" }));
+          var degModeSel = el("select", { id: "mpg-deg-mode", className: "mpg-select" });
+          dr.fault_modes.forEach(function (fm, idx) {
+            var opt = el("option", { value: fm, textContent: fm });
+            if (idx === 1) { opt.setAttribute("selected", "selected"); }
+            degModeSel.appendChild(opt);
+          });
+          degModeSel.value = dr.fault_modes[1] || dr.fault_modes[0];
+          degModeRow.appendChild(degModeSel);
+          degBox.appendChild(degModeRow);
+
+          var degBayRow = el("div", { className: "slider-row" });
+          degBayRow.appendChild(el("label", { for: "mpg-deg-bay", textContent: "Faulted Bay Index" }));
+          var degBaySel = el("select", { id: "mpg-deg-bay", className: "mpg-select" });
+          degBayRow.appendChild(degBaySel);
+          degBox.appendChild(degBayRow);
+
+          var degOut = el("p", { id: "mpg-deg-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          degBox.appendChild(degOut);
+          root.appendChild(degBox);
+
+          var drByKey = {};
+          dr.scenarios.forEach(function (sc) { drByKey[sc.key] = sc; });
+
+          function populateDegBays() {
+            var sc = drByKey[degScSel.value] || dr.scenarios[0];
+            degBaySel.textContent = "";
+            for (var b = 0; b < sc.bays; b++) {
+              var opt = el("option", { value: String(b), textContent: "Bay " + String(b) });
+              if (b === (sc.bays >= 3 ? 1 : 0)) { opt.setAttribute("selected", "selected"); }
+              degBaySel.appendChild(opt);
+            }
+            degBaySel.value = String(sc.bays >= 3 ? 1 : 0);
+          }
+
+          function updateDegPreview() {
+            var sc = drByKey[degScSel.value] || dr.scenarios[0];
+            var bayNum = Number(degBaySel.value || "0");
+            var fMode = degModeSel.value || dr.fault_modes[0];
+            var match = null;
+            for (var i = 0; i < sc.cases.length; i++) {
+              if (sc.cases[i].fault_bay === bayNum && sc.cases[i].fault_mode === fMode) {
+                match = sc.cases[i];
+                break;
+              }
+            }
+            if (!match) {
+              degOut.textContent = "DEGRADED RECOVERY CLIENT_PREVIEW_UNREVIEWED: No matching fault case.";
+              return;
+            }
+            var trapList = match.trapped_vehicle_ids.length ? match.trapped_vehicle_ids.join(", ") : "NONE";
+            var evacList = match.evacuable_vehicle_ids.length ? match.evacuable_vehicle_ids.join(", ") : "NONE";
+            var manNote = match.requires_manual_recovery
+              ? ("MANUAL RECOVERY REQUIRED (" + dr.recovery_procedure_ref + ")")
+              : "ALL VEHICLES EVACUABLE";
+            degOut.textContent =
+              "DEGRADED RECOVERY CLIENT_PREVIEW_UNREVIEWED: " + sc.scenario_id + " | Bay " + String(bayNum) + " " + fMode +
+              " -> Evacuable " + String(match.evacuable_count) + "/" + String(sc.total_parked_vehicles) +
+              " (" + fmt(match.evacuation_rate_pct, 1) + "%: " + evacList + ") | Trapped: " + trapList +
+              " | Max " + String(match.max_recovery_moves) + " moves (" + fmt(match.max_recovery_time_s, 1) + " s) | " + manNote;
+          }
+
+          degScSel.addEventListener("change", function () {
+            populateDegBays();
+            updateDegPreview();
+          });
+          degModeSel.addEventListener("change", updateDegPreview);
+          degBaySel.addEventListener("change", updateDegPreview);
+          populateDegBays();
+          updateDegPreview();
         }
 
         loadScenario(activeScenarioKey);

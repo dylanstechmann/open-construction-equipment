@@ -189,6 +189,12 @@ from .mpg_electrical import (
     mpg_electrical_result_json,
     render_mpg_electrical_drawing,
 )
+from .mpg_frame import (
+    MPG_FRAME_DRAWING_FILE,
+    calculate_mpg_frame,
+    mpg_frame_result_json,
+    render_mpg_frame_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -838,9 +844,15 @@ def _validate_new_schema_envelopes(
         raise ConfigError(
             "explorer-bundle.schema.json 1.2.0 envelope must populate all required properties including acms01_summary and mpg01_sim_and_detail"
         )
-    if exp_doc.get("schema_version") == "1.3.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.3.0" and not (
+        exp_required | {"acms01_summary", "mpg01_sim_and_detail", "mpg01_lifecycle_and_safety"}
+    ).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.3.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, and mpg01_lifecycle_and_safety"
+            "explorer-bundle.schema.json 1.3.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, and mpg01_lifecycle_and_safety"
+        )
+    if exp_doc.get("schema_version") == "1.4.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.4.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, and mpg01_frame_and_recovery"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
@@ -886,6 +898,7 @@ def _validate_new_schema_envelopes(
         ("mpg-detail-result.schema.json", "mpg-detail"),
         ("mpg-bench-result.schema.json", "mpg-bench"),
         ("mpg-electrical-result.schema.json", "mpg-electrical"),
+        ("mpg-frame-result.schema.json", "mpg-frame"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -991,6 +1004,8 @@ def _validate_new_schema_envelopes(
         "mpg-detail-result.schema.json",
         "mpg-bench-input.schema.json",
         "mpg-bench-result.schema.json",
+        "mpg-electrical-result.schema.json",
+        "mpg-frame-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -998,6 +1013,7 @@ def _validate_new_schema_envelopes(
     for local_schema_name, local_payload_obj, local_label in (
         ("mpg-bench-input.schema.json", read_cached_json(root / MPG_BENCH_RECORDS_REL), "mpg-bench-input"),
         ("mpg-bench-result.schema.json", outputs.get("mpg-bench"), "mpg-bench-result"),
+        ("mpg-frame-result.schema.json", outputs.get("mpg-frame"), "mpg-frame-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -1554,8 +1570,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 46:
-        raise ConfigError(f"expected 46 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 47:
+        raise ConfigError(f"expected 47 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -2555,6 +2571,60 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_electrical_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, csv.Error) as exc:
         errors.append(f"MPG-01 electrical, VFD & safety chain (AN-MPG-005A): {exc}")
+    mpg_frame_checked = 0
+    mpg_frame_result = None
+    try:
+        frame_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        frame_dining_model = (
+            mpg_sim_runs["dining-rush"][0]
+            if "dining-rush" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_DINING_RUSH_REL)
+        )
+        frame_tower_model = (
+            mpg_sim_runs["tower-4l2b"][0]
+            if "tower-4l2b" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_TOWER_4L2B_REL)
+        )
+        mpg_frame_result = calculate_mpg_frame(frame_mech_model, frame_dining_model, frame_tower_model)
+        frame_text = mpg_frame_result_json(mpg_frame_result)
+        frame_svg = render_mpg_frame_drawing(mpg_frame_result, standalone=True)
+        pf_cases = mpg_frame_result["portalFrameCases"]
+        dr_sc = mpg_frame_result["degradedSingleBayRecovery"]["scenarios"]
+        if (
+            mpg_frame_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_frame_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_frame_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_frame_result["physicalValidationPerformed"] is not False
+            or mpg_frame_result["fabricationRelease"] is not False
+            or mpg_frame_result["commercialDistributionInScope"] is not False
+            or mpg_frame_result["structuralDesignStatus"] != "TBD"
+            or not mpg_frame_result["portalFrameSummary"]["allEquilibriumResidualsVerified"]
+            or mpg_frame_result["portalFrameSummary"]["maxEquilibriumResidualAcrossCases_N"] >= 1e-7
+            or pf_cases["twoLevelBraced"]["maxLateralDrift_mm"] >= pf_cases["twoLevelUnbracedSway"]["maxLateralDrift_mm"]
+            or pf_cases["fourLevelTowerBraced"]["maxLateralDrift_mm"] >= pf_cases["fourLevelTowerUnbracedSway"]["maxLateralDrift_mm"]
+            or not dr_sc["diningRush2L3B"]["allRecoverySequencesSafetyVerified"]
+            or not dr_sc["tower4L2B"]["allRecoverySequencesSafetyVerified"]
+            or mpg_frame_result["drawingFiles"] != [MPG_FRAME_DRAWING_FILE]
+            or not frame_text.isascii()
+            or not frame_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-006A epistemic, equilibrium, drift, recovery, drawing, or ASCII invariant failed")
+        ET.fromstring(frame_svg)
+        if full_repository:
+            if frame_text != mpg_frame_result_json(
+                calculate_mpg_frame(frame_mech_model, frame_dining_model, frame_tower_model)
+            ):
+                raise ConfigError("AN-MPG-006A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_frame = set(mpg_frame_result["traceIds"]) - mpg01_register_ids
+                if missing_frame:
+                    raise ConfigError(
+                        f"AN-MPG-006A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_frame))}"
+                    )
+            v050_outputs["mpg-frame"] = parse_json_text(frame_text, "mpg-frame-result")
+        mpg_frame_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 portal frame & degraded recovery (AN-MPG-006A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -2777,6 +2847,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_detail": mpg_detail_result,
                 "mpg_bench": mpg_bench_result,
                 "mpg_electrical": mpg_electrical_result,
+                "mpg_frame": mpg_frame_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
             }
             _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
@@ -2934,6 +3005,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgDetailChecked": mpg_detail_checked,
         "mpgBenchChecked": mpg_bench_checked,
         "mpgElectricalChecked": mpg_electrical_checked,
+        "mpgFrameChecked": mpg_frame_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

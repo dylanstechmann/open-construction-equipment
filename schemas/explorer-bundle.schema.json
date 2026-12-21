@@ -39,7 +39,8 @@
             "enum": [
               "1.1.0",
               "1.2.0",
-              "1.3.0"
+              "1.3.0",
+              "1.4.0"
             ]
           }
         }
@@ -56,7 +57,8 @@
           "schema_version": {
             "enum": [
               "1.2.0",
-              "1.3.0"
+              "1.3.0",
+              "1.4.0"
             ]
           }
         }
@@ -71,13 +73,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.3.0"
+            "enum": [
+              "1.3.0",
+              "1.4.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_lifecycle_and_safety"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.4.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_frame_and_recovery"
         ]
       }
     }
@@ -91,7 +110,8 @@
         "1.0.0",
         "1.1.0",
         "1.2.0",
-        "1.3.0"
+        "1.3.0",
+        "1.4.0"
       ]
     },
     "repository": {
@@ -3509,6 +3529,9 @@
     },
     "mpg01_lifecycle_and_safety": {
       "$ref": "#/$defs/mpg01LifecycleAndSafety"
+    },
+    "mpg01_frame_and_recovery": {
+      "$ref": "#/$defs/mpg01FrameAndRecovery"
     }
   },
   "$defs": {
@@ -4702,7 +4725,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -4927,6 +4950,239 @@
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01FrameAndRecovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "structural_design_status",
+        "mechanics_input_sha256",
+        "portal_frame_summary",
+        "portal_frame_cases",
+        "degraded_recovery",
+        "cad_subassemblies",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "analysis_id": { "const": "AN-MPG-006A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "structural_design_status": { "const": "TBD" },
+        "mechanics_input_sha256": { "$ref": "#/$defs/sha256" },
+        "portal_frame_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "solver_method",
+            "all_equilibrium_residuals_verified",
+            "max_equilibrium_residual_n",
+            "two_level_drift_reduction_factor",
+            "four_level_tower_drift_reduction_factor"
+          ],
+          "properties": {
+            "solver_method": { "$ref": "#/$defs/nonEmptyString" },
+            "all_equilibrium_residuals_verified": { "type": "boolean" },
+            "max_equilibrium_residual_n": { "type": "number", "minimum": 0 },
+            "two_level_drift_reduction_factor": { "type": "number", "exclusiveMinimum": 0 },
+            "four_level_tower_drift_reduction_factor": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "portal_frame_cases": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_id",
+              "configuration_label",
+              "bracing_mode",
+              "column_section",
+              "brace_section",
+              "total_height_m",
+              "governing_lateral_source",
+              "applied_lateral_kn",
+              "max_drift_mm",
+              "drift_denominator",
+              "meets_h400",
+              "max_column_moment_knm",
+              "max_brace_axial_kn",
+              "aisc_ir",
+              "aisc_equation",
+              "governing_member_id",
+              "baseplate_comp_kn",
+              "baseplate_uplift_kn",
+              "baseplate_shear_kn",
+              "max_residual_n",
+              "equilibrium_verified"
+            ],
+            "properties": {
+              "case_id": { "$ref": "#/$defs/nonEmptyString" },
+              "configuration_label": { "$ref": "#/$defs/nonEmptyString" },
+              "bracing_mode": { "enum": ["unbraced_sway", "diagonally_braced"] },
+              "column_section": { "$ref": "#/$defs/nonEmptyString" },
+              "brace_section": { "$ref": "#/$defs/nonEmptyString" },
+              "total_height_m": { "type": "number", "exclusiveMinimum": 0 },
+              "governing_lateral_source": { "enum": ["seismic", "wind"] },
+              "applied_lateral_kn": { "type": "number", "exclusiveMinimum": 0 },
+              "max_drift_mm": { "type": "number", "minimum": 0 },
+              "drift_denominator": { "type": "number", "exclusiveMinimum": 0 },
+              "meets_h400": { "type": "boolean" },
+              "max_column_moment_knm": { "type": "number", "minimum": 0 },
+              "max_brace_axial_kn": { "type": "number", "minimum": 0 },
+              "aisc_ir": { "type": "number", "minimum": 0 },
+              "aisc_equation": { "enum": ["H1-1a", "H1-1b"] },
+              "governing_member_id": { "$ref": "#/$defs/nonEmptyString" },
+              "baseplate_comp_kn": { "type": "number", "minimum": 0 },
+              "baseplate_uplift_kn": { "type": "number", "minimum": 0 },
+              "baseplate_shear_kn": { "type": "number", "minimum": 0 },
+              "max_residual_n": { "type": "number", "minimum": 0 },
+              "equilibrium_verified": { "type": "boolean" }
+            }
+          }
+        },
+        "degraded_recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fault_modes",
+            "recovery_procedure_ref",
+            "scenarios"
+          ],
+          "properties": {
+            "fault_modes": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "enum": ["LIFT_LOCKOUT", "SHUTTLE_JAM", "COMBINED_BAY_IMMOBILIZED"] }
+            },
+            "recovery_procedure_ref": { "const": "PR-MPG-002" },
+            "scenarios": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "label",
+                  "scenario_id",
+                  "levels",
+                  "bays",
+                  "total_parked_vehicles",
+                  "worst_case_fault_bay",
+                  "worst_case_fault_mode",
+                  "worst_case_evacuable",
+                  "worst_case_trapped",
+                  "worst_case_evacuation_rate_pct",
+                  "cases"
+                ],
+                "properties": {
+                  "key": { "enum": ["diningRush2L3B", "tower4L2B"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "scenario_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "levels": { "type": "integer", "minimum": 2 },
+                  "bays": { "type": "integer", "minimum": 2 },
+                  "total_parked_vehicles": { "type": "integer", "minimum": 1 },
+                  "worst_case_fault_bay": { "type": "integer", "minimum": 0 },
+                  "worst_case_fault_mode": { "enum": ["LIFT_LOCKOUT", "SHUTTLE_JAM", "COMBINED_BAY_IMMOBILIZED"] },
+                  "worst_case_evacuable": { "type": "integer", "minimum": 0 },
+                  "worst_case_trapped": { "type": "integer", "minimum": 0 },
+                  "worst_case_evacuation_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "cases": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "fault_bay",
+                        "fault_mode",
+                        "evacuable_count",
+                        "trapped_count",
+                        "evacuation_rate_pct",
+                        "evacuable_vehicle_ids",
+                        "trapped_vehicle_ids",
+                        "max_recovery_moves",
+                        "max_recovery_time_s",
+                        "requires_manual_recovery"
+                      ],
+                      "properties": {
+                        "fault_bay": { "type": "integer", "minimum": 0 },
+                        "fault_mode": { "enum": ["LIFT_LOCKOUT", "SHUTTLE_JAM", "COMBINED_BAY_IMMOBILIZED"] },
+                        "evacuable_count": { "type": "integer", "minimum": 0 },
+                        "trapped_count": { "type": "integer", "minimum": 0 },
+                        "evacuation_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                        "evacuable_vehicle_ids": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } },
+                        "trapped_vehicle_ids": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } },
+                        "max_recovery_moves": { "type": "integer", "minimum": 0 },
+                        "max_recovery_time_s": { "type": "number", "minimum": 0 },
+                        "requires_manual_recovery": { "type": "boolean" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "cad_subassemblies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_files",
+            "license",
+            "readiness_level",
+            "render_modes",
+            "modules",
+            "showroom_grounded_safety_primitives_count"
+          ],
+          "properties": {
+            "source_files": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "license": { "const": "CERN-OHL-S-2.0" },
+            "readiness_level": { "const": "R0" },
+            "render_modes": {
+              "type": "array",
+              "minItems": 5,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "modules": {
+              "type": "array",
+              "minItems": 4,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "showroom_grounded_safety_primitives_count": { "type": "integer", "minimum": 6 }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
           "items": {
             "$ref": "#/$defs/mpgDrawingItem"
           }

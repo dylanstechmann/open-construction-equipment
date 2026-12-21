@@ -16305,6 +16305,3933 @@
     ]
   },
   "fabrication_release": false,
+  "mpg01_frame_and_recovery": {
+    "acceptance_status": "NOT_ASSESSED",
+    "analysis_id": "AN-MPG-006A",
+    "cad_subassemblies": {
+      "license": "CERN-OHL-S-2.0",
+      "modules": [
+        "drop_latch_pawl_assembly",
+        "reeving_sheave_clevis_assembly",
+        "column_baseplate_anchor_assembly",
+        "shuttle_hard_stop_and_curtain_assembly"
+      ],
+      "readiness_level": "R0",
+      "render_modes": [
+        "full",
+        "drop_latch",
+        "sheave_clevis",
+        "baseplate",
+        "hard_stop"
+      ],
+      "showroom_grounded_safety_primitives_count": 6,
+      "source_files": [
+        "hardware/mpg01/cad/parameters.scad",
+        "hardware/mpg01/cad/mpg01_concept.scad",
+        "hardware/mpg01/cad/subassemblies.scad"
+      ]
+    },
+    "commercial_distribution_in_scope": false,
+    "degraded_recovery": {
+      "fault_modes": [
+        "LIFT_LOCKOUT",
+        "SHUTTLE_JAM",
+        "COMBINED_BAY_IMMOBILIZED"
+      ],
+      "recovery_procedure_ref": "PR-MPG-002",
+      "scenarios": [
+        {
+          "bays": 3,
+          "cases": [
+            {
+              "evacuable_count": 4,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_104",
+                "VEH_105"
+              ],
+              "evacuation_rate_pct": 80.0,
+              "fault_bay": 0,
+              "fault_mode": "LIFT_LOCKOUT",
+              "max_recovery_moves": 3,
+              "max_recovery_time_s": 69.9,
+              "requires_manual_recovery": true,
+              "trapped_count": 1,
+              "trapped_vehicle_ids": [
+                "VEH_103"
+              ]
+            },
+            {
+              "evacuable_count": 3,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103"
+              ],
+              "evacuation_rate_pct": 60.0,
+              "fault_bay": 0,
+              "fault_mode": "SHUTTLE_JAM",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 2,
+              "trapped_vehicle_ids": [
+                "VEH_104",
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102"
+              ],
+              "evacuation_rate_pct": 40.0,
+              "fault_bay": 0,
+              "fault_mode": "COMBINED_BAY_IMMOBILIZED",
+              "max_recovery_moves": 0,
+              "max_recovery_time_s": 0.0,
+              "requires_manual_recovery": true,
+              "trapped_count": 3,
+              "trapped_vehicle_ids": [
+                "VEH_103",
+                "VEH_104",
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 4,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103",
+                "VEH_105"
+              ],
+              "evacuation_rate_pct": 80.0,
+              "fault_bay": 1,
+              "fault_mode": "LIFT_LOCKOUT",
+              "max_recovery_moves": 3,
+              "max_recovery_time_s": 69.9,
+              "requires_manual_recovery": true,
+              "trapped_count": 1,
+              "trapped_vehicle_ids": [
+                "VEH_104"
+              ]
+            },
+            {
+              "evacuable_count": 3,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103"
+              ],
+              "evacuation_rate_pct": 60.0,
+              "fault_bay": 1,
+              "fault_mode": "SHUTTLE_JAM",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 2,
+              "trapped_vehicle_ids": [
+                "VEH_104",
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 3,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103"
+              ],
+              "evacuation_rate_pct": 60.0,
+              "fault_bay": 1,
+              "fault_mode": "COMBINED_BAY_IMMOBILIZED",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 2,
+              "trapped_vehicle_ids": [
+                "VEH_104",
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 4,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103",
+                "VEH_104"
+              ],
+              "evacuation_rate_pct": 80.0,
+              "fault_bay": 2,
+              "fault_mode": "LIFT_LOCKOUT",
+              "max_recovery_moves": 2,
+              "max_recovery_time_s": 53.01,
+              "requires_manual_recovery": true,
+              "trapped_count": 1,
+              "trapped_vehicle_ids": [
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 4,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103",
+                "VEH_104"
+              ],
+              "evacuation_rate_pct": 80.0,
+              "fault_bay": 2,
+              "fault_mode": "SHUTTLE_JAM",
+              "max_recovery_moves": 2,
+              "max_recovery_time_s": 53.01,
+              "requires_manual_recovery": true,
+              "trapped_count": 1,
+              "trapped_vehicle_ids": [
+                "VEH_105"
+              ]
+            },
+            {
+              "evacuable_count": 4,
+              "evacuable_vehicle_ids": [
+                "VEH_101",
+                "VEH_102",
+                "VEH_103",
+                "VEH_104"
+              ],
+              "evacuation_rate_pct": 80.0,
+              "fault_bay": 2,
+              "fault_mode": "COMBINED_BAY_IMMOBILIZED",
+              "max_recovery_moves": 2,
+              "max_recovery_time_s": 53.01,
+              "requires_manual_recovery": true,
+              "trapped_count": 1,
+              "trapped_vehicle_ids": [
+                "VEH_105"
+              ]
+            }
+          ],
+          "key": "diningRush2L3B",
+          "label": "2L x 3B Compact Gantry (5 cars, 3 bays)",
+          "levels": 2,
+          "scenario_id": "mpg01_dining_rush_2l3b",
+          "total_parked_vehicles": 5,
+          "worst_case_evacuable": 2,
+          "worst_case_evacuation_rate_pct": 40.0,
+          "worst_case_fault_bay": 0,
+          "worst_case_fault_mode": "COMBINED_BAY_IMMOBILIZED",
+          "worst_case_trapped": 3
+        },
+        {
+          "bays": 2,
+          "cases": [
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "TVEH_01",
+                "TVEH_03"
+              ],
+              "evacuation_rate_pct": 28.57,
+              "fault_bay": 0,
+              "fault_mode": "LIFT_LOCKOUT",
+              "max_recovery_moves": 2,
+              "max_recovery_time_s": 53.01,
+              "requires_manual_recovery": true,
+              "trapped_count": 5,
+              "trapped_vehicle_ids": [
+                "TVEH_02",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            },
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "TVEH_01",
+                "TVEH_02"
+              ],
+              "evacuation_rate_pct": 28.57,
+              "fault_bay": 0,
+              "fault_mode": "SHUTTLE_JAM",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 5,
+              "trapped_vehicle_ids": [
+                "TVEH_03",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            },
+            {
+              "evacuable_count": 1,
+              "evacuable_vehicle_ids": [
+                "TVEH_01"
+              ],
+              "evacuation_rate_pct": 14.29,
+              "fault_bay": 0,
+              "fault_mode": "COMBINED_BAY_IMMOBILIZED",
+              "max_recovery_moves": 0,
+              "max_recovery_time_s": 0.0,
+              "requires_manual_recovery": true,
+              "trapped_count": 6,
+              "trapped_vehicle_ids": [
+                "TVEH_02",
+                "TVEH_03",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            },
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "TVEH_01",
+                "TVEH_02"
+              ],
+              "evacuation_rate_pct": 28.57,
+              "fault_bay": 1,
+              "fault_mode": "LIFT_LOCKOUT",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 5,
+              "trapped_vehicle_ids": [
+                "TVEH_03",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            },
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "TVEH_01",
+                "TVEH_02"
+              ],
+              "evacuation_rate_pct": 28.57,
+              "fault_bay": 1,
+              "fault_mode": "SHUTTLE_JAM",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 5,
+              "trapped_vehicle_ids": [
+                "TVEH_03",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            },
+            {
+              "evacuable_count": 2,
+              "evacuable_vehicle_ids": [
+                "TVEH_01",
+                "TVEH_02"
+              ],
+              "evacuation_rate_pct": 28.57,
+              "fault_bay": 1,
+              "fault_mode": "COMBINED_BAY_IMMOBILIZED",
+              "max_recovery_moves": 1,
+              "max_recovery_time_s": 36.12,
+              "requires_manual_recovery": true,
+              "trapped_count": 5,
+              "trapped_vehicle_ids": [
+                "TVEH_03",
+                "TVEH_04",
+                "TVEH_05",
+                "TVEH_06",
+                "TVEH_07"
+              ]
+            }
+          ],
+          "key": "tower4L2B",
+          "label": "4L x 2B Vertical Tower (7 cars, 2 bays)",
+          "levels": 4,
+          "scenario_id": "mpg01_tower_4l2b_chain",
+          "total_parked_vehicles": 7,
+          "worst_case_evacuable": 1,
+          "worst_case_evacuation_rate_pct": 14.29,
+          "worst_case_fault_bay": 0,
+          "worst_case_fault_mode": "COMBINED_BAY_IMMOBILIZED",
+          "worst_case_trapped": 6
+        }
+      ]
+    },
+    "drawings": [
+      {
+        "drawing_id": "DWG-MPG-06",
+        "elements": [
+          {
+            "attrs": [],
+            "tag": "title",
+            "text": "DWG-MPG-06 OCE-MPG-01 2D Portal Frame Stiffness, Drift and Degraded Single-Bay Recovery"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "720"
+              },
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              },
+              {
+                "name": "width",
+                "value": "1120"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "height",
+                "value": "34"
+              },
+              {
+                "name": "width",
+                "value": "1120"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "560"
+              },
+              {
+                "name": "y",
+                "value": "22"
+              }
+            ],
+            "tag": "text",
+            "text": "CONCEPT ONLY - SIMULATED_UNREVIEWED - NOT FOR FABRICATION OR STRUCTURAL RELEASE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "16"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "text",
+            "text": "DWG-MPG-06: 2D PORTAL FRAME STIFFNESS, DRIFT & DEGRADED SINGLE-BAY RECOVERY (AN-MPG-006A)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "78"
+              }
+            ],
+            "tag": "text",
+            "text": "DI-MPG-STR-001 (TBD) | LC-MPG-001/002/008 | DI-MPG-CAP-001 | Max Nodal Residual: 5.65e-09 N"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "302"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "520"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "94"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "12"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "116"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL A: 2L x 3B PORTAL FRAME ELEVATION & BRACED vs. SWAY DEFLECTION"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#0f172a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2.5"
+              },
+              {
+                "name": "x1",
+                "value": "48"
+              },
+              {
+                "name": "x2",
+                "value": "495"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "322"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "3"
+              },
+              {
+                "name": "x1",
+                "value": "88"
+              },
+              {
+                "name": "x2",
+                "value": "88"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "3"
+              },
+              {
+                "name": "x1",
+                "value": "208"
+              },
+              {
+                "name": "x2",
+                "value": "208"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "3"
+              },
+              {
+                "name": "x1",
+                "value": "328"
+              },
+              {
+                "name": "x2",
+                "value": "328"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "3"
+              },
+              {
+                "name": "x1",
+                "value": "448"
+              },
+              {
+                "name": "x2",
+                "value": "448"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#1d4ed8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "4"
+              },
+              {
+                "name": "x1",
+                "value": "88"
+              },
+              {
+                "name": "x2",
+                "value": "448"
+              },
+              {
+                "name": "y1",
+                "value": "152"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "88"
+              },
+              {
+                "name": "x2",
+                "value": "208"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "238"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "208"
+              },
+              {
+                "name": "x2",
+                "value": "88"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "238"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "88"
+              },
+              {
+                "name": "x2",
+                "value": "208"
+              },
+              {
+                "name": "y1",
+                "value": "238"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "208"
+              },
+              {
+                "name": "x2",
+                "value": "88"
+              },
+              {
+                "name": "y1",
+                "value": "238"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "328"
+              },
+              {
+                "name": "x2",
+                "value": "448"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "238"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "448"
+              },
+              {
+                "name": "x2",
+                "value": "328"
+              },
+              {
+                "name": "y1",
+                "value": "322"
+              },
+              {
+                "name": "y2",
+                "value": "238"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "328"
+              },
+              {
+                "name": "x2",
+                "value": "448"
+              },
+              {
+                "name": "y1",
+                "value": "238"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.8"
+              },
+              {
+                "name": "x1",
+                "value": "448"
+              },
+              {
+                "name": "x2",
+                "value": "328"
+              },
+              {
+                "name": "y1",
+                "value": "238"
+              },
+              {
+                "name": "y2",
+                "value": "152"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "none"
+              },
+              {
+                "name": "points",
+                "value": "88,322 92.4,238 96.0,152 456.0,152"
+              },
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "6,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              }
+            ],
+            "tag": "polyline",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "none"
+              },
+              {
+                "name": "points",
+                "value": "448,322 452.4,238 456.0,152"
+              },
+              {
+                "name": "stroke",
+                "value": "#dc2626"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "6,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              }
+            ],
+            "tag": "polyline",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "none"
+              },
+              {
+                "name": "points",
+                "value": "88,322 88.8,238 89.5,152"
+              },
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2"
+              }
+            ],
+            "tag": "polyline",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "height",
+                "value": "6"
+              },
+              {
+                "name": "width",
+                "value": "20"
+              },
+              {
+                "name": "x",
+                "value": "78"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "height",
+                "value": "6"
+              },
+              {
+                "name": "width",
+                "value": "20"
+              },
+              {
+                "name": "x",
+                "value": "198"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "height",
+                "value": "6"
+              },
+              {
+                "name": "width",
+                "value": "20"
+              },
+              {
+                "name": "x",
+                "value": "318"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "height",
+                "value": "6"
+              },
+              {
+                "name": "width",
+                "value": "20"
+              },
+              {
+                "name": "x",
+                "value": "438"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "stroke-width",
+                "value": "2.5"
+              },
+              {
+                "name": "x1",
+                "value": "34"
+              },
+              {
+                "name": "x2",
+                "value": "78"
+              },
+              {
+                "name": "y1",
+                "value": "238"
+              },
+              {
+                "name": "y2",
+                "value": "238"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "points",
+                "value": "78,233 88,238 78,243"
+              }
+            ],
+            "tag": "polygon",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "226"
+              }
+            ],
+            "tag": "text",
+            "text": "WIND"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "252"
+              }
+            ],
+            "tag": "text",
+            "text": "15.7 kN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "344"
+              }
+            ],
+            "tag": "text",
+            "text": "Unbraced Sway: 3.29 mm (H/1336) | AISC H1-1b IR=0.130 | M_col=12.32 kNm"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "362"
+              }
+            ],
+            "tag": "text",
+            "text": "Braced Frame:  0.11 mm (H/40410) | AISC H1-1b IR=0.029 | 30.2x Stiffer"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "380"
+              }
+            ],
+            "tag": "text",
+            "text": "Baseplate Envelope (Braced): Comp 27.4 kN | Uplift 0.0 kN | Shear 5.6 kN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "302"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "544"
+              },
+              {
+                "name": "x",
+                "value": "556"
+              },
+              {
+                "name": "y",
+                "value": "94"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "12"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "116"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL B: COUPLED PORTAL DRIFT & AISC H1 INTERACTION (2L x 3B vs. 4L x 2B)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#b45309"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "5,3"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "x1",
+                "value": "883.6"
+              },
+              {
+                "name": "x2",
+                "value": "883.6"
+              },
+              {
+                "name": "y1",
+                "value": "132"
+              },
+              {
+                "name": "y2",
+                "value": "306"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#b45309"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "883.6"
+              },
+              {
+                "name": "y",
+                "value": "128"
+              }
+            ],
+            "tag": "text",
+            "text": "4L H/400 (21.0 mm)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "156"
+              }
+            ],
+            "tag": "text",
+            "text": "2L Unbraced"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fca5a5"
+              },
+              {
+                "name": "height",
+                "value": "20"
+              },
+              {
+                "name": "stroke",
+                "value": "#b91c1c"
+              },
+              {
+                "name": "width",
+                "value": "38.2"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "142"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "684.2"
+              },
+              {
+                "name": "y",
+                "value": "156"
+              }
+            ],
+            "tag": "text",
+            "text": "3.29 mm | IR 0.130"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "196"
+              }
+            ],
+            "tag": "text",
+            "text": "2L Braced"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#86efac"
+              },
+              {
+                "name": "height",
+                "value": "20"
+              },
+              {
+                "name": "stroke",
+                "value": "#15803d"
+              },
+              {
+                "name": "width",
+                "value": "3.0"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "182"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#14532d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "649.0"
+              },
+              {
+                "name": "y",
+                "value": "196"
+              }
+            ],
+            "tag": "text",
+            "text": "0.11 mm | IR 0.029"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "236"
+              }
+            ],
+            "tag": "text",
+            "text": "4L Unbraced"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f87171"
+              },
+              {
+                "name": "height",
+                "value": "20"
+              },
+              {
+                "name": "stroke",
+                "value": "#991b1b"
+              },
+              {
+                "name": "width",
+                "value": "178.7"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "222"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#15803d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "824.7"
+              },
+              {
+                "name": "y",
+                "value": "236"
+              }
+            ],
+            "tag": "text",
+            "text": "15.41 mm (PASS H/400)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "276"
+              }
+            ],
+            "tag": "text",
+            "text": "4L Braced"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#4ade80"
+              },
+              {
+                "name": "height",
+                "value": "20"
+              },
+              {
+                "name": "stroke",
+                "value": "#166534"
+              },
+              {
+                "name": "width",
+                "value": "3.3"
+              },
+              {
+                "name": "x",
+                "value": "640"
+              },
+              {
+                "name": "y",
+                "value": "262"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#14532d"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "649.3"
+              },
+              {
+                "name": "y",
+                "value": "276"
+              }
+            ],
+            "tag": "text",
+            "text": "0.29 mm | IR 0.052 (53.6x)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "68"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "width",
+                "value": "516"
+              },
+              {
+                "name": "x",
+                "value": "570"
+              },
+              {
+                "name": "y",
+                "value": "316"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "582"
+              },
+              {
+                "name": "y",
+                "value": "335"
+              }
+            ],
+            "tag": "text",
+            "text": "4L x 2B TOWER (HSS 220x220x12.7, H=8.4 m) BASEPLATE & BRACE ENVELOPE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "582"
+              },
+              {
+                "name": "y",
+                "value": "353"
+              }
+            ],
+            "tag": "text",
+            "text": "Unbraced IR=0.219 (H1-1b) vs Braced IR=0.052 (H1-1b) | Brace Max 12.2 kN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "582"
+              },
+              {
+                "name": "y",
+                "value": "371"
+              }
+            ],
+            "tag": "text",
+            "text": "Braced Tower Baseplate: Comp 64.5 kN | Uplift 0.0 kN | Shear 13.2 kN"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "290"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "1080"
+              },
+              {
+                "name": "x",
+                "value": "20"
+              },
+              {
+                "name": "y",
+                "value": "410"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "font-size",
+                "value": "12"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "432"
+              }
+            ],
+            "tag": "text",
+            "text": "PANEL C: DI-MPG-CAP-001 DEGRADED SINGLE-BAY FAULT RECOVERY MATRIX (EXACT FAULT-CONSTRAINED BFS)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "449"
+              }
+            ],
+            "tag": "text",
+            "text": "Left: 2L x 3B (5 cars, worst Bay 0 COMBINED_BAY_IMMOBILIZED: 2/5 evac) | Right: 4L x 2B (7 cars, worst Bay 0 COMBINED_BAY_IMMOBILIZED: 1/7 evac)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "470"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 0"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "470"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 1"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "470"
+              }
+            ],
+            "tag": "text",
+            "text": "BAY 2"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "148"
+              },
+              {
+                "name": "y",
+                "value": "510"
+              }
+            ],
+            "tag": "text",
+            "text": "LIFT LOCK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "160"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "499"
+              }
+            ],
+            "tag": "text",
+            "text": "4/5 (80%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "516"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:1 | Max 3 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "280"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "499"
+              }
+            ],
+            "tag": "text",
+            "text": "4/5 (80%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "516"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:1 | Max 3 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "400"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "499"
+              }
+            ],
+            "tag": "text",
+            "text": "4/5 (80%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "516"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:1 | Max 2 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "148"
+              },
+              {
+                "name": "y",
+                "value": "566"
+              }
+            ],
+            "tag": "text",
+            "text": "SHUTTLE JAM"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "160"
+              },
+              {
+                "name": "y",
+                "value": "536"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "555"
+              }
+            ],
+            "tag": "text",
+            "text": "3/5 (60%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "572"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:2 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "280"
+              },
+              {
+                "name": "y",
+                "value": "536"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "555"
+              }
+            ],
+            "tag": "text",
+            "text": "3/5 (60%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "572"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:2 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "400"
+              },
+              {
+                "name": "y",
+                "value": "536"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "555"
+              }
+            ],
+            "tag": "text",
+            "text": "4/5 (80%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "572"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:1 | Max 2 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "148"
+              },
+              {
+                "name": "y",
+                "value": "622"
+              }
+            ],
+            "tag": "text",
+            "text": "COMBINED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "160"
+              },
+              {
+                "name": "y",
+                "value": "592"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "611"
+              }
+            ],
+            "tag": "text",
+            "text": "2/5 (40%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "214"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:3 | Max 0 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "280"
+              },
+              {
+                "name": "y",
+                "value": "592"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "611"
+              }
+            ],
+            "tag": "text",
+            "text": "3/5 (60%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#92400e"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "334"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:2 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "108"
+              },
+              {
+                "name": "x",
+                "value": "400"
+              },
+              {
+                "name": "y",
+                "value": "592"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "611"
+              }
+            ],
+            "tag": "text",
+            "text": "4/5 (80%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "454"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:1 | Max 2 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "470"
+              }
+            ],
+            "tag": "text",
+            "text": "TOWER BAY 0"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "470"
+              }
+            ],
+            "tag": "text",
+            "text": "TOWER BAY 1"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "704"
+              },
+              {
+                "name": "y",
+                "value": "510"
+              }
+            ],
+            "tag": "text",
+            "text": "LIFT LOCK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "716"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "499"
+              }
+            ],
+            "tag": "text",
+            "text": "2/7 (28.6%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "516"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:5 | Max 2 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "880"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "499"
+              }
+            ],
+            "tag": "text",
+            "text": "2/7 (28.6%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "516"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:5 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "704"
+              },
+              {
+                "name": "y",
+                "value": "566"
+              }
+            ],
+            "tag": "text",
+            "text": "SHUTTLE JAM"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "716"
+              },
+              {
+                "name": "y",
+                "value": "536"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "555"
+              }
+            ],
+            "tag": "text",
+            "text": "2/7 (28.6%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "572"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:5 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "880"
+              },
+              {
+                "name": "y",
+                "value": "536"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "555"
+              }
+            ],
+            "tag": "text",
+            "text": "2/7 (28.6%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "572"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:5 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "end"
+              },
+              {
+                "name": "x",
+                "value": "704"
+              },
+              {
+                "name": "y",
+                "value": "622"
+              }
+            ],
+            "tag": "text",
+            "text": "COMBINED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "716"
+              },
+              {
+                "name": "y",
+                "value": "592"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "611"
+              }
+            ],
+            "tag": "text",
+            "text": "1/7 (14.3%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "790"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:6 | Max 0 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "148"
+              },
+              {
+                "name": "x",
+                "value": "880"
+              },
+              {
+                "name": "y",
+                "value": "592"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "11"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "611"
+              }
+            ],
+            "tag": "text",
+            "text": "2/7 (28.6%)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "text-anchor",
+                "value": "middle"
+              },
+              {
+                "name": "x",
+                "value": "954"
+              },
+              {
+                "name": "y",
+                "value": "628"
+              }
+            ],
+            "tag": "text",
+            "text": "Trap:5 | Max 1 mv"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "stroke-dasharray",
+                "value": "4,4"
+              },
+              {
+                "name": "x1",
+                "value": "560"
+              },
+              {
+                "name": "x2",
+                "value": "560"
+              },
+              {
+                "name": "y1",
+                "value": "458"
+              },
+              {
+                "name": "y2",
+                "value": "652"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "10"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "674"
+              }
+            ],
+            "tag": "text",
+            "text": "TRAPPED VEHICLES REQUIRE MANUAL LOTO / HYDRAULIC BYPASS / PROP RECOVERY (PR-MPG-002) BY QUALIFIED TECHNICIANS."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#64748b"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "x",
+                "value": "34"
+              },
+              {
+                "name": "y",
+                "value": "690"
+              }
+            ],
+            "tag": "text",
+            "text": "All emitted recovery move sequences verified with zero double-occupancy or mutual-exclusion violations. DI-MPG-STR-001 remains TBD; not PE reviewed."
+          }
+        ],
+        "filename": "DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg",
+        "height": 720,
+        "title": "DWG-MPG-06 2D Portal Frame Stiffness, Drift & Degraded Single-Bay Recovery",
+        "width": 1120
+      }
+    ],
+    "fabrication_release": false,
+    "mechanics_input_sha256": "7b7c39f0c3d60a53ecab6d416e6fe7c54837049a3d8be9328080ba039e7e26c8",
+    "physical_validation_performed": false,
+    "platform": "OCE-MPG-01",
+    "portal_frame_cases": [
+      {
+        "aisc_equation": "H1-1b",
+        "aisc_ir": 0.13,
+        "applied_lateral_kn": 15.65,
+        "baseplate_comp_kn": 17.26,
+        "baseplate_shear_kn": 8.39,
+        "baseplate_uplift_kn": 0.0,
+        "brace_section": "NONE",
+        "bracing_mode": "unbraced_sway",
+        "case_id": "2L3B_UNBRACED_SWAY",
+        "column_section": "HSS 180x180x9.5",
+        "configuration_label": "2L x 3B Gantry - Unbraced Portal Sway (HSS 180x9.5, H=4.4 m)",
+        "drift_denominator": 1335.7,
+        "equilibrium_verified": true,
+        "governing_lateral_source": "wind",
+        "governing_member_id": "COL_S0_C0",
+        "max_brace_axial_kn": 0.0,
+        "max_column_moment_knm": 12.32,
+        "max_drift_mm": 3.2942,
+        "max_residual_n": 2.36e-10,
+        "meets_h400": true,
+        "total_height_m": 4.4
+      },
+      {
+        "aisc_equation": "H1-1b",
+        "aisc_ir": 0.0291,
+        "applied_lateral_kn": 15.65,
+        "baseplate_comp_kn": 27.38,
+        "baseplate_shear_kn": 5.61,
+        "baseplate_uplift_kn": 0.0,
+        "brace_section": "HSS 80x80x6.3",
+        "bracing_mode": "diagonally_braced",
+        "case_id": "2L3B_DIAGONALLY_BRACED",
+        "column_section": "HSS 180x180x9.5",
+        "configuration_label": "2L x 3B Gantry - Rear-Plane Diagonally Braced (HSS 180x9.5 + HSS 80x6.3)",
+        "drift_denominator": 40410.0,
+        "equilibrium_verified": true,
+        "governing_lateral_source": "wind",
+        "governing_member_id": "BRC_S0_B0_B",
+        "max_brace_axial_kn": 6.76,
+        "max_column_moment_knm": 0.44,
+        "max_drift_mm": 0.1089,
+        "max_residual_n": 1.959e-11,
+        "meets_h400": true,
+        "total_height_m": 4.4
+      },
+      {
+        "aisc_equation": "H1-1b",
+        "aisc_ir": 0.2193,
+        "applied_lateral_kn": 22.93,
+        "baseplate_comp_kn": 44.97,
+        "baseplate_shear_kn": 14.55,
+        "baseplate_uplift_kn": 0.0,
+        "brace_section": "NONE",
+        "bracing_mode": "unbraced_sway",
+        "case_id": "4L2B_TOWER_UNBRACED_SWAY",
+        "column_section": "HSS 220x220x12.7",
+        "configuration_label": "4L x 2B Tower - Unbraced Portal Sway (HSS 220x12.7, H=8.4 m)",
+        "drift_denominator": 545.1,
+        "equilibrium_verified": true,
+        "governing_lateral_source": "wind",
+        "governing_member_id": "COL_S0_C0",
+        "max_brace_axial_kn": 0.0,
+        "max_column_moment_knm": 37.04,
+        "max_drift_mm": 15.4086,
+        "max_residual_n": 5.651e-09,
+        "meets_h400": true,
+        "total_height_m": 8.4
+      },
+      {
+        "aisc_equation": "H1-1b",
+        "aisc_ir": 0.0525,
+        "applied_lateral_kn": 29.33,
+        "baseplate_comp_kn": 64.45,
+        "baseplate_shear_kn": 13.25,
+        "baseplate_uplift_kn": 0.0,
+        "brace_section": "HSS 80x80x6.3",
+        "bracing_mode": "diagonally_braced",
+        "case_id": "4L2B_TOWER_DIAGONALLY_BRACED",
+        "column_section": "HSS 220x220x12.7",
+        "configuration_label": "4L x 2B Tower - Rear-Plane Diagonally Braced (HSS 220x12.7 + HSS 80x6.3)",
+        "drift_denominator": 29198.0,
+        "equilibrium_verified": true,
+        "governing_lateral_source": "seismic",
+        "governing_member_id": "BRC_S0_B1_B",
+        "max_brace_axial_kn": 12.2,
+        "max_column_moment_knm": 1.68,
+        "max_drift_mm": 0.2877,
+        "max_residual_n": 1.264e-10,
+        "meets_h400": true,
+        "total_height_m": 8.4
+      }
+    ],
+    "portal_frame_summary": {
+      "all_equilibrium_residuals_verified": true,
+      "four_level_tower_drift_reduction_factor": 53.56,
+      "max_equilibrium_residual_n": 5.651e-09,
+      "solver_method": "2D_EULER_BERNOULLI_DIRECT_STIFFNESS_SCALED_PARTIAL_PIVOT",
+      "two_level_drift_reduction_factor": 30.25
+    },
+    "review_status": "UNREVIEWED",
+    "status": "SIMULATED_UNREVIEWED",
+    "structural_design_status": "TBD"
+  },
   "mpg01_lifecycle_and_safety": {
     "acceptance_status": "NOT_ASSESSED",
     "bench_analysis_id": "AN-MPG-004A",
@@ -33189,12 +37116,12 @@
     "external_cdn_dependencies": 0,
     "runtime_dependencies_count": 0,
     "scad_in_src_or_wheel": 0,
-    "schema_count_strict": 70,
-    "schema_count_total": 71,
-    "tracked_openscad_source_count": 46
+    "schema_count_strict": 71,
+    "schema_count_total": 72,
+    "tracked_openscad_source_count": 47
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "showroom_geometries": {
     "ACMS-BATCHER-01": {
       "default": [
@@ -43970,6 +47897,156 @@
             0.56
           ],
           "subsystem": "ReferenceEnvelope"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            -3.83,
+            -1.9,
+            0.07
+          ],
+          "color_hex": "#ea580c",
+          "id": "hard_stop_fl",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Front Left, 25 mm Elastomer)",
+          "motion_role": "static",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "subsystem": "Shuttle"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            3.83,
+            -1.9,
+            0.07
+          ],
+          "color_hex": "#ea580c",
+          "id": "hard_stop_fr",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Front Right, 25 mm Elastomer)",
+          "motion_role": "static",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "subsystem": "Shuttle"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            -3.83,
+            1.9,
+            0.07
+          ],
+          "color_hex": "#ea580c",
+          "id": "hard_stop_rl",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Rear Left, 25 mm Elastomer)",
+          "motion_role": "static",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "subsystem": "Shuttle"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            3.83,
+            1.9,
+            0.07
+          ],
+          "color_hex": "#ea580c",
+          "id": "hard_stop_rr",
+          "label": "Shuttle Runaway Hard-Stop Buffer (Rear Right, 25 mm Elastomer)",
+          "motion_role": "static",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.14,
+            0.14
+          ],
+          "subsystem": "Shuttle"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            -3.9,
+            -2.72,
+            0.95
+          ],
+          "color_hex": "#eab308",
+          "id": "curtain_post_l",
+          "label": "ISO 13855 Front Entry Light-Curtain Transmitter Post (Left, 1.85 m)",
+          "motion_role": "static",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.06,
+            1.85
+          ],
+          "subsystem": "Safety"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            3.9,
+            -2.72,
+            0.95
+          ],
+          "color_hex": "#eab308",
+          "id": "curtain_post_r",
+          "label": "ISO 13855 Front Entry Light-Curtain Receiver Post (Right, 1.85 m)",
+          "motion_role": "static",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.06,
+            0.06,
+            1.85
+          ],
+          "subsystem": "Safety"
         }
       ],
       "variants": {

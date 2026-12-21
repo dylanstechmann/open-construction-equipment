@@ -44,4 +44,21 @@ latch_block_h = 200;           // Mechanical drop-latch visual height (mm)
 shuttle_shift_frac = 0.0;      // Ground Bay 1 lateral shift into Bay 0 (0 = home Bay 1, 1 = shifted to Bay 0)
 lift_elevation_frac = 0.0;     // Upper Bay 1 vertical descent preview (0 = raised, 1 = lowered into vacated Bay 1)
 show_reference_vehicles = true;
+show_subassembly_detail = true;
 visual_detail = 24;
+
+// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..005A).
+pawl_pin_d = 30;               // Drop-latch alloy pivot pin diameter (mm)
+pawl_body_w = 25;              // Drop-latch pawl arrest shear thickness (mm)
+pawl_body_h = 40;              // Drop-latch pawl vertical arrest depth (mm)
+pawl_overlap_mm = 80;          // Pallet arrest nose overlap engagement (mm)
+pawl_air_gap_mm = 15;          // Nominal free-drop air gap above pawl striker (mm; LC-MPG-007)
+sheave_wheel_d = 210;          // 2:1 chain-over-sheave pitch wheel diameter (mm)
+sheave_pin_d = 35;             // 2:1 clevis double-shear alloy axle pin diameter (mm)
+anchor_bolt_d = 24;            // M24 Class 8.8 baseplate corner anchor diameter (mm; LC-MPG-008)
+anchor_spacing_mm = 220;       // Center-to-center corner anchor bolt spacing on 300 mm plate (mm)
+hard_stop_buffer_w = 60;       // Shuttle runaway hard-stop bracket width (mm; AN-MPG-005A)
+hard_stop_buffer_d = 140;      // Shuttle runaway hard-stop bracket depth (mm)
+hard_stop_buffer_h = 140;      // Shuttle runaway hard-stop bracket height (mm)
+curtain_post_size = 80;        // Front entry ISO 13855 light-curtain stanchion square width (mm)
+curtain_post_h = 1850;         // Front entry ISO 13855 light-curtain post height (mm)

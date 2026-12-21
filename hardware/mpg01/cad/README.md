@@ -15,7 +15,19 @@ openscad -o build/mpg01_concept.png --render --imgsize=1280,960 --viewall --auto
 openscad -o build/mpg01_concept.stl hardware/mpg01/cad/mpg01_concept.scad
 ```
 
-## Parametric workflow notes
+## Parametric workflow & isolated sub-assembly inspection
 
-- `parameters.scad` defines all geometry in millimetres and exposes `bay_count`, `level_count`, `lift_elevation_frac`, and `shuttle_shift_frac` so researchers can inspect puzzle-grid kinematics or export STL/STEP meshes via OpenSCAD, FreeCAD Python, or Kiri:Moto.
+- `parameters.scad` defines all geometry in millimetres and exposes `bay_count`, `level_count`, `lift_elevation_frac`, `shuttle_shift_frac`, `show_reference_vehicles`, and `show_subassembly_detail` so researchers can inspect puzzle-grid kinematics or export STL/STEP meshes via OpenSCAD, FreeCAD Python, or Kiri:Moto.
+- `subassemblies.scad` (`CERN-OHL-S-2.0`, visualization-only) defines 4 detailed concept mechanical sub-assemblies synced to `AN-MPG-003A..005A`:
+  - `drop_latch_pawl_assembly()` (clevis ears, 30 mm pivot pin, 25×40 mm pawl, return spring, 24 V DC solenoid, NC limit switch)
+  - `reeving_sheave_clevis_assembly()` (rod-top clevis yoke, 35 mm pin, keeper plates, grooved 2:1 sheave wheel)
+  - `column_baseplate_anchor_assembly()` (300×300×25 mm baseplate + pedestal, 4× M24 anchors, 8 mm weld collar, gussets)
+  - `shuttle_hard_stop_and_curtain_assembly()` (UHMWPE rail keepers, 25 mm elastomer runaway hard stops, switch flags, 1.85 m front entry ISO 13855 light-curtain posts)
+- Inspect any sub-assembly in isolation via OpenSCAD `-D`:
+  ```sh
+  openscad -D 'render_mode="drop_latch"' -o build/mpg01_drop_latch.png --viewall --autocenter hardware/mpg01/cad/mpg01_concept.scad
+  openscad -D 'render_mode="sheave_clevis"' -o build/mpg01_sheave_clevis.png --viewall --autocenter hardware/mpg01/cad/mpg01_concept.scad
+  openscad -D 'render_mode="baseplate"' -o build/mpg01_baseplate.png --viewall --autocenter hardware/mpg01/cad/mpg01_concept.scad
+  openscad -D 'render_mode="hard_stop"' -o build/mpg01_hard_stop.png --viewall --autocenter hardware/mpg01/cad/mpg01_concept.scad
+  ```
 - Do not derive structural steel sizes, weld specs, cylinder bores, or clearances from this visualization model.

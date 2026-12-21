@@ -107,8 +107,8 @@ def static_openscad_check() -> str:
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 46:
-        raise RuntimeError(f"expected 46 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 47:
+        raise RuntimeError(f"expected 47 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -423,6 +423,13 @@ def main() -> int:
                 "DWG-MPG-05-electrical-safety-chain-and-curtain-zone.svg",
             ),
         ),
+        "mpg-frame": (
+            [*cli_base, "mpg-frame", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-06-frame-moment-drift-and-degraded-recovery.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -491,6 +498,7 @@ def main() -> int:
             or validation_doc.get("mpgDetailChecked") != 1
             or validation_doc.get("mpgBenchChecked") != 1
             or validation_doc.get("mpgElectricalChecked") != 1
+            or validation_doc.get("mpgFrameChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1485,6 +1493,24 @@ process.stdout.write(JSON.stringify({
             or elec_doc["mainsAndPowerDistribution"]["vfdDcBusBleedChopperTime_s"] <= 50.0):
         raise RuntimeError("AN-MPG-005A electrical/VFD/ISO 13855/24-sensor invariants failed")
     ET.fromstring(elec_svg_b.decode("ascii"))
+    frame_json_b, frame_svg_b = dual_results["mpg-frame"]
+    frame_doc = json.loads(frame_json_b)
+    if (frame_doc["analysisId"] != "AN-MPG-006A"
+            or frame_doc["status"] != "SIMULATED_UNREVIEWED"
+            or frame_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or frame_doc["reviewStatus"] != "UNREVIEWED"
+            or frame_doc["physicalValidationPerformed"] is not False
+            or frame_doc["fabricationRelease"] is not False
+            or frame_doc["commercialDistributionInScope"] is not False
+            or frame_doc["structuralDesignStatus"] != "TBD"
+            or not frame_doc["portalFrameSummary"]["allEquilibriumResidualsVerified"]
+            or frame_doc["portalFrameSummary"]["maxEquilibriumResidualAcrossCases_N"] >= 1e-7
+            or frame_doc["portalFrameSummary"]["twoLevelDriftReductionFactor"] <= 5.0
+            or frame_doc["portalFrameSummary"]["fourLevelTowerDriftReductionFactor"] <= 8.0
+            or not frame_doc["degradedSingleBayRecovery"]["scenarios"]["diningRush2L3B"]["allRecoverySequencesSafetyVerified"]
+            or not frame_doc["degradedSingleBayRecovery"]["scenarios"]["tower4L2B"]["allRecoverySequencesSafetyVerified"]):
+        raise RuntimeError("AN-MPG-006A portal frame stiffness or degraded recovery invariants failed")
+    ET.fromstring(frame_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

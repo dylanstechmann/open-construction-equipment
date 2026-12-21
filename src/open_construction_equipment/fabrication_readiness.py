@@ -50,6 +50,7 @@ BUNKER01_CONCEPT_SCAD = "projects/bunker01/cad/bunker01_concept.scad"
 BUNKER01_PARAMETERS_SCAD = "projects/bunker01/cad/parameters.scad"
 MPG01_CONCEPT_SCAD = "hardware/mpg01/cad/mpg01_concept.scad"
 MPG01_PARAMETERS_SCAD = "hardware/mpg01/cad/parameters.scad"
+MPG01_SUBASSEMBLIES_SCAD = "hardware/mpg01/cad/subassemblies.scad"
 REQUIRED_SCAD_FILES = (
     CTL01_CONCEPT_SCAD,
     CTL01_PARAMETERS_SCAD,
@@ -57,6 +58,7 @@ REQUIRED_SCAD_FILES = (
     BUNKER01_PARAMETERS_SCAD,
     MPG01_CONCEPT_SCAD,
     MPG01_PARAMETERS_SCAD,
+    MPG01_SUBASSEMBLIES_SCAD,
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_RIG_BENCH_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
@@ -600,6 +602,25 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_vehicles = params.get("show_reference_vehicles")
     if not isinstance(show_vehicles, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_reference_vehicles must be an OpenSCAD boolean")
+    show_subassembly_detail = params.get("show_subassembly_detail")
+    if not isinstance(show_subassembly_detail, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_subassembly_detail must be an OpenSCAD boolean")
+
+    from .acms_io import resolve_confined_file
+
+    concept_path = resolve_confined_file(root, MPG01_CONCEPT_SCAD, missing_ok=False)
+    sub_path = resolve_confined_file(root, MPG01_SUBASSEMBLIES_SCAD, missing_ok=False)
+    assert concept_path is not None and sub_path is not None
+    concept_text = concept_path.read_text(encoding="utf-8")
+    if "include <subassemblies.scad>" not in concept_text:
+        raise ConfigError(f"{MPG01_CONCEPT_SCAD} missing include <subassemblies.scad>")
+    sub_text, sub_sha, sub_size = _read_text_and_pin(sub_path, MPG01_SUBASSEMBLIES_SCAD)
+    if not _delimiters_balanced(sub_text):
+        raise ConfigError(f"unbalanced OpenSCAD delimiters in {MPG01_SUBASSEMBLIES_SCAD}")
+    if "SPDX-License-Identifier: CERN-OHL-S-2.0" not in sub_text:
+        raise ConfigError(f"{MPG01_SUBASSEMBLIES_SCAD} missing CERN-OHL-S-2.0 SPDX header")
+    if "NOT fabrication CAD" not in sub_text:
+        raise ConfigError(f"{MPG01_SUBASSEMBLIES_SCAD} missing required concept disclaimer 'NOT fabrication CAD'")
 
     structural_span_x_mm = float(params["bay_count"]) * float(params["bay_pitch"])
     overall_length_mm = round(
@@ -626,16 +647,18 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "printability": NON_PRINTABLE_PRINTABILITY,
         "slicing_applicable": False,
         "license": "CERN-OHL-S-2.0",
-        "source_files": [MPG01_CONCEPT_SCAD, MPG01_PARAMETERS_SCAD],
+        "source_files": [MPG01_CONCEPT_SCAD, MPG01_PARAMETERS_SCAD, MPG01_SUBASSEMBLIES_SCAD],
         "source_sha256": {
             MPG01_CONCEPT_SCAD: concept_sha,
             MPG01_PARAMETERS_SCAD: params_sha,
+            MPG01_SUBASSEMBLIES_SCAD: sub_sha,
         },
         "static_checks": {
             "spdx_cern_ohl_s_2_0": True,
             "concept_disclaimer_present": True,
             "delimiters_balanced": True,
             "includes_parameters_scad": True,
+            "includes_subassemblies_scad": True,
             "external_openscad_executed": False,
         },
         "units": "mm",
@@ -684,6 +707,7 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     pins = {
         MPG01_CONCEPT_SCAD: {"sha256": concept_sha, "size_bytes": concept_size, "license": "CERN-OHL-S-2.0"},
         MPG01_PARAMETERS_SCAD: {"sha256": params_sha, "size_bytes": params_size, "license": "CERN-OHL-S-2.0"},
+        MPG01_SUBASSEMBLIES_SCAD: {"sha256": sub_sha, "size_bytes": sub_size, "license": "CERN-OHL-S-2.0"},
     }
     return asset, pins
 
@@ -1455,6 +1479,7 @@ __all__ = [
     "LIFECYCLE_GATES",
     "MPG01_CONCEPT_SCAD",
     "MPG01_PARAMETERS_SCAD",
+    "MPG01_SUBASSEMBLIES_SCAD",
     "NON_PRINTABLE_PRINTABILITY",
     "OWNER_RELEASE_LEVEL",
     "READINESS_SCALE",

@@ -4,6 +4,11 @@
 // and NOT a construction drawing. Visualization envelope only.
 
 include <parameters.scad>
+include <subassemblies.scad>
+
+// Inspection render mode override via OpenSCAD -D:
+//   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop"
+render_mode = "full";
 
 $fn = visual_detail;
 
@@ -13,12 +18,18 @@ column_clear_height = effective_height - overhead_beam_height;
 lift_stroke_mm = tier_height - guide_rail_height;
 
 module gantry_column(x, y, has_cylinder_pedestal = false) {
+    if (show_subassembly_detail) {
+        column_baseplate_anchor_assembly(x, y, has_cylinder_pedestal);
+    } else {
+        color("SlateGray") {
+            // Widen baseplate on cylinder-bearing columns (+130 mm in +X) so the 2:1 hydraulic cylinder
+            // barrel sits 100% supported on the 25 mm anchor plate with zero overhang.
+            plate_w = has_cylinder_pedestal ? (baseplate_size + 130) : baseplate_size;
+            translate([x - baseplate_size / 2, y - baseplate_size / 2, 0])
+                cube([plate_w, baseplate_size, baseplate_thick]);
+        }
+    }
     color("SlateGray") {
-        // Widen baseplate on cylinder-bearing columns (+130 mm in +X) so the 2:1 hydraulic cylinder
-        // barrel sits 100% supported on the 25 mm anchor plate with zero overhang.
-        plate_w = has_cylinder_pedestal ? (baseplate_size + 130) : baseplate_size;
-        translate([x - baseplate_size / 2, y - baseplate_size / 2, 0])
-            cube([plate_w, baseplate_size, baseplate_thick]);
         translate([x - column_size / 2, y - column_size / 2, baseplate_thick])
             cube([column_size, column_size, column_clear_height - baseplate_thick]);
     }
@@ -27,12 +38,15 @@ module gantry_column(x, y, has_cylinder_pedestal = false) {
 module drop_latch_set(bay_center_x, z_tier) {
     // Four-corner mechanical anti-drop latch pawls mounted flush on the inner column faces of each
     // elevated stall, clear of the pallet travel envelope (pallet edge at +-1100 mm; column face at +-1210 mm).
-    color("Crimson") {
-        for (sx = [-1, 1]) {
-            lx = bay_center_x + sx * 1155;
-            for (cy = [-column_y_half, column_y_half]) {
-                translate([lx - (latch_block_w - 10) / 2, cy - latch_block_d / 2, z_tier - latch_block_h / 2])
-                    cube([latch_block_w - 10, latch_block_d, latch_block_h]);
+    for (sx = [-1, 1]) {
+        lx = bay_center_x + sx * 1155;
+        for (cy = [-column_y_half, column_y_half]) {
+            if (show_subassembly_detail) {
+                drop_latch_pawl_assembly(lx, cy, z_tier, -sx);
+            } else {
+                color("Crimson")
+                    translate([lx - (latch_block_w - 10) / 2, cy - latch_block_d / 2, z_tier - latch_block_h / 2])
+                        cube([latch_block_w - 10, latch_block_d, latch_block_h]);
             }
         }
     }
@@ -80,6 +94,9 @@ module floor_shuttle_tracks() {
     color("DimGray")
         translate([-track_len / 2, -chain_housing_width / 2, 0])
             cube([track_len, chain_housing_width, chain_housing_height]);
+    if (show_subassembly_detail) {
+        shuttle_hard_stop_and_curtain_assembly(track_len, total_width, -column_y_half);
+    }
 }
 
 module hydraulic_lift_pair(bay_center_x, lift_z) {
@@ -97,9 +114,13 @@ module hydraulic_lift_pair(bay_center_x, lift_z) {
             translate([cyl_x, cy, baseplate_thick + cylinder_barrel_h])
                 cylinder(d = cylinder_rod_d, h = rod_ext);
         // 2:1 clevis sheave housing mounted atop the piston rod.
-        color("DarkSlateGray")
-            translate([cyl_x - 75, cy - 60, sheave_z])
-                cube([150, 120, 160]);
+        if (show_subassembly_detail) {
+            reeving_sheave_clevis_assembly(cyl_x, cy, sheave_z);
+        } else {
+            color("DarkSlateGray")
+                translate([cyl_x - 75, cy - 60, sheave_z])
+                    cube([150, 120, 160]);
+        }
         // Vertical lift-chain span linking cylinder dead-end, sheave crown, and pallet suspension point.
         color("DimGray")
             translate([cyl_x + 40, cy - 22, lift_z])
@@ -181,4 +202,14 @@ module mpg01_concept() {
     }
 }
 
-mpg01_concept();
+if (render_mode == "drop_latch") {
+    drop_latch_pawl_assembly(0, 0, 0, 1);
+} else if (render_mode == "sheave_clevis") {
+    reeving_sheave_clevis_assembly(0, 0, 0);
+} else if (render_mode == "baseplate") {
+    column_baseplate_anchor_assembly(0, 0, true);
+} else if (render_mode == "hard_stop") {
+    floor_shuttle_tracks();
+} else {
+    mpg01_concept();
+}
