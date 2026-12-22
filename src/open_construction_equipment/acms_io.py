@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 import html
 import json
 import os
@@ -246,6 +248,21 @@ def atomic_write_bytes(
     return norm_target
 
 
+_CONFINED_CACHE: ContextVar[tuple[set[Path], dict[tuple[Path, str], Path | None]] | None] = ContextVar(
+    "_oce_confined_file_cache", default=None
+)
+
+
+@contextmanager
+def confined_file_cache() -> Iterator[None]:
+    """Scope a per-call cache of verified non-symlink directories/files inside one validation pass."""
+    token = _CONFINED_CACHE.set((set(), {}))
+    try:
+        yield
+    finally:
+        _CONFINED_CACHE.reset(token)
+
+
 def resolve_confined_file(
     resolved_root: Path,
     rel_path: str,
@@ -256,6 +273,15 @@ def resolve_confined_file(
     rel = Path(rel_path)
     if rel.is_absolute():
         raise ValueError(f"relative path must not be absolute: {rel_path!r}")
+    cache = _CONFINED_CACHE.get()
+    cache_key = (resolved_root, rel_path)
+    if cache is not None:
+        _, verified_files = cache
+        if cache_key in verified_files:
+            cached_path = verified_files[cache_key]
+            if cached_path is None and not missing_ok:
+                raise FileNotFoundError(f"missing repository file: {rel_path}")
+            return cached_path
     parts = rel.parts
     has_parent_ref = ".." in parts
     if has_parent_ref:
@@ -263,18 +289,26 @@ def resolve_confined_file(
         norm_candidate = Path(os.path.normpath(resolved_root / rel))
         if not norm_candidate.is_relative_to(resolved_root) and not norm_candidate.is_relative_to(root_real):
             raise OSError(f"path escapes repository root: {rel_path}")
+    verified_dirs = cache[0] if cache is not None else None
     curr = resolved_root
     last_st: os.stat_result | None = None
-    for part in parts:
+    last_idx = len(parts) - 1
+    for idx, part in enumerate(parts):
         curr = curr / part
+        if verified_dirs is not None and idx < last_idx and curr in verified_dirs:
+            continue
         try:
-            part_st = curr.lstat()
+            part_st = os.lstat(curr)
         except FileNotFoundError:
+            if cache is not None and not has_parent_ref:
+                cache[1][cache_key] = None
             if missing_ok:
                 return None
             raise FileNotFoundError(f"missing repository file: {rel_path}") from None
         if stat.S_ISLNK(part_st.st_mode):
             raise OSError(f"refusing to read through symlink: {curr}")
+        if verified_dirs is not None and idx < last_idx and stat.S_ISDIR(part_st.st_mode):
+            verified_dirs.add(curr)
         last_st = part_st
     candidate = curr
     if has_parent_ref or last_st is None:
@@ -283,7 +317,7 @@ def resolve_confined_file(
         if not target_real.is_relative_to(root_real):
             raise OSError(f"path escapes repository root: {rel_path}")
         try:
-            last_st = candidate.lstat()
+            last_st = os.lstat(candidate)
         except FileNotFoundError:
             if missing_ok:
                 return None
@@ -292,6 +326,8 @@ def resolve_confined_file(
             raise OSError(f"refusing to read through symlink: {candidate}")
     if not stat.S_ISREG(last_st.st_mode):
         raise OSError(f"expected regular file ({_describe_mode(last_st.st_mode)}): {candidate}")
+    if cache is not None and not has_parent_ref:
+        cache[1][cache_key] = candidate
     return candidate
 
 

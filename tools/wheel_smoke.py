@@ -363,6 +363,7 @@ def check_installed_new_commands(
         (("mpg-lift-sync", "--output-dir", "builds/mpg-lift-sync"), "builds/mpg-lift-sync/result.json"),
         (("mpg-foundation", "--output-dir", "builds/mpg-foundation"), "builds/mpg-foundation/result.json"),
         (("mpg-erection-climate", "--output-dir", "builds/mpg-erection-climate"), "builds/mpg-erection-climate/result.json"),
+        (("mpg-dynamics-fatigue", "--output-dir", "builds/mpg-dynamics-fatigue"), "builds/mpg-dynamics-fatigue/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -648,6 +649,15 @@ def check_installed_new_commands(
             or not ec_rep["summary"]["servicePropsPassAllCasesIncluding2xProof"]
             or not (ec_dir / "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg").is_file()):
         raise RuntimeError("installed mpg-erection-climate failed artifact, epistemic, or climate/prop checks")
+    df_rep = reports[("mpg-dynamics-fatigue", "--output-dir", "builds/mpg-dynamics-fatigue")]
+    df_dir = run_dir / "builds/mpg-dynamics-fatigue"
+    if (df_rep["analysisId"] != "AN-MPG-011A"
+            or df_rep["physicalValidationPerformed"] is not False
+            or df_rep["dynamicsAndFatigueDesignStatus"] != "TBD"
+            or not df_rep["summary"]["allModalEigenResidualsVerified"]
+            or not df_rep["summary"]["fourLevelBracedBaseWeldInfiniteLife"]
+            or not (df_dir / "DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg").is_file()):
+        raise RuntimeError("installed mpg-dynamics-fatigue failed artifact, epistemic, or dynamics/fatigue checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

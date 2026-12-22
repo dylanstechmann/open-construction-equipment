@@ -458,6 +458,13 @@ def main() -> int:
                 "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg",
             ),
         ),
+        "mpg-dynamics-fatigue": (
+            [*cli_base, "mpg-dynamics-fatigue", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -1617,6 +1624,24 @@ process.stdout.write(JSON.stringify({
             or not ec_doc["summary"]["servicePropsPassAllCasesIncluding2xProof"]):
         raise RuntimeError("AN-MPG-010A erection tolerance, climate, or service-prop invariants failed")
     ET.fromstring(ec_svg_b.decode("ascii"))
+    df_json_b, df_svg_b = dual_results["mpg-dynamics-fatigue"]
+    df_doc = json.loads(df_json_b)
+    if (df_doc["analysisId"] != "AN-MPG-011A"
+            or df_doc["status"] != "SIMULATED_UNREVIEWED"
+            or df_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or df_doc["reviewStatus"] != "UNREVIEWED"
+            or df_doc["physicalValidationPerformed"] is not False
+            or df_doc["fabricationRelease"] is not False
+            or df_doc["commercialDistributionInScope"] is not False
+            or df_doc["dynamicsAndFatigueDesignStatus"] != "TBD"
+            or not df_doc["summary"]["allModalEigenResidualsVerified"]
+            or not df_doc["summary"]["allModalMassSumsComplete"]
+            or not df_doc["summary"]["fourLevelUnbracedBaseWeldFails20YrFatigue"]
+            or not df_doc["summary"]["fourLevelBracedBaseWeldInfiniteLife"]
+            or not df_doc["summary"]["twoPawl15mmAnd19p7mmRemainElastic"]
+            or not df_doc["summary"]["jammed1Pawl15mmYieldsPlastically"]):
+        raise RuntimeError("AN-MPG-011A modal/P-Delta, structural fatigue, or elastoplastic impact invariants failed")
+    ET.fromstring(df_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

@@ -1,0 +1,456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-dynamics-fatigue-result.schema.json",
+  "title": "OCE-MPG-01 2D Modal/P-Delta Dynamics, AISC 360 App. 3 Fatigue & Elastoplastic Impact Result (AN-MPG-011A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_dynamics_fatigue / oce mpg-dynamics-fatigue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "dynamicsAndFatigueDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "diningScenarioInputSha256",
+    "towerScenarioInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "modalAndPDeltaDynamics",
+    "structuralFatigueAisc360",
+    "elastoplasticDropLatchImpact",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-dynamics-fatigue-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-011A" },
+    "analysisType": { "const": "MPG_MODAL_PDELTA_STRUCTURAL_FATIGUE_AND_ELASTOPLASTIC_IMPACT_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "dynamicsAndFatigueDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "diningScenarioInputSha256": { "$ref": "#/$defs/sha256" },
+    "towerScenarioInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allModalEigenResidualsVerified",
+        "allModalMassSumsComplete",
+        "twoLevelBracedFrequencyGainRatio",
+        "fourLevelBracedFrequencyGainRatio",
+        "twoLevelBracedNear60HzHpuResonance",
+        "fourLevelBracedSeparatedFromHpuMotors",
+        "unbraced4LOnAsce7SpectralPlateau",
+        "twoLevelBracedBucklingFactorGain",
+        "fourLevelBracedBucklingFactorGain",
+        "fourLevelUnbracedBaseWeldFails20YrFatigue",
+        "fourLevelBracedBaseWeldInfiniteLife",
+        "headerBoltsPretensionedCatDInfiniteLife",
+        "sheavePinGoodmanFactorOfSafety",
+        "zeroDampElastic15mmParityErrorPct",
+        "twoPawl15mmAnd19p7mmRemainElastic",
+        "jammed1Pawl15mmYieldsPlastically",
+        "severe50mm1PawlPlasticSet_mm"
+      ],
+      "properties": {
+        "allModalEigenResidualsVerified": { "type": "boolean" },
+        "allModalMassSumsComplete": { "type": "boolean" },
+        "twoLevelBracedFrequencyGainRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelBracedFrequencyGainRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "twoLevelBracedNear60HzHpuResonance": { "type": "boolean" },
+        "fourLevelBracedSeparatedFromHpuMotors": { "type": "boolean" },
+        "unbraced4LOnAsce7SpectralPlateau": { "type": "boolean" },
+        "twoLevelBracedBucklingFactorGain": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelBracedBucklingFactorGain": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelUnbracedBaseWeldFails20YrFatigue": { "type": "boolean" },
+        "fourLevelBracedBaseWeldInfiniteLife": { "type": "boolean" },
+        "headerBoltsPretensionedCatDInfiniteLife": { "type": "boolean" },
+        "sheavePinGoodmanFactorOfSafety": { "type": "number", "exclusiveMinimum": 0 },
+        "zeroDampElastic15mmParityErrorPct": { "type": "number", "minimum": 0 },
+        "twoPawl15mmAnd19p7mmRemainElastic": { "type": "boolean" },
+        "jammed1Pawl15mmYieldsPlastically": { "type": "boolean" },
+        "severe50mm1PawlPlasticSet_mm": { "type": "number", "minimum": 0 }
+      }
+    },
+    "modalAndPDeltaDynamics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spectrumBasis", "portalCases"],
+      "properties": {
+        "spectrumBasis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sds_g",
+            "sd1_g",
+            "t0_s",
+            "ts_s",
+            "staticRigidScreen_g",
+            "responseModificationR_ordinary",
+            "hpu50Hz4PoleForcing_Hz",
+            "hpu60Hz4PoleForcing_Hz",
+            "resonanceExclusionBand_pct"
+          ],
+          "properties": {
+            "sds_g": { "type": "number", "exclusiveMinimum": 0 },
+            "sd1_g": { "type": "number", "exclusiveMinimum": 0 },
+            "t0_s": { "type": "number", "exclusiveMinimum": 0 },
+            "ts_s": { "type": "number", "exclusiveMinimum": 0 },
+            "staticRigidScreen_g": { "type": "number", "exclusiveMinimum": 0 },
+            "responseModificationR_ordinary": { "type": "number", "minimum": 1.0 },
+            "hpu50Hz4PoleForcing_Hz": { "type": "number", "exclusiveMinimum": 0 },
+            "hpu60Hz4PoleForcing_Hz": { "type": "number", "exclusiveMinimum": 0 },
+            "resonanceExclusionBand_pct": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "portalCases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "twoLevelUnbracedSway",
+            "twoLevelBraced",
+            "fourLevelTowerUnbracedSway",
+            "fourLevelTowerBraced"
+          ],
+          "properties": {
+            "twoLevelUnbracedSway": { "$ref": "#/$defs/modalPortalCase" },
+            "twoLevelBraced": { "$ref": "#/$defs/modalPortalCase" },
+            "fourLevelTowerUnbracedSway": { "$ref": "#/$defs/modalPortalCase" },
+            "fourLevelTowerBraced": { "$ref": "#/$defs/modalPortalCase" }
+          }
+        }
+      }
+    },
+    "structuralFatigueAisc360": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designBasis",
+        "aiscSteelDetails",
+        "sheavePinGoodmanScreen",
+        "shuttleTrackTwoBlockMiner"
+      ],
+      "properties": {
+        "designBasis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "designHorizon_yr",
+            "cyclesPerDayPerBay",
+            "bayDesignCycles20Yr",
+            "sharedThreeBayDesignCycles20Yr",
+            "shuttleEmergencyStopCycles20Yr",
+            "standardReference"
+          ],
+          "properties": {
+            "designHorizon_yr": { "type": "integer", "minimum": 1 },
+            "cyclesPerDayPerBay": { "type": "integer", "minimum": 1 },
+            "bayDesignCycles20Yr": { "type": "integer", "minimum": 1 },
+            "sharedThreeBayDesignCycles20Yr": { "type": "integer", "minimum": 1 },
+            "shuttleEmergencyStopCycles20Yr": { "type": "integer", "minimum": 1 },
+            "standardReference": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        },
+        "aiscSteelDetails": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": { "$ref": "#/$defs/aiscFatigueDetail" }
+        },
+        "sheavePinGoodmanScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pinSpec",
+            "pinDiameter_mm",
+            "tensileYield_MPa",
+            "ultimateStrength_MPa",
+            "correctedEnduranceLimitSe_MPa",
+            "cyclicAppliedLoad_kN",
+            "alternatingBendingStress_MPa",
+            "meanBendingStress_MPa",
+            "modifiedGoodmanFactorOfSafety",
+            "passesInfiniteLifeGoodmanScreen"
+          ],
+          "properties": {
+            "pinSpec": { "$ref": "#/$defs/nonEmptyString" },
+            "pinDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "tensileYield_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "ultimateStrength_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "correctedEnduranceLimitSe_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "cyclicAppliedLoad_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "alternatingBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "meanBendingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "modifiedGoodmanFactorOfSafety": { "type": "number", "exclusiveMinimum": 0 },
+            "passesInfiniteLifeGoodmanScreen": { "type": "boolean" }
+          }
+        },
+        "shuttleTrackTwoBlockMiner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detailId",
+            "aiscCategory",
+            "caftlThreshold_MPa",
+            "normalBlockCycles",
+            "normalBlockStressRange_MPa",
+            "normalBlockDamage",
+            "emergencyStopBlockCycles",
+            "emergencyStopStressRange_MPa",
+            "emergencyStopBlockDamage",
+            "totalPalmgrenMinerDamage",
+            "passes20YrMinerScreen"
+          ],
+          "properties": {
+            "detailId": { "$ref": "#/$defs/nonEmptyString" },
+            "aiscCategory": { "enum": ["C", "D", "E", "E_PRIME"] },
+            "caftlThreshold_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "normalBlockCycles": { "type": "integer", "minimum": 1 },
+            "normalBlockStressRange_MPa": { "type": "number", "minimum": 0 },
+            "normalBlockDamage": { "type": "number", "minimum": 0 },
+            "emergencyStopBlockCycles": { "type": "integer", "minimum": 1 },
+            "emergencyStopStressRange_MPa": { "type": "number", "minimum": 0 },
+            "emergencyStopBlockDamage": { "type": "number", "minimum": 0 },
+            "totalPalmgrenMinerDamage": { "type": "number", "minimum": 0 },
+            "passes20YrMinerScreen": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "elastoplasticDropLatchImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelBasis", "cases"],
+      "properties": {
+        "modelBasis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "supportedMass_kg",
+            "eccentricFactor",
+            "stopElasticStiffness_N_m",
+            "postYieldHardeningRatio",
+            "viscousDampingRatioZeta",
+            "pawlSection_mm",
+            "pawlCantileverLeverArm_mm",
+            "pawlPlasticBendingCapacityPerPawl_kN",
+            "pivotPinDiameter_mm",
+            "clevisBoreDiameter_mm",
+            "clevisTwinEarLength_mm",
+            "integrationTimestep_us",
+            "zeroDampElastic15mmSimulated_kN",
+            "anMpg001aClosedForm15mm_kN",
+            "zeroDampParityError_pct"
+          ],
+          "properties": {
+            "supportedMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "eccentricFactor": { "type": "number", "minimum": 1.0 },
+            "stopElasticStiffness_N_m": { "type": "number", "exclusiveMinimum": 0 },
+            "postYieldHardeningRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "viscousDampingRatioZeta": { "type": "number", "minimum": 0 },
+            "pawlSection_mm": { "$ref": "#/$defs/nonEmptyString" },
+            "pawlCantileverLeverArm_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "pawlPlasticBendingCapacityPerPawl_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "pivotPinDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "clevisBoreDiameter_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "clevisTwinEarLength_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "integrationTimestep_us": { "type": "number", "exclusiveMinimum": 0 },
+            "zeroDampElastic15mmSimulated_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "anMpg001aClosedForm15mm_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "zeroDampParityError_pct": { "type": "number", "minimum": 0 }
+          }
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/elastoplasticImpactCase" }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "modalPortalCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "bracingMode",
+        "activeLateralMassDofs",
+        "totalLumpedSeismicMassPerPlane_kg",
+        "maxModalEigenResidual",
+        "totalModalEffectiveMassPct",
+        "mode1Frequency_Hz",
+        "mode1Period_s",
+        "mode1EffectiveMassPct",
+        "mode2Frequency_Hz",
+        "mode2Period_s",
+        "mode2EffectiveMassPct",
+        "asce7ElasticSaMode1_g",
+        "asce7ElasticBaseShearSrss_kN",
+        "asce7ReducedBaseShearR3_kN",
+        "elasticSaToStatic025gRatio",
+        "onAsce7SpectralPlateau",
+        "ratioTo50HzHpuMotor",
+        "ratioTo60HzHpuMotor",
+        "within20PctOf50HzHpuMotor",
+        "within20PctOf60HzHpuMotor",
+        "requiresHpuVibrationIsolators",
+        "firstOrderSeismicDrift_mm",
+        "secondOrderPDeltaDrift_mm",
+        "pDeltaDriftAmplification",
+        "elasticBucklingLoadFactorLambdaCr"
+      ],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/nonEmptyString" },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "bracingMode": { "enum": ["unbraced_sway", "diagonally_braced"] },
+        "activeLateralMassDofs": { "type": "integer", "minimum": 2 },
+        "totalLumpedSeismicMassPerPlane_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "maxModalEigenResidual": { "type": "number", "minimum": 0 },
+        "totalModalEffectiveMassPct": { "type": "number", "minimum": 99.0, "maximum": 101.0 },
+        "mode1Frequency_Hz": { "type": "number", "exclusiveMinimum": 0 },
+        "mode1Period_s": { "type": "number", "exclusiveMinimum": 0 },
+        "mode1EffectiveMassPct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100.0 },
+        "mode2Frequency_Hz": { "type": "number", "exclusiveMinimum": 0 },
+        "mode2Period_s": { "type": "number", "exclusiveMinimum": 0 },
+        "mode2EffectiveMassPct": { "type": "number", "minimum": 0, "maximum": 100.0 },
+        "asce7ElasticSaMode1_g": { "type": "number", "exclusiveMinimum": 0 },
+        "asce7ElasticBaseShearSrss_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "asce7ReducedBaseShearR3_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "elasticSaToStatic025gRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "onAsce7SpectralPlateau": { "type": "boolean" },
+        "ratioTo50HzHpuMotor": { "type": "number", "exclusiveMinimum": 0 },
+        "ratioTo60HzHpuMotor": { "type": "number", "exclusiveMinimum": 0 },
+        "within20PctOf50HzHpuMotor": { "type": "boolean" },
+        "within20PctOf60HzHpuMotor": { "type": "boolean" },
+        "requiresHpuVibrationIsolators": { "type": "boolean" },
+        "firstOrderSeismicDrift_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "secondOrderPDeltaDrift_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "pDeltaDriftAmplification": { "type": "number", "minimum": 1.0 },
+        "elasticBucklingLoadFactorLambdaCr": { "type": "number", "exclusiveMinimum": 1.0 }
+      }
+    },
+    "aiscFatigueDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detailId",
+        "label",
+        "aiscCategory",
+        "cfConstant",
+        "caftlThreshold_MPa",
+        "designCycles20Yr",
+        "stressRange_MPa",
+        "allowableStressRangeFsr_MPa",
+        "infiniteLife",
+        "calculatedLife_cycles",
+        "palmgrenMinerDamage20Yr",
+        "passes20YrFatigueScreen"
+      ],
+      "properties": {
+        "detailId": { "$ref": "#/$defs/nonEmptyString" },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "aiscCategory": { "enum": ["C", "D", "E", "E_PRIME"] },
+        "cfConstant": { "type": "number", "exclusiveMinimum": 0 },
+        "caftlThreshold_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "designCycles20Yr": { "type": "integer", "minimum": 1 },
+        "stressRange_MPa": { "type": "number", "minimum": 0 },
+        "allowableStressRangeFsr_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "infiniteLife": { "type": "boolean" },
+        "calculatedLife_cycles": { "type": ["number", "null"] },
+        "palmgrenMinerDamage20Yr": { "type": "number", "minimum": 0 },
+        "passes20YrFatigueScreen": { "type": "boolean" }
+      }
+    },
+    "elastoplasticImpactCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "activePawls",
+        "dropHeight_mm",
+        "impactVelocity_mps",
+        "peakTotalEccentricLoad_kN",
+        "peakPerPawlLoad_kN",
+        "columnShockDaf",
+        "peakDeflection_mm",
+        "permanentPlasticSet_mm",
+        "yieldedPlastically",
+        "peakDeceleration_g",
+        "reboundHeight_mm",
+        "hertzianPinContactPressure_MPa",
+        "mandatoryPostArrestNdtAndReplacement"
+      ],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/nonEmptyString" },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "activePawls": { "type": "integer", "minimum": 1 },
+        "dropHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "impactVelocity_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "peakTotalEccentricLoad_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "peakPerPawlLoad_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "columnShockDaf": { "type": "number", "minimum": 1.0 },
+        "peakDeflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "permanentPlasticSet_mm": { "type": "number", "minimum": 0 },
+        "yieldedPlastically": { "type": "boolean" },
+        "peakDeceleration_g": { "type": "number", "exclusiveMinimum": 0 },
+        "reboundHeight_mm": { "type": "number", "minimum": 0 },
+        "hertzianPinContactPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "mandatoryPostArrestNdtAndReplacement": { "const": true }
+      }
+    }
+  }
+}

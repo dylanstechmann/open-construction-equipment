@@ -265,6 +265,7 @@ class PackagingTests(unittest.TestCase):
                     ["mpg-lift-sync", "--json"],
                     ["mpg-foundation", "--json"],
                     ["mpg-erection-climate", "--json"],
+                    ["mpg-dynamics-fatigue", "--json"],
                     ["maintenance", "--platform", "mpg01", "--json"],
                 )
                 for args in wheel_commands:

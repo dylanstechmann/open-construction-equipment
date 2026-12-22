@@ -455,6 +455,42 @@ def _run_mpg_erection_climate_cli(
     return 0
 
 
+def _run_mpg_dynamics_fatigue_cli(
+    input_path: Path,
+    dining_scenario_path: Path,
+    tower_scenario_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_dynamics_fatigue import (
+        MPG_DYNAMICS_FATIGUE_DRAWING_FILE,
+        export_mpg_dynamics_fatigue,
+        mpg_dynamics_fatigue_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_sim import load_mpg_sim_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    dining_model = load_mpg_sim_input(dining_scenario_path)
+    tower_model = load_mpg_sim_input(tower_scenario_path)
+    res, _, _ = export_mpg_dynamics_fatigue(mech_model, dining_model, tower_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_dynamics_fatigue_result_json(res))
+    else:
+        sm = res["summary"]
+        pc = res["modalAndPDeltaDynamics"]["portalCases"]
+        print(
+            f"AN-MPG-011A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['dynamicsAndFatigueDesignStatus']}) "
+            f"f1(2L={pc['twoLevelBraced']['mode1Frequency_Hz']:.2f} Hz, 4L={pc['fourLevelTowerBraced']['mode1Frequency_Hz']:.2f} Hz) "
+            f"lamGain(2L={sm['twoLevelBracedBucklingFactorGain']:.1f}x, 4L={sm['fourLevelBracedBucklingFactorGain']:.1f}x) "
+            f"pinGoodmanSF={sm['sheavePinGoodmanFactorOfSafety']:.2f} "
+            f"1pawl50mmSet={sm['severe50mm1PawlPlasticSet_mm']:.2f} mm"
+        )
+        print(f"Artifacts: result.json, {MPG_DYNAMICS_FATIGUE_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001, DI-MPG-HYD-002, and LC-MPG-001..008 remain TBD; no structural/seismic release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1431,6 +1467,35 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-10-erection-tolerance-climate-and-service-props.svg (default: builds/analysis/mpg-erection-climate)",
     )
     mpg_erection_climate.add_argument("--json", action="store_true", help="emit complete AN-MPG-010A result JSON to stdout")
+    mpg_dynamics_fatigue = subcommands.add_parser(
+        "mpg-dynamics-fatigue",
+        help="run deterministic OCE-MPG-01 2D modal/P-Delta dynamics, AISC 360 App. 3 structural fatigue & elastoplastic LC-MPG-007 impact screen (AN-MPG-011A)",
+    )
+    mpg_dynamics_fatigue.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_dynamics_fatigue.add_argument(
+        "--dining-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-dining-rush.json",
+        help="strict SI synthetic 2L x 3B puzzle scenario JSON (for live AN-MPG-006A frame coupling)",
+    )
+    mpg_dynamics_fatigue.add_argument(
+        "--tower-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-tower-4l2b.json",
+        help="strict SI synthetic 4L x 2B puzzle scenario JSON (for live AN-MPG-006A frame coupling)",
+    )
+    mpg_dynamics_fatigue.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-dynamics-fatigue",
+        help="output directory for result.json and DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg (default: builds/analysis/mpg-dynamics-fatigue)",
+    )
+    mpg_dynamics_fatigue.add_argument("--json", action="store_true", help="emit complete AN-MPG-011A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2979,6 +3044,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "mpg-erection-climate":
             return _run_mpg_erection_climate_cli(
                 args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-dynamics-fatigue":
+            return _run_mpg_dynamics_fatigue_cli(
+                args.input,
+                args.dining_scenario,
+                args.tower_scenario,
                 args.output_dir,
                 args.json,
             )

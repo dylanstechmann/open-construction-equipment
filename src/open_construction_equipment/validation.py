@@ -23,7 +23,7 @@ from .acms_hardware import (
     calculate_acms_hardware_analysis,
     load_acms_hardware_input,
 )
-from .acms_io import resolve_confined_file
+from .acms_io import confined_file_cache, resolve_confined_file
 from .acms_v2_compiler import compile_all_acms_v2_variants
 from .acms_v2_dynamics import run_acms_v2_dynamics_suite
 from .acms_v2_physics import (
@@ -218,6 +218,12 @@ from .mpg_erection_climate import (
     calculate_mpg_erection_climate,
     mpg_erection_climate_result_json,
     render_mpg_erection_climate_drawing,
+)
+from .mpg_dynamics_fatigue import (
+    MPG_DYNAMICS_FATIGUE_DRAWING_FILE,
+    calculate_mpg_dynamics_fatigue,
+    mpg_dynamics_fatigue_result_json,
+    render_mpg_dynamics_fatigue_drawing,
 )
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
@@ -936,6 +942,7 @@ def _validate_new_schema_envelopes(
         ("mpg-safety-case-result.schema.json", "mpg-safety-case"),
         ("mpg-foundation-result.schema.json", "mpg-foundation"),
         ("mpg-erection-climate-result.schema.json", "mpg-erection-climate"),
+        ("mpg-dynamics-fatigue-result.schema.json", "mpg-dynamics-fatigue"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1047,6 +1054,7 @@ def _validate_new_schema_envelopes(
         "mpg-safety-case-result.schema.json",
         "mpg-foundation-result.schema.json",
         "mpg-erection-climate-result.schema.json",
+        "mpg-dynamics-fatigue-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1059,6 +1067,7 @@ def _validate_new_schema_envelopes(
         ("mpg-safety-case-result.schema.json", outputs.get("mpg-safety-case"), "mpg-safety-case-result"),
         ("mpg-foundation-result.schema.json", outputs.get("mpg-foundation"), "mpg-foundation-result"),
         ("mpg-erection-climate-result.schema.json", outputs.get("mpg-erection-climate"), "mpg-erection-climate-result"),
+        ("mpg-dynamics-fatigue-result.schema.json", outputs.get("mpg-dynamics-fatigue"), "mpg-dynamics-fatigue-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -1640,6 +1649,11 @@ def _validate_tracked_openscad(root: Path) -> None:
 
 
 def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
+    with confined_file_cache():
+        return _validate_repository_impl(root)
+
+
+def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     explicit_root = root is not None
     root = Path(root) if explicit_root else default_data_root()
     full_repository = explicit_root or is_source_repository(root)
@@ -2872,6 +2886,76 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_erection_climate_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 erection tolerance, climate & service props (AN-MPG-010A): {exc}")
+    mpg_dynamics_fatigue_checked = 0
+    try:
+        df_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        df_dining_model = (
+            mpg_sim_runs["dining-rush"][0]
+            if "dining-rush" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_DINING_RUSH_REL)
+        )
+        df_tower_model = (
+            mpg_sim_runs["tower-4l2b"][0]
+            if "tower-4l2b" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_TOWER_4L2B_REL)
+        )
+        mpg_df_result = calculate_mpg_dynamics_fatigue(
+            df_mech_model,
+            df_dining_model,
+            df_tower_model,
+            mech_payload=mpg_mechanics_result,
+            lift_sync_res=mpg_lift_sync_result,
+            frame_res=mpg_frame_result,
+        )
+        df_text = mpg_dynamics_fatigue_result_json(mpg_df_result)
+        df_svg = render_mpg_dynamics_fatigue_drawing(mpg_df_result, standalone=True)
+        df_sum = mpg_df_result["summary"]
+        if (
+            mpg_df_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_df_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_df_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_df_result["physicalValidationPerformed"] is not False
+            or mpg_df_result["fabricationRelease"] is not False
+            or mpg_df_result["commercialDistributionInScope"] is not False
+            or mpg_df_result["dynamicsAndFatigueDesignStatus"] != "TBD"
+            or not df_sum["allModalEigenResidualsVerified"]
+            or not df_sum["allModalMassSumsComplete"]
+            or not df_sum["twoLevelBracedNear60HzHpuResonance"]
+            or not df_sum["unbraced4LOnAsce7SpectralPlateau"]
+            or not df_sum["fourLevelUnbracedBaseWeldFails20YrFatigue"]
+            or not df_sum["fourLevelBracedBaseWeldInfiniteLife"]
+            or not df_sum["headerBoltsPretensionedCatDInfiniteLife"]
+            or df_sum["zeroDampElastic15mmParityErrorPct"] >= 0.5
+            or not df_sum["twoPawl15mmAnd19p7mmRemainElastic"]
+            or not df_sum["jammed1Pawl15mmYieldsPlastically"]
+            or mpg_df_result["drawingFiles"] != [MPG_DYNAMICS_FATIGUE_DRAWING_FILE]
+            or not df_text.isascii()
+            or not df_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-011A epistemic, modal, P-Delta, fatigue, impact, drawing, or ASCII invariant failed")
+        ET.fromstring(df_svg)
+        if full_repository:
+            if df_text != mpg_dynamics_fatigue_result_json(
+                calculate_mpg_dynamics_fatigue(
+                    df_mech_model,
+                    df_dining_model,
+                    df_tower_model,
+                    mech_payload=mpg_mechanics_result,
+                    lift_sync_res=mpg_lift_sync_result,
+                    frame_res=mpg_frame_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-011A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_df = set(mpg_df_result["traceIds"]) - mpg01_register_ids
+                if missing_df:
+                    raise ConfigError(
+                        f"AN-MPG-011A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_df))}"
+                    )
+            v050_outputs["mpg-dynamics-fatigue"] = parse_json_text(df_text, "mpg-dynamics-fatigue-result")
+        mpg_dynamics_fatigue_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 modal/P-Delta dynamics, fatigue & elastoplastic impact (AN-MPG-011A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3282,6 +3366,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgSafetyCaseChecked": mpg_safety_case_checked,
         "mpgFoundationChecked": mpg_foundation_checked,
         "mpgErectionClimateChecked": mpg_erection_climate_checked,
+        "mpgDynamicsFatigueChecked": mpg_dynamics_fatigue_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

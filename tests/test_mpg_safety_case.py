@@ -162,6 +162,8 @@ class MpgSafetyCaseTests(unittest.TestCase):
         self.assertIn("AN-MPG-009A", by_hz["HZ-MPG-004"]["linkedAnalyses"])
         self.assertIn("AN-MPG-010A", by_hz["HZ-MPG-010"]["linkedAnalyses"])
         self.assertIn("AN-MPG-010A", by_hz["HZ-MPG-006"]["linkedAnalyses"])
+        self.assertIn("AN-MPG-011A", by_hz["HZ-MPG-004"]["linkedAnalyses"])
+        self.assertIn("AN-MPG-011A", by_hz["HZ-MPG-001"]["linkedAnalyses"])
 
         # Fail closed when source registers are absent (simulating wheel environment)
         with tempfile.TemporaryDirectory() as empty_dir:
