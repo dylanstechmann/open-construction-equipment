@@ -1489,20 +1489,25 @@
       "mesh_verified": false,
       "notes": "OpenSCAD concept garage envelope only (external OpenSCAD binary not invoked); full-scale 8930x5500x4400 mm 2-level x 3-bay outer envelope (including side HPU and anchor baseplates) exceeds 220x220x250 mm desktop bed and is non-printable.",
       "parameters_mm": {
+        "anchor_embedment_mm": 150.0,
         "bay_count": 3.0,
         "bay_pitch": 2600.0,
+        "brace_tube_size": 75.0,
         "chain_housing_height": 55.0,
+        "chock_height_mm": 90.0,
         "column_size": 180.0,
         "cylinder_barrel_h": 1325.0,
         "cylinder_outer_d": 140.0,
         "cylinder_rod_d": 55.0,
         "frame_depth": 5500.0,
         "guide_rail_height": 60.0,
+        "guide_shoe_h": 900.0,
         "level_count": 2.0,
         "overhead_beam_height": 220.0,
         "pallet_length": 4900.0,
         "pallet_thick": 120.0,
         "pallet_width": 2200.0,
+        "slab_thickness_mm": 200.0,
         "tier_height": 2110.0,
         "total_height": 4400.0,
         "visual_detail": 24.0
@@ -1516,9 +1521,9 @@
         "hardware/mpg01/cad/subassemblies.scad"
       ],
       "source_sha256": {
-        "hardware/mpg01/cad/mpg01_concept.scad": "821be7cdbc07e2614cdf9a69ab20641f7cc7476a28f0aeaf2b4be688a54d2c9c",
-        "hardware/mpg01/cad/parameters.scad": "8a2dc8124cc4ac747cacfde34f27df32ae70f4d53897556b10543d22190abd8d",
-        "hardware/mpg01/cad/subassemblies.scad": "c7b4ccf1f519dca3f09e82e26fc81a394a6fcd2e53722610a45179f7d4dd336e"
+        "hardware/mpg01/cad/mpg01_concept.scad": "c5507211aa44b51142f4f7de2e26a9905843047eb526279ec72220fda9d34a7d",
+        "hardware/mpg01/cad/parameters.scad": "433cc3bcfdc02897552e5e8f9b4b05799bdc79fd69b158e206b0e54bb144fca3",
+        "hardware/mpg01/cad/subassemblies.scad": "7e9491272a2f3a2492ca591f15891d40ca8b020b2c436cfd366f98abf8784c4f"
       },
       "static_checks": {
         "concept_disclaimer_present": true,
@@ -2075,18 +2080,18 @@
     },
     "hardware/mpg01/cad/mpg01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "821be7cdbc07e2614cdf9a69ab20641f7cc7476a28f0aeaf2b4be688a54d2c9c",
-      "size_bytes": 9629
+      "sha256": "c5507211aa44b51142f4f7de2e26a9905843047eb526279ec72220fda9d34a7d",
+      "size_bytes": 10490
     },
     "hardware/mpg01/cad/parameters.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "8a2dc8124cc4ac747cacfde34f27df32ae70f4d53897556b10543d22190abd8d",
-      "size_bytes": 4731
+      "sha256": "433cc3bcfdc02897552e5e8f9b4b05799bdc79fd69b158e206b0e54bb144fca3",
+      "size_bytes": 5750
     },
     "hardware/mpg01/cad/subassemblies.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "c7b4ccf1f519dca3f09e82e26fc81a394a6fcd2e53722610a45179f7d4dd336e",
-      "size_bytes": 8732
+      "sha256": "7e9491272a2f3a2492ca591f15891d40ca8b020b2c436cfd366f98abf8784c4f",
+      "size_bytes": 14682
     },
     "projects/bunker01/cad/bunker01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

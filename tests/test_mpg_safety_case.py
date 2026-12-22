@@ -10,6 +10,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from open_construction_equipment.config import ConfigError
+from open_construction_equipment.explorer import _parse_mpg_svg_elements
 from open_construction_equipment.mpg_safety_case import (
     MPG_SAFETY_CASE_DRAWING_FILE,
     BasicEvent,
@@ -33,7 +34,7 @@ from open_construction_equipment.mpg_sim import (
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPLORER_SVG_WHITELIST = frozenset({
-    "svg", "g", "rect", "line", "polyline", "polygon", "circle", "text", "title", "defs", "style",
+    "svg", "rect", "line", "polyline", "polygon", "circle", "text",
 })
 
 
@@ -173,6 +174,8 @@ class MpgSafetyCaseTests(unittest.TestCase):
         root = ET.fromstring(svg_standalone)
         tags = {elem.tag.split("}", 1)[-1] for elem in root.iter()}
         self.assertTrue(tags.issubset(EXPLORER_SVG_WHITELIST), f"non-whitelisted SVG tags: {tags - EXPLORER_SVG_WHITELIST}")
+        parsed_elems = _parse_mpg_svg_elements(svg_inline)
+        self.assertGreater(len(parsed_elems), 40)
 
     def test_export_atomic_and_rejects_symlinks(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

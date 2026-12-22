@@ -164,6 +164,11 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertAlmostEqual(mpg01["envelope_mm"]["width_mm"], 5500.0, places=3)
         self.assertAlmostEqual(mpg01["envelope_mm"]["height_mm"], 4400.0, places=3)
         self.assertIs(mpg01["envelope_mm"]["exceeds_reference_bed_mm"], True)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["brace_tube_size"], 75.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["chock_height_mm"], 90.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["guide_shoe_h"], 900.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["slab_thickness_mm"], 200.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["anchor_embedment_mm"], 150.0, places=3)
 
         showroom = assets["showroom_obj"]
         self.assertEqual(showroom["readiness_level"], "R1")

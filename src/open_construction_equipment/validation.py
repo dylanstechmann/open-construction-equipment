@@ -868,9 +868,16 @@ def _validate_new_schema_envelopes(
         raise ConfigError(
             "explorer-bundle.schema.json 1.3.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, and mpg01_lifecycle_and_safety"
         )
-    if exp_doc.get("schema_version") == "1.4.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.4.0" and not (
+        exp_required
+        | {"acms01_summary", "mpg01_sim_and_detail", "mpg01_lifecycle_and_safety", "mpg01_frame_and_recovery"}
+    ).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.4.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, and mpg01_frame_and_recovery"
+            "explorer-bundle.schema.json 1.4.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, and mpg01_frame_and_recovery"
+        )
+    if exp_doc.get("schema_version") == "1.5.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.5.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, and mpg01_sync_safety_foundation"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
@@ -1273,17 +1280,20 @@ def _check_ground_rooted_bfs(
     roots = [idx for idx, box in enumerate(aabbs) if box[4] <= tol_m]
     if not roots:
         raise ConfigError(f"showroom geometry {label} has no grounded root primitive within {tol_m:.3f} m")
-    visited: set[int] = set(roots)
+    root_set = set(roots)
+    unvisited = [idx for idx in range(len(prims)) if idx not in root_set]
     queue: deque[int] = deque(roots)
-    while queue:
-        cur = queue.popleft()
-        cur_box = aabbs[cur]
-        for nxt in range(len(prims)):
-            if nxt not in visited and _aabb_gap_3d(cur_box, aabbs[nxt]) <= tol_m:
-                visited.add(nxt)
+    while queue and unvisited:
+        cur_box = aabbs[queue.popleft()]
+        still_unvisited: list[int] = []
+        for nxt in unvisited:
+            if _aabb_gap_3d(cur_box, aabbs[nxt]) <= tol_m:
                 queue.append(nxt)
-    if len(visited) != len(prims):
-        disconnected = sorted(prims[idx]["id"] for idx in range(len(prims)) if idx not in visited)
+            else:
+                still_unvisited.append(nxt)
+        unvisited = still_unvisited
+    if unvisited:
+        disconnected = sorted(prims[idx]["id"] for idx in unvisited)
         raise ConfigError(
             f"disconnected 3D subassembly in {label} (tol={tol_m:.3f} m): {', '.join(disconnected)}"
         )
@@ -1331,16 +1341,25 @@ def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> 
                         f"3D envelope mismatch on {eid}: 3D=({dx:.2f},{dy:.2f},{dz:.2f}) "
                         f"vs declared=({dims['length_m']:.2f},{dims['width_m']:.2f},{dims['height_m']:.2f})"
                     )
-            has_motion = any(pr["motion_role"] != "static" for pr in prims)
-            if has_motion:
+            moving_indices = [idx for idx, pr in enumerate(prims) if pr["motion_role"] != "static"]
+            if moving_indices:
+                moving_set = set(moving_indices)
                 for cyc in anim_samples:
-                    anim_aabbs = [_primitive_aabb(pr, cyc) for pr in prims]
-                    for idx in range(len(prims)):
-                        for jdx in range(idx + 1, len(prims)):
-                            if _aabb_overlap_3d(anim_aabbs[idx], anim_aabbs[jdx]):
+                    if cyc == 0.0:
+                        continue  # Identical to static cyc=0.0 check above (tol_m=0.003 <= 0.008)
+                    anim_aabbs = list(aabbs)
+                    for m_idx in moving_indices:
+                        anim_aabbs[m_idx] = _primitive_aabb(prims[m_idx], cyc)
+                    for m_idx in moving_indices:
+                        mb = anim_aabbs[m_idx]
+                        for other in range(len(prims)):
+                            if other == m_idx or (other in moving_set and other < m_idx):
+                                continue
+                            if _aabb_overlap_3d(mb, anim_aabbs[other]):
+                                a_idx, b_idx = (m_idx, other) if m_idx < other else (other, m_idx)
                                 raise ConfigError(
                                     f"animated 3D overlap in {eid}/{vname} at cyc={cyc:.3f}: "
-                                    f"{prims[idx]['id']} vs {prims[jdx]['id']}"
+                                    f"{prims[a_idx]['id']} vs {prims[b_idx]['id']}"
                                 )
                     _check_ground_rooted_bfs(
                         prims, anim_aabbs, tol_m=0.008, label=f"{eid}/{vname} (cyc={cyc:.3f})"
@@ -2653,6 +2672,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 portal frame & degraded recovery (AN-MPG-006A): {exc}")
     mpg_lift_sync_checked = 0
+    mpg_lift_sync_result: dict[str, Any] | None = None
     try:
         ls_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
         mpg_lift_sync_result = calculate_mpg_lift_sync(ls_mech_model)
@@ -2701,6 +2721,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 lift sync, guide binding & pallet grillage (AN-MPG-007A): {exc}")
     mpg_safety_case_checked = 0
+    mpg_sc_result: dict[str, Any] | None = None
     if full_repository:
         try:
             mpg_sc_result = calculate_mpg_safety_case(root)
@@ -2746,6 +2767,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, csv.Error) as exc:
             errors.append(f"MPG-01 formal FTA, interlock model check & safety case (AN-MPG-008A): {exc}")
     mpg_foundation_checked = 0
+    mpg_fnd_result: dict[str, Any] | None = None
     try:
         fnd_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
         fnd_dining_model = (
@@ -2996,6 +3018,22 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             fabrication_readiness_checked = 1
         except (ConfigError, OSError, ValueError, OverflowError) as exc:
             errors.append(f"fabrication readiness: {exc}")
+        shared_sup_bundle = None
+        try:
+            from .acms_supply_equipment import build_supply_equipment_bundle as _build_sup_bundle
+            shared_sup_bundle = _build_sup_bundle(
+                root,
+                equipment_database=equipment_catalog_db,
+                equipment_catalog_report=equipment_catalog_report,
+                bunker_fleet=bunker_registers.fleet if bunker_registers is not None else None,
+            )
+        except (ConfigError, OSError, ValueError, OverflowError):
+            shared_sup_bundle = None
+        ctl01_tbd_cached = {
+            case: extended_analysis_outputs[f"analysis-{case}"]
+            for case in ("brk001", "str001", "hyd002", "thm001")
+            if f"analysis-{case}" in extended_analysis_outputs
+        }
         try:
             precomputed_explorer = {
                 "analyses": {
@@ -3019,7 +3057,12 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_bench": mpg_bench_result,
                 "mpg_electrical": mpg_electrical_result,
                 "mpg_frame": mpg_frame_result,
+                "mpg_lift_sync": mpg_lift_sync_result,
+                "mpg_safety_case": mpg_sc_result,
+                "mpg_foundation": mpg_fnd_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
+                "acms_supply_bundle": shared_sup_bundle,
+                "ctl01_tbd_sizing": ctl01_tbd_cached if len(ctl01_tbd_cached) == 4 else None,
             }
             _, explorer_mismatches = check_committed_explorer_artifacts(root, precomputed=precomputed_explorer)
             explorer_only_mismatches = [
@@ -3065,11 +3108,15 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
                 except (ConfigError, OSError, ValueError) as exc:
                     errors.append(f"acms-01 studio (engineering): {exc}")
                 try:
-                    sup_bundle = build_supply_equipment_bundle(
-                        root,
-                        equipment_database=equipment_catalog_db,
-                        equipment_catalog_report=equipment_catalog_report,
-                        bunker_fleet=bunker_registers.fleet if bunker_registers is not None else None,
+                    sup_bundle = (
+                        shared_sup_bundle
+                        if shared_sup_bundle is not None
+                        else build_supply_equipment_bundle(
+                            root,
+                            equipment_database=equipment_catalog_db,
+                            equipment_catalog_report=equipment_catalog_report,
+                            bunker_fleet=bunker_registers.fleet if bunker_registers is not None else None,
+                        )
                     )
                     ok_s, _, msg_s = check_supply_equipment_studio(root, bundle=sup_bundle)
                     if ok_s:

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
 // OCE-MPG-01 PARAMETRIC CONCEPT SUB-ASSEMBLY VISUALIZATION LIBRARY ONLY.
 // NOT fabrication CAD, NOT structurally validated, NOT a lifting-device certification,
-// and NOT a construction drawing. Visualization envelope synced to AN-MPG-003A..005A only.
+// and NOT a construction drawing. Visualization envelope synced to AN-MPG-003A..009A only.
 
 // 1. Mechanical anti-drop latch pawl, clevis ears, 30 mm pivot pin, return spring,
 //    24 V DC bellcrank release solenoid, and positive-opening NC switch housing (AN-MPG-003A).
@@ -186,5 +186,125 @@ module shuttle_hard_stop_and_curtain_assembly(track_len = 7600, total_width_mm =
         color("Black")
             translate([px - sx * (curtain_post_size / 2 + 4) - 6, post_y - 16, 120])
                 cube([12, 32, curtain_post_h - 240]);
+    }
+}
+
+// 5. Rear-plane diagonal HSS X-bracing & corner gusset plates per bay
+//    (AN-MPG-006A 31x/63x drift reduction & AN-MPG-009A concrete anchor breakout control).
+module rear_diagonal_bracing_bay(x_left, x_right, y_plane, z_bot, z_top) {
+    dx = x_right - x_left;
+    dz = z_top - z_bot;
+    diag_len = sqrt(dx * dx + dz * dz);
+    ang_deg = atan2(dz, dx);
+    // Twin X-bracing HSS struts offset slightly along Y inside the column face thickness
+    color("SteelBlue") {
+        // Ascending diagonal (x_left, z_bot) -> (x_right, z_top)
+        translate([x_left, y_plane - brace_tube_size * 0.25, z_bot])
+            rotate([0, -ang_deg, 0])
+                translate([0, -brace_tube_size / 2, -brace_tube_size / 2])
+                    cube([diag_len, brace_tube_size, brace_tube_size]);
+        // Descending diagonal (x_left, z_top) -> (x_right, z_bot)
+        translate([x_left, y_plane + brace_tube_size * 0.25, z_top])
+            rotate([0, ang_deg, 0])
+                translate([0, -brace_tube_size / 2, -brace_tube_size / 2])
+                    cube([diag_len, brace_tube_size, brace_tube_size]);
+    }
+    // Four corner steel gusset plates tying diagonal braces into column/girder nodes
+    color("SlateGray") {
+        for (gx = [x_left, x_right - 140]) {
+            for (gz = [z_bot, z_top - 140]) {
+                translate([gx, y_plane - 8, gz])
+                    cube([140, 16, 140]);
+            }
+        }
+    }
+}
+
+// 6. Bolted 90 mm vehicle pallet tire chock stops (2x M12 Class 8.8 anchors per stop;
+//    AN-MPG-007A proves 50 mm fails SUV crash retention while 90 mm retains all tire classes).
+module wheel_chock_stop_assembly(cx = 0, z_deck = 0) {
+    z_top = z_deck + pallet_thick;
+    for (sx = [-1, 1]) {
+        tx = cx + sx * 760;
+        for (sy = [-1, 1]) {
+            ty = sy * 1850;
+            // Profiled 90 mm steel tire chock stop block
+            color("DarkOrange") {
+                translate([tx - chock_width_mm / 2, ty - chock_length_mm / 2, z_top])
+                    cube([chock_width_mm, chock_length_mm, chock_height_mm * 0.45]);
+                translate([tx - chock_width_mm / 2, ty - chock_length_mm * 0.30, z_top + chock_height_mm * 0.45])
+                    cube([chock_width_mm, chock_length_mm * 0.60, chock_height_mm * 0.55]);
+            }
+            // Twin M12 Class 8.8 hold-down bolt heads
+            color("RoyalBlue") {
+                for (bx = [-1, 1]) {
+                    translate([tx + bx * (chock_width_mm * 0.35), ty, z_top + chock_height_mm * 0.45])
+                        cylinder(d = 20, h = 10, $fn = 6);
+                }
+            }
+        }
+    }
+}
+
+// 7. 0.90 m vertical anti-jam guide-shoe carriage with upper/lower cam-roller blocks
+//    (AN-MPG-007A proves H_shoe = 0.90 m keeps drawer-jam index B = 0.807 < 1.0 even at mu = 0.30).
+module guide_shoe_carriage_assembly(x = 0, y = 0, z = 0, mirror_x = 1) {
+    translate([x, y, z])
+    scale([mirror_x, 1, 1]) {
+        // 900 mm vertical steel guide carriage spine
+        color("DarkSlateGray")
+            translate([-guide_shoe_w / 2, -guide_shoe_d / 2, -guide_shoe_h * 0.25])
+                cube([guide_shoe_w, guide_shoe_d, guide_shoe_h]);
+        // Upper and lower eccentric cam-roller / UHMWPE guide shoe blocks separated by guide_shoe_h
+        for (sz = [-guide_shoe_h * 0.25 + 60, guide_shoe_h * 0.75 - 60]) {
+            color("Goldenrod")
+                translate([guide_shoe_w / 2 - 12, -guide_shoe_d * 0.40, sz - 45])
+                    cube([36, guide_shoe_d * 0.80, 90]);
+            color("Silver")
+                translate([guide_shoe_w / 2 + 12, 0, sz])
+                    rotate([90, 0, 0])
+                        cylinder(d = 68, h = 52, center = true);
+        }
+        // 4 mm per-side nominal guide clearance visual band
+        color("Gold")
+            translate([guide_shoe_w / 2 + 24, -18, -guide_shoe_h * 0.25 + 120])
+                cube([guide_shoe_clearance_mm, 36, guide_shoe_h - 240]);
+    }
+}
+
+// 8. Isolated foundation cutaway: 25 mm baseplate + 4x M24 anchors embedded h_ef = 150 mm into a
+//    200 mm industrial concrete slab showing overlapping 1.5*h_ef (225 mm) ACI 318-19 breakout cones (AN-MPG-009A).
+module foundation_anchor_cone_assembly(x = 0, y = 0, has_cylinder_pedestal = false) {
+    half_anchor = anchor_spacing_mm / 2;
+    cone_r = 1.5 * anchor_embedment_mm;
+    translate([x, y, 0]) {
+        column_baseplate_anchor_assembly(0, 0, has_cylinder_pedestal);
+        // Stub HSS column foot for reference above baseplate
+        color("SlateGray")
+            translate([-column_size / 2, -column_size / 2, baseplate_thick])
+                cube([column_size, column_size, 360]);
+        // Embedded 4x M24 Class 8.8 anchor shanks inside slab (z = -anchor_embedment_mm..0)
+        color("RoyalBlue") {
+            for (sx = [-1, 1]) {
+                for (sy = [-1, 1]) {
+                    translate([sx * half_anchor, sy * half_anchor, -anchor_embedment_mm])
+                        cylinder(d = anchor_bolt_d, h = anchor_embedment_mm);
+                    // Anchor undercut / epoxy head disk at embedment base
+                    translate([sx * half_anchor, sy * half_anchor, -anchor_embedment_mm])
+                        cylinder(d = anchor_bolt_d * 2.1, h = 14);
+                }
+            }
+        }
+        // Translucent overlapping ACI 318-19 Ch. 17 1.5*h_ef breakout frustums on tension anchor pair
+        color([0.92, 0.45, 0.08, 0.32]) {
+            for (sx = [-1, 1]) {
+                translate([sx * half_anchor, -half_anchor, -anchor_embedment_mm])
+                    cylinder(r1 = anchor_bolt_d, r2 = cone_r, h = anchor_embedment_mm);
+            }
+        }
+        // Translucent 200 mm industrial concrete slab cutaway block (z = -slab_thickness_mm..0)
+        color([0.75, 0.78, 0.82, 0.35])
+            translate([-480, -480, -slab_thickness_mm])
+                cube([960, 960, slab_thickness_mm]);
     }
 }

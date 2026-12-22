@@ -589,6 +589,11 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "latch_block_w",
         "latch_block_d",
         "latch_block_h",
+        "brace_tube_size",
+        "chock_height_mm",
+        "guide_shoe_h",
+        "slab_thickness_mm",
+        "anchor_embedment_mm",
         "visual_detail",
     )
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
@@ -605,6 +610,9 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_subassembly_detail = params.get("show_subassembly_detail")
     if not isinstance(show_subassembly_detail, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_subassembly_detail must be an OpenSCAD boolean")
+    show_diagonal_bracing = params.get("show_diagonal_bracing")
+    if not isinstance(show_diagonal_bracing, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_diagonal_bracing must be an OpenSCAD boolean")
 
     from .acms_io import resolve_confined_file
 
@@ -681,6 +689,11 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
                 "cylinder_barrel_h",
                 "guide_rail_height",
                 "chain_housing_height",
+                "brace_tube_size",
+                "chock_height_mm",
+                "guide_shoe_h",
+                "slab_thickness_mm",
+                "anchor_embedment_mm",
                 "visual_detail",
             )
         },

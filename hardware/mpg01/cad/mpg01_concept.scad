@@ -7,7 +7,7 @@ include <parameters.scad>
 include <subassemblies.scad>
 
 // Inspection render mode override via OpenSCAD -D:
-//   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop"
+//   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop", "guide_shoe", "foundation"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -78,6 +78,14 @@ module gantry_frame() {
             x_left = -total_width / 2 + b * bay_pitch + column_size / 2;
             translate([x_left, column_y_half - 60, sway_z])
                 cube([bay_pitch - column_size, 120, 120]);
+        }
+    }
+    if (show_diagonal_bracing) {
+        sway_z = column_clear_height - 640;
+        for (b = [0 : bay_count - 1]) {
+            x_left = -total_width / 2 + b * bay_pitch + column_size / 2;
+            x_right = -total_width / 2 + (b + 1) * bay_pitch - column_size / 2;
+            rear_diagonal_bracing_bay(x_left, x_right, column_y_half, baseplate_thick + 80, sway_z);
         }
     }
 }
@@ -160,6 +168,14 @@ module vehicle_pallet(cx, z_level, show_car = true, elevated = false) {
             }
         }
     }
+    if (show_subassembly_detail) {
+        wheel_chock_stop_assembly(cx, z_level);
+        if (elevated) {
+            for (sx = [-1, 1]) {
+                guide_shoe_carriage_assembly(cx + sx * (pallet_width / 2 + 20), 0, z_level, sx);
+            }
+        }
+    }
     if (show_car && show_reference_vehicles) {
         // Simplified grounded 2-box passenger vehicle clearance envelope (visual reference only).
         color([0.22, 0.48, 0.72, 0.45]) {
@@ -210,6 +226,10 @@ if (render_mode == "drop_latch") {
     column_baseplate_anchor_assembly(0, 0, true);
 } else if (render_mode == "hard_stop") {
     floor_shuttle_tracks();
+} else if (render_mode == "guide_shoe") {
+    guide_shoe_carriage_assembly(0, 0, 0, 1);
+} else if (render_mode == "foundation") {
+    foundation_anchor_cone_assembly(0, 0, true);
 } else {
     mpg01_concept();
 }

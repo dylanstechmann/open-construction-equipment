@@ -45,9 +45,10 @@ shuttle_shift_frac = 0.0;      // Ground Bay 1 lateral shift into Bay 0 (0 = hom
 lift_elevation_frac = 0.0;     // Upper Bay 1 vertical descent preview (0 = raised, 1 = lowered into vacated Bay 1)
 show_reference_vehicles = true;
 show_subassembly_detail = true;
+show_diagonal_bracing = true;  // Rear-plane HSS diagonal X-bracing (AN-MPG-006A & AN-MPG-009A)
 visual_detail = 24;
 
-// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..005A).
+// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..009A).
 pawl_pin_d = 30;               // Drop-latch alloy pivot pin diameter (mm)
 pawl_body_w = 25;              // Drop-latch pawl arrest shear thickness (mm)
 pawl_body_h = 40;              // Drop-latch pawl vertical arrest depth (mm)
@@ -62,3 +63,13 @@ hard_stop_buffer_d = 140;      // Shuttle runaway hard-stop bracket depth (mm)
 hard_stop_buffer_h = 140;      // Shuttle runaway hard-stop bracket height (mm)
 curtain_post_size = 80;        // Front entry ISO 13855 light-curtain stanchion square width (mm)
 curtain_post_h = 1850;         // Front entry ISO 13855 light-curtain post height (mm)
+brace_tube_size = 75;          // Rear-plane diagonal X-bracing HSS tube width (mm; AN-MPG-006A)
+chock_height_mm = 90;          // Bolted tire wheel-chock height passing SUV crash & seismic screen (mm; AN-MPG-007A)
+chock_length_mm = 180;         // Bolted wheel-chock longitudinal footprint (mm)
+chock_width_mm = 260;          // Bolted wheel-chock tire-track width (mm)
+guide_shoe_h = 900;            // Vertical anti-jam guide-shoe carriage spacing (mm; B=0.807 < 1.0 at mu=0.30)
+guide_shoe_w = 110;            // Guide-shoe carriage C-channel width (mm)
+guide_shoe_d = 90;             // Guide-shoe carriage depth (mm)
+guide_shoe_clearance_mm = 4;   // Nominal per-side guide clearance (mm; AN-MPG-007A)
+slab_thickness_mm = 200;       // Concept industrial concrete slab cutaway thickness (mm; AN-MPG-009A)
+anchor_embedment_mm = 150;     // Post-installed M24 effective embedment depth h_ef (mm; 1.5*h_ef = 225 mm cone)

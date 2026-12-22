@@ -40,7 +40,8 @@
               "1.1.0",
               "1.2.0",
               "1.3.0",
-              "1.4.0"
+              "1.4.0",
+              "1.5.0"
             ]
           }
         }
@@ -58,7 +59,8 @@
             "enum": [
               "1.2.0",
               "1.3.0",
-              "1.4.0"
+              "1.4.0",
+              "1.5.0"
             ]
           }
         }
@@ -75,7 +77,8 @@
           "schema_version": {
             "enum": [
               "1.3.0",
-              "1.4.0"
+              "1.4.0",
+              "1.5.0"
             ]
           }
         }
@@ -90,13 +93,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.4.0"
+            "enum": [
+              "1.4.0",
+              "1.5.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_frame_and_recovery"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.5.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_sync_safety_foundation"
         ]
       }
     }
@@ -111,7 +131,8 @@
         "1.1.0",
         "1.2.0",
         "1.3.0",
-        "1.4.0"
+        "1.4.0",
+        "1.5.0"
       ]
     },
     "repository": {
@@ -3532,6 +3553,9 @@
     },
     "mpg01_frame_and_recovery": {
       "$ref": "#/$defs/mpg01FrameAndRecovery"
+    },
+    "mpg01_sync_safety_foundation": {
+      "$ref": "#/$defs/mpg01SyncSafetyFoundation"
     }
   },
   "$defs": {
@@ -4725,7 +4749,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -5183,6 +5207,431 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01SyncSafetyFoundation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "lift_sync_analysis_id",
+        "safety_case_analysis_id",
+        "foundation_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "safety_case_release_authorized",
+        "commercial_distribution_in_scope",
+        "hydraulic_sync_design_status",
+        "pallet_structural_status",
+        "foundation_design_status",
+        "functional_safety_certification_status",
+        "lift_sync_and_grillage",
+        "safety_case",
+        "foundation",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "lift_sync_analysis_id": { "const": "AN-MPG-007A" },
+        "safety_case_analysis_id": { "const": "AN-MPG-008A" },
+        "foundation_analysis_id": { "const": "AN-MPG-009A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "safety_case_release_authorized": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "hydraulic_sync_design_status": { "const": "TBD" },
+        "pallet_structural_status": { "const": "TBD" },
+        "foundation_design_status": { "const": "TBD" },
+        "functional_safety_certification_status": { "const": "NOT_CERTIFIED_PL_SIL_TBD" },
+        "lift_sync_and_grillage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "l_over_360_limit_mm",
+            "clear_guide_span_m",
+            "recommended_shoe_spacing_m",
+            "hardwired_skew_trip_mm",
+            "an_mpg_001a_moment_rel_error",
+            "an_mpg_001a_deflection_rel_error",
+            "governing_side_case",
+            "governing_side_factor",
+            "any_case_exceeds_scalar_115",
+            "governing_deflection_mm",
+            "recommended_shoe_seized_binding_index",
+            "recommended_shoe_non_locking_seized",
+            "short_300mm_seized_self_locks",
+            "hose_burst_worst_skew_mm",
+            "hose_burst_worst_tilt_deg",
+            "hose_burst_pawl_overlap_margin_mm",
+            "chock_50mm_fails_suv_crash",
+            "chock_90mm_retains_all_crash",
+            "chock_90mm_suv_crash_sf",
+            "chock_90mm_suv_seismic_sf",
+            "seismic_demand_g",
+            "runaway_crash_demand_g",
+            "grillage_cases",
+            "sync_scenarios"
+          ],
+          "properties": {
+            "l_over_360_limit_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "clear_guide_span_m": { "type": "number", "exclusiveMinimum": 0 },
+            "recommended_shoe_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+            "hardwired_skew_trip_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "an_mpg_001a_moment_rel_error": { "type": "number", "minimum": 0 },
+            "an_mpg_001a_deflection_rel_error": { "type": "number", "minimum": 0 },
+            "governing_side_case": { "$ref": "#/$defs/nonEmptyString" },
+            "governing_side_factor": { "type": "number", "exclusiveMinimum": 0 },
+            "any_case_exceeds_scalar_115": { "type": "boolean" },
+            "governing_deflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "recommended_shoe_seized_binding_index": { "type": "number", "exclusiveMinimum": 0 },
+            "recommended_shoe_non_locking_seized": { "type": "boolean" },
+            "short_300mm_seized_self_locks": { "type": "boolean" },
+            "hose_burst_worst_skew_mm": { "type": "number", "minimum": 0 },
+            "hose_burst_worst_tilt_deg": { "type": "number", "minimum": 0 },
+            "hose_burst_pawl_overlap_margin_mm": { "type": "number" },
+            "chock_50mm_fails_suv_crash": { "type": "boolean" },
+            "chock_90mm_retains_all_crash": { "type": "boolean" },
+            "chock_90mm_suv_crash_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "chock_90mm_suv_seismic_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "seismic_demand_g": { "type": "number", "exclusiveMinimum": 0 },
+            "runaway_crash_demand_g": { "type": "number", "exclusiveMinimum": 0 },
+            "grillage_cases": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "heavy_side",
+                  "heavy_side_share_pct",
+                  "side_eccentricity_factor",
+                  "exceeds_scalar_115",
+                  "max_stress_mpa",
+                  "yield_sf",
+                  "max_deflection_mm",
+                  "meets_l360"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "heavy_side": { "enum": ["left", "right", "symmetric"] },
+                  "heavy_side_share_pct": { "type": "number", "minimum": 50, "maximum": 100 },
+                  "side_eccentricity_factor": { "type": "number", "minimum": 1 },
+                  "exceeds_scalar_115": { "type": "boolean" },
+                  "max_stress_mpa": { "type": "number", "exclusiveMinimum": 0 },
+                  "yield_sf": { "type": "number", "exclusiveMinimum": 0 },
+                  "max_deflection_mm": { "type": "number", "exclusiveMinimum": 0 },
+                  "meets_l360": { "type": "boolean" }
+                }
+              }
+            },
+            "sync_scenarios": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario_id",
+                  "oil_temp_c",
+                  "viscosity_cst",
+                  "divider_error_pct",
+                  "unprotected_skew_mm",
+                  "skew_trip_time_s",
+                  "protected_skew_mm",
+                  "relief_activated_unprotected"
+                ],
+                "properties": {
+                  "scenario_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "oil_temp_c": { "type": "number" },
+                  "viscosity_cst": { "type": "number", "exclusiveMinimum": 0 },
+                  "divider_error_pct": { "type": "number", "minimum": 0 },
+                  "unprotected_skew_mm": { "type": "number", "minimum": 0 },
+                  "skew_trip_time_s": { "type": ["number", "null"] },
+                  "protected_skew_mm": { "type": "number", "minimum": 0 },
+                  "relief_activated_unprotected": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "safety_case": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top_events_evaluated",
+            "total_minimal_cut_sets",
+            "total_truth_table_rows",
+            "all_truth_tables_verified",
+            "interlocked_min_cut_order",
+            "structural_order1_single_points",
+            "model_check_transitions",
+            "model_check_fault_masks",
+            "model_check_invariants_passed",
+            "model_check_invariants_total",
+            "model_check_counterexamples",
+            "broken_cross_references",
+            "hazards_total",
+            "hazards_open",
+            "safety_requirements_total",
+            "safety_requirements_unverified",
+            "load_cases_total",
+            "load_cases_tbd",
+            "qc_gates_total",
+            "qc_gates_unreleased",
+            "physical_evidence_records",
+            "design_inputs_tbd_ids",
+            "top_events",
+            "invariants"
+          ],
+          "properties": {
+            "top_events_evaluated": { "type": "integer", "const": 4 },
+            "total_minimal_cut_sets": { "type": "integer", "minimum": 1 },
+            "total_truth_table_rows": { "type": "integer", "minimum": 1 },
+            "all_truth_tables_verified": { "type": "boolean" },
+            "interlocked_min_cut_order": { "type": "integer", "minimum": 1 },
+            "structural_order1_single_points": { "type": "integer", "minimum": 0 },
+            "model_check_transitions": { "type": "integer", "minimum": 1 },
+            "model_check_fault_masks": { "type": "integer", "const": 64 },
+            "model_check_invariants_passed": { "type": "integer", "minimum": 0 },
+            "model_check_invariants_total": { "type": "integer", "const": 7 },
+            "model_check_counterexamples": { "type": "integer", "minimum": 0 },
+            "broken_cross_references": { "type": "integer", "const": 0 },
+            "hazards_total": { "type": "integer", "minimum": 1 },
+            "hazards_open": { "type": "integer", "minimum": 1 },
+            "safety_requirements_total": { "type": "integer", "minimum": 1 },
+            "safety_requirements_unverified": { "type": "integer", "minimum": 1 },
+            "load_cases_total": { "type": "integer", "minimum": 1 },
+            "load_cases_tbd": { "type": "integer", "minimum": 1 },
+            "qc_gates_total": { "type": "integer", "minimum": 1 },
+            "qc_gates_unreleased": { "type": "integer", "minimum": 1 },
+            "physical_evidence_records": { "type": "integer", "const": 0 },
+            "design_inputs_tbd_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "top_events": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "top_event_id",
+                  "title",
+                  "basic_event_count",
+                  "minimal_cut_set_count",
+                  "minimum_cut_set_order",
+                  "order1_count",
+                  "order2_count",
+                  "order3_count",
+                  "truth_table_rows",
+                  "has_order1_single_point",
+                  "order1_events",
+                  "minimal_cut_sets"
+                ],
+                "properties": {
+                  "top_event_id": { "enum": ["TE-1", "TE-2", "TE-3", "TE-4"] },
+                  "title": { "$ref": "#/$defs/nonEmptyString" },
+                  "basic_event_count": { "type": "integer", "minimum": 1 },
+                  "minimal_cut_set_count": { "type": "integer", "minimum": 1 },
+                  "minimum_cut_set_order": { "type": "integer", "minimum": 1 },
+                  "order1_count": { "type": "integer", "minimum": 0 },
+                  "order2_count": { "type": "integer", "minimum": 0 },
+                  "order3_count": { "type": "integer", "minimum": 0 },
+                  "truth_table_rows": { "type": "integer", "minimum": 2 },
+                  "has_order1_single_point": { "type": "boolean" },
+                  "order1_events": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/nonEmptyString" }
+                  },
+                  "minimal_cut_sets": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": { "$ref": "#/$defs/nonEmptyString" }
+                    }
+                  }
+                }
+              }
+            },
+            "invariants": {
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "invariant_id",
+                  "title",
+                  "transitions_checked",
+                  "counterexamples_count",
+                  "passed"
+                ],
+                "properties": {
+                  "invariant_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "title": { "$ref": "#/$defs/nonEmptyString" },
+                  "transitions_checked": { "type": "integer", "minimum": 1 },
+                  "counterexamples_count": { "type": "integer", "minimum": 0 },
+                  "passed": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "foundation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "concrete_fc_mpa",
+            "baseplate_spec",
+            "anchor_pattern_spec",
+            "max_force_residual_n",
+            "max_moment_residual_nm",
+            "all_baseplate_residuals_verified",
+            "all_pass_25mm_plate",
+            "concrete_always_governs_over_steel",
+            "interior_200mm_cone_eff_2bolt",
+            "braced_2l_4l_pass_200mm_interior",
+            "unbraced_4l_fails_200_250_breakout",
+            "braced_4l_200mm_punching_dcr",
+            "braced_4l_200mm_uplift_ir",
+            "unbraced_4l_200mm_anchor_ir",
+            "load_cases"
+          ],
+          "properties": {
+            "concrete_fc_mpa": { "type": "number", "exclusiveMinimum": 0 },
+            "baseplate_spec": { "$ref": "#/$defs/nonEmptyString" },
+            "anchor_pattern_spec": { "$ref": "#/$defs/nonEmptyString" },
+            "max_force_residual_n": { "type": "number", "minimum": 0 },
+            "max_moment_residual_nm": { "type": "number", "minimum": 0 },
+            "all_baseplate_residuals_verified": { "type": "boolean" },
+            "all_pass_25mm_plate": { "type": "boolean" },
+            "concrete_always_governs_over_steel": { "type": "boolean" },
+            "interior_200mm_cone_eff_2bolt": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "braced_2l_4l_pass_200mm_interior": { "type": "boolean" },
+            "unbraced_4l_fails_200_250_breakout": { "type": "boolean" },
+            "braced_4l_200mm_punching_dcr": { "type": "number", "minimum": 0 },
+            "braced_4l_200mm_uplift_ir": { "type": "number", "minimum": 0 },
+            "unbraced_4l_200mm_anchor_ir": { "type": "number", "minimum": 0 },
+            "load_cases": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "case_id",
+                  "label",
+                  "regime",
+                  "applied_compression_kn",
+                  "applied_shear_kn",
+                  "applied_moment_knm",
+                  "tension_pair_kn",
+                  "bearing_y_mm",
+                  "required_plate_mm",
+                  "meets_25mm_plate",
+                  "punching_matrix",
+                  "anchor_matrix"
+                ],
+                "properties": {
+                  "key": { "$ref": "#/$defs/nonEmptyString" },
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "regime": { "$ref": "#/$defs/nonEmptyString" },
+                  "applied_compression_kn": { "type": "number" },
+                  "applied_shear_kn": { "type": "number", "minimum": 0 },
+                  "applied_moment_knm": { "type": "number", "minimum": 0 },
+                  "tension_pair_kn": { "type": "number", "minimum": 0 },
+                  "bearing_y_mm": { "type": "number", "minimum": 0 },
+                  "required_plate_mm": { "type": "number", "minimum": 0 },
+                  "meets_25mm_plate": { "type": "boolean" },
+                  "punching_matrix": {
+                    "type": "array",
+                    "minItems": 8,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "slab_mm",
+                        "location",
+                        "effective_d_mm",
+                        "axial_cap_kn",
+                        "punching_dcr",
+                        "passes"
+                      ],
+                      "properties": {
+                        "slab_mm": { "type": "integer", "enum": [100, 150, 200, 250] },
+                        "location": { "enum": ["interior", "edge"] },
+                        "effective_d_mm": { "type": "number", "exclusiveMinimum": 0 },
+                        "axial_cap_kn": { "type": "number", "exclusiveMinimum": 0 },
+                        "punching_dcr": { "type": "number", "minimum": 0 },
+                        "passes": { "type": "boolean" }
+                      }
+                    }
+                  },
+                  "anchor_matrix": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "slab_mm",
+                        "location",
+                        "hef_mm",
+                        "cone_eff",
+                        "concrete_cap_kn",
+                        "steel_cap_kn",
+                        "governing_shear_mode",
+                        "aci_ir",
+                        "passes"
+                      ],
+                      "properties": {
+                        "slab_mm": { "type": "integer", "enum": [150, 200, 250] },
+                        "location": { "enum": ["interior", "edge"] },
+                        "hef_mm": { "type": "number", "exclusiveMinimum": 0 },
+                        "cone_eff": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                        "concrete_cap_kn": { "type": "number", "exclusiveMinimum": 0 },
+                        "steel_cap_kn": { "type": "number", "exclusiveMinimum": 0 },
+                        "governing_shear_mode": { "$ref": "#/$defs/nonEmptyString" },
+                        "aci_ir": { "type": "number", "minimum": 0 },
+                        "passes": { "type": "boolean" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
           "items": {
             "$ref": "#/$defs/mpgDrawingItem"
           }

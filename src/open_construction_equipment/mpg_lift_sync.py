@@ -1025,44 +1025,31 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     wc = result["wheelChockRetentionScreen"]
 
     w_svg, h_svg = 1260, 560
+    ns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
     parts: list[str] = []
     if standalone:
         parts.append(_SVG_HEADER)
     parts.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w_svg} {h_svg}" '
-        f'width="{w_svg}" height="{h_svg}" role="img" '
+        f'<svg{ns} viewBox="0 0 {w_svg} {h_svg}" width="{w_svg}" height="{h_svg}" '
+        f'role="img" font-family="monospace" '
         f'aria-label="DWG-MPG-07 OCE-MPG-01 Pallet Grillage, Dual-Cylinder Lift Sync and Wheel-Chock Screen">'
-    )
-    parts.append("<title>DWG-MPG-07: OCE-MPG-01 Eccentric Pallet Grillage, Lift Sync ODE &amp; Wheel-Chock Retention</title>")
-    parts.append(
-        "<style>"
-        "text{font-family:monospace;fill:#0f172a}"
-        ".hdr{font-size:13px;font-weight:bold;fill:#ffffff}"
-        ".sub{font-size:10px;fill:#cbd5e1}"
-        ".pt{font-size:11px;font-weight:bold;fill:#0f172a}"
-        ".sm{font-size:9.5px;fill:#334155}"
-        ".xs{font-size:8.5px;fill:#475569}"
-        ".ok{fill:#15803d;font-weight:bold}"
-        ".warn{fill:#b45309;font-weight:bold}"
-        ".bad{fill:#b91c1c;font-weight:bold}"
-        "</style>"
     )
 
     # Background + Header Banner
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="{h_svg}" fill="#f8fafc"/>')
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="46" fill="#0f172a"/>')
     parts.append(
-        '<text x="16" y="19" class="hdr">'
+        '<text x="16" y="19" font-size="13" font-weight="bold" fill="#ffffff">'
         'DWG-MPG-07 | OCE-MPG-01 PALLET GRILLAGE, DUAL-CYLINDER LIFT SYNC &amp; WHEEL-CHOCK SCREEN (AN-MPG-007A)'
         "</text>"
     )
-    parts.append(f'<text x="16" y="36" class="sub">{xml_escape(_BANNER)}</text>')
+    parts.append(f'<text x="16" y="36" font-size="10" fill="#cbd5e1">{xml_escape(_BANNER)}</text>')
 
     # ---------------- PANEL A: 4-Wheel Eccentric Pallet Grillage & L/360 Deflection ----------------
     ax, ay, aw, ah = 14, 58, 404, 486
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" class="hdr" style="font-size:10.5px">PANEL A: 4-WHEEL ECCENTRIC PALLET GRILLAGE (DI-MPG-PAY-001)</text>')
+    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL A: 4-WHEEL ECCENTRIC PALLET GRILLAGE (DI-MPG-PAY-001)</text>')
 
     # Top half of Panel A: Plan schematic of 4.90 x 2.20 m pallet showing Extreme Curb-Hug Mispark
     ext = pg["cases"]["EXTREME_CURB_HUG_MISPARK"]
@@ -1088,21 +1075,21 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
         sx = px0 + (wy_m / span_m) * pw_px
         sy = cy_mid + (wx_m / PALLET_WIDTH_M) * ph_px
         parts.append(f'<rect x="{sx - 13:.1f}" y="{sy - 6:.1f}" width="26" height="12" rx="2" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>')
-        parts.append(f'<text x="{sx:.1f}" y="{sy + 3:.1f}" text-anchor="middle" style="font-size:7.5px;fill:#ffffff;font-weight:bold">{wlbl}</text>')
+        parts.append(f'<text x="{sx:.1f}" y="{sy + 3:.1f}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#ffffff">{wlbl}</text>')
     # Lift support attachment triangles at corners
     for cx_pt in (px0 + 4, px0 + pw_px - 4):
         for cy_pt in (py0 + 5, py0 + ph_px - 5):
             parts.append(f'<circle cx="{cx_pt}" cy="{cy_pt}" r="3.5" fill="#1d4ed8"/>')
 
-    parts.append(f'<text x="{px0}" y="{py0 - 6}" class="xs">EXTREME CURB-HUG (62/38, dx=+220 mm, dy=+300 mm) | Span {span_m:.2f} m x {PALLET_WIDTH_M:.2f} m</text>')
+    parts.append(f'<text x="{px0}" y="{py0 - 6}" font-size="8.5" fill="#475569">EXTREME CURB-HUG (62/38, dx=+220 mm, dy=+300 mm) | Span {span_m:.2f} m x {PALLET_WIDTH_M:.2f} m</text>')
     parts.append(
-        f'<text x="{px0}" y="{py0 + ph_px + 14}" class="sm">'
+        f'<text x="{px0}" y="{py0 + ph_px + 14}" font-size="9.5" fill="#334155">'
         f'Heavy Side ({ext["heavySide"].upper()}): {ext["heavySideLoadShare_pct"]:.2f}% '
         f'({ext["effectiveSideEccentricityFactor"]:.3f}x vs 1.15x scalar)'
         "</text>"
     )
     parts.append(
-        f'<text x="{px0}" y="{py0 + ph_px + 28}" class="xs">'
+        f'<text x="{px0}" y="{py0 + ph_px + 28}" font-size="8.5" fill="#475569">'
         f'AN-MPG-001A exact cross-check err: M={pg["anMpg001aSymmetricCrossCheck"]["momentRelativeError"]:.1e}, '
         f'd={pg["anMpg001aSymmetricCrossCheck"]["deflectionRelativeError"]:.1e}'
         "</text>"
@@ -1110,13 +1097,13 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
 
     # Bottom half of Panel A: Deflection & Side Factor Bar Chart across 4 Cases
     by0 = ay + 258
-    parts.append(f'<text x="{ax + 14}" y="{by0}" class="pt">Stringer Deflection vs. L/360 ({pg["lOver360DeflectionLimit_mm"]:.2f} mm) &amp; Side Factor</text>')
+    parts.append(f'<text x="{ax + 14}" y="{by0}" font-size="11" font-weight="bold" fill="#0f172a">Stringer Deflection vs. L/360 ({pg["lOver360DeflectionLimit_mm"]:.2f} mm) &amp; Side Factor</text>')
     bar_x0 = ax + 146
     bar_w_max = 175.0
     d_scale_max = 22.0
     l360_x = bar_x0 + (float(pg["lOver360DeflectionLimit_mm"]) / d_scale_max) * bar_w_max
     parts.append(f'<line x1="{l360_x:.1f}" y1="{by0 + 10}" x2="{l360_x:.1f}" y2="{by0 + 144}" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,2"/>')
-    parts.append(f'<text x="{l360_x:.1f}" y="{by0 + 156}" text-anchor="middle" class="bad" style="font-size:8.5px">L/360={pg["lOver360DeflectionLimit_mm"]:.1f}mm</text>')
+    parts.append(f'<text x="{l360_x:.1f}" y="{by0 + 156}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#b91c1c">L/360={pg["lOver360DeflectionLimit_mm"]:.1f}mm</text>')
 
     case_order = (
         ("BASELINE_SYMMETRIC", "Sym 50/50"),
@@ -1130,22 +1117,22 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
         d_mm = float(c["governingStringerMaxDeflection_mm"])
         bw = min(bar_w_max, (d_mm / d_scale_max) * bar_w_max)
         fill_col = "#b45309" if c["exceedsAnMpg001aScalar115"] else "#0284c7"
-        parts.append(f'<text x="{ax + 14}" y="{ry + 12}" class="sm">{short_lbl}</text>')
+        parts.append(f'<text x="{ax + 14}" y="{ry + 12}" font-size="9.5" fill="#334155">{short_lbl}</text>')
         parts.append(f'<rect x="{bar_x0}" y="{ry}" width="{bw:.1f}" height="16" rx="2" fill="{fill_col}"/>')
         parts.append(
-            f'<text x="{bar_x0 + bw + 5:.1f}" y="{ry + 12}" class="xs">'
+            f'<text x="{bar_x0 + bw + 5:.1f}" y="{ry + 12}" font-size="8.5" fill="#475569">'
             f'{d_mm:.2f} mm | {c["effectiveSideEccentricityFactor"]:.3f}x</text>'
         )
 
     rib = pg["transverseDeckCrossRibScreen"]
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 34}" class="sm">'
+        f'<text x="{ax + 14}" y="{ay + ah - 34}" font-size="9.5" fill="#334155">'
         f'Cross-Rib ({rib["ribSpan_m"]:.2f} m): {rib["maxBendingStress_MPa"]:.1f} MPa '
         f'(SF {rib["yieldSafetyRatio"]:.2f}), d={rib["maxDeflection_mm"]:.2f}/{rib["lOver360Limit_mm"]:.2f} mm'
         "</text>"
     )
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 16}" class="warn" style="font-size:9px">'
+        f'<text x="{ax + 14}" y="{ay + ah - 16}" font-size="9" font-weight="bold" fill="#b45309">'
         f'Finding: Curb-hug ({ext["effectiveSideEccentricityFactor"]:.3f}x) exceeds 1.15x scalar -> curbs + PE FEA required'
         "</text>"
     )
@@ -1154,7 +1141,7 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     bx, by, bw_p, bh_p = 428, 58, 404, 486
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="{bh_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{bx + 10}" y="{by + 16}" class="hdr" style="font-size:10.5px">PANEL B: LIFT SYNC SKEW ODE &amp; GUIDE-SHOE BINDING (HZ-MPG-005)</text>')
+    parts.append(f'<text x="{bx + 10}" y="{by + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL B: LIFT SYNC SKEW ODE &amp; GUIDE-SHOE BINDING (HZ-MPG-005)</text>')
 
     # Top plot: Skew dz(t) vs Lift Time (0..24.12 s, 0..120 mm)
     gx0, gy0, gw, gh = bx + 48, by + 44, 336, 152
@@ -1176,7 +1163,7 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     ):
         _, ry = _pt_skew(0.0, ref_val)
         parts.append(f'<line x1="{gx0}" y1="{ry:.1f}" x2="{gx0 + gw}" y2="{ry:.1f}" stroke="{ref_col}" stroke-width="1" stroke-dasharray="4,3"/>')
-        parts.append(f'<text x="{gx0 + 4}" y="{ry + lbl_dy:.1f}" style="font-size:8px;fill:{ref_col};font-weight:bold">{ref_lbl}</text>')
+        parts.append(f'<text x="{gx0 + 4}" y="{ry + lbl_dy:.1f}" font-size="8" font-weight="bold" fill="{ref_col}">{ref_lbl}</text>')
 
     # Plot 3 RK4 skew curves
     curves = (
@@ -1193,21 +1180,21 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
         parts.append(f'<polyline points="{pts_str}" fill="none" stroke="{col}" stroke-width="2"/>')
         end_x, end_y = _pt_skew(sc["traceSamples"][-1]["time_s"], sc["traceSamples"][-1]["palletSkew_mm"])
         parts.append(f'<circle cx="{end_x:.1f}" cy="{end_y:.1f}" r="3" fill="{col}"/>')
-    parts.append(f'<text x="{gx0}" y="{gy0 - 5}" class="xs">Unprotected Pallet Skew dz(t) [mm] vs. Lift Time (0..{t_max:.1f} s)</text>')
-    parts.append(f'<text x="{gx0 - 4}" y="{gy0 + 8}" text-anchor="end" class="xs">150+</text>')
-    parts.append(f'<text x="{gx0 - 4}" y="{gy0 + gh}" text-anchor="end" class="xs">0</text>')
-    parts.append(f'<text x="{gx0 + gw}" y="{gy0 + gh + 12}" text-anchor="end" class="xs">{t_max:.1f} s</text>')
+    parts.append(f'<text x="{gx0}" y="{gy0 - 5}" font-size="8.5" fill="#475569">Unprotected Pallet Skew dz(t) [mm] vs. Lift Time (0..{t_max:.1f} s)</text>')
+    parts.append(f'<text x="{gx0 - 4}" y="{gy0 + 8}" text-anchor="end" font-size="8.5" fill="#475569">150+</text>')
+    parts.append(f'<text x="{gx0 - 4}" y="{gy0 + gh}" text-anchor="end" font-size="8.5" fill="#475569">0</text>')
+    parts.append(f'<text x="{gx0 + gw}" y="{gy0 + gh + 12}" text-anchor="end" font-size="8.5" fill="#475569">{t_max:.1f} s</text>')
     # Compact legend
     ly = gy0 + gh + 24
     for i_leg, (skey, col, lbl) in enumerate(curves):
         sc = ls["syncScenarios"][skey]
         lx = bx + 14 + i_leg * 130
         parts.append(f'<rect x="{lx}" y="{ly - 8}" width="10" height="4" fill="{col}"/>')
-        parts.append(f'<text x="{lx + 14}" y="{ly - 3}" class="xs">{lbl}: {sc["unprotectedEndOfStrokeSkew_mm"]:.1f}mm</text>')
+        parts.append(f'<text x="{lx + 14}" y="{ly - 3}" font-size="8.5" fill="#475569">{lbl}: {sc["unprotectedEndOfStrokeSkew_mm"]:.1f}mm</text>')
 
     # Bottom plot of Panel B: Drawer-Jam Stability Map (B = mu * W_guide / H_shoe)
     jy0 = by + 258
-    parts.append(f'<text x="{bx + 14}" y="{jy0}" class="pt">Vertical Guide-Shoe Drawer-Jam Boundary (B = mu * W / H)</text>')
+    parts.append(f'<text x="{bx + 14}" y="{jy0}" font-size="11" font-weight="bold" fill="#0f172a">Vertical Guide-Shoe Drawer-Jam Boundary (B = mu * W / H)</text>')
     jx0, jw, jh = bx + 48, 336, 134
     parts.append(f'<rect x="{jx0}" y="{jy0 + 12}" width="{jw}" height="{jh}" fill="#f0fdf4" stroke="#94a3b8" stroke-width="1"/>')
     # Shade red self-locking jam region H < mu * W_guide (X = mu in [0, 0.35], Y = H_shoe in [0, 1.20 m])
@@ -1217,13 +1204,13 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     jam_y_top = jy0 + 12 + jh - (h_at_mumax / h_max) * jh
     jam_poly = f"{jx0},{jy0 + 12 + jh} {jx0 + jw},{jy0 + 12 + jh} {jx0 + jw},{jam_y_top:.1f}"
     parts.append(f'<polygon points="{jam_poly}" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>')
-    parts.append(f'<text x="{jx0 + jw - 8}" y="{jy0 + 12 + jh - 14}" text-anchor="end" class="bad" style="font-size:9px">SELF-LOCK JAM (B &gt;= 1.0)</text>')
-    parts.append(f'<text x="{jx0 + 8}" y="{jy0 + 28}" class="ok" style="font-size:9px">NON-LOCKING SAFE ZONE (B &lt; 1.0)</text>')
+    parts.append(f'<text x="{jx0 + jw - 8}" y="{jy0 + 12 + jh - 14}" text-anchor="end" font-size="9" font-weight="bold" fill="#b91c1c">SELF-LOCK JAM (B &gt;= 1.0)</text>')
+    parts.append(f'<text x="{jx0 + 8}" y="{jy0 + 28}" font-size="9" font-weight="bold" fill="#15803d">NON-LOCKING SAFE ZONE (B &lt; 1.0)</text>')
 
     # Plot H_shoe = 0.90 m design line and key operating points
     h90_y = jy0 + 12 + jh - (RECOMMENDED_SHOE_SPACING_M / h_max) * jh
     parts.append(f'<line x1="{jx0}" y1="{h90_y:.1f}" x2="{jx0 + jw}" y2="{h90_y:.1f}" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="5,3"/>')
-    parts.append(f'<text x="{jx0 + 6}" y="{h90_y - 4:.1f}" style="font-size:8.5px;fill:#1d4ed8;font-weight:bold">H_shoe = 0.90 m (B=0.807 even if roller seizes at mu=0.30)</text>')
+    parts.append(f'<text x="{jx0 + 6}" y="{h90_y - 4:.1f}" font-size="8.5" font-weight="bold" fill="#1d4ed8">H_shoe = 0.90 m (B=0.807 even if roller seizes at mu=0.30)</text>')
     for mu_pt, h_pt, pt_col, pt_lbl in (
         (0.03, 0.90, "#15803d", "Roller"),
         (0.10, 0.90, "#0284c7", "UHMWPE"),
@@ -1233,20 +1220,20 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
         px = jx0 + (mu_pt / mu_max) * jw
         py = jy0 + 12 + jh - (h_pt / h_max) * jh
         parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{pt_col}" stroke="#0f172a" stroke-width="0.8"/>')
-        parts.append(f'<text x="{px + 6 if mu_pt < 0.2 else px - 6:.1f}" y="{py + 3:.1f}" text-anchor="{"start" if mu_pt < 0.2 else "end"}" class="xs">{pt_lbl}</text>')
-    parts.append(f'<text x="{jx0 - 4}" y="{jy0 + 20}" text-anchor="end" class="xs">1.2m</text>')
-    parts.append(f'<text x="{jx0 - 4}" y="{jy0 + 12 + jh}" text-anchor="end" class="xs">0m</text>')
-    parts.append(f'<text x="{jx0 + jw}" y="{jy0 + 12 + jh + 12}" text-anchor="end" class="xs">mu = 0.35</text>')
+        parts.append(f'<text x="{px + 6 if mu_pt < 0.2 else px - 6:.1f}" y="{py + 3:.1f}" text-anchor="{"start" if mu_pt < 0.2 else "end"}" font-size="8.5" fill="#475569">{pt_lbl}</text>')
+    parts.append(f'<text x="{jx0 - 4}" y="{jy0 + 20}" text-anchor="end" font-size="8.5" fill="#475569">1.2m</text>')
+    parts.append(f'<text x="{jx0 - 4}" y="{jy0 + 12 + jh}" text-anchor="end" font-size="8.5" fill="#475569">0m</text>')
+    parts.append(f'<text x="{jx0 + jw}" y="{jy0 + 12 + jh + 12}" text-anchor="end" font-size="8.5" fill="#475569">mu = 0.35</text>')
 
     hb = ls["hoseBurstTransientScreen"]
     parts.append(
-        f'<text x="{bx + 14}" y="{by + bh_p - 34}" class="sm">'
+        f'<text x="{bx + 14}" y="{by + bh_p - 34}" font-size="9.5" fill="#334155">'
         f'Hose-Burst Arrest: skew={hb["worstCaseTransientSkew_mm"]:.2f} mm ({hb["worstCaseTransientTilt_deg"]:.2f} deg), '
         f'pawl margin={hb["remainingPawlOverlapMargin_mm"]:.1f} mm'
         "</text>"
     )
     parts.append(
-        f'<text x="{bx + 14}" y="{by + bh_p - 16}" class="ok" style="font-size:9px">'
+        f'<text x="{bx + 14}" y="{by + bh_p - 16}" font-size="9" font-weight="bold" fill="#15803d">'
         f'Requires: H_shoe &gt;= 0.90 m cam rollers + 25 mm skew switch + bottom re-sync relief'
         "</text>"
     )
@@ -1255,7 +1242,7 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     cx, cy, cw_p, ch_p = 842, 58, 404, 486
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="{ch_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" class="hdr" style="font-size:10.5px">PANEL C: WHEEL-CHOCK ROLL-OVER RETENTION (HZ-MPG-008)</text>')
+    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL C: WHEEL-CHOCK ROLL-OVER RETENTION (HZ-MPG-008)</text>')
 
     # Top diagram: Wheel-against-chock free-body schematic
     wx_c, wy_c, r_draw = cx + 120, cy + 122, 54
@@ -1271,21 +1258,21 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     # Lever arm lines from chock corner to wheel center
     parts.append(f'<line x1="{chock_x:.1f}" y1="{deck_y - h_draw}" x2="{wx_c}" y2="{wy_c}" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3,2"/>')
     parts.append(f'<line x1="{wx_c}" y1="{wy_c}" x2="{wx_c + 44}" y2="{wy_c}" stroke="#1d4ed8" stroke-width="2"/>')
-    parts.append(f'<text x="{wx_c + 48}" y="{wy_c + 3}" style="font-size:9px;fill:#1d4ed8;font-weight:bold">F_h = m*a</text>')
-    parts.append(f'<text x="{chock_x + 38:.1f}" y="{deck_y - 6}" class="xs">h_chock (50 vs 90 mm)</text>')
-    parts.append(f'<text x="{cx + 220}" y="{cy + 62}" class="sm">tan(beta) = sqrt(2Rh - h^2)/(R - h)</text>')
-    parts.append(f'<text x="{cx + 220}" y="{cy + 78}" class="xs">Deck tilt: {wc["evaluationDeckTilt_deg"]:.2f} deg (burst skew)</text>')
-    parts.append(f'<text x="{cx + 220}" y="{cy + 94}" class="xs">Neutral-parked (zero brake torque)</text>')
+    parts.append(f'<text x="{wx_c + 48}" y="{wy_c + 3}" font-size="9" font-weight="bold" fill="#1d4ed8">F_h = m*a</text>')
+    parts.append(f'<text x="{chock_x + 38:.1f}" y="{deck_y - 6}" font-size="8.5" fill="#475569">h_chock (50 vs 90 mm)</text>')
+    parts.append(f'<text x="{cx + 220}" y="{cy + 62}" font-size="9.5" fill="#334155">tan(beta) = sqrt(2Rh - h^2)/(R - h)</text>')
+    parts.append(f'<text x="{cx + 220}" y="{cy + 78}" font-size="8.5" fill="#475569">Deck tilt: {wc["evaluationDeckTilt_deg"]:.2f} deg (burst skew)</text>')
+    parts.append(f'<text x="{cx + 220}" y="{cy + 94}" font-size="8.5" fill="#475569">Neutral-parked (zero brake torque)</text>')
     anch = wc["boltedChockAnchorScreen"]
     parts.append(
-        f'<text x="{cx + 220}" y="{cy + 110}" class="xs">'
+        f'<text x="{cx + 220}" y="{cy + 110}" font-size="8.5" fill="#475569">'
         f'2x M12 8.8: SF = {anch["shearSafetyRatio"]:.2f}x'
         "</text>"
     )
 
     # Bottom plot: Grouped bar chart of Critical Roll-Over Acceleration (g) for 50 mm vs 90 mm across 3 tires
     wy0 = cy + 228
-    parts.append(f'<text x="{cx + 14}" y="{wy0}" class="pt">Roll-Over Threshold [g] vs. Seismic &amp; 1.5x Crash Demands</text>')
+    parts.append(f'<text x="{cx + 14}" y="{wy0}" font-size="11" font-weight="bold" fill="#0f172a">Roll-Over Threshold [g] vs. Seismic &amp; 1.5x Crash Demands</text>')
     px_c, py_c, pw_c, ph_c = cx + 48, wy0 + 14, 336, 172
     parts.append(f'<rect x="{px_c}" y="{py_c}" width="{pw_c}" height="{ph_c}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>')
     g_max = 1.20
@@ -1296,7 +1283,7 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
     ):
         dy_line = py_c + ph_c - (dval / g_max) * ph_c
         parts.append(f'<line x1="{px_c}" y1="{dy_line:.1f}" x2="{px_c + pw_c}" y2="{dy_line:.1f}" stroke="{dcol}" stroke-width="1.3" stroke-dasharray="4,2"/>')
-        parts.append(f'<text x="{px_c + pw_c - 4}" y="{dy_line - 3:.1f}" text-anchor="end" style="font-size:8px;fill:{dcol};font-weight:bold">{dlbl}</text>')
+        parts.append(f'<text x="{px_c + pw_c - 4}" y="{dy_line - 3:.1f}" text-anchor="end" font-size="8" font-weight="bold" fill="{dcol}">{dlbl}</text>')
 
     tire_groups = (
         ("COMPACT_R300", "Compact R300"),
@@ -1313,19 +1300,19 @@ def render_mpg_lift_sync_drawing(result: dict[str, Any], *, standalone: bool = T
             bx_bar = gx_grp + b_idx * 34
             by_bar = py_c + ph_c - bh_bar
             parts.append(f'<rect x="{bx_bar}" y="{by_bar:.1f}" width="28" height="{bh_bar:.1f}" rx="2" fill="{bcol}"/>')
-            parts.append(f'<text x="{bx_bar + 14}" y="{by_bar - 3:.1f}" text-anchor="middle" class="xs">{val_g:.2f}g</text>')
-        parts.append(f'<text x="{gx_grp + 31}" y="{py_c + ph_c + 13}" text-anchor="middle" class="xs">{tshort}</text>')
-    parts.append(f'<text x="{px_c - 4}" y="{py_c + 8}" text-anchor="end" class="xs">1.2g</text>')
-    parts.append(f'<text x="{px_c - 4}" y="{py_c + ph_c}" text-anchor="end" class="xs">0g</text>')
+            parts.append(f'<text x="{bx_bar + 14}" y="{by_bar - 3:.1f}" text-anchor="middle" font-size="8.5" fill="#475569">{val_g:.2f}g</text>')
+        parts.append(f'<text x="{gx_grp + 31}" y="{py_c + ph_c + 13}" text-anchor="middle" font-size="8.5" fill="#475569">{tshort}</text>')
+    parts.append(f'<text x="{px_c - 4}" y="{py_c + 8}" text-anchor="end" font-size="8.5" fill="#475569">1.2g</text>')
+    parts.append(f'<text x="{px_c - 4}" y="{py_c + ph_c}" text-anchor="end" font-size="8.5" fill="#475569">0g</text>')
 
     wcs = wc["summary"]
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + ch_p - 34}" class="bad" style="font-size:9px">'
+        f'<text x="{cx + 14}" y="{cy + ch_p - 34}" font-size="9" font-weight="bold" fill="#b91c1c">'
         f'50 mm chock FAILS SUV 1.5x crash ({next(e for e in wc["evaluations"] if e["chockHeight_mm"]==50.0 and e["tireClassId"]=="SUV_R380")["skewedDeckParallelClimb_g"]:.3f}g &lt; {dem["runawayHardStopCrashAnMpg005a_g"]:.3f}g)'
         "</text>"
     )
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + ch_p - 16}" class="ok" style="font-size:9px">'
+        f'<text x="{cx + 14}" y="{cy + ch_p - 16}" font-size="9" font-weight="bold" fill="#15803d">'
         f'90 mm CAD chock retains all tires: SUV crash SF={wcs["cadMatched90mmSuvCrashSafetyRatio"]:.2f}x, seismic SF={wcs["cadMatched90mmSuvSeismicSafetyRatio"]:.2f}x'
         "</text>"
     )

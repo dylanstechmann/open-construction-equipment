@@ -1450,47 +1450,34 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
     blk = tr["openPhysicalReleaseBlockers"]
 
     w_svg, h_svg = 1260, 560
+    ns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
     parts: list[str] = []
     if standalone:
         parts.append(_SVG_HEADER)
     parts.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w_svg} {h_svg}" '
-        f'width="{w_svg}" height="{h_svg}" role="img" '
+        f'<svg{ns} viewBox="0 0 {w_svg} {h_svg}" width="{w_svg}" height="{h_svg}" '
+        f'role="img" font-family="monospace" '
         f'aria-label="DWG-MPG-08 OCE-MPG-01 Fault Tree, Interlock Model Check and Safety-Case Traceability">'
-    )
-    parts.append("<title>DWG-MPG-08: OCE-MPG-01 Formal Fault-Tree MCS, Interlock Model Check &amp; Safety-Case Closure</title>")
-    parts.append(
-        "<style>"
-        "text{font-family:monospace;fill:#0f172a}"
-        ".hdr{font-size:13px;font-weight:bold;fill:#ffffff}"
-        ".sub{font-size:10px;fill:#cbd5e1}"
-        ".pt{font-size:11px;font-weight:bold;fill:#0f172a}"
-        ".sm{font-size:9.5px;fill:#334155}"
-        ".xs{font-size:8.5px;fill:#475569}"
-        ".ok{fill:#15803d;font-weight:bold}"
-        ".warn{fill:#b45309;font-weight:bold}"
-        ".bad{fill:#b91c1c;font-weight:bold}"
-        "</style>"
     )
 
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="{h_svg}" fill="#f8fafc"/>')
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="46" fill="#0f172a"/>')
     parts.append(
-        '<text x="16" y="19" class="hdr">'
+        '<text x="16" y="19" font-size="13" font-weight="bold" fill="#ffffff">'
         'DWG-MPG-08 | OCE-MPG-01 FAULT-TREE MINIMAL CUT SETS, INTERLOCK MODEL CHECK &amp; TRACEABILITY (AN-MPG-008A)'
         "</text>"
     )
-    parts.append(f'<text x="16" y="36" class="sub">{xml_escape(_BANNER)}</text>')
+    parts.append(f'<text x="16" y="36" font-size="10" fill="#cbd5e1">{xml_escape(_BANNER)}</text>')
 
     # ---------------- PANEL A: Fault-Tree Minimal Cut-Set Architecture (TE-1..TE-4) ----------------
     ax, ay, aw, ah = 14, 58, 404, 486
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" class="hdr" style="font-size:10.5px">PANEL A: BOOLEAN FAULT-TREE MINIMAL CUT SETS (DI-MPG-SAF-001)</text>')
+    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL A: BOOLEAN FAULT-TREE MINIMAL CUT SETS (DI-MPG-SAF-001)</text>')
 
     fs = fta["summary"]
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + 42}" class="sm">'
+        f'<text x="{ax + 14}" y="{ay + 42}" font-size="9.5" fill="#334155">'
         f'MOCUS + Exact 2^n Proof: {fs["totalMinimalCutSets"]} MCS | '
         f'{fs["totalTruthTableCombinationsVerified"]} truth-table rows (0 err)'
         "</text>"
@@ -1509,36 +1496,36 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
         # Order badge
         min_ord = te["minimumCutSetOrder"]
         parts.append(f'<rect x="{ax + 20}" y="{cy + 8}" width="72" height="22" rx="4" fill="{accent}"/>')
-        parts.append(f'<text x="{ax + 56}" y="{cy + 23}" text-anchor="middle" style="font-size:10px;fill:#ffffff;font-weight:bold">{tid} MIN={min_ord}</text>')
-        parts.append(f'<text x="{ax + 100}" y="{cy + 22}" class="pt" style="font-size:10px">{xml_escape(short_t)}</text>')
+        parts.append(f'<text x="{ax + 56}" y="{cy + 23}" text-anchor="middle" font-size="10" font-weight="bold" fill="#ffffff">{tid} MIN={min_ord}</text>')
+        parts.append(f'<text x="{ax + 100}" y="{cy + 22}" font-size="10" font-weight="bold" fill="#0f172a">{xml_escape(short_t)}</text>')
         cbo = te["cutSetCountsByOrder"]
         ord_line = (
             f"Order-1: {cbo['order1']} | Order-2: {cbo['order2']} | "
             f"Order-3: {cbo['order3']} | 2^{te['basicEventCount']}="
             f"{te['truthTableVerification']['truthTableCombinationsChecked']} OK"
         )
-        parts.append(f'<text x="{ax + 20}" y="{cy + 46}" class="sm">{ord_line}</text>')
+        parts.append(f'<text x="{ax + 20}" y="{cy + 46}" font-size="9.5" fill="#334155">{ord_line}</text>')
         if te["hasSinglePointOrder1Failure"]:
             note_s = "ORDER-1 SINGLE POINTS: Bracing, Critical Weld/Steel, Anchor/Slab"
-            cls_s = "bad"
+            col_s = "#b91c1c"
         elif tid == "TE-1":
             note_s = "Order-2: Chain break + Pawl (bypasses CBV); LOTO bypass + energy"
-            cls_s = "warn"
+            col_s = "#b45309"
         elif tid == "TE-2":
             note_s = "Order-2: Person in bay + Maint bypass jumper left in safety chain"
-            cls_s = "warn"
+            col_s = "#b45309"
         else:
             note_s = "Order-2: Software bug NEVER sufficient alone (SR-MPG-003/007)"
-            cls_s = "ok"
-        parts.append(f'<text x="{ax + 20}" y="{cy + 68}" class="{cls_s}" style="font-size:8.5px">{xml_escape(note_s)}</text>')
+            col_s = "#15803d"
+        parts.append(f'<text x="{ax + 20}" y="{cy + 68}" font-size="8.5" font-weight="bold" fill="{col_s}">{xml_escape(note_s)}</text>')
 
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 32}" class="ok" style="font-size:9px">'
+        f'<text x="{ax + 14}" y="{ay + ah - 32}" font-size="9" font-weight="bold" fill="#15803d">'
         f'TE-1..TE-3 interlocked hazards: ZERO single-point failures (min order = {fs["hardwareInterlockTopEventsMinCutSetOrder"]})'
         "</text>"
     )
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 14}" class="bad" style="font-size:9px">'
+        f'<text x="{ax + 14}" y="{ay + ah - 14}" font-size="9" font-weight="bold" fill="#b91c1c">'
         f'TE-4 surfaces {fs["structuralSinglePointOrder1CutSetsSurfacedInTe4"]} honest structural order-1 single points -> PE + QC mandatory'
         "</text>"
     )
@@ -1547,7 +1534,7 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
     bx, by, bw_p, bh_p = 428, 58, 404, 486
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="{bh_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{bx + 10}" y="{by + 16}" class="hdr" style="font-size:10.5px">PANEL B: INTERLOCK STATE-MACHINE MODEL CHECK (HZ-MPG-003)</text>')
+    parts.append(f'<text x="{bx + 10}" y="{by + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL B: INTERLOCK STATE-MACHINE MODEL CHECK (HZ-MPG-003)</text>')
 
     # State machine diagram (top half of Panel B)
     sx0, sy0 = bx + 18, by + 44
@@ -1560,27 +1547,27 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
     )
     for st_name, rx, ry, rw, rh, fill_c, str_c in states_viz:
         parts.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="5" fill="{fill_c}" stroke="{str_c}" stroke-width="1.6"/>')
-        parts.append(f'<text x="{rx + rw * 0.5:.1f}" y="{ry + 22}" text-anchor="middle" class="pt" style="font-size:9.5px;fill:{str_c}">{st_name}</text>')
+        parts.append(f'<text x="{rx + rw * 0.5:.1f}" y="{ry + 22}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="{str_c}">{st_name}</text>')
 
     # Transition lines + annotations
     # DISABLED -> ARMED (arm zero-cmd)
     parts.append(f'<line x1="{sx0 + 118}" y1="{sy0 + 36}" x2="{sx0 + 236}" y2="{sy0 + 36}" stroke="#15803d" stroke-width="1.5"/>')
-    parts.append(f'<text x="{sx0 + 177}" y="{sy0 + 30}" text-anchor="middle" class="xs">arm(cmd=0)</text>')
+    parts.append(f'<text x="{sx0 + 177}" y="{sy0 + 30}" text-anchor="middle" font-size="8.5" fill="#475569">arm(cmd=0)</text>')
     # ARMED <-> INHIBITED (oil 65/60 C, HPU cap, over-env)
     parts.append(f'<line x1="{sx0 + 290}" y1="{sy0 + 54}" x2="{sx0 + 290}" y2="{sy0 + 106}" stroke="#b45309" stroke-width="1.5"/>')
-    parts.append(f'<text x="{sx0 + 295}" y="{sy0 + 82}" class="xs">65/60C / HPU</text>')
+    parts.append(f'<text x="{sx0 + 295}" y="{sy0 + 82}" font-size="8.5" fill="#475569">65/60C / HPU</text>')
     # ARMED / INHIBITED -> FAULT_LATCHED (any fault mask or mutex)
     parts.append(f'<line x1="{sx0 + 236}" y1="{sy0 + 54}" x2="{sx0 + 128}" y2="{sy0 + 106}" stroke="#b91c1c" stroke-width="1.5"/>')
-    parts.append(f'<text x="{sx0 + 188}" y="{sy0 + 78}" text-anchor="middle" class="bad" style="font-size:8px">63 Faults / Mutex</text>')
+    parts.append(f'<text x="{sx0 + 188}" y="{sy0 + 78}" text-anchor="middle" font-size="8" font-weight="bold" fill="#b91c1c">63 Faults / Mutex</text>')
     # FAULT_LATCHED -> DISABLED (manual reset zero-cmd, zero active faults)
     parts.append(f'<line x1="{sx0 + 64}" y1="{sy0 + 106}" x2="{sx0 + 64}" y2="{sy0 + 54}" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4,2"/>')
-    parts.append(f'<text x="{sx0 + 70}" y="{sy0 + 82}" style="font-size:8px;fill:#0284c7;font-weight:bold">reset(0,0)</text>')
-    parts.append(f'<text x="{sx0 + 10}" y="{sy0 + 158}" class="xs">Zero auto-restart: FAULT_LATCHED NEVER transitions directly to ARMED</text>')
+    parts.append(f'<text x="{sx0 + 70}" y="{sy0 + 82}" font-size="8" font-weight="bold" fill="#0284c7">reset(0,0)</text>')
+    parts.append(f'<text x="{sx0 + 10}" y="{sy0 + 158}" font-size="8.5" fill="#475569">Zero auto-restart: FAULT_LATCHED NEVER transitions directly to ARMED</text>')
 
     # Invariants scorecard (bottom half of Panel B)
     iy0 = by + 224
     parts.append(
-        f'<text x="{bx + 14}" y="{iy0}" class="pt">'
+        f'<text x="{bx + 14}" y="{iy0}" font-size="11" font-weight="bold" fill="#0f172a">'
         f'Exhaustive Invariant Scorecard ({mc["totalTransitionsChecked"]} live transitions, {mc["counterexamplesFound"]} CE)'
         "</text>"
     )
@@ -1590,13 +1577,13 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
         badge_txt = "PASS" if inv["passed"] else "FAIL"
         parts.append(f'<rect x="{bx + 14}" y="{ry}" width="{bw_p - 28}" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>')
         parts.append(f'<rect x="{bx + 18}" y="{ry + 5}" width="42" height="18" rx="3" fill="{badge_col}"/>')
-        parts.append(f'<text x="{bx + 39}" y="{ry + 17}" text-anchor="middle" style="font-size:8.5px;fill:#ffffff;font-weight:bold">{badge_txt}</text>')
-        parts.append(f'<text x="{bx + 66}" y="{ry + 13}" class="pt" style="font-size:8.8px">{inv["invariantId"]} ({inv["transitionsChecked"]} tr)</text>')
+        parts.append(f'<text x="{bx + 39}" y="{ry + 17}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#ffffff">{badge_txt}</text>')
+        parts.append(f'<text x="{bx + 66}" y="{ry + 13}" font-size="8.8" font-weight="bold" fill="#0f172a">{inv["invariantId"]} ({inv["transitionsChecked"]} tr)</text>')
         short_desc = inv["title"][:56] + ("..." if len(inv["title"]) > 56 else "")
-        parts.append(f'<text x="{bx + 66}" y="{ry + 24}" class="xs">{xml_escape(short_desc)}</text>')
+        parts.append(f'<text x="{bx + 66}" y="{ry + 24}" font-size="8.5" fill="#475569">{xml_escape(short_desc)}</text>')
 
     parts.append(
-        f'<text x="{bx + 14}" y="{by + bh_p - 14}" class="warn" style="font-size:8.8px">'
+        f'<text x="{bx + 14}" y="{by + bh_p - 14}" font-size="8.8" font-weight="bold" fill="#b45309">'
         'Host Python model verified (mirrored C++17); physical PL/SIL certification TBD'
         "</text>"
     )
@@ -1605,7 +1592,7 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
     cx, cy, cw_p, ch_p = 842, 58, 404, 486
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="{ch_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" class="hdr" style="font-size:10.5px">PANEL C: CROSS-REGISTER TRACEABILITY &amp; RELEASE BLOCKERS</text>')
+    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL C: CROSS-REGISTER TRACEABILITY &amp; RELEASE BLOCKERS</text>')
 
     bars = (
         ("HZ -> SR & Analyses", cov["hazardsCoveredByAnalyses"], cov["hazardsTotal"], "#15803d"),
@@ -1617,18 +1604,18 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
         ("LC-MPG -> Analyses", cov["loadCasesCoveredByAnalyses"], cov["loadCasesTotal"], "#0284c7"),
         ("BOM-MPG -> QC Gates", cov["bomItemsLinkedToQcGates"], cov["bomItemsTotal"], "#15803d"),
     )
-    parts.append(f'<text x="{cx + 14}" y="{cy + 42}" class="pt">Live Register Traceability Closure (Broken Refs: {cov["brokenCrossReferencesCount"]})</text>')
+    parts.append(f'<text x="{cx + 14}" y="{cy + 42}" font-size="11" font-weight="bold" fill="#0f172a">Live Register Traceability Closure (Broken Refs: {cov["brokenCrossReferencesCount"]})</text>')
     bx_bar0, bw_bar_max = cx + 178, 152.0
     for idx, (blbl, num, den, col) in enumerate(bars):
         ry = cy + 54 + idx * 27
         frac = (num / den) if den > 0 else 0.0
-        parts.append(f'<text x="{cx + 14}" y="{ry + 13}" class="sm">{xml_escape(blbl)}</text>')
+        parts.append(f'<text x="{cx + 14}" y="{ry + 13}" font-size="9.5" fill="#334155">{xml_escape(blbl)}</text>')
         parts.append(f'<rect x="{bx_bar0}" y="{ry + 2}" width="{bw_bar_max:.1f}" height="14" rx="2" fill="#e2e8f0"/>')
         parts.append(f'<rect x="{bx_bar0}" y="{ry + 2}" width="{bw_bar_max * frac:.1f}" height="14" rx="2" fill="{col}"/>')
-        parts.append(f'<text x="{bx_bar0 + bw_bar_max + 8:.1f}" y="{ry + 13}" class="xs">{num}/{den} ({100.0 * frac:.0f}%)</text>')
+        parts.append(f'<text x="{bx_bar0 + bw_bar_max + 8:.1f}" y="{ry + 13}" font-size="8.5" fill="#475569">{num}/{den} ({100.0 * frac:.0f}%)</text>')
 
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + 282}" class="warn" style="font-size:8.8px">'
+        f'<text x="{cx + 14}" y="{cy + 282}" font-size="8.8" font-weight="bold" fill="#b45309">'
         f'DFMEA gap disclosure: {", ".join(cov["hazardsManufacturingPfmeaGovernedOnly"])} is manufacturing PFMEA/QC + TE-4'
         "</text>"
     )
@@ -1636,7 +1623,7 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
     # Open Physical Release Blockers Box (bottom of Panel C)
     oy = cy + 298
     parts.append(f'<rect x="{cx + 12}" y="{oy}" width="{cw_p - 24}" height="174" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>')
-    parts.append(f'<text x="{cx + 22}" y="{oy + 20}" class="bad" style="font-size:10.5px">OPEN PHYSICAL-EVIDENCE RELEASE BLOCKERS (PHASE 0)</text>')
+    parts.append(f'<text x="{cx + 22}" y="{oy + 20}" font-size="10.5" font-weight="bold" fill="#b91c1c">OPEN PHYSICAL-EVIDENCE RELEASE BLOCKERS (PHASE 0)</text>')
     blocker_lines = (
         f'- Hazards Open Unassessed: {blk["openUnassessedHazardsCount"]} / {cov["hazardsTotal"]} (0 closed)',
         f'- Safety Requirements Unverified: {blk["proposedUnverifiedSafetyRequirementsCount"]} / {cov["safetyRequirementsTotal"]} (0 verified)',
@@ -1648,7 +1635,7 @@ def render_mpg_safety_case_drawing(result: dict[str, Any], *, standalone: bool =
         '- PL/SIL Status: NOT_CERTIFIED_PL_SIL_TBD (No build/operation)',
     )
     for idx, line in enumerate(blocker_lines):
-        parts.append(f'<text x="{cx + 22}" y="{oy + 40 + idx * 17}" class="sm" style="font-size:8.8px">{xml_escape(line)}</text>')
+        parts.append(f'<text x="{cx + 22}" y="{oy + 40 + idx * 17}" font-size="8.8" fill="#334155">{xml_escape(line)}</text>')
 
     parts.append("</svg>")
     out = "\n".join(parts) + "\n"

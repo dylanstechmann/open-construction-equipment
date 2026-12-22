@@ -48,20 +48,20 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "2e3ff86f3e3106f6180901cc835b5514bd3b648ba042b0a513564dcc1aab9f0a",
-      "size_bytes": 1537542
+      "sha256": "fd02ffdca589dd289e679f9a1efa9afea47e77b22d36488f90a5dfc528a15860",
+      "size_bytes": 1830039
     },
     "docs/index.html": {
-      "sha256": "3ea9d4d5138f153a85c2f01d4ac679e43d8002e3e7fa380e9fa7e7ea3b8c41f3",
-      "size_bytes": 1110257
+      "sha256": "d1a7d7d1ae85faae8d999956afb5d6f09813bc59902568421e0cc85f3f5d64f6",
+      "size_bytes": 1238284
     },
     "examples/analysis/synthetic-mpg001.json": {
       "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "9ef5b98dffe0687ba9caddb2f8d550fbbb77a0beb5227c73944014be4aeab92c",
-      "size_bytes": 74885
+      "sha256": "a81bf4a451261b50bb27a9a55e2498c5f9414996b4e641aebcca978f32bf4bcb",
+      "size_bytes": 75058
     },
     "examples/settlement-001/contribution.json": {
       "sha256": "12ecab632b3105eb03a3e8ae3d1952c0a1f88811522ba7bb356bd9d53c7c939d",

@@ -623,54 +623,41 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
     lc = result["loadCases"]
 
     w_svg, h_svg = 1260, 560
+    ns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
     parts: list[str] = []
     if standalone:
         parts.append(_SVG_HEADER)
     parts.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w_svg} {h_svg}" '
-        f'width="{w_svg}" height="{h_svg}" role="img" '
+        f'<svg{ns} viewBox="0 0 {w_svg} {h_svg}" width="{w_svg}" height="{h_svg}" '
+        f'role="img" font-family="monospace" '
         f'aria-label="DWG-MPG-09 OCE-MPG-01 ACI 318 Slab Punching Shear, Anchor Breakout Cones and Baseplate Screen">'
-    )
-    parts.append("<title>DWG-MPG-09: OCE-MPG-01 ACI 318 Slab Punching Shear, Concrete Anchor Breakout Cones &amp; Baseplate</title>")
-    parts.append(
-        "<style>"
-        "text{font-family:monospace;fill:#0f172a}"
-        ".hdr{font-size:13px;font-weight:bold;fill:#ffffff}"
-        ".sub{font-size:10px;fill:#cbd5e1}"
-        ".pt{font-size:11px;font-weight:bold;fill:#0f172a}"
-        ".sm{font-size:9.5px;fill:#334155}"
-        ".xs{font-size:8.5px;fill:#475569}"
-        ".ok{fill:#15803d;font-weight:bold}"
-        ".warn{fill:#b45309;font-weight:bold}"
-        ".bad{fill:#b91c1c;font-weight:bold}"
-        "</style>"
     )
 
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="{h_svg}" fill="#f8fafc"/>')
     parts.append(f'<rect x="0" y="0" width="{w_svg}" height="46" fill="#0f172a"/>')
     parts.append(
-        '<text x="16" y="19" class="hdr">'
+        '<text x="16" y="19" font-size="13" font-weight="bold" fill="#ffffff">'
         'DWG-MPG-09 | OCE-MPG-01 ACI 318 SLAB PUNCHING SHEAR, ANCHOR BREAKOUT CONES &amp; BASEPLATE (AN-MPG-009A)'
         "</text>"
     )
-    parts.append(f'<text x="16" y="36" class="sub">{xml_escape(_BANNER)}</text>')
+    parts.append(f'<text x="16" y="36" font-size="10" fill="#cbd5e1">{xml_escape(_BANNER)}</text>')
 
     # ---------------- PANEL A: Overlapping 1.5*h_ef Breakout Cones & Baseplate Yield-Line ----------------
     ax, ay, aw, ah = 14, 58, 404, 486
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{ax}" y="{ay}" width="{aw}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" class="hdr" style="font-size:10.5px">PANEL A: 1.5*h_ef ANCHOR CONE OVERLAP &amp; BASEPLATE (LC-MPG-008)</text>')
+    parts.append(f'<text x="{ax + 10}" y="{ay + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL A: 1.5*h_ef ANCHOR CONE OVERLAP &amp; BASEPLATE (LC-MPG-008)</text>')
 
     # Plan view of overlapping 1.5*h_ef cones (h_ef=150mm -> 1.5*h_ef=225mm; bolt pitch 220mm -> overlap!)
     cx_p, cy_p = ax + 202, ay + 132
     sc_px = 0.24  # 1 mm = 0.24 px (670 mm projected width -> 160.8 px)
     half_cone_px = 225.0 * sc_px
     half_bolt_px = 110.0 * sc_px
-    # Projected overlapping 2-bolt tension cone rectangle (dashed amber)
+    # Projected overlapping 2-bolt tension cone rectangle (dashed amber, solid light tint for CSP-safe SVG)
     parts.append(
         f'<rect x="{cx_p - half_bolt_px - half_cone_px:.1f}" y="{cy_p - half_bolt_px - half_cone_px:.1f}" '
         f'width="{2.0 * (half_bolt_px + half_cone_px):.1f}" height="{2.0 * half_cone_px:.1f}" '
-        f'fill="#fef3c7" fill-opacity="0.55" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>'
+        f'fill="#fef9c3" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>'
     )
     # Individual bolt 1.5*h_ef dashed circles to show overlap visually
     for bx_s in (-1.0, 1.0):
@@ -687,12 +674,12 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
         for by_s in (-1.0, 1.0):
             col_b = "#dc2626" if by_s < 0 else "#1d4ed8"
             parts.append(f'<circle cx="{cx_p + bx_s * half_bolt_px:.1f}" cy="{cy_p + by_s * half_bolt_px:.1f}" r="4" fill="{col_b}" stroke="#0f172a" stroke-width="0.9"/>')
-    parts.append(f'<text x="{ax + 14}" y="{ay + 42}" class="xs">200 mm Slab (h_ef=150 mm): 2-Bolt Cone Efficiency = {100.0 * fs["interior200mmConeOverlapEfficiency2Bolt"]:.1f}%</text>')
-    parts.append(f'<text x="{ax + 14}" y="{ay + 226}" class="xs">Red = tension pair (220 mm pitch &lt; 3*h_ef=450 mm) | Blue = compression toe</text>')
+    parts.append(f'<text x="{ax + 14}" y="{ay + 42}" font-size="8.5" fill="#475569">200 mm Slab (h_ef=150 mm): 2-Bolt Cone Efficiency = {100.0 * fs["interior200mmConeOverlapEfficiency2Bolt"]:.1f}%</text>')
+    parts.append(f'<text x="{ax + 14}" y="{ay + 226}" font-size="8.5" fill="#475569">Red = tension pair (220 mm pitch &lt; 3*h_ef=450 mm) | Blue = compression toe</text>')
 
     # Baseplate equilibrium & yield-line thickness table (bottom of Panel A)
     ty0 = ay + 252
-    parts.append(f'<text x="{ax + 14}" y="{ty0}" class="pt">AISC DG1 Baseplate Equilibrium &amp; t_p (25.0 mm A36)</text>')
+    parts.append(f'<text x="{ax + 14}" y="{ty0}" font-size="11" font-weight="bold" fill="#0f172a">AISC DG1 Baseplate Equilibrium &amp; t_p (25.0 mm A36)</text>')
     t_rows = (
         ("twoLevelBraced", "2L Braced"),
         ("twoLevelUnbracedSway", "2L Unbraced"),
@@ -700,28 +687,28 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
         ("fourLevelTowerUnbracedSway", "4L Unbraced"),
         ("fourLevelBracedEmptyWindUplift", "4L Wind Uplift"),
     )
-    parts.append(f'<text x="{ax + 14}" y="{ty0 + 18}" class="xs">Case             T_pair(kN)   Y(mm)   t_req(mm)  Status</text>')
+    parts.append(f'<text x="{ax + 14}" y="{ty0 + 18}" font-size="8.5" fill="#475569">Case             T_pair(kN)   Y(mm)   t_req(mm)  Status</text>')
     for idx, (ck, short_k) in enumerate(t_rows):
         bp = lc[ck]["baseplateEquilibrium"]
         ry = ty0 + 36 + idx * 28
         parts.append(f'<rect x="{ax + 12}" y="{ry - 12}" width="{aw - 24}" height="22" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>')
         t_kn = float(bp["tensionSideAnchorPairForce_N"]) / 1000.0
-        st_cls = "ok" if bp["meetsPlateThicknessScreen"] else "bad"
+        st_col = "#15803d" if bp["meetsPlateThicknessScreen"] else "#b91c1c"
         st_lbl = "OK" if bp["meetsPlateThicknessScreen"] else "THIN"
         parts.append(
-            f'<text x="{ax + 16}" y="{ry + 2}" class="xs">'
+            f'<text x="{ax + 16}" y="{ry + 2}" font-size="8.5" fill="#475569">'
             f'{short_k:<15} {t_kn:7.2f}   {bp["bearingZoneLengthY_mm"]:6.1f}   {bp["governingRequiredPlateThickness_mm"]:6.2f}'
             "</text>"
         )
-        parts.append(f'<text x="{ax + aw - 44}" y="{ry + 2}" class="{st_cls}" style="font-size:8.5px">{st_lbl}</text>')
+        parts.append(f'<text x="{ax + aw - 44}" y="{ry + 2}" font-size="8.5" font-weight="bold" fill="{st_col}">{st_lbl}</text>')
 
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 32}" class="ok" style="font-size:9px">'
+        f'<text x="{ax + 14}" y="{ay + ah - 32}" font-size="9" font-weight="bold" fill="#15803d">'
         f'Static residuals: max F={fs["maxBaseplateForceResidual_N"]:.1e} N, M={fs["maxBaseplateMomentResidual_Nm"]:.1e} Nm'
         "</text>"
     )
     parts.append(
-        f'<text x="{ax + 14}" y="{ay + ah - 14}" class="warn" style="font-size:9px">'
+        f'<text x="{ax + 14}" y="{ay + ah - 14}" font-size="9" font-weight="bold" fill="#b45309">'
         '25 mm plate passes all 5 cases; CONCRETE BREAKOUT is governing weak link'
         "</text>"
     )
@@ -730,7 +717,7 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
     bx, by, bw_p, bh_p = 428, 58, 404, 486
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="{bh_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{bx}" y="{by}" width="{bw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{bx + 10}" y="{by + 16}" class="hdr" style="font-size:10.5px">PANEL B: ACI 318 TWO-WAY PUNCHING SHEAR (100..250 mm SLABS)</text>')
+    parts.append(f'<text x="{bx + 10}" y="{by + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL B: ACI 318 TWO-WAY PUNCHING SHEAR (100..250 mm SLABS)</text>')
 
     px0, py0, pw_g, ph_g = bx + 48, by + 48, 336, 174
     parts.append(f'<rect x="{px0}" y="{py0}" width="{pw_g}" height="{ph_g}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>')
@@ -745,28 +732,28 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
             gy = py0 + ph_g - min(ph_g, (val_kn / vc_max_kn) * ph_g)
             pts.append(f"{gx:.1f},{gy:.1f}")
             parts.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="3.5" fill="{lcol}"/>')
-            parts.append(f'<text x="{gx:.1f}" y="{gy - 6 if loc_key == "interior" else gy + 12:.1f}" text-anchor="middle" class="xs">{val_kn:.0f}kN</text>')
+            parts.append(f'<text x="{gx:.1f}" y="{gy - 6 if loc_key == "interior" else gy + 12:.1f}" text-anchor="middle" font-size="8.5" fill="#475569">{val_kn:.0f}kN</text>')
         parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{lcol}" stroke-width="2"/>')
     for idx, h_mm in enumerate(SLAB_THICKNESSES_PUNCHING_MM):
         gx = px0 + 28 + idx * 92
-        parts.append(f'<text x="{gx:.1f}" y="{py0 + ph_g + 13}" text-anchor="middle" class="xs">{int(h_mm)} mm</text>')
+        parts.append(f'<text x="{gx:.1f}" y="{py0 + ph_g + 13}" text-anchor="middle" font-size="8.5" fill="#475569">{int(h_mm)} mm</text>')
     # Horizontal line for 4L braced axial compression demand (64.5 kN)
     p4_kn = float(lc["fourLevelTowerBraced"]["baseplateEquilibrium"]["appliedCompression_N"]) / 1000.0
     p4_y = py0 + ph_g - (p4_kn / vc_max_kn) * ph_g
     parts.append(f'<line x1="{px0}" y1="{p4_y:.1f}" x2="{px0 + pw_g}" y2="{p4_y:.1f}" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4,2"/>')
-    parts.append(f'<text x="{px0 + pw_g - 4}" y="{p4_y - 3:.1f}" text-anchor="end" style="font-size:8px;fill:#15803d;font-weight:bold">4L Braced Axial {p4_kn:.1f} kN</text>')
-    parts.append(f'<text x="{px0}" y="{py0 - 6}" class="xs">Pure Axial Capacity phi*Vc [kN] (f\'c=28 MPa, cover loss=45 mm)</text>')
-    parts.append(f'<text x="{px0 - 4}" y="{py0 + 8}" text-anchor="end" class="xs">650</text>')
-    parts.append(f'<text x="{px0 - 4}" y="{py0 + ph_g}" text-anchor="end" class="xs">0</text>')
+    parts.append(f'<text x="{px0 + pw_g - 4}" y="{p4_y - 3:.1f}" text-anchor="end" font-size="8" font-weight="bold" fill="#15803d">4L Braced Axial {p4_kn:.1f} kN</text>')
+    parts.append(f'<text x="{px0}" y="{py0 - 6}" font-size="8.5" fill="#475569">Pure Axial Capacity phi*Vc [kN] (f\'c=28 MPa, cover loss=45 mm)</text>')
+    parts.append(f'<text x="{px0 - 4}" y="{py0 + 8}" text-anchor="end" font-size="8.5" fill="#475569">650</text>')
+    parts.append(f'<text x="{px0 - 4}" y="{py0 + ph_g}" text-anchor="end" font-size="8.5" fill="#475569">0</text>')
 
     # Bottom of Panel B: Eccentric Moment-Amplified Punching Stress DCR (100 mm Residential vs 200 mm Industrial)
     dy0 = by + 260
-    parts.append(f'<text x="{bx + 14}" y="{dy0}" class="pt">Eccentric Punching Stress DCR (100 mm vs 200 mm Slabs)</text>')
+    parts.append(f'<text x="{bx + 14}" y="{dy0}" font-size="11" font-weight="bold" fill="#0f172a">Eccentric Punching Stress DCR (100 mm vs 200 mm Slabs)</text>')
     d_bar_x0, d_bar_w = bx + 150, 168.0
     dcr_scale = 2.0
     lim_x = d_bar_x0 + (1.0 / dcr_scale) * d_bar_w
     parts.append(f'<line x1="{lim_x:.1f}" y1="{dy0 + 10}" x2="{lim_x:.1f}" y2="{dy0 + 168}" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,2"/>')
-    parts.append(f'<text x="{lim_x:.1f}" y="{dy0 + 180}" text-anchor="middle" class="bad" style="font-size:8.5px">DCR = 1.00</text>')
+    parts.append(f'<text x="{lim_x:.1f}" y="{dy0 + 180}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#b91c1c">DCR = 1.00</text>')
 
     p_bars = (
         ("twoLevelBraced", 200.0, "interior", "2L Braced 200 Int"),
@@ -781,12 +768,12 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
         dcr_v = float(pr["punchingStressDcr"])
         bw_v = min(d_bar_w, (dcr_v / dcr_scale) * d_bar_w)
         col_v = "#15803d" if pr["meetsPunchingShearScreen"] else "#b91c1c"
-        parts.append(f'<text x="{bx + 14}" y="{ry + 12}" class="xs">{blbl}</text>')
+        parts.append(f'<text x="{bx + 14}" y="{ry + 12}" font-size="8.5" fill="#475569">{blbl}</text>')
         parts.append(f'<rect x="{d_bar_x0}" y="{ry}" width="{bw_v:.1f}" height="15" rx="2" fill="{col_v}"/>')
-        parts.append(f'<text x="{d_bar_x0 + bw_v + 5:.1f}" y="{ry + 11}" class="xs">{dcr_v:.3f} ({"OK" if pr["meetsPunchingShearScreen"] else "FAIL"})</text>')
+        parts.append(f'<text x="{d_bar_x0 + bw_v + 5:.1f}" y="{ry + 11}" font-size="8.5" fill="#475569">{dcr_v:.3f} ({"OK" if pr["meetsPunchingShearScreen"] else "FAIL"})</text>')
 
     parts.append(
-        f'<text x="{bx + 14}" y="{by + bh_p - 16}" class="ok" style="font-size:9px">'
+        f'<text x="{bx + 14}" y="{by + bh_p - 16}" font-size="9" font-weight="bold" fill="#15803d">'
         f'200 mm Interior: 4L Braced DCR={fs["braced4LInterior200mmPunchingDcr"]:.3f} vs Unbraced {fs["unbraced4LInterior200mmPunchingDcr"]:.3f}'
         "</text>"
     )
@@ -795,12 +782,12 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
     cx, cy, cw_p, ch_p = 842, 58, 404, 486
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="{ch_p}" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>')
     parts.append(f'<rect x="{cx}" y="{cy}" width="{cw_p}" height="24" rx="6" fill="#1e293b"/>')
-    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" class="hdr" style="font-size:10.5px">PANEL C: ACI 318 CH. 17 ANCHOR BREAKOUT &amp; 5/3 IR (IF-MPG-MEC-001)</text>')
+    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" font-size="10.5" font-weight="bold" fill="#ffffff">PANEL C: ACI 318 CH. 17 ANCHOR BREAKOUT &amp; 5/3 IR (IF-MPG-MEC-001)</text>')
 
     # Top of Panel C: Concrete Breakout vs M24 Steel Tension Capacity Comparison (200 mm Slab)
     ref_200_int = next(r for r in lc["fourLevelTowerUnbracedSway"]["anchorBreakoutMatrix"] if r["slabThickness_mm"] == 200.0 and r["location"] == "interior")
     ref_200_edg = next(r for r in lc["fourLevelTowerUnbracedSway"]["anchorBreakoutMatrix"] if r["slabThickness_mm"] == 200.0 and r["location"] == "edge")
-    parts.append(f'<text x="{cx + 14}" y="{cy + 44}" class="pt">2-Bolt Tension Capacity (200 mm Slab, h_ef=150 mm)</text>')
+    parts.append(f'<text x="{cx + 14}" y="{cy + 44}" font-size="11" font-weight="bold" fill="#0f172a">2-Bolt Tension Capacity (200 mm Slab, h_ef=150 mm)</text>')
     cap_bars = (
         ("M24 8.8 Steel phi*Nsa", float(ref_200_int["steelTensionCapacityPhiNsa_N"]) / 1000.0, "#64748b"),
         ("Interior Cone phi*Ncbg", float(ref_200_int["concreteBreakoutCapacityPhiNcbg_N"]) / 1000.0, "#0284c7"),
@@ -810,11 +797,11 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
     for idx, (lbl, kn_val, bcol) in enumerate(cap_bars):
         ry = cy + 56 + idx * 26
         bw_c = min(cw_bmax, (kn_val / c_max_kn) * cw_bmax)
-        parts.append(f'<text x="{cx + 14}" y="{ry + 12}" class="xs">{lbl}</text>')
+        parts.append(f'<text x="{cx + 14}" y="{ry + 12}" font-size="8.5" fill="#475569">{lbl}</text>')
         parts.append(f'<rect x="{cx_b0}" y="{ry}" width="{bw_c:.1f}" height="15" rx="2" fill="{bcol}"/>')
-        parts.append(f'<text x="{cx_b0 + bw_c + 5:.1f}" y="{ry + 12}" class="xs">{kn_val:.1f} kN</text>')
+        parts.append(f'<text x="{cx_b0 + bw_c + 5:.1f}" y="{ry + 12}" font-size="8.5" fill="#475569">{kn_val:.1f} kN</text>')
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + 144}" class="warn" style="font-size:8.8px">'
+        f'<text x="{cx + 14}" y="{cy + 144}" font-size="8.8" font-weight="bold" fill="#b45309">'
         f'Concrete cone governs over steel by {ref_200_int["steelTensionCapacityPhiNsa_N"] / ref_200_int["concreteBreakoutCapacityPhiNcbg_N"]:.2f}x (interior) / '
         f'{ref_200_edg["steelTensionCapacityPhiNsa_N"] / ref_200_edg["concreteBreakoutCapacityPhiNcbg_N"]:.2f}x (edge)'
         "</text>"
@@ -822,11 +809,11 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
 
     # Bottom of Panel C: ACI 318 Eq. 17.8.3 Interaction Ratio Bars across 200 mm Slab Cases
     iy0 = cy + 172
-    parts.append(f'<text x="{cx + 14}" y="{iy0}" class="pt">ACI 318-19 Eq. 17.8.3 Interaction (IR &lt;= 1.0) - 200 mm Slab</text>')
+    parts.append(f'<text x="{cx + 14}" y="{iy0}" font-size="11" font-weight="bold" fill="#0f172a">ACI 318-19 Eq. 17.8.3 Interaction (IR &lt;= 1.0) - 200 mm Slab</text>')
     ix0, iw_max, ir_scale = cx + 150, 170.0, 3.5
     ir_lim_x = ix0 + (1.0 / ir_scale) * iw_max
     parts.append(f'<line x1="{ir_lim_x:.1f}" y1="{iy0 + 10}" x2="{ir_lim_x:.1f}" y2="{iy0 + 228}" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,2"/>')
-    parts.append(f'<text x="{ir_lim_x:.1f}" y="{iy0 + 240}" text-anchor="middle" class="bad" style="font-size:8.5px">IR = 1.00</text>')
+    parts.append(f'<text x="{ir_lim_x:.1f}" y="{iy0 + 240}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#b91c1c">IR = 1.00</text>')
 
     ir_rows = (
         ("twoLevelBraced", "interior", "2L Braced Int"),
@@ -843,17 +830,17 @@ def render_mpg_foundation_drawing(result: dict[str, Any], *, standalone: bool = 
         ir_val = float(ar["aci318Interaction17_8"])
         bw_ir = min(iw_max, (ir_val / ir_scale) * iw_max)
         col_ir = "#15803d" if ar["meetsAci318AnchorScreen"] else "#b91c1c"
-        parts.append(f'<text x="{cx + 14}" y="{ry + 12}" class="xs">{lbl}</text>')
+        parts.append(f'<text x="{cx + 14}" y="{ry + 12}" font-size="8.5" fill="#475569">{lbl}</text>')
         parts.append(f'<rect x="{ix0}" y="{ry}" width="{max(2.0, bw_ir):.1f}" height="15" rx="2" fill="{col_ir}"/>')
-        parts.append(f'<text x="{ix0 + max(2.0, bw_ir) + 5:.1f}" y="{ry + 11}" class="xs">{ir_val:.3f} ({"OK" if ar["meetsAci318AnchorScreen"] else "FAIL"})</text>')
+        parts.append(f'<text x="{ix0 + max(2.0, bw_ir) + 5:.1f}" y="{ry + 11}" font-size="8.5" fill="#475569">{ir_val:.3f} ({"OK" if ar["meetsAci318AnchorScreen"] else "FAIL"})</text>')
 
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + ch_p - 32}" class="ok" style="font-size:9px">'
+        f'<text x="{cx + 14}" y="{cy + ch_p - 32}" font-size="9" font-weight="bold" fill="#15803d">'
         f'Braced 2L &amp; 4L PASS on 200 mm interior slab (4L uplift IR={fs["braced4LInterior200mmUpliftAnchorIr"]:.3f})'
         "</text>"
     )
     parts.append(
-        f'<text x="{cx + 14}" y="{cy + ch_p - 14}" class="bad" style="font-size:9px">'
+        f'<text x="{cx + 14}" y="{cy + ch_p - 14}" font-size="9" font-weight="bold" fill="#b91c1c">'
         f'Unbraced 4L FAILS concrete breakout (IR={fs["unbraced4LInterior200mmAnchorIr"]:.2f}) -> bracing mandatory'
         "</text>"
     )

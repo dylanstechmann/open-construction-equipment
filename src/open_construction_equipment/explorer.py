@@ -78,6 +78,21 @@ from .mpg_frame import (
     calculate_mpg_frame,
     render_mpg_frame_drawing,
 )
+from .mpg_lift_sync import (
+    MPG_LIFT_SYNC_DRAWING_FILE,
+    calculate_mpg_lift_sync,
+    render_mpg_lift_sync_drawing,
+)
+from .mpg_safety_case import (
+    MPG_SAFETY_CASE_DRAWING_FILE,
+    calculate_mpg_safety_case,
+    render_mpg_safety_case_drawing,
+)
+from .mpg_foundation import (
+    MPG_FOUNDATION_DRAWING_FILE,
+    calculate_mpg_foundation,
+    render_mpg_foundation_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -107,7 +122,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.4.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.5.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -328,6 +343,30 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
     mpg01_frame_and_recovery = cache.get("mpg01_frame_and_recovery")
     if mpg01_frame_and_recovery is None:
         mpg01_frame_and_recovery = _build_mpg01_frame_and_recovery(mpg_frame=mpg_frame)
+    mpg_lift_sync = cache.get("mpg_lift_sync")
+    if mpg_lift_sync is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_lift_sync = calculate_mpg_lift_sync(mpg_mech_model)
+    mpg_safety_case = cache.get("mpg_safety_case")
+    if mpg_safety_case is None:
+        mpg_safety_case = calculate_mpg_safety_case(root)
+    mpg_foundation = cache.get("mpg_foundation")
+    if mpg_foundation is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_foundation = calculate_mpg_foundation(
+            mpg_mech_model,
+            mpg_sim_runs["dining-rush"][0],
+            mpg_sim_runs["tower-4l2b"][0],
+        )
+    mpg01_sync_safety_foundation = cache.get("mpg01_sync_safety_foundation")
+    if mpg01_sync_safety_foundation is None:
+        mpg01_sync_safety_foundation = _build_mpg01_sync_safety_foundation(
+            mpg_lift_sync=mpg_lift_sync,
+            mpg_safety_case=mpg_safety_case,
+            mpg_foundation=mpg_foundation,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -335,6 +374,8 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             equipment_database=eq_db,
             equipment_catalog_report=eq_report,
             bunker_fleet=bunker_registers.fleet,
+            supply_bundle=cache.get("acms_supply_bundle"),
+            ctl01_tbd_sizing=cache.get("ctl01_tbd_sizing"),
         )
 
     return {
@@ -353,11 +394,16 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_bench": mpg_bench,
         "mpg_electrical": mpg_electrical,
         "mpg_frame": mpg_frame,
+        "mpg_lift_sync": mpg_lift_sync,
+        "mpg_safety_case": mpg_safety_case,
+        "mpg_foundation": mpg_foundation,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
         "mpg01_frame_and_recovery": mpg01_frame_and_recovery,
+        "mpg01_sync_safety_foundation": mpg01_sync_safety_foundation,
         "acms01_summary": acms01_summary,
+        "repo_metadata": cache.get("repo_metadata"),
     }
 
 
@@ -1040,14 +1086,293 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
             ],
             "license": "CERN-OHL-S-2.0",
             "readiness_level": "R0",
-            "render_modes": ["full", "drop_latch", "sheave_clevis", "baseplate", "hard_stop"],
+            "render_modes": ["full", "drop_latch", "sheave_clevis", "baseplate", "hard_stop", "guide_shoe", "foundation"],
             "modules": [
                 "drop_latch_pawl_assembly",
                 "reeving_sheave_clevis_assembly",
                 "column_baseplate_anchor_assembly",
                 "shuttle_hard_stop_and_curtain_assembly",
+                "rear_diagonal_bracing_bay",
+                "wheel_chock_stop_assembly",
+                "guide_shoe_carriage_assembly",
+                "foundation_anchor_cone_assembly",
             ],
             "showroom_grounded_safety_primitives_count": 6,
+        },
+        "drawings": drawings_out,
+    }
+
+
+def _build_mpg01_sync_safety_foundation(
+    *,
+    mpg_lift_sync: dict[str, Any],
+    mpg_safety_case: dict[str, Any],
+    mpg_foundation: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-007A/008A/009A lift-sync, safety-case & foundation block + DWG-MPG-07..09."""
+    pg = mpg_lift_sync["palletGrillageScreen"]
+    pg_sum = pg["summary"]
+    pg_xchk = pg["anMpg001aSymmetricCrossCheck"]
+    ls = mpg_lift_sync["dualCylinderSyncAndBinding"]
+    gb = ls["guideShoeBindingScreen"]
+    hb = ls["hoseBurstTransientScreen"]
+    wc = mpg_lift_sync["wheelChockRetentionScreen"]
+    wc_sum = wc["summary"]
+    wc_dem = wc["demandAccelerations_g"]
+
+    grillage_cases_out: list[dict[str, Any]] = []
+    for cid in (
+        "BASELINE_SYMMETRIC",
+        "FRONT_HEAVY_ICE_OFFSET",
+        "REAR_HEAVY_EV_OFFSET",
+        "EXTREME_CURB_HUG_MISPARK",
+    ):
+        c = pg["cases"][cid]
+        grillage_cases_out.append(
+            {
+                "case_id": cid,
+                "label": str(c["label"]),
+                "heavy_side": str(c["heavySide"]),
+                "heavy_side_share_pct": round(float(c["heavySideLoadShare_pct"]), 3),
+                "side_eccentricity_factor": round(float(c["effectiveSideEccentricityFactor"]), 4),
+                "exceeds_scalar_115": bool(c["exceedsAnMpg001aScalar115"]),
+                "max_stress_mpa": round(float(c["governingStringerBendingStress_MPa"]), 2),
+                "yield_sf": round(float(c["governingStringerYieldSafetyRatio"]), 3),
+                "max_deflection_mm": round(float(c["governingStringerMaxDeflection_mm"]), 3),
+                "meets_l360": bool(c["meetsLOver360Screen"]),
+            }
+        )
+
+    sync_scenarios_out: list[dict[str, Any]] = []
+    for sid in (
+        "NOMINAL_SYMMETRIC_20C",
+        "ECCENTRIC_EV_HOT_65C",
+        "EXTREME_MISPARK_WORN_DIVIDER_5PCT",
+    ):
+        sc = ls["syncScenarios"][sid]
+        trip_t = sc["skewTripTime_s"]
+        sync_scenarios_out.append(
+            {
+                "scenario_id": sid,
+                "oil_temp_c": round(float(sc["oilTemp_C"]), 1),
+                "viscosity_cst": round(float(sc["oilKinematicViscosity_cSt"]), 2),
+                "divider_error_pct": round(float(sc["dividerNominalError_pct"]), 2),
+                "unprotected_skew_mm": round(float(sc["unprotectedEndOfStrokeSkew_mm"]), 3),
+                "skew_trip_time_s": None if trip_t is None else round(float(trip_t), 2),
+                "protected_skew_mm": round(float(sc["protectedMaxSkew_mm"]), 3),
+                "relief_activated_unprotected": bool(sc["reliefValveActivatedIfUnprotected"]),
+            }
+        )
+
+    fta = mpg_safety_case["faultTreeAnalysis"]
+    fta_sum = fta["summary"]
+    mc = mpg_safety_case["interlockStateMachineModelCheck"]
+    cov = mpg_safety_case["crossRegisterTraceability"]["coverageSummary"]
+    blk = mpg_safety_case["crossRegisterTraceability"]["openPhysicalReleaseBlockers"]
+
+    top_events_out: list[dict[str, Any]] = []
+    for te_id in ("TE-1", "TE-2", "TE-3", "TE-4"):
+        te = fta["topEvents"][te_id]
+        cbo = te["cutSetCountsByOrder"]
+        top_events_out.append(
+            {
+                "top_event_id": te_id,
+                "title": str(te["title"]),
+                "basic_event_count": int(te["basicEventCount"]),
+                "minimal_cut_set_count": int(te["minimalCutSetCount"]),
+                "minimum_cut_set_order": int(te["minimumCutSetOrder"]),
+                "order1_count": int(cbo["order1"]),
+                "order2_count": int(cbo["order2"]),
+                "order3_count": int(cbo["order3"]),
+                "truth_table_rows": int(te["truthTableVerification"]["truthTableCombinationsChecked"]),
+                "has_order1_single_point": bool(te["hasSinglePointOrder1Failure"]),
+                "order1_events": [str(ev) for ev in te["order1SinglePointEvents"]],
+                "minimal_cut_sets": [[str(be) for be in mcs] for mcs in te["minimalCutSets"]],
+            }
+        )
+
+    invariants_out = [
+        {
+            "invariant_id": str(inv["invariantId"]),
+            "title": str(inv["title"]).replace("NaN/Inf", "non-finite"),
+            "transitions_checked": int(inv["transitionsChecked"]),
+            "counterexamples_count": int(inv["counterexamplesCount"]),
+            "passed": bool(inv["passed"]),
+        }
+        for inv in mc["invariants"]
+    ]
+
+    fs = mpg_foundation["foundationSummary"]
+    lc_order = (
+        "twoLevelBraced",
+        "twoLevelUnbracedSway",
+        "fourLevelTowerBraced",
+        "fourLevelTowerUnbracedSway",
+        "fourLevelBracedEmptyWindUplift",
+    )
+    foundation_cases_out: list[dict[str, Any]] = []
+    for lkey in lc_order:
+        lc_obj = mpg_foundation["loadCases"][lkey]
+        bp = lc_obj["baseplateEquilibrium"]
+        foundation_cases_out.append(
+            {
+                "key": lkey,
+                "case_id": str(lc_obj["caseId"]),
+                "label": str(lc_obj["label"]),
+                "regime": str(bp["regime"]),
+                "applied_compression_kn": round(float(bp["appliedCompression_N"]) / 1000.0, 2),
+                "applied_shear_kn": round(float(bp["appliedShear_N"]) / 1000.0, 2),
+                "applied_moment_knm": round(float(bp["appliedMoment_Nm"]) / 1000.0, 2),
+                "tension_pair_kn": round(float(bp["tensionSideAnchorPairForce_N"]) / 1000.0, 2),
+                "bearing_y_mm": round(float(bp["bearingZoneLengthY_mm"]), 2),
+                "required_plate_mm": round(float(bp["governingRequiredPlateThickness_mm"]), 2),
+                "meets_25mm_plate": bool(bp["meetsPlateThicknessScreen"]),
+                "punching_matrix": [
+                    {
+                        "slab_mm": int(round(float(pr["slabThickness_mm"]))),
+                        "location": str(pr["location"]),
+                        "effective_d_mm": round(float(pr["effectiveDepthD_mm"]), 1),
+                        "axial_cap_kn": round(float(pr["pureAxialPunchingCapacity_N"]) / 1000.0, 1),
+                        "punching_dcr": round(float(pr["punchingStressDcr"]), 4),
+                        "passes": bool(pr["meetsPunchingShearScreen"]),
+                    }
+                    for pr in lc_obj["punchingShearMatrix"]
+                ],
+                "anchor_matrix": [
+                    {
+                        "slab_mm": int(round(float(ar["slabThickness_mm"]))),
+                        "location": str(ar["location"]),
+                        "hef_mm": round(float(ar["embedmentHef_mm"]), 1),
+                        "cone_eff": round(float(ar["coneOverlapEfficiency"]), 4),
+                        "concrete_cap_kn": round(float(ar["concreteBreakoutCapacityPhiNcbg_N"]) / 1000.0, 2),
+                        "steel_cap_kn": round(float(ar["steelTensionCapacityPhiNsa_N"]) / 1000.0, 2),
+                        "governing_shear_mode": str(ar["governingShearMode"]),
+                        "aci_ir": round(float(ar["aci318Interaction17_8"]), 4),
+                        "passes": bool(ar["meetsAci318AnchorScreen"]),
+                    }
+                    for ar in lc_obj["anchorBreakoutMatrix"]
+                ],
+            }
+        )
+
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_text in (
+        (
+            "DWG-MPG-07",
+            MPG_LIFT_SYNC_DRAWING_FILE,
+            "DWG-MPG-07 Eccentric Pallet Grillage, Dual-Cylinder Lift Sync ODE and Wheel-Chock Screen",
+            render_mpg_lift_sync_drawing(mpg_lift_sync, standalone=False),
+        ),
+        (
+            "DWG-MPG-08",
+            MPG_SAFETY_CASE_DRAWING_FILE,
+            "DWG-MPG-08 Boolean Fault-Tree Minimal Cut Sets, Interlock Model Check and Traceability",
+            render_mpg_safety_case_drawing(mpg_safety_case, standalone=False),
+        ),
+        (
+            "DWG-MPG-09",
+            MPG_FOUNDATION_DRAWING_FILE,
+            "DWG-MPG-09 ACI 318 Slab Punching Shear, Anchor Breakout Cones and Baseplate Screen",
+            render_mpg_foundation_drawing(mpg_foundation, standalone=False),
+        ),
+    ):
+        _assert_clean_text(svg_text, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_text)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_text),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "lift_sync_analysis_id": "AN-MPG-007A",
+        "safety_case_analysis_id": "AN-MPG-008A",
+        "foundation_analysis_id": "AN-MPG-009A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "safety_case_release_authorized": False,
+        "commercial_distribution_in_scope": False,
+        "hydraulic_sync_design_status": "TBD",
+        "pallet_structural_status": "TBD",
+        "foundation_design_status": "TBD",
+        "functional_safety_certification_status": "NOT_CERTIFIED_PL_SIL_TBD",
+        "lift_sync_and_grillage": {
+            "l_over_360_limit_mm": round(float(pg["lOver360DeflectionLimit_mm"]), 3),
+            "clear_guide_span_m": round(float(ls["clearGuideSpan_m"]), 3),
+            "recommended_shoe_spacing_m": round(float(ls["recommendedShoeSpacing_m"]), 3),
+            "hardwired_skew_trip_mm": round(float(ls["hardwiredSkewTripSetpoint_mm"]), 1),
+            "an_mpg_001a_moment_rel_error": float(pg_xchk["momentRelativeError"]),
+            "an_mpg_001a_deflection_rel_error": float(pg_xchk["deflectionRelativeError"]),
+            "governing_side_case": str(pg_sum["governingSideEccentricityCase"]),
+            "governing_side_factor": round(float(pg_sum["governingSideEccentricityFactor"]), 4),
+            "any_case_exceeds_scalar_115": bool(pg_sum["anyCaseExceedsScalar115"]),
+            "governing_deflection_mm": round(float(pg_sum["governingStringerDeflection_mm"]), 3),
+            "recommended_shoe_seized_binding_index": round(float(gb["recommendedHeightSeizedRollerBindingIndex"]), 4),
+            "recommended_shoe_non_locking_seized": bool(gb["recommendedHeightNonLockingUnderSeizedRoller"]),
+            "short_300mm_seized_self_locks": bool(gb["short300mmCarriageSeizedRollerSelfLocks"]),
+            "hose_burst_worst_skew_mm": round(float(hb["worstCaseTransientSkew_mm"]), 3),
+            "hose_burst_worst_tilt_deg": round(float(hb["worstCaseTransientTilt_deg"]), 4),
+            "hose_burst_pawl_overlap_margin_mm": round(float(hb["remainingPawlOverlapMargin_mm"]), 3),
+            "chock_50mm_fails_suv_crash": bool(wc_sum["lowProfile50mmFailsSuvRunawayCrash"]),
+            "chock_90mm_retains_all_crash": bool(wc_sum["cadMatched90mmRetainsAllTiresUnderCrash"]),
+            "chock_90mm_suv_crash_sf": round(float(wc_sum["cadMatched90mmSuvCrashSafetyRatio"]), 3),
+            "chock_90mm_suv_seismic_sf": round(float(wc_sum["cadMatched90mmSuvSeismicSafetyRatio"]), 3),
+            "seismic_demand_g": round(float(wc_dem["seismicLcMpg008_g"]), 4),
+            "runaway_crash_demand_g": round(float(wc_dem["runawayHardStopCrashAnMpg005a_g"]), 4),
+            "grillage_cases": grillage_cases_out,
+            "sync_scenarios": sync_scenarios_out,
+        },
+        "safety_case": {
+            "top_events_evaluated": int(fta_sum["topEventsEvaluated"]),
+            "total_minimal_cut_sets": int(fta_sum["totalMinimalCutSets"]),
+            "total_truth_table_rows": int(fta_sum["totalTruthTableCombinationsVerified"]),
+            "all_truth_tables_verified": bool(fta_sum["allTopEventsTruthTableVerified"]),
+            "interlocked_min_cut_order": int(fta_sum["hardwareInterlockTopEventsMinCutSetOrder"]),
+            "structural_order1_single_points": int(fta_sum["structuralSinglePointOrder1CutSetsSurfacedInTe4"]),
+            "model_check_transitions": int(mc["totalTransitionsChecked"]),
+            "model_check_fault_masks": int(mc["faultMaskCombinationsExplored"]),
+            "model_check_invariants_passed": int(mc["invariantsPassed"]),
+            "model_check_invariants_total": int(mc["invariantsEvaluated"]),
+            "model_check_counterexamples": int(mc["counterexamplesFound"]),
+            "broken_cross_references": int(cov["brokenCrossReferencesCount"]),
+            "hazards_total": int(cov["hazardsTotal"]),
+            "hazards_open": int(blk["openUnassessedHazardsCount"]),
+            "safety_requirements_total": int(cov["safetyRequirementsTotal"]),
+            "safety_requirements_unverified": int(blk["proposedUnverifiedSafetyRequirementsCount"]),
+            "load_cases_total": int(cov["loadCasesTotal"]),
+            "load_cases_tbd": int(blk["tbdLoadCasesCount"]),
+            "qc_gates_total": int(cov["qcGatesTotal"]),
+            "qc_gates_unreleased": int(blk["unreleasedQcGatesCount"]),
+            "physical_evidence_records": int(blk["physicalEvidenceRecordsCount"]),
+            "design_inputs_tbd_ids": [str(did) for did in cov["designInputsTbdIds"]],
+            "top_events": top_events_out,
+            "invariants": invariants_out,
+        },
+        "foundation": {
+            "concrete_fc_mpa": round(float(fs["concreteStrengthFc_MPa"]), 1),
+            "baseplate_spec": str(fs["baseplateSpec"]),
+            "anchor_pattern_spec": str(fs["anchorPatternSpec"]),
+            "max_force_residual_n": float(fs["maxBaseplateForceResidual_N"]),
+            "max_moment_residual_nm": float(fs["maxBaseplateMomentResidual_Nm"]),
+            "all_baseplate_residuals_verified": bool(fs["allBaseplateEquilibriumResidualsVerified"]),
+            "all_pass_25mm_plate": bool(fs["allCasesPass25mmBaseplateThickness"]),
+            "concrete_always_governs_over_steel": bool(fs["concreteBreakoutAlwaysGovernsOverM24Steel"]),
+            "interior_200mm_cone_eff_2bolt": round(float(fs["interior200mmConeOverlapEfficiency2Bolt"]), 4),
+            "braced_2l_4l_pass_200mm_interior": bool(fs["braced2LAnd4LPassOn200mmInteriorSlab"]),
+            "unbraced_4l_fails_200_250_breakout": bool(fs["unbraced4LFails200mmAnd250mmAnchorBreakout"]),
+            "braced_4l_200mm_punching_dcr": round(float(fs["braced4LInterior200mmPunchingDcr"]), 4),
+            "braced_4l_200mm_uplift_ir": round(float(fs["braced4LInterior200mmUpliftAnchorIr"]), 4),
+            "unbraced_4l_200mm_anchor_ir": round(float(fs["unbraced4LInterior200mmAnchorIr"]), 4),
+            "load_cases": foundation_cases_out,
         },
         "drawings": drawings_out,
     }
@@ -1059,6 +1384,8 @@ def _build_acms01_summary(
     equipment_database: dict[str, Any] | None = None,
     equipment_catalog_report: dict[str, Any] | None = None,
     bunker_fleet: Any = None,
+    supply_bundle: dict[str, Any] | None = None,
+    ctl01_tbd_sizing: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build compact, trace-free ACMS-01 system, supply & fleet summary."""
 
@@ -1066,12 +1393,13 @@ def _build_acms01_summary(
     _, matrix_counts, _ = load_matrix(root)
     interfaces = load_interfaces(root)
     p1 = run_pillar1_analysis(root)
-    supply_bundle = build_supply_equipment_bundle(
-        root,
-        equipment_database=equipment_database,
-        equipment_catalog_report=equipment_catalog_report,
-        bunker_fleet=bunker_fleet,
-    )
+    if supply_bundle is None:
+        supply_bundle = build_supply_equipment_bundle(
+            root,
+            equipment_database=equipment_database,
+            equipment_catalog_report=equipment_catalog_report,
+            bunker_fleet=bunker_fleet,
+        )
 
     ia = p1["interface_coverage_audit"]
     pin_check = p1["corpus_pin_verification"]
@@ -1101,7 +1429,7 @@ def _build_acms01_summary(
         for item in v2["contradictions"]
     ]
     tier_counts = dict(v4["tier_counts"])
-    tbd_all = run_all_ctl01_tbd_sizing_cases(root)
+    tbd_all = ctl01_tbd_sizing if ctl01_tbd_sizing is not None else run_all_ctl01_tbd_sizing_cases(root)
     ctl01_tbd_rows = [
         {
             "case": case,
@@ -1229,9 +1557,12 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
     scad_in_wheel = 0
     for patterns in data_files.values():
         for pattern in patterns:
-            for matched in root.glob(pattern):
-                if matched.is_file() and matched.suffix.lower() == ".scad":
-                    scad_in_wheel += 1
+            if any(ch in pattern for ch in "*?["):
+                for matched in root.glob(pattern):
+                    if matched.is_file() and matched.suffix.lower() == ".scad":
+                        scad_in_wheel += 1
+            elif pattern.lower().endswith(".scad") and (root / pattern).is_file():
+                scad_in_wheel += 1
     tracked_scad_candidates = (
         sorted((root / "hardware/ctl01/cad").glob("*.scad"))
         + sorted((root / "hardware/mpg01/cad").glob("*.scad"))
@@ -1416,7 +1747,7 @@ def build_explorer_bundle(
     repo_root = Path(root)
     require_source_checkout(repo_root)
     data = _load_or_reuse_domain_data(repo_root, precomputed)
-    meta = _repo_metadata(repo_root)
+    meta = data.get("repo_metadata") or _repo_metadata(repo_root)
 
     analyses = data["analyses"]
     physics = data["physics"]
@@ -1707,6 +2038,7 @@ def build_explorer_bundle(
         "mpg01_sim_and_detail": data["mpg01_sim_and_detail"],
         "mpg01_lifecycle_and_safety": data["mpg01_lifecycle_and_safety"],
         "mpg01_frame_and_recovery": data["mpg01_frame_and_recovery"],
+        "mpg01_sync_safety_foundation": data["mpg01_sync_safety_foundation"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -1794,8 +2126,8 @@ def build_explorer_bundle(
             },
         },
     }
-    text = canonical_ascii_json(bundle)
-    _assert_clean_text(text, EXPLORER_BUNDLE_REL)
+    compact_text = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+    _assert_clean_text(compact_text, EXPLORER_BUNDLE_REL)
     return bundle
 
 
@@ -6189,13 +6521,15 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..006A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..009A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
         var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
+        var ssf = BUNDLE.mpg01_sync_safety_foundation || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
-          .concat(frameRec && frameRec.drawings ? frameRec.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..06) & Component FMEA" }));
+          .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
+          .concat(ssf && ssf.drawings ? ssf.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..09) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -6243,11 +6577,15 @@ def _mpg_sim_and_detail_tab_js() -> str:
             });
             dwgSvg.appendChild(svgEl(elem.tag, a, elem.text ? [elem.text] : []));
           });
-          var srcCli = dwg.drawing_id === "DWG-MPG-04"
-            ? "oce mpg-bench"
-            : (dwg.drawing_id === "DWG-MPG-05"
-              ? "oce mpg-electrical"
-              : (dwg.drawing_id === "DWG-MPG-06" ? "oce mpg-frame" : "oce mpg-detail"));
+          var srcCliMap = {
+            "DWG-MPG-04": "oce mpg-bench",
+            "DWG-MPG-05": "oce mpg-electrical",
+            "DWG-MPG-06": "oce mpg-frame",
+            "DWG-MPG-07": "oce mpg-lift-sync",
+            "DWG-MPG-08": "oce mpg-safety-case",
+            "DWG-MPG-09": "oce mpg-foundation"
+          };
+          var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
         }
         dwgBtns.forEach(function (b, idx) {
@@ -6589,6 +6927,276 @@ def _mpg_sim_and_detail_tab_js() -> str:
           updateDegPreview();
         }
 
+        if (ssf) {
+          var lsg = ssf.lift_sync_and_grillage;
+          var scase = ssf.safety_case;
+          var fnd = ssf.foundation;
+
+          // Section 7: AN-MPG-007A Eccentric Pallet Grillage, Dual-Cylinder Lift Sync & Wheel-Chock Retention
+          root.appendChild(el("h3", { textContent: "7. AN-MPG-007A Eccentric Pallet Grillage, Lift-Sync ODE & Wheel-Chock Retention" }));
+          root.appendChild(makeTable(
+            "AN-MPG-007A 4-Wheel Eccentric Pallet Grillage Screen (L/360 = " + fmt(lsg.l_over_360_limit_mm, 2) + " mm; AN-MPG-001A exact cross-check err " + lsg.an_mpg_001a_moment_rel_error.toExponential(1) + ")",
+            ["Load Case", "Heavy Side", "Side Factor", "Stress (MPa)", "Yield SF", "Deflection (mm)", "L/360 Screen"],
+            lsg.grillage_cases.map(function (gc) {
+              return [
+                gc.label,
+                { mono: true, text: gc.heavy_side.toUpperCase() + " (" + fmt(gc.heavy_side_share_pct, 2) + "%)" },
+                { mono: true, text: fmt(gc.side_eccentricity_factor, 4) + "x" + (gc.exceeds_scalar_115 ? " (>1.15x)" : "") },
+                { mono: true, text: fmt(gc.max_stress_mpa, 2) },
+                { mono: true, text: fmt(gc.yield_sf, 2) + "x" },
+                { mono: true, text: fmt(gc.max_deflection_mm, 2) },
+                { mono: true, text: gc.meets_l360 ? "PASS" : "EXCEEDS L/360" }
+              ];
+            })
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-007A Dual-Cylinder Lift Sync RK4 ODE & Hose-Burst Transient (Trip " + fmt(lsg.hardwired_skew_trip_mm, 0) + " mm; Hose-Burst Margin " + fmt(lsg.hose_burst_pawl_overlap_margin_mm, 1) + " mm)",
+            ["Sync Scenario", "Oil Temp / Visc", "Divider Err", "Unprotected Skew", "Trip Time", "Protected Skew", "Relief Unprot"],
+            lsg.sync_scenarios.map(function (ss) {
+              return [
+                { mono: true, text: ss.scenario_id },
+                { mono: true, text: fmt(ss.oil_temp_c, 0) + " C / " + fmt(ss.viscosity_cst, 1) + " cSt" },
+                { mono: true, text: fmt(ss.divider_error_pct, 1) + "%" },
+                { mono: true, text: fmt(ss.unprotected_skew_mm, 2) + " mm" },
+                { mono: true, text: ss.skew_trip_time_s === null ? "NONE" : (fmt(ss.skew_trip_time_s, 2) + " s") },
+                { mono: true, text: fmt(ss.protected_skew_mm, 2) + " mm" },
+                { mono: true, text: ss.relief_activated_unprotected ? "CRACKED 5.97 MPa" : "NO" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED Drawer-Jam & Wheel-Chock Sensitivity Widget
+          var jamBox = el("div", { className: "slider-group" });
+          jamBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-007A Drawer-Jam (B = mu*W/H) & SUV Wheel-Chock Sensitivity" }));
+
+          var hRow = el("div", { className: "slider-row" });
+          hRow.appendChild(el("label", { "for": "mpg-jam-hshoe", textContent: "Guide-Shoe Spacing H_shoe (m)" }));
+          var hSlider = el("input", { type: "range", id: "mpg-jam-hshoe", min: "0.30", max: "1.20", step: "0.05", value: fmt(lsg.recommended_shoe_spacing_m, 2), "aria-valuetext": fmt(lsg.recommended_shoe_spacing_m, 2) + " m" });
+          var hValSpan = el("span", { id: "mpg-jam-hshoe-val", className: "mono", textContent: fmt(lsg.recommended_shoe_spacing_m, 2) + " m" });
+          hRow.appendChild(hSlider);
+          hRow.appendChild(hValSpan);
+          jamBox.appendChild(hRow);
+
+          var muRow = el("div", { className: "slider-row" });
+          muRow.appendChild(el("label", { "for": "mpg-jam-mu", textContent: "Guide Friction Coeff mu" }));
+          var muSlider = el("input", { type: "range", id: "mpg-jam-mu", min: "0.05", max: "0.35", step: "0.05", value: "0.30", "aria-valuetext": "0.30" });
+          var muValSpan = el("span", { id: "mpg-jam-mu-val", className: "mono", textContent: "0.30" });
+          muRow.appendChild(muSlider);
+          muRow.appendChild(muValSpan);
+          jamBox.appendChild(muRow);
+
+          var chRow = el("div", { className: "slider-row" });
+          chRow.appendChild(el("label", { "for": "mpg-chock-h", textContent: "Wheel-Chock Height h (mm)" }));
+          var chSlider = el("input", { type: "range", id: "mpg-chock-h", min: "40", max: "120", step: "10", value: "90", "aria-valuetext": "90 mm" });
+          var chValSpan = el("span", { id: "mpg-chock-h-val", className: "mono", textContent: "90 mm" });
+          chRow.appendChild(chSlider);
+          chRow.appendChild(chValSpan);
+          jamBox.appendChild(chRow);
+
+          var jamOut = el("p", { id: "mpg-jam-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          jamBox.appendChild(jamOut);
+          root.appendChild(jamBox);
+
+          function updateJamAndChockPreview() {
+            var hShoe = Number(hSlider.value || lsg.recommended_shoe_spacing_m);
+            var muVal = Number(muSlider.value || 0.30);
+            var hChockMm = Number(chSlider.value || 90);
+            var bindIdx = (muVal * lsg.clear_guide_span_m) / Math.max(0.05, hShoe);
+            var jamVerdict = bindIdx >= 1.0 ? "SELF-LOCK JAM (B >= 1.0)" : "NON-LOCKING OK (B < 1.0)";
+            var rSuv = 0.38;
+            var hChockM = hChockMm / 1000.0;
+            var tiltRad = (lsg.hose_burst_worst_tilt_deg * Math.PI) / 180.0;
+            var beta = Math.atan2(Math.sqrt(Math.max(0.0, 2.0 * rSuv * hChockM - hChockM * hChockM)), Math.max(1e-6, rSuv - hChockM));
+            var climbG = Math.tan(Math.max(0.0, beta - tiltRad));
+            var crashSf = climbG / lsg.runaway_crash_demand_g;
+            var chockVerdict = crashSf >= 1.0 ? "RETAINS SUV CRASH" : "FAILS SUV 1.5x CRASH";
+            hValSpan.textContent = fmt(hShoe, 2) + " m";
+            muValSpan.textContent = fmt(muVal, 2);
+            chValSpan.textContent = fmt(hChockMm, 0) + " mm";
+            hSlider.setAttribute("aria-valuetext", fmt(hShoe, 2) + " m");
+            muSlider.setAttribute("aria-valuetext", fmt(muVal, 2));
+            chSlider.setAttribute("aria-valuetext", fmt(hChockMm, 0) + " mm");
+            jamOut.textContent =
+              "LIFT-SYNC/CHOCK CLIENT_PREVIEW_UNREVIEWED: H_shoe=" + fmt(hShoe, 2) + " m, mu=" + fmt(muVal, 2) +
+              " -> B=" + fmt(bindIdx, 3) + " (" + jamVerdict + ") | Chock h=" + fmt(hChockMm, 0) + " mm (SUV R=380 mm, tilt " +
+              fmt(lsg.hose_burst_worst_tilt_deg, 2) + " deg) -> climb=" + fmt(climbG, 3) + " g, crash SF=" + fmt(crashSf, 2) + "x (" + chockVerdict + ")";
+          }
+          hSlider.addEventListener("input", updateJamAndChockPreview);
+          muSlider.addEventListener("input", updateJamAndChockPreview);
+          chSlider.addEventListener("input", updateJamAndChockPreview);
+          updateJamAndChockPreview();
+
+          // Section 8: AN-MPG-008A Formal Boolean FTA, Interlock Model Check & Traceability Closure
+          root.appendChild(el("h3", { textContent: "8. AN-MPG-008A Boolean Fault-Tree MCS, Exhaustive Interlock Model Check & Traceability" }));
+          root.appendChild(makeTable(
+            "AN-MPG-008A Fault-Tree MOCUS + Exact 2^n Proof (" + String(scase.total_minimal_cut_sets) + " MCS across " + String(scase.total_truth_table_rows) + " rows; 0 mismatches; " + String(scase.model_check_transitions) + " live transitions, 0 counterexamples)",
+            ["Top Event", "Hazardous Consequence", "Basic Events", "MCS (Ord 1 / 2 / 3)", "Min Order", "Single-Point Disclosure"],
+            scase.top_events.map(function (te) {
+              return [
+                { mono: true, text: te.top_event_id },
+                te.title,
+                { mono: true, text: String(te.basic_event_count) + " (2^n=" + String(te.truth_table_rows) + ")" },
+                { mono: true, text: String(te.minimal_cut_set_count) + " (" + String(te.order1_count) + "/" + String(te.order2_count) + "/" + String(te.order3_count) + ")" },
+                { mono: true, text: "Order " + String(te.minimum_cut_set_order) },
+                { mono: true, text: te.has_order1_single_point ? ("ORDER-1: " + te.order1_events.join(", ")) : "ZERO SINGLE POINTS (DEFENSE-IN-DEPTH)" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED Fault-Tree Cut-Set Inspector
+          var ftaBox = el("div", { className: "slider-group" });
+          ftaBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-008A Boolean Fault-Tree Minimal Cut-Set Inspector" }));
+          var ftaRow = el("div", { className: "slider-row" });
+          ftaRow.appendChild(el("label", { "for": "mpg-fta-te", textContent: "Fault-Tree Top Event" }));
+          var ftaSel = el("select", { id: "mpg-fta-te", className: "mpg-select" });
+          scase.top_events.forEach(function (te, idx) {
+            var opt = el("option", { value: te.top_event_id, textContent: te.top_event_id + " - " + te.title });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            ftaSel.appendChild(opt);
+          });
+          ftaSel.value = scase.top_events[0].top_event_id;
+          ftaRow.appendChild(ftaSel);
+          ftaBox.appendChild(ftaRow);
+          var ftaOut = el("p", { id: "mpg-fta-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          ftaBox.appendChild(ftaOut);
+          root.appendChild(ftaBox);
+
+          var teById = {};
+          scase.top_events.forEach(function (te) { teById[te.top_event_id] = te; });
+          function updateFtaInspector() {
+            var te = teById[ftaSel.value] || scase.top_events[0];
+            var mcsPreview = te.minimal_cut_sets.slice(0, 6).map(function (c) { return "{" + c.join(" AND ") + "}"; }).join("; ");
+            var moreStr = te.minimal_cut_sets.length > 6 ? (" ... (+" + String(te.minimal_cut_sets.length - 6) + " more)") : "";
+            var spNote = te.has_order1_single_point
+              ? ("WARNING: " + String(te.order1_count) + " structural/manufacturing ORDER-1 single points -> PE + QC mandatory")
+              : ("Interlocked min cut order = " + String(te.minimum_cut_set_order) + " (0 single points)");
+            ftaOut.textContent =
+              "FTA CLIENT_PREVIEW_UNREVIEWED: " + te.top_event_id + " (" + String(te.minimal_cut_set_count) + " MCS, " +
+              String(te.truth_table_rows) + " exact truth-table rows verified) | " + spNote + " | Cut sets: " + mcsPreview + moreStr;
+          }
+          ftaSel.addEventListener("change", updateFtaInspector);
+          updateFtaInspector();
+
+          root.appendChild(makeTable(
+            "AN-MPG-008A Live Cross-Register Closure & Open Physical Release Blockers (" + ssf.functional_safety_certification_status + "; Broken Refs = " + String(scase.broken_cross_references) + ")",
+            ["Verification Pillar", "Verified Coverage / Closure", "Open Physical Release Blocker"],
+            [
+              ["Interlock State-Machine Model Check", { mono: true, text: String(scase.model_check_invariants_passed) + "/" + String(scase.model_check_invariants_total) + " invariants (" + String(scase.model_check_transitions) + " transitions, " + String(scase.model_check_counterexamples) + " CE)" }, "Host Python/C++17 reference only; physical PL/SIL certification TBD"],
+              ["Hazards & Safety Requirements", { mono: true, text: String(scase.hazards_total) + " HZ / " + String(scase.safety_requirements_total) + " SR (0 broken refs)" }, String(scase.hazards_open) + " open hazards; " + String(scase.safety_requirements_unverified) + " unverified SRs"],
+              ["Load Cases, QC Gates & Design Inputs", { mono: true, text: String(scase.load_cases_total) + " LC / " + String(scase.qc_gates_total) + " QC gates" }, String(scase.load_cases_tbd) + " TBD load cases; " + String(scase.qc_gates_unreleased) + " unreleased QC gates; TBD: " + scase.design_inputs_tbd_ids.join(", ")],
+              ["Physical Evidence & Release Gate", { mono: true, text: "evidenceRecords = " + String(scase.physical_evidence_records) }, "safetyCaseReleaseAuthorized = false; fabricationRelease = false"]
+            ]
+          ));
+
+          // Section 9: AN-MPG-009A ACI 318-19 Slab Punching Shear, Ch. 17 Anchor Breakout Cones & AISC DG1 Baseplate
+          root.appendChild(el("h3", { textContent: "9. AN-MPG-009A ACI 318-19 Slab Punching Shear, Concrete Anchor Breakout Cones & Baseplate" }));
+          root.appendChild(makeTable(
+            "AN-MPG-009A AISC Design Guide 1 Eccentric Baseplate Equilibrium (" + fnd.baseplate_spec + "; max F residual " + fnd.max_force_residual_n.toExponential(2) + " N; f'c = " + fmt(fnd.concrete_fc_mpa, 0) + " MPa)",
+            ["Foundation Case", "Equilibrium Regime", "P / V / M Demand", "Tension Pair T_u", "Bearing Y (mm)", "t_req (mm)", "25 mm Plate"],
+            fnd.load_cases.map(function (flc) {
+              return [
+                flc.label,
+                { mono: true, text: flc.regime },
+                { mono: true, text: fmt(flc.applied_compression_kn, 1) + " kN / " + fmt(flc.applied_shear_kn, 1) + " kN / " + fmt(flc.applied_moment_knm, 2) + " kNm" },
+                { mono: true, text: fmt(flc.tension_pair_kn, 2) + " kN" },
+                { mono: true, text: fmt(flc.bearing_y_mm, 1) },
+                { mono: true, text: fmt(flc.required_plate_mm, 2) },
+                { mono: true, text: flc.meets_25mm_plate ? "PASS" : "FAIL" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED ACI 318 Slab & Anchor Breakout Explorer
+          var fndBox = el("div", { className: "slider-group" });
+          fndBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-009A ACI 318-19 Slab Punching & Ch. 17 Anchor Breakout Explorer" }));
+
+          var fndCaseRow = el("div", { className: "slider-row" });
+          fndCaseRow.appendChild(el("label", { "for": "mpg-fnd-case", textContent: "Frame / Baseplate Load Case" }));
+          var fndCaseSel = el("select", { id: "mpg-fnd-case", className: "mpg-select" });
+          fnd.load_cases.forEach(function (flc, idx) {
+            var opt = el("option", { value: flc.key, textContent: flc.label });
+            if (flc.key === "fourLevelTowerBraced") { opt.setAttribute("selected", "selected"); }
+            fndCaseSel.appendChild(opt);
+          });
+          fndCaseSel.value = "fourLevelTowerBraced";
+          fndCaseRow.appendChild(fndCaseSel);
+          fndBox.appendChild(fndCaseRow);
+
+          var fndSlabRow = el("div", { className: "slider-row" });
+          fndSlabRow.appendChild(el("label", { "for": "mpg-fnd-slab", textContent: "Concrete Slab Thickness h_slab (mm)" }));
+          var fndSlabSel = el("select", { id: "mpg-fnd-slab", className: "mpg-select" });
+          [
+            ["100", "100 mm (thin residential - punching only; insufficient for M24 embedment)"],
+            ["150", "150 mm (light commercial - h_ef = 100 mm)"],
+            ["200", "200 mm (industrial baseline - h_ef = 150 mm)"],
+            ["250", "250 mm (heavy industrial - h_ef = 180 mm)"]
+          ].forEach(function (opt) {
+            var o = el("option", { value: opt[0], textContent: opt[1] });
+            if (opt[0] === "200") { o.setAttribute("selected", "selected"); }
+            fndSlabSel.appendChild(o);
+          });
+          fndSlabSel.value = "200";
+          fndSlabRow.appendChild(fndSlabSel);
+          fndBox.appendChild(fndSlabRow);
+
+          var fndLocRow = el("div", { className: "slider-row" });
+          fndLocRow.appendChild(el("label", { "for": "mpg-fnd-loc", textContent: "Column Perimeter Location" }));
+          var fndLocSel = el("select", { id: "mpg-fnd-loc", className: "mpg-select" });
+          [
+            ["interior", "Interior Column (4-sided punching, no edge cone truncation)"],
+            ["edge", "Edge Column (3-sided punching, c_a1 = 150 mm edge cracking)"]
+          ].forEach(function (opt) {
+            var o = el("option", { value: opt[0], textContent: opt[1] });
+            if (opt[0] === "interior") { o.setAttribute("selected", "selected"); }
+            fndLocSel.appendChild(o);
+          });
+          fndLocSel.value = "interior";
+          fndLocRow.appendChild(fndLocSel);
+          fndBox.appendChild(fndLocRow);
+
+          var fndOut = el("p", { id: "mpg-fnd-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          fndBox.appendChild(fndOut);
+          root.appendChild(fndBox);
+
+          var fndByKey = {};
+          fnd.load_cases.forEach(function (flc) { fndByKey[flc.key] = flc; });
+          function updateFoundationExplorer() {
+            var flc = fndByKey[fndCaseSel.value] || fnd.load_cases[0];
+            var hSlab = Number(fndSlabSel.value || "200");
+            var loc = fndLocSel.value || "interior";
+            var pMatch = null;
+            for (var i = 0; i < flc.punching_matrix.length; i++) {
+              if (flc.punching_matrix[i].slab_mm === hSlab && flc.punching_matrix[i].location === loc) {
+                pMatch = flc.punching_matrix[i];
+                break;
+              }
+            }
+            var aMatch = null;
+            for (var j = 0; j < flc.anchor_matrix.length; j++) {
+              if (flc.anchor_matrix[j].slab_mm === hSlab && flc.anchor_matrix[j].location === loc) {
+                aMatch = flc.anchor_matrix[j];
+                break;
+              }
+            }
+            var pStr = pMatch
+              ? ("Punching DCR=" + fmt(pMatch.punching_dcr, 3) + " (" + (pMatch.passes ? "PASS" : "FAIL") + ", phi*Vc=" + fmt(pMatch.axial_cap_kn, 1) + " kN)")
+              : "Punching N/A";
+            var aStr = aMatch
+              ? ("Ch.17 Anchor h_ef=" + fmt(aMatch.hef_mm, 0) + " mm, coneEff=" + fmt(aMatch.cone_eff * 100.0, 1) + "%, phi*Ncbg=" +
+                fmt(aMatch.concrete_cap_kn, 1) + " kN vs steel " + fmt(aMatch.steel_cap_kn, 1) + " kN (" + aMatch.governing_shear_mode +
+                ") -> Eq.17.8.3 IR=" + fmt(aMatch.aci_ir, 3) + " (" + (aMatch.passes ? "PASS" : "FAIL") + ")")
+              : "Ch.17 Anchor N/A (100 mm slab too thin for M24 embedment)";
+            fndOut.textContent =
+              "FOUNDATION CLIENT_PREVIEW_UNREVIEWED: " + flc.case_id + " | " + String(hSlab) + " mm " + loc +
+              " | " + pStr + " | " + aStr;
+          }
+          fndCaseSel.addEventListener("change", updateFoundationExplorer);
+          fndSlabSel.addEventListener("change", updateFoundationExplorer);
+          fndLocSel.addEventListener("change", updateFoundationExplorer);
+          updateFoundationExplorer();
+        }
+
         loadScenario(activeScenarioKey);
       }
 """
@@ -6715,8 +7323,6 @@ def _acms_tab_js() -> str:
 def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = None) -> str:
     """Render deterministic, zero-CDN offline HTML with accessible WAI-ARIA tabs."""
 
-    if bundle_json_text is not None:
-        _assert_clean_text(bundle_json_text, EXPLORER_BUNDLE_REL)
     # Compact canonical inline JSON reduces HTML size substantially while parsing identically to explorer-bundle.json.
     compact_json = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
     _assert_clean_text(compact_json, EXPLORER_BUNDLE_REL)
@@ -8057,7 +8663,7 @@ def build_portfolio_summary(
     repo_root = Path(root)
     require_source_checkout(repo_root)
     data = _load_or_reuse_domain_data(repo_root, precomputed)
-    meta = _repo_metadata(repo_root)
+    meta = data.get("repo_metadata") or _repo_metadata(repo_root)
 
     if explorer_bundle_bytes is None or explorer_html_bytes is None:
         bundle = build_explorer_bundle(repo_root, precomputed=data)
@@ -8188,6 +8794,7 @@ def build_all_explorer_artifacts(
     repo_root = Path(root)
     require_source_checkout(repo_root)
     data = _load_or_reuse_domain_data(repo_root, precomputed)
+    data["repo_metadata"] = _repo_metadata(repo_root)
     bundle = build_explorer_bundle(repo_root, precomputed=data)
     bundle_bytes = canonical_ascii_json_bytes(bundle)
     html_bytes = render_explorer_html(bundle, bundle_bytes.decode("ascii")).encode("ascii")
