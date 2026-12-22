@@ -315,6 +315,7 @@ class PackagingTests(unittest.TestCase):
                 for source_only_args in (
                     ["fab-readiness", "--json"],
                     ["fab-readiness", "--check"],
+                    ["mpg-safety-case", "--json"],
                     ["build-explorer", "--json"],
                     ["build-explorer", "--check"],
                     ["portfolio-summary", "--json"],

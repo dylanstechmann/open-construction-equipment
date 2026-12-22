@@ -357,6 +357,38 @@ def _run_mpg_lift_sync_cli(
     return 0
 
 
+def _run_mpg_safety_case_cli(
+    root_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_safety_case import (
+        MPG_SAFETY_CASE_DRAWING_FILE,
+        export_mpg_safety_case,
+        mpg_safety_case_result_json,
+    )
+
+    res, _, _ = export_mpg_safety_case(root_path, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_safety_case_result_json(res))
+    else:
+        fs = res["faultTreeAnalysis"]["summary"]
+        mc = res["interlockStateMachineModelCheck"]
+        cov = res["crossRegisterTraceability"]["coverageSummary"]
+        print(
+            f"AN-MPG-008A ({res['acceptanceStatus']} / {res['reviewStatus']} / "
+            f"cert={res['functionalSafetyCertificationStatus']}) "
+            f"FTA={fs['totalMinimalCutSets']} MCS ({fs['totalTruthTableCombinationsVerified']} 2^n rows OK; "
+            f"TE1-3 minOrd={fs['hardwareInterlockTopEventsMinCutSetOrder']}; "
+            f"TE4 order1={fs['structuralSinglePointOrder1CutSetsSurfacedInTe4']}) "
+            f"modelCheck={mc['invariantsPassed']}/{mc['invariantsEvaluated']} ({mc['totalTransitionsChecked']} tr, {mc['counterexamplesFound']} CE) "
+            f"traceability={cov['hazardsTotal']}HZ/{cov['safetyRequirementsTotal']}SR/{cov['qcGatesTotal']}QC (broken={cov['brokenCrossReferencesCount']})"
+        )
+        print(f"Artifacts: result.json, {MPG_SAFETY_CASE_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. NOT_CERTIFIED_PL_SIL_TBD; all physical gates remain open and unreleased.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1270,6 +1302,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg (default: builds/analysis/mpg-lift-sync)",
     )
     mpg_lift_sync.add_argument("--json", action="store_true", help="emit complete AN-MPG-007A result JSON to stdout")
+    mpg_safety_case = subcommands.add_parser(
+        "mpg-safety-case",
+        help="run formal OCE-MPG-01 FTA minimal cut sets, MpgInterlockSupervisor model check & live traceability audit (AN-MPG-008A; source checkout required)",
+    )
+    mpg_safety_case.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="source checkout root containing hardware/mpg01/ and manufacturing/mpg01/ registers (fails closed in wheel installs)",
+    )
+    mpg_safety_case.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-safety-case",
+        help="output directory for result.json and DWG-MPG-08-fault-tree-and-safety-traceability.svg (default: builds/analysis/mpg-safety-case)",
+    )
+    mpg_safety_case.add_argument("--json", action="store_true", help="emit complete AN-MPG-008A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2798,6 +2847,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "mpg-lift-sync":
             return _run_mpg_lift_sync_cli(
                 args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-safety-case":
+            return _run_mpg_safety_case_cli(
+                args.root if args.root is not None else data_root,
                 args.output_dir,
                 args.json,
             )

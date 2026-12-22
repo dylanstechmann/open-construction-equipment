@@ -652,6 +652,7 @@ def check_installed_new_commands(
     for source_only_args in (
         ("fab-readiness", "--json"),
         ("fab-readiness", "--check"),
+        ("mpg-safety-case", "--json"),
         ("build-explorer", "--json"),
         ("build-explorer", "--check"),
         ("portfolio-summary", "--json"),

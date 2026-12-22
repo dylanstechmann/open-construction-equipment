@@ -201,6 +201,12 @@ from .mpg_lift_sync import (
     mpg_lift_sync_result_json,
     render_mpg_lift_sync_drawing,
 )
+from .mpg_safety_case import (
+    MPG_SAFETY_CASE_DRAWING_FILE,
+    calculate_mpg_safety_case,
+    mpg_safety_case_result_json,
+    render_mpg_safety_case_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -906,6 +912,7 @@ def _validate_new_schema_envelopes(
         ("mpg-electrical-result.schema.json", "mpg-electrical"),
         ("mpg-frame-result.schema.json", "mpg-frame"),
         ("mpg-lift-sync-result.schema.json", "mpg-lift-sync"),
+        ("mpg-safety-case-result.schema.json", "mpg-safety-case"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1014,6 +1021,7 @@ def _validate_new_schema_envelopes(
         "mpg-electrical-result.schema.json",
         "mpg-frame-result.schema.json",
         "mpg-lift-sync-result.schema.json",
+        "mpg-safety-case-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1023,6 +1031,7 @@ def _validate_new_schema_envelopes(
         ("mpg-bench-result.schema.json", outputs.get("mpg-bench"), "mpg-bench-result"),
         ("mpg-frame-result.schema.json", outputs.get("mpg-frame"), "mpg-frame-result"),
         ("mpg-lift-sync-result.schema.json", outputs.get("mpg-lift-sync"), "mpg-lift-sync-result"),
+        ("mpg-safety-case-result.schema.json", outputs.get("mpg-safety-case"), "mpg-safety-case-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -2682,6 +2691,51 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_lift_sync_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 lift sync, guide binding & pallet grillage (AN-MPG-007A): {exc}")
+    mpg_safety_case_checked = 0
+    if full_repository:
+        try:
+            mpg_sc_result = calculate_mpg_safety_case(root)
+            sc_text = mpg_safety_case_result_json(mpg_sc_result)
+            sc_svg = render_mpg_safety_case_drawing(mpg_sc_result, standalone=True)
+            fs_sum = mpg_sc_result["faultTreeAnalysis"]["summary"]
+            mc_res = mpg_sc_result["interlockStateMachineModelCheck"]
+            tr_cov = mpg_sc_result["crossRegisterTraceability"]["coverageSummary"]
+            tr_blk = mpg_sc_result["crossRegisterTraceability"]["openPhysicalReleaseBlockers"]
+            if (
+                mpg_sc_result["status"] != "SIMULATED_UNREVIEWED"
+                or mpg_sc_result["acceptanceStatus"] != "NOT_ASSESSED"
+                or mpg_sc_result["reviewStatus"] != "UNREVIEWED"
+                or mpg_sc_result["physicalValidationPerformed"] is not False
+                or mpg_sc_result["fabricationRelease"] is not False
+                or mpg_sc_result["commercialDistributionInScope"] is not False
+                or mpg_sc_result["functionalSafetyCertificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+                or mpg_sc_result["safetyCaseReleaseAuthorized"] is not False
+                or not fs_sum["allTopEventsTruthTableVerified"]
+                or not fs_sum["zeroSinglePointsInInterlockedTopEventsTe1ToTe3"]
+                or fs_sum["hardwareInterlockTopEventsMinCutSetOrder"] < 2
+                or fs_sum["structuralSinglePointOrder1CutSetsSurfacedInTe4"] != 3
+                or not mc_res["allInvariantsVerified"]
+                or mc_res["counterexamplesFound"] != 0
+                or not tr_cov["zeroBrokenCrossReferences"]
+                or not tr_blk["allPhysicalGatesRemainOpen"]
+                or mpg_sc_result["drawingFiles"] != [MPG_SAFETY_CASE_DRAWING_FILE]
+                or not sc_text.isascii()
+                or not sc_svg.isascii()
+            ):
+                raise ConfigError("AN-MPG-008A epistemic, FTA, model-check, traceability, drawing, or ASCII invariant failed")
+            ET.fromstring(sc_svg)
+            if sc_text != mpg_safety_case_result_json(calculate_mpg_safety_case(root)):
+                raise ConfigError("AN-MPG-008A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_sc = set(mpg_sc_result["traceIds"]) - mpg01_register_ids
+                if missing_sc:
+                    raise ConfigError(
+                        f"AN-MPG-008A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_sc))}"
+                    )
+            v050_outputs["mpg-safety-case"] = parse_json_text(sc_text, "mpg-safety-case-result")
+            mpg_safety_case_checked = 1
+        except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, csv.Error) as exc:
+            errors.append(f"MPG-01 formal FTA, interlock model check & safety case (AN-MPG-008A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3064,6 +3118,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgElectricalChecked": mpg_electrical_checked,
         "mpgFrameChecked": mpg_frame_checked,
         "mpgLiftSyncChecked": mpg_lift_sync_checked,
+        "mpgSafetyCaseChecked": mpg_safety_case_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

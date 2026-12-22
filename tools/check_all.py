@@ -437,6 +437,13 @@ def main() -> int:
                 "DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg",
             ),
         ),
+        "mpg-safety-case": (
+            [*cli_base, "mpg-safety-case", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-08-fault-tree-and-safety-traceability.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -507,6 +514,7 @@ def main() -> int:
             or validation_doc.get("mpgElectricalChecked") != 1
             or validation_doc.get("mpgFrameChecked") != 1
             or validation_doc.get("mpgLiftSyncChecked") != 1
+            or validation_doc.get("mpgSafetyCaseChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1540,6 +1548,26 @@ process.stdout.write(JSON.stringify({
             or not ls_doc["wheelChockRetentionScreen"]["summary"]["cadMatched90mmRetainsAllTiresUnderCrash"]):
         raise RuntimeError("AN-MPG-007A lift sync, guide binding, pallet grillage, or wheel-chock invariants failed")
     ET.fromstring(ls_svg_b.decode("ascii"))
+    sc_json_b, sc_svg_b = dual_results["mpg-safety-case"]
+    sc_doc = json.loads(sc_json_b)
+    if (sc_doc["analysisId"] != "AN-MPG-008A"
+            or sc_doc["status"] != "SIMULATED_UNREVIEWED"
+            or sc_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or sc_doc["reviewStatus"] != "UNREVIEWED"
+            or sc_doc["physicalValidationPerformed"] is not False
+            or sc_doc["fabricationRelease"] is not False
+            or sc_doc["commercialDistributionInScope"] is not False
+            or sc_doc["functionalSafetyCertificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+            or sc_doc["safetyCaseReleaseAuthorized"] is not False
+            or not sc_doc["faultTreeAnalysis"]["summary"]["allTopEventsTruthTableVerified"]
+            or not sc_doc["faultTreeAnalysis"]["summary"]["zeroSinglePointsInInterlockedTopEventsTe1ToTe3"]
+            or sc_doc["faultTreeAnalysis"]["summary"]["structuralSinglePointOrder1CutSetsSurfacedInTe4"] != 3
+            or not sc_doc["interlockStateMachineModelCheck"]["allInvariantsVerified"]
+            or sc_doc["interlockStateMachineModelCheck"]["counterexamplesFound"] != 0
+            or not sc_doc["crossRegisterTraceability"]["coverageSummary"]["zeroBrokenCrossReferences"]
+            or not sc_doc["crossRegisterTraceability"]["openPhysicalReleaseBlockers"]["allPhysicalGatesRemainOpen"]):
+        raise RuntimeError("AN-MPG-008A formal FTA, interlock model check, or traceability invariants failed")
+    ET.fromstring(sc_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

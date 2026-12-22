@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-safety-case-result.schema.json",
+  "title": "OCE-MPG-01 formal FTA, interlock model check & cross-register safety-case audit result (AN-MPG-008A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_safety_case / oce mpg-safety-case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "functionalSafetyCertificationStatus",
+    "safetyCaseReleaseAuthorized",
+    "unitSystem",
+    "traceIds",
+    "syntheticNotice",
+    "faultTreeAnalysis",
+    "interlockStateMachineModelCheck",
+    "crossRegisterTraceability",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-safety-case-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-008A" },
+    "analysisType": { "const": "MPG_FORMAL_FTA_INTERLOCK_MODEL_CHECK_AND_TRACEABILITY_AUDIT" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "functionalSafetyCertificationStatus": { "const": "NOT_CERTIFIED_PL_SIL_TBD" },
+    "safetyCaseReleaseAuthorized": { "const": false },
+    "unitSystem": { "const": "SI" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "faultTreeAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "summary", "topEvents"],
+      "properties": {
+        "method": { "const": "EXACT_BOOLEAN_MOCUS_WITH_2_TO_N_TRUTH_TABLE_EQUIVALENCE_PROOF" },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "topEventsEvaluated",
+            "totalMinimalCutSets",
+            "totalTruthTableCombinationsVerified",
+            "allTopEventsTruthTableVerified",
+            "hardwareInterlockTopEventsMinCutSetOrder",
+            "zeroSinglePointsInInterlockedTopEventsTe1ToTe3",
+            "structuralSinglePointOrder1CutSetsSurfacedInTe4",
+            "totalOrder1SinglePointCutSetsAcrossAllTopEvents"
+          ],
+          "properties": {
+            "topEventsEvaluated": { "type": "integer", "const": 4 },
+            "totalMinimalCutSets": { "type": "integer", "minimum": 1 },
+            "totalTruthTableCombinationsVerified": { "type": "integer", "minimum": 1 },
+            "allTopEventsTruthTableVerified": { "type": "boolean" },
+            "hardwareInterlockTopEventsMinCutSetOrder": { "type": "integer", "minimum": 1 },
+            "zeroSinglePointsInInterlockedTopEventsTe1ToTe3": { "type": "boolean" },
+            "structuralSinglePointOrder1CutSetsSurfacedInTe4": { "type": "integer", "minimum": 0 },
+            "totalOrder1SinglePointCutSetsAcrossAllTopEvents": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "topEvents": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["TE-1", "TE-2", "TE-3", "TE-4"],
+          "properties": {
+            "TE-1": { "$ref": "#/$defs/topEventResult" },
+            "TE-2": { "$ref": "#/$defs/topEventResult" },
+            "TE-3": { "$ref": "#/$defs/topEventResult" },
+            "TE-4": { "$ref": "#/$defs/topEventResult" }
+          }
+        }
+      }
+    },
+    "interlockStateMachineModelCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetModel",
+        "faultMaskCombinationsExplored",
+        "totalTransitionsChecked",
+        "invariantsEvaluated",
+        "invariantsPassed",
+        "counterexamplesFound",
+        "allInvariantsVerified",
+        "invariants"
+      ],
+      "properties": {
+        "targetModel": { "$ref": "#/$defs/nonEmptyString" },
+        "faultMaskCombinationsExplored": { "type": "integer", "const": 64 },
+        "totalTransitionsChecked": { "type": "integer", "minimum": 1000 },
+        "invariantsEvaluated": { "type": "integer", "const": 7 },
+        "invariantsPassed": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "counterexamplesFound": { "type": "integer", "minimum": 0 },
+        "allInvariantsVerified": { "type": "boolean" },
+        "invariants": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": { "$ref": "#/$defs/invariantResult" }
+        }
+      }
+    },
+    "crossRegisterTraceability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceRegisterSha256Pins",
+        "coverageSummary",
+        "openPhysicalReleaseBlockers",
+        "hazardTraceabilityMatrix"
+      ],
+      "properties": {
+        "sourceRegisterSha256Pins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "examples/analysis/synthetic-mpg001.json",
+            "examples/analysis/synthetic-mpg005-electrical.json",
+            "examples/mpg01/synthetic-dining-rush.json",
+            "examples/mpg01/synthetic-tower-4l2b.json",
+            "hardware/mpg01/bom/mpg01-bom.csv",
+            "hardware/mpg01/design-inputs.json",
+            "hardware/mpg01/interface-control.md",
+            "hardware/mpg01/mechanical/load-case-register.csv",
+            "hardware/mpg01/safety/hazard-register.csv",
+            "hardware/mpg01/safety/safety-requirements.csv",
+            "maintenance/mpg01/service-intervals.json",
+            "manufacturing/mpg01/quality-control-plan.csv"
+          ],
+          "properties": {
+            "examples/analysis/synthetic-mpg001.json": { "$ref": "#/$defs/sha256" },
+            "examples/analysis/synthetic-mpg005-electrical.json": { "$ref": "#/$defs/sha256" },
+            "examples/mpg01/synthetic-dining-rush.json": { "$ref": "#/$defs/sha256" },
+            "examples/mpg01/synthetic-tower-4l2b.json": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/bom/mpg01-bom.csv": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/design-inputs.json": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/interface-control.md": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/mechanical/load-case-register.csv": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/safety/hazard-register.csv": { "$ref": "#/$defs/sha256" },
+            "hardware/mpg01/safety/safety-requirements.csv": { "$ref": "#/$defs/sha256" },
+            "maintenance/mpg01/service-intervals.json": { "$ref": "#/$defs/sha256" },
+            "manufacturing/mpg01/quality-control-plan.csv": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "coverageSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hazardsTotal",
+            "hazardsLinkedToRequirements",
+            "hazardsCoveredByAnalyses",
+            "hazardsCoveredByOperationalDfmea",
+            "hazardsManufacturingPfmeaGovernedOnly",
+            "hazardsTransitivelyLinkedToQcGates",
+            "safetyRequirementsTotal",
+            "safetyRequirementsLinkedToQcGates",
+            "safetyRequirementsLinkedToServiceIntervals",
+            "interfacesTotal",
+            "interfacesCoveredByAnalyses",
+            "loadCasesTotal",
+            "loadCasesCoveredByAnalyses",
+            "bomItemsTotal",
+            "bomItemsLinkedToQcGates",
+            "qcGatesTotal",
+            "serviceIntervalsTotal",
+            "operationalFmeaTotal",
+            "designInputsTotal",
+            "designInputsTbdIds",
+            "brokenCrossReferencesCount",
+            "brokenCrossReferences",
+            "zeroBrokenCrossReferences"
+          ],
+          "properties": {
+            "hazardsTotal": { "type": "integer", "minimum": 1 },
+            "hazardsLinkedToRequirements": { "type": "integer", "minimum": 0 },
+            "hazardsCoveredByAnalyses": { "type": "integer", "minimum": 0 },
+            "hazardsCoveredByOperationalDfmea": { "type": "integer", "minimum": 0 },
+            "hazardsManufacturingPfmeaGovernedOnly": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "hazardsTransitivelyLinkedToQcGates": { "type": "integer", "minimum": 0 },
+            "safetyRequirementsTotal": { "type": "integer", "minimum": 1 },
+            "safetyRequirementsLinkedToQcGates": { "type": "integer", "minimum": 0 },
+            "safetyRequirementsLinkedToServiceIntervals": { "type": "integer", "minimum": 0 },
+            "interfacesTotal": { "type": "integer", "minimum": 1 },
+            "interfacesCoveredByAnalyses": { "type": "integer", "minimum": 0 },
+            "loadCasesTotal": { "type": "integer", "minimum": 1 },
+            "loadCasesCoveredByAnalyses": { "type": "integer", "minimum": 0 },
+            "bomItemsTotal": { "type": "integer", "minimum": 1 },
+            "bomItemsLinkedToQcGates": { "type": "integer", "minimum": 0 },
+            "qcGatesTotal": { "type": "integer", "minimum": 1 },
+            "serviceIntervalsTotal": { "type": "integer", "minimum": 1 },
+            "operationalFmeaTotal": { "type": "integer", "minimum": 1 },
+            "designInputsTotal": { "type": "integer", "minimum": 1 },
+            "designInputsTbdIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "brokenCrossReferencesCount": { "type": "integer", "minimum": 0 },
+            "brokenCrossReferences": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            },
+            "zeroBrokenCrossReferences": { "type": "boolean" }
+          }
+        },
+        "openPhysicalReleaseBlockers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "openUnassessedHazardsCount",
+            "proposedUnverifiedSafetyRequirementsCount",
+            "tbdLoadCasesCount",
+            "openUnassessedFmeaCount",
+            "unreleasedQcGatesCount",
+            "tbdDesignInputsCount",
+            "physicalEvidenceRecordsCount",
+            "allPhysicalGatesRemainOpen"
+          ],
+          "properties": {
+            "openUnassessedHazardsCount": { "type": "integer", "minimum": 1 },
+            "proposedUnverifiedSafetyRequirementsCount": { "type": "integer", "minimum": 1 },
+            "tbdLoadCasesCount": { "type": "integer", "minimum": 1 },
+            "openUnassessedFmeaCount": { "type": "integer", "minimum": 1 },
+            "unreleasedQcGatesCount": { "type": "integer", "minimum": 1 },
+            "tbdDesignInputsCount": { "type": "integer", "minimum": 1 },
+            "physicalEvidenceRecordsCount": { "type": "integer", "minimum": 0 },
+            "allPhysicalGatesRemainOpen": { "const": true }
+          }
+        },
+        "hazardTraceabilityMatrix": {
+          "type": "array",
+          "minItems": 12,
+          "items": { "$ref": "#/$defs/hazardRow" }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-08-fault-tree-and-safety-traceability.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "topEventResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topEventId",
+        "title",
+        "linkedHazards",
+        "basicEventCount",
+        "minimalCutSetCount",
+        "minimumCutSetOrder",
+        "hasSinglePointOrder1Failure",
+        "order1SinglePointEvents",
+        "cutSetCountsByOrder",
+        "truthTableVerification",
+        "minimalCutSets",
+        "basicEventParticipation"
+      ],
+      "properties": {
+        "topEventId": { "$ref": "#/$defs/nonEmptyString" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "linkedHazards": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "basicEventCount": { "type": "integer", "minimum": 1 },
+        "minimalCutSetCount": { "type": "integer", "minimum": 1 },
+        "minimumCutSetOrder": { "type": "integer", "minimum": 1 },
+        "hasSinglePointOrder1Failure": { "type": "boolean" },
+        "order1SinglePointEvents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "cutSetCountsByOrder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["order1", "order2", "order3", "order4Plus"],
+          "properties": {
+            "order1": { "type": "integer", "minimum": 0 },
+            "order2": { "type": "integer", "minimum": 0 },
+            "order3": { "type": "integer", "minimum": 0 },
+            "order4Plus": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "truthTableVerification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basicEventCount",
+            "truthTableCombinationsChecked",
+            "truthTableMismatches",
+            "truthTableExactMatch"
+          ],
+          "properties": {
+            "basicEventCount": { "type": "integer", "minimum": 1 },
+            "truthTableCombinationsChecked": { "type": "integer", "minimum": 2 },
+            "truthTableMismatches": { "type": "integer", "minimum": 0 },
+            "truthTableExactMatch": { "type": "boolean" }
+          }
+        },
+        "minimalCutSets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        },
+        "basicEventParticipation": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["eventId", "label", "category", "minimalCutSetCount"],
+            "properties": {
+              "eventId": { "type": "string", "pattern": "^BE_[A-Z0-9_]+$" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "category": { "enum": ["hydraulic", "mechanical", "electrical", "software", "structural", "procedural"] },
+              "minimalCutSetCount": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "invariantResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invariantId",
+        "title",
+        "linkedRequirements",
+        "transitionsChecked",
+        "counterexamplesCount",
+        "passed",
+        "sampleCounterexamples"
+      ],
+      "properties": {
+        "invariantId": { "type": "string", "pattern": "^INV-0[1-7]$" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "linkedRequirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "transitionsChecked": { "type": "integer", "minimum": 1 },
+        "counterexamplesCount": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "boolean" },
+        "sampleCounterexamples": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    },
+    "hazardRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hazardId",
+        "system",
+        "riskStatus",
+        "linkedRequirements",
+        "linkedAnalyses",
+        "linkedOperationalFmea",
+        "pfmeaManufacturingOnlyGap",
+        "linkedServiceIntervals",
+        "linkedQcGates"
+      ],
+      "properties": {
+        "hazardId": { "type": "string", "pattern": "^HZ-MPG-[0-9]{3}$" },
+        "system": { "$ref": "#/$defs/nonEmptyString" },
+        "riskStatus": { "$ref": "#/$defs/nonEmptyString" },
+        "linkedRequirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "linkedAnalyses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "linkedOperationalFmea": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "pfmeaManufacturingOnlyGap": { "type": "boolean" },
+        "linkedServiceIntervals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "linkedQcGates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    }
+  }
+}
