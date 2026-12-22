@@ -444,6 +444,13 @@ def main() -> int:
                 "DWG-MPG-08-fault-tree-and-safety-traceability.svg",
             ),
         ),
+        "mpg-foundation": (
+            [*cli_base, "mpg-foundation", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -515,6 +522,7 @@ def main() -> int:
             or validation_doc.get("mpgFrameChecked") != 1
             or validation_doc.get("mpgLiftSyncChecked") != 1
             or validation_doc.get("mpgSafetyCaseChecked") != 1
+            or validation_doc.get("mpgFoundationChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1568,6 +1576,22 @@ process.stdout.write(JSON.stringify({
             or not sc_doc["crossRegisterTraceability"]["openPhysicalReleaseBlockers"]["allPhysicalGatesRemainOpen"]):
         raise RuntimeError("AN-MPG-008A formal FTA, interlock model check, or traceability invariants failed")
     ET.fromstring(sc_svg_b.decode("ascii"))
+    fnd_json_b, fnd_svg_b = dual_results["mpg-foundation"]
+    fnd_doc = json.loads(fnd_json_b)
+    if (fnd_doc["analysisId"] != "AN-MPG-009A"
+            or fnd_doc["status"] != "SIMULATED_UNREVIEWED"
+            or fnd_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or fnd_doc["reviewStatus"] != "UNREVIEWED"
+            or fnd_doc["physicalValidationPerformed"] is not False
+            or fnd_doc["fabricationRelease"] is not False
+            or fnd_doc["commercialDistributionInScope"] is not False
+            or fnd_doc["foundationDesignStatus"] != "TBD"
+            or not fnd_doc["foundationSummary"]["allBaseplateEquilibriumResidualsVerified"]
+            or not fnd_doc["foundationSummary"]["concreteBreakoutAlwaysGovernsOverM24Steel"]
+            or not fnd_doc["foundationSummary"]["braced2LAnd4LPassOn200mmInteriorSlab"]
+            or not fnd_doc["foundationSummary"]["unbraced4LFails200mmAnd250mmAnchorBreakout"]):
+        raise RuntimeError("AN-MPG-009A ACI 318 slab punching, anchor breakout, or baseplate invariants failed")
+    ET.fromstring(fnd_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

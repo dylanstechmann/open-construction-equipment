@@ -389,6 +389,41 @@ def _run_mpg_safety_case_cli(
     return 0
 
 
+def _run_mpg_foundation_cli(
+    input_path: Path,
+    dining_scenario_path: Path,
+    tower_scenario_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_foundation import (
+        MPG_FOUNDATION_DRAWING_FILE,
+        export_mpg_foundation,
+        mpg_foundation_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_sim import load_mpg_sim_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    dining_model = load_mpg_sim_input(dining_scenario_path)
+    tower_model = load_mpg_sim_input(tower_scenario_path)
+    res, _, _ = export_mpg_foundation(mech_model, dining_model, tower_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_foundation_result_json(res))
+    else:
+        fs = res["foundationSummary"]
+        print(
+            f"AN-MPG-009A ({res['acceptanceStatus']} / {res['reviewStatus']} / foundation={res['foundationDesignStatus']}) "
+            f"fc={fs['concreteStrengthFc_MPa']:.0f} MPa coneEff={100.0 * fs['interior200mmConeOverlapEfficiency2Bolt']:.1f}% "
+            f"braced4L200(punchDCR={fs['braced4LInterior200mmPunchingDcr']:.3f}, upliftIR={fs['braced4LInterior200mmUpliftAnchorIr']:.3f}) "
+            f"unbraced4L200(IR={fs['unbraced4LInterior200mmAnchorIr']:.2f} FAIL) "
+            f"maxBpRes={fs['maxBaseplateForceResidual_N']:.2e} N"
+        )
+        print(f"Artifacts: result.json, {MPG_FOUNDATION_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001 and LC-MPG-008 remain TBD; no geotechnical or PE foundation release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1319,6 +1354,35 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-08-fault-tree-and-safety-traceability.svg (default: builds/analysis/mpg-safety-case)",
     )
     mpg_safety_case.add_argument("--json", action="store_true", help="emit complete AN-MPG-008A result JSON to stdout")
+    mpg_foundation = subcommands.add_parser(
+        "mpg-foundation",
+        help="run deterministic OCE-MPG-01 ACI 318 slab punching shear, Ch. 17 concrete anchor breakout cones & AISC DG1 baseplate screen (AN-MPG-009A)",
+    )
+    mpg_foundation.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_foundation.add_argument(
+        "--dining-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-dining-rush.json",
+        help="strict SI synthetic 2L x 3B puzzle scenario JSON (for live AN-MPG-006A baseplate coupling)",
+    )
+    mpg_foundation.add_argument(
+        "--tower-scenario",
+        type=Path,
+        default=data_root / "examples/mpg01/synthetic-tower-4l2b.json",
+        help="strict SI synthetic 4L x 2B puzzle scenario JSON (for live AN-MPG-006A baseplate coupling)",
+    )
+    mpg_foundation.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-foundation",
+        help="output directory for result.json and DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg (default: builds/analysis/mpg-foundation)",
+    )
+    mpg_foundation.add_argument("--json", action="store_true", help="emit complete AN-MPG-009A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2853,6 +2917,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "mpg-safety-case":
             return _run_mpg_safety_case_cli(
                 args.root if args.root is not None else data_root,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-foundation":
+            return _run_mpg_foundation_cli(
+                args.input,
+                args.dining_scenario,
+                args.tower_scenario,
                 args.output_dir,
                 args.json,
             )

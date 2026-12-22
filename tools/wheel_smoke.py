@@ -58,6 +58,7 @@ PACKAGE_VALIDATION_UNIT_COUNTERS = (
     "mpgElectricalChecked",
     "mpgFrameChecked",
     "mpgLiftSyncChecked",
+    "mpgFoundationChecked",
 )
 
 
@@ -360,6 +361,7 @@ def check_installed_new_commands(
         (("mpg-electrical", "--output-dir", "builds/mpg-electrical"), "builds/mpg-electrical/result.json"),
         (("mpg-frame", "--output-dir", "builds/mpg-frame"), "builds/mpg-frame/result.json"),
         (("mpg-lift-sync", "--output-dir", "builds/mpg-lift-sync"), "builds/mpg-lift-sync/result.json"),
+        (("mpg-foundation", "--output-dir", "builds/mpg-foundation"), "builds/mpg-foundation/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -628,6 +630,14 @@ def check_installed_new_commands(
             or not ls_rep["palletGrillageScreen"]["summary"]["allEquilibriumResidualsVerified"]
             or not (ls_dir / "DWG-MPG-07-pallet-grillage-lift-sync-and-guide-binding.svg").is_file()):
         raise RuntimeError("installed mpg-lift-sync failed artifact, epistemic, or lift-sync checks")
+    fnd_rep = reports[("mpg-foundation", "--output-dir", "builds/mpg-foundation")]
+    fnd_dir = run_dir / "builds/mpg-foundation"
+    if (fnd_rep["analysisId"] != "AN-MPG-009A"
+            or fnd_rep["physicalValidationPerformed"] is not False
+            or fnd_rep["foundationDesignStatus"] != "TBD"
+            or not fnd_rep["foundationSummary"]["allBaseplateEquilibriumResidualsVerified"]
+            or not (fnd_dir / "DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg").is_file()):
+        raise RuntimeError("installed mpg-foundation failed artifact, epistemic, or foundation checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

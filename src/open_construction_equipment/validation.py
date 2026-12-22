@@ -207,6 +207,12 @@ from .mpg_safety_case import (
     mpg_safety_case_result_json,
     render_mpg_safety_case_drawing,
 )
+from .mpg_foundation import (
+    MPG_FOUNDATION_DRAWING_FILE,
+    calculate_mpg_foundation,
+    mpg_foundation_result_json,
+    render_mpg_foundation_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -913,6 +919,7 @@ def _validate_new_schema_envelopes(
         ("mpg-frame-result.schema.json", "mpg-frame"),
         ("mpg-lift-sync-result.schema.json", "mpg-lift-sync"),
         ("mpg-safety-case-result.schema.json", "mpg-safety-case"),
+        ("mpg-foundation-result.schema.json", "mpg-foundation"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1022,6 +1029,7 @@ def _validate_new_schema_envelopes(
         "mpg-frame-result.schema.json",
         "mpg-lift-sync-result.schema.json",
         "mpg-safety-case-result.schema.json",
+        "mpg-foundation-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1032,6 +1040,7 @@ def _validate_new_schema_envelopes(
         ("mpg-frame-result.schema.json", outputs.get("mpg-frame"), "mpg-frame-result"),
         ("mpg-lift-sync-result.schema.json", outputs.get("mpg-lift-sync"), "mpg-lift-sync-result"),
         ("mpg-safety-case-result.schema.json", outputs.get("mpg-safety-case"), "mpg-safety-case-result"),
+        ("mpg-foundation-result.schema.json", outputs.get("mpg-foundation"), "mpg-foundation-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -2736,6 +2745,57 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
             mpg_safety_case_checked = 1
         except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError, csv.Error) as exc:
             errors.append(f"MPG-01 formal FTA, interlock model check & safety case (AN-MPG-008A): {exc}")
+    mpg_foundation_checked = 0
+    try:
+        fnd_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        fnd_dining_model = (
+            mpg_sim_runs["dining-rush"][0]
+            if "dining-rush" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_DINING_RUSH_REL)
+        )
+        fnd_tower_model = (
+            mpg_sim_runs["tower-4l2b"][0]
+            if "tower-4l2b" in mpg_sim_runs
+            else load_mpg_sim_input(root / MPG_SIM_TOWER_4L2B_REL)
+        )
+        mpg_fnd_result = calculate_mpg_foundation(fnd_mech_model, fnd_dining_model, fnd_tower_model)
+        fnd_text = mpg_foundation_result_json(mpg_fnd_result)
+        fnd_svg = render_mpg_foundation_drawing(mpg_fnd_result, standalone=True)
+        f_sum = mpg_fnd_result["foundationSummary"]
+        if (
+            mpg_fnd_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_fnd_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_fnd_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_fnd_result["physicalValidationPerformed"] is not False
+            or mpg_fnd_result["fabricationRelease"] is not False
+            or mpg_fnd_result["commercialDistributionInScope"] is not False
+            or mpg_fnd_result["foundationDesignStatus"] != "TBD"
+            or not f_sum["allBaseplateEquilibriumResidualsVerified"]
+            or f_sum["maxBaseplateForceResidual_N"] >= 1e-7
+            or not f_sum["concreteBreakoutAlwaysGovernsOverM24Steel"]
+            or not f_sum["braced2LAnd4LPassOn200mmInteriorSlab"]
+            or not f_sum["unbraced4LFails200mmAnd250mmAnchorBreakout"]
+            or mpg_fnd_result["drawingFiles"] != [MPG_FOUNDATION_DRAWING_FILE]
+            or not fnd_text.isascii()
+            or not fnd_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-009A epistemic, baseplate, punching, anchor breakout, drawing, or ASCII invariant failed")
+        ET.fromstring(fnd_svg)
+        if full_repository:
+            if fnd_text != mpg_foundation_result_json(
+                calculate_mpg_foundation(fnd_mech_model, fnd_dining_model, fnd_tower_model)
+            ):
+                raise ConfigError("AN-MPG-009A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_fnd = set(mpg_fnd_result["traceIds"]) - mpg01_register_ids
+                if missing_fnd:
+                    raise ConfigError(
+                        f"AN-MPG-009A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_fnd))}"
+                    )
+            v050_outputs["mpg-foundation"] = parse_json_text(fnd_text, "mpg-foundation-result")
+        mpg_foundation_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 ACI 318 slab punching & anchor breakout (AN-MPG-009A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3119,6 +3179,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgFrameChecked": mpg_frame_checked,
         "mpgLiftSyncChecked": mpg_lift_sync_checked,
         "mpgSafetyCaseChecked": mpg_safety_case_checked,
+        "mpgFoundationChecked": mpg_foundation_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
