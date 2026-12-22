@@ -213,6 +213,12 @@ from .mpg_foundation import (
     mpg_foundation_result_json,
     render_mpg_foundation_drawing,
 )
+from .mpg_erection_climate import (
+    MPG_ERECTION_CLIMATE_DRAWING_FILE,
+    calculate_mpg_erection_climate,
+    mpg_erection_climate_result_json,
+    render_mpg_erection_climate_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -519,6 +525,8 @@ def _validate_design_inputs(value: dict[str, Any]) -> None:
 
 
 def _false_owner_attribution(text: str) -> bool:
+    if "owner" not in text and "Owner" not in text and "OWNER" not in text:
+        return False
     if _OWNER_ATTRIBUTION.search(text) is None:
         return False
     for line in text.splitlines():
@@ -927,6 +935,7 @@ def _validate_new_schema_envelopes(
         ("mpg-lift-sync-result.schema.json", "mpg-lift-sync"),
         ("mpg-safety-case-result.schema.json", "mpg-safety-case"),
         ("mpg-foundation-result.schema.json", "mpg-foundation"),
+        ("mpg-erection-climate-result.schema.json", "mpg-erection-climate"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1037,6 +1046,7 @@ def _validate_new_schema_envelopes(
         "mpg-lift-sync-result.schema.json",
         "mpg-safety-case-result.schema.json",
         "mpg-foundation-result.schema.json",
+        "mpg-erection-climate-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1048,6 +1058,7 @@ def _validate_new_schema_envelopes(
         ("mpg-lift-sync-result.schema.json", outputs.get("mpg-lift-sync"), "mpg-lift-sync-result"),
         ("mpg-safety-case-result.schema.json", outputs.get("mpg-safety-case"), "mpg-safety-case-result"),
         ("mpg-foundation-result.schema.json", outputs.get("mpg-foundation"), "mpg-foundation-result"),
+        ("mpg-erection-climate-result.schema.json", outputs.get("mpg-erection-climate"), "mpg-erection-climate-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -2818,6 +2829,49 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         mpg_foundation_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 ACI 318 slab punching & anchor breakout (AN-MPG-009A): {exc}")
+    mpg_erection_climate_checked = 0
+    try:
+        ec_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_ec_result = calculate_mpg_erection_climate(ec_mech_model)
+        ec_text = mpg_erection_climate_result_json(mpg_ec_result)
+        ec_svg = render_mpg_erection_climate_drawing(mpg_ec_result, standalone=True)
+        ec_sum = mpg_ec_result["summary"]
+        if (
+            mpg_ec_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_ec_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_ec_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_ec_result["physicalValidationPerformed"] is not False
+            or mpg_ec_result["fabricationRelease"] is not False
+            or mpg_ec_result["commercialDistributionInScope"] is not False
+            or mpg_ec_result["erectionAndClimateDesignStatus"] != "TBD"
+            or not ec_sum["unadjustedAisc303BindsGuides"]
+            or not ec_sum["shimmedSlottedRailMaintainsClearance"]
+            or not ec_sum["isoVg46CavitatesAtMinus10C"]
+            or not ec_sum["summer45C20CphTrips65CInhibit"]
+            or ec_sum["pawlZeroDragRk4ParityError_ms"] >= 0.1
+            or not ec_sum["nlgi2MineralFailsDropWindowAtMinus10AndMinus20C"]
+            or not ec_sum["dryPtfeOrPaoPassesDropWindowAtMinus20C"]
+            or not ec_sum["servicePropsPassAllCasesIncluding2xProof"]
+            or not ec_sum["allUnboltedStandingColumnsTipOverIn20mpsGust"]
+            or mpg_ec_result["drawingFiles"] != [MPG_ERECTION_CLIMATE_DRAWING_FILE]
+            or not ec_text.isascii()
+            or not ec_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-010A epistemic, tolerance, climate, service-prop, drawing, or ASCII invariant failed")
+        ET.fromstring(ec_svg)
+        if full_repository:
+            if ec_text != mpg_erection_climate_result_json(calculate_mpg_erection_climate(ec_mech_model)):
+                raise ConfigError("AN-MPG-010A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_ec = set(mpg_ec_result["traceIds"]) - mpg01_register_ids
+                if missing_ec:
+                    raise ConfigError(
+                        f"AN-MPG-010A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_ec))}"
+                    )
+            v050_outputs["mpg-erection-climate"] = parse_json_text(ec_text, "mpg-erection-climate-result")
+        mpg_erection_climate_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 erection tolerance, climate & service props (AN-MPG-010A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3227,6 +3281,7 @@ def validate_repository(root: str | Path | None = None) -> dict[str, Any]:
         "mpgLiftSyncChecked": mpg_lift_sync_checked,
         "mpgSafetyCaseChecked": mpg_safety_case_checked,
         "mpgFoundationChecked": mpg_foundation_checked,
+        "mpgErectionClimateChecked": mpg_erection_climate_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

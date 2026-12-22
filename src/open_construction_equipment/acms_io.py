@@ -256,12 +256,16 @@ def resolve_confined_file(
     rel = Path(rel_path)
     if rel.is_absolute():
         raise ValueError(f"relative path must not be absolute: {rel_path!r}")
-    root_real = resolved_root.resolve()
-    norm_candidate = Path(os.path.normpath(resolved_root / rel))
-    if not norm_candidate.is_relative_to(resolved_root) and not norm_candidate.is_relative_to(root_real):
-        raise OSError(f"path escapes repository root: {rel_path}")
+    parts = rel.parts
+    has_parent_ref = ".." in parts
+    if has_parent_ref:
+        root_real = resolved_root.resolve()
+        norm_candidate = Path(os.path.normpath(resolved_root / rel))
+        if not norm_candidate.is_relative_to(resolved_root) and not norm_candidate.is_relative_to(root_real):
+            raise OSError(f"path escapes repository root: {rel_path}")
     curr = resolved_root
-    for part in rel.parts:
+    last_st: os.stat_result | None = None
+    for part in parts:
         curr = curr / part
         try:
             part_st = curr.lstat()
@@ -271,20 +275,23 @@ def resolve_confined_file(
             raise FileNotFoundError(f"missing repository file: {rel_path}") from None
         if stat.S_ISLNK(part_st.st_mode):
             raise OSError(f"refusing to read through symlink: {curr}")
-    candidate = resolved_root / rel
-    target_real = candidate.resolve()
-    if not target_real.is_relative_to(root_real):
-        raise OSError(f"path escapes repository root: {rel_path}")
-    try:
-        st = candidate.lstat()
-    except FileNotFoundError:
-        if missing_ok:
-            return None
-        raise FileNotFoundError(f"missing repository file: {rel_path}") from None
-    if stat.S_ISLNK(st.st_mode):
-        raise OSError(f"refusing to read through symlink: {candidate}")
-    if not stat.S_ISREG(st.st_mode):
-        raise OSError(f"expected regular file ({_describe_mode(st.st_mode)}): {candidate}")
+        last_st = part_st
+    candidate = curr
+    if has_parent_ref or last_st is None:
+        root_real = resolved_root.resolve()
+        target_real = candidate.resolve()
+        if not target_real.is_relative_to(root_real):
+            raise OSError(f"path escapes repository root: {rel_path}")
+        try:
+            last_st = candidate.lstat()
+        except FileNotFoundError:
+            if missing_ok:
+                return None
+            raise FileNotFoundError(f"missing repository file: {rel_path}") from None
+        if stat.S_ISLNK(last_st.st_mode):
+            raise OSError(f"refusing to read through symlink: {candidate}")
+    if not stat.S_ISREG(last_st.st_mode):
+        raise OSError(f"expected regular file ({_describe_mode(last_st.st_mode)}): {candidate}")
     return candidate
 
 

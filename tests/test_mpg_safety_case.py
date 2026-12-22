@@ -158,6 +158,10 @@ class MpgSafetyCaseTests(unittest.TestCase):
         self.assertEqual(blk["openUnassessedHazardsCount"], 12)
         self.assertEqual(blk["unreleasedQcGatesCount"], 20)
         self.assertEqual(blk["physicalEvidenceRecordsCount"], 0)
+        by_hz = {row["hazardId"]: row for row in tr["hazardTraceabilityMatrix"]}
+        self.assertIn("AN-MPG-009A", by_hz["HZ-MPG-004"]["linkedAnalyses"])
+        self.assertIn("AN-MPG-010A", by_hz["HZ-MPG-010"]["linkedAnalyses"])
+        self.assertIn("AN-MPG-010A", by_hz["HZ-MPG-006"]["linkedAnalyses"])
 
         # Fail closed when source registers are absent (simulating wheel environment)
         with tempfile.TemporaryDirectory() as empty_dir:

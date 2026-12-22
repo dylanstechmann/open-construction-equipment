@@ -46,6 +46,8 @@ from .mpg_detail import MPG_DETAIL_TRACE_IDS, calculate_mpg_detail
 from .mpg_electrical import MPG_ELECTRICAL_INPUT_REL, load_mpg_electrical_input
 from .mpg_frame import MPG_FRAME_TRACE_IDS
 from .mpg_lift_sync import MPG_LIFT_SYNC_TRACE_IDS
+from .mpg_foundation import MPG_FOUNDATION_TRACE_IDS
+from .mpg_erection_climate import MPG_ERECTION_CLIMATE_TRACE_IDS
 from .mpg_mechanics import MPG_INPUT_REL, load_mpg_mechanics_input
 from .mpg_sim import (
     MPG_SIM_DINING_RUSH_REL,
@@ -1290,7 +1292,7 @@ def audit_cross_register_traceability(root: Path) -> tuple[dict[str, Any], dict[
             else:
                 hz_to_fmea[hid].add(fid)
 
-    # Analytical coverage across AN-MPG-001A..007A
+    # Analytical coverage across AN-MPG-001A..010A (excluding self AN-MPG-008A)
     analysis_map: dict[str, set[str]] = {
         "AN-MPG-001A": set(mech_model.trace_ids),
         "AN-MPG-002A": set(dining_model.trace_ids) | set(tower_model.trace_ids),
@@ -1299,6 +1301,8 @@ def audit_cross_register_traceability(root: Path) -> tuple[dict[str, Any], dict[
         "AN-MPG-005A": set(elec_model.trace_ids),
         "AN-MPG-006A": set(MPG_FRAME_TRACE_IDS),
         "AN-MPG-007A": set(MPG_LIFT_SYNC_TRACE_IDS),
+        "AN-MPG-009A": set(MPG_FOUNDATION_TRACE_IDS),
+        "AN-MPG-010A": set(MPG_ERECTION_CLIMATE_TRACE_IDS),
     }
     all_an_ids = set().union(*analysis_map.values())
 

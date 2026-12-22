@@ -451,6 +451,13 @@ def main() -> int:
                 "DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg",
             ),
         ),
+        "mpg-erection-climate": (
+            [*cli_base, "mpg-erection-climate", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -1592,6 +1599,24 @@ process.stdout.write(JSON.stringify({
             or not fnd_doc["foundationSummary"]["unbraced4LFails200mmAnd250mmAnchorBreakout"]):
         raise RuntimeError("AN-MPG-009A ACI 318 slab punching, anchor breakout, or baseplate invariants failed")
     ET.fromstring(fnd_svg_b.decode("ascii"))
+    ec_json_b, ec_svg_b = dual_results["mpg-erection-climate"]
+    ec_doc = json.loads(ec_json_b)
+    if (ec_doc["analysisId"] != "AN-MPG-010A"
+            or ec_doc["status"] != "SIMULATED_UNREVIEWED"
+            or ec_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or ec_doc["reviewStatus"] != "UNREVIEWED"
+            or ec_doc["physicalValidationPerformed"] is not False
+            or ec_doc["fabricationRelease"] is not False
+            or ec_doc["commercialDistributionInScope"] is not False
+            or ec_doc["erectionAndClimateDesignStatus"] != "TBD"
+            or not ec_doc["summary"]["unadjustedAisc303BindsGuides"]
+            or not ec_doc["summary"]["shimmedSlottedRailMaintainsClearance"]
+            or not ec_doc["summary"]["isoVg46CavitatesAtMinus10C"]
+            or not ec_doc["summary"]["nlgi2MineralFailsDropWindowAtMinus10AndMinus20C"]
+            or not ec_doc["summary"]["dryPtfeOrPaoPassesDropWindowAtMinus20C"]
+            or not ec_doc["summary"]["servicePropsPassAllCasesIncluding2xProof"]):
+        raise RuntimeError("AN-MPG-010A erection tolerance, climate, or service-prop invariants failed")
+    ET.fromstring(ec_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

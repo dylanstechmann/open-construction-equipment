@@ -36,10 +36,10 @@ class CliTests(unittest.TestCase):
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
-            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "build-explorer", "portfolio-summary",
+            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 50)
+        self.assertEqual(len(expected_commands), 51)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -605,6 +605,7 @@ class CliTests(unittest.TestCase):
                 ("mpg-lift-sync", "--output-dir", sym_dir),
                 ("mpg-safety-case", "--output-dir", sym_dir),
                 ("mpg-foundation", "--output-dir", sym_dir),
+                ("mpg-erection-climate", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -854,6 +855,33 @@ class CliTests(unittest.TestCase):
             bad_in.write_text("{}", encoding="ascii")
             bad_dir = Path(directory) / "bad-foundation-out"
             bad_res = self.run_cli("mpg-foundation", "--input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+    def test_mpg_erection_climate_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-erection-climate"
+            res = self.run_cli("mpg-erection-climate", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-010A")
+            self.assertEqual(payload["erectionAndClimateDesignStatus"], "TBD")
+            self.assertTrue(payload["summary"]["shimmedSlottedRailMaintainsClearance"])
+            self.assertTrue(payload["summary"]["servicePropsPassAllCasesIncluding2xProof"])
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue((out_dir / "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg").is_file())
+
+            out_txt = Path(directory) / "mpg-erection-climate-txt"
+            res_txt = self.run_cli("mpg-erection-climate", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-010A", res_txt.stdout)
+            self.assertIn("DWG-MPG-10-erection-tolerance-climate-and-service-props.svg", res_txt.stdout)
+
+            bad_in = Path(directory) / "bad-ec.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-ec-out"
+            bad_res = self.run_cli("mpg-erection-climate", "--input", bad_in, "--output-dir", bad_dir, "--json")
             self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())

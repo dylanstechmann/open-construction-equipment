@@ -424,6 +424,37 @@ def _run_mpg_foundation_cli(
     return 0
 
 
+def _run_mpg_erection_climate_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_erection_climate import (
+        MPG_ERECTION_CLIMATE_DRAWING_FILE,
+        export_mpg_erection_climate,
+        mpg_erection_climate_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res, _, _ = export_mpg_erection_climate(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_erection_climate_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-010A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['erectionAndClimateDesignStatus']}) "
+            f"railSlot=+/-{sm['requiredGuideRailSlotAdjustment_mm']:.1f} mm (minWC=+{sm['minShimmedWorstCaseClearance_mm']:.2f} mm) "
+            f"VG46floor={sm['isoVg46ColdStartFloor_C']:+.1f} C / HVLP32={sm['hvlpVg32ColdStartFloor_C']:+.1f} C "
+            f"heater1.5kW={sm['heater1500wWarmupMinus20ToPlus10_min']:.1f} min "
+            f"pawlStictionCap={sm['criticalPawlBreakawayStiction_N']:.1f} N "
+            f"prop2xIR={sm['serviceProp2xProofH1Ir']:.3f}"
+        )
+        print(f"Artifacts: result.json, {MPG_ERECTION_CLIMATE_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001, DI-MPG-HYD-002, and TL-MPG-003/006 remain TBD; no erection or service release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1383,6 +1414,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg (default: builds/analysis/mpg-foundation)",
     )
     mpg_foundation.add_argument("--json", action="store_true", help="emit complete AN-MPG-009A result JSON to stdout")
+    mpg_erection_climate = subcommands.add_parser(
+        "mpg-erection-climate",
+        help="run deterministic OCE-MPG-01 3D erection tolerance stack-up, -20..+45 C hydraulic/pawl climate envelope & service-prop/rigging screen (AN-MPG-010A)",
+    )
+    mpg_erection_climate.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_erection_climate.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-erection-climate",
+        help="output directory for result.json and DWG-MPG-10-erection-tolerance-climate-and-service-props.svg (default: builds/analysis/mpg-erection-climate)",
+    )
+    mpg_erection_climate.add_argument("--json", action="store_true", help="emit complete AN-MPG-010A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -2925,6 +2973,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.input,
                 args.dining_scenario,
                 args.tower_scenario,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-erection-climate":
+            return _run_mpg_erection_climate_cli(
+                args.input,
                 args.output_dir,
                 args.json,
             )

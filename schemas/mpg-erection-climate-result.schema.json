@@ -1,0 +1,778 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-erection-climate-result.schema.json",
+  "title": "OCE-MPG-01 3D Erection Tolerance Stack-Up, All-Season Climate Envelope & Service-Prop/Rigging Result (AN-MPG-010A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_erection_climate / oce mpg-erection-climate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "erectionAndClimateDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "erectionToleranceStackUp",
+    "allSeasonClimateEnvelope",
+    "servicePropsAndErectionRigging",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-erection-climate-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-010A" },
+    "analysisType": { "const": "MPG_ERECTION_TOLERANCE_CLIMATE_AND_SERVICE_PROP_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "erectionAndClimateDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unadjustedAisc303BindsGuides",
+        "shimmedSlottedRailMaintainsClearance",
+        "requiredGuideRailSlotAdjustment_mm",
+        "minShimmedWorstCaseClearance_mm",
+        "worstCaseDropLatchAirGap_mm",
+        "worstCaseDropLatchPawlShearSf",
+        "isoVg46ColdStartFloor_C",
+        "hvlpVg32ColdStartFloor_C",
+        "isoVg46CavitatesAtMinus10C",
+        "heater1500wWarmupMinus20ToPlus10_min",
+        "summer45C20CphTrips65CInhibit",
+        "requiredSummerCoolerUa20Cph_W_K",
+        "pawlZeroDragRk4ParityError_ms",
+        "nlgi2MineralFailsDropWindowAtMinus10AndMinus20C",
+        "dryPtfeOrPaoPassesDropWindowAtMinus20C",
+        "criticalPawlBreakawayStiction_N",
+        "servicePropsPassAllCasesIncluding2xProof",
+        "serviceProp2xProofH1Ir",
+        "heaviestErectionPickId",
+        "heaviestErectionPickDryMass_kg",
+        "allUnboltedStandingColumnsTipOverIn20mpsGust"
+      ],
+      "properties": {
+        "unadjustedAisc303BindsGuides": { "type": "boolean" },
+        "shimmedSlottedRailMaintainsClearance": { "type": "boolean" },
+        "requiredGuideRailSlotAdjustment_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "minShimmedWorstCaseClearance_mm": { "type": "number" },
+        "worstCaseDropLatchAirGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "worstCaseDropLatchPawlShearSf": { "type": "number", "exclusiveMinimum": 0 },
+        "isoVg46ColdStartFloor_C": { "type": "number" },
+        "hvlpVg32ColdStartFloor_C": { "type": "number" },
+        "isoVg46CavitatesAtMinus10C": { "type": "boolean" },
+        "heater1500wWarmupMinus20ToPlus10_min": { "type": ["number", "null"] },
+        "summer45C20CphTrips65CInhibit": { "type": "boolean" },
+        "requiredSummerCoolerUa20Cph_W_K": { "type": "number", "exclusiveMinimum": 0 },
+        "pawlZeroDragRk4ParityError_ms": { "type": "number", "minimum": 0 },
+        "nlgi2MineralFailsDropWindowAtMinus10AndMinus20C": { "type": "boolean" },
+        "dryPtfeOrPaoPassesDropWindowAtMinus20C": { "type": "boolean" },
+        "criticalPawlBreakawayStiction_N": { "type": "number", "exclusiveMinimum": 0 },
+        "servicePropsPassAllCasesIncluding2xProof": { "type": "boolean" },
+        "serviceProp2xProofH1Ir": { "type": "number", "minimum": 0 },
+        "heaviestErectionPickId": { "$ref": "#/$defs/nonEmptyString" },
+        "heaviestErectionPickDryMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "allUnboltedStandingColumnsTipOverIn20mpsGust": { "type": "boolean" }
+      }
+    },
+    "erectionToleranceStackUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["designBasis", "guideRailClearanceCases", "dropLatchToleranceStack"],
+      "properties": {
+        "designBasis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bayPitch_mm",
+            "clearGuideSpan_mm",
+            "nominalRadialClearancePerSide_mm",
+            "totalLateralClearance_mm",
+            "ambientMinTemp_C",
+            "ambientMaxTemp_C",
+            "ambientDeltaT_K",
+            "steelThermalExpansionCoeff_per_K",
+            "fullBayThermalGrowth_mm",
+            "threeBayGantryThermalGrowth_mm",
+            "columnHeightThermalGrowth_mm"
+          ],
+          "properties": {
+            "bayPitch_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "clearGuideSpan_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalRadialClearancePerSide_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "totalLateralClearance_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "ambientMinTemp_C": { "type": "number" },
+            "ambientMaxTemp_C": { "type": "number" },
+            "ambientDeltaT_K": { "type": "number", "exclusiveMinimum": 0 },
+            "steelThermalExpansionCoeff_per_K": { "type": "number", "exclusiveMinimum": 0 },
+            "fullBayThermalGrowth_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "threeBayGantryThermalGrowth_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "columnHeightThermalGrowth_mm": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "guideRailClearanceCases": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/guideRailCase" }
+        },
+        "dropLatchToleranceStack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominalNoseOverlap_mm",
+            "minAllowableOverlap_mm",
+            "overlapContributors",
+            "overlapWorstCaseLoss_mm",
+            "overlapRssLoss_mm",
+            "worstCaseMinOverlap_mm",
+            "rssMinOverlap_mm",
+            "meetsMinOverlapScreen",
+            "worstCasePawlBearingStress_MPa",
+            "nominalAirGap_mm",
+            "airGapContributors",
+            "airGapWorstCaseIncrease_mm",
+            "airGapRssIncrease_mm",
+            "worstCaseMaxAirGap_mm",
+            "rssMaxAirGap_mm",
+            "nominalEccentricArrestLoad_N",
+            "worstCaseEccentricArrestLoad_N",
+            "arrestLoadIncrease_pct",
+            "nominalPawlShearSafetyRatio",
+            "worstCasePawlShearSafetyRatio",
+            "nominalPinShearSafetyRatio",
+            "worstCasePinShearSafetyRatio",
+            "maintainsSafetyRatioAbove1p5AtWorstCaseGap"
+          ],
+          "properties": {
+            "nominalNoseOverlap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "minAllowableOverlap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "overlapContributors": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/toleranceContributor" }
+            },
+            "overlapWorstCaseLoss_mm": { "type": "number", "minimum": 0 },
+            "overlapRssLoss_mm": { "type": "number", "minimum": 0 },
+            "worstCaseMinOverlap_mm": { "type": "number" },
+            "rssMinOverlap_mm": { "type": "number" },
+            "meetsMinOverlapScreen": { "type": "boolean" },
+            "worstCasePawlBearingStress_MPa": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalAirGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "airGapContributors": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/toleranceContributor" }
+            },
+            "airGapWorstCaseIncrease_mm": { "type": "number", "minimum": 0 },
+            "airGapRssIncrease_mm": { "type": "number", "minimum": 0 },
+            "worstCaseMaxAirGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "rssMaxAirGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalEccentricArrestLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+            "worstCaseEccentricArrestLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+            "arrestLoadIncrease_pct": { "type": "number", "minimum": 0 },
+            "nominalPawlShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "worstCasePawlShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "nominalPinShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "worstCasePinShearSafetyRatio": { "type": "number", "exclusiveMinimum": 0 },
+            "maintainsSafetyRatioAbove1p5AtWorstCaseGap": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "allSeasonClimateEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hydraulicColdStartAndViscosity",
+        "immersionTankHeaterSizing",
+        "summerAmbientThermalCeiling",
+        "coldGreaseDropLatchPawlOde"
+      ],
+      "properties": {
+        "hydraulicColdStartAndViscosity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "flowRate_L_min",
+            "suctionLineId_mm",
+            "suctionLineLength_m",
+            "strainerLossCoeffK",
+            "coldStartViscosityLimit_cSt",
+            "maxSuctionVacuumDrop_kPa",
+            "minHotLubricatingViscosity_cSt",
+            "oilInhibitTripTemp_C",
+            "fluids"
+          ],
+          "properties": {
+            "flowRate_L_min": { "type": "number", "exclusiveMinimum": 0 },
+            "suctionLineId_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "suctionLineLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "strainerLossCoeffK": { "type": "number", "minimum": 0 },
+            "coldStartViscosityLimit_cSt": { "type": "number", "exclusiveMinimum": 0 },
+            "maxSuctionVacuumDrop_kPa": { "type": "number", "exclusiveMinimum": 0 },
+            "minHotLubricatingViscosity_cSt": { "type": "number", "exclusiveMinimum": 0 },
+            "oilInhibitTripTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+            "fluids": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "$ref": "#/$defs/fluidClimateProfile" }
+            }
+          }
+        },
+        "immersionTankHeaterSizing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "startAmbientTemp_C",
+            "targetStartupOilTemp_C",
+            "oilVolume_L",
+            "tankSteelMass_kg",
+            "totalThermalCapacity_kJ_K",
+            "reservoirUa_W_K",
+            "maxSheathWattDensity_W_cm2",
+            "recommendedHeaterPower_W",
+            "heaterOptions"
+          ],
+          "properties": {
+            "startAmbientTemp_C": { "type": "number" },
+            "targetStartupOilTemp_C": { "type": "number" },
+            "oilVolume_L": { "type": "number", "exclusiveMinimum": 0 },
+            "tankSteelMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "totalThermalCapacity_kJ_K": { "type": "number", "exclusiveMinimum": 0 },
+            "reservoirUa_W_K": { "type": "number", "exclusiveMinimum": 0 },
+            "maxSheathWattDensity_W_cm2": { "type": "number", "exclusiveMinimum": 0 },
+            "recommendedHeaterPower_W": { "type": "number", "exclusiveMinimum": 0 },
+            "heaterOptions": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/heaterOption" }
+            }
+          }
+        },
+        "summerAmbientThermalCeiling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baselineAmbient_C",
+            "hotAmbient_C",
+            "oilHeatPerCycle_kJ",
+            "reservoirUa_W_K",
+            "oilInhibitTripTemp_C",
+            "oilResumeTargetTemp_C",
+            "passiveMaxCyclesPerHourAt45CBelowInhibit",
+            "passiveMaxCyclesPerHourAt45CBelowResume",
+            "dutySweep"
+          ],
+          "properties": {
+            "baselineAmbient_C": { "type": "number" },
+            "hotAmbient_C": { "type": "number" },
+            "oilHeatPerCycle_kJ": { "type": "number", "exclusiveMinimum": 0 },
+            "reservoirUa_W_K": { "type": "number", "exclusiveMinimum": 0 },
+            "oilInhibitTripTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+            "oilResumeTargetTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+            "passiveMaxCyclesPerHourAt45CBelowInhibit": { "type": "integer", "minimum": 0 },
+            "passiveMaxCyclesPerHourAt45CBelowResume": { "type": "integer", "minimum": 0 },
+            "dutySweep": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/summerDutyPoint" }
+            }
+          }
+        },
+        "coldGreaseDropLatchPawlOde": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pawlMass_kg",
+            "springStiffness_N_m",
+            "springPreload_N",
+            "retractStroke_mm",
+            "captureTravel_mm",
+            "gravityFreeDropTime_ms",
+            "analyticZeroDragCapture_ms",
+            "analyticZeroDragFullLock_ms",
+            "rk4ZeroDragCapture_ms",
+            "rk4ZeroDragFullLock_ms",
+            "zeroDragParityError_ms",
+            "criticalCoulombStictionAtNominalDamping_N",
+            "recommendedLubricant",
+            "lubricantCases"
+          ],
+          "properties": {
+            "pawlMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "springStiffness_N_m": { "type": "number", "exclusiveMinimum": 0 },
+            "springPreload_N": { "type": "number", "exclusiveMinimum": 0 },
+            "retractStroke_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "captureTravel_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "gravityFreeDropTime_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "analyticZeroDragCapture_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "analyticZeroDragFullLock_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "rk4ZeroDragCapture_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "rk4ZeroDragFullLock_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "zeroDragParityError_ms": { "type": "number", "minimum": 0 },
+            "criticalCoulombStictionAtNominalDamping_N": { "type": "number", "exclusiveMinimum": 0 },
+            "recommendedLubricant": { "$ref": "#/$defs/nonEmptyString" },
+            "lubricantCases": {
+              "type": "array",
+              "minItems": 5,
+              "items": { "$ref": "#/$defs/greaseCaseResult" }
+            }
+          }
+        }
+      }
+    },
+    "servicePropsAndErectionRigging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ratedMechanicalServiceProps", "erectionCraneRigging"],
+      "properties": {
+        "ratedMechanicalServiceProps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "propCountPerPallet",
+            "propHeight_m",
+            "outerSection",
+            "innerSection",
+            "governingSlendernessKLr",
+            "aiscE3DesignAxialCapacityPhiPn_kN",
+            "aiscDesignFlexuralCapacityPhiMn_kNm",
+            "outOfPlumbAngle_deg",
+            "accidentalEccentricity_mm",
+            "totalImperfectionEccentricity_mm",
+            "lockPinSpec",
+            "lockPinDesignDoubleShearCapacity_kN",
+            "tubePinholeDesignBearingCapacity_kN",
+            "footPlateWidth_mm",
+            "footPlateArea_m2",
+            "improvisedSupportProhibitionNote",
+            "loadCases"
+          ],
+          "properties": {
+            "propCountPerPallet": { "type": "integer", "minimum": 2 },
+            "propHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+            "outerSection": { "$ref": "#/$defs/nonEmptyString" },
+            "innerSection": { "$ref": "#/$defs/nonEmptyString" },
+            "governingSlendernessKLr": { "type": "number", "exclusiveMinimum": 0 },
+            "aiscE3DesignAxialCapacityPhiPn_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "aiscDesignFlexuralCapacityPhiMn_kNm": { "type": "number", "exclusiveMinimum": 0 },
+            "outOfPlumbAngle_deg": { "type": "number", "exclusiveMinimum": 0 },
+            "accidentalEccentricity_mm": { "type": "number", "minimum": 0 },
+            "totalImperfectionEccentricity_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "lockPinSpec": { "$ref": "#/$defs/nonEmptyString" },
+            "lockPinDesignDoubleShearCapacity_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "tubePinholeDesignBearingCapacity_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "footPlateWidth_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "footPlateArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "improvisedSupportProhibitionNote": { "$ref": "#/$defs/nonEmptyString" },
+            "loadCases": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/servicePropLoadCase" }
+            }
+          }
+        },
+        "erectionCraneRigging": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hoistDynamicFactor",
+            "slingSafetyFactorAsmeB30_9",
+            "rigidFourLegEffectiveLegs",
+            "componentLiftSchedule",
+            "slingAngleAmplificationTable",
+            "freestandingColumnErectionWind"
+          ],
+          "properties": {
+            "hoistDynamicFactor": { "type": "number", "exclusiveMinimum": 1.0 },
+            "slingSafetyFactorAsmeB30_9": { "type": "number", "minimum": 5.0 },
+            "rigidFourLegEffectiveLegs": { "type": "integer", "const": 2 },
+            "componentLiftSchedule": {
+              "type": "array",
+              "minItems": 5,
+              "items": { "$ref": "#/$defs/cranePick" }
+            },
+            "slingAngleAmplificationTable": {
+              "type": "array",
+              "minItems": 3,
+              "items": { "$ref": "#/$defs/slingAngleRow" }
+            },
+            "freestandingColumnErectionWind": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "erectionWindSpeed_mps",
+                "airDensity_kg_m3",
+                "dragCoeffSquareHss",
+                "dynamicWindPressure_Pa",
+                "columnCases"
+              ],
+              "properties": {
+                "erectionWindSpeed_mps": { "type": "number", "exclusiveMinimum": 0 },
+                "airDensity_kg_m3": { "type": "number", "exclusiveMinimum": 0 },
+                "dragCoeffSquareHss": { "type": "number", "exclusiveMinimum": 0 },
+                "dynamicWindPressure_Pa": { "type": "number", "exclusiveMinimum": 0 },
+                "columnCases": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": { "$ref": "#/$defs/freestandingColumnWindCase" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "toleranceContributor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contributorId", "description", "halfTolerance_mm"],
+      "properties": {
+        "contributorId": { "$ref": "#/$defs/nonEmptyString" },
+        "description": { "$ref": "#/$defs/nonEmptyString" },
+        "halfTolerance_mm": { "type": "number", "minimum": 0 }
+      }
+    },
+    "guideRailCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "requiredSlotAdjustment_mm",
+        "nominalTotalClearance_mm",
+        "contributors",
+        "worstCaseStack_mm",
+        "rssStack_mm",
+        "benderRssStack_mm",
+        "minWorstCaseClearance_mm",
+        "minRssClearance_mm",
+        "minBenderRssClearance_mm",
+        "bindsUnderWorstCase",
+        "bindsUnderRss",
+        "maintainsPositiveRunningClearance"
+      ],
+      "properties": {
+        "caseId": { "enum": ["UNADJUSTED_AISC_303_ERECTION", "FIELD_SHIMMED_SLOTTED_RAIL"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "requiredSlotAdjustment_mm": { "type": "number", "minimum": 0 },
+        "nominalTotalClearance_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "contributors": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/toleranceContributor" }
+        },
+        "worstCaseStack_mm": { "type": "number", "minimum": 0 },
+        "rssStack_mm": { "type": "number", "minimum": 0 },
+        "benderRssStack_mm": { "type": "number", "minimum": 0 },
+        "minWorstCaseClearance_mm": { "type": "number" },
+        "minRssClearance_mm": { "type": "number" },
+        "minBenderRssClearance_mm": { "type": "number" },
+        "bindsUnderWorstCase": { "type": "boolean" },
+        "bindsUnderRss": { "type": "boolean" },
+        "maintainsPositiveRunningClearance": { "type": "boolean" }
+      }
+    },
+    "fluidSweepPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temp_C",
+        "kinematicViscosity_cSt",
+        "dynamicViscosity_Pa_s",
+        "suctionPressureDrop_kPa",
+        "reynoldsNumber",
+        "cavitatesOrExceedsViscosityLimit"
+      ],
+      "properties": {
+        "temp_C": { "type": "number" },
+        "kinematicViscosity_cSt": { "type": "number", "exclusiveMinimum": 0 },
+        "dynamicViscosity_Pa_s": { "type": "number", "exclusiveMinimum": 0 },
+        "suctionPressureDrop_kPa": { "type": "number", "minimum": 0 },
+        "reynoldsNumber": { "type": "number", "exclusiveMinimum": 0 },
+        "cavitatesOrExceedsViscosityLimit": { "type": "boolean" }
+      }
+    },
+    "fluidClimateProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fluidId",
+        "label",
+        "nu40_cSt",
+        "nu100_cSt",
+        "waltherA",
+        "waltherB",
+        "coldStart860cStFloor_C",
+        "hot13cStCeiling_C",
+        "viscosityAt65cInhibit_cSt",
+        "safeAtMinus10C",
+        "safeAtMinus20C",
+        "meetsHotFilmAt65C",
+        "sweep"
+      ],
+      "properties": {
+        "fluidId": { "enum": ["MINERAL_ISO_VG_46", "SYNTHETIC_HVLP_ISO_VG_32"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "nu40_cSt": { "type": "number", "exclusiveMinimum": 0 },
+        "nu100_cSt": { "type": "number", "exclusiveMinimum": 0 },
+        "waltherA": { "type": "number" },
+        "waltherB": { "type": "number", "exclusiveMinimum": 0 },
+        "coldStart860cStFloor_C": { "type": "number" },
+        "hot13cStCeiling_C": { "type": "number" },
+        "viscosityAt65cInhibit_cSt": { "type": "number", "exclusiveMinimum": 0 },
+        "safeAtMinus10C": { "type": "boolean" },
+        "safeAtMinus20C": { "type": "boolean" },
+        "meetsHotFilmAt65C": { "type": "boolean" },
+        "sweep": {
+          "type": "array",
+          "minItems": 9,
+          "items": { "$ref": "#/$defs/fluidSweepPoint" }
+        }
+      }
+    },
+    "heaterOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heaterPower_W",
+        "minSheathArea_cm2",
+        "steadyStateMaxTemp_C",
+        "reachesTargetTemp",
+        "closedFormWarmupTime_min",
+        "rk4WarmupTime_min",
+        "rk4ClosedFormMaxTempError_K"
+      ],
+      "properties": {
+        "heaterPower_W": { "type": "number", "exclusiveMinimum": 0 },
+        "minSheathArea_cm2": { "type": "number", "exclusiveMinimum": 0 },
+        "steadyStateMaxTemp_C": { "type": "number" },
+        "reachesTargetTemp": { "type": "boolean" },
+        "closedFormWarmupTime_min": { "type": ["number", "null"] },
+        "rk4WarmupTime_min": { "type": ["number", "null"] },
+        "rk4ClosedFormMaxTempError_K": { "type": "number", "minimum": 0 }
+      }
+    },
+    "summerDutyPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cyclesPerHour",
+        "continuousOilHeat_W",
+        "steadyTempAt25C_C",
+        "steadyTempAt45C_C",
+        "tripsInhibitAt45C",
+        "requiredCoolerUaFor60CAt45C_W_K"
+      ],
+      "properties": {
+        "cyclesPerHour": { "type": "integer", "minimum": 1 },
+        "continuousOilHeat_W": { "type": "number", "exclusiveMinimum": 0 },
+        "steadyTempAt25C_C": { "type": "number" },
+        "steadyTempAt45C_C": { "type": "number" },
+        "tripsInhibitAt45C": { "type": "boolean" },
+        "requiredCoolerUaFor60CAt45C_W_K": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "greaseCaseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "ambientTemp_C",
+        "viscousDamping_N_s_m",
+        "coulombStiction_N",
+        "edgeCaptureTime_ms",
+        "fullLockTime_ms",
+        "arrestMargin_ms",
+        "locksBeforeGravityDrop"
+      ],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/nonEmptyString" },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "ambientTemp_C": { "type": "number" },
+        "viscousDamping_N_s_m": { "type": "number", "minimum": 0 },
+        "coulombStiction_N": { "type": "number", "minimum": 0 },
+        "edgeCaptureTime_ms": { "type": ["number", "null"] },
+        "fullLockTime_ms": { "type": ["number", "null"] },
+        "arrestMargin_ms": { "type": ["number", "null"] },
+        "locksBeforeGravityDrop": { "type": "boolean" }
+      }
+    },
+    "servicePropLoadCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "totalSupportedMass_kg",
+        "eccentricFactor",
+        "axialLoadPerProp_kN",
+        "pDeltaAmplifierB1",
+        "amplifiedMoment_Nm",
+        "aiscH1InteractionRatio",
+        "pinDoubleShearDcr",
+        "tubePinholeBearingDcr",
+        "floorBearingPressure_MPa",
+        "passesAllPropChecks"
+      ],
+      "properties": {
+        "caseId": {
+          "enum": [
+            "EMPTY_PALLET_ROUTINE_SERVICE",
+            "TRAPPED_VEHICLE_EMERGENCY_RECOVERY",
+            "ANNUAL_2X_PROOF_LOAD_CERTIFICATION"
+          ]
+        },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "totalSupportedMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "eccentricFactor": { "type": "number", "minimum": 1.0 },
+        "axialLoadPerProp_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "pDeltaAmplifierB1": { "type": "number", "minimum": 1.0 },
+        "amplifiedMoment_Nm": { "type": "number", "minimum": 0 },
+        "aiscH1InteractionRatio": { "type": "number", "minimum": 0 },
+        "pinDoubleShearDcr": { "type": "number", "minimum": 0 },
+        "tubePinholeBearingDcr": { "type": "number", "minimum": 0 },
+        "floorBearingPressure_MPa": { "type": "number", "exclusiveMinimum": 0 },
+        "passesAllPropChecks": { "type": "boolean" }
+      }
+    },
+    "cranePick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pickId",
+        "label",
+        "dryMass_kg",
+        "riggedDynamicWeight_kN",
+        "slingLegCountTotal",
+        "effectiveLoadBearingLegs",
+        "slingTensionAt30Deg_kN",
+        "slingTensionAt45Deg_kN",
+        "slingTensionAt60Deg_kN",
+        "recommendedMinSlingWll_kN",
+        "recommendedMinShackleWll_kN",
+        "minAllowedSlingAngle_deg"
+      ],
+      "properties": {
+        "pickId": { "$ref": "#/$defs/nonEmptyString" },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "dryMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "riggedDynamicWeight_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "slingLegCountTotal": { "type": "integer", "minimum": 1 },
+        "effectiveLoadBearingLegs": { "type": "integer", "minimum": 1 },
+        "slingTensionAt30Deg_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "slingTensionAt45Deg_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "slingTensionAt60Deg_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "recommendedMinSlingWll_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "recommendedMinShackleWll_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "minAllowedSlingAngle_deg": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "slingAngleRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizontalAngle_deg", "tensionMultiplier", "status"],
+      "properties": {
+        "horizontalAngle_deg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90 },
+        "tensionMultiplier": { "type": "number", "minimum": 1.0 },
+        "status": {
+          "enum": [
+            "REJECTED_EXCESSIVE_ANGLE_LOAD",
+            "CAUTION_MINIMUM_PERMITTED",
+            "RECOMMENDED_STANDARD"
+          ]
+        }
+      }
+    },
+    "freestandingColumnWindCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "label",
+        "height_m",
+        "width_m",
+        "dryMass_kg",
+        "windForce_kN",
+        "baseOverturningMoment_kNm",
+        "unboltedSelfWeightTipOverMoment_kNm",
+        "unboltedTipsOverIn20mpsGust",
+        "windTipDeflection_mm",
+        "anchorPairTension_kN",
+        "requiresTemporaryErectionGuys"
+      ],
+      "properties": {
+        "caseId": { "enum": ["TWO_LEVEL_4P4M_COL", "FOUR_LEVEL_8P4M_TOWER_COL"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "height_m": { "type": "number", "exclusiveMinimum": 0 },
+        "width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "dryMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "windForce_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "baseOverturningMoment_kNm": { "type": "number", "exclusiveMinimum": 0 },
+        "unboltedSelfWeightTipOverMoment_kNm": { "type": "number", "exclusiveMinimum": 0 },
+        "unboltedTipsOverIn20mpsGust": { "type": "boolean" },
+        "windTipDeflection_mm": { "type": "number", "minimum": 0 },
+        "anchorPairTension_kN": { "type": "number", "minimum": 0 },
+        "requiresTemporaryErectionGuys": { "type": "boolean" }
+      }
+    }
+  }
+}

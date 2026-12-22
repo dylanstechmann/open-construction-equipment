@@ -870,33 +870,88 @@ def _analyze_wavefront_obj(obj_text: str) -> dict[str, Any]:
         raise ConfigError("Wavefront OBJ contains no vertices or faces")
 
     used_vertices: set[int] = set()
-    directed_edges: Counter[tuple[int, int]] = Counter()
-    undirected_edges: Counter[tuple[int, int]] = Counter()
+    directed_edges: dict[tuple[int, int], int] = {}
+    undirected_edges: dict[tuple[int, int], int] = {}
     adjacency: dict[int, set[int]] = {}
-    vertex_face_count: Counter[int] = Counter()
+    vertex_face_count: dict[int, int] = {}
     vertex_next_map: dict[int, dict[int, list[int]]] = {}
     signed_volume_terms: list[float] = []
     surface_area_terms: list[float] = []
     degenerate_face_count = 0
+    sqrt = math.sqrt
+    de_get = directed_edges.get
+    ue_get = undirected_edges.get
+    vfc_get = vertex_face_count.get
 
     for a_idx, b_idx, c_idx in faces:
-        used_vertices.update((a_idx, b_idx, c_idx))
-        for idx in (a_idx, b_idx, c_idx):
-            vertex_face_count[idx] += 1
-            adjacency.setdefault(idx, set())
-        adjacency[a_idx].update((b_idx, c_idx))
-        adjacency[b_idx].update((a_idx, c_idx))
-        adjacency[c_idx].update((a_idx, b_idx))
+        used_vertices.add(a_idx)
+        used_vertices.add(b_idx)
+        used_vertices.add(c_idx)
+        vertex_face_count[a_idx] = vfc_get(a_idx, 0) + 1
+        vertex_face_count[b_idx] = vfc_get(b_idx, 0) + 1
+        vertex_face_count[c_idx] = vfc_get(c_idx, 0) + 1
+        adj_a = adjacency.get(a_idx)
+        if adj_a is None:
+            adjacency[a_idx] = {b_idx, c_idx}
+        else:
+            adj_a.add(b_idx)
+            adj_a.add(c_idx)
+        adj_b = adjacency.get(b_idx)
+        if adj_b is None:
+            adjacency[b_idx] = {a_idx, c_idx}
+        else:
+            adj_b.add(a_idx)
+            adj_b.add(c_idx)
+        adj_c = adjacency.get(c_idx)
+        if adj_c is None:
+            adjacency[c_idx] = {a_idx, b_idx}
+        else:
+            adj_c.add(a_idx)
+            adj_c.add(b_idx)
 
-        for u, v in ((a_idx, b_idx), (b_idx, c_idx), (c_idx, a_idx)):
-            directed_edges[(u, v)] += 1
-            undirected = (u, v) if u < v else (v, u)
-            undirected_edges[undirected] += 1
+        e1 = (a_idx, b_idx)
+        directed_edges[e1] = de_get(e1, 0) + 1
+        u1 = e1 if a_idx < b_idx else (b_idx, a_idx)
+        undirected_edges[u1] = ue_get(u1, 0) + 1
+
+        e2 = (b_idx, c_idx)
+        directed_edges[e2] = de_get(e2, 0) + 1
+        u2 = e2 if b_idx < c_idx else (c_idx, b_idx)
+        undirected_edges[u2] = ue_get(u2, 0) + 1
+
+        e3 = (c_idx, a_idx)
+        directed_edges[e3] = de_get(e3, 0) + 1
+        u3 = e3 if c_idx < a_idx else (a_idx, c_idx)
+        undirected_edges[u3] = ue_get(u3, 0) + 1
 
         # Corner cycle links around each vertex for vertex-manifold check
-        vertex_next_map.setdefault(a_idx, {}).setdefault(b_idx, []).append(c_idx)
-        vertex_next_map.setdefault(b_idx, {}).setdefault(c_idx, []).append(a_idx)
-        vertex_next_map.setdefault(c_idx, {}).setdefault(a_idx, []).append(b_idx)
+        nm = vertex_next_map.get(a_idx)
+        if nm is None:
+            vertex_next_map[a_idx] = {b_idx: [c_idx]}
+        else:
+            lst = nm.get(b_idx)
+            if lst is None:
+                nm[b_idx] = [c_idx]
+            else:
+                lst.append(c_idx)
+        nm = vertex_next_map.get(b_idx)
+        if nm is None:
+            vertex_next_map[b_idx] = {c_idx: [a_idx]}
+        else:
+            lst = nm.get(c_idx)
+            if lst is None:
+                nm[c_idx] = [a_idx]
+            else:
+                lst.append(a_idx)
+        nm = vertex_next_map.get(c_idx)
+        if nm is None:
+            vertex_next_map[c_idx] = {a_idx: [b_idx]}
+        else:
+            lst = nm.get(a_idx)
+            if lst is None:
+                nm[a_idx] = [b_idx]
+            else:
+                lst.append(b_idx)
 
         ax, ay, az = vertices[a_idx]
         bx, by, bz = vertices[b_idx]
@@ -909,7 +964,7 @@ def _analyze_wavefront_obj(obj_text: str) -> dict[str, Any]:
         area_sq = cross_x * cross_x + cross_y * cross_y + cross_z * cross_z
         if area_sq <= 0.0:
             degenerate_face_count += 1
-        surface_area_terms.append(0.5 * math.sqrt(area_sq))
+        surface_area_terms.append(0.5 * sqrt(area_sq))
         signed_volume_terms.append(
             (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6.0
         )

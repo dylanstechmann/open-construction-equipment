@@ -362,6 +362,7 @@ def check_installed_new_commands(
         (("mpg-frame", "--output-dir", "builds/mpg-frame"), "builds/mpg-frame/result.json"),
         (("mpg-lift-sync", "--output-dir", "builds/mpg-lift-sync"), "builds/mpg-lift-sync/result.json"),
         (("mpg-foundation", "--output-dir", "builds/mpg-foundation"), "builds/mpg-foundation/result.json"),
+        (("mpg-erection-climate", "--output-dir", "builds/mpg-erection-climate"), "builds/mpg-erection-climate/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -638,6 +639,15 @@ def check_installed_new_commands(
             or not fnd_rep["foundationSummary"]["allBaseplateEquilibriumResidualsVerified"]
             or not (fnd_dir / "DWG-MPG-09-foundation-slab-punching-and-anchor-cones.svg").is_file()):
         raise RuntimeError("installed mpg-foundation failed artifact, epistemic, or foundation checks")
+    ec_rep = reports[("mpg-erection-climate", "--output-dir", "builds/mpg-erection-climate")]
+    ec_dir = run_dir / "builds/mpg-erection-climate"
+    if (ec_rep["analysisId"] != "AN-MPG-010A"
+            or ec_rep["physicalValidationPerformed"] is not False
+            or ec_rep["erectionAndClimateDesignStatus"] != "TBD"
+            or not ec_rep["summary"]["shimmedSlottedRailMaintainsClearance"]
+            or not ec_rep["summary"]["servicePropsPassAllCasesIncluding2xProof"]
+            or not (ec_dir / "DWG-MPG-10-erection-tolerance-climate-and-service-props.svg").is_file()):
+        raise RuntimeError("installed mpg-erection-climate failed artifact, epistemic, or climate/prop checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
