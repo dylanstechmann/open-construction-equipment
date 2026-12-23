@@ -479,6 +479,13 @@ def main() -> int:
                 "DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg",
             ),
         ),
+        "mpg-dispatch-queue": (
+            [*cli_base, "mpg-dispatch-queue", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -555,6 +562,7 @@ def main() -> int:
             or validation_doc.get("mpgDynamicsFatigueChecked") != 1
             or validation_doc.get("mpgHydraulicsAcousticsChecked") != 1
             or validation_doc.get("mpgSpaceFrameChecked") != 1
+            or validation_doc.get("mpgDispatchQueueChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1699,6 +1707,25 @@ process.stdout.write(JSON.stringify({
             or not sf_doc["summary"]["rearPlusRoof4l2bStillFailsYDriftHOver400"]):
         raise RuntimeError("AN-MPG-013A 3D space-frame equilibrium, parity, torsion, or biaxial invariants failed")
     ET.fromstring(sf_svg_b.decode("ascii"))
+    dq_json_b, dq_svg_b = dual_results["mpg-dispatch-queue"]
+    dq_doc = json.loads(dq_json_b)
+    if (dq_doc["analysisId"] != "AN-MPG-014A"
+            or dq_doc["status"] != "SIMULATED_UNREVIEWED"
+            or dq_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or dq_doc["reviewStatus"] != "UNREVIEWED"
+            or dq_doc["physicalValidationPerformed"] is not False
+            or dq_doc["fabricationRelease"] is not False
+            or dq_doc["commercialDistributionInScope"] is not False
+            or dq_doc["dispatchQueueDesignStatus"] != "TBD"
+            or not dq_doc["summary"]["mg1PollaczekKhinchineParityVerified"]
+            or abs(dq_doc["summary"]["littlesLawRatio"] - 1.0) >= 1e-3
+            or not dq_doc["summary"]["twoLevelHigherThroughputThanFourLevel"]
+            or dq_doc["summary"]["twoLevel26vphApron3Spillback_pct"] >= dq_doc["summary"]["twoLevel26vphApron1Spillback_pct"]
+            or not dq_doc["summary"]["summer45cPassiveFifoTriggersThermalLockouts"]
+            or not dq_doc["summary"]["summer45cActiveCoolerPreposZeroLockouts"]
+            or dq_doc["summary"]["summer45cActiveCoolerPreposP95Reduction_pct"] <= 20.0):
+        raise RuntimeError("AN-MPG-014A stochastic queueing, spillback, or thermal-dispatch invariants failed")
+    ET.fromstring(dq_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

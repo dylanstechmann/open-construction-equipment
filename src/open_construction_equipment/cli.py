@@ -549,6 +549,37 @@ def _run_mpg_space_frame_cli(
     return 0
 
 
+def _run_mpg_dispatch_queue_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_dispatch_queue import (
+        MPG_DISPATCH_QUEUE_DRAWING_FILE,
+        export_mpg_dispatch_queue,
+        mpg_dispatch_queue_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res = export_mpg_dispatch_queue(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_dispatch_queue_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-014A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['dispatchQueueDesignStatus']}) "
+            f"M/G/1 parity={sm['mg1PollaczekKhinchineParityVerified']} (L/lW={sm['littlesLawRatio']:.6f}) | "
+            f"2L max rate p95<=180s={sm['twoLevelSustainableRateP95Under180s_veh_per_hr']:.0f} vph, "
+            f"p95<=300s={sm['twoLevelSustainableRateP95Under300s_veh_per_hr']:.0f} vph (4L={sm['fourLevelSustainableRateP95Under300s_veh_per_hr']:.0f} vph) | "
+            f"45C p95 {sm['summer45cPassiveFifoP95Wait_s']:.0f}s -> {sm['summer45cActiveCoolerPreposP95Wait_s']:.0f}s "
+            f"(-{sm['summer45cActiveCoolerPreposP95Reduction_pct']:.1f}%, 0 lockouts)"
+        )
+        print(f"Artifacts: result.json, {MPG_DISPATCH_QUEUE_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-CAP-001, DI-MPG-CYC-001, DI-MPG-ENV-D001, LC-MPG-004, and SR-MPG-010 remain TBD; no operational/permitting release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1588,6 +1619,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg (default: builds/analysis/mpg-space-frame)",
     )
     mpg_space_frame.add_argument("--json", action="store_true", help="emit complete AN-MPG-013A result JSON to stdout")
+    mpg_dispatch_queue = subcommands.add_parser(
+        "mpg-dispatch-queue",
+        help="run deterministic OCE-MPG-01 stochastic arrival/queueing, street-spillback & 45 C thermal-dispatch screen (AN-MPG-014A)",
+    )
+    mpg_dispatch_queue.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_dispatch_queue.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-dispatch-queue",
+        help="output directory for result.json and DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg (default: builds/analysis/mpg-dispatch-queue)",
+    )
+    mpg_dispatch_queue.add_argument("--json", action="store_true", help="emit complete AN-MPG-014A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3155,6 +3203,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-space-frame":
             return _run_mpg_space_frame_cli(
+                args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-dispatch-queue":
+            return _run_mpg_dispatch_queue_cli(
                 args.input,
                 args.output_dir,
                 args.json,

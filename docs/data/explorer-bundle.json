@@ -63757,8 +63757,8 @@
     "external_cdn_dependencies": 0,
     "runtime_dependencies_count": 0,
     "scad_in_src_or_wheel": 0,
-    "schema_count_strict": 78,
-    "schema_count_total": 79,
+    "schema_count_strict": 79,
+    "schema_count_total": 80,
     "tracked_openscad_source_count": 47
   },
   "schema": "open-construction-equipment/explorer-bundle/1",

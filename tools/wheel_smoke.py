@@ -366,6 +366,7 @@ def check_installed_new_commands(
         (("mpg-dynamics-fatigue", "--output-dir", "builds/mpg-dynamics-fatigue"), "builds/mpg-dynamics-fatigue/result.json"),
         (("mpg-hydraulics-acoustics", "--output-dir", "builds/mpg-hydraulics-acoustics"), "builds/mpg-hydraulics-acoustics/result.json"),
         (("mpg-space-frame", "--output-dir", "builds/mpg-space-frame"), "builds/mpg-space-frame/result.json"),
+        (("mpg-dispatch-queue", "--output-dir", "builds/mpg-dispatch-queue"), "builds/mpg-dispatch-queue/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -680,6 +681,17 @@ def check_installed_new_commands(
             or not sf_rep["summary"]["cBox4l2bPassesHOver400AndAisc"]
             or not (sf_dir / "DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg").is_file()):
         raise RuntimeError("installed mpg-space-frame failed artifact, epistemic, or 3D space-frame checks")
+    dq_rep = reports[("mpg-dispatch-queue", "--output-dir", "builds/mpg-dispatch-queue")]
+    dq_dir = run_dir / "builds/mpg-dispatch-queue"
+    if (dq_rep["analysisId"] != "AN-MPG-014A"
+            or dq_rep["physicalValidationPerformed"] is not False
+            or dq_rep["dispatchQueueDesignStatus"] != "TBD"
+            or not dq_rep["summary"]["mg1PollaczekKhinchineParityVerified"]
+            or not dq_rep["summary"]["twoLevelHigherThroughputThanFourLevel"]
+            or not dq_rep["summary"]["summer45cPassiveFifoTriggersThermalLockouts"]
+            or not dq_rep["summary"]["summer45cActiveCoolerPreposZeroLockouts"]
+            or not (dq_dir / "DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg").is_file()):
+        raise RuntimeError("installed mpg-dispatch-queue failed artifact, epistemic, or queueing/thermal checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

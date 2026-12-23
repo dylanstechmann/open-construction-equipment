@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-dispatch-queue-result.schema.json",
+  "title": "OCE-MPG-01 Stochastic Arrival/Queueing, Street Spillback & Thermal-Dispatch Screening Result (AN-MPG-014A)",
+  "description": "Strict Draft 2020-12 schema for deterministic seeded discrete-event simulation JSON emitted by open_construction_equipment.mpg_dispatch_queue / oce mpg-dispatch-queue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "dispatchQueueDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "kinematicAndThermalBasis",
+    "mg1ParityCheck",
+    "arrivalRateSweep2L3B",
+    "arrivalRateSweep4L2B",
+    "summerRushPolicyComparison",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-dispatch-queue-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-014A" },
+    "analysisType": { "const": "MPG_STOCHASTIC_QUEUE_SPILLBACK_AND_DISPATCH_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "dispatchQueueDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "DISCRETE_EVENT_TIME_SECONDS_SI" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mg1PollaczekKhinchineParityVerified",
+        "littlesLawRatio",
+        "twoLevelSustainableRateP95Under180s_veh_per_hr",
+        "twoLevelSustainableRateP95Under300s_veh_per_hr",
+        "fourLevelSustainableRateP95Under300s_veh_per_hr",
+        "twoLevelHigherThroughputThanFourLevel",
+        "twoLevel26vphApron1Spillback_pct",
+        "twoLevel26vphApron3Spillback_pct",
+        "summer45cPassiveFifoTriggersThermalLockouts",
+        "summer45cPassiveFifoP95Wait_s",
+        "summer45cPassiveFifoMaxOilTemp_C",
+        "summer45cActiveCoolerPreposZeroLockouts",
+        "summer45cActiveCoolerPreposP95Wait_s",
+        "summer45cActiveCoolerPreposMaxOilTemp_C",
+        "summer45cActiveCoolerPreposP95Reduction_pct",
+        "idlePrepositionReducesMeanMechService_pct",
+        "boundedSjfReducesMeanWaitVsPassiveFifo"
+      ],
+      "properties": {
+        "mg1PollaczekKhinchineParityVerified": { "type": "boolean" },
+        "littlesLawRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "twoLevelSustainableRateP95Under180s_veh_per_hr": { "type": "number", "minimum": 0 },
+        "twoLevelSustainableRateP95Under300s_veh_per_hr": { "type": "number", "minimum": 0 },
+        "fourLevelSustainableRateP95Under300s_veh_per_hr": { "type": "number", "minimum": 0 },
+        "twoLevelHigherThroughputThanFourLevel": { "type": "boolean" },
+        "twoLevel26vphApron1Spillback_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "twoLevel26vphApron3Spillback_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "summer45cPassiveFifoTriggersThermalLockouts": { "type": "boolean" },
+        "summer45cPassiveFifoP95Wait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "summer45cPassiveFifoMaxOilTemp_C": { "type": "number", "minimum": 0 },
+        "summer45cActiveCoolerPreposZeroLockouts": { "type": "boolean" },
+        "summer45cActiveCoolerPreposP95Wait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "summer45cActiveCoolerPreposMaxOilTemp_C": { "type": "number", "minimum": 0 },
+        "summer45cActiveCoolerPreposP95Reduction_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "idlePrepositionReducesMeanMechService_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "boundedSjfReducesMeanWaitVsPassiveFifo": { "type": "boolean" }
+      }
+    },
+    "kinematicAndThermalBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interlockLatchTime_s",
+        "singleBayShuttleTime_s",
+        "singleTierLiftTime_s",
+        "humanApronDwellMean_s",
+        "humanApronDwellRange_s",
+        "oilThermalCapacity_J_K",
+        "passiveTankUa_W_K",
+        "activeCoolerUa_W_K",
+        "oilHeatPerLoadedLift_kJ",
+        "oilHeatPerLoadedLower_kJ",
+        "thermalInhibitTemp_C",
+        "thermalResumeTemp_C",
+        "replicationsPerRegime",
+        "rushHorizon_h",
+        "prngBaseSeed"
+      ],
+      "properties": {
+        "interlockLatchTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "singleBayShuttleTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "singleTierLiftTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "humanApronDwellMean_s": { "type": "number", "exclusiveMinimum": 0 },
+        "humanApronDwellRange_s": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "oilThermalCapacity_J_K": { "type": "number", "exclusiveMinimum": 0 },
+        "passiveTankUa_W_K": { "type": "number", "exclusiveMinimum": 0 },
+        "activeCoolerUa_W_K": { "type": "number", "exclusiveMinimum": 0 },
+        "oilHeatPerLoadedLift_kJ": { "type": "number", "exclusiveMinimum": 0 },
+        "oilHeatPerLoadedLower_kJ": { "type": "number", "exclusiveMinimum": 0 },
+        "thermalInhibitTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+        "thermalResumeTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+        "replicationsPerRegime": { "type": "integer", "minimum": 1 },
+        "rushHorizon_h": { "type": "number", "exclusiveMinimum": 0 },
+        "prngBaseSeed": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "mg1ParityCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetUtilizationRho",
+        "arrivalRate_veh_per_hr",
+        "analyticalMeanService_s",
+        "analyticalSecondMomentService_s2",
+        "analyticalPollaczekKhinchineWq_s",
+        "analyticalTotalWaitW_s",
+        "analyticalMeanQueueLq",
+        "simulatedSamples",
+        "simulatedMeanService_s",
+        "simulatedMeanQueueWaitWq_s",
+        "relativeServiceMeanError",
+        "relativePollaczekKhinchineWqError",
+        "littlesLawRatioLqOverLambdaWq",
+        "parityVerified"
+      ],
+      "properties": {
+        "targetUtilizationRho": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "arrivalRate_veh_per_hr": { "type": "number", "exclusiveMinimum": 0 },
+        "analyticalMeanService_s": { "type": "number", "exclusiveMinimum": 0 },
+        "analyticalSecondMomentService_s2": { "type": "number", "exclusiveMinimum": 0 },
+        "analyticalPollaczekKhinchineWq_s": { "type": "number", "minimum": 0 },
+        "analyticalTotalWaitW_s": { "type": "number", "exclusiveMinimum": 0 },
+        "analyticalMeanQueueLq": { "type": "number", "minimum": 0 },
+        "simulatedSamples": { "type": "integer", "minimum": 1000 },
+        "simulatedMeanService_s": { "type": "number", "exclusiveMinimum": 0 },
+        "simulatedMeanQueueWaitWq_s": { "type": "number", "minimum": 0 },
+        "relativeServiceMeanError": { "type": "number", "minimum": 0 },
+        "relativePollaczekKhinchineWqError": { "type": "number", "minimum": 0 },
+        "littlesLawRatioLqOverLambdaWq": { "type": "number", "exclusiveMinimum": 0 },
+        "parityVerified": { "type": "boolean" }
+      }
+    },
+    "arrivalRateSweep2L3B": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/sweepPoint" }
+    },
+    "arrivalRateSweep4L2B": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/sweepPoint" }
+    },
+    "summerRushPolicyComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambientTemp_C",
+        "initialWarmOilTemp_C",
+        "upperTierValetTurnoverMode",
+        "emptyPalletMassFraction",
+        "nhppProfile_veh_per_hr",
+        "policies",
+        "representativeTraceMinOilQueue"
+      ],
+      "properties": {
+        "ambientTemp_C": { "type": "number" },
+        "initialWarmOilTemp_C": { "type": "number" },
+        "upperTierValetTurnoverMode": { "type": "boolean" },
+        "emptyPalletMassFraction": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "nhppProfile_veh_per_hr": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "policies": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/policyResult" }
+        },
+        "representativeTraceMinOilQueue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fifoPassive13p5WK", "preposActive25WK"],
+          "properties": {
+            "fifoPassive13p5WK": { "$ref": "#/$defs/traceSeries" },
+            "preposActive25WK": { "$ref": "#/$defs/traceSeries" }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sweepPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arrivalRate_veh_per_hr",
+        "totalCustomersSimulated",
+        "utilizationRho",
+        "meanMechanicalService_s",
+        "meanQueueWait_s",
+        "meanTotalCustomerWait_s",
+        "p50CustomerWait_s",
+        "p95CustomerWait_s",
+        "p99CustomerWait_s",
+        "spillbackProbApron1_pct",
+        "spillbackProbApron2_pct",
+        "spillbackProbApron3_pct",
+        "meetsP95Under180sSla",
+        "meetsP95Under300sSla"
+      ],
+      "properties": {
+        "arrivalRate_veh_per_hr": { "type": "number", "exclusiveMinimum": 0 },
+        "totalCustomersSimulated": { "type": "integer", "minimum": 1 },
+        "utilizationRho": { "type": "number", "minimum": 0, "maximum": 1 },
+        "meanMechanicalService_s": { "type": "number", "minimum": 0 },
+        "meanQueueWait_s": { "type": "number", "minimum": 0 },
+        "meanTotalCustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p50CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p95CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p99CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "spillbackProbApron1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "spillbackProbApron2_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "spillbackProbApron3_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "meetsP95Under180sSla": { "type": "boolean" },
+        "meetsP95Under300sSla": { "type": "boolean" }
+      }
+    },
+    "policyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyId",
+        "label",
+        "coolerUa_W_K",
+        "replications",
+        "totalCustomersSimulated",
+        "meanMechanicalService_s",
+        "meanQueueWait_s",
+        "meanTotalCustomerWait_s",
+        "p50CustomerWait_s",
+        "p95CustomerWait_s",
+        "p99CustomerWait_s",
+        "spillbackProbApron1_pct",
+        "spillbackProbApron2_pct",
+        "spillbackProbApron3_pct",
+        "meanPeakOilTemp_C",
+        "maxPeakOilTemp_C",
+        "totalThermalInhibitsAcrossReps",
+        "meanCoolingPausePerRush_s",
+        "meanExtraPrepositionMovesPerRush",
+        "zeroThermalLockouts",
+        "meetsP95Under300sSla"
+      ],
+      "properties": {
+        "policyId": {
+          "enum": [
+            "FIFO_REACTIVE_PASSIVE_13p5WK",
+            "IDLE_CENTER_PREPOSITION_PASSIVE",
+            "BOUNDED_SJF_PRIORITY_PASSIVE",
+            "IDLE_PREPOSITION_PLUS_ACTIVE_25WK_COOLER"
+          ]
+        },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "coolerUa_W_K": { "type": "number", "exclusiveMinimum": 0 },
+        "replications": { "type": "integer", "minimum": 1 },
+        "totalCustomersSimulated": { "type": "integer", "minimum": 1 },
+        "meanMechanicalService_s": { "type": "number", "minimum": 0 },
+        "meanQueueWait_s": { "type": "number", "minimum": 0 },
+        "meanTotalCustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p50CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p95CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "p99CustomerWait_s": { "type": "number", "exclusiveMinimum": 0 },
+        "spillbackProbApron1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "spillbackProbApron2_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "spillbackProbApron3_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "meanPeakOilTemp_C": { "type": "number", "minimum": 0 },
+        "maxPeakOilTemp_C": { "type": "number", "minimum": 0 },
+        "totalThermalInhibitsAcrossReps": { "type": "integer", "minimum": 0 },
+        "meanCoolingPausePerRush_s": { "type": "number", "minimum": 0 },
+        "meanExtraPrepositionMovesPerRush": { "type": "number", "minimum": 0 },
+        "zeroThermalLockouts": { "type": "boolean" },
+        "meetsP95Under300sSla": { "type": "boolean" }
+      }
+    },
+    "traceSeries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

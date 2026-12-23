@@ -268,6 +268,7 @@ class PackagingTests(unittest.TestCase):
                     ["mpg-dynamics-fatigue", "--json"],
                     ["mpg-hydraulics-acoustics", "--json"],
                     ["mpg-space-frame", "--json"],
+                    ["mpg-dispatch-queue", "--json"],
                     ["maintenance", "--platform", "mpg01", "--json"],
                 )
                 for args in wheel_commands:

@@ -237,6 +237,12 @@ from .mpg_space_frame import (
     mpg_space_frame_result_json,
     render_mpg_space_frame_drawing,
 )
+from .mpg_dispatch_queue import (
+    MPG_DISPATCH_QUEUE_DRAWING_FILE,
+    calculate_mpg_dispatch_queue,
+    mpg_dispatch_queue_result_json,
+    render_mpg_dispatch_queue_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -984,6 +990,7 @@ def _validate_new_schema_envelopes(
         ("mpg-dynamics-fatigue-result.schema.json", "mpg-dynamics-fatigue"),
         ("mpg-hydraulics-acoustics-result.schema.json", "mpg-hydraulics-acoustics"),
         ("mpg-space-frame-result.schema.json", "mpg-space-frame"),
+        ("mpg-dispatch-queue-result.schema.json", "mpg-dispatch-queue"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1098,6 +1105,7 @@ def _validate_new_schema_envelopes(
         "mpg-dynamics-fatigue-result.schema.json",
         "mpg-hydraulics-acoustics-result.schema.json",
         "mpg-space-frame-result.schema.json",
+        "mpg-dispatch-queue-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1113,6 +1121,7 @@ def _validate_new_schema_envelopes(
         ("mpg-dynamics-fatigue-result.schema.json", outputs.get("mpg-dynamics-fatigue"), "mpg-dynamics-fatigue-result"),
         ("mpg-hydraulics-acoustics-result.schema.json", outputs.get("mpg-hydraulics-acoustics"), "mpg-hydraulics-acoustics-result"),
         ("mpg-space-frame-result.schema.json", outputs.get("mpg-space-frame"), "mpg-space-frame-result"),
+        ("mpg-dispatch-queue-result.schema.json", outputs.get("mpg-dispatch-queue"), "mpg-dispatch-queue-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3100,6 +3109,49 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_space_frame_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 3D space-frame torsion & biaxial AISC screen (AN-MPG-013A): {exc}")
+    mpg_dispatch_queue_checked = 0
+    mpg_dq_result: dict[str, Any] | None = None
+    try:
+        dq_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_dq_result = calculate_mpg_dispatch_queue(dq_mech_model, mechanics_result=mpg_mechanics_result)
+        dq_text = mpg_dispatch_queue_result_json(mpg_dq_result)
+        dq_svg = render_mpg_dispatch_queue_drawing(mpg_dq_result, standalone=True)
+        dq_sum = mpg_dq_result["summary"]
+        if (
+            mpg_dq_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_dq_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_dq_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_dq_result["physicalValidationPerformed"] is not False
+            or mpg_dq_result["fabricationRelease"] is not False
+            or mpg_dq_result["commercialDistributionInScope"] is not False
+            or mpg_dq_result["dispatchQueueDesignStatus"] != "TBD"
+            or not dq_sum["mg1PollaczekKhinchineParityVerified"]
+            or abs(dq_sum["littlesLawRatio"] - 1.0) >= 1e-3
+            or not dq_sum["twoLevelHigherThroughputThanFourLevel"]
+            or dq_sum["twoLevel26vphApron3Spillback_pct"] >= dq_sum["twoLevel26vphApron1Spillback_pct"]
+            or not dq_sum["summer45cPassiveFifoTriggersThermalLockouts"]
+            or not dq_sum["summer45cActiveCoolerPreposZeroLockouts"]
+            or dq_sum["summer45cActiveCoolerPreposP95Reduction_pct"] <= 20.0
+            or not dq_sum["boundedSjfReducesMeanWaitVsPassiveFifo"]
+            or mpg_dq_result["drawingFiles"] != [MPG_DISPATCH_QUEUE_DRAWING_FILE]
+            or not dq_text.isascii()
+            or not dq_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-014A epistemic, M/G/1 parity, throughput, spillback, thermal, drawing, or ASCII invariant failed")
+        ET.fromstring(dq_svg)
+        if full_repository:
+            if dq_text != mpg_dispatch_queue_result_json(calculate_mpg_dispatch_queue(dq_mech_model, mechanics_result=mpg_mechanics_result)):
+                raise ConfigError("AN-MPG-014A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_dq = set(mpg_dq_result["traceIds"]) - mpg01_register_ids
+                if missing_dq:
+                    raise ConfigError(
+                        f"AN-MPG-014A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_dq))}"
+                    )
+            v050_outputs["mpg-dispatch-queue"] = parse_json_text(dq_text, "mpg-dispatch-queue-result")
+        mpg_dispatch_queue_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 stochastic queueing, spillback & thermal-dispatch screen (AN-MPG-014A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3517,6 +3569,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgDynamicsFatigueChecked": mpg_dynamics_fatigue_checked,
         "mpgHydraulicsAcousticsChecked": mpg_hydraulics_acoustics_checked,
         "mpgSpaceFrameChecked": mpg_space_frame_checked,
+        "mpgDispatchQueueChecked": mpg_dispatch_queue_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
