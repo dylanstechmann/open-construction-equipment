@@ -580,6 +580,35 @@ def _run_mpg_dispatch_queue_cli(
     return 0
 
 
+def _run_mpg_fire_corrosion_carbon_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_fire_corrosion_carbon import (
+        MPG_FIRE_CORROSION_CARBON_DRAWING_FILE,
+        export_mpg_fire_corrosion_carbon,
+        mpg_fire_corrosion_carbon_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res = export_mpg_fire_corrosion_carbon(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_fire_corrosion_carbon_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-015A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['fireCorrosionCarbonDesignStatus']}) "
+            f"Bare collapse: Pallet EV={sm['barePalletEvRunawayCollapse_min']:.1f}m ISO={sm['barePalletIso834Collapse_min']:.1f}m | "
+            f"4L HSS220 ISO={sm['bare4lColumnIso834Collapse_min']:.1f}m -> 25mm Board R60={sm['board25mmAchievesR60BothColumns']} | "
+            f"HDG 85um C5={sm['hdg85umLifeInC5_yr']:.1f}yr | EAF 2L={sm['twoLevelEafCarbonPerStall_kgCO2e']:.0f} kg/st (-{sm['twoLevelEafSavingsVsRcDeck_pct']:.1f}% vs RC)"
+        )
+        print(f"Artifacts: result.json, {MPG_FIRE_CORROSION_CARBON_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001, LC-MPG-001/002/008, and SR-MPG-008/009 remain TBD; zero UL/ASTM E119 listing, EPD, or release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1636,6 +1665,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg (default: builds/analysis/mpg-dispatch-queue)",
     )
     mpg_dispatch_queue.add_argument("--json", action="store_true", help="emit complete AN-MPG-014A result JSON to stdout")
+    mpg_fire_corrosion_carbon = subcommands.add_parser(
+        "mpg-fire-corrosion-carbon",
+        help="run deterministic OCE-MPG-01 EN 1993-1-2 fire resistance, ISO 9223 20-yr corrosion & A1-A3 embodied-carbon screen (AN-MPG-015A)",
+    )
+    mpg_fire_corrosion_carbon.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_fire_corrosion_carbon.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-fire-corrosion-carbon",
+        help="output directory for result.json and DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg (default: builds/analysis/mpg-fire-corrosion-carbon)",
+    )
+    mpg_fire_corrosion_carbon.add_argument("--json", action="store_true", help="emit complete AN-MPG-015A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3209,6 +3255,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-dispatch-queue":
             return _run_mpg_dispatch_queue_cli(
+                args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-fire-corrosion-carbon":
+            return _run_mpg_fire_corrosion_carbon_cli(
                 args.input,
                 args.output_dir,
                 args.json,

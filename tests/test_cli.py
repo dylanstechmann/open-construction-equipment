@@ -36,10 +36,10 @@ class CliTests(unittest.TestCase):
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
-            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "mpg-space-frame", "mpg-dispatch-queue", "build-explorer", "portfolio-summary",
+            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "mpg-space-frame", "mpg-dispatch-queue", "mpg-fire-corrosion-carbon", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 55)
+        self.assertEqual(len(expected_commands), 56)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -610,6 +610,7 @@ class CliTests(unittest.TestCase):
                 ("mpg-hydraulics-acoustics", "--output-dir", sym_dir),
                 ("mpg-space-frame", "--output-dir", sym_dir),
                 ("mpg-dispatch-queue", "--output-dir", sym_dir),
+                ("mpg-fire-corrosion-carbon", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -998,6 +999,35 @@ class CliTests(unittest.TestCase):
             bad_in.write_text("{}", encoding="ascii")
             bad_dir = Path(directory) / "bad-dq-out"
             bad_res = self.run_cli("mpg-dispatch-queue", "--input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+    def test_mpg_fire_corrosion_carbon_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-fire-corrosion-carbon"
+            res = self.run_cli("mpg-fire-corrosion-carbon", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-015A")
+            self.assertEqual(payload["fireCorrosionCarbonDesignStatus"], "TBD")
+            self.assertTrue(payload["summary"]["rk4ConvectiveAnalyticalParityVerified"])
+            self.assertTrue(payload["summary"]["bareSteelFailsR30AllGoverningChecks"])
+            self.assertTrue(payload["summary"]["board25mmAchievesR60BothColumns"])
+            self.assertTrue(payload["summary"]["eafStrictlyLowerThanBofAndRcDeck"])
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue((out_dir / "DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg").is_file())
+
+            out_txt = Path(directory) / "mpg-fire-corrosion-carbon-txt"
+            res_txt = self.run_cli("mpg-fire-corrosion-carbon", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-015A", res_txt.stdout)
+            self.assertIn("DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg", res_txt.stdout)
+
+            bad_in = Path(directory) / "bad-fcc.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-fcc-out"
+            bad_res = self.run_cli("mpg-fire-corrosion-carbon", "--input", bad_in, "--output-dir", bad_dir, "--json")
             self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())

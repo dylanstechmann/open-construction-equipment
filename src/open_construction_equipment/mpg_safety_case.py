@@ -52,6 +52,7 @@ from .mpg_dynamics_fatigue import MPG_DYNAMICS_FATIGUE_TRACE_IDS
 from .mpg_hydraulics_acoustics import MPG_HYDRAULICS_ACOUSTICS_TRACE_IDS
 from .mpg_space_frame import MPG_SPACE_FRAME_TRACE_IDS
 from .mpg_dispatch_queue import MPG_DISPATCH_QUEUE_TRACE_IDS
+from .mpg_fire_corrosion_carbon import MPG_FIRE_CORROSION_CARBON_TRACE_IDS
 from .mpg_mechanics import MPG_INPUT_REL, load_mpg_mechanics_input
 from .mpg_sim import (
     MPG_SIM_DINING_RUSH_REL,
@@ -1311,6 +1312,7 @@ def audit_cross_register_traceability(root: Path) -> tuple[dict[str, Any], dict[
         "AN-MPG-012A": set(MPG_HYDRAULICS_ACOUSTICS_TRACE_IDS),
         "AN-MPG-013A": set(MPG_SPACE_FRAME_TRACE_IDS),
         "AN-MPG-014A": set(MPG_DISPATCH_QUEUE_TRACE_IDS),
+        "AN-MPG-015A": set(MPG_FIRE_CORROSION_CARBON_TRACE_IDS),
     }
     all_an_ids = set().union(*analysis_map.values())
 

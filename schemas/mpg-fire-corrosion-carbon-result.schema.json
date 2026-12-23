@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-fire-corrosion-carbon-result.schema.json",
+  "title": "OCE-MPG-01 Structural Fire Resistance, 20-Year Road-Salt Corrosion & Embodied Carbon Screening Result (AN-MPG-015A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_fire_corrosion_carbon / oce mpg-fire-corrosion-carbon.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "fireCorrosionCarbonDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "fireResistanceScreen",
+    "corrosion20yrScreen",
+    "embodiedCarbonInventory",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-fire-corrosion-carbon-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-015A" },
+    "analysisType": { "const": "MPG_FIRE_RESISTANCE_CORROSION_AND_EMBODIED_CARBON_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "fireCorrosionCarbonDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "THERMAL_TIME_MINUTES_AND_SI_MASS_CARBON" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rk4ConvectiveAnalyticalParityVerified",
+        "rk4MaxAnalyticalError_K",
+        "barePalletIso834Collapse_min",
+        "barePalletEvRunawayCollapse_min",
+        "barePalletIceCarCollapse_min",
+        "evRunawayCollapsesBarePalletFasterThanIce",
+        "bare4lColumnIso834Collapse_min",
+        "bare4lColumnEvRunawayCollapse_min",
+        "bare2lColumnIso834Prescriptive550C_min",
+        "bareSteelFailsR30AllGoverningChecks",
+        "intumescent1p5mm4lColumnIso834Collapse_min",
+        "board25mmAchievesR60BothColumns",
+        "hdg85umSurvives20yrInC4",
+        "hdg85umDepletesBefore20yrInC5",
+        "hdg85umLifeInC5_yr",
+        "bareC5Splash20yr2lWallLoss_pct",
+        "twoLevelEafCarbonPerStall_kgCO2e",
+        "twoLevelBofCarbonPerStall_kgCO2e",
+        "fourLevelEafCarbonPerStall_kgCO2e",
+        "fourLevelBofCarbonPerStall_kgCO2e",
+        "twoLevelEafSavingsVsRcDeck_pct",
+        "fourLevelEafSavingsVsRcDeck_pct",
+        "eafStrictlyLowerThanBofAndRcDeck"
+      ],
+      "properties": {
+        "rk4ConvectiveAnalyticalParityVerified": { "type": "boolean" },
+        "rk4MaxAnalyticalError_K": { "type": "number", "minimum": 0 },
+        "barePalletIso834Collapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "barePalletEvRunawayCollapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "barePalletIceCarCollapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "evRunawayCollapsesBarePalletFasterThanIce": { "type": "boolean" },
+        "bare4lColumnIso834Collapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "bare4lColumnEvRunawayCollapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "bare2lColumnIso834Prescriptive550C_min": { "type": ["number", "null"], "minimum": 0 },
+        "bareSteelFailsR30AllGoverningChecks": { "type": "boolean" },
+        "intumescent1p5mm4lColumnIso834Collapse_min": { "type": ["number", "null"], "minimum": 0 },
+        "board25mmAchievesR60BothColumns": { "type": "boolean" },
+        "hdg85umSurvives20yrInC4": { "type": "boolean" },
+        "hdg85umDepletesBefore20yrInC5": { "type": "boolean" },
+        "hdg85umLifeInC5_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "bareC5Splash20yr2lWallLoss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "twoLevelEafCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "twoLevelBofCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelEafCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelBofCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "twoLevelEafSavingsVsRcDeck_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "fourLevelEafSavingsVsRcDeck_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "eafStrictlyLowerThanBofAndRcDeck": { "type": "boolean" }
+      }
+    },
+    "fireResistanceScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambientTemp_C",
+        "horizon_min",
+        "timeStep_s",
+        "prescriptiveSteelLimit_C",
+        "rk4ConvectiveParityCheck",
+        "members",
+        "representativeTracesMinTempC"
+      ],
+      "properties": {
+        "ambientTemp_C": { "type": "number" },
+        "horizon_min": { "type": "number", "exclusiveMinimum": 0 },
+        "timeStep_s": { "type": "number", "exclusiveMinimum": 0 },
+        "prescriptiveSteelLimit_C": { "type": "number", "exclusiveMinimum": 0 },
+        "rk4ConvectiveParityCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sectionFactor_1_m",
+            "constantGasTemp_C",
+            "horizon_s",
+            "timeStep_s",
+            "analyticalFinalTemp_C",
+            "rk4FinalTemp_C",
+            "maxAbsoluteError_K",
+            "parityVerifiedWithin1eMinus5K"
+          ],
+          "properties": {
+            "sectionFactor_1_m": { "type": "number", "exclusiveMinimum": 0 },
+            "constantGasTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+            "horizon_s": { "type": "number", "exclusiveMinimum": 0 },
+            "timeStep_s": { "type": "number", "exclusiveMinimum": 0 },
+            "analyticalFinalTemp_C": { "type": "number" },
+            "rk4FinalTemp_C": { "type": "number" },
+            "maxAbsoluteError_K": { "type": "number", "minimum": 0 },
+            "parityVerifiedWithin1eMinus5K": { "type": "boolean" }
+          }
+        },
+        "members": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/fireMember" }
+        },
+        "representativeTracesMinTempC": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "PALLET_DECK_STRINGER|ISO_834_STANDARD|BARE_UNPROTECTED",
+            "PALLET_DECK_STRINGER|EV_THERMAL_RUNAWAY_8p0MW|BARE_UNPROTECTED",
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|BARE_UNPROTECTED",
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|INTUMESCENT_1p5MM",
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|CALCIUM_SILICATE_25MM",
+            "COLUMN_4L_HSS220|EV_THERMAL_RUNAWAY_8p0MW|BARE_UNPROTECTED"
+          ],
+          "properties": {
+            "PALLET_DECK_STRINGER|ISO_834_STANDARD|BARE_UNPROTECTED": { "$ref": "#/$defs/tempTrace" },
+            "PALLET_DECK_STRINGER|EV_THERMAL_RUNAWAY_8p0MW|BARE_UNPROTECTED": { "$ref": "#/$defs/tempTrace" },
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|BARE_UNPROTECTED": { "$ref": "#/$defs/tempTrace" },
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|INTUMESCENT_1p5MM": { "$ref": "#/$defs/tempTrace" },
+            "COLUMN_4L_HSS220|ISO_834_STANDARD|CALCIUM_SILICATE_25MM": { "$ref": "#/$defs/tempTrace" },
+            "COLUMN_4L_HSS220|EV_THERMAL_RUNAWAY_8p0MW|BARE_UNPROTECTED": { "$ref": "#/$defs/tempTrace" }
+          }
+        }
+      }
+    },
+    "corrosion20yrScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designServiceLife_yr",
+        "iso9224TimeExponent",
+        "baseplateSplashZoneMultiplier",
+        "hdgMinimumThickness_um",
+        "categories"
+      ],
+      "properties": {
+        "designServiceLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "iso9224TimeExponent": { "type": "number", "exclusiveMinimum": 0 },
+        "baseplateSplashZoneMultiplier": { "type": "number", "minimum": 1 },
+        "hdgMinimumThickness_um": { "type": "number", "exclusiveMinimum": 0 },
+        "categories": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/corrosionCategory" }
+        }
+      }
+    },
+    "embodiedCarbonInventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "emissionFactorsA1A3",
+        "benchmarks",
+        "configurations"
+      ],
+      "properties": {
+        "emissionFactorsA1A3": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eafRecycledSteel_kgCO2e_per_kg",
+            "bofPrimarySteel_kgCO2e_per_kg",
+            "concreteC28_kgCO2e_per_m3",
+            "recycledRebar_kgCO2e_per_kg",
+            "iso46Oil_kgCO2e_per_kg",
+            "uhmwpePolymer_kgCO2e_per_kg"
+          ],
+          "properties": {
+            "eafRecycledSteel_kgCO2e_per_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "bofPrimarySteel_kgCO2e_per_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "concreteC28_kgCO2e_per_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "recycledRebar_kgCO2e_per_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "iso46Oil_kgCO2e_per_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "uhmwpePolymer_kgCO2e_per_kg": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "benchmarks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "conventionalRcParkingDeck_kgCO2e_per_stall",
+            "conventionalRcParkingDeck_m2_per_stall",
+            "conventionalSurfaceAsphaltLot_kgCO2e_per_stall",
+            "conventionalSurfaceAsphaltLot_m2_per_stall"
+          ],
+          "properties": {
+            "conventionalRcParkingDeck_kgCO2e_per_stall": { "type": "number", "exclusiveMinimum": 0 },
+            "conventionalRcParkingDeck_m2_per_stall": { "type": "number", "exclusiveMinimum": 0 },
+            "conventionalSurfaceAsphaltLot_kgCO2e_per_stall": { "type": "number", "exclusiveMinimum": 0 },
+            "conventionalSurfaceAsphaltLot_m2_per_stall": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "configurations": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/carbonConfig" }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "tempTrace": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": { "type": "number" }
+      }
+    },
+    "fireProtectionResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protectionId",
+        "protectionLabel",
+        "peakSteelTemp_C",
+        "steelTempAt30min_C",
+        "steelTempAt60min_C",
+        "timeToPrescriptive550C_min",
+        "timeToStructuralFailure_min",
+        "survivesR30Structural",
+        "survivesR60Structural",
+        "survivesR30Prescriptive550C",
+        "survivesR60Prescriptive550C"
+      ],
+      "properties": {
+        "protectionId": {
+          "enum": ["BARE_UNPROTECTED", "INTUMESCENT_1p5MM", "CALCIUM_SILICATE_25MM"]
+        },
+        "protectionLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "peakSteelTemp_C": { "type": "number", "minimum": 0 },
+        "steelTempAt30min_C": { "type": "number", "minimum": 0 },
+        "steelTempAt60min_C": { "type": "number", "minimum": 0 },
+        "timeToPrescriptive550C_min": { "type": ["number", "null"], "minimum": 0 },
+        "timeToStructuralFailure_min": { "type": ["number", "null"], "minimum": 0 },
+        "survivesR30Structural": { "type": "boolean" },
+        "survivesR60Structural": { "type": "boolean" },
+        "survivesR30Prescriptive550C": { "type": "boolean" },
+        "survivesR60Prescriptive550C": { "type": "boolean" }
+      }
+    },
+    "fireScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fireId", "fireLabel", "peakGasTemp_C", "protections"],
+      "properties": {
+        "fireId": {
+          "enum": ["ISO_834_STANDARD", "ICE_CAR_LOCALIZED_4p5MW", "EV_THERMAL_RUNAWAY_8p0MW"]
+        },
+        "fireLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "peakGasTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+        "protections": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/fireProtectionResult" }
+        }
+      }
+    },
+    "fireMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memberId",
+        "label",
+        "sectionFactorAmOverV_1_m",
+        "shadowFactorKsh",
+        "fireLimitUtilizationMu0",
+        "criticalStructuralTemp_C",
+        "scenarios"
+      ],
+      "properties": {
+        "memberId": {
+          "enum": ["PALLET_DECK_STRINGER", "COLUMN_2L_HSS180", "COLUMN_4L_HSS220"]
+        },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "sectionFactorAmOverV_1_m": { "type": "number", "exclusiveMinimum": 0 },
+        "shadowFactorKsh": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "fireLimitUtilizationMu0": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "criticalStructuralTemp_C": { "type": "number", "exclusiveMinimum": 0 },
+        "scenarios": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/fireScenario" }
+        }
+      }
+    },
+    "corrosionMemberImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memberId",
+        "label",
+        "initialWall_mm",
+        "bareSplash20yrResidualWall_mm",
+        "bareSplash20yrWallLoss_pct",
+        "bareSplash20yrAreaLoss_pct",
+        "initialAiscE3ReserveFactor",
+        "bareSplash20yrAiscE3ReserveFactor",
+        "aiscCapacityLoss_pct"
+      ],
+      "properties": {
+        "memberId": { "enum": ["2L_HSS180x9p5", "4L_HSS220x12p7"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "initialWall_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "bareSplash20yrResidualWall_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "bareSplash20yrWallLoss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "bareSplash20yrAreaLoss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "initialAiscE3ReserveFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "bareSplash20yrAiscE3ReserveFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "aiscCapacityLoss_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "corrosionCategory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corrosivityClass",
+        "label",
+        "firstYearSteelRate_um_yr",
+        "zincCorrosionRate_um_yr",
+        "bareGeneral20yrWallLoss_mm",
+        "bareSplashZone20yrWallLoss_mm",
+        "epoxy240umBarrierLife_yr",
+        "epoxy240umRepaintsIn20yr",
+        "hdg85umZincDepletionLife_yr",
+        "hdg85umSurvives20yrWithoutSteelLoss",
+        "hdg85umPostDepletionSplashLoss20yr_mm",
+        "requiresDuplexHdgPlusEpoxyFor20yr",
+        "memberImpacts"
+      ],
+      "properties": {
+        "corrosivityClass": { "enum": ["C2", "C3", "C4", "C5"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "firstYearSteelRate_um_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "zincCorrosionRate_um_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "bareGeneral20yrWallLoss_mm": { "type": "number", "minimum": 0 },
+        "bareSplashZone20yrWallLoss_mm": { "type": "number", "minimum": 0 },
+        "epoxy240umBarrierLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "epoxy240umRepaintsIn20yr": { "type": "integer", "minimum": 0 },
+        "hdg85umZincDepletionLife_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "hdg85umSurvives20yrWithoutSteelLoss": { "type": "boolean" },
+        "hdg85umPostDepletionSplashLoss20yr_mm": { "type": "number", "minimum": 0 },
+        "requiresDuplexHdgPlusEpoxyFor20yr": { "type": "boolean" },
+        "memberImpacts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/corrosionMemberImpact" }
+        }
+      }
+    },
+    "carbonConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configId",
+        "label",
+        "netStalls",
+        "footprintArea_m2",
+        "landAreaPerStall_m2",
+        "landDensityGainVsSurfaceLot",
+        "frameSteelCBoxMass_kg",
+        "palletSteelMass_kg",
+        "mechanicalDriveSteelMass_kg",
+        "totalSteelMass_kg",
+        "slabConcreteVolume_m3",
+        "slabConcreteMass_kg",
+        "slabRebarMass_kg",
+        "hydraulicOilMass_kg",
+        "uhmwpePolymerMass_kg",
+        "eafSteelEmbodiedCarbon_kgCO2e",
+        "bofSteelEmbodiedCarbon_kgCO2e",
+        "slabAndRebarEmbodiedCarbon_kgCO2e",
+        "auxPolymerOilEmbodiedCarbon_kgCO2e",
+        "totalEafEmbodiedCarbon_kgCO2e",
+        "totalBofEmbodiedCarbon_kgCO2e",
+        "eafCarbonPerStall_kgCO2e",
+        "bofCarbonPerStall_kgCO2e",
+        "eafSavingsVsRcParkingDeck_pct",
+        "bofSavingsVsRcParkingDeck_pct",
+        "eafRatioToSurfaceAsphaltLot"
+      ],
+      "properties": {
+        "configId": { "enum": ["OCE_MPG_01_2L3B_CBOX", "OCE_MPG_01_4L2B_CBOX"] },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "netStalls": { "type": "integer", "minimum": 1 },
+        "footprintArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "landAreaPerStall_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "landDensityGainVsSurfaceLot": { "type": "number", "exclusiveMinimum": 0 },
+        "frameSteelCBoxMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "palletSteelMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "mechanicalDriveSteelMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "totalSteelMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "slabConcreteVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+        "slabConcreteMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "slabRebarMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "hydraulicOilMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "uhmwpePolymerMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "eafSteelEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "bofSteelEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "slabAndRebarEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "auxPolymerOilEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "totalEafEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "totalBofEmbodiedCarbon_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "eafCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "bofCarbonPerStall_kgCO2e": { "type": "number", "exclusiveMinimum": 0 },
+        "eafSavingsVsRcParkingDeck_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "bofSavingsVsRcParkingDeck_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+        "eafRatioToSurfaceAsphaltLot": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

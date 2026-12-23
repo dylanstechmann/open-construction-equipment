@@ -486,6 +486,13 @@ def main() -> int:
                 "DWG-MPG-14-queue-throughput-spillback-and-dispatch.svg",
             ),
         ),
+        "mpg-fire-corrosion-carbon": (
+            [*cli_base, "mpg-fire-corrosion-carbon", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -563,6 +570,7 @@ def main() -> int:
             or validation_doc.get("mpgHydraulicsAcousticsChecked") != 1
             or validation_doc.get("mpgSpaceFrameChecked") != 1
             or validation_doc.get("mpgDispatchQueueChecked") != 1
+            or validation_doc.get("mpgFireCorrosionCarbonChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1726,6 +1734,25 @@ process.stdout.write(JSON.stringify({
             or dq_doc["summary"]["summer45cActiveCoolerPreposP95Reduction_pct"] <= 20.0):
         raise RuntimeError("AN-MPG-014A stochastic queueing, spillback, or thermal-dispatch invariants failed")
     ET.fromstring(dq_svg_b.decode("ascii"))
+    fcc_json_b, fcc_svg_b = dual_results["mpg-fire-corrosion-carbon"]
+    fcc_doc = json.loads(fcc_json_b)
+    if (fcc_doc["analysisId"] != "AN-MPG-015A"
+            or fcc_doc["status"] != "SIMULATED_UNREVIEWED"
+            or fcc_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or fcc_doc["reviewStatus"] != "UNREVIEWED"
+            or fcc_doc["physicalValidationPerformed"] is not False
+            or fcc_doc["fabricationRelease"] is not False
+            or fcc_doc["commercialDistributionInScope"] is not False
+            or fcc_doc["fireCorrosionCarbonDesignStatus"] != "TBD"
+            or not fcc_doc["summary"]["rk4ConvectiveAnalyticalParityVerified"]
+            or not fcc_doc["summary"]["evRunawayCollapsesBarePalletFasterThanIce"]
+            or not fcc_doc["summary"]["bareSteelFailsR30AllGoverningChecks"]
+            or not fcc_doc["summary"]["board25mmAchievesR60BothColumns"]
+            or not fcc_doc["summary"]["hdg85umSurvives20yrInC4"]
+            or not fcc_doc["summary"]["hdg85umDepletesBefore20yrInC5"]
+            or not fcc_doc["summary"]["eafStrictlyLowerThanBofAndRcDeck"]):
+        raise RuntimeError("AN-MPG-015A fire resistance, corrosion, or embodied-carbon invariants failed")
+    ET.fromstring(fcc_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

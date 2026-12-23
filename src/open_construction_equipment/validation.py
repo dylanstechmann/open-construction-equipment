@@ -243,6 +243,12 @@ from .mpg_dispatch_queue import (
     mpg_dispatch_queue_result_json,
     render_mpg_dispatch_queue_drawing,
 )
+from .mpg_fire_corrosion_carbon import (
+    MPG_FIRE_CORROSION_CARBON_DRAWING_FILE,
+    calculate_mpg_fire_corrosion_carbon,
+    mpg_fire_corrosion_carbon_result_json,
+    render_mpg_fire_corrosion_carbon_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -991,6 +997,7 @@ def _validate_new_schema_envelopes(
         ("mpg-hydraulics-acoustics-result.schema.json", "mpg-hydraulics-acoustics"),
         ("mpg-space-frame-result.schema.json", "mpg-space-frame"),
         ("mpg-dispatch-queue-result.schema.json", "mpg-dispatch-queue"),
+        ("mpg-fire-corrosion-carbon-result.schema.json", "mpg-fire-corrosion-carbon"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1106,6 +1113,7 @@ def _validate_new_schema_envelopes(
         "mpg-hydraulics-acoustics-result.schema.json",
         "mpg-space-frame-result.schema.json",
         "mpg-dispatch-queue-result.schema.json",
+        "mpg-fire-corrosion-carbon-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1122,6 +1130,7 @@ def _validate_new_schema_envelopes(
         ("mpg-hydraulics-acoustics-result.schema.json", outputs.get("mpg-hydraulics-acoustics"), "mpg-hydraulics-acoustics-result"),
         ("mpg-space-frame-result.schema.json", outputs.get("mpg-space-frame"), "mpg-space-frame-result"),
         ("mpg-dispatch-queue-result.schema.json", outputs.get("mpg-dispatch-queue"), "mpg-dispatch-queue-result"),
+        ("mpg-fire-corrosion-carbon-result.schema.json", outputs.get("mpg-fire-corrosion-carbon"), "mpg-fire-corrosion-carbon-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3152,6 +3161,58 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_dispatch_queue_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 stochastic queueing, spillback & thermal-dispatch screen (AN-MPG-014A): {exc}")
+    mpg_fire_corrosion_carbon_checked = 0
+    mpg_fcc_result: dict[str, Any] | None = None
+    try:
+        fcc_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_fcc_result = calculate_mpg_fire_corrosion_carbon(
+            fcc_mech_model,
+            mechanics_result=mpg_mechanics_result,
+            space_frame_result=mpg_sf_result,
+        )
+        fcc_text = mpg_fire_corrosion_carbon_result_json(mpg_fcc_result)
+        fcc_svg = render_mpg_fire_corrosion_carbon_drawing(mpg_fcc_result, standalone=True)
+        fcc_sum = mpg_fcc_result["summary"]
+        if (
+            mpg_fcc_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_fcc_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_fcc_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_fcc_result["physicalValidationPerformed"] is not False
+            or mpg_fcc_result["fabricationRelease"] is not False
+            or mpg_fcc_result["commercialDistributionInScope"] is not False
+            or mpg_fcc_result["fireCorrosionCarbonDesignStatus"] != "TBD"
+            or not fcc_sum["rk4ConvectiveAnalyticalParityVerified"]
+            or not fcc_sum["evRunawayCollapsesBarePalletFasterThanIce"]
+            or not fcc_sum["bareSteelFailsR30AllGoverningChecks"]
+            or not fcc_sum["board25mmAchievesR60BothColumns"]
+            or not fcc_sum["hdg85umSurvives20yrInC4"]
+            or not fcc_sum["hdg85umDepletesBefore20yrInC5"]
+            or not fcc_sum["eafStrictlyLowerThanBofAndRcDeck"]
+            or mpg_fcc_result["drawingFiles"] != [MPG_FIRE_CORROSION_CARBON_DRAWING_FILE]
+            or not fcc_text.isascii()
+            or not fcc_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-015A epistemic, RK4 parity, fire, corrosion, carbon, drawing, or ASCII invariant failed")
+        ET.fromstring(fcc_svg)
+        if full_repository:
+            if fcc_text != mpg_fire_corrosion_carbon_result_json(
+                calculate_mpg_fire_corrosion_carbon(
+                    fcc_mech_model,
+                    mechanics_result=mpg_mechanics_result,
+                    space_frame_result=mpg_sf_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-015A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_fcc = set(mpg_fcc_result["traceIds"]) - mpg01_register_ids
+                if missing_fcc:
+                    raise ConfigError(
+                        f"AN-MPG-015A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_fcc))}"
+                    )
+            v050_outputs["mpg-fire-corrosion-carbon"] = parse_json_text(fcc_text, "mpg-fire-corrosion-carbon-result")
+        mpg_fire_corrosion_carbon_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 fire resistance, corrosion & embodied-carbon screen (AN-MPG-015A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3570,6 +3631,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgHydraulicsAcousticsChecked": mpg_hydraulics_acoustics_checked,
         "mpgSpaceFrameChecked": mpg_space_frame_checked,
         "mpgDispatchQueueChecked": mpg_dispatch_queue_checked,
+        "mpgFireCorrosionCarbonChecked": mpg_fire_corrosion_carbon_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
