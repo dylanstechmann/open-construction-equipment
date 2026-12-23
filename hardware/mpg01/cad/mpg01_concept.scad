@@ -8,7 +8,8 @@ include <subassemblies.scad>
 
 // Inspection render mode override via OpenSCAD -D:
 //   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop",
-//   "guide_shoe", "foundation", "service_prop", "hpu_isolator", "hpu_shroud", "c_box_bracing"
+//   "guide_shoe", "foundation", "service_prop", "hpu_isolator", "hpu_shroud", "c_box_bracing",
+//   "hpu_oil_cooler", "fire_cladding"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -33,6 +34,9 @@ module gantry_column(x, y, has_cylinder_pedestal = false) {
     color("SlateGray") {
         translate([x - column_size / 2, y - column_size / 2, baseplate_thick])
             cube([column_size, column_size, column_clear_height - baseplate_thick]);
+    }
+    if (show_subassembly_detail && show_fire_cladding) {
+        fire_cladding_column_assembly(x, y, column_size, column_clear_height - baseplate_thick, baseplate_thick);
     }
 }
 
@@ -171,6 +175,9 @@ module hydraulic_power_unit() {
             cylinder(d = 320, h = 360);
     if (shroud_active) {
         hpu_acoustic_shroud_assembly(x0 + hpu_width * 0.5, -1600, hpu_width, hpu_depth, hpu_shroud_height_mm, z_hpu);
+        if (show_hpu_oil_cooler) {
+            hpu_oil_cooler_assembly(x0 + hpu_width * 0.5, -1600, z_hpu + hpu_shroud_height_mm + 18);
+        }
     }
     color("Crimson")
         translate([x0 + 120, 1550 - 340, 0])
@@ -293,6 +300,16 @@ if (render_mode == "drop_latch") {
     hpu_acoustic_shroud_assembly(0, 0, hpu_width, hpu_depth, hpu_shroud_height_mm, hpu_isolator_height_mm);
 } else if (render_mode == "c_box_bracing") {
     gantry_frame();
+} else if (render_mode == "hpu_oil_cooler") {
+    hpu_isolator_pad_assembly(0, 0, hpu_width, hpu_depth);
+    hpu_acoustic_shroud_assembly(0, 0, hpu_width, hpu_depth, hpu_shroud_height_mm, hpu_isolator_height_mm);
+    hpu_oil_cooler_assembly(0, 0, hpu_isolator_height_mm + hpu_shroud_height_mm + 18);
+} else if (render_mode == "fire_cladding") {
+    column_baseplate_anchor_assembly(0, 0, false);
+    color("SlateGray")
+        translate([-column_size / 2, -column_size / 2, baseplate_thick])
+            cube([column_size, column_size, 1800]);
+    fire_cladding_column_assembly(0, 0, column_size, 1500, baseplate_thick);
 } else {
     mpg01_concept();
 }

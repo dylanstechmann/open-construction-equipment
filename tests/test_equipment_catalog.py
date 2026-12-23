@@ -518,14 +518,17 @@ class EquipmentCatalogTests(unittest.TestCase):
         mpg_default_ids = {p["id"] for p in mpg_eq["showroom_primitives"]}
         for expected_id in (
             "hpu_iso_fl", "hpu_iso_rr", "hpu_shroud_cap", "hpu_louver_f", "hpu_louver_r",
+            "hpu_oil_cooler_core", "hpu_oil_cooler_fan",
             "side_tie_l", "side_tie_r", "side_brace_l_lo", "roof_brace_b0",
             "chock_g1_f", "chock_g1_r", "chock_u1_f", "chock_u1_r",
         ):
             self.assertIn(expected_id, mpg_default_ids)
-        self.assertGreaterEqual(len(mpg_eq["showroom_primitives"]), 116)
+        self.assertGreaterEqual(len(mpg_eq["showroom_primitives"]), 118)
         stk_ids = {p["id"] for p in mpg_eq["variant_overrides"]["stacker_2car"]}
         self.assertIn("stk_hpu_iso_fl", stk_ids)
         self.assertIn("stk_hpu_shroud_cap", stk_ids)
+        self.assertIn("stk_hpu_oil_cooler_core", stk_ids)
+        self.assertIn("stk_hpu_oil_cooler_fan", stk_ids)
         self.assertIn("stk_chock_u_f", stk_ids)
         twr_ids = {p["id"] for p in mpg_eq["variant_overrides"]["tower_4l2b"]}
         self.assertIn("twr_side_tie_l1", twr_ids)

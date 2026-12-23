@@ -43,7 +43,8 @@
               "1.4.0",
               "1.5.0",
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -64,7 +65,8 @@
               "1.4.0",
               "1.5.0",
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -84,7 +86,8 @@
               "1.4.0",
               "1.5.0",
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -103,7 +106,8 @@
               "1.4.0",
               "1.5.0",
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -121,7 +125,8 @@
             "enum": [
               "1.5.0",
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -138,7 +143,8 @@
           "schema_version": {
             "enum": [
               "1.6.0",
-              "1.7.0"
+              "1.7.0",
+              "1.8.0"
             ]
           }
         }
@@ -153,13 +159,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.7.0"
+            "enum": [
+              "1.7.0",
+              "1.8.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_hydraulics_space_frame"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.8.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_dispatch_fire_carbon"
         ]
       }
     }
@@ -177,7 +200,8 @@
         "1.4.0",
         "1.5.0",
         "1.6.0",
-        "1.7.0"
+        "1.7.0",
+        "1.8.0"
       ]
     },
     "repository": {
@@ -3607,6 +3631,9 @@
     },
     "mpg01_hydraulics_space_frame": {
       "$ref": "#/$defs/mpg01HydraulicsSpaceFrame"
+    },
+    "mpg01_dispatch_fire_carbon": {
+      "$ref": "#/$defs/mpg01DispatchFireCarbon"
     }
   },
   "$defs": {
@@ -4800,7 +4827,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13", "DWG-MPG-14", "DWG-MPG-15"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -6418,6 +6445,333 @@
                   "front_base_m_knm": { "type": "number", "minimum": 0 },
                   "rear_base_uplift_kn": { "type": "number", "minimum": 0 },
                   "rear_base_comp_kn": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01DispatchFireCarbon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "dispatch_queue_analysis_id",
+        "fire_corrosion_carbon_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "dispatch_queue_design_status",
+        "fire_corrosion_carbon_design_status",
+        "dispatch_queue",
+        "fire_corrosion_carbon",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "dispatch_queue_analysis_id": { "const": "AN-MPG-014A" },
+        "fire_corrosion_carbon_analysis_id": { "const": "AN-MPG-015A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "dispatch_queue_design_status": { "const": "TBD" },
+        "fire_corrosion_carbon_design_status": { "const": "TBD" },
+        "dispatch_queue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mg1_parity_verified",
+            "mg1_wq_analytical_s",
+            "mg1_wq_sim_s",
+            "mg1_wq_rel_error",
+            "littles_law_ratio",
+            "two_level_rate_p95_180_vph",
+            "two_level_rate_p95_300_vph",
+            "four_level_rate_p95_300_vph",
+            "summer_passive_fifo_lockouts",
+            "summer_passive_fifo_p95_s",
+            "summer_passive_fifo_max_oil_c",
+            "summer_active_cooler_lockouts",
+            "summer_active_cooler_p95_s",
+            "summer_active_cooler_max_oil_c",
+            "summer_active_cooler_p95_reduction_pct",
+            "sweep_2l",
+            "sweep_4l",
+            "summer_policies"
+          ],
+          "properties": {
+            "mg1_parity_verified": { "type": "boolean" },
+            "mg1_wq_analytical_s": { "type": "number", "minimum": 0 },
+            "mg1_wq_sim_s": { "type": "number", "minimum": 0 },
+            "mg1_wq_rel_error": { "type": "number", "minimum": 0 },
+            "littles_law_ratio": { "type": "number", "exclusiveMinimum": 0 },
+            "two_level_rate_p95_180_vph": { "type": "number", "minimum": 0 },
+            "two_level_rate_p95_300_vph": { "type": "number", "minimum": 0 },
+            "four_level_rate_p95_300_vph": { "type": "number", "minimum": 0 },
+            "summer_passive_fifo_lockouts": { "type": "integer", "minimum": 0 },
+            "summer_passive_fifo_p95_s": { "type": "number", "exclusiveMinimum": 0 },
+            "summer_passive_fifo_max_oil_c": { "type": "number", "minimum": 0 },
+            "summer_active_cooler_lockouts": { "type": "integer", "minimum": 0 },
+            "summer_active_cooler_p95_s": { "type": "number", "exclusiveMinimum": 0 },
+            "summer_active_cooler_max_oil_c": { "type": "number", "minimum": 0 },
+            "summer_active_cooler_p95_reduction_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+            "sweep_2l": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rate_vph",
+                  "rho",
+                  "mean_wait_s",
+                  "p50_wait_s",
+                  "p95_wait_s",
+                  "spill_k1_pct",
+                  "spill_k2_pct",
+                  "spill_k3_pct",
+                  "meets_180",
+                  "meets_300"
+                ],
+                "properties": {
+                  "rate_vph": { "type": "number", "exclusiveMinimum": 0 },
+                  "rho": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "mean_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "p50_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "p95_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "spill_k1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "spill_k2_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "spill_k3_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "meets_180": { "type": "boolean" },
+                  "meets_300": { "type": "boolean" }
+                }
+              }
+            },
+            "sweep_4l": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rate_vph",
+                  "rho",
+                  "mean_wait_s",
+                  "p50_wait_s",
+                  "p95_wait_s",
+                  "spill_k1_pct",
+                  "spill_k2_pct",
+                  "spill_k3_pct",
+                  "meets_300"
+                ],
+                "properties": {
+                  "rate_vph": { "type": "number", "exclusiveMinimum": 0 },
+                  "rho": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "mean_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "p50_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "p95_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "spill_k1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "spill_k2_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "spill_k3_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "meets_300": { "type": "boolean" }
+                }
+              }
+            },
+            "summer_policies": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "policy_id",
+                  "label",
+                  "cooler_ua_w_k",
+                  "mean_mech_s",
+                  "mean_wait_s",
+                  "p95_wait_s",
+                  "max_oil_c",
+                  "lockouts",
+                  "mean_cool_pause_s",
+                  "spill_k1_pct",
+                  "spill_k3_pct"
+                ],
+                "properties": {
+                  "policy_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "cooler_ua_w_k": { "type": "number", "exclusiveMinimum": 0 },
+                  "mean_mech_s": { "type": "number", "minimum": 0 },
+                  "mean_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "p95_wait_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "max_oil_c": { "type": "number", "minimum": 0 },
+                  "lockouts": { "type": "integer", "minimum": 0 },
+                  "mean_cool_pause_s": { "type": "number", "minimum": 0 },
+                  "spill_k1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "spill_k3_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+                }
+              }
+            }
+          }
+        },
+        "fire_corrosion_carbon": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rk4_parity_verified",
+            "rk4_max_error_k",
+            "bare_pallet_ev_min",
+            "bare_pallet_iso_min",
+            "bare_pallet_ice_min",
+            "bare_4l_iso_min",
+            "bare_4l_ev_min",
+            "intumescent_4l_iso_min",
+            "board_25mm_r60_both_columns",
+            "hdg_85um_c4_yr",
+            "hdg_85um_c5_yr",
+            "bare_c5_2l_wall_loss_pct",
+            "rc_deck_co2_per_stall_kg",
+            "surface_asphalt_co2_per_stall_kg",
+            "fire_matrix",
+            "corrosion_classes",
+            "carbon_configs"
+          ],
+          "properties": {
+            "rk4_parity_verified": { "type": "boolean" },
+            "rk4_max_error_k": { "type": "number", "minimum": 0 },
+            "bare_pallet_ev_min": { "type": "number", "exclusiveMinimum": 0 },
+            "bare_pallet_iso_min": { "type": "number", "exclusiveMinimum": 0 },
+            "bare_pallet_ice_min": { "type": "number", "exclusiveMinimum": 0 },
+            "bare_4l_iso_min": { "type": "number", "exclusiveMinimum": 0 },
+            "bare_4l_ev_min": { "type": "number", "exclusiveMinimum": 0 },
+            "intumescent_4l_iso_min": { "type": "number", "exclusiveMinimum": 0 },
+            "board_25mm_r60_both_columns": { "type": "boolean" },
+            "hdg_85um_c4_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "hdg_85um_c5_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "bare_c5_2l_wall_loss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "rc_deck_co2_per_stall_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "surface_asphalt_co2_per_stall_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "fire_matrix": {
+              "type": "array",
+              "minItems": 27,
+              "maxItems": 27,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "member_id",
+                  "member_label",
+                  "am_over_v",
+                  "theta_cr_c",
+                  "fire_id",
+                  "fire_label",
+                  "protection_id",
+                  "protection_label",
+                  "peak_temp_c",
+                  "time_550c_min",
+                  "time_fail_min",
+                  "r30_pass",
+                  "r60_pass"
+                ],
+                "properties": {
+                  "member_id": { "enum": ["PALLET_DECK_STRINGER", "COLUMN_2L_HSS180", "COLUMN_4L_HSS220"] },
+                  "member_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "am_over_v": { "type": "number", "exclusiveMinimum": 0 },
+                  "theta_cr_c": { "type": "number", "exclusiveMinimum": 0 },
+                  "fire_id": { "enum": ["ISO_834_STANDARD", "ICE_CAR_LOCALIZED_4p5MW", "EV_THERMAL_RUNAWAY_8p0MW"] },
+                  "fire_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "protection_id": { "enum": ["BARE_UNPROTECTED", "INTUMESCENT_1p5MM", "CALCIUM_SILICATE_25MM"] },
+                  "protection_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "peak_temp_c": { "type": "number", "minimum": 0 },
+                  "time_550c_min": { "type": ["number", "null"], "minimum": 0 },
+                  "time_fail_min": { "type": ["number", "null"], "minimum": 0 },
+                  "r30_pass": { "type": "boolean" },
+                  "r60_pass": { "type": "boolean" }
+                }
+              }
+            },
+            "corrosion_classes": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "class_id",
+                  "label",
+                  "bare_gen_mm",
+                  "bare_splash_mm",
+                  "col2_wall_loss_pct",
+                  "col4_wall_loss_pct",
+                  "col2_cap_loss_pct",
+                  "hdg_85um_yr",
+                  "epoxy_repaints",
+                  "duplex_required"
+                ],
+                "properties": {
+                  "class_id": { "enum": ["C2", "C3", "C4", "C5"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "bare_gen_mm": { "type": "number", "minimum": 0 },
+                  "bare_splash_mm": { "type": "number", "minimum": 0 },
+                  "col2_wall_loss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "col4_wall_loss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "col2_cap_loss_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "hdg_85um_yr": { "type": "number", "exclusiveMinimum": 0 },
+                  "epoxy_repaints": { "type": "integer", "minimum": 0 },
+                  "duplex_required": { "type": "boolean" }
+                }
+              }
+            },
+            "carbon_configs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "config_id",
+                  "label",
+                  "stalls",
+                  "total_steel_kg",
+                  "slab_m3",
+                  "land_m2_per_stall",
+                  "land_density_gain",
+                  "eaf_co2_per_stall_kg",
+                  "bof_co2_per_stall_kg",
+                  "eaf_savings_vs_rc_pct",
+                  "bof_savings_vs_rc_pct"
+                ],
+                "properties": {
+                  "config_id": { "enum": ["OCE_MPG_01_2L3B_CBOX", "OCE_MPG_01_4L2B_CBOX"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "stalls": { "type": "integer", "minimum": 1 },
+                  "total_steel_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "slab_m3": { "type": "number", "exclusiveMinimum": 0 },
+                  "land_m2_per_stall": { "type": "number", "exclusiveMinimum": 0 },
+                  "land_density_gain": { "type": "number", "exclusiveMinimum": 0 },
+                  "eaf_co2_per_stall_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "bof_co2_per_stall_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "eaf_savings_vs_rc_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+                  "bof_savings_vs_rc_pct": { "type": "number", "minimum": -100, "maximum": 100 }
                 }
               }
             }

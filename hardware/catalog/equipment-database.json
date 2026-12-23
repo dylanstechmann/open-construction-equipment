@@ -3454,6 +3454,44 @@
           "motion_role": "static"
         },
         {
+          "id": "hpu_oil_cooler_core",
+          "label": "Active 25 W/K Air-Blast Hydraulic Oil Cooler Core (AN-MPG-014A)",
+          "shape": "box",
+          "center_m": [
+            -4.49,
+            -1.6,
+            1.59
+          ],
+          "size_m": [
+            0.52,
+            0.52,
+            0.18
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "hpu_oil_cooler_fan",
+          "label": "Active Oil Cooler Top Axial Fan Cowl (AN-MPG-014A)",
+          "shape": "cylinder",
+          "center_m": [
+            -4.49,
+            -1.6,
+            1.71
+          ],
+          "size_m": [
+            0.4,
+            0.4,
+            0.06
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
           "id": "side_tie_l",
           "label": "C-Box Outer Left Mid-Height Y-Tie Strut (AN-MPG-013A)",
           "shape": "box",
@@ -4545,6 +4583,44 @@
               0.62
             ],
             "color_hex": "#334155",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_hpu_oil_cooler_core",
+            "label": "Active 25 W/K Air-Blast Hydraulic Oil Cooler Core (AN-MPG-014A)",
+            "shape": "box",
+            "center_m": [
+              -1.85,
+              -1.6,
+              1.59
+            ],
+            "size_m": [
+              0.48,
+              0.48,
+              0.18
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_hpu_oil_cooler_fan",
+            "label": "Active Oil Cooler Top Axial Fan Cowl (AN-MPG-014A)",
+            "shape": "cylinder",
+            "center_m": [
+              -1.85,
+              -1.6,
+              1.71
+            ],
+            "size_m": [
+              0.36,
+              0.36,
+              0.06
+            ],
+            "color_hex": "#1e293b",
             "part_id": "PART-HYD-PUMP-10KW",
             "subsystem": "Hydraulics",
             "motion_role": "static"

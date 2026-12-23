@@ -48,6 +48,8 @@ show_subassembly_detail = true;
 show_diagonal_bracing = true;  // Rear-plane HSS diagonal X-bracing (AN-MPG-006A & AN-MPG-009A)
 show_c_box_bracing = true;     // Overhead roof diaphragm + outer side-wall HSS 80 X-bracing (AN-MPG-013A; 100% open front)
 show_hpu_acoustic_shroud = true; // 50 mm baffled mineral-wool HPU acoustic shroud with louvers (AN-MPG-012A)
+show_hpu_oil_cooler = true;    // Roof-mounted 25.0 W/K air-blast hydraulic oil cooler atop HPU shroud (AN-MPG-010A / AN-MPG-014A)
+show_fire_cladding = false;    // Optional 25 mm calcium-silicate R60+ fire-board column encasement (AN-MPG-015A)
 show_service_props = false;    // Optional paired HSS 80/60 maintenance props under Bay 1 (AN-MPG-010A)
 visual_detail = 24;
 
@@ -87,3 +89,9 @@ hpu_shroud_wall_mm = 50;       // Mineral-wool baffled HPU acoustic shroud wall 
 hpu_shroud_height_mm = 1520;   // Full HPU acoustic shroud height enclosing tank + motor cowl (mm; AN-MPG-012A)
 hpu_louver_free_area_mm2 = 220000; // Provided cooling louver free area (0.22 m^2 >= 0.1682 m^2 req; AN-MPG-012A)
 c_box_brace_size = 80;         // Overhead roof diaphragm & outer side-wall HSS 80x80x6.3 X-bracing width (mm; AN-MPG-013A)
+hpu_cooler_w = 520;            // Active 25.0 W/K air-blast hydraulic oil cooler core width (mm; AN-MPG-014A)
+hpu_cooler_d = 520;            // Active 25.0 W/K air-blast hydraulic oil cooler core depth (mm; AN-MPG-014A)
+hpu_cooler_h = 240;            // Active oil cooler total height including axial fan cowl (mm; AN-MPG-014A)
+hpu_cooler_fan_d = 400;        // Active oil cooler top axial fan cowl diameter (mm; AN-MPG-014A)
+fire_board_thick_mm = 25;      // R60+ calcium-silicate fire-board column encasement thickness (mm; AN-MPG-015A)
+fire_collar_height_mm = 200;   // C5 road-salt baseplate splash-zone galvanized/epoxy drainage collar height (mm; AN-MPG-015A)

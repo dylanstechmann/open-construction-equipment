@@ -544,3 +544,102 @@ module side_wall_diagonal_bracing_bay(x_plane, y_front, y_rear, z_bot, z_top) {
         }
     }
 }
+
+// 15. Roof-mounted 25.0 W/K air-blast hydraulic oil cooler + axial fan cowl seated atop the
+//     50 mm HPU acoustic shroud (AN-MPG-010A / AN-MPG-014A: caps 45 C summer oil at 58.98 C
+//     with 0 thermal lockouts and cuts p95 rush wait 57.3%; strictly within 720 x 960 mm HPU pad).
+module hpu_oil_cooler_assembly(cx = 0, cy = 0, z_base = 1578) {
+    core_h = hpu_cooler_h - 60;
+    fan_h = 60;
+    translate([cx, cy, z_base]) {
+        // Finned aluminum heat-exchanger core enclosure
+        color("SlateGray")
+            translate([-hpu_cooler_w / 2, -hpu_cooler_d / 2, 0])
+                cube([hpu_cooler_w, hpu_cooler_d, core_h]);
+        // Recessed cooling-fin visual strips on front (-Y) and rear (+Y) core faces
+        color("DarkSlateGray") {
+            for (sy = [-1, 1]) {
+                y_face = sy * (hpu_cooler_d / 2 + 1);
+                for (k = [0 : 4]) {
+                    translate([-hpu_cooler_w * 0.42, y_face - 2, 18 + k * 32])
+                        cube([hpu_cooler_w * 0.84, 4, 14]);
+                }
+            }
+        }
+        // Supply & return hydraulic oil manifold bosses on +X side facing gantry cylinders
+        color("Goldenrod") {
+            for (sy = [-1, 1]) {
+                translate([hpu_cooler_w / 2, sy * 120, core_h * 0.5])
+                    rotate([0, 90, 0])
+                        cylinder(d = 42, h = 44);
+            }
+        }
+        // Top axial cooling fan cowl & crossed protective guard ribs
+        color("DimGray")
+            translate([0, 0, core_h])
+                cylinder(d = hpu_cooler_fan_d, h = fan_h);
+        color("Silver") {
+            translate([-hpu_cooler_fan_d * 0.46, -6, core_h + fan_h])
+                cube([hpu_cooler_fan_d * 0.92, 12, 8]);
+            translate([-6, -hpu_cooler_fan_d * 0.46, core_h + fan_h])
+                cube([12, hpu_cooler_fan_d * 0.92, 8]);
+        }
+    }
+}
+
+// 16. 25 mm calcium-silicate R60+ passive fire-board column encasement with C5 road-salt
+//     splash-zone bottom drainage collar (AN-MPG-015A: keeps 2L HSS 180 and 4L HSS 220 columns
+//     below 550 C through 90 min ISO 834 & EV thermal runaway; non-overlapping butt-jointed panels).
+module fire_cladding_column_assembly(cx = 0, cy = 0, col_w = 180, col_h = 4155, z_base = 25) {
+    tb = fire_board_thick_mm;
+    out_w = col_w + 2 * tb;
+    collar_h = min(fire_collar_height_mm, col_h * 0.4);
+    board_h = max(120, col_h - collar_h);
+    translate([cx, cy, z_base]) {
+        // Bottom 200 mm C5 road-salt splash-zone galvanized/epoxy drainage skirt around column base
+        color("DarkSlateGray") {
+            // Front & rear collar plates (full outer width)
+            for (sy = [-1, 1]) {
+                y0 = (sy < 0) ? (-out_w / 2 - 4) : (out_w / 2);
+                translate([-out_w / 2 - 4, y0, 0])
+                    cube([out_w + 8, 4, collar_h]);
+            }
+            // Left & right collar plates (between front & rear plates, zero overlap)
+            for (sx = [-1, 1]) {
+                x0 = (sx < 0) ? (-out_w / 2 - 4) : (out_w / 2);
+                translate([x0, -out_w / 2, 0])
+                    cube([4, out_w, collar_h]);
+            }
+        }
+        // 4-sided 25 mm calcium-silicate fire-board encasement (butt-jointed, zero self-overlap)
+        color([0.92, 0.90, 0.84, 0.78]) {
+            // Front (-Y) and rear (+Y) full-width panels
+            translate([-out_w / 2, -out_w / 2, 0])
+                cube([out_w, tb, col_h]);
+            translate([-out_w / 2, col_w / 2, 0])
+                cube([out_w, tb, col_h]);
+            // Left (-X) and right (+X) infill panels strictly between front & rear boards
+            translate([-out_w / 2, -col_w / 2, 0])
+                cube([tb, col_w, col_h]);
+            translate([col_w / 2, -col_w / 2, 0])
+                cube([tb, col_w, col_h]);
+        }
+        // Corner galvanized steel retaining straps spaced above splash collar
+        color("Silver") {
+            for (sz = [collar_h + 100, collar_h + board_h * 0.5, col_h - 80]) {
+                if (sz < col_h - 20) {
+                    for (sy = [-1, 1]) {
+                        y_s = (sy < 0) ? (-out_w / 2 - 3) : (out_w / 2);
+                        translate([-out_w / 2, y_s, sz])
+                            cube([out_w, 3, 28]);
+                    }
+                    for (sx = [-1, 1]) {
+                        x_s = (sx < 0) ? (-out_w / 2 - 3) : (out_w / 2);
+                        translate([x_s, -out_w / 2, sz])
+                            cube([3, out_w, 28]);
+                    }
+                }
+            }
+        }
+    }
+}

@@ -113,6 +113,16 @@ from .mpg_space_frame import (
     calculate_mpg_space_frame,
     render_mpg_space_frame_drawing,
 )
+from .mpg_dispatch_queue import (
+    MPG_DISPATCH_QUEUE_DRAWING_FILE,
+    calculate_mpg_dispatch_queue,
+    render_mpg_dispatch_queue_drawing,
+)
+from .mpg_fire_corrosion_carbon import (
+    MPG_FIRE_CORROSION_CARBON_DRAWING_FILE,
+    calculate_mpg_fire_corrosion_carbon,
+    render_mpg_fire_corrosion_carbon_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -142,7 +152,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.7.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.8.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -427,6 +437,29 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_hydraulics_acoustics=mpg_hydraulics_acoustics,
             mpg_space_frame=mpg_space_frame,
         )
+    mpg_dispatch_queue = cache.get("mpg_dispatch_queue")
+    if mpg_dispatch_queue is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_dispatch_queue = calculate_mpg_dispatch_queue(
+            mpg_mech_model,
+            mechanics_result=mpg_mech,
+        )
+    mpg_fire_corrosion_carbon = cache.get("mpg_fire_corrosion_carbon")
+    if mpg_fire_corrosion_carbon is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_fire_corrosion_carbon = calculate_mpg_fire_corrosion_carbon(
+            mpg_mech_model,
+            mechanics_result=mpg_mech,
+            space_frame_result=mpg_space_frame,
+        )
+    mpg01_dispatch_fire_carbon = cache.get("mpg01_dispatch_fire_carbon")
+    if mpg01_dispatch_fire_carbon is None:
+        mpg01_dispatch_fire_carbon = _build_mpg01_dispatch_fire_carbon(
+            mpg_dispatch_queue=mpg_dispatch_queue,
+            mpg_fire_corrosion_carbon=mpg_fire_corrosion_carbon,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -461,6 +494,8 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_dynamics_fatigue": mpg_dynamics_fatigue,
         "mpg_hydraulics_acoustics": mpg_hydraulics_acoustics,
         "mpg_space_frame": mpg_space_frame,
+        "mpg_dispatch_queue": mpg_dispatch_queue,
+        "mpg_fire_corrosion_carbon": mpg_fire_corrosion_carbon,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
@@ -468,6 +503,7 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg01_sync_safety_foundation": mpg01_sync_safety_foundation,
         "mpg01_climate_dynamics_fatigue": mpg01_climate_dynamics_fatigue,
         "mpg01_hydraulics_space_frame": mpg01_hydraulics_space_frame,
+        "mpg01_dispatch_fire_carbon": mpg01_dispatch_fire_carbon,
         "acms01_summary": acms01_summary,
         "repo_metadata": cache.get("repo_metadata"),
     }
@@ -1164,6 +1200,8 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "hpu_isolator",
                 "hpu_shroud",
                 "c_box_bracing",
+                "hpu_oil_cooler",
+                "fire_cladding",
             ],
             "modules": [
                 "drop_latch_pawl_assembly",
@@ -1180,8 +1218,10 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "hpu_acoustic_shroud_assembly",
                 "roof_diaphragm_bracing_bay",
                 "side_wall_diagonal_bracing_bay",
+                "hpu_oil_cooler_assembly",
+                "fire_cladding_column_assembly",
             ],
-            "showroom_grounded_safety_primitives_count": 20,
+            "showroom_grounded_safety_primitives_count": 22,
         },
         "drawings": drawings_out,
     }
@@ -1902,6 +1942,204 @@ def _build_mpg01_hydraulics_space_frame(
     }
 
 
+def _build_mpg01_dispatch_fire_carbon(
+    *,
+    mpg_dispatch_queue: dict[str, Any],
+    mpg_fire_corrosion_carbon: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-014A/015A queueing & fire/corrosion/carbon block + DWG-MPG-14..15."""
+
+    dq_sum = mpg_dispatch_queue["summary"]
+    mg1 = mpg_dispatch_queue["mg1ParityCheck"]
+    sr = mpg_dispatch_queue["summerRushPolicyComparison"]
+    pols = sr["policies"]
+    p_fifo = pols[0]
+    p_cool = pols[3]
+
+    fcc_sum = mpg_fire_corrosion_carbon["summary"]
+    fr = mpg_fire_corrosion_carbon["fireResistanceScreen"]
+    corr = mpg_fire_corrosion_carbon["corrosion20yrScreen"]
+    emb = mpg_fire_corrosion_carbon["embodiedCarbonInventory"]
+    cat_by_id = {c["corrosivityClass"]: c for c in corr["categories"]}
+
+    fire_rows: list[dict[str, Any]] = []
+    for mem in fr["members"]:
+        for sc in mem["scenarios"]:
+            for pr in sc["protections"]:
+                r30 = bool(pr["survivesR30Prescriptive550C"]) if mem["memberId"] == "COLUMN_2L_HSS180" else bool(pr["survivesR30Structural"])
+                r60 = bool(pr["survivesR60Prescriptive550C"]) if mem["memberId"] == "COLUMN_2L_HSS180" else bool(pr["survivesR60Structural"])
+                fire_rows.append(
+                    {
+                        "member_id": str(mem["memberId"]),
+                        "member_label": str(mem["label"]),
+                        "am_over_v": round(float(mem["sectionFactorAmOverV_1_m"]), 2),
+                        "theta_cr_c": round(float(mem["criticalStructuralTemp_C"]), 2),
+                        "fire_id": str(sc["fireId"]),
+                        "fire_label": str(sc["fireLabel"]),
+                        "protection_id": str(pr["protectionId"]),
+                        "protection_label": str(pr["protectionLabel"]),
+                        "peak_temp_c": round(float(pr["peakSteelTemp_C"]), 2),
+                        "time_550c_min": None if pr["timeToPrescriptive550C_min"] is None else round(float(pr["timeToPrescriptive550C_min"]), 2),
+                        "time_fail_min": None if pr["timeToStructuralFailure_min"] is None else round(float(pr["timeToStructuralFailure_min"]), 2),
+                        "r30_pass": r30,
+                        "r60_pass": r60,
+                    }
+                )
+
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_text in (
+        (
+            "DWG-MPG-14",
+            MPG_DISPATCH_QUEUE_DRAWING_FILE,
+            "DWG-MPG-14 Stochastic Queueing, Street Spillback & 45 C Thermal-Dispatch Trade Study",
+            render_mpg_dispatch_queue_drawing(mpg_dispatch_queue, standalone=False),
+        ),
+        (
+            "DWG-MPG-15",
+            MPG_FIRE_CORROSION_CARBON_DRAWING_FILE,
+            "DWG-MPG-15 EN 1993-1-2 Fire Resistance, 20-Yr Road-Salt Corrosion & Embodied Carbon",
+            render_mpg_fire_corrosion_carbon_drawing(mpg_fire_corrosion_carbon, standalone=False),
+        ),
+    ):
+        _assert_clean_text(svg_text, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_text)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_text),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "dispatch_queue_analysis_id": "AN-MPG-014A",
+        "fire_corrosion_carbon_analysis_id": "AN-MPG-015A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "dispatch_queue_design_status": "TBD",
+        "fire_corrosion_carbon_design_status": "TBD",
+        "dispatch_queue": {
+            "mg1_parity_verified": bool(dq_sum["mg1PollaczekKhinchineParityVerified"]),
+            "mg1_wq_analytical_s": round(float(mg1["analyticalPollaczekKhinchineWq_s"]), 3),
+            "mg1_wq_sim_s": round(float(mg1["simulatedMeanQueueWaitWq_s"]), 3),
+            "mg1_wq_rel_error": float(mg1["relativePollaczekKhinchineWqError"]),
+            "littles_law_ratio": float(dq_sum["littlesLawRatio"]),
+            "two_level_rate_p95_180_vph": round(float(dq_sum["twoLevelSustainableRateP95Under180s_veh_per_hr"]), 1),
+            "two_level_rate_p95_300_vph": round(float(dq_sum["twoLevelSustainableRateP95Under300s_veh_per_hr"]), 1),
+            "four_level_rate_p95_300_vph": round(float(dq_sum["fourLevelSustainableRateP95Under300s_veh_per_hr"]), 1),
+            "summer_passive_fifo_lockouts": int(p_fifo["totalThermalInhibitsAcrossReps"]),
+            "summer_passive_fifo_p95_s": round(float(dq_sum["summer45cPassiveFifoP95Wait_s"]), 2),
+            "summer_passive_fifo_max_oil_c": round(float(dq_sum["summer45cPassiveFifoMaxOilTemp_C"]), 2),
+            "summer_active_cooler_lockouts": int(p_cool["totalThermalInhibitsAcrossReps"]),
+            "summer_active_cooler_p95_s": round(float(dq_sum["summer45cActiveCoolerPreposP95Wait_s"]), 2),
+            "summer_active_cooler_max_oil_c": round(float(dq_sum["summer45cActiveCoolerPreposMaxOilTemp_C"]), 2),
+            "summer_active_cooler_p95_reduction_pct": round(float(dq_sum["summer45cActiveCoolerPreposP95Reduction_pct"]), 2),
+            "sweep_2l": [
+                {
+                    "rate_vph": round(float(r["arrivalRate_veh_per_hr"]), 1),
+                    "rho": round(float(r["utilizationRho"]), 4),
+                    "mean_wait_s": round(float(r["meanTotalCustomerWait_s"]), 2),
+                    "p50_wait_s": round(float(r["p50CustomerWait_s"]), 2),
+                    "p95_wait_s": round(float(r["p95CustomerWait_s"]), 2),
+                    "spill_k1_pct": round(float(r["spillbackProbApron1_pct"]), 2),
+                    "spill_k2_pct": round(float(r["spillbackProbApron2_pct"]), 2),
+                    "spill_k3_pct": round(float(r["spillbackProbApron3_pct"]), 2),
+                    "meets_180": bool(r["meetsP95Under180sSla"]),
+                    "meets_300": bool(r["meetsP95Under300sSla"]),
+                }
+                for r in mpg_dispatch_queue["arrivalRateSweep2L3B"]
+            ],
+            "sweep_4l": [
+                {
+                    "rate_vph": round(float(r["arrivalRate_veh_per_hr"]), 1),
+                    "rho": round(float(r["utilizationRho"]), 4),
+                    "mean_wait_s": round(float(r["meanTotalCustomerWait_s"]), 2),
+                    "p50_wait_s": round(float(r["p50CustomerWait_s"]), 2),
+                    "p95_wait_s": round(float(r["p95CustomerWait_s"]), 2),
+                    "spill_k1_pct": round(float(r["spillbackProbApron1_pct"]), 2),
+                    "spill_k2_pct": round(float(r["spillbackProbApron2_pct"]), 2),
+                    "spill_k3_pct": round(float(r["spillbackProbApron3_pct"]), 2),
+                    "meets_300": bool(r["meetsP95Under300sSla"]),
+                }
+                for r in mpg_dispatch_queue["arrivalRateSweep4L2B"]
+            ],
+            "summer_policies": [
+                {
+                    "policy_id": str(p["policyId"]),
+                    "label": str(p["label"]),
+                    "cooler_ua_w_k": round(float(p["coolerUa_W_K"]), 1),
+                    "mean_mech_s": round(float(p["meanMechanicalService_s"]), 2),
+                    "mean_wait_s": round(float(p["meanTotalCustomerWait_s"]), 2),
+                    "p95_wait_s": round(float(p["p95CustomerWait_s"]), 2),
+                    "max_oil_c": round(float(p["maxPeakOilTemp_C"]), 2),
+                    "lockouts": int(p["totalThermalInhibitsAcrossReps"]),
+                    "mean_cool_pause_s": round(float(p["meanCoolingPausePerRush_s"]), 1),
+                    "spill_k1_pct": round(float(p["spillbackProbApron1_pct"]), 2),
+                    "spill_k3_pct": round(float(p["spillbackProbApron3_pct"]), 2),
+                }
+                for p in pols
+            ],
+        },
+        "fire_corrosion_carbon": {
+            "rk4_parity_verified": bool(fcc_sum["rk4ConvectiveAnalyticalParityVerified"]),
+            "rk4_max_error_k": float(fcc_sum["rk4MaxAnalyticalError_K"]),
+            "bare_pallet_ev_min": round(float(fcc_sum["barePalletEvRunawayCollapse_min"]), 2),
+            "bare_pallet_iso_min": round(float(fcc_sum["barePalletIso834Collapse_min"]), 2),
+            "bare_pallet_ice_min": round(float(fcc_sum["barePalletIceCarCollapse_min"]), 2),
+            "bare_4l_iso_min": round(float(fcc_sum["bare4lColumnIso834Collapse_min"]), 2),
+            "bare_4l_ev_min": round(float(fcc_sum["bare4lColumnEvRunawayCollapse_min"]), 2),
+            "intumescent_4l_iso_min": round(float(fcc_sum["intumescent1p5mm4lColumnIso834Collapse_min"]), 2),
+            "board_25mm_r60_both_columns": bool(fcc_sum["board25mmAchievesR60BothColumns"]),
+            "hdg_85um_c4_yr": round(float(cat_by_id["C4"]["hdg85umZincDepletionLife_yr"]), 2),
+            "hdg_85um_c5_yr": round(float(fcc_sum["hdg85umLifeInC5_yr"]), 2),
+            "bare_c5_2l_wall_loss_pct": round(float(fcc_sum["bareC5Splash20yr2lWallLoss_pct"]), 2),
+            "rc_deck_co2_per_stall_kg": round(float(emb["benchmarks"]["conventionalRcParkingDeck_kgCO2e_per_stall"]), 1),
+            "surface_asphalt_co2_per_stall_kg": round(float(emb["benchmarks"]["conventionalSurfaceAsphaltLot_kgCO2e_per_stall"]), 1),
+            "fire_matrix": fire_rows,
+            "corrosion_classes": [
+                {
+                    "class_id": str(c["corrosivityClass"]),
+                    "label": str(c["label"]),
+                    "bare_gen_mm": round(float(c["bareGeneral20yrWallLoss_mm"]), 3),
+                    "bare_splash_mm": round(float(c["bareSplashZone20yrWallLoss_mm"]), 3),
+                    "col2_wall_loss_pct": round(float(c["memberImpacts"][0]["bareSplash20yrWallLoss_pct"]), 2),
+                    "col4_wall_loss_pct": round(float(c["memberImpacts"][1]["bareSplash20yrWallLoss_pct"]), 2),
+                    "col2_cap_loss_pct": round(float(c["memberImpacts"][0]["aiscCapacityLoss_pct"]), 2),
+                    "hdg_85um_yr": round(float(c["hdg85umZincDepletionLife_yr"]), 2),
+                    "epoxy_repaints": int(c["epoxy240umRepaintsIn20yr"]),
+                    "duplex_required": bool(c["requiresDuplexHdgPlusEpoxyFor20yr"]),
+                }
+                for c in corr["categories"]
+            ],
+            "carbon_configs": [
+                {
+                    "config_id": str(cfg["configId"]),
+                    "label": str(cfg["label"]),
+                    "stalls": int(cfg["netStalls"]),
+                    "total_steel_kg": round(float(cfg["totalSteelMass_kg"]), 1),
+                    "slab_m3": round(float(cfg["slabConcreteVolume_m3"]), 2),
+                    "land_m2_per_stall": round(float(cfg["landAreaPerStall_m2"]), 2),
+                    "land_density_gain": round(float(cfg["landDensityGainVsSurfaceLot"]), 2),
+                    "eaf_co2_per_stall_kg": round(float(cfg["eafCarbonPerStall_kgCO2e"]), 1),
+                    "bof_co2_per_stall_kg": round(float(cfg["bofCarbonPerStall_kgCO2e"]), 1),
+                    "eaf_savings_vs_rc_pct": round(float(cfg["eafSavingsVsRcParkingDeck_pct"]), 2),
+                    "bof_savings_vs_rc_pct": round(float(cfg["bofSavingsVsRcParkingDeck_pct"]), 2),
+                }
+                for cfg in emb["configurations"]
+            ],
+        },
+        "drawings": drawings_out,
+    }
+
+
 def _build_acms01_summary(
     root: Path,
     *,
@@ -2565,6 +2803,7 @@ def build_explorer_bundle(
         "mpg01_sync_safety_foundation": data["mpg01_sync_safety_foundation"],
         "mpg01_climate_dynamics_fatigue": data["mpg01_climate_dynamics_fatigue"],
         "mpg01_hydraulics_space_frame": data["mpg01_hydraulics_space_frame"],
+        "mpg01_dispatch_fire_carbon": data["mpg01_dispatch_fire_carbon"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -7047,19 +7286,21 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..013A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..015A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
         var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
         var ssf = BUNDLE.mpg01_sync_safety_foundation || null;
         var cdf = BUNDLE.mpg01_climate_dynamics_fatigue || null;
         var hsf = BUNDLE.mpg01_hydraulics_space_frame || null;
+        var dfc = BUNDLE.mpg01_dispatch_fire_carbon || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
           .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
           .concat(ssf && ssf.drawings ? ssf.drawings : [])
           .concat(cdf && cdf.drawings ? cdf.drawings : [])
-          .concat(hsf && hsf.drawings ? hsf.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..13) & Component FMEA" }));
+          .concat(hsf && hsf.drawings ? hsf.drawings : [])
+          .concat(dfc && dfc.drawings ? dfc.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..15) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -7117,7 +7358,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
             "DWG-MPG-10": "oce mpg-erection-climate",
             "DWG-MPG-11": "oce mpg-dynamics-fatigue",
             "DWG-MPG-12": "oce mpg-hydraulics-acoustics",
-            "DWG-MPG-13": "oce mpg-space-frame"
+            "DWG-MPG-13": "oce mpg-space-frame",
+            "DWG-MPG-14": "oce mpg-dispatch-queue",
+            "DWG-MPG-15": "oce mpg-fire-corrosion-carbon"
           };
           var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
@@ -8169,6 +8412,228 @@ def _mpg_sim_and_detail_tab_js() -> str:
           sfHeightSel.addEventListener("change", updateSpaceFramePreview);
           sfTopoSel.addEventListener("change", updateSpaceFramePreview);
           updateSpaceFramePreview();
+        }
+
+        // Section 14 & 15: AN-MPG-014A Queueing/Spillback/Thermal-Dispatch & AN-MPG-015A Fire/Corrosion/Carbon
+        if (dfc && dfc.dispatch_queue && dfc.fire_corrosion_carbon) {
+          var dqData = dfc.dispatch_queue;
+          var fccData = dfc.fire_corrosion_carbon;
+
+          // Section 14: AN-MPG-014A Multi-Vehicle Stochastic Queueing, Street Spillback & 45 C Thermal Dispatch
+          root.appendChild(el("h3", { textContent: "14. AN-MPG-014A Multi-Vehicle Queueing, Curbside Spillback & 45 C Thermal Dispatch" }));
+          root.appendChild(makeTable(
+            "AN-MPG-014A 45 C Summer Evening Valet Rush 4-Policy CRN Trade Study (M/G/1 Parity: Wq " +
+            fmt(dqData.mg1_wq_sim_s, 1) + " vs " + fmt(dqData.mg1_wq_analytical_s, 1) + " s; L/lW=" + fmt(dqData.littles_law_ratio, 4) + ")",
+            ["45 C Dispatch & Cooler Policy", "Cooler UA", "Max Oil", "Lockouts (30 Reps)", "Mean Pause", "Mean Wait", "p95 Wait", "K=1 / K=3 Spillback"],
+            dqData.summer_policies.map(function (p) {
+              return [
+                p.label,
+                { mono: true, text: fmt(p.cooler_ua_w_k, 1) + " W/K" },
+                { mono: true, text: fmt(p.max_oil_c, 2) + " C" },
+                { mono: true, text: String(p.lockouts) + (p.lockouts === 0 ? " (ZERO)" : " (TRIP)") },
+                { mono: true, text: fmt(p.mean_cool_pause_s, 0) + " s" },
+                { mono: true, text: fmt(p.mean_wait_s, 1) + " s" },
+                { mono: true, text: fmt(p.p95_wait_s, 1) + " s" },
+                { mono: true, text: fmt(p.spill_k1_pct, 1) + "% / " + fmt(p.spill_k3_pct, 1) + "%" }
+              ];
+            })
+          ));
+
+          // Accessible CLIENT_PREVIEW_UNREVIEWED Rush-Hour Queue, Apron & 45 C Cooler Explorer
+          var dqFieldset = el("fieldset", { className: "slider-group" });
+          dqFieldset.appendChild(el("legend", { className: "mono", style: "font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-014A Arrival Rate, Curbside Apron & 45 C Cooler Explorer" }));
+
+          var dqRateRow = el("div", { className: "slider-row" });
+          dqRateRow.appendChild(el("label", { "for": "mpg-dq-rate", textContent: "2L x 3B Arrival Rate (veh/hr)" }));
+          var dqRateSel = el("select", { id: "mpg-dq-rate", className: "mpg-select" });
+          dqData.sweep_2l.forEach(function (pt, idx) {
+            var opt = el("option", {
+              value: String(idx),
+              textContent: fmt(pt.rate_vph, 0) + " veh/hr (rho=" + fmt(pt.rho, 2) + ", p95=" + fmt(pt.p95_wait_s, 0) + " s)"
+            });
+            if (idx === 3) { opt.setAttribute("selected", "selected"); }
+            dqRateSel.appendChild(opt);
+          });
+          dqRateSel.value = "3";
+          dqRateRow.appendChild(dqRateSel);
+          dqFieldset.appendChild(dqRateRow);
+
+          var dqApronRow = el("div", { className: "slider-row" });
+          dqApronRow.appendChild(el("label", { "for": "mpg-dq-apron", textContent: "Curbside Driveway Apron Depth (K slots)" }));
+          var dqApronSel = el("select", { id: "mpg-dq-apron", className: "mpg-select" });
+          [
+            { v: "1", t: "K = 1 car driveway apron (tight urban curb)" },
+            { v: "2", t: "K = 2 car driveway apron (moderate setback)" },
+            { v: "3", t: "K = 3 car driveway apron (deep staging lane)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            dqApronSel.appendChild(opt);
+          });
+          dqApronSel.value = "3";
+          dqApronRow.appendChild(dqApronSel);
+          dqFieldset.appendChild(dqApronRow);
+
+          var dqPolRow = el("div", { className: "slider-row" });
+          dqPolRow.appendChild(el("label", { "for": "mpg-dq-policy", textContent: "45 C Summer Valet Dispatch & Cooler Policy" }));
+          var dqPolSel = el("select", { id: "mpg-dq-policy", className: "mpg-select" });
+          dqData.summer_policies.forEach(function (p, idx) {
+            var opt = el("option", { value: String(idx), textContent: p.label });
+            if (idx === 3) { opt.setAttribute("selected", "selected"); }
+            dqPolSel.appendChild(opt);
+          });
+          dqPolSel.value = "3";
+          dqPolRow.appendChild(dqPolSel);
+          dqFieldset.appendChild(dqPolRow);
+
+          var dqOut = el("p", { id: "mpg-dq-preview-out", className: "mono", role: "status", "aria-live": "polite", textContent: "" });
+          dqFieldset.appendChild(dqOut);
+          root.appendChild(dqFieldset);
+
+          function updateDispatchQueuePreview() {
+            var pt = dqData.sweep_2l[Number(dqRateSel.value)] || dqData.sweep_2l[0];
+            var kDepth = dqApronSel.value;
+            var spillVal = kDepth === "1" ? pt.spill_k1_pct : (kDepth === "2" ? pt.spill_k2_pct : pt.spill_k3_pct);
+            var pol = dqData.summer_policies[Number(dqPolSel.value)] || dqData.summer_policies[0];
+            var slaStr = pt.meets_180 ? "PASS 180s & 300s SLA" : (pt.meets_300 ? "PASS 300s SLA (exceeds 180s)" : "FAIL 300s SLA");
+            var spillStr = spillVal <= 5.0 ? "PASS <=5% street spillback" : "EXCEEDS 5% street spillback";
+            dqOut.textContent =
+              "QUEUE CLIENT_PREVIEW_UNREVIEWED: 2L @ " + fmt(pt.rate_vph, 0) + " veh/hr -> p50=" + fmt(pt.p50_wait_s, 1) +
+              " s, p95=" + fmt(pt.p95_wait_s, 1) + " s (" + slaStr + "), K=" + kDepth + " spillback=" + fmt(spillVal, 2) +
+              "% (" + spillStr + ") | 45 C Policy [" + pol.policy_id + "]: maxOil=" + fmt(pol.max_oil_c, 2) +
+              " C, lockouts=" + String(pol.lockouts) + ", p95=" + fmt(pol.p95_wait_s, 1) + " s (vs Passive FIFO " +
+              fmt(dqData.summer_passive_fifo_p95_s, 1) + " s; 4L Tower sustainable @ 300s=" + fmt(dqData.four_level_rate_p95_300_vph, 0) + " veh/hr)";
+          }
+          dqRateSel.addEventListener("change", updateDispatchQueuePreview);
+          dqApronSel.addEventListener("change", updateDispatchQueuePreview);
+          dqPolSel.addEventListener("change", updateDispatchQueuePreview);
+          updateDispatchQueuePreview();
+
+          // Section 15: AN-MPG-015A Structural Fire Resistance, 20-Yr Road-Salt Corrosion & Embodied Carbon
+          root.appendChild(el("h3", { textContent: "15. AN-MPG-015A Structural Fire Resistance (EN 1993-1-2), ISO 9223 Corrosion & Embodied Carbon" }));
+          root.appendChild(makeTable(
+            "AN-MPG-015A 20-Year ISO 9223 Atmospheric/Road-Salt Corrosion & ISO 1461 85 um HDG Zinc Life (RK4 err <= " +
+            fccData.rk4_max_error_k.toExponential(1) + " K)",
+            ["ISO 9223 Class", "Bare 20-Yr Gen / 2x Splash", "2L HSS 180 Wall / Cap Loss", "4L HSS 220 Wall Loss", "240 um Epoxy Repaints", "85 um HDG Zinc Life", "Duplex Required?"],
+            fccData.corrosion_classes.map(function (c) {
+              return [
+                c.label,
+                { mono: true, text: fmt(c.bare_gen_mm, 3) + " / " + fmt(c.bare_splash_mm, 3) + " mm" },
+                { mono: true, text: fmt(c.col2_wall_loss_pct, 2) + "% / " + fmt(c.col2_cap_loss_pct, 2) + "%" },
+                { mono: true, text: fmt(c.col4_wall_loss_pct, 2) + "%" },
+                { mono: true, text: String(c.epoxy_repaints) },
+                { mono: true, text: fmt(c.hdg_85um_yr, 2) + " yr" },
+                { mono: true, text: c.duplex_required ? "YES (HDG + Epoxy)" : "NO (HDG >= 20 yr)" }
+              ];
+            })
+          ));
+
+          // Accessible CLIENT_PREVIEW_UNREVIEWED Fire, Corrosion & Embodied Carbon Inspector
+          var fccFieldset = el("fieldset", { className: "slider-group" });
+          fccFieldset.appendChild(el("legend", { className: "mono", style: "font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-015A Fire Protection, Corrosion & Embodied-Carbon Explorer" }));
+
+          var fccMemRow = el("div", { className: "slider-row" });
+          fccMemRow.appendChild(el("label", { "for": "mpg-fcc-member", textContent: "Structural Member" }));
+          var fccMemSel = el("select", { id: "mpg-fcc-member", className: "mpg-select" });
+          [
+            { v: "PALLET_DECK_STRINGER", t: "Upper Pallet Deck Stringer (6 mm, A/V=167 m^-1)" },
+            { v: "COLUMN_4L_HSS220", t: "4L x 2B Column HSS 220x12.7 (A/V=84 m^-1)" },
+            { v: "COLUMN_2L_HSS180", t: "2L x 3B Column HSS 180x9.5 (A/V=111 m^-1)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 1) { opt.setAttribute("selected", "selected"); }
+            fccMemSel.appendChild(opt);
+          });
+          fccMemSel.value = "COLUMN_4L_HSS220";
+          fccMemRow.appendChild(fccMemSel);
+          fccFieldset.appendChild(fccMemRow);
+
+          var fccFireRow = el("div", { className: "slider-row" });
+          fccFireRow.appendChild(el("label", { "for": "mpg-fcc-fire", textContent: "Fire Exposure Curve" }));
+          var fccFireSel = el("select", { id: "mpg-fcc-fire", className: "mpg-select" });
+          [
+            { v: "ISO_834_STANDARD", t: "ISO 834 Standard Cellulosic Fire" },
+            { v: "ICE_CAR_LOCALIZED_4p5MW", t: "Localized ICE Passenger-Car Fire (4.5 MW)" },
+            { v: "EV_THERMAL_RUNAWAY_8p0MW", t: "EV Lithium-Ion Thermal Runaway (8.0 MW Jet Spike)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            fccFireSel.appendChild(opt);
+          });
+          fccFireSel.value = "EV_THERMAL_RUNAWAY_8p0MW";
+          fccFireRow.appendChild(fccFireSel);
+          fccFieldset.appendChild(fccFireRow);
+
+          var fccProtRow = el("div", { className: "slider-row" });
+          fccProtRow.appendChild(el("label", { "for": "mpg-fcc-prot", textContent: "Passive Fire Protection Tier" }));
+          var fccProtSel = el("select", { id: "mpg-fcc-prot", className: "mpg-select" });
+          [
+            { v: "BARE_UNPROTECTED", t: "Unprotected Bare Steel" },
+            { v: "INTUMESCENT_1p5MM", t: "1.5 mm Intumescent Coating" },
+            { v: "CALCIUM_SILICATE_25MM", t: "25 mm Calcium-Silicate Board (R60+)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            fccProtSel.appendChild(opt);
+          });
+          fccProtSel.value = "CALCIUM_SILICATE_25MM";
+          fccProtRow.appendChild(fccProtSel);
+          fccFieldset.appendChild(fccProtRow);
+
+          var fccCorrRow = el("div", { className: "slider-row" });
+          fccCorrRow.appendChild(el("label", { "for": "mpg-fcc-corr", textContent: "Site ISO 9223 Corrosion & Steel Sourcing" }));
+          var fccCorrSel = el("select", { id: "mpg-fcc-corr", className: "mpg-select" });
+          [
+            { v: "C2|EAF", t: "ISO C2 (Indoor/Rural) + EAF Recycled Steel" },
+            { v: "C4|EAF", t: "ISO C4 (Road-Salt Splash) + EAF Recycled Steel" },
+            { v: "C5|EAF", t: "ISO C5 (Heavy Brine/Marine) + EAF Recycled Steel" },
+            { v: "C5|BOF", t: "ISO C5 (Heavy Brine/Marine) + BOF Primary Steel" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            fccCorrSel.appendChild(opt);
+          });
+          fccCorrSel.value = "C5|EAF";
+          fccCorrRow.appendChild(fccCorrSel);
+          fccFieldset.appendChild(fccCorrRow);
+
+          var fccOut = el("p", { id: "mpg-fcc-preview-out", className: "mono", role: "status", "aria-live": "polite", textContent: "" });
+          fccFieldset.appendChild(fccOut);
+          root.appendChild(fccFieldset);
+
+          var fireLookup = {};
+          fccData.fire_matrix.forEach(function (r) {
+            fireLookup[r.member_id + "|" + r.fire_id + "|" + r.protection_id] = r;
+          });
+          var corrLookup = {};
+          fccData.corrosion_classes.forEach(function (c) { corrLookup[c.class_id] = c; });
+
+          function updateFireCorrosionCarbonPreview() {
+            var fk = fccMemSel.value + "|" + fccFireSel.value + "|" + fccProtSel.value;
+            var frRow = fireLookup[fk] || fccData.fire_matrix[0];
+            var csParts = fccCorrSel.value.split("|");
+            var cRow = corrLookup[csParts[0]] || fccData.corrosion_classes[3];
+            var isEaf = csParts[1] === "EAF";
+            var cfg = fccMemSel.value === "COLUMN_4L_HSS220" ? fccData.carbon_configs[1] : fccData.carbon_configs[0];
+            var co2Val = isEaf ? cfg.eaf_co2_per_stall_kg : cfg.bof_co2_per_stall_kg;
+            var savPct = isEaf ? cfg.eaf_savings_vs_rc_pct : cfg.bof_savings_vs_rc_pct;
+            var failStr = frRow.time_fail_min === null
+              ? ("no collapse (550C @ " + (frRow.time_550c_min === null ? ">90m" : fmt(frRow.time_550c_min, 1) + "m") + ")")
+              : ("collapse @ " + fmt(frRow.time_fail_min, 1) + " min");
+            var ratingStr = frRow.r60_pass ? "PASS R60+" : (frRow.r30_pass ? "PASS R30 / FAIL R60" : "FAIL R30");
+            fccOut.textContent =
+              "FIRE/CORROSION/CARBON CLIENT_PREVIEW_UNREVIEWED: " + frRow.member_id + " / " + frRow.fire_id + " / " +
+              frRow.protection_id + " -> peak=" + fmt(frRow.peak_temp_c, 1) + " C, " + failStr + " (" + ratingStr +
+              ") | " + cRow.class_id + " 85 um HDG=" + fmt(cRow.hdg_85um_yr, 1) + " yr (" +
+              (cRow.duplex_required ? "DUPLEX HDG+EPOXY REQ" : "PASS 20 yr") + ") | " + cfg.label + " " +
+              csParts[1] + "=" + fmt(co2Val, 0) + " kg CO2e/stall (-" + fmt(savPct, 1) + "% vs " +
+              fmt(fccData.rc_deck_co2_per_stall_kg, 0) + " RC deck, " + fmt(cfg.land_density_gain, 2) + "x surface land)";
+          }
+          fccMemSel.addEventListener("change", updateFireCorrosionCarbonPreview);
+          fccFireSel.addEventListener("change", updateFireCorrosionCarbonPreview);
+          fccProtSel.addEventListener("change", updateFireCorrosionCarbonPreview);
+          fccCorrSel.addEventListener("change", updateFireCorrosionCarbonPreview);
+          updateFireCorrosionCarbonPreview();
         }
 
         loadScenario(activeScenarioKey);
