@@ -601,6 +601,10 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "guide_slot_travel_mm",
         "hpu_isolator_height_mm",
         "hpu_isolator_d",
+        "hpu_shroud_wall_mm",
+        "hpu_shroud_height_mm",
+        "hpu_louver_free_area_mm2",
+        "c_box_brace_size",
         "visual_detail",
     )
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
@@ -620,6 +624,12 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_diagonal_bracing = params.get("show_diagonal_bracing")
     if not isinstance(show_diagonal_bracing, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_diagonal_bracing must be an OpenSCAD boolean")
+    show_c_box_bracing = params.get("show_c_box_bracing")
+    if not isinstance(show_c_box_bracing, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_c_box_bracing must be an OpenSCAD boolean")
+    show_hpu_acoustic_shroud = params.get("show_hpu_acoustic_shroud")
+    if not isinstance(show_hpu_acoustic_shroud, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_hpu_acoustic_shroud must be an OpenSCAD boolean")
     show_service_props = params.get("show_service_props")
     if not isinstance(show_service_props, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_service_props must be an OpenSCAD boolean")
@@ -709,6 +719,9 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
                 "service_prop_pin_d",
                 "guide_slot_travel_mm",
                 "hpu_isolator_height_mm",
+                "hpu_shroud_wall_mm",
+                "hpu_shroud_height_mm",
+                "c_box_brace_size",
                 "visual_detail",
             )
         },

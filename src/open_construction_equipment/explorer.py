@@ -103,6 +103,16 @@ from .mpg_dynamics_fatigue import (
     calculate_mpg_dynamics_fatigue,
     render_mpg_dynamics_fatigue_drawing,
 )
+from .mpg_hydraulics_acoustics import (
+    MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE,
+    calculate_mpg_hydraulics_acoustics,
+    render_mpg_hydraulics_acoustics_drawing,
+)
+from .mpg_space_frame import (
+    MPG_SPACE_FRAME_DRAWING_FILE,
+    calculate_mpg_space_frame,
+    render_mpg_space_frame_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -132,7 +142,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.6.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.7.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -397,6 +407,26 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_erection_climate=mpg_erection_climate,
             mpg_dynamics_fatigue=mpg_dynamics_fatigue,
         )
+    mpg_hydraulics_acoustics = cache.get("mpg_hydraulics_acoustics")
+    if mpg_hydraulics_acoustics is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_hydraulics_acoustics = calculate_mpg_hydraulics_acoustics(
+            mpg_mech_model,
+            mechanics_result=mpg_mech,
+            detail_result=mpg_detail,
+        )
+    mpg_space_frame = cache.get("mpg_space_frame")
+    if mpg_space_frame is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_space_frame = calculate_mpg_space_frame(mpg_mech_model)
+    mpg01_hydraulics_space_frame = cache.get("mpg01_hydraulics_space_frame")
+    if mpg01_hydraulics_space_frame is None:
+        mpg01_hydraulics_space_frame = _build_mpg01_hydraulics_space_frame(
+            mpg_hydraulics_acoustics=mpg_hydraulics_acoustics,
+            mpg_space_frame=mpg_space_frame,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -429,12 +459,15 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_foundation": mpg_foundation,
         "mpg_erection_climate": mpg_erection_climate,
         "mpg_dynamics_fatigue": mpg_dynamics_fatigue,
+        "mpg_hydraulics_acoustics": mpg_hydraulics_acoustics,
+        "mpg_space_frame": mpg_space_frame,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
         "mpg01_frame_and_recovery": mpg01_frame_and_recovery,
         "mpg01_sync_safety_foundation": mpg01_sync_safety_foundation,
         "mpg01_climate_dynamics_fatigue": mpg01_climate_dynamics_fatigue,
+        "mpg01_hydraulics_space_frame": mpg01_hydraulics_space_frame,
         "acms01_summary": acms01_summary,
         "repo_metadata": cache.get("repo_metadata"),
     }
@@ -1129,6 +1162,8 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "foundation",
                 "service_prop",
                 "hpu_isolator",
+                "hpu_shroud",
+                "c_box_bracing",
             ],
             "modules": [
                 "drop_latch_pawl_assembly",
@@ -1142,6 +1177,9 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "service_prop_assembly",
                 "slotted_guide_rail_bracket_assembly",
                 "hpu_isolator_pad_assembly",
+                "hpu_acoustic_shroud_assembly",
+                "roof_diaphragm_bracing_bay",
+                "side_wall_diagonal_bracing_bay",
             ],
             "showroom_grounded_safety_primitives_count": 20,
         },
@@ -1675,6 +1713,189 @@ def _build_mpg01_climate_dynamics_fatigue(
                     "mandatory_ndt": bool(ic["mandatoryPostArrestNdtAndReplacement"]),
                 }
                 for ic in imp["cases"]
+            ],
+        },
+        "drawings": drawings_out,
+    }
+
+
+def _build_mpg01_hydraulics_space_frame(
+    *,
+    mpg_hydraulics_acoustics: dict[str, Any],
+    mpg_space_frame: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-012A/013A hydraulics/acoustics & 3D space-frame block + DWG-MPG-12..13."""
+
+    ha_sum = mpg_hydraulics_acoustics["summary"]
+    ht = mpg_hydraulics_acoustics["hydraulicTransients"]
+    whip = mpg_hydraulics_acoustics["hoseWhipAndInjection"]
+    sp = whip["spillAndLotoBlowdown"]
+    ac = mpg_hydraulics_acoustics["acousticsAndEnclosure"]
+
+    sf_sum = mpg_space_frame["summary"]
+    par = mpg_space_frame["parity2dTo3dCheck"]
+    sf_models_raw = list(mpg_space_frame["twoLevel3BayModels"]) + list(mpg_space_frame["fourLevel2BayModels"])
+
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_text in (
+        (
+            "DWG-MPG-12",
+            MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE,
+            "DWG-MPG-12 Hydraulic Water-Hammer Transients, Hose-Burst Whip/Injection & Acoustics",
+            render_mpg_hydraulics_acoustics_drawing(mpg_hydraulics_acoustics, standalone=False),
+        ),
+        (
+            "DWG-MPG-13",
+            MPG_SPACE_FRAME_DRAWING_FILE,
+            "DWG-MPG-13 3D 6-DOF Space Frame, Asymmetric Plan Torsion & Biaxial AISC H1 Screen",
+            render_mpg_space_frame_drawing(mpg_space_frame, standalone=False),
+        ),
+    ):
+        _assert_clean_text(svg_text, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_text)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_text),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "hydraulics_acoustics_analysis_id": "AN-MPG-012A",
+        "space_frame_analysis_id": "AN-MPG-013A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "hydraulics_and_acoustics_design_status": "TBD",
+        "space_frame_design_status": "TBD",
+        "hydraulics_and_acoustics": {
+            "hose_wave_speed_bled_mps": round(float(ha_sum["hoseWaveSpeedBled_mps"]), 2),
+            "branch_reflection_period_ms": round(float(ha_sum["branchReflectionPeriod_ms"]), 2),
+            "branch_joukowsky_surge_mpa": round(float(ha_sum["branchJoukowskySurge_MPa"]), 3),
+            "estop_15ms_peak_mpa": round(float(ha_sum["estopSlam15msPeakPressure_MPa"]), 3),
+            "soft_close_150ms_peak_mpa": round(float(ha_sum["softClose150msPeakPressure_MPa"]), 3),
+            "soft_close_surge_reduction_pct": round(float(ha_sum["softCloseReducesSurge_pct"]), 2),
+            "all_transients_within_25mpa_hose": bool(ha_sum["allTransientsWithin25MPaHoseRating"]),
+            "zero_rebound_cavitation": bool(ha_sum["zeroReboundCavitationAcrossCases"]),
+            "air_10pct_bulk_modulus_drop_pct": round(float(ha_sum["air10PctBulkModulusDrop_pct"]), 2),
+            "all_pressures_exceed_skin_injection": bool(ha_sum["allPressuresExceedSkinInjectionThreshold"]),
+            "max_skin_injection_ratio": round(float(ha_sum["maxFluidInjectionThresholdRatio"]), 2),
+            "max_dn16_whip_thrust_n": round(float(ha_sum["maxDn16HoseWhipThrust_N"]), 1),
+            "whip_tether_min_sf": round(float(ha_sum["whipTetherMinSafetyRatio"]), 3),
+            "pre_isolation_spill_l": round(float(sp["preIsolationSpillVolume_L"]), 3),
+            "drip_pan_volume_l": round(float(sp["secondaryDripPanVolume_L"]), 1),
+            "spill_contained_in_drip_pan": bool(ha_sum["preIsolationSpillContainedInDripPan"]),
+            "loto_trapped_energy_j": round(float(ha_sum["lotoTrappedElasticEnergy_J"]), 2),
+            "loto_zero_pressure_bleed_ml": round(float(sp["lotoZeroPressureBleedVolume_mL"]), 2),
+            "open_rigid_fails_daytime_7p5m": bool(ha_sum["openRigidFailsDaytime60dBAAt7p5m"]),
+            "open_rigid_fails_nighttime_15m": bool(ha_sum["openRigidFailsNighttime50dBAAt15m"]),
+            "shroud_50mm_insertion_loss_dba": round(float(ha_sum["shroud50mmInsertionLoss_dBA"]), 2),
+            "shroud_50mm_passes_nighttime_7p5m": bool(ha_sum["shroud50mmPassesNighttime50dBAAt7p5m"]),
+            "shroud_50mm_passes_nighttime_15m": bool(ha_sum["shroud50mmPassesNighttime50dBAAt15m"]),
+            "required_shroud_louver_area_m2": round(float(ha_sum["requiredShroudLouverFreeArea_m2"]), 4),
+            "transient_cases": [
+                {
+                    "case_id": str(tc["caseId"]),
+                    "label": str(tc["label"]),
+                    "valve_close_ms": round(float(tc["valveCloseTime_ms"]), 1),
+                    "free_air_pct": round(float(tc["freeAirFractionAtm_pct"]), 1),
+                    "peak_port_mpa": round(float(tc["peakPortPressure_MPa"]), 3),
+                    "min_cyl_mpa": round(float(tc["minReboundPressure_MPa"]), 3),
+                    "relief_activated": bool(tc["reliefValveActivated"]),
+                    "cavitated": bool(tc["cavitatedOnRebound"]),
+                    "pallet_decel_g": round(float(tc["palletPeakDeceleration_g"]), 3),
+                    "pallet_overshoot_mm": round(float(tc["palletStopOvershoot_mm"]), 2),
+                    "hose_working_sf": round(float(tc["hoseWorkingPressureSafetyRatio"]), 2),
+                }
+                for tc in ht["transientCases"]
+            ],
+            "whip_cases": [
+                {
+                    "state_id": str(wc["stateId"]),
+                    "pressure_mpa": round(float(wc["pressure_MPa"]), 3),
+                    "injection_ratio": round(float(wc["fluidInjectionThresholdRatio"]), 2),
+                    "pinhole_jet_mps": round(float(wc["pinhole1mmJetVelocity_mps"]), 1),
+                    "dn16_whip_thrust_n": round(float(wc["fullBoreDn16WhipThrust_N"]), 1),
+                    "tether_sf": round(float(wc["whipCheckTetherSafetyRatio"]), 3),
+                }
+                for wc in whip["pressureStateCases"]
+            ],
+            "acoustic_configs": [
+                {
+                    "config_id": str(cfg["configId"]),
+                    "label": str(cfg["label"]),
+                    "source_lwa_dba": round(float(cfg["hpuSoundPower_dBA"]), 2),
+                    "insertion_loss_dba": round(float(cfg["insertionLossVsOpenRigid_dBA"]), 2),
+                    "spl_1m_dba": round(float(cfg["operator1m_dBA"]), 2),
+                    "spl_7p5m_dba": round(float(cfg["lotLine7p5m_dBA"]), 2),
+                    "spl_15m_dba": round(float(cfg["residence15m_dBA"]), 2),
+                    "spl_30m_dba": round(float(cfg["street30m_dBA"]), 2),
+                    "passes_day_60_7p5m": bool(cfg["meetsDaytime60dBAAt7p5m"]),
+                    "passes_night_50_7p5m": bool(cfg["meetsNighttime50dBAAt7p5m"]),
+                    "passes_night_50_15m": bool(cfg["meetsNighttime50dBAAt15m"]),
+                    "passes_cooling_vent": bool(cfg["meetsSummerCoolingVentilation"]),
+                }
+                for cfg in ac["mitigationConfigurations"]
+            ],
+        },
+        "space_frame_3d": {
+            "models_evaluated": int(sf_sum["modelsEvaluated"]),
+            "all_equilibrium_verified": bool(sf_sum["allEquilibriumResidualsVerified"]),
+            "max_equilibrium_residual_n": float(sf_sum["maxEquilibriumResidualAcrossModels_N"]),
+            "parity_2d_to_3d_verified": bool(sf_sum["parity2dTo3dVerified"]),
+            "parity_2d_drift_mm": round(float(par["anMpg006aDrift2d_mm"]), 4),
+            "parity_3d_drift_mm": round(float(par["symmetric3dDrift_mm"]), 4),
+            "parity_relative_error": float(par["relativeDriftError"]),
+            "rear_only_2l_dmax_davg": round(float(sf_sum["rearOnly2l3bDeltaMaxOverDeltaAvg"]), 4),
+            "rear_only_4l_dmax_davg": round(float(sf_sum["rearOnly4l2bDeltaMaxOverDeltaAvg"]), 4),
+            "cbox_2l_dmax_davg": round(float(sf_sum["cBox2l3bDeltaMaxOverDeltaAvg"]), 4),
+            "cbox_4l_dmax_davg": round(float(sf_sum["cBox4l2bDeltaMaxOverDeltaAvg"]), 4),
+            "cbox_2l_twist_reduction": round(float(sf_sum["cBox2l3bRoofTwistReductionFactor"]), 2),
+            "cbox_4l_twist_reduction": round(float(sf_sum["cBox4l2bRoofTwistReductionFactor"]), 2),
+            "cbox_2l_y_drift_reduction": round(float(sf_sum["cBox2l3bYDriftReductionFactor"]), 2),
+            "cbox_4l_y_drift_reduction": round(float(sf_sum["cBox4l2bYDriftReductionFactor"]), 2),
+            "cbox_2l_front_moment_reduction": round(float(sf_sum["cBox2l3bFrontBaseMomentReductionFactor"]), 2),
+            "cbox_4l_front_moment_reduction": round(float(sf_sum["cBox4l2bFrontBaseMomentReductionFactor"]), 2),
+            "cbox_2l_passes_h400_and_aisc": bool(sf_sum["cBox2l3bPassesHOver400AndAisc"]),
+            "cbox_4l_passes_h400_and_aisc": bool(sf_sum["cBox4l2bPassesHOver400AndAisc"]),
+            "cbox_2l_added_steel_kg": round(float(sf_sum["cBox2l3bAddedBracingSteel_kg"]), 1),
+            "cbox_4l_added_steel_kg": round(float(sf_sum["cBox4l2bAddedBracingSteel_kg"]), 1),
+            "models": [
+                {
+                    "config_id": str(m["configId"]),
+                    "config_label": str(m["configLabel"]),
+                    "topology_id": str(m["topologyId"]),
+                    "levels": int(m["levels"]),
+                    "bays": int(m["bays"]),
+                    "free_dofs": int(m["freeDofCount"]),
+                    "steel_mass_kg": round(float(m["totalSteelMass_kg"]), 1),
+                    "front_x_mm": round(float(m["torsionalIrregularity"]["frontRoofDriftX_mm"]), 4),
+                    "rear_x_mm": round(float(m["torsionalIrregularity"]["rearRoofDriftX_mm"]), 4),
+                    "dmax_davg": round(float(m["torsionalIrregularity"]["deltaMaxOverDeltaAvg"]), 4),
+                    "asce7_class": str(m["torsionalIrregularity"]["asce7Table12_3_1Class"]),
+                    "ax_amp": round(float(m["torsionalIrregularity"]["torsionalAmplificationAx"]), 4),
+                    "twist_mrad": round(float(m["torsionalIrregularity"]["roofPlanTwist_mrad"]), 4),
+                    "max_drift_x_mm": round(float(m["biaxialDriftEnvelope"]["maxRoofDriftX_mm"]), 4),
+                    "max_drift_y_mm": round(float(m["biaxialDriftEnvelope"]["maxRoofDriftY_mm"]), 4),
+                    "drift_denom_y": round(float(m["biaxialDriftEnvelope"]["driftDenominatorY"]), 1),
+                    "meets_h400_both": bool(m["biaxialDriftEnvelope"]["meetsHOver400BothAxes"]),
+                    "front_col_ir": round(float(m["biaxialAiscColumnScreen"]["frontGoverningIR"]), 4),
+                    "rear_col_ir": round(float(m["biaxialAiscColumnScreen"]["rearGoverningIR"]), 4),
+                    "brace_ir": round(float(m["biaxialAiscColumnScreen"]["governingBraceIR"]), 4),
+                    "meets_aisc": bool(m["biaxialAiscColumnScreen"]["meetsBiaxialAiscScreen"]),
+                    "front_base_m_knm": round(float(m["baseplate3dReactions"]["frontMaxResultantMoment_Nm"]) / 1000.0, 2),
+                    "rear_base_uplift_kn": round(float(m["baseplate3dReactions"]["rearMaxUplift_N"]) / 1000.0, 2),
+                    "rear_base_comp_kn": round(float(m["baseplate3dReactions"]["rearMaxCompression_N"]) / 1000.0, 2),
+                }
+                for m in sf_models_raw
             ],
         },
         "drawings": drawings_out,
@@ -2343,6 +2564,7 @@ def build_explorer_bundle(
         "mpg01_frame_and_recovery": data["mpg01_frame_and_recovery"],
         "mpg01_sync_safety_foundation": data["mpg01_sync_safety_foundation"],
         "mpg01_climate_dynamics_fatigue": data["mpg01_climate_dynamics_fatigue"],
+        "mpg01_hydraulics_space_frame": data["mpg01_hydraulics_space_frame"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -6825,17 +7047,19 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..011A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..013A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
         var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
         var ssf = BUNDLE.mpg01_sync_safety_foundation || null;
         var cdf = BUNDLE.mpg01_climate_dynamics_fatigue || null;
+        var hsf = BUNDLE.mpg01_hydraulics_space_frame || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
           .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
           .concat(ssf && ssf.drawings ? ssf.drawings : [])
-          .concat(cdf && cdf.drawings ? cdf.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..11) & Component FMEA" }));
+          .concat(cdf && cdf.drawings ? cdf.drawings : [])
+          .concat(hsf && hsf.drawings ? hsf.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..13) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -6891,7 +7115,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
             "DWG-MPG-08": "oce mpg-safety-case",
             "DWG-MPG-09": "oce mpg-foundation",
             "DWG-MPG-10": "oce mpg-erection-climate",
-            "DWG-MPG-11": "oce mpg-dynamics-fatigue"
+            "DWG-MPG-11": "oce mpg-dynamics-fatigue",
+            "DWG-MPG-12": "oce mpg-hydraulics-acoustics",
+            "DWG-MPG-13": "oce mpg-space-frame"
           };
           var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
@@ -7750,6 +7976,199 @@ def _mpg_sim_and_detail_tab_js() -> str:
           dynFrameSel.addEventListener("change", updateDynamicsPreview);
           dynImpSel.addEventListener("change", updateDynamicsPreview);
           updateDynamicsPreview();
+        }
+
+        if (hsf && hsf.hydraulics_and_acoustics && hsf.space_frame_3d) {
+          var haData = hsf.hydraulics_and_acoustics;
+          var sfData = hsf.space_frame_3d;
+
+          // Section 12: AN-MPG-012A Hydraulic Water-Hammer Transients, Hose-Burst Whip & ISO 9613-2 Acoustics
+          root.appendChild(el("h3", { textContent: "12. AN-MPG-012A Hydraulic Water-Hammer, Hose-Burst Whip & Acoustic Shroud Screen" }));
+          root.appendChild(makeTable(
+            "AN-MPG-012A Coupled Fluid-Structure Water-Hammer Transients (c_hose = " + fmt(haData.hose_wave_speed_bled_mps, 1) +
+            " m/s, Tr = " + fmt(haData.branch_reflection_period_ms, 2) + " ms, Soft-Close -" + fmt(haData.soft_close_surge_reduction_pct, 1) +
+            "% Surge, 10% Air -" + fmt(haData.air_10pct_bulk_modulus_drop_pct, 1) + "% K_eff)",
+            ["Closure Case", "Close / Air", "Peak Port P", "Min Cyl P", "Relief / Cav", "Decel / Overshoot", "Hose 25 MPa SF"],
+            haData.transient_cases.map(function (tc) {
+              return [
+                tc.label,
+                { mono: true, text: fmt(tc.valve_close_ms, 0) + " ms / " + fmt(tc.free_air_pct, 0) + "%" },
+                { mono: true, text: fmt(tc.peak_port_mpa, 3) + " MPa" },
+                { mono: true, text: fmt(tc.min_cyl_mpa, 3) + " MPa" },
+                { mono: true, text: (tc.relief_activated ? "CRACKED" : "CLOSED") + " / " + (tc.cavitated ? "CAV" : "NO CAV") },
+                { mono: true, text: fmt(tc.pallet_decel_g, 3) + " g / " + fmt(tc.pallet_overshoot_mm, 2) + " mm" },
+                { mono: true, text: fmt(tc.hose_working_sf, 2) + "x" }
+              ];
+            })
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-012A Hose-Burst Skin Injection (> 0.69 MPa: ALL States Exceed " + fmt(haData.max_skin_injection_ratio, 1) +
+            "x) & ISO 9613-2 Acoustic Mitigation (LOTO Bleed " + fmt(haData.loto_trapped_energy_j, 1) + " J / " + fmt(haData.loto_zero_pressure_bleed_ml, 1) + " mL)",
+            ["Acoustic Configuration", "Source LwA", "IL vs Open", "1.0 m", "7.5 m (Day 60)", "15.0 m (Night 50)", "Vent Screen"],
+            haData.acoustic_configs.map(function (cfg) {
+              return [
+                cfg.label,
+                { mono: true, text: fmt(cfg.source_lwa_dba, 1) + " dBA" },
+                { mono: true, text: "-" + fmt(cfg.insertion_loss_dba, 1) + " dBA" },
+                { mono: true, text: fmt(cfg.spl_1m_dba, 1) + " dBA" },
+                { mono: true, text: fmt(cfg.spl_7p5m_dba, 1) + " (" + (cfg.passes_day_60_7p5m ? "PASS" : "FAIL") + ")" },
+                { mono: true, text: fmt(cfg.spl_15m_dba, 1) + " (" + (cfg.passes_night_50_15m ? "PASS" : "FAIL") + ")" },
+                { mono: true, text: cfg.passes_cooling_vent ? "PASS (>=0.168 m2)" : "FAIL" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED Water-Hammer & Acoustic Distance Explorer
+          var haBox = el("div", { className: "slider-group" });
+          haBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-012A Valve-Closure & ISO 9613-2 Property-Line SPL Explorer" }));
+
+          var haCaseRow = el("div", { className: "slider-row" });
+          haCaseRow.appendChild(el("label", { "for": "mpg-ha-case", textContent: "Hydraulic Closure Regime" }));
+          var haCaseSel = el("select", { id: "mpg-ha-case", className: "mpg-select" });
+          haData.transient_cases.forEach(function (tc, idx) {
+            var opt = el("option", { value: tc.case_id, textContent: tc.label });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            haCaseSel.appendChild(opt);
+          });
+          haCaseSel.value = haData.transient_cases[0].case_id;
+          haCaseRow.appendChild(haCaseSel);
+          haBox.appendChild(haCaseRow);
+
+          var haAcRow = el("div", { className: "slider-row" });
+          haAcRow.appendChild(el("label", { "for": "mpg-ha-acoustic", textContent: "HPU Acoustic Enclosure" }));
+          var haAcSel = el("select", { id: "mpg-ha-acoustic", className: "mpg-select" });
+          haData.acoustic_configs.forEach(function (cfg, idx) {
+            var opt = el("option", { value: cfg.config_id, textContent: cfg.label });
+            if (idx === 1) { opt.setAttribute("selected", "selected"); }
+            haAcSel.appendChild(opt);
+          });
+          haAcSel.value = haData.acoustic_configs[1].config_id;
+          haAcRow.appendChild(haAcSel);
+          haBox.appendChild(haAcRow);
+
+          var haDistRow = el("div", { className: "slider-row" });
+          haDistRow.appendChild(el("label", { "for": "mpg-ha-dist", textContent: "Receiver Distance r (m)" }));
+          var haDistSlider = el("input", { id: "mpg-ha-dist", type: "range", min: "1", max: "30", step: "0.5", value: "7.5", "aria-valuetext": "7.5 m" });
+          var haDistVal = el("span", { id: "mpg-ha-dist-val", className: "mono", textContent: "7.5 m" });
+          haDistRow.appendChild(haDistSlider);
+          haDistRow.appendChild(haDistVal);
+          haBox.appendChild(haDistRow);
+
+          var haOut = el("p", { id: "mpg-ha-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          haBox.appendChild(haOut);
+          root.appendChild(haBox);
+
+          var haCaseMap = {};
+          haData.transient_cases.forEach(function (tc) { haCaseMap[tc.case_id] = tc; });
+          var haAcMap = {};
+          haData.acoustic_configs.forEach(function (cfg) { haAcMap[cfg.config_id] = cfg; });
+
+          function updateHydraulicsAcousticsPreview() {
+            var tc = haCaseMap[haCaseSel.value] || haData.transient_cases[0];
+            var cfg = haAcMap[haAcSel.value] || haData.acoustic_configs[1];
+            var dist = Math.max(1.0, parseFloat(haDistSlider.value) || 7.5);
+            haDistVal.textContent = fmt(dist, 1) + " m";
+            haDistSlider.setAttribute("aria-valuetext", fmt(dist, 1) + " m");
+            if (haDistSlider.style && typeof haDistSlider.style.setProperty === "function") {
+              haDistSlider.style.setProperty("--attr-min", "1");
+              haDistSlider.style.setProperty("--attr-max", "30");
+              haDistSlider.style.setProperty("--control-value", String(dist));
+            }
+            var splEst = cfg.source_lwa_dba - 20.0 * (Math.log(dist) / Math.LN10) - 8.0 - 0.004 * dist;
+            var dayOk = splEst <= 60.0 ? "PASS <=60 day" : "FAIL >60 day";
+            var nightOk = splEst <= 50.0 ? "PASS <=50 night" : "FAIL >50 night";
+            haOut.textContent =
+              "HYDRAULICS/ACOUSTICS CLIENT_PREVIEW_UNREVIEWED: " + tc.case_id + " P_pk=" + fmt(tc.peak_port_mpa, 3) +
+              " MPa (" + (tc.relief_activated ? "relief cracks" : "relief closed") + ", overshoot=" + fmt(tc.pallet_overshoot_mm, 2) +
+              " mm, hose SF=" + fmt(tc.hose_working_sf, 2) + "x) | " + cfg.config_id + " @ " + fmt(dist, 1) + " m: ~" +
+              fmt(splEst, 1) + " dBA (" + dayOk + "; " + nightOk + "; min louver " + fmt(haData.required_shroud_louver_area_m2, 3) +
+              " m2; skin-inj up to " + fmt(haData.max_skin_injection_ratio, 1) + "x -> burst sleeve mandatory)";
+          }
+          haCaseSel.addEventListener("change", updateHydraulicsAcousticsPreview);
+          haAcSel.addEventListener("change", updateHydraulicsAcousticsPreview);
+          haDistSlider.addEventListener("input", updateHydraulicsAcousticsPreview);
+          updateHydraulicsAcousticsPreview();
+
+          // Section 13: AN-MPG-013A 3D 6-DOF Space Frame, Asymmetric Plan Torsion & Biaxial ASCE 7 / AISC H1
+          root.appendChild(el("h3", { textContent: "13. AN-MPG-013A 3D 6-DOF Space Frame, Asymmetric Plan Torsion & Biaxial AISC H1" }));
+          root.appendChild(makeTable(
+            "AN-MPG-013A Open-Front 3D Space-Frame Trade Study (2D/3D Parity: " + fmt(sfData.parity_2d_drift_mm, 4) +
+            " vs " + fmt(sfData.parity_3d_drift_mm, 4) + " mm; Residuals <= " + sfData.max_equilibrium_residual_n.toExponential(2) + " N)",
+            ["3D Model (100% Open Front)", "DOFs / Steel", "Dmax/Davg (Ax)", "Twist", "Max X / Y Drift", "H/400", "Front/Rear IR", "Front M_res / Rear Uplift"],
+            sfData.models.map(function (m) {
+              return [
+                m.config_label,
+                { mono: true, text: String(m.free_dofs) + " / " + fmt(m.steel_mass_kg, 0) + " kg" },
+                { mono: true, text: fmt(m.dmax_davg, 3) + " (" + fmt(m.ax_amp, 2) + ")" },
+                { mono: true, text: fmt(m.twist_mrad, 3) + " mrad" },
+                { mono: true, text: fmt(m.max_drift_x_mm, 2) + " / " + fmt(m.max_drift_y_mm, 2) + " mm" },
+                { mono: true, text: m.meets_h400_both ? "PASS" : "FAIL (Y-SWAY)" },
+                { mono: true, text: fmt(m.front_col_ir, 3) + " / " + fmt(m.rear_col_ir, 3) },
+                { mono: true, text: fmt(m.front_base_m_knm, 2) + " kNm / " + fmt(m.rear_base_uplift_kn, 2) + " kN" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED 3D Bracing Topology Inspector
+          var sfBox = el("div", { className: "slider-group" });
+          sfBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-013A 3D Open-Front Bracing Topology & Baseplate Uplift Inspector" }));
+
+          var sfHeightRow = el("div", { className: "slider-row" });
+          sfHeightRow.appendChild(el("label", { "for": "mpg-sf-height", textContent: "Gantry Configuration" }));
+          var sfHeightSel = el("select", { id: "mpg-sf-height", className: "mpg-select" });
+          [
+            { v: "2L3B", t: "2L x 3B Compact Gantry (HSS 180x9.5, H = 4.4 m)" },
+            { v: "4L2B", t: "4L x 2B Vertical Tower (HSS 220x12.7, H = 8.4 m)" }
+          ].forEach(function (optInfo, idx) {
+            var opt = el("option", { value: optInfo.v, textContent: optInfo.t });
+            if (idx === 1) { opt.setAttribute("selected", "selected"); }
+            sfHeightSel.appendChild(opt);
+          });
+          sfHeightSel.value = "4L2B";
+          sfHeightRow.appendChild(sfHeightSel);
+          sfBox.appendChild(sfHeightRow);
+
+          var sfTopoRow = el("div", { className: "slider-row" });
+          sfTopoRow.appendChild(el("label", { "for": "mpg-sf-topo", textContent: "Open-Front Bracing Topology" }));
+          var sfTopoSel = el("select", { id: "mpg-sf-topo", className: "mpg-select" });
+          [
+            { v: "REAR_ONLY_OPEN_ROOF", t: "Rear X-Bracing Only (Open Roof & Open Sides)" },
+            { v: "REAR_PLUS_ROOF_DIAPHRAGM", t: "Rear + Overhead Roof Diaphragm (Open Sides)" },
+            { v: "C_BOX_REAR_ROOF_AND_OUTER_SIDES", t: "3D C-Box: Rear + Roof + Outer Side Walls (100% Open Front)" }
+          ].forEach(function (optInfo, idx) {
+            var opt = el("option", { value: optInfo.v, textContent: optInfo.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            sfTopoSel.appendChild(opt);
+          });
+          sfTopoSel.value = "C_BOX_REAR_ROOF_AND_OUTER_SIDES";
+          sfTopoRow.appendChild(sfTopoSel);
+          sfBox.appendChild(sfTopoRow);
+
+          var sfOut = el("p", { id: "mpg-sf-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          sfBox.appendChild(sfOut);
+          root.appendChild(sfBox);
+
+          var sfModelMap = {};
+          sfData.models.forEach(function (m) { sfModelMap[m.config_id] = m; });
+
+          function updateSpaceFramePreview() {
+            var key = sfHeightSel.value + "_" + sfTopoSel.value;
+            var m = sfModelMap[key] || sfData.models[0];
+            var upliftNote = m.rear_base_uplift_kn > 0.0
+              ? ("REAR CORNER ANCHOR UPLIFT = " + fmt(m.rear_base_uplift_kn, 2) + " kN (LC-MPG-008 tension check req)")
+              : "Zero net anchor uplift";
+            sfOut.textContent =
+              "3D SPACE-FRAME CLIENT_PREVIEW_UNREVIEWED: " + m.config_id + " (100% open front, " + String(m.free_dofs) +
+              " free DOFs): Dmax/Davg=" + fmt(m.dmax_davg, 3) + " (" + m.asce7_class + ", Ax=" + fmt(m.ax_amp, 2) +
+              "), twist=" + fmt(m.twist_mrad, 3) + " mrad, Y-drift=" + fmt(m.max_drift_y_mm, 2) + " mm (H/" +
+              fmt(m.drift_denom_y, 0) + ", " + (m.meets_h400_both ? "PASS H/400" : "FAIL H/400") +
+              "), front AISC IR=" + fmt(m.front_col_ir, 3) + ", front base M_res=" + fmt(m.front_base_m_knm, 2) +
+              " kNm | " + upliftNote;
+          }
+          sfHeightSel.addEventListener("change", updateSpaceFramePreview);
+          sfTopoSel.addEventListener("change", updateSpaceFramePreview);
+          updateSpaceFramePreview();
         }
 
         loadScenario(activeScenarioKey);

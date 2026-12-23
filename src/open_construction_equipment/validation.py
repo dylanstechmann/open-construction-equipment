@@ -914,9 +914,23 @@ def _validate_new_schema_envelopes(
         raise ConfigError(
             "explorer-bundle.schema.json 1.5.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, and mpg01_sync_safety_foundation"
         )
-    if exp_doc.get("schema_version") == "1.6.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.6.0" and not (
+        exp_required
+        | {
+            "acms01_summary",
+            "mpg01_sim_and_detail",
+            "mpg01_lifecycle_and_safety",
+            "mpg01_frame_and_recovery",
+            "mpg01_sync_safety_foundation",
+            "mpg01_climate_dynamics_fatigue",
+        }
+    ).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.6.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, mpg01_sync_safety_foundation, and mpg01_climate_dynamics_fatigue"
+            "explorer-bundle.schema.json 1.6.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, mpg01_sync_safety_foundation, and mpg01_climate_dynamics_fatigue"
+        )
+    if exp_doc.get("schema_version") == "1.7.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.7.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, mpg01_sync_safety_foundation, mpg01_climate_dynamics_fatigue, and mpg01_hydraulics_space_frame"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
@@ -3044,6 +3058,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 hydraulic transients, whip/injection & acoustics (AN-MPG-012A): {exc}")
     mpg_space_frame_checked = 0
+    mpg_sf_result: dict[str, Any] | None = None
     try:
         sf_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
         mpg_sf_result = calculate_mpg_space_frame(sf_mech_model)
@@ -3329,6 +3344,8 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_foundation": mpg_fnd_result,
                 "mpg_erection_climate": mpg_ec_result,
                 "mpg_dynamics_fatigue": mpg_df_result,
+                "mpg_hydraulics_acoustics": mpg_ha_result,
+                "mpg_space_frame": mpg_sf_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
                 "acms_supply_bundle": shared_sup_bundle,
                 "ctl01_tbd_sizing": ctl01_tbd_cached if len(ctl01_tbd_cached) == 4 else None,

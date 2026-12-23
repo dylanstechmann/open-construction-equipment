@@ -421,3 +421,126 @@ module hpu_isolator_pad_assembly(cx = 0, cy = 0, w = 720, d = 960) {
         }
     }
 }
+
+// 12. 50 mm mineral-wool baffled acoustic HPU shroud with ventilated front/rear louvers
+//     (AN-MPG-012A: -17.08 dBA insertion loss passing 50 dBA nighttime @ 7.5-15 m, >= 0.168 m^2
+//     cooling louver free area with 0.22 m^2 provided; fits strictly within 720 x 960 mm HPU pad).
+module hpu_acoustic_shroud_assembly(cx = 0, cy = 0, w = 720, d = 960, h = 1520, z_base = 40) {
+    t = hpu_shroud_wall_mm;
+    translate([cx, cy, z_base]) {
+        // Translucent 50 mm acoustic steel + mineral-wool side walls & top cover lid
+        color([0.32, 0.42, 0.48, 0.42]) {
+            // Left and right longitudinal walls
+            translate([-w / 2, -d / 2, 0])
+                cube([t, d, h - t]);
+            translate([w / 2 - t, -d / 2, 0])
+                cube([t, d, h - t]);
+            // Front (-Y) and rear (+Y) walls flanking the louver openings
+            translate([-w / 2 + t, -d / 2, 0])
+                cube([w - 2 * t, t, 320]);
+            translate([-w / 2 + t, -d / 2, 920])
+                cube([w - 2 * t, t, h - t - 920]);
+            translate([-w / 2 + t, d / 2 - t, 0])
+                cube([w - 2 * t, t, 320]);
+            translate([-w / 2 + t, d / 2 - t, 920])
+                cube([w - 2 * t, t, h - t - 920]);
+            // Top insulated weather cap lid
+            translate([-w / 2, -d / 2, h - t])
+                cube([w, d, t]);
+        }
+        // Solid baffled intake/exhaust cooling louver slats on front (-Y) and rear (+Y) openings
+        // (5 angled acoustic slats per face; 0.22 m^2 combined louver free area)
+        color("DarkSlateGray") {
+            for (sy = [-1, 1]) {
+                y_face = sy * (d / 2 - t * 0.5);
+                for (k = [0 : 4]) {
+                    z_slat = 360 + k * 115;
+                    translate([-w / 2 + t + 8, y_face - t * 0.45, z_slat])
+                        cube([w - 2 * t - 16, t * 0.90, 26]);
+                }
+            }
+        }
+        // Top acoustic inspection hatch rim & lifting eyes
+        color("SlateGray")
+            translate([-(w - 140) / 2, -(d - 160) / 2, h])
+                cube([w - 140, d - 160, 18]);
+    }
+}
+
+// 13. Overhead horizontal roof-plane HSS 80x80x6.3 X-bracing diaphragm per bay
+//     (AN-MPG-013A: ties open front header to braced rear wall clear above all vehicles/lifts;
+//     back-to-back vertical offset places twin diagonals cleanly on opposite faces of the gusset plane).
+module roof_diaphragm_bracing_bay(x_left, x_right, y_front, y_rear, z_roof) {
+    inset = 50;
+    dx = (x_right - x_left) - 2 * inset;
+    dy = (y_rear - y_front) - 2 * inset;
+    diag_len = sqrt(dx * dx + dy * dy);
+    ang_deg = atan2(dy, dx);
+    z_off = c_box_brace_size * 0.5 + 10;
+    color("SteelBlue") {
+        // First horizontal roof diagonal (lower gusset face)
+        translate([x_left + inset, y_front + inset, z_roof - z_off])
+            rotate([0, 0, ang_deg])
+                translate([0, -c_box_brace_size / 2, -c_box_brace_size / 2])
+                    cube([diag_len, c_box_brace_size, c_box_brace_size]);
+        // Second horizontal roof diagonal (upper gusset face, clear of first diagonal)
+        translate([x_left + inset, y_rear - inset, z_roof + z_off])
+            rotate([0, 0, -ang_deg])
+                translate([0, -c_box_brace_size / 2, -c_box_brace_size / 2])
+                    cube([diag_len, c_box_brace_size, c_box_brace_size]);
+    }
+    // Four horizontal corner gusset plates inside roof header plane (z = z_roof +- 8 mm)
+    color("SlateGray") {
+        for (gx = [x_left, x_right - 140]) {
+            for (gy = [y_front, y_rear - 140]) {
+                translate([gx, gy, z_roof - 8])
+                    cube([140, 140, 16]);
+            }
+        }
+    }
+}
+
+// 14. Outer end-wall (x = +-total_width/2) HSS 80x80x6.3 Y-tie strut & diagonal X-bracing
+//     (AN-MPG-013A: closes 3D C-box cutting roof twist 8.1x/6.9x & Y-drift 16.9x/23.7x while
+//     preserving 100% unobstructed front drive-in access at y = -column_y_half).
+module side_wall_diagonal_bracing_bay(x_plane, y_front, y_rear, z_bot, z_top) {
+    dy_full = y_rear - y_front;
+    z_mid = 0.5 * (z_bot + z_top);
+    // Horizontal mid-height Y-tie compression strut spanning cleanly between front and rear outer columns
+    color("SteelBlue")
+        translate([x_plane - 60, y_front, z_mid - 60])
+            cube([120, dy_full, 120]);
+    // Lower and upper tier back-to-back X-bracing diagonals strictly within the 180 mm column thickness
+    inset_y = 60;
+    inset_z = 50;
+    x_off = c_box_brace_size * 0.5 + 8;
+    for (tier = [[z_bot, z_mid - 60], [z_mid + 60, z_top]]) {
+        zb = tier[0] + inset_z;
+        zt = tier[1] - inset_z;
+        dy = dy_full - 2 * inset_y;
+        dz = zt - zb;
+        diag_len = sqrt(dy * dy + dz * dz);
+        ang_deg = atan2(dz, dy);
+        color("SteelBlue") {
+            // Ascending diagonal on inner face of central gusset plane
+            translate([x_plane - x_off, y_front + inset_y, zb])
+                rotate([ang_deg, 0, 0])
+                    translate([-c_box_brace_size / 2, 0, -c_box_brace_size / 2])
+                        cube([c_box_brace_size, diag_len, c_box_brace_size]);
+            // Descending diagonal on outer face of central gusset plane (clear of ascending diagonal)
+            translate([x_plane + x_off, y_front + inset_y, zt])
+                rotate([-ang_deg, 0, 0])
+                    translate([-c_box_brace_size / 2, 0, -c_box_brace_size / 2])
+                        cube([c_box_brace_size, diag_len, c_box_brace_size]);
+        }
+    }
+    // Corner gusset plates at outer side-wall column nodes (x = x_plane +- 8 mm)
+    color("SlateGray") {
+        for (gy = [y_front, y_rear - 140]) {
+            for (gz = [z_bot, z_top - 140]) {
+                translate([x_plane - 8, gy, gz])
+                    cube([16, 140, 140]);
+            }
+        }
+    }
+}

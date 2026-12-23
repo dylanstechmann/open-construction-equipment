@@ -42,7 +42,8 @@
               "1.3.0",
               "1.4.0",
               "1.5.0",
-              "1.6.0"
+              "1.6.0",
+              "1.7.0"
             ]
           }
         }
@@ -62,7 +63,8 @@
               "1.3.0",
               "1.4.0",
               "1.5.0",
-              "1.6.0"
+              "1.6.0",
+              "1.7.0"
             ]
           }
         }
@@ -81,7 +83,8 @@
               "1.3.0",
               "1.4.0",
               "1.5.0",
-              "1.6.0"
+              "1.6.0",
+              "1.7.0"
             ]
           }
         }
@@ -99,7 +102,8 @@
             "enum": [
               "1.4.0",
               "1.5.0",
-              "1.6.0"
+              "1.6.0",
+              "1.7.0"
             ]
           }
         }
@@ -116,7 +120,8 @@
           "schema_version": {
             "enum": [
               "1.5.0",
-              "1.6.0"
+              "1.6.0",
+              "1.7.0"
             ]
           }
         }
@@ -131,13 +136,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.6.0"
+            "enum": [
+              "1.6.0",
+              "1.7.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_climate_dynamics_fatigue"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.7.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_hydraulics_space_frame"
         ]
       }
     }
@@ -154,7 +176,8 @@
         "1.3.0",
         "1.4.0",
         "1.5.0",
-        "1.6.0"
+        "1.6.0",
+        "1.7.0"
       ]
     },
     "repository": {
@@ -3581,6 +3604,9 @@
     },
     "mpg01_climate_dynamics_fatigue": {
       "$ref": "#/$defs/mpg01ClimateDynamicsFatigue"
+    },
+    "mpg01_hydraulics_space_frame": {
+      "$ref": "#/$defs/mpg01HydraulicsSpaceFrame"
     }
   },
   "$defs": {
@@ -4774,7 +4800,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -6083,6 +6109,315 @@
                   "rebound_mm": { "type": "number", "minimum": 0 },
                   "hertz_mpa": { "type": "number", "exclusiveMinimum": 0 },
                   "mandatory_ndt": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01HydraulicsSpaceFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "hydraulics_acoustics_analysis_id",
+        "space_frame_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "hydraulics_and_acoustics_design_status",
+        "space_frame_design_status",
+        "hydraulics_and_acoustics",
+        "space_frame_3d",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "hydraulics_acoustics_analysis_id": { "const": "AN-MPG-012A" },
+        "space_frame_analysis_id": { "const": "AN-MPG-013A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "hydraulics_and_acoustics_design_status": { "const": "TBD" },
+        "space_frame_design_status": { "const": "TBD" },
+        "hydraulics_and_acoustics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hose_wave_speed_bled_mps",
+            "branch_reflection_period_ms",
+            "branch_joukowsky_surge_mpa",
+            "estop_15ms_peak_mpa",
+            "soft_close_150ms_peak_mpa",
+            "soft_close_surge_reduction_pct",
+            "all_transients_within_25mpa_hose",
+            "zero_rebound_cavitation",
+            "air_10pct_bulk_modulus_drop_pct",
+            "all_pressures_exceed_skin_injection",
+            "max_skin_injection_ratio",
+            "max_dn16_whip_thrust_n",
+            "whip_tether_min_sf",
+            "pre_isolation_spill_l",
+            "drip_pan_volume_l",
+            "spill_contained_in_drip_pan",
+            "loto_trapped_energy_j",
+            "loto_zero_pressure_bleed_ml",
+            "open_rigid_fails_daytime_7p5m",
+            "open_rigid_fails_nighttime_15m",
+            "shroud_50mm_insertion_loss_dba",
+            "shroud_50mm_passes_nighttime_7p5m",
+            "shroud_50mm_passes_nighttime_15m",
+            "required_shroud_louver_area_m2",
+            "transient_cases",
+            "whip_cases",
+            "acoustic_configs"
+          ],
+          "properties": {
+            "hose_wave_speed_bled_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "branch_reflection_period_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "branch_joukowsky_surge_mpa": { "type": "number", "exclusiveMinimum": 0 },
+            "estop_15ms_peak_mpa": { "type": "number", "exclusiveMinimum": 0 },
+            "soft_close_150ms_peak_mpa": { "type": "number", "exclusiveMinimum": 0 },
+            "soft_close_surge_reduction_pct": { "type": "number" },
+            "all_transients_within_25mpa_hose": { "type": "boolean" },
+            "zero_rebound_cavitation": { "type": "boolean" },
+            "air_10pct_bulk_modulus_drop_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "all_pressures_exceed_skin_injection": { "type": "boolean" },
+            "max_skin_injection_ratio": { "type": "number", "exclusiveMinimum": 0 },
+            "max_dn16_whip_thrust_n": { "type": "number", "exclusiveMinimum": 0 },
+            "whip_tether_min_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "pre_isolation_spill_l": { "type": "number", "exclusiveMinimum": 0 },
+            "drip_pan_volume_l": { "type": "number", "exclusiveMinimum": 0 },
+            "spill_contained_in_drip_pan": { "type": "boolean" },
+            "loto_trapped_energy_j": { "type": "number", "exclusiveMinimum": 0 },
+            "loto_zero_pressure_bleed_ml": { "type": "number", "exclusiveMinimum": 0 },
+            "open_rigid_fails_daytime_7p5m": { "type": "boolean" },
+            "open_rigid_fails_nighttime_15m": { "type": "boolean" },
+            "shroud_50mm_insertion_loss_dba": { "type": "number", "exclusiveMinimum": 0 },
+            "shroud_50mm_passes_nighttime_7p5m": { "type": "boolean" },
+            "shroud_50mm_passes_nighttime_15m": { "type": "boolean" },
+            "required_shroud_louver_area_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "transient_cases": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "valve_close_ms",
+                  "free_air_pct",
+                  "peak_port_mpa",
+                  "min_cyl_mpa",
+                  "relief_activated",
+                  "cavitated",
+                  "pallet_decel_g",
+                  "pallet_overshoot_mm",
+                  "hose_working_sf"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "valve_close_ms": { "type": "number", "exclusiveMinimum": 0 },
+                  "free_air_pct": { "type": "number", "minimum": 0 },
+                  "peak_port_mpa": { "type": "number", "exclusiveMinimum": 0 },
+                  "min_cyl_mpa": { "type": "number", "minimum": 0 },
+                  "relief_activated": { "type": "boolean" },
+                  "cavitated": { "type": "boolean" },
+                  "pallet_decel_g": { "type": "number", "minimum": 0 },
+                  "pallet_overshoot_mm": { "type": "number", "minimum": 0 },
+                  "hose_working_sf": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "whip_cases": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state_id",
+                  "pressure_mpa",
+                  "injection_ratio",
+                  "pinhole_jet_mps",
+                  "dn16_whip_thrust_n",
+                  "tether_sf"
+                ],
+                "properties": {
+                  "state_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "pressure_mpa": { "type": "number", "exclusiveMinimum": 0 },
+                  "injection_ratio": { "type": "number", "exclusiveMinimum": 0 },
+                  "pinhole_jet_mps": { "type": "number", "exclusiveMinimum": 0 },
+                  "dn16_whip_thrust_n": { "type": "number", "exclusiveMinimum": 0 },
+                  "tether_sf": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "acoustic_configs": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "config_id",
+                  "label",
+                  "source_lwa_dba",
+                  "insertion_loss_dba",
+                  "spl_1m_dba",
+                  "spl_7p5m_dba",
+                  "spl_15m_dba",
+                  "spl_30m_dba",
+                  "passes_day_60_7p5m",
+                  "passes_night_50_7p5m",
+                  "passes_night_50_15m",
+                  "passes_cooling_vent"
+                ],
+                "properties": {
+                  "config_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "source_lwa_dba": { "type": "number", "exclusiveMinimum": 0 },
+                  "insertion_loss_dba": { "type": "number", "minimum": 0 },
+                  "spl_1m_dba": { "type": "number", "exclusiveMinimum": 0 },
+                  "spl_7p5m_dba": { "type": "number", "exclusiveMinimum": 0 },
+                  "spl_15m_dba": { "type": "number", "exclusiveMinimum": 0 },
+                  "spl_30m_dba": { "type": "number", "exclusiveMinimum": 0 },
+                  "passes_day_60_7p5m": { "type": "boolean" },
+                  "passes_night_50_7p5m": { "type": "boolean" },
+                  "passes_night_50_15m": { "type": "boolean" },
+                  "passes_cooling_vent": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "space_frame_3d": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "models_evaluated",
+            "all_equilibrium_verified",
+            "max_equilibrium_residual_n",
+            "parity_2d_to_3d_verified",
+            "parity_2d_drift_mm",
+            "parity_3d_drift_mm",
+            "parity_relative_error",
+            "rear_only_2l_dmax_davg",
+            "rear_only_4l_dmax_davg",
+            "cbox_2l_dmax_davg",
+            "cbox_4l_dmax_davg",
+            "cbox_2l_twist_reduction",
+            "cbox_4l_twist_reduction",
+            "cbox_2l_y_drift_reduction",
+            "cbox_4l_y_drift_reduction",
+            "cbox_2l_front_moment_reduction",
+            "cbox_4l_front_moment_reduction",
+            "cbox_2l_passes_h400_and_aisc",
+            "cbox_4l_passes_h400_and_aisc",
+            "cbox_2l_added_steel_kg",
+            "cbox_4l_added_steel_kg",
+            "models"
+          ],
+          "properties": {
+            "models_evaluated": { "type": "integer", "const": 6 },
+            "all_equilibrium_verified": { "type": "boolean" },
+            "max_equilibrium_residual_n": { "type": "number", "minimum": 0 },
+            "parity_2d_to_3d_verified": { "type": "boolean" },
+            "parity_2d_drift_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "parity_3d_drift_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "parity_relative_error": { "type": "number", "minimum": 0 },
+            "rear_only_2l_dmax_davg": { "type": "number", "exclusiveMinimum": 0 },
+            "rear_only_4l_dmax_davg": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_2l_dmax_davg": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_4l_dmax_davg": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_2l_twist_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_4l_twist_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_2l_y_drift_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_4l_y_drift_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_2l_front_moment_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_4l_front_moment_reduction": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_2l_passes_h400_and_aisc": { "type": "boolean" },
+            "cbox_4l_passes_h400_and_aisc": { "type": "boolean" },
+            "cbox_2l_added_steel_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "cbox_4l_added_steel_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "models": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "config_id",
+                  "config_label",
+                  "topology_id",
+                  "levels",
+                  "bays",
+                  "free_dofs",
+                  "steel_mass_kg",
+                  "front_x_mm",
+                  "rear_x_mm",
+                  "dmax_davg",
+                  "asce7_class",
+                  "ax_amp",
+                  "twist_mrad",
+                  "max_drift_x_mm",
+                  "max_drift_y_mm",
+                  "drift_denom_y",
+                  "meets_h400_both",
+                  "front_col_ir",
+                  "rear_col_ir",
+                  "brace_ir",
+                  "meets_aisc",
+                  "front_base_m_knm",
+                  "rear_base_uplift_kn",
+                  "rear_base_comp_kn"
+                ],
+                "properties": {
+                  "config_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "config_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "topology_id": { "enum": ["REAR_ONLY_OPEN_ROOF", "REAR_PLUS_ROOF_DIAPHRAGM", "C_BOX_REAR_ROOF_AND_OUTER_SIDES"] },
+                  "levels": { "type": "integer", "enum": [2, 4] },
+                  "bays": { "type": "integer", "enum": [2, 3] },
+                  "free_dofs": { "type": "integer", "minimum": 1 },
+                  "steel_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "front_x_mm": { "type": "number", "minimum": 0 },
+                  "rear_x_mm": { "type": "number", "minimum": 0 },
+                  "dmax_davg": { "type": "number", "minimum": 1.0, "maximum": 2.0 },
+                  "asce7_class": { "enum": ["TORSIONALLY_REGULAR", "TORSIONAL_IRREGULARITY", "EXTREME_TORSIONAL_IRREGULARITY"] },
+                  "ax_amp": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+                  "twist_mrad": { "type": "number", "minimum": 0 },
+                  "max_drift_x_mm": { "type": "number", "exclusiveMinimum": 0 },
+                  "max_drift_y_mm": { "type": "number", "exclusiveMinimum": 0 },
+                  "drift_denom_y": { "type": "number", "exclusiveMinimum": 0 },
+                  "meets_h400_both": { "type": "boolean" },
+                  "front_col_ir": { "type": "number", "exclusiveMinimum": 0 },
+                  "rear_col_ir": { "type": "number", "exclusiveMinimum": 0 },
+                  "brace_ir": { "type": "number", "minimum": 0 },
+                  "meets_aisc": { "type": "boolean" },
+                  "front_base_m_knm": { "type": "number", "minimum": 0 },
+                  "rear_base_uplift_kn": { "type": "number", "minimum": 0 },
+                  "rear_base_comp_kn": { "type": "number", "minimum": 0 }
                 }
               }
             }

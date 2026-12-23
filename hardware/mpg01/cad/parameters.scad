@@ -46,10 +46,12 @@ lift_elevation_frac = 0.0;     // Upper Bay 1 vertical descent preview (0 = rais
 show_reference_vehicles = true;
 show_subassembly_detail = true;
 show_diagonal_bracing = true;  // Rear-plane HSS diagonal X-bracing (AN-MPG-006A & AN-MPG-009A)
+show_c_box_bracing = true;     // Overhead roof diaphragm + outer side-wall HSS 80 X-bracing (AN-MPG-013A; 100% open front)
+show_hpu_acoustic_shroud = true; // 50 mm baffled mineral-wool HPU acoustic shroud with louvers (AN-MPG-012A)
 show_service_props = false;    // Optional paired HSS 80/60 maintenance props under Bay 1 (AN-MPG-010A)
 visual_detail = 24;
 
-// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..011A).
+// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..013A).
 pawl_pin_d = 30;               // Drop-latch alloy pivot pin diameter (mm)
 pawl_body_w = 25;              // Drop-latch pawl arrest shear thickness (mm)
 pawl_body_h = 40;              // Drop-latch pawl vertical arrest depth (mm)
@@ -81,3 +83,7 @@ service_prop_plate_w = 200;    // Service prop 200x200x16 mm foot/head contact p
 guide_slot_travel_mm = 28;     // Field-shimmed slotted vertical guide bracket total travel (+-14 mm; AN-MPG-010A)
 hpu_isolator_height_mm = 40;   // Elastomeric vibration isolator pad height under 10 kW HPU skid (mm; AN-MPG-011A)
 hpu_isolator_d = 90;           // Elastomeric HPU vibration isolator mount diameter (mm; AN-MPG-011A)
+hpu_shroud_wall_mm = 50;       // Mineral-wool baffled HPU acoustic shroud wall thickness (mm; AN-MPG-012A)
+hpu_shroud_height_mm = 1520;   // Full HPU acoustic shroud height enclosing tank + motor cowl (mm; AN-MPG-012A)
+hpu_louver_free_area_mm2 = 220000; // Provided cooling louver free area (0.22 m^2 >= 0.1682 m^2 req; AN-MPG-012A)
+c_box_brace_size = 80;         // Overhead roof diaphragm & outer side-wall HSS 80x80x6.3 X-bracing width (mm; AN-MPG-013A)

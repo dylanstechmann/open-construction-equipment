@@ -8,7 +8,7 @@ include <subassemblies.scad>
 
 // Inspection render mode override via OpenSCAD -D:
 //   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop",
-//   "guide_shoe", "foundation", "service_prop", "hpu_isolator"
+//   "guide_shoe", "foundation", "service_prop", "hpu_isolator", "hpu_shroud", "c_box_bracing"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -89,6 +89,19 @@ module gantry_frame() {
             rear_diagonal_bracing_bay(x_left, x_right, column_y_half, baseplate_thick + 80, sway_z);
         }
     }
+    if (show_c_box_bracing) {
+        y_front_in = -column_y_half + column_size / 2;
+        y_rear_in = column_y_half - column_size / 2;
+        z_roof = column_clear_height + overhead_beam_height * 0.5;
+        for (b = [0 : bay_count - 1]) {
+            x_left = -total_width / 2 + b * bay_pitch + column_size / 2;
+            x_right = -total_width / 2 + (b + 1) * bay_pitch - column_size / 2;
+            roof_diaphragm_bracing_bay(x_left, x_right, y_front_in, y_rear_in, z_roof);
+        }
+        for (cx_outer = [-total_width / 2, total_width / 2]) {
+            side_wall_diagonal_bracing_bay(cx_outer, y_front_in, y_rear_in, baseplate_thick + 80, column_clear_height - 40);
+        }
+    }
 }
 
 module floor_shuttle_tracks() {
@@ -139,18 +152,26 @@ module hydraulic_lift_pair(bay_center_x, lift_z) {
 
 module hydraulic_power_unit() {
     // Grounded 10 kW conceptual electro-hydraulic power pack seated on elastomeric vibration
-    // isolators (AN-MPG-011A) and hardwired safety cabinet beside Bay 0.
+    // isolators (AN-MPG-011A) inside optional 50 mm baffled acoustic shroud (AN-MPG-012A),
+    // plus hardwired safety cabinet beside Bay 0.
     x0 = -total_width / 2 - hpu_width - hpu_gap_mm;
     z_hpu = show_subassembly_detail ? hpu_isolator_height_mm : 0;
+    shroud_active = show_subassembly_detail && show_hpu_acoustic_shroud;
+    inner_inset = shroud_active ? (hpu_shroud_wall_mm + 10) : 0;
+    pack_w = hpu_width - 2 * inner_inset;
+    pack_d = hpu_depth - 2 * inner_inset;
     if (show_subassembly_detail) {
         hpu_isolator_pad_assembly(x0 + hpu_width * 0.5, -1600, hpu_width, hpu_depth);
     }
     color("ForestGreen")
-        translate([x0, -1600 - hpu_depth / 2, z_hpu])
-            cube([hpu_width, hpu_depth, hpu_height]);
+        translate([x0 + inner_inset, -1600 - pack_d / 2, z_hpu])
+            cube([pack_w, pack_d, hpu_height]);
     color("Black")
         translate([x0 + hpu_width * 0.5, -1600, z_hpu + hpu_height])
             cylinder(d = 320, h = 360);
+    if (shroud_active) {
+        hpu_acoustic_shroud_assembly(x0 + hpu_width * 0.5, -1600, hpu_width, hpu_depth, hpu_shroud_height_mm, z_hpu);
+    }
     color("Crimson")
         translate([x0 + 120, 1550 - 340, 0])
             cube([480, 680, 1200]);
@@ -259,6 +280,19 @@ if (render_mode == "drop_latch") {
     color([0.13, 0.55, 0.13, 0.45])
         translate([-hpu_width / 2, -hpu_depth / 2, hpu_isolator_height_mm])
             cube([hpu_width, hpu_depth, hpu_height]);
+} else if (render_mode == "hpu_shroud") {
+    hpu_isolator_pad_assembly(0, 0, hpu_width, hpu_depth);
+    inner_w = hpu_width - 2 * (hpu_shroud_wall_mm + 10);
+    inner_d = hpu_depth - 2 * (hpu_shroud_wall_mm + 10);
+    color("ForestGreen")
+        translate([-inner_w / 2, -inner_d / 2, hpu_isolator_height_mm])
+            cube([inner_w, inner_d, hpu_height]);
+    color("Black")
+        translate([0, 0, hpu_isolator_height_mm + hpu_height])
+            cylinder(d = 320, h = 360);
+    hpu_acoustic_shroud_assembly(0, 0, hpu_width, hpu_depth, hpu_shroud_height_mm, hpu_isolator_height_mm);
+} else if (render_mode == "c_box_bracing") {
+    gantry_frame();
 } else {
     mpg01_concept();
 }

@@ -174,6 +174,9 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertAlmostEqual(mpg01["parameters_mm"]["service_prop_pin_d"], 20.0, places=3)
         self.assertAlmostEqual(mpg01["parameters_mm"]["guide_slot_travel_mm"], 28.0, places=3)
         self.assertAlmostEqual(mpg01["parameters_mm"]["hpu_isolator_height_mm"], 40.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["hpu_shroud_wall_mm"], 50.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["hpu_shroud_height_mm"], 1520.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["c_box_brace_size"], 80.0, places=3)
 
         showroom = assets["showroom_obj"]
         self.assertEqual(showroom["readiness_level"], "R1")
