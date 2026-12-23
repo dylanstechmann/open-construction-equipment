@@ -609,6 +609,37 @@ def _run_mpg_fire_corrosion_carbon_cli(
     return 0
 
 
+def _run_mpg_vehicle_ergonomics_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_vehicle_ergonomics import (
+        MPG_VEHICLE_ERGONOMICS_DRAWING_FILE,
+        export_mpg_vehicle_ergonomics,
+        mpg_vehicle_ergonomics_result_json,
+    )
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res = export_mpg_vehicle_ergonomics(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_vehicle_ergonomics_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-016A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['vehicleErgonomicsDesignStatus']}) "
+            f"2.6m Portal pinch={sm['baseline2LUnfoldedMirrorPinchCount']}/4 (SUV {sm['baseline2LMaxSuvLeftCylMirrorClearance_mm']:+.1f}mm) | "
+            f"Bay0 Door: Fwd={sm['bay0ForwardMaxSuvDoorGap_mm']:.0f}mm -> Rev={sm['bay0ReverseMaxSuvDoorGap_mm']:.0f}mm | "
+            f"Aisle SUV: Fwd={sm['baseline2LForwardMaxSuvAisle_m']:.2f}m -> Rev={sm['baseline2LReverseMaxSuvAisle_m']:.2f}m (2.8m={sm['mitigated2800ReverseMaxSuvAisle_m']:.2f}m) | "
+            f"Ramp 0.6m EV batt={sm['stubRamp0p60mEvBatteryClearance_mm']:+.1f}mm -> 1.5m PASS={sm['standardRamp1p50mPassesAllVehicles']} | "
+            f"Chock climb={sm['maxSuvChock90mmClimbThreshold_mps']:.2f}m/s ({sm['maxSuvChock90mmClimbThreshold_kph']:.1f}km/h)"
+        )
+        print(f"Artifacts: result.json, {MPG_VEHICLE_ERGONOMICS_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-ENV-L001/D001/H001, DI-MPG-STR-001, and SR-MPG-005/006/008 remain TBD; zero OEM, ADA, or crash-barrier approval.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1682,6 +1713,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg (default: builds/analysis/mpg-fire-corrosion-carbon)",
     )
     mpg_fire_corrosion_carbon.add_argument("--json", action="store_true", help="emit complete AN-MPG-015A result JSON to stdout")
+    mpg_vehicle_ergonomics = subcommands.add_parser(
+        "mpg-vehicle-ergonomics",
+        help="run deterministic OCE-MPG-01 Ackermann swept-path, 180 mm ramp breakover, portal egress & 90 mm chock climb screen (AN-MPG-016A)",
+    )
+    mpg_vehicle_ergonomics.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_vehicle_ergonomics.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-vehicle-ergonomics",
+        help="output directory for result.json and DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg (default: builds/analysis/mpg-vehicle-ergonomics)",
+    )
+    mpg_vehicle_ergonomics.add_argument("--json", action="store_true", help="emit complete AN-MPG-016A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3261,6 +3309,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-fire-corrosion-carbon":
             return _run_mpg_fire_corrosion_carbon_cli(
+                args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-vehicle-ergonomics":
+            return _run_mpg_vehicle_ergonomics_cli(
                 args.input,
                 args.output_dir,
                 args.json,

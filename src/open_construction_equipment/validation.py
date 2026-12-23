@@ -249,6 +249,12 @@ from .mpg_fire_corrosion_carbon import (
     mpg_fire_corrosion_carbon_result_json,
     render_mpg_fire_corrosion_carbon_drawing,
 )
+from .mpg_vehicle_ergonomics import (
+    MPG_VEHICLE_ERGONOMICS_DRAWING_FILE,
+    calculate_mpg_vehicle_ergonomics,
+    mpg_vehicle_ergonomics_result_json,
+    render_mpg_vehicle_ergonomics_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -998,6 +1004,7 @@ def _validate_new_schema_envelopes(
         ("mpg-space-frame-result.schema.json", "mpg-space-frame"),
         ("mpg-dispatch-queue-result.schema.json", "mpg-dispatch-queue"),
         ("mpg-fire-corrosion-carbon-result.schema.json", "mpg-fire-corrosion-carbon"),
+        ("mpg-vehicle-ergonomics-result.schema.json", "mpg-vehicle-ergonomics"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1114,6 +1121,7 @@ def _validate_new_schema_envelopes(
         "mpg-space-frame-result.schema.json",
         "mpg-dispatch-queue-result.schema.json",
         "mpg-fire-corrosion-carbon-result.schema.json",
+        "mpg-vehicle-ergonomics-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1131,6 +1139,7 @@ def _validate_new_schema_envelopes(
         ("mpg-space-frame-result.schema.json", outputs.get("mpg-space-frame"), "mpg-space-frame-result"),
         ("mpg-dispatch-queue-result.schema.json", outputs.get("mpg-dispatch-queue"), "mpg-dispatch-queue-result"),
         ("mpg-fire-corrosion-carbon-result.schema.json", outputs.get("mpg-fire-corrosion-carbon"), "mpg-fire-corrosion-carbon-result"),
+        ("mpg-vehicle-ergonomics-result.schema.json", outputs.get("mpg-vehicle-ergonomics"), "mpg-vehicle-ergonomics-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3213,6 +3222,59 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_fire_corrosion_carbon_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 fire resistance, corrosion & embodied-carbon screen (AN-MPG-015A): {exc}")
+    mpg_vehicle_ergonomics_checked = 0
+    mpg_ve_result: dict[str, Any] | None = None
+    try:
+        ve_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_ve_result = calculate_mpg_vehicle_ergonomics(
+            ve_mech_model,
+            mechanics_result=mpg_mechanics_result,
+        )
+        ve_text = mpg_vehicle_ergonomics_result_json(mpg_ve_result)
+        ve_svg = render_mpg_vehicle_ergonomics_drawing(mpg_ve_result, standalone=True)
+        ve_sum = mpg_ve_result["summary"]
+        if (
+            mpg_ve_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_ve_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_ve_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_ve_result["physicalValidationPerformed"] is not False
+            or mpg_ve_result["fabricationRelease"] is not False
+            or mpg_ve_result["commercialDistributionInScope"] is not False
+            or mpg_ve_result["vehicleErgonomicsDesignStatus"] != "TBD"
+            or not ve_sum["rampAnalyticalParityVerified"]
+            or not ve_sum["ackermannRadiusParityVerified"]
+            or ve_sum["baseline2LUnfoldedMirrorPinchCount"] != 3
+            or not ve_sum["mitigated2800AllVehiclesClearUnfoldedMirrors"]
+            or not ve_sum["bay0ForwardCboxTrapsAllVehiclesUnder500mm"]
+            or not ve_sum["stubRamp0p60mScrapesEvBatteryPack"]
+            or not ve_sum["standardRamp1p50mPassesAllVehicles"]
+            or not ve_sum["reverseStrictlyTighterThanForwardAllCases"]
+            or not ve_sum["subClimbAllVehiclesWithinM12ShearCapacity"]
+            or not ve_sum["rearStructuralBumperRecommended"]
+            or mpg_ve_result["drawingFiles"] != [MPG_VEHICLE_ERGONOMICS_DRAWING_FILE]
+            or not ve_text.isascii()
+            or not ve_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-016A epistemic, parity, portal, ramp, swept-path, chock, drawing, or ASCII invariant failed")
+        ET.fromstring(ve_svg)
+        if full_repository:
+            if ve_text != mpg_vehicle_ergonomics_result_json(
+                calculate_mpg_vehicle_ergonomics(
+                    ve_mech_model,
+                    mechanics_result=mpg_mechanics_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-016A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_ve = set(mpg_ve_result["traceIds"]) - mpg01_register_ids
+                if missing_ve:
+                    raise ConfigError(
+                        f"AN-MPG-016A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_ve))}"
+                    )
+            v050_outputs["mpg-vehicle-ergonomics"] = parse_json_text(ve_text, "mpg-vehicle-ergonomics-result")
+        mpg_vehicle_ergonomics_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 vehicle entry ergonomics, swept-path, ramp & curb-impact screen (AN-MPG-016A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3634,6 +3696,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgSpaceFrameChecked": mpg_space_frame_checked,
         "mpgDispatchQueueChecked": mpg_dispatch_queue_checked,
         "mpgFireCorrosionCarbonChecked": mpg_fire_corrosion_carbon_checked,
+        "mpgVehicleErgonomicsChecked": mpg_vehicle_ergonomics_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

@@ -493,6 +493,13 @@ def main() -> int:
                 "DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg",
             ),
         ),
+        "mpg-vehicle-ergonomics": (
+            [*cli_base, "mpg-vehicle-ergonomics", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -571,6 +578,7 @@ def main() -> int:
             or validation_doc.get("mpgSpaceFrameChecked") != 1
             or validation_doc.get("mpgDispatchQueueChecked") != 1
             or validation_doc.get("mpgFireCorrosionCarbonChecked") != 1
+            or validation_doc.get("mpgVehicleErgonomicsChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1753,6 +1761,26 @@ process.stdout.write(JSON.stringify({
             or not fcc_doc["summary"]["eafStrictlyLowerThanBofAndRcDeck"]):
         raise RuntimeError("AN-MPG-015A fire resistance, corrosion, or embodied-carbon invariants failed")
     ET.fromstring(fcc_svg_b.decode("ascii"))
+    ve_json_b, ve_svg_b = dual_results["mpg-vehicle-ergonomics"]
+    ve_doc = json.loads(ve_json_b)
+    if (ve_doc["analysisId"] != "AN-MPG-016A"
+            or ve_doc["status"] != "SIMULATED_UNREVIEWED"
+            or ve_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or ve_doc["reviewStatus"] != "UNREVIEWED"
+            or ve_doc["physicalValidationPerformed"] is not False
+            or ve_doc["fabricationRelease"] is not False
+            or ve_doc["commercialDistributionInScope"] is not False
+            or ve_doc["vehicleErgonomicsDesignStatus"] != "TBD"
+            or not ve_doc["summary"]["rampAnalyticalParityVerified"]
+            or not ve_doc["summary"]["ackermannRadiusParityVerified"]
+            or ve_doc["summary"]["baseline2LUnfoldedMirrorPinchCount"] != 3
+            or not ve_doc["summary"]["bay0ForwardCboxTrapsAllVehiclesUnder500mm"]
+            or not ve_doc["summary"]["stubRamp0p60mScrapesEvBatteryPack"]
+            or not ve_doc["summary"]["standardRamp1p50mPassesAllVehicles"]
+            or not ve_doc["summary"]["reverseStrictlyTighterThanForwardAllCases"]
+            or not ve_doc["summary"]["rearStructuralBumperRecommended"]):
+        raise RuntimeError("AN-MPG-016A vehicle ergonomics, swept-path, ramp, or curb-impact invariants failed")
+    ET.fromstring(ve_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

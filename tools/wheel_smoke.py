@@ -368,6 +368,7 @@ def check_installed_new_commands(
         (("mpg-space-frame", "--output-dir", "builds/mpg-space-frame"), "builds/mpg-space-frame/result.json"),
         (("mpg-dispatch-queue", "--output-dir", "builds/mpg-dispatch-queue"), "builds/mpg-dispatch-queue/result.json"),
         (("mpg-fire-corrosion-carbon", "--output-dir", "builds/mpg-fire-corrosion-carbon"), "builds/mpg-fire-corrosion-carbon/result.json"),
+        (("mpg-vehicle-ergonomics", "--output-dir", "builds/mpg-vehicle-ergonomics"), "builds/mpg-vehicle-ergonomics/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -703,6 +704,16 @@ def check_installed_new_commands(
             or not fcc_rep["summary"]["eafStrictlyLowerThanBofAndRcDeck"]
             or not (fcc_dir / "DWG-MPG-15-fire-resistance-corrosion-and-embodied-carbon.svg").is_file()):
         raise RuntimeError("installed mpg-fire-corrosion-carbon failed artifact, epistemic, or fire/corrosion/carbon checks")
+    ve_rep = reports[("mpg-vehicle-ergonomics", "--output-dir", "builds/mpg-vehicle-ergonomics")]
+    ve_dir = run_dir / "builds/mpg-vehicle-ergonomics"
+    if (ve_rep["analysisId"] != "AN-MPG-016A"
+            or ve_rep["physicalValidationPerformed"] is not False
+            or ve_rep["vehicleErgonomicsDesignStatus"] != "TBD"
+            or not ve_rep["summary"]["rampAnalyticalParityVerified"]
+            or not ve_rep["summary"]["ackermannRadiusParityVerified"]
+            or not ve_rep["summary"]["reverseStrictlyTighterThanForwardAllCases"]
+            or not (ve_dir / "DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg").is_file()):
+        raise RuntimeError("installed mpg-vehicle-ergonomics failed artifact, epistemic, or vehicle ergonomics checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

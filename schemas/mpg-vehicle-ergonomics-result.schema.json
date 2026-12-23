@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-vehicle-ergonomics-result.schema.json",
+  "title": "OCE-MPG-01 Vehicle Entry Ergonomics, Ackermann Swept-Path, Entry-Ramp Breakover & Curb-Impact Screening Result (AN-MPG-016A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_vehicle_ergonomics / oce mpg-vehicle-ergonomics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "vehicleErgonomicsDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "vehicleArchetypes",
+    "portalAndDoorEgressScreen",
+    "entryRampAndBreakoverScreen",
+    "ackermannSweptPathScreen",
+    "curbImpactAndChockClimbScreen",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-vehicle-ergonomics-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-016A" },
+    "analysisType": { "const": "MPG_VEHICLE_SWEPT_PATH_RAMP_EGRESS_AND_CURB_IMPACT_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "vehicleErgonomicsDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP_DRIVE_IN_PLUS_Y" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rampAnalyticalParityVerified",
+        "rampMaxAnalyticalError_m",
+        "ackermannRadiusParityVerified",
+        "ackermannMaxRadiusError_m",
+        "baseline2LUnfoldedMirrorPinchCount",
+        "baseline2LMaxSuvLeftCylMirrorClearance_mm",
+        "mitigated2800AllVehiclesClearUnfoldedMirrors",
+        "bay0ForwardCboxTrapsAllVehiclesUnder500mm",
+        "bay0ForwardMaxSuvDoorGap_mm",
+        "bay0ReverseMaxSuvDoorGap_mm",
+        "stubRamp0p60mScrapesEvBatteryPack",
+        "stubRamp0p60mEvBatteryClearance_mm",
+        "shortRamp1p00mScrapesEvFrontSplitter",
+        "standardRamp1p50mPassesAllVehicles",
+        "dualTransition2p00mEvMinUnderbody_mm",
+        "baseline2LForwardMaxSuvAisle_m",
+        "baseline2LReverseMaxSuvAisle_m",
+        "reverseInAisleReductionMaxSuv_m",
+        "mitigated2800ReverseMaxSuvAisle_m",
+        "reverseStrictlyTighterThanForwardAllCases",
+        "maxSuvChock90mmClimbThreshold_mps",
+        "maxSuvChock90mmClimbThreshold_kph",
+        "chockPairM12ShearCapacity_kN",
+        "subClimb1p2mpsMaxSuvM12SafetyFactor",
+        "subClimbAllVehiclesWithinM12ShearCapacity",
+        "pedalError4mpsMaxSuvResidualEnergy_kJ",
+        "rearStructuralBumperRecommended"
+      ],
+      "properties": {
+        "rampAnalyticalParityVerified": { "type": "boolean" },
+        "rampMaxAnalyticalError_m": { "type": "number", "minimum": 0 },
+        "ackermannRadiusParityVerified": { "type": "boolean" },
+        "ackermannMaxRadiusError_m": { "type": "number", "minimum": 0 },
+        "baseline2LUnfoldedMirrorPinchCount": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "baseline2LMaxSuvLeftCylMirrorClearance_mm": { "type": "number" },
+        "mitigated2800AllVehiclesClearUnfoldedMirrors": { "type": "boolean" },
+        "bay0ForwardCboxTrapsAllVehiclesUnder500mm": { "type": "boolean" },
+        "bay0ForwardMaxSuvDoorGap_mm": { "type": "number" },
+        "bay0ReverseMaxSuvDoorGap_mm": { "type": "number" },
+        "stubRamp0p60mScrapesEvBatteryPack": { "type": "boolean" },
+        "stubRamp0p60mEvBatteryClearance_mm": { "type": "number" },
+        "shortRamp1p00mScrapesEvFrontSplitter": { "type": "boolean" },
+        "standardRamp1p50mPassesAllVehicles": { "type": "boolean" },
+        "dualTransition2p00mEvMinUnderbody_mm": { "type": "number" },
+        "baseline2LForwardMaxSuvAisle_m": { "type": "number", "exclusiveMinimum": 0 },
+        "baseline2LReverseMaxSuvAisle_m": { "type": "number", "exclusiveMinimum": 0 },
+        "reverseInAisleReductionMaxSuv_m": { "type": "number" },
+        "mitigated2800ReverseMaxSuvAisle_m": { "type": "number", "exclusiveMinimum": 0 },
+        "reverseStrictlyTighterThanForwardAllCases": { "type": "boolean" },
+        "maxSuvChock90mmClimbThreshold_mps": { "type": "number", "exclusiveMinimum": 0 },
+        "maxSuvChock90mmClimbThreshold_kph": { "type": "number", "exclusiveMinimum": 0 },
+        "chockPairM12ShearCapacity_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "subClimb1p2mpsMaxSuvM12SafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "subClimbAllVehiclesWithinM12ShearCapacity": { "type": "boolean" },
+        "pedalError4mpsMaxSuvResidualEnergy_kJ": { "type": "number", "minimum": 0 },
+        "rearStructuralBumperRecommended": { "type": "boolean" }
+      }
+    },
+    "vehicleArchetypes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vehicleId",
+          "label",
+          "length_m",
+          "bodyWidth_m",
+          "mirrorWidth_m",
+          "height_m",
+          "wheelbase_m",
+          "frontOverhang_m",
+          "rearOverhang_m",
+          "groundClearance_m",
+          "frontBumperHeight_m",
+          "rearBumperHeight_m",
+          "turningRadiusWall_m",
+          "mass_kg",
+          "tireRadius_m",
+          "doorLength_m",
+          "doorSillHeight_m",
+          "hasUnderbodyHvBattery"
+        ],
+        "properties": {
+          "vehicleId": { "$ref": "#/$defs/nonEmptyString" },
+          "label": { "$ref": "#/$defs/nonEmptyString" },
+          "length_m": { "type": "number", "exclusiveMinimum": 0 },
+          "bodyWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+          "mirrorWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+          "height_m": { "type": "number", "exclusiveMinimum": 0 },
+          "wheelbase_m": { "type": "number", "exclusiveMinimum": 0 },
+          "frontOverhang_m": { "type": "number", "exclusiveMinimum": 0 },
+          "rearOverhang_m": { "type": "number", "exclusiveMinimum": 0 },
+          "groundClearance_m": { "type": "number", "exclusiveMinimum": 0 },
+          "frontBumperHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+          "rearBumperHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+          "turningRadiusWall_m": { "type": "number", "exclusiveMinimum": 0 },
+          "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+          "tireRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+          "doorLength_m": { "type": "number", "exclusiveMinimum": 0 },
+          "doorSillHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+          "hasUnderbodyHvBattery": { "type": "boolean" }
+        }
+      }
+    },
+    "portalAndDoorEgressScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cadGeometrySync", "portals"],
+      "properties": {
+        "cadGeometrySync": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bayPitchBaseline_mm",
+            "bayPitchMitigated_mm",
+            "column2l_mm",
+            "column4l_mm",
+            "fireBoardThick_mm",
+            "cylinderOffset_mm",
+            "cylinderOuterD_mm",
+            "cBoxBraceSize_mm",
+            "palletWidth_mm",
+            "wheelGuardThick_mm",
+            "wheelGuardHeight_mm",
+            "deckTopHeight_mm",
+            "pedestrianStepDownFromCurb_mm",
+            "minDoorSqueezeGap_mm",
+            "comfortableDoorGap_mm",
+            "adaAccessibleDoorGap_mm"
+          ],
+          "properties": {
+            "bayPitchBaseline_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "bayPitchMitigated_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "column2l_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "column4l_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "fireBoardThick_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "cylinderOffset_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "cylinderOuterD_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "cBoxBraceSize_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "palletWidth_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wheelGuardThick_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wheelGuardHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "deckTopHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "pedestrianStepDownFromCurb_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "minDoorSqueezeGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "comfortableDoorGap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "adaAccessibleDoorGap_mm": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "portals": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "portalId",
+              "label",
+              "bayPitch_mm",
+              "leftObstacleX_mm",
+              "rightObstacleX_mm",
+              "clearPortalWidth_mm",
+              "portalCenterOffset_mm",
+              "bay0OuterWallInnerFaceX_mm",
+              "evaluations"
+            ],
+            "properties": {
+              "portalId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "bayPitch_mm": { "type": "number", "exclusiveMinimum": 0 },
+              "leftObstacleX_mm": { "type": "number" },
+              "rightObstacleX_mm": { "type": "number" },
+              "clearPortalWidth_mm": { "type": "number", "exclusiveMinimum": 0 },
+              "portalCenterOffset_mm": { "type": "number" },
+              "bay0OuterWallInnerFaceX_mm": { "type": "number" },
+              "evaluations": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "vehicleId",
+                    "effectiveMass_kg",
+                    "centeredLeftUnfoldedClearance_mm",
+                    "centeredRightUnfoldedClearance_mm",
+                    "centeredMinUnfoldedClearance_mm",
+                    "centeredLeftFoldedClearance_mm",
+                    "centeredRightFoldedClearance_mm",
+                    "centeredMinFoldedClearance_mm",
+                    "recenteredPerSideUnfolded_mm",
+                    "recenteredPerSideFolded_mm",
+                    "clearsUnfoldedCentered",
+                    "clearsFoldedWith50mmDriverOffset",
+                    "bay0ForwardDriverDoorGap_mm",
+                    "bay0ForwardDoorAngle_deg",
+                    "bay0ForwardMeets500mmSqueeze",
+                    "bay0ReverseInteriorDoorGap_mm",
+                    "bay0ReverseDoorAngle_deg",
+                    "bay0ReverseMeets500mmSqueeze",
+                    "bay0ReverseMeets650mmComfort",
+                    "doorSillClearanceOver90mmCurb_mm"
+                  ],
+                  "properties": {
+                    "vehicleId": { "$ref": "#/$defs/nonEmptyString" },
+                    "effectiveMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                    "centeredLeftUnfoldedClearance_mm": { "type": "number" },
+                    "centeredRightUnfoldedClearance_mm": { "type": "number" },
+                    "centeredMinUnfoldedClearance_mm": { "type": "number" },
+                    "centeredLeftFoldedClearance_mm": { "type": "number" },
+                    "centeredRightFoldedClearance_mm": { "type": "number" },
+                    "centeredMinFoldedClearance_mm": { "type": "number" },
+                    "recenteredPerSideUnfolded_mm": { "type": "number" },
+                    "recenteredPerSideFolded_mm": { "type": "number" },
+                    "clearsUnfoldedCentered": { "type": "boolean" },
+                    "clearsFoldedWith50mmDriverOffset": { "type": "boolean" },
+                    "bay0ForwardDriverDoorGap_mm": { "type": "number" },
+                    "bay0ForwardDoorAngle_deg": { "type": "number", "minimum": 0, "maximum": 90 },
+                    "bay0ForwardMeets500mmSqueeze": { "type": "boolean" },
+                    "bay0ReverseInteriorDoorGap_mm": { "type": "number" },
+                    "bay0ReverseDoorAngle_deg": { "type": "number", "minimum": 0, "maximum": 90 },
+                    "bay0ReverseMeets500mmSqueeze": { "type": "boolean" },
+                    "bay0ReverseMeets650mmComfort": { "type": "boolean" },
+                    "doorSillClearanceOver90mmCurb_mm": { "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entryRampAndBreakoverScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deckTopHeight_mm",
+        "upperPalletBottomZ_mm",
+        "staticLowerHeadroom_mm",
+        "rampAnalyticalParityCheck",
+        "ramps"
+      ],
+      "properties": {
+        "deckTopHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "upperPalletBottomZ_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "staticLowerHeadroom_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "rampAnalyticalParityCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stepResolution_m",
+            "checkedStraightRampsCount",
+            "maxFrontOverhangError_m",
+            "maxUnderbodyBreakoverError_m",
+            "maxCombinedError_m",
+            "parityVerifiedWithin1eMinus9m"
+          ],
+          "properties": {
+            "stepResolution_m": { "type": "number", "exclusiveMinimum": 0 },
+            "checkedStraightRampsCount": { "type": "integer", "minimum": 1 },
+            "maxFrontOverhangError_m": { "type": "number", "minimum": 0 },
+            "maxUnderbodyBreakoverError_m": { "type": "number", "minimum": 0 },
+            "maxCombinedError_m": { "type": "number", "minimum": 0 },
+            "parityVerifiedWithin1eMinus9m": { "type": "boolean" }
+          }
+        },
+        "ramps": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rampId",
+              "label",
+              "rampLength_m",
+              "maxGrade_pct",
+              "maxSlope_deg",
+              "allVehiclesPassFrontAndUnderbody",
+              "evaluations"
+            ],
+            "properties": {
+              "rampId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "rampLength_m": { "type": "number", "minimum": 0 },
+              "maxGrade_pct": { "type": "number", "minimum": 0 },
+              "maxSlope_deg": { "type": "number", "minimum": 0 },
+              "allVehiclesPassFrontAndUnderbody": { "type": "boolean" },
+              "evaluations": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "vehicleId",
+                    "minFrontOverhangClearance_mm",
+                    "minUnderbodyBreakoverClearance_mm",
+                    "minLowerDeckRoofClearance_mm",
+                    "frontClears",
+                    "underbodyClears",
+                    "roofClears",
+                    "evBatteryPunctureRiskFlag"
+                  ],
+                  "properties": {
+                    "vehicleId": { "$ref": "#/$defs/nonEmptyString" },
+                    "minFrontOverhangClearance_mm": { "type": "number" },
+                    "minUnderbodyBreakoverClearance_mm": { "type": "number" },
+                    "minLowerDeckRoofClearance_mm": { "type": "number" },
+                    "frontClears": { "type": "boolean" },
+                    "underbodyClears": { "type": "boolean" },
+                    "roofClears": { "type": "boolean" },
+                    "evBatteryPunctureRiskFlag": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ackermannSweptPathScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portalSideMargin_m",
+        "oppositeWallBuffer_m",
+        "standardAisleWidths_m",
+        "ackermannRadiusParityCheck",
+        "portals"
+      ],
+      "properties": {
+        "portalSideMargin_m": { "type": "number", "minimum": 0 },
+        "oppositeWallBuffer_m": { "type": "number", "minimum": 0 },
+        "standardAisleWidths_m": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "ackermannRadiusParityCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "angleSteps",
+            "maxFrontOuterRadiusError_m",
+            "maxRearOuterRadiusError_m",
+            "maxInnerRadiusError_m",
+            "maxCombinedError_m",
+            "parityVerifiedWithin1eMinus6m"
+          ],
+          "properties": {
+            "angleSteps": { "type": "integer", "minimum": 1 },
+            "maxFrontOuterRadiusError_m": { "type": "number", "minimum": 0 },
+            "maxRearOuterRadiusError_m": { "type": "number", "minimum": 0 },
+            "maxInnerRadiusError_m": { "type": "number", "minimum": 0 },
+            "maxCombinedError_m": { "type": "number", "minimum": 0 },
+            "parityVerifiedWithin1eMinus6m": { "type": "boolean" }
+          }
+        },
+        "portals": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["portalId", "label", "clearPortalWidth_mm", "vehicles"],
+            "properties": {
+              "portalId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "clearPortalWidth_mm": { "type": "number", "exclusiveMinimum": 0 },
+              "vehicles": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "vehicleId",
+                    "turningRadiusWall_m",
+                    "rearCenterRadius_m",
+                    "innerRadius_m",
+                    "rearOuterSweepRadius_m",
+                    "forwardMinAisleRaw_m",
+                    "forwardMinAisleBuffered_m",
+                    "forwardOptimalDx_mm",
+                    "forwardOptimalYc_m",
+                    "reverseMinAisleRaw_m",
+                    "reverseMinAisleBuffered_m",
+                    "reverseOptimalDx_mm",
+                    "reverseOptimalYc_m",
+                    "aisleReductionByReversing_m",
+                    "aisleReductionByReversing_pct",
+                    "forwardFits6p5mAisle",
+                    "reverseFits6p5mAisle"
+                  ],
+                  "properties": {
+                    "vehicleId": { "$ref": "#/$defs/nonEmptyString" },
+                    "turningRadiusWall_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "rearCenterRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "innerRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "rearOuterSweepRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "forwardMinAisleRaw_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "forwardMinAisleBuffered_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "forwardOptimalDx_mm": { "type": "number" },
+                    "forwardOptimalYc_m": { "type": "number" },
+                    "reverseMinAisleRaw_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "reverseMinAisleBuffered_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "reverseOptimalDx_mm": { "type": "number" },
+                    "reverseOptimalYc_m": { "type": "number" },
+                    "aisleReductionByReversing_m": { "type": "number" },
+                    "aisleReductionByReversing_pct": { "type": "number" },
+                    "forwardFits6p5mAisle": { "type": "boolean" },
+                    "reverseFits6p5mAisle": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "curbImpactAndChockClimbScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chockHeight_mm",
+        "frontAxleStaticWeightShare",
+        "frontAxleTireStiffness_kN_m",
+        "singleM12BoltNominalShear_kN",
+        "singleStopTwoM12Capacity_kN",
+        "pairFrontStopsCapacity_kN",
+        "proposedRearBumperStroke_m",
+        "proposedRearBumperEfficiency",
+        "vehicleClimbSummaries"
+      ],
+      "properties": {
+        "chockHeight_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "frontAxleStaticWeightShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "frontAxleTireStiffness_kN_m": { "type": "number", "exclusiveMinimum": 0 },
+        "singleM12BoltNominalShear_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "singleStopTwoM12Capacity_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "pairFrontStopsCapacity_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "proposedRearBumperStroke_m": { "type": "number", "exclusiveMinimum": 0 },
+        "proposedRearBumperEfficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "vehicleClimbSummaries": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vehicleId",
+              "mass_kg",
+              "tireRadius_m",
+              "impactCosBeta",
+              "climbThreshold_mps",
+              "climbThreshold_kph",
+              "impactSpeedCases"
+            ],
+            "properties": {
+              "vehicleId": { "$ref": "#/$defs/nonEmptyString" },
+              "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "tireRadius_m": { "type": "number", "exclusiveMinimum": 0 },
+              "impactCosBeta": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "climbThreshold_mps": { "type": "number", "exclusiveMinimum": 0 },
+              "climbThreshold_kph": { "type": "number", "exclusiveMinimum": 0 },
+              "impactSpeedCases": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "speed_mps",
+                    "speed_kph",
+                    "kineticEnergy_kJ",
+                    "climbsOver90mmChock",
+                    "chockImpactPeakForce_kN",
+                    "m12PairShearSafetyFactor",
+                    "residualPostClimbSpeed_mps",
+                    "residualPostClimbEnergy_kJ",
+                    "rearBumperPeakForce_kN",
+                    "rearBumperDecel_g"
+                  ],
+                  "properties": {
+                    "speed_mps": { "type": "number", "exclusiveMinimum": 0 },
+                    "speed_kph": { "type": "number", "exclusiveMinimum": 0 },
+                    "kineticEnergy_kJ": { "type": "number", "minimum": 0 },
+                    "climbsOver90mmChock": { "type": "boolean" },
+                    "chockImpactPeakForce_kN": { "type": "number", "minimum": 0 },
+                    "m12PairShearSafetyFactor": { "type": "number", "exclusiveMinimum": 0 },
+                    "residualPostClimbSpeed_mps": { "type": "number", "minimum": 0 },
+                    "residualPostClimbEnergy_kJ": { "type": "number", "minimum": 0 },
+                    "rearBumperPeakForce_kN": { "type": "number", "minimum": 0 },
+                    "rearBumperDecel_g": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
