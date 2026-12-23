@@ -491,6 +491,35 @@ def _run_mpg_dynamics_fatigue_cli(
     return 0
 
 
+def _run_mpg_hydraulics_acoustics_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_hydraulics_acoustics import (
+        MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE,
+        export_mpg_hydraulics_acoustics,
+        mpg_hydraulics_acoustics_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res = export_mpg_hydraulics_acoustics(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_hydraulics_acoustics_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-012A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['hydraulicsAndAcousticsDesignStatus']}) "
+            f"EStop15ms={sm['estopSlam15msPeakPressure_MPa']:.2f} MPa vs Soft150ms={sm['softClose150msPeakPressure_MPa']:.2f} MPa "
+            f"maxInj={sm['maxFluidInjectionThresholdRatio']:.1f}x whipF={sm['maxDn16HoseWhipThrust_N']:.0f} N "
+            f"shroudIL=-{sm['shroud50mmInsertionLoss_dBA']:.1f} dBA"
+        )
+        print(f"Artifacts: result.json, {MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-HYD-002, LC-MPG-003/004, and SR-MPG-001/010/011 remain TBD; no hydraulic/acoustic release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1496,6 +1525,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg (default: builds/analysis/mpg-dynamics-fatigue)",
     )
     mpg_dynamics_fatigue.add_argument("--json", action="store_true", help="emit complete AN-MPG-011A result JSON to stdout")
+    mpg_hydraulics_acoustics = subcommands.add_parser(
+        "mpg-hydraulics-acoustics",
+        help="run deterministic OCE-MPG-01 hydraulic water-hammer transients, hose-burst whip/injection & acoustic enclosure screen (AN-MPG-012A)",
+    )
+    mpg_hydraulics_acoustics.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_hydraulics_acoustics.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-hydraulics-acoustics",
+        help="output directory for result.json and DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg (default: builds/analysis/mpg-hydraulics-acoustics)",
+    )
+    mpg_hydraulics_acoustics.add_argument("--json", action="store_true", help="emit complete AN-MPG-012A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3052,6 +3098,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.input,
                 args.dining_scenario,
                 args.tower_scenario,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-hydraulics-acoustics":
+            return _run_mpg_hydraulics_acoustics_cli(
+                args.input,
                 args.output_dir,
                 args.json,
             )

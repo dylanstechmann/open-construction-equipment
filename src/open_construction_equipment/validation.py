@@ -225,6 +225,12 @@ from .mpg_dynamics_fatigue import (
     mpg_dynamics_fatigue_result_json,
     render_mpg_dynamics_fatigue_drawing,
 )
+from .mpg_hydraulics_acoustics import (
+    MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE,
+    calculate_mpg_hydraulics_acoustics,
+    mpg_hydraulics_acoustics_result_json,
+    render_mpg_hydraulics_acoustics_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -956,6 +962,7 @@ def _validate_new_schema_envelopes(
         ("mpg-foundation-result.schema.json", "mpg-foundation"),
         ("mpg-erection-climate-result.schema.json", "mpg-erection-climate"),
         ("mpg-dynamics-fatigue-result.schema.json", "mpg-dynamics-fatigue"),
+        ("mpg-hydraulics-acoustics-result.schema.json", "mpg-hydraulics-acoustics"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1068,6 +1075,7 @@ def _validate_new_schema_envelopes(
         "mpg-foundation-result.schema.json",
         "mpg-erection-climate-result.schema.json",
         "mpg-dynamics-fatigue-result.schema.json",
+        "mpg-hydraulics-acoustics-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1081,6 +1089,7 @@ def _validate_new_schema_envelopes(
         ("mpg-foundation-result.schema.json", outputs.get("mpg-foundation"), "mpg-foundation-result"),
         ("mpg-erection-climate-result.schema.json", outputs.get("mpg-erection-climate"), "mpg-erection-climate-result"),
         ("mpg-dynamics-fatigue-result.schema.json", outputs.get("mpg-dynamics-fatigue"), "mpg-dynamics-fatigue-result"),
+        ("mpg-hydraulics-acoustics-result.schema.json", outputs.get("mpg-hydraulics-acoustics"), "mpg-hydraulics-acoustics-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -2971,6 +2980,60 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_dynamics_fatigue_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 modal/P-Delta dynamics, fatigue & elastoplastic impact (AN-MPG-011A): {exc}")
+    mpg_hydraulics_acoustics_checked = 0
+    mpg_ha_result: dict[str, Any] | None = None
+    try:
+        ha_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_ha_result = calculate_mpg_hydraulics_acoustics(
+            ha_mech_model,
+            mechanics_result=mpg_mechanics_result,
+            detail_result=mpg_detail_result,
+        )
+        ha_text = mpg_hydraulics_acoustics_result_json(mpg_ha_result)
+        ha_svg = render_mpg_hydraulics_acoustics_drawing(mpg_ha_result, standalone=True)
+        ha_sum = mpg_ha_result["summary"]
+        if (
+            mpg_ha_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_ha_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_ha_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_ha_result["physicalValidationPerformed"] is not False
+            or mpg_ha_result["fabricationRelease"] is not False
+            or mpg_ha_result["commercialDistributionInScope"] is not False
+            or mpg_ha_result["hydraulicsAndAcousticsDesignStatus"] != "TBD"
+            or not ha_sum["allTransientsWithin25MPaHoseRating"]
+            or not ha_sum["zeroReboundCavitationAcrossCases"]
+            or not ha_sum["air10PctIncreasesStopOvershoot"]
+            or not ha_sum["allPressuresExceedSkinInjectionThreshold"]
+            or not ha_sum["preIsolationSpillContainedInDripPan"]
+            or not ha_sum["openRigidFailsDaytime60dBAAt7p5m"]
+            or not ha_sum["openRigidFailsNighttime50dBAAt15m"]
+            or not ha_sum["shroud50mmPassesNighttime50dBAAt15m"]
+            or not ha_sum["canopyPassesNighttime50dBAAt7p5m"]
+            or mpg_ha_result["drawingFiles"] != [MPG_HYDRAULICS_ACOUSTICS_DRAWING_FILE]
+            or not ha_text.isascii()
+            or not ha_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-012A epistemic, transient, whip/injection, acoustic, drawing, or ASCII invariant failed")
+        ET.fromstring(ha_svg)
+        if full_repository:
+            if ha_text != mpg_hydraulics_acoustics_result_json(
+                calculate_mpg_hydraulics_acoustics(
+                    ha_mech_model,
+                    mechanics_result=mpg_mechanics_result,
+                    detail_result=mpg_detail_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-012A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_ha = set(mpg_ha_result["traceIds"]) - mpg01_register_ids
+                if missing_ha:
+                    raise ConfigError(
+                        f"AN-MPG-012A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_ha))}"
+                    )
+            v050_outputs["mpg-hydraulics-acoustics"] = parse_json_text(ha_text, "mpg-hydraulics-acoustics-result")
+        mpg_hydraulics_acoustics_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 hydraulic transients, whip/injection & acoustics (AN-MPG-012A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3384,6 +3447,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgFoundationChecked": mpg_foundation_checked,
         "mpgErectionClimateChecked": mpg_erection_climate_checked,
         "mpgDynamicsFatigueChecked": mpg_dynamics_fatigue_checked,
+        "mpgHydraulicsAcousticsChecked": mpg_hydraulics_acoustics_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

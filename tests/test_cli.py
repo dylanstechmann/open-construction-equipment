@@ -36,10 +36,10 @@ class CliTests(unittest.TestCase):
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
-            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "build-explorer", "portfolio-summary",
+            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 52)
+        self.assertEqual(len(expected_commands), 53)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -607,6 +607,7 @@ class CliTests(unittest.TestCase):
                 ("mpg-foundation", "--output-dir", sym_dir),
                 ("mpg-erection-climate", "--output-dir", sym_dir),
                 ("mpg-dynamics-fatigue", "--output-dir", sym_dir),
+                ("mpg-hydraulics-acoustics", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -910,6 +911,34 @@ class CliTests(unittest.TestCase):
             bad_in.write_text("{}", encoding="ascii")
             bad_dir = Path(directory) / "bad-df-out"
             bad_res = self.run_cli("mpg-dynamics-fatigue", "--input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+    def test_mpg_hydraulics_acoustics_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-hydraulics-acoustics"
+            res = self.run_cli("mpg-hydraulics-acoustics", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-012A")
+            self.assertEqual(payload["hydraulicsAndAcousticsDesignStatus"], "TBD")
+            self.assertTrue(payload["summary"]["allTransientsWithin25MPaHoseRating"])
+            self.assertTrue(payload["summary"]["allPressuresExceedSkinInjectionThreshold"])
+            self.assertTrue(payload["summary"]["shroud50mmPassesNighttime50dBAAt15m"])
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue((out_dir / "DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg").is_file())
+
+            out_txt = Path(directory) / "mpg-hydraulics-acoustics-txt"
+            res_txt = self.run_cli("mpg-hydraulics-acoustics", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-012A", res_txt.stdout)
+            self.assertIn("DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg", res_txt.stdout)
+
+            bad_in = Path(directory) / "bad-ha.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-ha-out"
+            bad_res = self.run_cli("mpg-hydraulics-acoustics", "--input", bad_in, "--output-dir", bad_dir, "--json")
             self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())

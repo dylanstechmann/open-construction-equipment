@@ -465,6 +465,13 @@ def main() -> int:
                 "DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg",
             ),
         ),
+        "mpg-hydraulics-acoustics": (
+            [*cli_base, "mpg-hydraulics-acoustics", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -537,6 +544,9 @@ def main() -> int:
             or validation_doc.get("mpgLiftSyncChecked") != 1
             or validation_doc.get("mpgSafetyCaseChecked") != 1
             or validation_doc.get("mpgFoundationChecked") != 1
+            or validation_doc.get("mpgErectionClimateChecked") != 1
+            or validation_doc.get("mpgDynamicsFatigueChecked") != 1
+            or validation_doc.get("mpgHydraulicsAcousticsChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1642,6 +1652,25 @@ process.stdout.write(JSON.stringify({
             or not df_doc["summary"]["jammed1Pawl15mmYieldsPlastically"]):
         raise RuntimeError("AN-MPG-011A modal/P-Delta, structural fatigue, or elastoplastic impact invariants failed")
     ET.fromstring(df_svg_b.decode("ascii"))
+    ha_json_b, ha_svg_b = dual_results["mpg-hydraulics-acoustics"]
+    ha_doc = json.loads(ha_json_b)
+    if (ha_doc["analysisId"] != "AN-MPG-012A"
+            or ha_doc["status"] != "SIMULATED_UNREVIEWED"
+            or ha_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or ha_doc["reviewStatus"] != "UNREVIEWED"
+            or ha_doc["physicalValidationPerformed"] is not False
+            or ha_doc["fabricationRelease"] is not False
+            or ha_doc["commercialDistributionInScope"] is not False
+            or ha_doc["hydraulicsAndAcousticsDesignStatus"] != "TBD"
+            or not ha_doc["summary"]["allTransientsWithin25MPaHoseRating"]
+            or not ha_doc["summary"]["zeroReboundCavitationAcrossCases"]
+            or not ha_doc["summary"]["allPressuresExceedSkinInjectionThreshold"]
+            or not ha_doc["summary"]["preIsolationSpillContainedInDripPan"]
+            or not ha_doc["summary"]["openRigidFailsNighttime50dBAAt15m"]
+            or not ha_doc["summary"]["shroud50mmPassesNighttime50dBAAt15m"]
+            or not ha_doc["summary"]["canopyPassesNighttime50dBAAt7p5m"]):
+        raise RuntimeError("AN-MPG-012A hydraulic transient, whip/injection, or acoustic invariants failed")
+    ET.fromstring(ha_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

@@ -48,11 +48,11 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "00c1feff9e8fa47490859c78b9fbb99e0c3a106f2b3f9f925916b32d395c2284",
+      "sha256": "5af54a2c4fc95fe832da0a84cfdc1c762a4f4f224d7927f2dac069567d5143c8",
       "size_bytes": 2023085
     },
     "docs/index.html": {
-      "sha256": "defba60e342d2c8b75d8be8b396d814de4e7f7b7f4832091e459020a2f3654f1",
+      "sha256": "6dc30202d81b4fd20a6c93e3eb409abf65ab26e9d6afb8505ac5a9f9da7474c7",
       "size_bytes": 1330617
     },
     "examples/analysis/synthetic-mpg001.json": {
@@ -129,8 +129,8 @@
   "scad_in_src_or_wheel": 0,
   "schema": "open-construction-equipment/portfolio-summary/1",
   "schema_inventory": {
-    "strict_additional_properties_false": 76,
-    "total": 77
+    "strict_additional_properties_false": 77,
+    "total": 78
   },
   "schema_version": "1.0.0",
   "settlement_007_summary": {

@@ -364,6 +364,7 @@ def check_installed_new_commands(
         (("mpg-foundation", "--output-dir", "builds/mpg-foundation"), "builds/mpg-foundation/result.json"),
         (("mpg-erection-climate", "--output-dir", "builds/mpg-erection-climate"), "builds/mpg-erection-climate/result.json"),
         (("mpg-dynamics-fatigue", "--output-dir", "builds/mpg-dynamics-fatigue"), "builds/mpg-dynamics-fatigue/result.json"),
+        (("mpg-hydraulics-acoustics", "--output-dir", "builds/mpg-hydraulics-acoustics"), "builds/mpg-hydraulics-acoustics/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -658,6 +659,16 @@ def check_installed_new_commands(
             or not df_rep["summary"]["fourLevelBracedBaseWeldInfiniteLife"]
             or not (df_dir / "DWG-MPG-11-modal-pdelta-fatigue-and-elastoplastic-impact.svg").is_file()):
         raise RuntimeError("installed mpg-dynamics-fatigue failed artifact, epistemic, or dynamics/fatigue checks")
+    ha_rep = reports[("mpg-hydraulics-acoustics", "--output-dir", "builds/mpg-hydraulics-acoustics")]
+    ha_dir = run_dir / "builds/mpg-hydraulics-acoustics"
+    if (ha_rep["analysisId"] != "AN-MPG-012A"
+            or ha_rep["physicalValidationPerformed"] is not False
+            or ha_rep["hydraulicsAndAcousticsDesignStatus"] != "TBD"
+            or not ha_rep["summary"]["allTransientsWithin25MPaHoseRating"]
+            or not ha_rep["summary"]["allPressuresExceedSkinInjectionThreshold"]
+            or not ha_rep["summary"]["shroud50mmPassesNighttime50dBAAt15m"]
+            or not (ha_dir / "DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg").is_file()):
+        raise RuntimeError("installed mpg-hydraulics-acoustics failed artifact, epistemic, or hydraulics/acoustics checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
