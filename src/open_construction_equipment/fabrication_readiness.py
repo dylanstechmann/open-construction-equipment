@@ -594,6 +594,13 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "guide_shoe_h",
         "slab_thickness_mm",
         "anchor_embedment_mm",
+        "service_prop_outer_w",
+        "service_prop_inner_w",
+        "service_prop_pin_d",
+        "service_prop_plate_w",
+        "guide_slot_travel_mm",
+        "hpu_isolator_height_mm",
+        "hpu_isolator_d",
         "visual_detail",
     )
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
@@ -613,6 +620,9 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_diagonal_bracing = params.get("show_diagonal_bracing")
     if not isinstance(show_diagonal_bracing, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_diagonal_bracing must be an OpenSCAD boolean")
+    show_service_props = params.get("show_service_props")
+    if not isinstance(show_service_props, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_service_props must be an OpenSCAD boolean")
 
     from .acms_io import resolve_confined_file
 
@@ -694,6 +704,11 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
                 "guide_shoe_h",
                 "slab_thickness_mm",
                 "anchor_embedment_mm",
+                "service_prop_outer_w",
+                "service_prop_inner_w",
+                "service_prop_pin_d",
+                "guide_slot_travel_mm",
+                "hpu_isolator_height_mm",
                 "visual_detail",
             )
         },

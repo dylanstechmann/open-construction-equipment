@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
 // OCE-MPG-01 PARAMETRIC CONCEPT SUB-ASSEMBLY VISUALIZATION LIBRARY ONLY.
 // NOT fabrication CAD, NOT structurally validated, NOT a lifting-device certification,
-// and NOT a construction drawing. Visualization envelope synced to AN-MPG-003A..009A only.
+// and NOT a construction drawing. Visualization envelope synced to AN-MPG-003A..011A only.
 
 // 1. Mechanical anti-drop latch pawl, clevis ears, 30 mm pivot pin, return spring,
 //    24 V DC bellcrank release solenoid, and positive-opening NC switch housing (AN-MPG-003A).
@@ -306,5 +306,118 @@ module foundation_anchor_cone_assembly(x = 0, y = 0, has_cylinder_pedestal = fal
         color([0.75, 0.78, 0.82, 0.35])
             translate([-480, -480, -slab_thickness_mm])
                 cube([960, 960, slab_thickness_mm]);
+    }
+}
+
+// 9. Paired telescoping maintenance service prop: HSS 80x80x6.3 outer sleeve, HSS 60x60x6.3
+//    inner extension post, 20 mm AISI 4140 positive-lock height pin, and 200x200x16 mm
+//    base/head contact plates with elastomer saddle pad (AN-MPG-010A; passes 2.0x proof load).
+module service_prop_assembly(x = 0, y = 0, height_mm = 2050) {
+    plate_t = 16;
+    outer_h = min(1150, height_mm * 0.56);
+    inner_h = max(300, height_mm - 2 * plate_t - outer_h + 260);
+    pin_z = plate_t + outer_h - 110;
+    translate([x, y, 0]) {
+        // 200 x 200 x 16 mm floor contact baseplate
+        color("SlateGray")
+            translate([-service_prop_plate_w / 2, -service_prop_plate_w / 2, 0])
+                cube([service_prop_plate_w, service_prop_plate_w, plate_t]);
+        // HSS 80x80x6.3 outer telescoping steel sleeve (high-visibility safety orange)
+        color("DarkOrange")
+            translate([-service_prop_outer_w / 2, -service_prop_outer_w / 2, plate_t])
+                cube([service_prop_outer_w, service_prop_outer_w, outer_h]);
+        // Collared locking reinforcement ring around pin bore
+        color("DimGray")
+            translate([-(service_prop_outer_w + 16) / 2, -(service_prop_outer_w + 16) / 2, pin_z - 32])
+                cube([service_prop_outer_w + 16, service_prop_outer_w + 16, 64]);
+        // 20 mm AISI 4140 positive-lock double-shear pin + safety keeper handle
+        color("Silver")
+            translate([0, -(service_prop_outer_w / 2 + 28), pin_z])
+                rotate([-90, 0, 0])
+                    cylinder(d = service_prop_pin_d, h = service_prop_outer_w + 56);
+        color("Gold")
+            translate([-12, -(service_prop_outer_w / 2 + 34), pin_z - 16])
+                cube([24, 12, 32]);
+        // HSS 60x60x6.3 inner telescoping steel extension tube
+        color("SteelBlue")
+            translate([-service_prop_inner_w / 2, -service_prop_inner_w / 2, height_mm - plate_t - inner_h])
+                cube([service_prop_inner_w, service_prop_inner_w, inner_h]);
+        // 200 x 200 x 16 mm top pallet-saddle head plate + 12 mm anti-slip elastomer pad
+        color("SlateGray")
+            translate([-service_prop_plate_w / 2, -service_prop_plate_w / 2, height_mm - plate_t])
+                cube([service_prop_plate_w, service_prop_plate_w, plate_t]);
+        color("Black")
+            translate([-(service_prop_plate_w - 20) / 2, -(service_prop_plate_w - 20) / 2, height_mm])
+                cube([service_prop_plate_w - 20, service_prop_plate_w - 20, 12]);
+    }
+}
+
+// 10. Field-shimmed slotted vertical guide-rail mounting bracket (+-14 mm horizontal slot travel,
+//     28 mm total adjustment, steel shim pack, and M16 lock bolts; AN-MPG-010A proves unadjusted
+//     AISC 303 H/500 binds guides while slotted brackets preserve +2.20 mm worst-case clearance).
+module slotted_guide_rail_bracket_assembly(x = 0, y = 0, z = 0, mirror_x = 1) {
+    slot_plate_w = 96 + guide_slot_travel_mm;
+    translate([x, y, z])
+    scale([mirror_x, 1, 1]) {
+        // Back column-flange weld/bolt backing plate
+        color("SlateGray")
+            translate([-16, -65, -75])
+                cube([16, 130, 150]);
+        // Upper and lower slotted horizontal adjustment ears (28 mm total horizontal travel)
+        color("SteelBlue") {
+            for (sz = [-48, 32]) {
+                translate([0, -52, sz])
+                    cube([slot_plate_w, 104, 16]);
+            }
+        }
+        // Highlighted +-14 mm field-adjustment shim pack & slot visual band
+        color("Gold")
+            translate([24, -46, -32])
+                cube([guide_slot_travel_mm, 92, 64]);
+        // Twin M16 Class 8.8 clamping bolts + heavy washers locking adjusted rail position
+        color("RoyalBlue") {
+            for (sy = [-26, 26]) {
+                translate([38, sy, -64])
+                    cylinder(d = 26, h = 128, $fn = 6);
+            }
+        }
+        // Vertical C-channel guide rail clamp nose facing pallet guide shoe
+        color("DarkSlateGray")
+            translate([slot_plate_w - 14, -48, -68])
+                cube([24, 96, 136]);
+    }
+}
+
+// 11. Four-corner bonded elastomeric vibration isolation pads under the 10 kW HPU skid
+//     (40 mm pad height, D90 mm bonded elastomer mounts; AN-MPG-011A flags 2L braced f1 = 33.64 Hz
+//     within 14% of 60 Hz 4-pole motor 29.5 Hz forcing, requiring elastomeric decoupling).
+module hpu_isolator_pad_assembly(cx = 0, cy = 0, w = 720, d = 960) {
+    ox = w * 0.36;
+    oy = d * 0.38;
+    plate_t = 6;
+    elastomer_h = max(12, hpu_isolator_height_mm - 2 * plate_t);
+    translate([cx, cy, 0]) {
+        for (sx = [-1, 1]) {
+            for (sy = [-1, 1]) {
+                px = sx * ox;
+                py = sy * oy;
+                // Lower galvanized steel anchor plate resting on slab (z = 0..plate_t)
+                color("Silver")
+                    translate([px, py, 0])
+                        cylinder(d = hpu_isolator_d + 22, h = plate_t);
+                // Bonded neoprene elastomer vibration isolation body
+                color("DimGray")
+                    translate([px, py, plate_t])
+                        cylinder(d = hpu_isolator_d, h = elastomer_h);
+                // Upper skid-mating steel bonding plate (top at z = hpu_isolator_height_mm)
+                color("Silver")
+                    translate([px, py, plate_t + elastomer_h])
+                        cylinder(d = hpu_isolator_d + 14, h = plate_t);
+                // Center M12 stud head / leveling collar
+                color("Gold")
+                    translate([px, py, hpu_isolator_height_mm])
+                        cylinder(d = 20, h = 8, $fn = 6);
+            }
+        }
     }
 }

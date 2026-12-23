@@ -93,6 +93,16 @@ from .mpg_foundation import (
     calculate_mpg_foundation,
     render_mpg_foundation_drawing,
 )
+from .mpg_erection_climate import (
+    MPG_ERECTION_CLIMATE_DRAWING_FILE,
+    calculate_mpg_erection_climate,
+    render_mpg_erection_climate_drawing,
+)
+from .mpg_dynamics_fatigue import (
+    MPG_DYNAMICS_FATIGUE_DRAWING_FILE,
+    calculate_mpg_dynamics_fatigue,
+    render_mpg_dynamics_fatigue_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -122,7 +132,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.5.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.6.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -367,6 +377,26 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_safety_case=mpg_safety_case,
             mpg_foundation=mpg_foundation,
         )
+    mpg_erection_climate = cache.get("mpg_erection_climate")
+    if mpg_erection_climate is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_erection_climate = calculate_mpg_erection_climate(mpg_mech_model)
+    mpg_dynamics_fatigue = cache.get("mpg_dynamics_fatigue")
+    if mpg_dynamics_fatigue is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_dynamics_fatigue = calculate_mpg_dynamics_fatigue(
+            mpg_mech_model,
+            mpg_sim_runs["dining-rush"][0],
+            mpg_sim_runs["tower-4l2b"][0],
+        )
+    mpg01_climate_dynamics_fatigue = cache.get("mpg01_climate_dynamics_fatigue")
+    if mpg01_climate_dynamics_fatigue is None:
+        mpg01_climate_dynamics_fatigue = _build_mpg01_climate_dynamics_fatigue(
+            mpg_erection_climate=mpg_erection_climate,
+            mpg_dynamics_fatigue=mpg_dynamics_fatigue,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -397,11 +427,14 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_lift_sync": mpg_lift_sync,
         "mpg_safety_case": mpg_safety_case,
         "mpg_foundation": mpg_foundation,
+        "mpg_erection_climate": mpg_erection_climate,
+        "mpg_dynamics_fatigue": mpg_dynamics_fatigue,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
         "mpg01_frame_and_recovery": mpg01_frame_and_recovery,
         "mpg01_sync_safety_foundation": mpg01_sync_safety_foundation,
+        "mpg01_climate_dynamics_fatigue": mpg01_climate_dynamics_fatigue,
         "acms01_summary": acms01_summary,
         "repo_metadata": cache.get("repo_metadata"),
     }
@@ -1086,7 +1119,17 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
             ],
             "license": "CERN-OHL-S-2.0",
             "readiness_level": "R0",
-            "render_modes": ["full", "drop_latch", "sheave_clevis", "baseplate", "hard_stop", "guide_shoe", "foundation"],
+            "render_modes": [
+                "full",
+                "drop_latch",
+                "sheave_clevis",
+                "baseplate",
+                "hard_stop",
+                "guide_shoe",
+                "foundation",
+                "service_prop",
+                "hpu_isolator",
+            ],
             "modules": [
                 "drop_latch_pawl_assembly",
                 "reeving_sheave_clevis_assembly",
@@ -1096,8 +1139,11 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "wheel_chock_stop_assembly",
                 "guide_shoe_carriage_assembly",
                 "foundation_anchor_cone_assembly",
+                "service_prop_assembly",
+                "slotted_guide_rail_bracket_assembly",
+                "hpu_isolator_pad_assembly",
             ],
-            "showroom_grounded_safety_primitives_count": 6,
+            "showroom_grounded_safety_primitives_count": 20,
         },
         "drawings": drawings_out,
     }
@@ -1373,6 +1419,263 @@ def _build_mpg01_sync_safety_foundation(
             "braced_4l_200mm_uplift_ir": round(float(fs["braced4LInterior200mmUpliftAnchorIr"]), 4),
             "unbraced_4l_200mm_anchor_ir": round(float(fs["unbraced4LInterior200mmAnchorIr"]), 4),
             "load_cases": foundation_cases_out,
+        },
+        "drawings": drawings_out,
+    }
+
+
+def _build_mpg01_climate_dynamics_fatigue(
+    *,
+    mpg_erection_climate: dict[str, Any],
+    mpg_dynamics_fatigue: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-010A/011A climate, tolerance, modal, fatigue & impact block + DWG-MPG-10..11."""
+
+    ec_sum = mpg_erection_climate["summary"]
+    tol = mpg_erection_climate["erectionToleranceStackUp"]
+    dl_tol = tol["dropLatchToleranceStack"]
+    clim = mpg_erection_climate["allSeasonClimateEnvelope"]
+    hyd_c = clim["hydraulicColdStartAndViscosity"]
+    sum_c = clim["summerAmbientThermalCeiling"]
+    pawl_c = clim["coldGreaseDropLatchPawlOde"]
+    sp_c = mpg_erection_climate["servicePropsAndErectionRigging"]["ratedMechanicalServiceProps"]
+
+    df_sum = mpg_dynamics_fatigue["summary"]
+    mpd = mpg_dynamics_fatigue["modalAndPDeltaDynamics"]
+    sb = mpd["spectrumBasis"]
+    fat = mpg_dynamics_fatigue["structuralFatigueAisc360"]
+    imp = mpg_dynamics_fatigue["elastoplasticDropLatchImpact"]
+
+    modal_order = (
+        "twoLevelUnbracedSway",
+        "twoLevelBraced",
+        "fourLevelTowerUnbracedSway",
+        "fourLevelTowerBraced",
+    )
+    modal_cases_out: list[dict[str, Any]] = []
+    for mkey in modal_order:
+        mc = mpd["portalCases"][mkey]
+        modal_cases_out.append(
+            {
+                "key": mkey,
+                "case_id": str(mc["caseId"]),
+                "label": str(mc["label"]),
+                "bracing_mode": str(mc["bracingMode"]),
+                "f1_hz": round(float(mc["mode1Frequency_Hz"]), 3),
+                "t1_s": round(float(mc["mode1Period_s"]), 4),
+                "eff_mass_1_pct": round(float(mc["mode1EffectiveMassPct"]), 2),
+                "sa_g": round(float(mc["asce7ElasticSaMode1_g"]), 3),
+                "srss_base_shear_kn": round(float(mc["asce7ElasticBaseShearSrss_kN"]), 2),
+                "reduced_base_shear_kn": round(float(mc["asce7ReducedBaseShearR3_kN"]), 2),
+                "ratio_50hz": round(float(mc["ratioTo50HzHpuMotor"]), 3),
+                "ratio_60hz": round(float(mc["ratioTo60HzHpuMotor"]), 3),
+                "requires_hpu_isolators": bool(mc["requiresHpuVibrationIsolators"]),
+                "on_asce7_plateau": bool(mc["onAsce7SpectralPlateau"]),
+                "drift_1st_mm": round(float(mc["firstOrderSeismicDrift_mm"]), 4),
+                "drift_2nd_mm": round(float(mc["secondOrderPDeltaDrift_mm"]), 4),
+                "b2_amp": round(float(mc["pDeltaDriftAmplification"]), 5),
+                "lambda_cr": round(float(mc["elasticBucklingLoadFactorLambdaCr"]), 2),
+            }
+        )
+
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_text in (
+        (
+            "DWG-MPG-10",
+            MPG_ERECTION_CLIMATE_DRAWING_FILE,
+            "DWG-MPG-10 Erection Tolerance Stack-Up, All-Season Climate Envelope & Service Props",
+            render_mpg_erection_climate_drawing(mpg_erection_climate, standalone=False),
+        ),
+        (
+            "DWG-MPG-11",
+            MPG_DYNAMICS_FATIGUE_DRAWING_FILE,
+            "DWG-MPG-11 2D Modal/P-Delta Dynamics, AISC 360 Fatigue & Elastoplastic Impact",
+            render_mpg_dynamics_fatigue_drawing(mpg_dynamics_fatigue, standalone=False),
+        ),
+    ):
+        _assert_clean_text(svg_text, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_text)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_text),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "erection_climate_analysis_id": "AN-MPG-010A",
+        "dynamics_fatigue_analysis_id": "AN-MPG-011A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "erection_and_climate_design_status": "TBD",
+        "dynamics_and_fatigue_design_status": "TBD",
+        "erection_and_climate": {
+            "unadjusted_aisc303_binds_guides": bool(ec_sum["unadjustedAisc303BindsGuides"]),
+            "shimmed_slotted_rail_maintains_clearance": bool(ec_sum["shimmedSlottedRailMaintainsClearance"]),
+            "required_guide_rail_slot_mm": round(float(ec_sum["requiredGuideRailSlotAdjustment_mm"]), 2),
+            "min_shimmed_wc_clearance_mm": round(float(ec_sum["minShimmedWorstCaseClearance_mm"]), 2),
+            "wc_drop_latch_overlap_mm": round(float(dl_tol["worstCaseMinOverlap_mm"]), 2),
+            "wc_drop_latch_air_gap_mm": round(float(ec_sum["worstCaseDropLatchAirGap_mm"]), 2),
+            "wc_drop_latch_pawl_sf": round(float(ec_sum["worstCaseDropLatchPawlShearSf"]), 3),
+            "wc_drop_latch_pin_sf": round(float(dl_tol["worstCasePinShearSafetyRatio"]), 3),
+            "iso_vg46_cold_start_floor_c": round(float(ec_sum["isoVg46ColdStartFloor_C"]), 2),
+            "hvlp_vg32_cold_start_floor_c": round(float(ec_sum["hvlpVg32ColdStartFloor_C"]), 2),
+            "iso_vg46_cavitates_at_minus10c": bool(ec_sum["isoVg46CavitatesAtMinus10C"]),
+            "heater_1500w_warmup_min": _round_opt(
+                None
+                if ec_sum["heater1500wWarmupMinus20ToPlus10_min"] is None
+                else float(ec_sum["heater1500wWarmupMinus20ToPlus10_min"]),
+                2,
+            ),
+            "summer_45c_20cph_trips_65c": bool(ec_sum["summer45C20CphTrips65CInhibit"]),
+            "required_summer_cooler_ua_w_k": round(float(ec_sum["requiredSummerCoolerUa20Cph_W_K"]), 2),
+            "passive_max_cph_at_45c": int(sum_c["passiveMaxCyclesPerHourAt45CBelowInhibit"]),
+            "pawl_gravity_free_drop_ms": round(float(pawl_c["gravityFreeDropTime_ms"]), 2),
+            "pawl_zero_drag_rk4_parity_err_ms": round(float(ec_sum["pawlZeroDragRk4ParityError_ms"]), 6),
+            "critical_pawl_breakaway_stiction_n": round(float(ec_sum["criticalPawlBreakawayStiction_N"]), 2),
+            "nlgi2_fails_cold_drop_window": bool(ec_sum["nlgi2MineralFailsDropWindowAtMinus10AndMinus20C"]),
+            "dry_ptfe_passes_minus20c_drop_window": bool(ec_sum["dryPtfeOrPaoPassesDropWindowAtMinus20C"]),
+            "service_props_pass_2x_proof": bool(ec_sum["servicePropsPassAllCasesIncluding2xProof"]),
+            "service_prop_2x_proof_ir": round(float(ec_sum["serviceProp2xProofH1Ir"]), 4),
+            "heaviest_pick_id": str(ec_sum["heaviestErectionPickId"]),
+            "heaviest_pick_mass_kg": round(float(ec_sum["heaviestErectionPickDryMass_kg"]), 1),
+            "all_unbolted_columns_tip_20mps_gust": bool(ec_sum["allUnboltedStandingColumnsTipOverIn20mpsGust"]),
+            "guide_rail_cases": [
+                {
+                    "case_id": str(gc["caseId"]),
+                    "label": str(gc["label"]),
+                    "required_slot_mm": round(float(gc["requiredSlotAdjustment_mm"]), 2),
+                    "wc_clearance_mm": round(float(gc["minWorstCaseClearance_mm"]), 2),
+                    "rss_clearance_mm": round(float(gc["minRssClearance_mm"]), 3),
+                    "binds_wc": bool(gc["bindsUnderWorstCase"]),
+                    "passes": bool(gc["maintainsPositiveRunningClearance"]),
+                }
+                for gc in tol["guideRailClearanceCases"]
+            ],
+            "fluid_profiles": [
+                {
+                    "fluid_id": str(fl["fluidId"]),
+                    "label": str(fl["label"]),
+                    "nu40_cst": round(float(fl["nu40_cSt"]), 2),
+                    "nu100_cst": round(float(fl["nu100_cSt"]), 2),
+                    "cold_start_floor_c": round(float(fl["coldStart860cStFloor_C"]), 2),
+                    "hot_13cst_ceiling_c": round(float(fl["hot13cStCeiling_C"]), 2),
+                    "safe_minus10c": bool(fl["safeAtMinus10C"]),
+                    "safe_minus20c": bool(fl["safeAtMinus20C"]),
+                    "sweep": [
+                        {
+                            "temp_c": round(float(pt["temp_C"]), 1),
+                            "viscosity_cst": round(float(pt["kinematicViscosity_cSt"]), 2),
+                            "suction_drop_kpa": round(float(pt["suctionPressureDrop_kPa"]), 3),
+                            "cavitates": bool(pt["cavitatesOrExceedsViscosityLimit"]),
+                        }
+                        for pt in fl["sweep"]
+                    ],
+                }
+                for fl in hyd_c["fluids"]
+            ],
+            "pawl_lubricant_cases": [
+                {
+                    "case_id": str(lc["caseId"]),
+                    "label": str(lc["label"]),
+                    "ambient_temp_c": round(float(lc["ambientTemp_C"]), 1),
+                    "viscous_damping_n_s_m": round(float(lc["viscousDamping_N_s_m"]), 2),
+                    "coulomb_stiction_n": round(float(lc["coulombStiction_N"]), 2),
+                    "capture_ms": round(float(lc["edgeCaptureTime_ms"]), 2),
+                    "full_lock_ms": round(float(lc["fullLockTime_ms"]), 2),
+                    "arrest_margin_ms": round(float(lc["arrestMargin_ms"]), 2),
+                    "locks_before_drop": bool(lc["locksBeforeGravityDrop"]),
+                }
+                for lc in pawl_c["lubricantCases"]
+            ],
+            "summer_duty_sweep": [
+                {
+                    "cycles_per_hour": int(sd["cyclesPerHour"]),
+                    "oil_heat_w": round(float(sd["continuousOilHeat_W"]), 2),
+                    "steady_temp_25c": round(float(sd["steadyTempAt25C_C"]), 2),
+                    "steady_temp_45c": round(float(sd["steadyTempAt45C_C"]), 2),
+                    "trips_inhibit_45c": bool(sd["tripsInhibitAt45C"]),
+                    "req_cooler_ua_w_k": round(float(sd["requiredCoolerUaFor60CAt45C_W_K"]), 2),
+                }
+                for sd in sum_c["dutySweep"]
+            ],
+            "service_prop_cases": [
+                {
+                    "case_id": str(pc["caseId"]),
+                    "label": str(pc["label"]),
+                    "total_mass_kg": round(float(pc["totalSupportedMass_kg"]), 1),
+                    "axial_load_per_prop_kn": round(float(pc["axialLoadPerProp_kN"]), 3),
+                    "moment_nm": round(float(pc["amplifiedMoment_Nm"]), 2),
+                    "aisc_h1_ir": round(float(pc["aiscH1InteractionRatio"]), 4),
+                    "pin_shear_dcr": round(float(pc["pinDoubleShearDcr"]), 4),
+                    "passes": bool(pc["passesAllPropChecks"]),
+                }
+                for pc in sp_c["loadCases"]
+            ],
+        },
+        "dynamics_and_fatigue": {
+            "all_modal_residuals_verified": bool(df_sum["allModalEigenResidualsVerified"]),
+            "all_modal_mass_complete": bool(df_sum["allModalMassSumsComplete"]),
+            "two_level_braced_freq_gain": round(float(df_sum["twoLevelBracedFrequencyGainRatio"]), 3),
+            "four_level_braced_freq_gain": round(float(df_sum["fourLevelBracedFrequencyGainRatio"]), 3),
+            "two_level_braced_near_60hz_hpu": bool(df_sum["twoLevelBracedNear60HzHpuResonance"]),
+            "four_level_braced_separated_hpu": bool(df_sum["fourLevelBracedSeparatedFromHpuMotors"]),
+            "unbraced_4l_on_asce7_plateau": bool(df_sum["unbraced4LOnAsce7SpectralPlateau"]),
+            "two_level_braced_buckling_gain": round(float(df_sum["twoLevelBracedBucklingFactorGain"]), 2),
+            "four_level_braced_buckling_gain": round(float(df_sum["fourLevelBracedBucklingFactorGain"]), 2),
+            "four_level_unbraced_base_weld_fails": bool(df_sum["fourLevelUnbracedBaseWeldFails20YrFatigue"]),
+            "four_level_braced_base_weld_infinite": bool(df_sum["fourLevelBracedBaseWeldInfiniteLife"]),
+            "header_bolts_pretensioned_infinite": bool(df_sum["headerBoltsPretensionedCatDInfiniteLife"]),
+            "sheave_pin_goodman_sf": round(float(df_sum["sheavePinGoodmanFactorOfSafety"]), 3),
+            "shuttle_track_miner_damage": round(float(fat["shuttleTrackTwoBlockMiner"]["totalPalmgrenMinerDamage"]), 6),
+            "zero_damp_15mm_parity_err_pct": round(float(df_sum["zeroDampElastic15mmParityErrorPct"]), 4),
+            "two_pawl_15_19p7_remain_elastic": bool(df_sum["twoPawl15mmAnd19p7mmRemainElastic"]),
+            "jammed_1pawl_15mm_yields": bool(df_sum["jammed1Pawl15mmYieldsPlastically"]),
+            "severe_50mm_1pawl_plastic_set_mm": round(float(df_sum["severe50mm1PawlPlasticSet_mm"]), 3),
+            "hpu_50hz_forcing_hz": round(float(sb["hpu50Hz4PoleForcing_Hz"]), 2),
+            "hpu_60hz_forcing_hz": round(float(sb["hpu60Hz4PoleForcing_Hz"]), 2),
+            "modal_cases": modal_cases_out,
+            "fatigue_details": [
+                {
+                    "detail_id": str(fd["detailId"]),
+                    "label": str(fd["label"]),
+                    "category": str(fd["aiscCategory"]),
+                    "design_cycles": int(fd["designCycles20Yr"]),
+                    "stress_range_mpa": round(float(fd["stressRange_MPa"]), 3),
+                    "caftl_mpa": round(float(fd["caftlThreshold_MPa"]), 2),
+                    "damage_20yr": round(float(fd["palmgrenMinerDamage20Yr"]), 6),
+                    "infinite_life": bool(fd["infiniteLife"]),
+                    "passes_20yr": bool(fd["passes20YrFatigueScreen"]),
+                }
+                for fd in fat["aiscSteelDetails"]
+            ],
+            "impact_cases": [
+                {
+                    "case_id": str(ic["caseId"]),
+                    "label": str(ic["label"]),
+                    "active_pawls": int(ic["activePawls"]),
+                    "drop_height_mm": round(float(ic["dropHeight_mm"]), 2),
+                    "peak_total_kn": round(float(ic["peakTotalEccentricLoad_kN"]), 2),
+                    "peak_per_pawl_kn": round(float(ic["peakPerPawlLoad_kN"]), 2),
+                    "shock_daf": round(float(ic["columnShockDaf"]), 3),
+                    "peak_disp_mm": round(float(ic["peakDeflection_mm"]), 3),
+                    "plastic_set_mm": round(float(ic["permanentPlasticSet_mm"]), 3),
+                    "yielded": bool(ic["yieldedPlastically"]),
+                    "rebound_mm": round(float(ic["reboundHeight_mm"]), 2),
+                    "hertz_mpa": round(float(ic["hertzianPinContactPressure_MPa"]), 2),
+                    "mandatory_ndt": bool(ic["mandatoryPostArrestNdtAndReplacement"]),
+                }
+                for ic in imp["cases"]
+            ],
         },
         "drawings": drawings_out,
     }
@@ -2039,6 +2342,7 @@ def build_explorer_bundle(
         "mpg01_lifecycle_and_safety": data["mpg01_lifecycle_and_safety"],
         "mpg01_frame_and_recovery": data["mpg01_frame_and_recovery"],
         "mpg01_sync_safety_foundation": data["mpg01_sync_safety_foundation"],
+        "mpg01_climate_dynamics_fatigue": data["mpg01_climate_dynamics_fatigue"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -6521,15 +6825,17 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..009A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..011A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
         var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
         var ssf = BUNDLE.mpg01_sync_safety_foundation || null;
+        var cdf = BUNDLE.mpg01_climate_dynamics_fatigue || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
           .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
-          .concat(ssf && ssf.drawings ? ssf.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..09) & Component FMEA" }));
+          .concat(ssf && ssf.drawings ? ssf.drawings : [])
+          .concat(cdf && cdf.drawings ? cdf.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..11) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -6583,7 +6889,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
             "DWG-MPG-06": "oce mpg-frame",
             "DWG-MPG-07": "oce mpg-lift-sync",
             "DWG-MPG-08": "oce mpg-safety-case",
-            "DWG-MPG-09": "oce mpg-foundation"
+            "DWG-MPG-09": "oce mpg-foundation",
+            "DWG-MPG-10": "oce mpg-erection-climate",
+            "DWG-MPG-11": "oce mpg-dynamics-fatigue"
           };
           var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
@@ -7197,6 +7505,253 @@ def _mpg_sim_and_detail_tab_js() -> str:
           updateFoundationExplorer();
         }
 
+        if (cdf) {
+          var ecData = cdf.erection_and_climate;
+          var dfData = cdf.dynamics_and_fatigue;
+
+          // Section 10: AN-MPG-010A Erection Tolerance Stack-Up, All-Season Climate Envelope & Service Props
+          root.appendChild(el("h3", { textContent: "10. AN-MPG-010A Erection Tolerance Stack-Up, All-Season Climate Envelope & Service Props" }));
+          root.appendChild(makeTable(
+            "AN-MPG-010A 3D Guide-Rail Tolerance Stack-Up & LC-MPG-007 Drop-Latch Worst-Case Screen (WC Overlap " + fmt(ecData.wc_drop_latch_overlap_mm, 1) + " mm; WC Air Gap " + fmt(ecData.wc_drop_latch_air_gap_mm, 1) + " mm; Pawl SF " + fmt(ecData.wc_drop_latch_pawl_sf, 2) + "x)",
+            ["Tolerance Case", "Required Slot (+/-mm)", "Worst-Case Clear (mm)", "RSS Clear (mm)", "Guide Binding", "Screen Status"],
+            ecData.guide_rail_cases.map(function (gc) {
+              return [
+                gc.label,
+                { mono: true, text: "+/-" + fmt(gc.required_slot_mm, 1) + " mm" },
+                { mono: true, text: (gc.wc_clearance_mm >= 0 ? "+" : "") + fmt(gc.wc_clearance_mm, 2) },
+                { mono: true, text: (gc.rss_clearance_mm >= 0 ? "+" : "") + fmt(gc.rss_clearance_mm, 2) },
+                { mono: true, text: gc.binds_wc ? "BINDS SOLID" : "CLEAR" },
+                { mono: true, text: gc.passes ? "PASS" : "FAIL - REQUIRES SLOTTED RAIL" }
+              ];
+            })
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-010A Paired Telescoping HSS 80/60 Service Props (L = 2.05 m, 20 mm 4140 Lock Pin; Heaviest Rigging Pick " + ecData.heaviest_pick_id + " " + fmt(ecData.heaviest_pick_mass_kg, 0) + " kg; Unbolted Columns Tip in 20 m/s Gust)",
+            ["Service-Prop Load Case", "Supported Mass", "Axial / Prop", "P-Delta Moment", "AISC H1 IR", "Pin Shear DCR", "Screen"],
+            ecData.service_prop_cases.map(function (pc) {
+              return [
+                pc.label,
+                { mono: true, text: fmt(pc.total_mass_kg, 0) + " kg" },
+                { mono: true, text: fmt(pc.axial_load_per_prop_kn, 2) + " kN" },
+                { mono: true, text: fmt(pc.moment_nm, 1) + " Nm" },
+                { mono: true, text: fmt(pc.aisc_h1_ir, 4) },
+                { mono: true, text: fmt(pc.pin_shear_dcr, 4) },
+                { mono: true, text: pc.passes ? "PASS" : "FAIL" }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED All-Season Climate, Hydraulic Oil & Cold-Grease Pawl Explorer
+          var climBox = el("div", { className: "slider-group" });
+          climBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-010A All-Season Ambient Temp, Hydraulic Oil & Cold-Grease Pawl Explorer" }));
+
+          var climTempRow = el("div", { className: "slider-row" });
+          climTempRow.appendChild(el("label", { "for": "mpg-clim-temp", textContent: "Ambient Temperature (C)" }));
+          var climTempSlider = el("input", { type: "range", id: "mpg-clim-temp", min: "-20", max: "45", step: "5", value: "-10", "aria-valuetext": "-10 C" });
+          var climTempVal = el("span", { id: "mpg-clim-temp-val", className: "mono", textContent: "-10 C" });
+          climTempRow.appendChild(climTempSlider);
+          climTempRow.appendChild(climTempVal);
+          climBox.appendChild(climTempRow);
+
+          var climFluidRow = el("div", { className: "slider-row" });
+          climFluidRow.appendChild(el("label", { "for": "mpg-clim-fluid", textContent: "Hydraulic Fluid Grade" }));
+          var climFluidSel = el("select", { id: "mpg-clim-fluid", className: "mpg-select" });
+          ecData.fluid_profiles.forEach(function (fl, idx) {
+            var opt = el("option", { value: fl.fluid_id, textContent: fl.label + " (floor " + fmt(fl.cold_start_floor_c, 1) + " C)" });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            climFluidSel.appendChild(opt);
+          });
+          climFluidSel.value = ecData.fluid_profiles[0].fluid_id;
+          climFluidRow.appendChild(climFluidSel);
+          climBox.appendChild(climFluidRow);
+
+          var climGreaseRow = el("div", { className: "slider-row" });
+          climGreaseRow.appendChild(el("label", { "for": "mpg-clim-grease", textContent: "Drop-Latch Pawl Lubricant" }));
+          var climGreaseSel = el("select", { id: "mpg-clim-grease", className: "mpg-select" });
+          [
+            ["NLGI2_MINERAL", "NLGI-2 Mineral Grease (thickens below 0 C)"],
+            ["DRY_PTFE_PAO", "Dry PTFE / -40 C Synthetic PAO Film (recommended)"]
+          ].forEach(function (item, idx) {
+            var opt = el("option", { value: item[0], textContent: item[1] });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            climGreaseSel.appendChild(opt);
+          });
+          climGreaseSel.value = "NLGI2_MINERAL";
+          climGreaseRow.appendChild(climGreaseSel);
+          climBox.appendChild(climGreaseRow);
+
+          var climOut = el("p", { id: "mpg-clim-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          climBox.appendChild(climOut);
+          root.appendChild(climBox);
+
+          var fluidById = {};
+          ecData.fluid_profiles.forEach(function (fl) { fluidById[fl.fluid_id] = fl; });
+
+          function interpFluidSweep(sweep, tVal) {
+            if (!sweep.length) { return { viscosity_cst: 46.0, suction_drop_kpa: 5.0 }; }
+            if (tVal <= sweep[0].temp_c) { return sweep[0]; }
+            if (tVal >= sweep[sweep.length - 1].temp_c) { return sweep[sweep.length - 1]; }
+            for (var i = 0; i < sweep.length - 1; i++) {
+              var a = sweep[i];
+              var b = sweep[i + 1];
+              if (tVal >= a.temp_c && tVal <= b.temp_c) {
+                var frac = (tVal - a.temp_c) / Math.max(1e-6, b.temp_c - a.temp_c);
+                var visc = Math.exp(Math.log(Math.max(1e-3, a.viscosity_cst)) * (1.0 - frac) + Math.log(Math.max(1e-3, b.viscosity_cst)) * frac);
+                var dp = a.suction_drop_kpa + (b.suction_drop_kpa - a.suction_drop_kpa) * frac;
+                return { viscosity_cst: visc, suction_drop_kpa: dp };
+              }
+            }
+            return sweep[0];
+          }
+
+          function lookupPawlCase(greaseKey, tVal) {
+            var candidates = ecData.pawl_lubricant_cases.filter(function (pc) {
+              return greaseKey === "DRY_PTFE_PAO"
+                ? pc.case_id.indexOf("DRY_PTFE") >= 0
+                : pc.case_id.indexOf("NLGI2") >= 0;
+            });
+            if (!candidates.length) { return ecData.pawl_lubricant_cases[0]; }
+            var best = candidates[0];
+            var bestDist = Math.abs(tVal - best.ambient_temp_c);
+            for (var i = 1; i < candidates.length; i++) {
+              var d = Math.abs(tVal - candidates[i].ambient_temp_c);
+              if (d < bestDist) { best = candidates[i]; bestDist = d; }
+            }
+            return best;
+          }
+
+          function updateClimatePreview() {
+            var tC = Number(climTempSlider.value || "-10");
+            var fl = fluidById[climFluidSel.value] || ecData.fluid_profiles[0];
+            var greaseKey = climGreaseSel.value || "NLGI2_MINERAL";
+            if (climTempSlider.style && typeof climTempSlider.style.setProperty === "function") {
+              climTempSlider.style.setProperty("--attr-min", climTempSlider.min || "-20");
+              climTempSlider.style.setProperty("--attr-max", climTempSlider.max || "45");
+              climTempSlider.style.setProperty("--control-value", String(tC));
+            }
+            climTempSlider.setAttribute("aria-valuetext", fmt(tC, 0) + " C");
+            climTempVal.textContent = fmt(tC, 0) + " C";
+            var pt = interpFluidSweep(fl.sweep, tC);
+            var cavitates = (tC < fl.cold_start_floor_c) || (pt.viscosity_cst > 860.0) || (pt.suction_drop_kpa > 20.0);
+            var pumpNote = cavitates
+              ? ("CAVITATION / VISC RISK (>860 cSt or <" + fmt(fl.cold_start_floor_c, 1) + " C floor -> 1.5 kW tank preheat " + fmt(ecData.heater_1500w_warmup_min, 1) + " min)")
+              : "PUMP STARTUP OK";
+            var pawl = lookupPawlCase(greaseKey, tC);
+            var pawlNote = pawl.locks_before_drop
+              ? ("LOCKS IN " + fmt(pawl.full_lock_ms, 2) + " ms <= " + fmt(ecData.pawl_gravity_free_drop_ms, 2) + " ms PASS")
+              : ("MISSES DROP WINDOW (" + fmt(pawl.full_lock_ms, 2) + " ms > " + fmt(ecData.pawl_gravity_free_drop_ms, 2) + " ms FAIL)");
+            var summerNote = tC >= 40
+              ? (" | Hot-ambient 20 cyc/hr trips 65 C inhibit (needs UA >= " + fmt(ecData.required_summer_cooler_ua_w_k, 1) + " W/K cooler or <= " + String(ecData.passive_max_cph_at_45c) + " cyc/hr)")
+              : "";
+            climOut.textContent =
+              "CLIMATE CLIENT_PREVIEW_UNREVIEWED: T=" + fmt(tC, 0) + " C | " + fl.fluid_id +
+              " ~" + fmt(pt.viscosity_cst, 1) + " cSt (dP " + fmt(pt.suction_drop_kpa, 2) + " kPa) -> " + pumpNote +
+              " | Pawl (" + pawl.case_id + "): " + pawlNote + summerNote;
+          }
+          climTempSlider.addEventListener("input", updateClimatePreview);
+          climFluidSel.addEventListener("change", updateClimatePreview);
+          climGreaseSel.addEventListener("change", updateClimatePreview);
+          updateClimatePreview();
+
+          // Section 11: AN-MPG-011A 2D Modal / P-Delta Dynamics, AISC 360 Fatigue & Elastoplastic Impact
+          root.appendChild(el("h3", { textContent: "11. AN-MPG-011A 2D Modal / P-Delta Dynamics, AISC 360 Fatigue & Elastoplastic Arrest" }));
+          root.appendChild(makeTable(
+            "AN-MPG-011A Guyan-Condensed 2D Modal & Consistent K_G P-Delta Screen (2L Braced " + fmt(dfData.two_level_braced_freq_gain, 2) + "x / 4L Braced " + fmt(dfData.four_level_braced_freq_gain, 2) + "x f1 Gain; 100.0% Modal Mass Closure)",
+            ["Portal Frame Case", "f1 (Hz) / T1 (s)", "Eff Mass 1", "ASCE 7 Sa / SRSS V", "HPU 60 Hz Ratio", "P-Delta B2 / lambda_cr", "Isolator / Plateau Flag"],
+            dfData.modal_cases.map(function (mc) {
+              var flags = [];
+              if (mc.requires_hpu_isolators) { flags.push("HPU ISOLATORS REQ"); }
+              if (mc.on_asce7_plateau) { flags.push("0.60g PLATEAU"); }
+              if (!flags.length) { flags.push("SEPARATED OK"); }
+              return [
+                mc.label,
+                { mono: true, text: fmt(mc.f1_hz, 2) + " Hz / " + fmt(mc.t1_s, 3) + " s" },
+                { mono: true, text: fmt(mc.eff_mass_1_pct, 1) + "%" },
+                { mono: true, text: fmt(mc.sa_g, 3) + " g / " + fmt(mc.srss_base_shear_kn, 1) + " kN" },
+                { mono: true, text: fmt(mc.ratio_60hz, 2) + "x" },
+                { mono: true, text: fmt(mc.b2_amp, 4) + " / " + fmt(mc.lambda_cr, 1) },
+                { mono: true, text: flags.join(" | ") }
+              ];
+            })
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-011A AISC 360 App. 3 20-Year Cyclic Fatigue (35 mm Sheave Pin Goodman SF " + fmt(dfData.sheave_pin_goodman_sf, 2) + "x; Shuttle Track Two-Block Miner D = " + fmt(dfData.shuttle_track_miner_damage, 6) + ")",
+            ["Steel Detail", "AISC Cat", "20-Yr Cycles", "Stress Range", "CAFTL", "Miner D", "20-Yr Screen"],
+            dfData.fatigue_details.map(function (fd) {
+              return [
+                fd.label,
+                { mono: true, text: fd.category },
+                { mono: true, text: String(fd.design_cycles) },
+                { mono: true, text: fmt(fd.stress_range_mpa, 2) + " MPa" },
+                { mono: true, text: fmt(fd.caftl_mpa, 1) + " MPa" },
+                { mono: true, text: fmt(fd.damage_20yr, 4) },
+                { mono: true, text: fd.infinite_life ? "INFINITE LIFE" : (fd.passes_20yr ? "PASS" : "FAIL (D > 1.0)") }
+              ];
+            })
+          ));
+
+          // Interactive CLIENT_PREVIEW_UNREVIEWED Modal/Fatigue & Elastoplastic Arrest Regime Explorer
+          var dynBox = el("div", { className: "slider-group" });
+          dynBox.appendChild(el("p", { className: "mono", style: "margin: 0 0 0.45rem; font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-011A Modal/Fatigue Bracing & Elastoplastic LC-MPG-007 Arrest Explorer" }));
+
+          var dynFrameRow = el("div", { className: "slider-row" });
+          dynFrameRow.appendChild(el("label", { "for": "mpg-dyn-frame", textContent: "Frame Bracing Case" }));
+          var dynFrameSel = el("select", { id: "mpg-dyn-frame", className: "mpg-select" });
+          dfData.modal_cases.forEach(function (mc) {
+            var opt = el("option", { value: mc.key, textContent: mc.label });
+            if (mc.key === "twoLevelBraced") { opt.setAttribute("selected", "selected"); }
+            dynFrameSel.appendChild(opt);
+          });
+          dynFrameSel.value = "twoLevelBraced";
+          dynFrameRow.appendChild(dynFrameSel);
+          dynBox.appendChild(dynFrameRow);
+
+          var dynImpRow = el("div", { className: "slider-row" });
+          dynImpRow.appendChild(el("label", { "for": "mpg-dyn-impact", textContent: "LC-MPG-007 Arrest Regime" }));
+          var dynImpSel = el("select", { id: "mpg-dyn-impact", className: "mpg-select" });
+          dfData.impact_cases.forEach(function (ic, idx) {
+            var opt = el("option", { value: ic.case_id, textContent: ic.label });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            dynImpSel.appendChild(opt);
+          });
+          dynImpSel.value = dfData.impact_cases[0].case_id;
+          dynImpRow.appendChild(dynImpSel);
+          dynBox.appendChild(dynImpRow);
+
+          var dynOut = el("p", { id: "mpg-dyn-preview-out", className: "mono", "aria-live": "polite", textContent: "" });
+          dynBox.appendChild(dynOut);
+          root.appendChild(dynBox);
+
+          var modalByKey = {};
+          dfData.modal_cases.forEach(function (mc) { modalByKey[mc.key] = mc; });
+          var impactById = {};
+          dfData.impact_cases.forEach(function (ic) { impactById[ic.case_id] = ic; });
+
+          function updateDynamicsPreview() {
+            var mc = modalByKey[dynFrameSel.value] || dfData.modal_cases[0];
+            var ic = impactById[dynImpSel.value] || dfData.impact_cases[0];
+            var isoFlag = mc.requires_hpu_isolators
+              ? ("HPU ISOLATORS MANDATORY (ratio " + fmt(mc.ratio_60hz, 2) + "x to 60 Hz motor)")
+              : "Motor forcing separated OK";
+            var fatFlag = (mc.key === "fourLevelTowerUnbracedSway" && dfData.four_level_unbraced_base_weld_fails)
+              ? "4L unbraced Cat E' base weld FAILS 20-yr fatigue"
+              : (mc.bracing_mode === "diagonally_braced" ? "Braced base weld INFINITE LIFE" : "Unbraced sway drift amplified");
+            var impRegime = ic.yielded
+              ? ("PLASTIC YIELD: set=" + fmt(ic.plastic_set_mm, 3) + " mm")
+              : "ELASTIC ARREST: set=0.000 mm";
+            dynOut.textContent =
+              "DYNAMICS/IMPACT CLIENT_PREVIEW_UNREVIEWED: " + mc.case_id + " f1=" + fmt(mc.f1_hz, 2) + " Hz (lambda_cr=" +
+              fmt(mc.lambda_cr, 1) + ", " + isoFlag + "; " + fatFlag + ") | " + ic.case_id + " (" + String(ic.active_pawls) +
+              "-pawl, " + fmt(ic.drop_height_mm, 1) + " mm): F_pawl=" + fmt(ic.peak_per_pawl_kn, 1) + " kN, " + impRegime +
+              ", rebound=" + fmt(ic.rebound_mm, 2) + " mm, Hertz=" + fmt(ic.hertz_mpa, 1) + " MPa (SVC-MPG-003/014 NDT mandatory)";
+          }
+          dynFrameSel.addEventListener("change", updateDynamicsPreview);
+          dynImpSel.addEventListener("change", updateDynamicsPreview);
+          updateDynamicsPreview();
+        }
+
         loadScenario(activeScenarioKey);
       }
 """
@@ -7672,6 +8227,10 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
       margin: 0;
       min-block-size: 32px;
       accent-color: var(--accent);
+    }}
+    input[type="range"]:focus-visible {{
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
     }}
     .btn {{
       appearance: none;

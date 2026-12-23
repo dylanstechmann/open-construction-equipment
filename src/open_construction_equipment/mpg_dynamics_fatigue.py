@@ -1119,11 +1119,12 @@ def render_mpg_dynamics_fatigue_drawing(result: dict[str, Any], *, standalone: b
     imp = result["elastoplasticDropLatchImpact"]
     summ = result["summary"]
 
+    ns = ' xmlns="http://www.w3.org/2000/svg"' if standalone else ""
     parts: list[str] = []
     if standalone:
         parts.append(_SVG_HEADER.rstrip("\n"))
     parts.append(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 564" width="1260" height="564" font-family="monospace">'
+        f'<svg{ns} viewBox="0 0 1260 564" width="1260" height="564" font-family="monospace">'
     )
     parts.append('<rect x="0" y="0" width="1260" height="564" fill="#f8fafc"/>')
     parts.append('<rect x="0" y="0" width="1260" height="44" fill="#0f172a"/>')

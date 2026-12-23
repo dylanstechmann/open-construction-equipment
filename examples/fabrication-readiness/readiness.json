@@ -1502,11 +1502,16 @@
         "frame_depth": 5500.0,
         "guide_rail_height": 60.0,
         "guide_shoe_h": 900.0,
+        "guide_slot_travel_mm": 28.0,
+        "hpu_isolator_height_mm": 40.0,
         "level_count": 2.0,
         "overhead_beam_height": 220.0,
         "pallet_length": 4900.0,
         "pallet_thick": 120.0,
         "pallet_width": 2200.0,
+        "service_prop_inner_w": 60.0,
+        "service_prop_outer_w": 80.0,
+        "service_prop_pin_d": 20.0,
         "slab_thickness_mm": 200.0,
         "tier_height": 2110.0,
         "total_height": 4400.0,
@@ -1521,9 +1526,9 @@
         "hardware/mpg01/cad/subassemblies.scad"
       ],
       "source_sha256": {
-        "hardware/mpg01/cad/mpg01_concept.scad": "c5507211aa44b51142f4f7de2e26a9905843047eb526279ec72220fda9d34a7d",
-        "hardware/mpg01/cad/parameters.scad": "433cc3bcfdc02897552e5e8f9b4b05799bdc79fd69b158e206b0e54bb144fca3",
-        "hardware/mpg01/cad/subassemblies.scad": "7e9491272a2f3a2492ca591f15891d40ca8b020b2c436cfd366f98abf8784c4f"
+        "hardware/mpg01/cad/mpg01_concept.scad": "4b7b7733596363a0b342bbc45f2c513c1a7b7dccac6211da0afd53896a8c0759",
+        "hardware/mpg01/cad/parameters.scad": "b236343c3d3b83e0f7966a8bbc912e35ebe1aac0c67e2e9f5ce6aef269c8d33b",
+        "hardware/mpg01/cad/subassemblies.scad": "bd234bb1da2ffa4fc294c7cff83fdd085ef97a29c42413f55ad2728c913f03c3"
       },
       "static_checks": {
         "concept_disclaimer_present": true,
@@ -1553,8 +1558,8 @@
         "media_type": "model/obj",
         "mtl_filename": "showroom.mtl",
         "mtl_sha256": "d6a789cd6e0fbc21f6cbc7fe16af6728c6b3abaa5d7b75aed594c380f13df52a",
-        "sha256": "54ab3cba052ad3c2f535c4e74a558cc27ab1cd0148d1973a49e068ec3b7e48d7",
-        "size_bytes": 282666
+        "sha256": "39c82aad3ceeb89ff5755ccc0ec3c642f9485faa6ed40c39739be0b5544d8860",
+        "size_bytes": 297648
       },
       "license": "CC-BY-SA-4.0",
       "max_allowed_readiness_level": "R1",
@@ -1605,13 +1610,13 @@
           "ACMS_RAIL_ARM_01"
         ],
         "boundary_edge_count": 0,
-        "connected_components": 349,
+        "connected_components": 363,
         "coordinate_unit": "m",
         "degenerate_face_count": 0,
-        "edge_count": 12300,
-        "euler_characteristic": 698,
+        "edge_count": 12960,
+        "euler_characteristic": 726,
         "exceeds_reference_bed_mm": true,
-        "face_count": 8200,
+        "face_count": 8640,
         "manifold": true,
         "non_manifold_edge_count": 0,
         "non_manifold_vertex_count": 0,
@@ -1621,20 +1626,20 @@
           "y_mm": 220.0,
           "z_mm": 250.0
         },
-        "signed_volume_m3": 107.856875,
+        "signed_volume_m3": 108.087611,
         "smallest_body_bbox_mm": {
           "body_id": "OCE_ATT_BUCKET",
           "height_mm": 620.0,
           "length_mm": 900.0,
           "width_mm": 1520.0
         },
-        "surface_area_m2": 1017.552146,
+        "surface_area_m2": 1026.094004,
         "unreferenced_vertex_count": 0,
-        "vertex_count": 4798,
+        "vertex_count": 5046,
         "watertight": true
       },
       "mesh_verified": true,
-      "notes": "Deterministic collective 3D showroom Wavefront OBJ generated in memory via equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume (107.857 m^3 across 19 equipment groups) at R1, capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 24625x26795x4400 mm showroom and all bodies exceed the 220x220x250 mm reference print bed.",
+      "notes": "Deterministic collective 3D showroom Wavefront OBJ generated in memory via equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume (108.088 m^3 across 19 equipment groups) at R1, capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 24625x26795x4400 mm showroom and all bodies exceed the 220x220x250 mm reference print bed.",
       "printability": "non_printable_full_scale_concept",
       "readiness_level": "R1",
       "slicing_applicable": false,
@@ -1642,7 +1647,7 @@
         "hardware/catalog/equipment-database.json"
       ],
       "source_sha256": {
-        "hardware/catalog/equipment-database.json": "c9249285cd26cdd24903890936b91de6b392dfc29b04ebf01800ac84291a38e9"
+        "hardware/catalog/equipment-database.json": "398c6a39feaf38ece6b018a35c85daef72d51fcdd2e5f3fb0c558bc6fd18fc1e"
       },
       "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh"
     }
@@ -2065,8 +2070,8 @@
     },
     "hardware/catalog/equipment-database.json": {
       "license": "CC-BY-SA-4.0",
-      "sha256": "c9249285cd26cdd24903890936b91de6b392dfc29b04ebf01800ac84291a38e9",
-      "size_bytes": 417535
+      "sha256": "398c6a39feaf38ece6b018a35c85daef72d51fcdd2e5f3fb0c558bc6fd18fc1e",
+      "size_bytes": 441699
     },
     "hardware/ctl01/cad/ctl01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
@@ -2080,18 +2085,18 @@
     },
     "hardware/mpg01/cad/mpg01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "c5507211aa44b51142f4f7de2e26a9905843047eb526279ec72220fda9d34a7d",
-      "size_bytes": 10490
+      "sha256": "4b7b7733596363a0b342bbc45f2c513c1a7b7dccac6211da0afd53896a8c0759",
+      "size_bytes": 11909
     },
     "hardware/mpg01/cad/parameters.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "433cc3bcfdc02897552e5e8f9b4b05799bdc79fd69b158e206b0e54bb144fca3",
-      "size_bytes": 5750
+      "sha256": "b236343c3d3b83e0f7966a8bbc912e35ebe1aac0c67e2e9f5ce6aef269c8d33b",
+      "size_bytes": 6624
     },
     "hardware/mpg01/cad/subassemblies.scad": {
       "license": "CERN-OHL-S-2.0",
-      "sha256": "7e9491272a2f3a2492ca591f15891d40ca8b020b2c436cfd366f98abf8784c4f",
-      "size_bytes": 14682
+      "sha256": "bd234bb1da2ffa4fc294c7cff83fdd085ef97a29c42413f55ad2728c913f03c3",
+      "size_bytes": 20382
     },
     "projects/bunker01/cad/bunker01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

@@ -41,7 +41,8 @@
               "1.2.0",
               "1.3.0",
               "1.4.0",
-              "1.5.0"
+              "1.5.0",
+              "1.6.0"
             ]
           }
         }
@@ -60,7 +61,8 @@
               "1.2.0",
               "1.3.0",
               "1.4.0",
-              "1.5.0"
+              "1.5.0",
+              "1.6.0"
             ]
           }
         }
@@ -78,7 +80,8 @@
             "enum": [
               "1.3.0",
               "1.4.0",
-              "1.5.0"
+              "1.5.0",
+              "1.6.0"
             ]
           }
         }
@@ -95,7 +98,8 @@
           "schema_version": {
             "enum": [
               "1.4.0",
-              "1.5.0"
+              "1.5.0",
+              "1.6.0"
             ]
           }
         }
@@ -110,13 +114,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.5.0"
+            "enum": [
+              "1.5.0",
+              "1.6.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_sync_safety_foundation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.6.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_climate_dynamics_fatigue"
         ]
       }
     }
@@ -132,7 +153,8 @@
         "1.2.0",
         "1.3.0",
         "1.4.0",
-        "1.5.0"
+        "1.5.0",
+        "1.6.0"
       ]
     },
     "repository": {
@@ -3556,6 +3578,9 @@
     },
     "mpg01_sync_safety_foundation": {
       "$ref": "#/$defs/mpg01SyncSafetyFoundation"
+    },
+    "mpg01_climate_dynamics_fatigue": {
+      "$ref": "#/$defs/mpg01ClimateDynamicsFatigue"
     }
   },
   "$defs": {
@@ -4749,7 +4774,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -5632,6 +5657,441 @@
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01ClimateDynamicsFatigue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "erection_climate_analysis_id",
+        "dynamics_fatigue_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "erection_and_climate_design_status",
+        "dynamics_and_fatigue_design_status",
+        "erection_and_climate",
+        "dynamics_and_fatigue",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "erection_climate_analysis_id": { "const": "AN-MPG-010A" },
+        "dynamics_fatigue_analysis_id": { "const": "AN-MPG-011A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "erection_and_climate_design_status": { "const": "TBD" },
+        "dynamics_and_fatigue_design_status": { "const": "TBD" },
+        "erection_and_climate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unadjusted_aisc303_binds_guides",
+            "shimmed_slotted_rail_maintains_clearance",
+            "required_guide_rail_slot_mm",
+            "min_shimmed_wc_clearance_mm",
+            "wc_drop_latch_overlap_mm",
+            "wc_drop_latch_air_gap_mm",
+            "wc_drop_latch_pawl_sf",
+            "wc_drop_latch_pin_sf",
+            "iso_vg46_cold_start_floor_c",
+            "hvlp_vg32_cold_start_floor_c",
+            "iso_vg46_cavitates_at_minus10c",
+            "heater_1500w_warmup_min",
+            "summer_45c_20cph_trips_65c",
+            "required_summer_cooler_ua_w_k",
+            "passive_max_cph_at_45c",
+            "pawl_gravity_free_drop_ms",
+            "pawl_zero_drag_rk4_parity_err_ms",
+            "critical_pawl_breakaway_stiction_n",
+            "nlgi2_fails_cold_drop_window",
+            "dry_ptfe_passes_minus20c_drop_window",
+            "service_props_pass_2x_proof",
+            "service_prop_2x_proof_ir",
+            "heaviest_pick_id",
+            "heaviest_pick_mass_kg",
+            "all_unbolted_columns_tip_20mps_gust",
+            "guide_rail_cases",
+            "fluid_profiles",
+            "pawl_lubricant_cases",
+            "summer_duty_sweep",
+            "service_prop_cases"
+          ],
+          "properties": {
+            "unadjusted_aisc303_binds_guides": { "type": "boolean" },
+            "shimmed_slotted_rail_maintains_clearance": { "type": "boolean" },
+            "required_guide_rail_slot_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "min_shimmed_wc_clearance_mm": { "type": "number" },
+            "wc_drop_latch_overlap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wc_drop_latch_air_gap_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "wc_drop_latch_pawl_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "wc_drop_latch_pin_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "iso_vg46_cold_start_floor_c": { "type": "number" },
+            "hvlp_vg32_cold_start_floor_c": { "type": "number" },
+            "iso_vg46_cavitates_at_minus10c": { "type": "boolean" },
+            "heater_1500w_warmup_min": { "type": ["number", "null"] },
+            "summer_45c_20cph_trips_65c": { "type": "boolean" },
+            "required_summer_cooler_ua_w_k": { "type": "number", "exclusiveMinimum": 0 },
+            "passive_max_cph_at_45c": { "type": "integer", "minimum": 0 },
+            "pawl_gravity_free_drop_ms": { "type": "number", "exclusiveMinimum": 0 },
+            "pawl_zero_drag_rk4_parity_err_ms": { "type": "number", "minimum": 0 },
+            "critical_pawl_breakaway_stiction_n": { "type": "number", "exclusiveMinimum": 0 },
+            "nlgi2_fails_cold_drop_window": { "type": "boolean" },
+            "dry_ptfe_passes_minus20c_drop_window": { "type": "boolean" },
+            "service_props_pass_2x_proof": { "type": "boolean" },
+            "service_prop_2x_proof_ir": { "type": "number", "minimum": 0 },
+            "heaviest_pick_id": { "$ref": "#/$defs/nonEmptyString" },
+            "heaviest_pick_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "all_unbolted_columns_tip_20mps_gust": { "type": "boolean" },
+            "guide_rail_cases": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "required_slot_mm",
+                  "wc_clearance_mm",
+                  "rss_clearance_mm",
+                  "binds_wc",
+                  "passes"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "required_slot_mm": { "type": "number", "minimum": 0 },
+                  "wc_clearance_mm": { "type": "number" },
+                  "rss_clearance_mm": { "type": "number" },
+                  "binds_wc": { "type": "boolean" },
+                  "passes": { "type": "boolean" }
+                }
+              }
+            },
+            "fluid_profiles": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fluid_id",
+                  "label",
+                  "nu40_cst",
+                  "nu100_cst",
+                  "cold_start_floor_c",
+                  "hot_13cst_ceiling_c",
+                  "safe_minus10c",
+                  "safe_minus20c",
+                  "sweep"
+                ],
+                "properties": {
+                  "fluid_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "nu40_cst": { "type": "number", "exclusiveMinimum": 0 },
+                  "nu100_cst": { "type": "number", "exclusiveMinimum": 0 },
+                  "cold_start_floor_c": { "type": "number" },
+                  "hot_13cst_ceiling_c": { "type": "number" },
+                  "safe_minus10c": { "type": "boolean" },
+                  "safe_minus20c": { "type": "boolean" },
+                  "sweep": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "temp_c",
+                        "viscosity_cst",
+                        "suction_drop_kpa",
+                        "cavitates"
+                      ],
+                      "properties": {
+                        "temp_c": { "type": "number" },
+                        "viscosity_cst": { "type": "number", "exclusiveMinimum": 0 },
+                        "suction_drop_kpa": { "type": "number", "minimum": 0 },
+                        "cavitates": { "type": "boolean" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "pawl_lubricant_cases": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "ambient_temp_c",
+                  "viscous_damping_n_s_m",
+                  "coulomb_stiction_n",
+                  "capture_ms",
+                  "full_lock_ms",
+                  "arrest_margin_ms",
+                  "locks_before_drop"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "ambient_temp_c": { "type": "number" },
+                  "viscous_damping_n_s_m": { "type": "number", "minimum": 0 },
+                  "coulomb_stiction_n": { "type": "number", "minimum": 0 },
+                  "capture_ms": { "type": "number", "exclusiveMinimum": 0 },
+                  "full_lock_ms": { "type": "number", "exclusiveMinimum": 0 },
+                  "arrest_margin_ms": { "type": "number" },
+                  "locks_before_drop": { "type": "boolean" }
+                }
+              }
+            },
+            "summer_duty_sweep": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cycles_per_hour",
+                  "oil_heat_w",
+                  "steady_temp_25c",
+                  "steady_temp_45c",
+                  "trips_inhibit_45c",
+                  "req_cooler_ua_w_k"
+                ],
+                "properties": {
+                  "cycles_per_hour": { "type": "integer", "minimum": 1 },
+                  "oil_heat_w": { "type": "number", "minimum": 0 },
+                  "steady_temp_25c": { "type": "number" },
+                  "steady_temp_45c": { "type": "number" },
+                  "trips_inhibit_45c": { "type": "boolean" },
+                  "req_cooler_ua_w_k": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "service_prop_cases": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "total_mass_kg",
+                  "axial_load_per_prop_kn",
+                  "moment_nm",
+                  "aisc_h1_ir",
+                  "pin_shear_dcr",
+                  "passes"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "total_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "axial_load_per_prop_kn": { "type": "number", "exclusiveMinimum": 0 },
+                  "moment_nm": { "type": "number", "minimum": 0 },
+                  "aisc_h1_ir": { "type": "number", "minimum": 0 },
+                  "pin_shear_dcr": { "type": "number", "minimum": 0 },
+                  "passes": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "dynamics_and_fatigue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_modal_residuals_verified",
+            "all_modal_mass_complete",
+            "two_level_braced_freq_gain",
+            "four_level_braced_freq_gain",
+            "two_level_braced_near_60hz_hpu",
+            "four_level_braced_separated_hpu",
+            "unbraced_4l_on_asce7_plateau",
+            "two_level_braced_buckling_gain",
+            "four_level_braced_buckling_gain",
+            "four_level_unbraced_base_weld_fails",
+            "four_level_braced_base_weld_infinite",
+            "header_bolts_pretensioned_infinite",
+            "sheave_pin_goodman_sf",
+            "shuttle_track_miner_damage",
+            "zero_damp_15mm_parity_err_pct",
+            "two_pawl_15_19p7_remain_elastic",
+            "jammed_1pawl_15mm_yields",
+            "severe_50mm_1pawl_plastic_set_mm",
+            "hpu_50hz_forcing_hz",
+            "hpu_60hz_forcing_hz",
+            "modal_cases",
+            "fatigue_details",
+            "impact_cases"
+          ],
+          "properties": {
+            "all_modal_residuals_verified": { "type": "boolean" },
+            "all_modal_mass_complete": { "type": "boolean" },
+            "two_level_braced_freq_gain": { "type": "number", "exclusiveMinimum": 0 },
+            "four_level_braced_freq_gain": { "type": "number", "exclusiveMinimum": 0 },
+            "two_level_braced_near_60hz_hpu": { "type": "boolean" },
+            "four_level_braced_separated_hpu": { "type": "boolean" },
+            "unbraced_4l_on_asce7_plateau": { "type": "boolean" },
+            "two_level_braced_buckling_gain": { "type": "number", "exclusiveMinimum": 0 },
+            "four_level_braced_buckling_gain": { "type": "number", "exclusiveMinimum": 0 },
+            "four_level_unbraced_base_weld_fails": { "type": "boolean" },
+            "four_level_braced_base_weld_infinite": { "type": "boolean" },
+            "header_bolts_pretensioned_infinite": { "type": "boolean" },
+            "sheave_pin_goodman_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "shuttle_track_miner_damage": { "type": "number", "minimum": 0 },
+            "zero_damp_15mm_parity_err_pct": { "type": "number", "minimum": 0 },
+            "two_pawl_15_19p7_remain_elastic": { "type": "boolean" },
+            "jammed_1pawl_15mm_yields": { "type": "boolean" },
+            "severe_50mm_1pawl_plastic_set_mm": { "type": "number", "minimum": 0 },
+            "hpu_50hz_forcing_hz": { "type": "number", "exclusiveMinimum": 0 },
+            "hpu_60hz_forcing_hz": { "type": "number", "exclusiveMinimum": 0 },
+            "modal_cases": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "case_id",
+                  "label",
+                  "bracing_mode",
+                  "f1_hz",
+                  "t1_s",
+                  "eff_mass_1_pct",
+                  "sa_g",
+                  "srss_base_shear_kn",
+                  "reduced_base_shear_kn",
+                  "ratio_50hz",
+                  "ratio_60hz",
+                  "requires_hpu_isolators",
+                  "on_asce7_plateau",
+                  "drift_1st_mm",
+                  "drift_2nd_mm",
+                  "b2_amp",
+                  "lambda_cr"
+                ],
+                "properties": {
+                  "key": { "$ref": "#/$defs/nonEmptyString" },
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "bracing_mode": { "enum": ["unbraced_sway", "diagonally_braced"] },
+                  "f1_hz": { "type": "number", "exclusiveMinimum": 0 },
+                  "t1_s": { "type": "number", "exclusiveMinimum": 0 },
+                  "eff_mass_1_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "sa_g": { "type": "number", "exclusiveMinimum": 0 },
+                  "srss_base_shear_kn": { "type": "number", "minimum": 0 },
+                  "reduced_base_shear_kn": { "type": "number", "minimum": 0 },
+                  "ratio_50hz": { "type": "number", "exclusiveMinimum": 0 },
+                  "ratio_60hz": { "type": "number", "exclusiveMinimum": 0 },
+                  "requires_hpu_isolators": { "type": "boolean" },
+                  "on_asce7_plateau": { "type": "boolean" },
+                  "drift_1st_mm": { "type": "number", "minimum": 0 },
+                  "drift_2nd_mm": { "type": "number", "minimum": 0 },
+                  "b2_amp": { "type": "number", "minimum": 1 },
+                  "lambda_cr": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "fatigue_details": {
+              "type": "array",
+              "minItems": 9,
+              "maxItems": 9,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detail_id",
+                  "label",
+                  "category",
+                  "design_cycles",
+                  "stress_range_mpa",
+                  "caftl_mpa",
+                  "damage_20yr",
+                  "infinite_life",
+                  "passes_20yr"
+                ],
+                "properties": {
+                  "detail_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "category": { "enum": ["C", "D", "E", "E_PRIME"] },
+                  "design_cycles": { "type": "integer", "minimum": 1 },
+                  "stress_range_mpa": { "type": "number", "minimum": 0 },
+                  "caftl_mpa": { "type": "number", "exclusiveMinimum": 0 },
+                  "damage_20yr": { "type": "number", "minimum": 0 },
+                  "infinite_life": { "type": "boolean" },
+                  "passes_20yr": { "type": "boolean" }
+                }
+              }
+            },
+            "impact_cases": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "active_pawls",
+                  "drop_height_mm",
+                  "peak_total_kn",
+                  "peak_per_pawl_kn",
+                  "shock_daf",
+                  "peak_disp_mm",
+                  "plastic_set_mm",
+                  "yielded",
+                  "rebound_mm",
+                  "hertz_mpa",
+                  "mandatory_ndt"
+                ],
+                "properties": {
+                  "case_id": { "$ref": "#/$defs/nonEmptyString" },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "active_pawls": { "type": "integer", "enum": [1, 2] },
+                  "drop_height_mm": { "type": "number", "exclusiveMinimum": 0 },
+                  "peak_total_kn": { "type": "number", "exclusiveMinimum": 0 },
+                  "peak_per_pawl_kn": { "type": "number", "exclusiveMinimum": 0 },
+                  "shock_daf": { "type": "number", "exclusiveMinimum": 0 },
+                  "peak_disp_mm": { "type": "number", "minimum": 0 },
+                  "plastic_set_mm": { "type": "number", "minimum": 0 },
+                  "yielded": { "type": "boolean" },
+                  "rebound_mm": { "type": "number", "minimum": 0 },
+                  "hertz_mpa": { "type": "number", "exclusiveMinimum": 0 },
+                  "mandatory_ndt": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
           "items": {
             "$ref": "#/$defs/mpgDrawingItem"
           }

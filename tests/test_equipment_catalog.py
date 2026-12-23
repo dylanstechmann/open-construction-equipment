@@ -514,6 +514,14 @@ class EquipmentCatalogTests(unittest.TestCase):
             self.assertIn(acms_id, checked_ids)
         mpg_checked_variants = {aid for eid, aid in animated_checked if eid == "OCE-MPG-01"}
         self.assertEqual(len(mpg_checked_variants), 4)
+        mpg_eq = next(eq for eq in db["equipment"] if eq["equipment_id"] == "OCE-MPG-01")
+        mpg_default_ids = {p["id"] for p in mpg_eq["showroom_primitives"]}
+        for expected_id in ("hpu_iso_fl", "hpu_iso_rr", "chock_g1_f", "chock_g1_r", "chock_u1_f", "chock_u1_r"):
+            self.assertIn(expected_id, mpg_default_ids)
+        self.assertGreaterEqual(len(mpg_eq["showroom_primitives"]), 104)
+        stk_ids = {p["id"] for p in mpg_eq["variant_overrides"]["stacker_2car"]}
+        self.assertIn("stk_hpu_iso_fl", stk_ids)
+        self.assertIn("stk_chock_u_f", stk_ids)
 
         # Every multi-equipment shared part is referenced in at least one equipment item's primitives or pad fallback,
         # and every primitive-referenced shared part actually exists in shared_parts.

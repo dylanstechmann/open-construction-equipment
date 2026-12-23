@@ -7,7 +7,8 @@ include <parameters.scad>
 include <subassemblies.scad>
 
 // Inspection render mode override via OpenSCAD -D:
-//   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop", "guide_shoe", "foundation"
+//   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop",
+//   "guide_shoe", "foundation", "service_prop", "hpu_isolator"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -137,13 +138,18 @@ module hydraulic_lift_pair(bay_center_x, lift_z) {
 }
 
 module hydraulic_power_unit() {
-    // Grounded 10 kW conceptual electro-hydraulic power pack and hardwired safety cabinet beside Bay 0.
+    // Grounded 10 kW conceptual electro-hydraulic power pack seated on elastomeric vibration
+    // isolators (AN-MPG-011A) and hardwired safety cabinet beside Bay 0.
     x0 = -total_width / 2 - hpu_width - hpu_gap_mm;
+    z_hpu = show_subassembly_detail ? hpu_isolator_height_mm : 0;
+    if (show_subassembly_detail) {
+        hpu_isolator_pad_assembly(x0 + hpu_width * 0.5, -1600, hpu_width, hpu_depth);
+    }
     color("ForestGreen")
-        translate([x0, -1600 - hpu_depth / 2, 0])
+        translate([x0, -1600 - hpu_depth / 2, z_hpu])
             cube([hpu_width, hpu_depth, hpu_height]);
     color("Black")
-        translate([x0 + hpu_width * 0.5, -1600, hpu_height])
+        translate([x0 + hpu_width * 0.5, -1600, z_hpu + hpu_height])
             cylinder(d = 320, h = 360);
     color("Crimson")
         translate([x0 + 120, 1550 - 340, 0])
@@ -173,6 +179,7 @@ module vehicle_pallet(cx, z_level, show_car = true, elevated = false) {
         if (elevated) {
             for (sx = [-1, 1]) {
                 guide_shoe_carriage_assembly(cx + sx * (pallet_width / 2 + 20), 0, z_level, sx);
+                slotted_guide_rail_bracket_assembly(cx + sx * (bay_pitch / 2 - column_size / 2), 0, z_level + 180, -sx);
             }
         }
     }
@@ -216,6 +223,14 @@ module mpg01_concept() {
         cx = -total_width / 2 + (b + 0.5) * bay_pitch + shift_x;
         vehicle_pallet(cx, guide_rail_height, true, false);
     }
+
+    // Optional paired telescoping HSS 80/60 maintenance service props under Bay 1 upper pallet (AN-MPG-010A).
+    if (show_service_props) {
+        bay1_cx = -total_width / 2 + 1.5 * bay_pitch;
+        for (sy = [-1, 1]) {
+            service_prop_assembly(bay1_cx, sy * 1650, tier_height - 12);
+        }
+    }
 }
 
 if (render_mode == "drop_latch") {
@@ -228,8 +243,22 @@ if (render_mode == "drop_latch") {
     floor_shuttle_tracks();
 } else if (render_mode == "guide_shoe") {
     guide_shoe_carriage_assembly(0, 0, 0, 1);
+    slotted_guide_rail_bracket_assembly(220, 0, 0, -1);
 } else if (render_mode == "foundation") {
     foundation_anchor_cone_assembly(0, 0, true);
+} else if (render_mode == "service_prop") {
+    for (sy = [-1, 1]) {
+        service_prop_assembly(0, sy * 1200, lift_stroke_mm);
+    }
+    // Translucent overhead pallet longitudinal stringer stub for saddle reference
+    color([0.65, 0.75, 0.88, 0.45])
+        translate([-180, -1600, lift_stroke_mm + 12])
+            cube([360, 3200, pallet_thick]);
+} else if (render_mode == "hpu_isolator") {
+    hpu_isolator_pad_assembly(0, 0, hpu_width, hpu_depth);
+    color([0.13, 0.55, 0.13, 0.45])
+        translate([-hpu_width / 2, -hpu_depth / 2, hpu_isolator_height_mm])
+            cube([hpu_width, hpu_depth, hpu_height]);
 } else {
     mpg01_concept();
 }

@@ -1904,7 +1904,7 @@
           "center_m": [
             -4.49,
             -1.6,
-            0.55
+            0.59
           ],
           "size_m": [
             0.7,
@@ -3105,6 +3105,296 @@
           "part_id": "PART-SAF-ESTOP-CHAIN",
           "subsystem": "Safety",
           "motion_role": "static"
+        },
+        {
+          "id": "hpu_iso_fl",
+          "label": "HPU Elastomeric Vibration Isolator Pad (FL, 40 mm, AN-MPG-011A)",
+          "shape": "cylinder",
+          "center_m": [
+            -4.742,
+            -1.9648,
+            0.02
+          ],
+          "size_m": [
+            0.1,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "hpu_iso_fr",
+          "label": "HPU Elastomeric Vibration Isolator Pad (FR, 40 mm, AN-MPG-011A)",
+          "shape": "cylinder",
+          "center_m": [
+            -4.238,
+            -1.9648,
+            0.02
+          ],
+          "size_m": [
+            0.1,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "hpu_iso_rl",
+          "label": "HPU Elastomeric Vibration Isolator Pad (RL, 40 mm, AN-MPG-011A)",
+          "shape": "cylinder",
+          "center_m": [
+            -4.742,
+            -1.2352,
+            0.02
+          ],
+          "size_m": [
+            0.1,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "hpu_iso_rr",
+          "label": "HPU Elastomeric Vibration Isolator Pad (RR, 40 mm, AN-MPG-011A)",
+          "shape": "cylinder",
+          "center_m": [
+            -4.238,
+            -1.2352,
+            0.02
+          ],
+          "size_m": [
+            0.1,
+            0.1,
+            0.04
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static",
+          "axis": "z"
+        },
+        {
+          "id": "chock_u0_f",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u0 F, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            -2.6,
+            -2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "chock_u0_r",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u0 R, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            -2.6,
+            2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "chock_u1_f",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u1 F, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -2.05
+          ]
+        },
+        {
+          "id": "chock_u1_r",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u1 R, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "lift",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -2.05
+          ]
+        },
+        {
+          "id": "chock_u2_f",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u2 F, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            2.6,
+            -2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "chock_u2_r",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_u2 R, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            2.6,
+            2.3,
+            2.275
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "chock_g1_f",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_g1 F, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -2.3,
+            0.225
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            -2.6,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "chock_g1_r",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_g1 R, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            2.3,
+            0.225
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "shuttle",
+          "motion_delta_m": [
+            -2.6,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "chock_g2_f",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_g2 F, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            2.6,
+            -2.3,
+            0.225
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "chock_g2_r",
+          "label": "Bolted 90 mm Wheel-Chock Stop (pal_g2 R, AN-MPG-007A)",
+          "shape": "box",
+          "center_m": [
+            2.6,
+            2.3,
+            0.225
+          ],
+          "size_m": [
+            1.7,
+            0.15,
+            0.09
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Safety",
+          "motion_role": "static"
         }
       ],
       "variant_overrides": {
@@ -3584,7 +3874,7 @@
             "center_m": [
               -1.85,
               -1.6,
-              0.55
+              0.59
             ],
             "size_m": [
               0.66,
@@ -3809,6 +4099,134 @@
               0.0,
               -5.2,
               0.0
+            ]
+          },
+          {
+            "id": "stk_hpu_iso_fl",
+            "label": "HPU Elastomeric Vibration Isolator Pad (FL, 40 mm, AN-MPG-011A)",
+            "shape": "cylinder",
+            "center_m": [
+              -2.0876,
+              -1.9344,
+              0.02
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.04
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "stk_hpu_iso_fr",
+            "label": "HPU Elastomeric Vibration Isolator Pad (FR, 40 mm, AN-MPG-011A)",
+            "shape": "cylinder",
+            "center_m": [
+              -1.6124,
+              -1.9344,
+              0.02
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.04
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "stk_hpu_iso_rl",
+            "label": "HPU Elastomeric Vibration Isolator Pad (RL, 40 mm, AN-MPG-011A)",
+            "shape": "cylinder",
+            "center_m": [
+              -2.0876,
+              -1.2656,
+              0.02
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.04
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "stk_hpu_iso_rr",
+            "label": "HPU Elastomeric Vibration Isolator Pad (RR, 40 mm, AN-MPG-011A)",
+            "shape": "cylinder",
+            "center_m": [
+              -1.6124,
+              -1.2656,
+              0.02
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.04
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "stk_chock_u_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (stk_deck_u F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              -2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -2.05
+            ]
+          },
+          {
+            "id": "stk_chock_u_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (stk_deck_u R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -2.05
             ]
           }
         ],
@@ -5115,6 +5533,292 @@
               0.0,
               0.0
             ]
+          },
+          {
+            "id": "twr_chock_p1_0_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p1_0 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              -2.3,
+              2.205
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p1_0_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p1_0 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              2.3,
+              2.205
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p2_0_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p2_0 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              -2.3,
+              4.185
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p2_0_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p2_0 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              2.3,
+              4.185
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p3_0_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p3_0 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              -2.3,
+              6.165
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p3_0_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p3_0 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -1.3,
+              2.3,
+              6.165
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p1_1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p1_1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              -2.3,
+              2.205
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -1.98
+            ]
+          },
+          {
+            "id": "twr_chock_p1_1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p1_1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              2.3,
+              2.205
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -1.98
+            ]
+          },
+          {
+            "id": "twr_chock_p2_1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p2_1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              -2.3,
+              4.185
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p2_1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p2_1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              2.3,
+              4.185
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p3_1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p3_1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              -2.3,
+              6.165
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p3_1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p3_1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              2.3,
+              6.165
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_chock_p0_1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p0_1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              -2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "shuttle",
+            "motion_delta_m": [
+              -2.6,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "twr_chock_p0_1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (twr_p0_1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              1.3,
+              2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "shuttle",
+            "motion_delta_m": [
+              -2.6,
+              0.0,
+              0.0
+            ]
           }
         ],
         "all_chain_2l3b": [
@@ -6324,6 +7028,216 @@
             "color_hex": "#10b981",
             "part_id": null,
             "subsystem": "ReferenceEnvelope",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_u0_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u0 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -2.6,
+              -2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_u0_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u0 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              -2.6,
+              2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_u1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              -2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -2.05
+            ]
+          },
+          {
+            "id": "ac_chock_u1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "lift",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              -2.05
+            ]
+          },
+          {
+            "id": "ac_chock_u2_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u2 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              2.6,
+              -2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_u2_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_u2 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              2.6,
+              2.3,
+              2.275
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_g1_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_g1 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              -2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "shuttle",
+            "motion_delta_m": [
+              -2.6,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "ac_chock_g1_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_g1 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "shuttle",
+            "motion_delta_m": [
+              -2.6,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "ac_chock_g2_f",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_g2 F, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              2.6,
+              -2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_chock_g2_r",
+            "label": "Bolted 90 mm Wheel-Chock Stop (ac_pal_g2 R, AN-MPG-007A)",
+            "shape": "box",
+            "center_m": [
+              2.6,
+              2.3,
+              0.225
+            ],
+            "size_m": [
+              1.7,
+              0.15,
+              0.09
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Safety",
             "motion_role": "static"
           }
         ]

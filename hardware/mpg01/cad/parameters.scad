@@ -46,9 +46,10 @@ lift_elevation_frac = 0.0;     // Upper Bay 1 vertical descent preview (0 = rais
 show_reference_vehicles = true;
 show_subassembly_detail = true;
 show_diagonal_bracing = true;  // Rear-plane HSS diagonal X-bracing (AN-MPG-006A & AN-MPG-009A)
+show_service_props = false;    // Optional paired HSS 80/60 maintenance props under Bay 1 (AN-MPG-010A)
 visual_detail = 24;
 
-// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..009A).
+// Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..011A).
 pawl_pin_d = 30;               // Drop-latch alloy pivot pin diameter (mm)
 pawl_body_w = 25;              // Drop-latch pawl arrest shear thickness (mm)
 pawl_body_h = 40;              // Drop-latch pawl vertical arrest depth (mm)
@@ -73,3 +74,10 @@ guide_shoe_d = 90;             // Guide-shoe carriage depth (mm)
 guide_shoe_clearance_mm = 4;   // Nominal per-side guide clearance (mm; AN-MPG-007A)
 slab_thickness_mm = 200;       // Concept industrial concrete slab cutaway thickness (mm; AN-MPG-009A)
 anchor_embedment_mm = 150;     // Post-installed M24 effective embedment depth h_ef (mm; 1.5*h_ef = 225 mm cone)
+service_prop_outer_w = 80;     // Paired telescoping service prop outer HSS 80x80x6.3 sleeve (mm; AN-MPG-010A)
+service_prop_inner_w = 60;     // Paired telescoping service prop inner HSS 60x60x6.3 post (mm; AN-MPG-010A)
+service_prop_pin_d = 20;       // Service prop AISI 4140 positive-lock height pin diameter (mm; AN-MPG-010A)
+service_prop_plate_w = 200;    // Service prop 200x200x16 mm foot/head contact plate width (mm; AN-MPG-010A)
+guide_slot_travel_mm = 28;     // Field-shimmed slotted vertical guide bracket total travel (+-14 mm; AN-MPG-010A)
+hpu_isolator_height_mm = 40;   // Elastomeric vibration isolator pad height under 10 kW HPU skid (mm; AN-MPG-011A)
+hpu_isolator_d = 90;           // Elastomeric HPU vibration isolator mount diameter (mm; AN-MPG-011A)

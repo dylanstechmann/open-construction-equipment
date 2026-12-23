@@ -889,9 +889,22 @@ def _validate_new_schema_envelopes(
         raise ConfigError(
             "explorer-bundle.schema.json 1.4.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, and mpg01_frame_and_recovery"
         )
-    if exp_doc.get("schema_version") == "1.5.0" and set(exp_doc) != exp_props:
+    if exp_doc.get("schema_version") == "1.5.0" and not (
+        exp_required
+        | {
+            "acms01_summary",
+            "mpg01_sim_and_detail",
+            "mpg01_lifecycle_and_safety",
+            "mpg01_frame_and_recovery",
+            "mpg01_sync_safety_foundation",
+        }
+    ).issubset(exp_doc):
         raise ConfigError(
-            "explorer-bundle.schema.json 1.5.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, and mpg01_sync_safety_foundation"
+            "explorer-bundle.schema.json 1.5.0 envelope must populate all required properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, and mpg01_sync_safety_foundation"
+        )
+    if exp_doc.get("schema_version") == "1.6.0" and set(exp_doc) != exp_props:
+        raise ConfigError(
+            "explorer-bundle.schema.json 1.6.0 envelope must populate all declared properties including acms01_summary, mpg01_sim_and_detail, mpg01_lifecycle_and_safety, mpg01_frame_and_recovery, mpg01_sync_safety_foundation, and mpg01_climate_dynamics_fatigue"
         )
     subset_input_pairs = (
         ("simulation-config.schema.json", "configs/ctl01.simulation.json"),
@@ -2844,6 +2857,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 ACI 318 slab punching & anchor breakout (AN-MPG-009A): {exc}")
     mpg_erection_climate_checked = 0
+    mpg_ec_result: dict[str, Any] | None = None
     try:
         ec_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
         mpg_ec_result = calculate_mpg_erection_climate(ec_mech_model)
@@ -2887,6 +2901,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 erection tolerance, climate & service props (AN-MPG-010A): {exc}")
     mpg_dynamics_fatigue_checked = 0
+    mpg_df_result: dict[str, Any] | None = None
     try:
         df_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
         df_dining_model = (
@@ -3198,6 +3213,8 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_lift_sync": mpg_lift_sync_result,
                 "mpg_safety_case": mpg_sc_result,
                 "mpg_foundation": mpg_fnd_result,
+                "mpg_erection_climate": mpg_ec_result,
+                "mpg_dynamics_fatigue": mpg_df_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
                 "acms_supply_bundle": shared_sup_bundle,
                 "ctl01_tbd_sizing": ctl01_tbd_cached if len(ctl01_tbd_cached) == 4 else None,
