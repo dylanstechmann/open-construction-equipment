@@ -520,6 +520,35 @@ def _run_mpg_hydraulics_acoustics_cli(
     return 0
 
 
+def _run_mpg_space_frame_cli(
+    input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_space_frame import (
+        MPG_SPACE_FRAME_DRAWING_FILE,
+        export_mpg_space_frame,
+        mpg_space_frame_result_json,
+    )
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    res = export_mpg_space_frame(mech_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_space_frame_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-013A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['spaceFrameDesignStatus']}) "
+            f"Rear-Only Dmax/Davg 2L={sm['rearOnly2l3bDeltaMaxOverDeltaAvg']:.2f} 4L={sm['rearOnly4l2bDeltaMaxOverDeltaAvg']:.2f} "
+            f"-> C-Box 2L={sm['cBox2l3bDeltaMaxOverDeltaAvg']:.2f} 4L={sm['cBox4l2bDeltaMaxOverDeltaAvg']:.2f} | "
+            f"Y-drift cut {sm['cBox2l3bYDriftReductionFactor']:.1f}x (2L) / {sm['cBox4l2bYDriftReductionFactor']:.1f}x (4L)"
+        )
+        print(f"Artifacts: result.json, {MPG_SPACE_FRAME_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. DI-MPG-STR-001, LC-MPG-001/002/008, and SR-MPG-008 remain TBD; no structural/seismic release.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1542,6 +1571,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg (default: builds/analysis/mpg-hydraulics-acoustics)",
     )
     mpg_hydraulics_acoustics.add_argument("--json", action="store_true", help="emit complete AN-MPG-012A result JSON to stdout")
+    mpg_space_frame = subcommands.add_parser(
+        "mpg-space-frame",
+        help="run deterministic OCE-MPG-01 3D 6-DOF space-frame, asymmetric plan-torsion & biaxial ASCE 7 / AISC H1 screen (AN-MPG-013A)",
+    )
+    mpg_space_frame.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_space_frame.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-space-frame",
+        help="output directory for result.json and DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg (default: builds/analysis/mpg-space-frame)",
+    )
+    mpg_space_frame.add_argument("--json", action="store_true", help="emit complete AN-MPG-013A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3103,6 +3149,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-hydraulics-acoustics":
             return _run_mpg_hydraulics_acoustics_cli(
+                args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-space-frame":
+            return _run_mpg_space_frame_cli(
                 args.input,
                 args.output_dir,
                 args.json,

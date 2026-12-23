@@ -472,6 +472,13 @@ def main() -> int:
                 "DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg",
             ),
         ),
+        "mpg-space-frame": (
+            [*cli_base, "mpg-space-frame", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -547,6 +554,7 @@ def main() -> int:
             or validation_doc.get("mpgErectionClimateChecked") != 1
             or validation_doc.get("mpgDynamicsFatigueChecked") != 1
             or validation_doc.get("mpgHydraulicsAcousticsChecked") != 1
+            or validation_doc.get("mpgSpaceFrameChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1671,6 +1679,26 @@ process.stdout.write(JSON.stringify({
             or not ha_doc["summary"]["canopyPassesNighttime50dBAAt7p5m"]):
         raise RuntimeError("AN-MPG-012A hydraulic transient, whip/injection, or acoustic invariants failed")
     ET.fromstring(ha_svg_b.decode("ascii"))
+    sf_json_b, sf_svg_b = dual_results["mpg-space-frame"]
+    sf_doc = json.loads(sf_json_b)
+    if (sf_doc["analysisId"] != "AN-MPG-013A"
+            or sf_doc["status"] != "SIMULATED_UNREVIEWED"
+            or sf_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or sf_doc["reviewStatus"] != "UNREVIEWED"
+            or sf_doc["physicalValidationPerformed"] is not False
+            or sf_doc["fabricationRelease"] is not False
+            or sf_doc["commercialDistributionInScope"] is not False
+            or sf_doc["spaceFrameDesignStatus"] != "TBD"
+            or not sf_doc["summary"]["allEquilibriumResidualsVerified"]
+            or not sf_doc["summary"]["parity2dTo3dVerified"]
+            or not sf_doc["summary"]["rearOnly2l3bTriggersExtremeTorsion"]
+            or not sf_doc["summary"]["rearOnly4l2bTriggersExtremeTorsion"]
+            or not sf_doc["summary"]["cBoxReducesTorsionRatioBothHeights"]
+            or not sf_doc["summary"]["cBox2l3bPassesHOver400AndAisc"]
+            or not sf_doc["summary"]["cBox4l2bPassesHOver400AndAisc"]
+            or not sf_doc["summary"]["rearPlusRoof4l2bStillFailsYDriftHOver400"]):
+        raise RuntimeError("AN-MPG-013A 3D space-frame equilibrium, parity, torsion, or biaxial invariants failed")
+    ET.fromstring(sf_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

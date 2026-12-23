@@ -1,0 +1,446 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-space-frame-result.schema.json",
+  "title": "OCE-MPG-01 3D 6-DOF Space-Frame, Asymmetric Plan Torsion & Biaxial AISC Screening Result (AN-MPG-013A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_space_frame / oce mpg-space-frame.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "spaceFrameDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "solverBasis",
+    "parity2dTo3dCheck",
+    "twoLevel3BayModels",
+    "fourLevel2BayModels",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-space-frame-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-013A" },
+    "analysisType": { "const": "MPG_3D_SPACE_FRAME_TORSION_AND_BIAXIAL_AISC_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "spaceFrameDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "RIGHT_HANDED_LOCAL_METRES_Z_UP" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "solverMethod",
+        "modelsEvaluated",
+        "allEquilibriumResidualsVerified",
+        "maxEquilibriumResidualAcrossModels_N",
+        "parity2dTo3dVerified",
+        "rearOnly2l3bDeltaMaxOverDeltaAvg",
+        "rearOnly2l3bTriggersExtremeTorsion",
+        "rearOnly2l3bAxAmplification",
+        "rearOnly4l2bDeltaMaxOverDeltaAvg",
+        "rearOnly4l2bTriggersExtremeTorsion",
+        "rearOnly4l2bAxAmplification",
+        "cBox2l3bDeltaMaxOverDeltaAvg",
+        "cBox2l3bAxAmplification",
+        "cBox4l2bDeltaMaxOverDeltaAvg",
+        "cBox4l2bAxAmplification",
+        "cBoxReducesTorsionRatioBothHeights",
+        "cBoxStillRequiresAsce7AmplificationAx",
+        "cBox2l3bRoofTwistReductionFactor",
+        "cBox4l2bRoofTwistReductionFactor",
+        "cBox2l3bFrontDriftXReductionFactor",
+        "cBox4l2bFrontDriftXReductionFactor",
+        "cBox2l3bYDriftReductionFactor",
+        "cBox4l2bYDriftReductionFactor",
+        "cBox2l3bFrontBaseMomentReductionFactor",
+        "cBox4l2bFrontBaseMomentReductionFactor",
+        "cBox2l3bPassesHOver400AndAisc",
+        "cBox4l2bPassesHOver400AndAisc",
+        "cBox2l3bAddedBracingSteel_kg",
+        "cBox4l2bAddedBracingSteel_kg",
+        "rearPlusRoof2l3bStillFailsYDriftHOver400",
+        "rearPlusRoof4l2bStillFailsYDriftHOver400"
+      ],
+      "properties": {
+        "solverMethod": { "const": "3D_6DOF_EULER_BERNOULLI_ST_VENANT_DIRECT_STIFFNESS_DOOLITTLE_LU" },
+        "modelsEvaluated": { "type": "integer", "const": 6 },
+        "allEquilibriumResidualsVerified": { "type": "boolean" },
+        "maxEquilibriumResidualAcrossModels_N": { "type": "number", "minimum": 0 },
+        "parity2dTo3dVerified": { "type": "boolean" },
+        "rearOnly2l3bDeltaMaxOverDeltaAvg": { "type": "number", "exclusiveMinimum": 0 },
+        "rearOnly2l3bTriggersExtremeTorsion": { "type": "boolean" },
+        "rearOnly2l3bAxAmplification": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+        "rearOnly4l2bDeltaMaxOverDeltaAvg": { "type": "number", "exclusiveMinimum": 0 },
+        "rearOnly4l2bTriggersExtremeTorsion": { "type": "boolean" },
+        "rearOnly4l2bAxAmplification": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+        "cBox2l3bDeltaMaxOverDeltaAvg": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox2l3bAxAmplification": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+        "cBox4l2bDeltaMaxOverDeltaAvg": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bAxAmplification": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+        "cBoxReducesTorsionRatioBothHeights": { "type": "boolean" },
+        "cBoxStillRequiresAsce7AmplificationAx": { "type": "boolean" },
+        "cBox2l3bRoofTwistReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bRoofTwistReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox2l3bFrontDriftXReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bFrontDriftXReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox2l3bYDriftReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bYDriftReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox2l3bFrontBaseMomentReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bFrontBaseMomentReductionFactor": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox2l3bPassesHOver400AndAisc": { "type": "boolean" },
+        "cBox4l2bPassesHOver400AndAisc": { "type": "boolean" },
+        "cBox2l3bAddedBracingSteel_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "cBox4l2bAddedBracingSteel_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "rearPlusRoof2l3bStillFailsYDriftHOver400": { "type": "boolean" },
+        "rearPlusRoof4l2bStillFailsYDriftHOver400": { "type": "boolean" }
+      }
+    },
+    "solverBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dofsPerNode",
+        "frameDepthY_m",
+        "steelPoissonRatio",
+        "phiCompression",
+        "phiFlexure",
+        "accidentalEccentricityFraction",
+        "orthogonalCombinationRatio",
+        "asce7TorsionalIrregularityThreshold",
+        "asce7ExtremeTorsionalThreshold",
+        "braceSectionLabel"
+      ],
+      "properties": {
+        "dofsPerNode": { "type": "integer", "const": 6 },
+        "frameDepthY_m": { "type": "number", "exclusiveMinimum": 0 },
+        "steelPoissonRatio": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 0.5 },
+        "phiCompression": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "phiFlexure": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "accidentalEccentricityFraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.25 },
+        "orthogonalCombinationRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1.0 },
+        "asce7TorsionalIrregularityThreshold": { "const": 1.2 },
+        "asce7ExtremeTorsionalThreshold": { "const": 1.4 },
+        "braceSectionLabel": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "parity2dTo3dCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referenceAnalysisId",
+        "referenceCaseId",
+        "anMpg006aDrift2d_mm",
+        "symmetric3dDrift_mm",
+        "relativeDriftError",
+        "maxParasiticOutOfPlaneUy_mm",
+        "maxParasiticTwistRz_mrad",
+        "maxFreeDofResidual_N",
+        "parityVerifiedWithin1eMinus3"
+      ],
+      "properties": {
+        "referenceAnalysisId": { "const": "AN-MPG-006A" },
+        "referenceCaseId": { "const": "2L3B_DIAGONALLY_BRACED" },
+        "anMpg006aDrift2d_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "symmetric3dDrift_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "relativeDriftError": { "type": "number", "minimum": 0 },
+        "maxParasiticOutOfPlaneUy_mm": { "type": "number", "minimum": 0 },
+        "maxParasiticTwistRz_mrad": { "type": "number", "minimum": 0 },
+        "maxFreeDofResidual_N": { "type": "number", "minimum": 0 },
+        "parityVerifiedWithin1eMinus3": { "type": "boolean" }
+      }
+    },
+    "twoLevel3BayModels": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/topologyModel" }
+    },
+    "fourLevel2BayModels": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/topologyModel" }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topologyModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configId",
+        "configLabel",
+        "topologyId",
+        "levels",
+        "bays",
+        "frontDriveInFaceOpen100Pct",
+        "columnSectionLabel",
+        "braceSectionLabel",
+        "totalHeight_m",
+        "totalWidthX_m",
+        "centerlineDepthY_m",
+        "nodeCount",
+        "elementCount",
+        "freeDofCount",
+        "totalSteelMass_kg",
+        "governingLateralSourceX",
+        "governingLateralSourceY",
+        "baseShearX_N",
+        "baseShearY_N",
+        "totalGravityLoad_N",
+        "torsionalIrregularity",
+        "biaxialDriftEnvelope",
+        "biaxialAiscColumnScreen",
+        "baseplate3dReactions",
+        "loadCombinations",
+        "equilibriumCheck"
+      ],
+      "properties": {
+        "configId": { "$ref": "#/$defs/nonEmptyString" },
+        "configLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "topologyId": {
+          "type": "string",
+          "enum": [
+            "REAR_ONLY_OPEN_ROOF",
+            "REAR_PLUS_ROOF_DIAPHRAGM",
+            "C_BOX_REAR_ROOF_AND_OUTER_SIDES"
+          ]
+        },
+        "levels": { "type": "integer", "minimum": 2 },
+        "bays": { "type": "integer", "minimum": 2 },
+        "frontDriveInFaceOpen100Pct": { "const": true },
+        "columnSectionLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "braceSectionLabel": { "$ref": "#/$defs/nonEmptyString" },
+        "totalHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+        "totalWidthX_m": { "type": "number", "exclusiveMinimum": 0 },
+        "centerlineDepthY_m": { "type": "number", "exclusiveMinimum": 0 },
+        "nodeCount": { "type": "integer", "minimum": 1 },
+        "elementCount": { "type": "integer", "minimum": 1 },
+        "freeDofCount": { "type": "integer", "minimum": 1 },
+        "totalSteelMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "governingLateralSourceX": { "type": "string", "enum": ["seismic", "wind"] },
+        "governingLateralSourceY": { "type": "string", "enum": ["seismic", "wind"] },
+        "baseShearX_N": { "type": "number", "exclusiveMinimum": 0 },
+        "baseShearY_N": { "type": "number", "exclusiveMinimum": 0 },
+        "totalGravityLoad_N": { "type": "number", "exclusiveMinimum": 0 },
+        "torsionalIrregularity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "frontRoofDriftX_mm",
+            "rearRoofDriftX_mm",
+            "averageRoofDriftX_mm",
+            "deltaMaxOverDeltaAvg",
+            "asce7Table12_3_1Class",
+            "torsionalAmplificationAx",
+            "roofPlanTwist_mrad",
+            "triggersTorsionalIrregularity",
+            "triggersExtremeTorsionalIrregularity"
+          ],
+          "properties": {
+            "frontRoofDriftX_mm": { "type": "number", "minimum": 0 },
+            "rearRoofDriftX_mm": { "type": "number", "minimum": 0 },
+            "averageRoofDriftX_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "deltaMaxOverDeltaAvg": { "type": "number", "minimum": 1.0, "maximum": 2.0 },
+            "asce7Table12_3_1Class": {
+              "type": "string",
+              "enum": [
+                "TORSIONALLY_REGULAR",
+                "TORSIONAL_IRREGULARITY",
+                "EXTREME_TORSIONAL_IRREGULARITY"
+              ]
+            },
+            "torsionalAmplificationAx": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+            "roofPlanTwist_mrad": { "type": "number", "minimum": 0 },
+            "triggersTorsionalIrregularity": { "type": "boolean" },
+            "triggersExtremeTorsionalIrregularity": { "type": "boolean" }
+          }
+        },
+        "biaxialDriftEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxRoofDriftX_mm",
+            "maxRoofDriftY_mm",
+            "maxRoofResultantDrift_mm",
+            "driftDenominatorX",
+            "driftDenominatorY",
+            "driftDenominatorResultant",
+            "governingComboId",
+            "meetsHOver400BothAxes",
+            "meetsHOver200BothAxes"
+          ],
+          "properties": {
+            "maxRoofDriftX_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "maxRoofDriftY_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "maxRoofResultantDrift_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "driftDenominatorX": { "type": "number", "exclusiveMinimum": 0 },
+            "driftDenominatorY": { "type": "number", "exclusiveMinimum": 0 },
+            "driftDenominatorResultant": { "type": "number", "exclusiveMinimum": 0 },
+            "governingComboId": { "$ref": "#/$defs/nonEmptyString" },
+            "meetsHOver400BothAxes": { "type": "boolean" },
+            "meetsHOver200BothAxes": { "type": "boolean" }
+          }
+        },
+        "biaxialAiscColumnScreen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "frontGoverningIR",
+            "frontGoverningMemberId",
+            "frontGoverningEquation",
+            "frontGoverningComboId",
+            "rearGoverningIR",
+            "rearGoverningMemberId",
+            "rearGoverningEquation",
+            "rearGoverningComboId",
+            "governingOverallColumnIR",
+            "governingPlane",
+            "governingBraceIR",
+            "governingBraceId",
+            "meetsBiaxialAiscScreen"
+          ],
+          "properties": {
+            "frontGoverningIR": { "type": "number", "exclusiveMinimum": 0 },
+            "frontGoverningMemberId": { "$ref": "#/$defs/nonEmptyString" },
+            "frontGoverningEquation": { "type": "string", "enum": ["H1-1a", "H1-1b"] },
+            "frontGoverningComboId": { "$ref": "#/$defs/nonEmptyString" },
+            "rearGoverningIR": { "type": "number", "exclusiveMinimum": 0 },
+            "rearGoverningMemberId": { "$ref": "#/$defs/nonEmptyString" },
+            "rearGoverningEquation": { "type": "string", "enum": ["H1-1a", "H1-1b"] },
+            "rearGoverningComboId": { "$ref": "#/$defs/nonEmptyString" },
+            "governingOverallColumnIR": { "type": "number", "exclusiveMinimum": 0 },
+            "governingPlane": { "type": "string", "enum": ["FRONT", "REAR"] },
+            "governingBraceIR": { "type": "number", "minimum": 0 },
+            "governingBraceId": { "$ref": "#/$defs/nonEmptyString" },
+            "meetsBiaxialAiscScreen": { "type": "boolean" }
+          }
+        },
+        "baseplate3dReactions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "frontMaxCompression_N",
+            "frontMaxUplift_N",
+            "frontMaxResultantShear_N",
+            "frontMaxResultantMoment_Nm",
+            "frontMaxTorsionTz_Nm",
+            "rearMaxCompression_N",
+            "rearMaxUplift_N",
+            "rearMaxResultantShear_N",
+            "rearMaxResultantMoment_Nm",
+            "rearMaxTorsionTz_Nm"
+          ],
+          "properties": {
+            "frontMaxCompression_N": { "type": "number", "minimum": 0 },
+            "frontMaxUplift_N": { "type": "number", "minimum": 0 },
+            "frontMaxResultantShear_N": { "type": "number", "minimum": 0 },
+            "frontMaxResultantMoment_Nm": { "type": "number", "minimum": 0 },
+            "frontMaxTorsionTz_Nm": { "type": "number", "minimum": 0 },
+            "rearMaxCompression_N": { "type": "number", "minimum": 0 },
+            "rearMaxUplift_N": { "type": "number", "minimum": 0 },
+            "rearMaxResultantShear_N": { "type": "number", "minimum": 0 },
+            "rearMaxResultantMoment_Nm": { "type": "number", "minimum": 0 },
+            "rearMaxTorsionTz_Nm": { "type": "number", "minimum": 0 }
+          }
+        },
+        "loadCombinations": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "comboId",
+              "maxRoofDriftX_mm",
+              "maxRoofDriftY_mm",
+              "maxRoofResultantDrift_mm",
+              "maxColumnBiaxialAiscIR"
+            ],
+            "properties": {
+              "comboId": { "$ref": "#/$defs/nonEmptyString" },
+              "maxRoofDriftX_mm": { "type": "number", "minimum": 0 },
+              "maxRoofDriftY_mm": { "type": "number", "minimum": 0 },
+              "maxRoofResultantDrift_mm": { "type": "number", "minimum": 0 },
+              "maxColumnBiaxialAiscIR": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        },
+        "equilibriumCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxFreeDofResidual_N",
+            "maxGlobalForceClosure_N",
+            "maxGlobalMomentClosure_Nm",
+            "equilibriumVerified"
+          ],
+          "properties": {
+            "maxFreeDofResidual_N": { "type": "number", "minimum": 0 },
+            "maxGlobalForceClosure_N": { "type": "number", "minimum": 0 },
+            "maxGlobalMomentClosure_Nm": { "type": "number", "minimum": 0 },
+            "equilibriumVerified": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -231,6 +231,12 @@ from .mpg_hydraulics_acoustics import (
     mpg_hydraulics_acoustics_result_json,
     render_mpg_hydraulics_acoustics_drawing,
 )
+from .mpg_space_frame import (
+    MPG_SPACE_FRAME_DRAWING_FILE,
+    calculate_mpg_space_frame,
+    mpg_space_frame_result_json,
+    render_mpg_space_frame_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -963,6 +969,7 @@ def _validate_new_schema_envelopes(
         ("mpg-erection-climate-result.schema.json", "mpg-erection-climate"),
         ("mpg-dynamics-fatigue-result.schema.json", "mpg-dynamics-fatigue"),
         ("mpg-hydraulics-acoustics-result.schema.json", "mpg-hydraulics-acoustics"),
+        ("mpg-space-frame-result.schema.json", "mpg-space-frame"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1076,6 +1083,7 @@ def _validate_new_schema_envelopes(
         "mpg-erection-climate-result.schema.json",
         "mpg-dynamics-fatigue-result.schema.json",
         "mpg-hydraulics-acoustics-result.schema.json",
+        "mpg-space-frame-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1090,6 +1098,7 @@ def _validate_new_schema_envelopes(
         ("mpg-erection-climate-result.schema.json", outputs.get("mpg-erection-climate"), "mpg-erection-climate-result"),
         ("mpg-dynamics-fatigue-result.schema.json", outputs.get("mpg-dynamics-fatigue"), "mpg-dynamics-fatigue-result"),
         ("mpg-hydraulics-acoustics-result.schema.json", outputs.get("mpg-hydraulics-acoustics"), "mpg-hydraulics-acoustics-result"),
+        ("mpg-space-frame-result.schema.json", outputs.get("mpg-space-frame"), "mpg-space-frame-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3034,6 +3043,48 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_hydraulics_acoustics_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 hydraulic transients, whip/injection & acoustics (AN-MPG-012A): {exc}")
+    mpg_space_frame_checked = 0
+    try:
+        sf_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_sf_result = calculate_mpg_space_frame(sf_mech_model)
+        sf_text = mpg_space_frame_result_json(mpg_sf_result)
+        sf_svg = render_mpg_space_frame_drawing(mpg_sf_result, standalone=True)
+        sf_sum = mpg_sf_result["summary"]
+        if (
+            mpg_sf_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_sf_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_sf_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_sf_result["physicalValidationPerformed"] is not False
+            or mpg_sf_result["fabricationRelease"] is not False
+            or mpg_sf_result["commercialDistributionInScope"] is not False
+            or mpg_sf_result["spaceFrameDesignStatus"] != "TBD"
+            or not sf_sum["allEquilibriumResidualsVerified"]
+            or not sf_sum["parity2dTo3dVerified"]
+            or not sf_sum["rearOnly2l3bTriggersExtremeTorsion"]
+            or not sf_sum["rearOnly4l2bTriggersExtremeTorsion"]
+            or not sf_sum["cBoxReducesTorsionRatioBothHeights"]
+            or not sf_sum["cBox2l3bPassesHOver400AndAisc"]
+            or not sf_sum["cBox4l2bPassesHOver400AndAisc"]
+            or not sf_sum["rearPlusRoof4l2bStillFailsYDriftHOver400"]
+            or mpg_sf_result["drawingFiles"] != [MPG_SPACE_FRAME_DRAWING_FILE]
+            or not sf_text.isascii()
+            or not sf_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-013A epistemic, equilibrium, parity, torsion, biaxial, drawing, or ASCII invariant failed")
+        ET.fromstring(sf_svg)
+        if full_repository:
+            if sf_text != mpg_space_frame_result_json(calculate_mpg_space_frame(sf_mech_model)):
+                raise ConfigError("AN-MPG-013A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_sf = set(mpg_sf_result["traceIds"]) - mpg01_register_ids
+                if missing_sf:
+                    raise ConfigError(
+                        f"AN-MPG-013A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_sf))}"
+                    )
+            v050_outputs["mpg-space-frame"] = parse_json_text(sf_text, "mpg-space-frame-result")
+        mpg_space_frame_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 3D space-frame torsion & biaxial AISC screen (AN-MPG-013A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3448,6 +3499,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgErectionClimateChecked": mpg_erection_climate_checked,
         "mpgDynamicsFatigueChecked": mpg_dynamics_fatigue_checked,
         "mpgHydraulicsAcousticsChecked": mpg_hydraulics_acoustics_checked,
+        "mpgSpaceFrameChecked": mpg_space_frame_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

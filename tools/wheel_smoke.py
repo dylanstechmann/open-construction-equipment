@@ -365,6 +365,7 @@ def check_installed_new_commands(
         (("mpg-erection-climate", "--output-dir", "builds/mpg-erection-climate"), "builds/mpg-erection-climate/result.json"),
         (("mpg-dynamics-fatigue", "--output-dir", "builds/mpg-dynamics-fatigue"), "builds/mpg-dynamics-fatigue/result.json"),
         (("mpg-hydraulics-acoustics", "--output-dir", "builds/mpg-hydraulics-acoustics"), "builds/mpg-hydraulics-acoustics/result.json"),
+        (("mpg-space-frame", "--output-dir", "builds/mpg-space-frame"), "builds/mpg-space-frame/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -669,6 +670,16 @@ def check_installed_new_commands(
             or not ha_rep["summary"]["shroud50mmPassesNighttime50dBAAt15m"]
             or not (ha_dir / "DWG-MPG-12-hydraulic-transient-whip-and-acoustics.svg").is_file()):
         raise RuntimeError("installed mpg-hydraulics-acoustics failed artifact, epistemic, or hydraulics/acoustics checks")
+    sf_rep = reports[("mpg-space-frame", "--output-dir", "builds/mpg-space-frame")]
+    sf_dir = run_dir / "builds/mpg-space-frame"
+    if (sf_rep["analysisId"] != "AN-MPG-013A"
+            or sf_rep["physicalValidationPerformed"] is not False
+            or sf_rep["spaceFrameDesignStatus"] != "TBD"
+            or not sf_rep["summary"]["allEquilibriumResidualsVerified"]
+            or not sf_rep["summary"]["parity2dTo3dVerified"]
+            or not sf_rep["summary"]["cBox4l2bPassesHOver400AndAisc"]
+            or not (sf_dir / "DWG-MPG-13-3d-space-frame-torsion-and-biaxial-aisc.svg").is_file()):
+        raise RuntimeError("installed mpg-space-frame failed artifact, epistemic, or 3D space-frame checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
