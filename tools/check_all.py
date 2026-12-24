@@ -500,6 +500,13 @@ def main() -> int:
                 "DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg",
             ),
         ),
+        "mpg-power-blackout-ev": (
+            [*cli_base, "mpg-power-blackout-ev", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -579,6 +586,7 @@ def main() -> int:
             or validation_doc.get("mpgDispatchQueueChecked") != 1
             or validation_doc.get("mpgFireCorrosionCarbonChecked") != 1
             or validation_doc.get("mpgVehicleErgonomicsChecked") != 1
+            or validation_doc.get("mpgPowerBlackoutEvChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1781,6 +1789,26 @@ process.stdout.write(JSON.stringify({
             or not ve_doc["summary"]["rearStructuralBumperRecommended"]):
         raise RuntimeError("AN-MPG-016A vehicle ergonomics, swept-path, ramp, or curb-impact invariants failed")
     ET.fromstring(ve_svg_b.decode("ascii"))
+    pbe_json_b, pbe_svg_b = dual_results["mpg-power-blackout-ev"]
+    pbe_doc = json.loads(pbe_json_b)
+    if (pbe_doc["analysisId"] != "AN-MPG-017A"
+            or pbe_doc["status"] != "SIMULATED_UNREVIEWED"
+            or pbe_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or pbe_doc["reviewStatus"] != "UNREVIEWED"
+            or pbe_doc["physicalValidationPerformed"] is not False
+            or pbe_doc["fabricationRelease"] is not False
+            or pbe_doc["commercialDistributionInScope"] is not False
+            or pbe_doc["powerBlackoutEvDesignStatus"] != "TBD"
+            or not pbe_doc["summary"]["evacuationEnergyParityVerified"]
+            or not pbe_doc["summary"]["lfpQuadraticParityVerified"]
+            or pbe_doc["summary"]["twoLevelEvacTotalMoves"] != 7
+            or pbe_doc["summary"]["fourLevelEvacTotalMoves"] != 36
+            or not pbe_doc["summary"]["manualBypassTrapsVehiclesBothConfigs"]
+            or not pbe_doc["summary"]["residential230v16aWithLfpPasses"]
+            or not pbe_doc["summary"]["pvNetPositiveEvenAt3p0Psh"]
+            or not pbe_doc["summary"]["dynamicIec61851Passes32AAnd63A"]):
+        raise RuntimeError("AN-MPG-017A blackout evacuation, LFP BESS, PV, or EV charging invariants failed")
+    ET.fromstring(pbe_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

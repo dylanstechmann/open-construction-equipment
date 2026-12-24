@@ -255,6 +255,12 @@ from .mpg_vehicle_ergonomics import (
     mpg_vehicle_ergonomics_result_json,
     render_mpg_vehicle_ergonomics_drawing,
 )
+from .mpg_power_blackout_ev import (
+    MPG_POWER_BLACKOUT_EV_DRAWING_FILE,
+    calculate_mpg_power_blackout_ev,
+    mpg_power_blackout_ev_result_json,
+    render_mpg_power_blackout_ev_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -1005,6 +1011,7 @@ def _validate_new_schema_envelopes(
         ("mpg-dispatch-queue-result.schema.json", "mpg-dispatch-queue"),
         ("mpg-fire-corrosion-carbon-result.schema.json", "mpg-fire-corrosion-carbon"),
         ("mpg-vehicle-ergonomics-result.schema.json", "mpg-vehicle-ergonomics"),
+        ("mpg-power-blackout-ev-result.schema.json", "mpg-power-blackout-ev"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1122,6 +1129,7 @@ def _validate_new_schema_envelopes(
         "mpg-dispatch-queue-result.schema.json",
         "mpg-fire-corrosion-carbon-result.schema.json",
         "mpg-vehicle-ergonomics-result.schema.json",
+        "mpg-power-blackout-ev-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1140,6 +1148,7 @@ def _validate_new_schema_envelopes(
         ("mpg-dispatch-queue-result.schema.json", outputs.get("mpg-dispatch-queue"), "mpg-dispatch-queue-result"),
         ("mpg-fire-corrosion-carbon-result.schema.json", outputs.get("mpg-fire-corrosion-carbon"), "mpg-fire-corrosion-carbon-result"),
         ("mpg-vehicle-ergonomics-result.schema.json", outputs.get("mpg-vehicle-ergonomics"), "mpg-vehicle-ergonomics-result"),
+        ("mpg-power-blackout-ev-result.schema.json", outputs.get("mpg-power-blackout-ev"), "mpg-power-blackout-ev-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3275,6 +3284,66 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_vehicle_ergonomics_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 vehicle entry ergonomics, swept-path, ramp & curb-impact screen (AN-MPG-016A): {exc}")
+    mpg_power_blackout_ev_checked = 0
+    mpg_pbe_result: dict[str, Any] | None = None
+    try:
+        pbe_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        pbe_elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_pbe_result = calculate_mpg_power_blackout_ev(
+            pbe_mech_model,
+            pbe_elec_model,
+            mechanics_result=mpg_mechanics_result,
+            electrical_result=mpg_electrical_result,
+        )
+        pbe_text = mpg_power_blackout_ev_result_json(mpg_pbe_result)
+        pbe_svg = render_mpg_power_blackout_ev_drawing(mpg_pbe_result, standalone=True)
+        pbe_sum = mpg_pbe_result["summary"]
+        if (
+            mpg_pbe_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_pbe_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_pbe_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_pbe_result["physicalValidationPerformed"] is not False
+            or mpg_pbe_result["fabricationRelease"] is not False
+            or mpg_pbe_result["commercialDistributionInScope"] is not False
+            or mpg_pbe_result["powerBlackoutEvDesignStatus"] != "TBD"
+            or not pbe_sum["evacuationEnergyParityVerified"]
+            or not pbe_sum["lfpQuadraticParityVerified"]
+            or pbe_sum["twoLevelEvacTotalMoves"] != 7
+            or pbe_sum["fourLevelEvacTotalMoves"] != 36
+            or not pbe_sum["manualBypassTrapsVehiclesBothConfigs"]
+            or not pbe_sum["small2kWhUpsEvacuates100PctBothConfigs"]
+            or not pbe_sum["residential230vDolAndVfdFailDrop"]
+            or not pbe_sum["residential230v16aWithLfpPasses"]
+            or not pbe_sum["auxStandbyDominatesAlwaysOnOver75Pct"]
+            or not pbe_sum["pvNetPositiveEvenAt3p0Psh"]
+            or not pbe_sum["unmanaged5x7p2kWOverloads32AAnd63A"]
+            or not pbe_sum["dynamicIec61851Passes32AAnd63A"]
+            or mpg_pbe_result["drawingFiles"] != [MPG_POWER_BLACKOUT_EV_DRAWING_FILE]
+            or not pbe_text.isascii()
+            or not pbe_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-017A epistemic, parity, evacuation, feeder/LFP, PV, EVSE, drawing, or ASCII invariant failed")
+        ET.fromstring(pbe_svg)
+        if full_repository:
+            if pbe_text != mpg_power_blackout_ev_result_json(
+                calculate_mpg_power_blackout_ev(
+                    pbe_mech_model,
+                    pbe_elec_model,
+                    mechanics_result=mpg_mechanics_result,
+                    electrical_result=mpg_electrical_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-017A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_pbe = set(mpg_pbe_result["traceIds"]) - mpg01_register_ids
+                if missing_pbe:
+                    raise ConfigError(
+                        f"AN-MPG-017A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_pbe))}"
+                    )
+            v050_outputs["mpg-power-blackout-ev"] = parse_json_text(pbe_text, "mpg-power-blackout-ev-result")
+        mpg_power_blackout_ev_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 blackout evacuation, LFP BESS, rooftop PV & EV charging screen (AN-MPG-017A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3697,6 +3766,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgDispatchQueueChecked": mpg_dispatch_queue_checked,
         "mpgFireCorrosionCarbonChecked": mpg_fire_corrosion_carbon_checked,
         "mpgVehicleErgonomicsChecked": mpg_vehicle_ergonomics_checked,
+        "mpgPowerBlackoutEvChecked": mpg_power_blackout_ev_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

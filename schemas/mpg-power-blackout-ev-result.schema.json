@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-power-blackout-ev-result.schema.json",
+  "title": "OCE-MPG-01 Blackout Emergency Evacuation, Shared LFP BESS Peak-Shaving, Rooftop PV Canopy & Moving-Pallet EV Charging Screening Result (AN-MPG-017A)",
+  "description": "Strict Draft 2020-12 schema for deterministic output JSON emitted by open_construction_equipment.mpg_power_blackout_ev / oce mpg-power-blackout-ev.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "powerBlackoutEvDesignStatus",
+    "unitSystem",
+    "coordinateConvention",
+    "mechanicsInputSha256",
+    "electricalInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "blackoutEvacuationScreen",
+    "feederAndBessPeakShavingScreen",
+    "rooftopPvAndStandbyScreen",
+    "movingPalletEvChargingScreen",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-power-blackout-ev-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-017A" },
+    "analysisType": { "const": "MPG_BLACKOUT_EVACUATION_LFP_BESS_PV_AND_EV_CHARGING_SCREEN" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "powerBlackoutEvDesignStatus": { "const": "TBD" },
+    "unitSystem": { "const": "SI" },
+    "coordinateConvention": { "const": "SI_ELECTRICAL_ENERGY_POWER_AND_SOLAR_YIELD" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256" },
+    "electricalInputSha256": { "$ref": "#/$defs/sha256" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(?:DI|IF|HZ|SR|LC)-MPG-[A-Z0-9-]+$" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evacuationEnergyParityVerified",
+        "lfpQuadraticParityVerified",
+        "lfpMaxPowerResidual_W",
+        "twoLevelEvacTotalMoves",
+        "fourLevelEvacTotalMoves",
+        "manualBypassTrapsVehiclesBothConfigs",
+        "twoLevelManualRescuedOfFive",
+        "fourLevelManualRescuedOfSeven",
+        "twoLevelEvacDcEnergy_kWh",
+        "fourLevelEvacDcEnergy_kWh",
+        "small2kWhUpsEvacuates100PctBothConfigs",
+        "sharedLfp30kWhEvacuations2L",
+        "sharedLfp30kWhEvacuations4L",
+        "residential230vDolAndVfdFailDrop",
+        "residential230vDolVoltageDrop_pct",
+        "residential230v16aWithLfpPasses",
+        "residential230v16aWithLfpVoltageDrop_pct",
+        "lfpSequentialPeakCurrent_A",
+        "lfpSequentialPeakCRate",
+        "rooftopPvNameplate_kWp",
+        "pvInteriorColumnLoadIncrease_pct",
+        "auxStandbyDominatesAlwaysOnOver75Pct",
+        "sleepModeEnergySavings_pct",
+        "pvNetPositiveEvenAt3p0Psh",
+        "temperate4p5PshDailyEvSurplusSleep_kWh",
+        "unmanaged5x7p2kWOverloads32AAnd63A",
+        "dynamicIec61851Passes32AAnd63A",
+        "dynamic32aOvernightPerStall_kWh",
+        "dynamic63aOvernightPerStall_kWh"
+      ],
+      "properties": {
+        "evacuationEnergyParityVerified": { "type": "boolean" },
+        "lfpQuadraticParityVerified": { "type": "boolean" },
+        "lfpMaxPowerResidual_W": { "type": "number", "minimum": 0 },
+        "twoLevelEvacTotalMoves": { "type": "integer", "minimum": 1 },
+        "fourLevelEvacTotalMoves": { "type": "integer", "minimum": 1 },
+        "manualBypassTrapsVehiclesBothConfigs": { "type": "boolean" },
+        "twoLevelManualRescuedOfFive": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "fourLevelManualRescuedOfSeven": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "twoLevelEvacDcEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "fourLevelEvacDcEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "small2kWhUpsEvacuates100PctBothConfigs": { "type": "boolean" },
+        "sharedLfp30kWhEvacuations2L": { "type": "integer", "minimum": 1 },
+        "sharedLfp30kWhEvacuations4L": { "type": "integer", "minimum": 1 },
+        "residential230vDolAndVfdFailDrop": { "type": "boolean" },
+        "residential230vDolVoltageDrop_pct": { "type": "number", "exclusiveMinimum": 0 },
+        "residential230v16aWithLfpPasses": { "type": "boolean" },
+        "residential230v16aWithLfpVoltageDrop_pct": { "type": "number", "minimum": 0 },
+        "lfpSequentialPeakCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+        "lfpSequentialPeakCRate": { "type": "number", "exclusiveMinimum": 0 },
+        "rooftopPvNameplate_kWp": { "type": "number", "exclusiveMinimum": 0 },
+        "pvInteriorColumnLoadIncrease_pct": { "type": "number", "minimum": 0 },
+        "auxStandbyDominatesAlwaysOnOver75Pct": { "type": "boolean" },
+        "sleepModeEnergySavings_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "pvNetPositiveEvenAt3p0Psh": { "type": "boolean" },
+        "temperate4p5PshDailyEvSurplusSleep_kWh": { "type": "number" },
+        "unmanaged5x7p2kWOverloads32AAnd63A": { "type": "boolean" },
+        "dynamicIec61851Passes32AAnd63A": { "type": "boolean" },
+        "dynamic32aOvernightPerStall_kWh": { "type": "number", "minimum": 0 },
+        "dynamic63aOvernightPerStall_kWh": { "type": "number", "minimum": 0 }
+      }
+    },
+    "blackoutEvacuationScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inverterEfficiency",
+        "driverExitApronTime_s",
+        "evacuationEnergyParityCheck",
+        "configurations"
+      ],
+      "properties": {
+        "inverterEfficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "driverExitApronTime_s": { "type": "number", "exclusiveMinimum": 0 },
+        "evacuationEnergyParityCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allConfigurationsClearedZeroTrapped",
+            "maxEnergyConservationError_Wh",
+            "parityVerifiedWithin1eMinus9Wh"
+          ],
+          "properties": {
+            "allConfigurationsClearedZeroTrapped": { "type": "boolean" },
+            "maxEnergyConservationError_Wh": { "type": "number", "minimum": 0 },
+            "parityVerifiedWithin1eMinus9Wh": { "type": "boolean" }
+          }
+        },
+        "configurations": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "configId",
+              "label",
+              "capacityVehicles",
+              "emptyPalletMassRatio",
+              "bfsMoves",
+              "mechanicalEvacTime_min",
+              "totalEvacTimeWithDriverExits_min",
+              "mechanicalAcEnergy_Wh",
+              "auxControlAcEnergy_Wh",
+              "totalEvacDcEnergy_Wh",
+              "totalEvacDcEnergy_kWh",
+              "peakEvacAcPower_kW",
+              "backupTiers"
+            ],
+            "properties": {
+              "configId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "capacityVehicles": { "type": "integer", "minimum": 1 },
+              "emptyPalletMassRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "bfsMoves": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "totalMoves",
+                  "loadedLiftsUp",
+                  "emptyLiftsUp",
+                  "loadedLiftsDown",
+                  "emptyLiftsDown",
+                  "loadedShuttles",
+                  "emptyShuttles",
+                  "remainingElevatedVehicles"
+                ],
+                "properties": {
+                  "totalMoves": { "type": "integer", "minimum": 1 },
+                  "loadedLiftsUp": { "type": "integer", "minimum": 0 },
+                  "emptyLiftsUp": { "type": "integer", "minimum": 0 },
+                  "loadedLiftsDown": { "type": "integer", "minimum": 0 },
+                  "emptyLiftsDown": { "type": "integer", "minimum": 0 },
+                  "loadedShuttles": { "type": "integer", "minimum": 0 },
+                  "emptyShuttles": { "type": "integer", "minimum": 0 },
+                  "remainingElevatedVehicles": { "type": "integer", "const": 0 }
+                }
+              },
+              "mechanicalEvacTime_min": { "type": "number", "exclusiveMinimum": 0 },
+              "totalEvacTimeWithDriverExits_min": { "type": "number", "exclusiveMinimum": 0 },
+              "mechanicalAcEnergy_Wh": { "type": "number", "minimum": 0 },
+              "auxControlAcEnergy_Wh": { "type": "number", "exclusiveMinimum": 0 },
+              "totalEvacDcEnergy_Wh": { "type": "number", "exclusiveMinimum": 0 },
+              "totalEvacDcEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+              "peakEvacAcPower_kW": { "type": "number", "exclusiveMinimum": 0 },
+              "backupTiers": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "backupTierId",
+                    "label",
+                    "usableBackupEnergy_kWh",
+                    "inverterRating_kW",
+                    "vehiclesRescued",
+                    "vehiclesTrapped",
+                    "evacuates100Pct",
+                    "fullEvacuationsSupported",
+                    "postEvacStandbyActive350W_h",
+                    "postEvacStandbySleep60W_h"
+                  ],
+                  "properties": {
+                    "backupTierId": { "$ref": "#/$defs/nonEmptyString" },
+                    "label": { "$ref": "#/$defs/nonEmptyString" },
+                    "usableBackupEnergy_kWh": { "type": "number", "minimum": 0 },
+                    "inverterRating_kW": { "type": "number", "minimum": 0 },
+                    "vehiclesRescued": { "type": "integer", "minimum": 0 },
+                    "vehiclesTrapped": { "type": "integer", "minimum": 0 },
+                    "evacuates100Pct": { "type": "boolean" },
+                    "fullEvacuationsSupported": { "type": "integer", "minimum": 0 },
+                    "postEvacStandbyActive350W_h": { "type": "number", "minimum": 0 },
+                    "postEvacStandbySleep60W_h": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "feederAndBessPeakShavingScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sharedLfpPartId",
+        "lfpOpenCircuitVoltage_V",
+        "lfpNominalEnergy_kWh",
+        "lfpUsableEnergy_kWh",
+        "lfpInternalResistance_Ohm",
+        "feederLength_m",
+        "feederCopperArea_mm2",
+        "lfpQuadraticParityCheck",
+        "feederScenarios",
+        "lfpDischargeOperatingPoints"
+      ],
+      "properties": {
+        "sharedLfpPartId": { "const": "PART-BAT-LFP-PACK" },
+        "lfpOpenCircuitVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+        "lfpNominalEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "lfpUsableEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "lfpInternalResistance_Ohm": { "type": "number", "exclusiveMinimum": 0 },
+        "feederLength_m": { "type": "number", "exclusiveMinimum": 0 },
+        "feederCopperArea_mm2": { "type": "number", "exclusiveMinimum": 0 },
+        "lfpQuadraticParityCheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluatedLoadPoints",
+            "maxPowerEquationResidual_W",
+            "parityVerifiedWithin1eMinus9W"
+          ],
+          "properties": {
+            "evaluatedLoadPoints": { "type": "integer", "minimum": 1 },
+            "maxPowerEquationResidual_W": { "type": "number", "minimum": 0 },
+            "parityVerifiedWithin1eMinus9W": { "type": "boolean" }
+          }
+        },
+        "feederScenarios": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenarioId",
+              "label",
+              "supplyVoltage_V",
+              "phases",
+              "peakGridCurrent_A",
+              "steadyGridCurrent_A",
+              "feederVoltageDrop_pct",
+              "withinFivePctVoltageDrop",
+              "fitsResidential16ACircuit"
+            ],
+            "properties": {
+              "scenarioId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "supplyVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+              "phases": { "type": "integer", "enum": [1, 3] },
+              "peakGridCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+              "steadyGridCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+              "feederVoltageDrop_pct": { "type": "number", "minimum": 0 },
+              "withinFivePctVoltageDrop": { "type": "boolean" },
+              "fitsResidential16ACircuit": { "type": "boolean" }
+            }
+          }
+        },
+        "lfpDischargeOperatingPoints": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "loadId",
+              "label",
+              "acLoadPower_W",
+              "dcBusPower_W",
+              "packCurrent_A",
+              "terminalVoltage_V",
+              "voltageSag_pct",
+              "jouleHeatI2R_W",
+              "cRate_per_h",
+              "withinOceCtl01Continuous18kW",
+              "quadraticPowerResidual_W"
+            ],
+            "properties": {
+              "loadId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "acLoadPower_W": { "type": "number", "exclusiveMinimum": 0 },
+              "dcBusPower_W": { "type": "number", "exclusiveMinimum": 0 },
+              "packCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+              "terminalVoltage_V": { "type": "number", "exclusiveMinimum": 0 },
+              "voltageSag_pct": { "type": "number", "minimum": 0 },
+              "jouleHeatI2R_W": { "type": "number", "minimum": 0 },
+              "cRate_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "withinOceCtl01Continuous18kW": { "type": "boolean" },
+              "quadraticPowerResidual_W": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "rooftopPvAndStandbyScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roofCanopyArea_m2",
+        "pvPanelCount",
+        "activePvGlassArea_m2",
+        "moduleEfficiency_pct",
+        "pvNameplateDc_kWp",
+        "performanceRatio",
+        "addedRoofDeadLoad_kg",
+        "interiorColumnAddedAxialLoad_kN",
+        "interiorColumnLoadIncrease_pct",
+        "dailyCyclesAssumed",
+        "dailyMechanicalEnergy_kWh",
+        "dailyCoolerFanEnergy_kWh",
+        "dailyAuxAlwaysOn350W_kWh",
+        "dailyAuxSleepMode60W_kWh",
+        "dailyTotalAlwaysOn_kWh",
+        "dailyTotalSleepMode_kWh",
+        "auxStandbyShareAlwaysOn_pct",
+        "sleepModeEnergySavings_pct",
+        "sleepModeAnnualSavings_kWh",
+        "climates"
+      ],
+      "properties": {
+        "roofCanopyArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "pvPanelCount": { "type": "integer", "minimum": 1 },
+        "activePvGlassArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "moduleEfficiency_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "pvNameplateDc_kWp": { "type": "number", "exclusiveMinimum": 0 },
+        "performanceRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "addedRoofDeadLoad_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "interiorColumnAddedAxialLoad_kN": { "type": "number", "exclusiveMinimum": 0 },
+        "interiorColumnLoadIncrease_pct": { "type": "number", "minimum": 0 },
+        "dailyCyclesAssumed": { "type": "integer", "minimum": 1 },
+        "dailyMechanicalEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "dailyCoolerFanEnergy_kWh": { "type": "number", "minimum": 0 },
+        "dailyAuxAlwaysOn350W_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "dailyAuxSleepMode60W_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "dailyTotalAlwaysOn_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "dailyTotalSleepMode_kWh": { "type": "number", "exclusiveMinimum": 0 },
+        "auxStandbyShareAlwaysOn_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "sleepModeEnergySavings_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "sleepModeAnnualSavings_kWh": { "type": "number", "minimum": 0 },
+        "climates": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "climateId",
+              "label",
+              "peakSunHours_h_day",
+              "dailyPvYield_kWh",
+              "annualPvYield_kWh",
+              "selfSufficiencyRatioAlwaysOn",
+              "selfSufficiencyRatioSleepMode",
+              "dailyEvSurplusAlwaysOn_kWh",
+              "dailyEvSurplusSleepMode_kWh",
+              "dailySolarEvRangeSleepMode_km",
+              "netPositiveGarageOperation"
+            ],
+            "properties": {
+              "climateId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "peakSunHours_h_day": { "type": "number", "exclusiveMinimum": 0 },
+              "dailyPvYield_kWh": { "type": "number", "exclusiveMinimum": 0 },
+              "annualPvYield_kWh": { "type": "number", "exclusiveMinimum": 0 },
+              "selfSufficiencyRatioAlwaysOn": { "type": "number", "exclusiveMinimum": 0 },
+              "selfSufficiencyRatioSleepMode": { "type": "number", "exclusiveMinimum": 0 },
+              "dailyEvSurplusAlwaysOn_kWh": { "type": "number" },
+              "dailyEvSurplusSleepMode_kWh": { "type": "number" },
+              "dailySolarEvRangeSleepMode_km": { "type": "number", "minimum": 0 },
+              "netPositiveGarageOperation": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "movingPalletEvChargingScreen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stallsEvaluated",
+        "nominalL2StallCap_kW",
+        "overnightDwell_h",
+        "evEnergyConsumption_kWh_km",
+        "connectorTopologies",
+        "feederLoadCases"
+      ],
+      "properties": {
+        "stallsEvaluated": { "type": "integer", "minimum": 1 },
+        "nominalL2StallCap_kW": { "type": "number", "exclusiveMinimum": 0 },
+        "overnightDwell_h": { "type": "number", "exclusiveMinimum": 0 },
+        "evEnergyConsumption_kWh_km": { "type": "number", "exclusiveMinimum": 0 },
+        "connectorTopologies": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "topologyId",
+              "label",
+              "supports2L",
+              "supports4L",
+              "movingHvConductors",
+              "energizedDuringTravel",
+              "interlockedToSrMpg002Latches",
+              "blocksAdjacentRetrievalWhilePluggedIn",
+              "engineeringSummary"
+            ],
+            "properties": {
+              "topologyId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "supports2L": { "type": "boolean" },
+              "supports4L": { "type": "boolean" },
+              "movingHvConductors": { "type": "boolean" },
+              "energizedDuringTravel": { "type": "boolean" },
+              "interlockedToSrMpg002Latches": { "type": "boolean" },
+              "blocksAdjacentRetrievalWhilePluggedIn": { "type": "boolean" },
+              "engineeringSummary": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        },
+        "feederLoadCases": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caseId",
+              "label",
+              "feederBreaker_A",
+              "feederCapacity_kW",
+              "dynamicCurtailmentEnabled",
+              "peakTotalPower_kW",
+              "peakFeederCurrent_A",
+              "feederUtilization_pct",
+              "withinFeederRating",
+              "perStallAvgPower_kW",
+              "overnightEnergyPerStall_kWh",
+              "overnightRangePerStall_km"
+            ],
+            "properties": {
+              "caseId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "feederBreaker_A": { "type": "number", "exclusiveMinimum": 0 },
+              "feederCapacity_kW": { "type": "number", "exclusiveMinimum": 0 },
+              "dynamicCurtailmentEnabled": { "type": "boolean" },
+              "peakTotalPower_kW": { "type": "number", "exclusiveMinimum": 0 },
+              "peakFeederCurrent_A": { "type": "number", "exclusiveMinimum": 0 },
+              "feederUtilization_pct": { "type": "number", "minimum": 0 },
+              "withinFeederRating": { "type": "boolean" },
+              "perStallAvgPower_kW": { "type": "number", "minimum": 0 },
+              "overnightEnergyPerStall_kWh": { "type": "number", "minimum": 0 },
+              "overnightRangePerStall_km": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

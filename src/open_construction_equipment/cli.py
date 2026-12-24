@@ -640,6 +640,40 @@ def _run_mpg_vehicle_ergonomics_cli(
     return 0
 
 
+def _run_mpg_power_blackout_ev_cli(
+    input_path: Path,
+    electrical_input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_electrical import load_mpg_electrical_input
+    from .mpg_mechanics import load_mpg_mechanics_input
+    from .mpg_power_blackout_ev import (
+        MPG_POWER_BLACKOUT_EV_DRAWING_FILE,
+        export_mpg_power_blackout_ev,
+        mpg_power_blackout_ev_result_json,
+    )
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    elec_model = load_mpg_electrical_input(electrical_input_path)
+    res = export_mpg_power_blackout_ev(mech_model, elec_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_power_blackout_ev_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-017A ({res['acceptanceStatus']} / {res['reviewStatus']} / design={res['powerBlackoutEvDesignStatus']}) "
+            f"Blackout BFS: 2L={sm['twoLevelEvacTotalMoves']} moves ({sm['twoLevelEvacDcEnergy_kWh']:.4f}kWh, manual={sm['twoLevelManualRescuedOfFive']}/5) | "
+            f"4L={sm['fourLevelEvacTotalMoves']} moves ({sm['fourLevelEvacDcEnergy_kWh']:.4f}kWh, manual={sm['fourLevelManualRescuedOfSeven']}/7) | "
+            f"230V 1ph DOL={sm['residential230vDolVoltageDrop_pct']:.1f}% -> 16A+LFP={sm['residential230v16aWithLfpVoltageDrop_pct']:.2f}% (peak={sm['lfpSequentialPeakCurrent_A']:.1f}A) | "
+            f"PV={sm['rooftopPvNameplate_kWp']:.1f}kWp (sleep -{sm['sleepModeEnergySavings_pct']:.1f}%) | "
+            f"Dynamic EV 32A={sm['dynamic32aOvernightPerStall_kWh']:.1f}kWh / 63A={sm['dynamic63aOvernightPerStall_kWh']:.1f}kWh/stall"
+        )
+        print(f"Artifacts: result.json, {MPG_POWER_BLACKOUT_EV_DRAWING_FILE} in {output_dir}")
+        print("SIMULATED_UNREVIEWED. IF-MPG-ELC-001/002, DI-MPG-HYD-P001, and SR-MPG-002/004/011 remain TBD; zero UL 9540/2594, IEEE 1547, or NEC approval.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1730,6 +1764,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-16-vehicle-swept-path-ramp-egress-and-curb-impact.svg (default: builds/analysis/mpg-vehicle-ergonomics)",
     )
     mpg_vehicle_ergonomics.add_argument("--json", action="store_true", help="emit complete AN-MPG-016A result JSON to stdout")
+    mpg_power_blackout_ev = subcommands.add_parser(
+        "mpg-power-blackout-ev",
+        help="run deterministic OCE-MPG-01 blackout evacuation, shared LFP BESS peak-shaving, 7.2 kWp rooftop PV & moving-pallet EV charging screen (AN-MPG-017A)",
+    )
+    mpg_power_blackout_ev.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_power_blackout_ev.add_argument(
+        "--electrical-input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg005-electrical.json",
+        help="strict SI synthetic OCE-MPG-01 electrical input JSON",
+    )
+    mpg_power_blackout_ev.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-power-blackout-ev",
+        help="output directory for result.json and DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg (default: builds/analysis/mpg-power-blackout-ev)",
+    )
+    mpg_power_blackout_ev.add_argument("--json", action="store_true", help="emit complete AN-MPG-017A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3316,6 +3373,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "mpg-vehicle-ergonomics":
             return _run_mpg_vehicle_ergonomics_cli(
                 args.input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-power-blackout-ev":
+            return _run_mpg_power_blackout_ev_cli(
+                args.input,
+                args.electrical_input,
                 args.output_dir,
                 args.json,
             )
