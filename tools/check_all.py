@@ -507,6 +507,13 @@ def main() -> int:
                 "DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg",
             ),
         ),
+        "mpg-interlock-v2": (
+            [*cli_base, "mpg-interlock-v2", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -587,6 +594,7 @@ def main() -> int:
             or validation_doc.get("mpgFireCorrosionCarbonChecked") != 1
             or validation_doc.get("mpgVehicleErgonomicsChecked") != 1
             or validation_doc.get("mpgPowerBlackoutEvChecked") != 1
+            or validation_doc.get("mpgInterlockV2Checked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1809,6 +1817,25 @@ process.stdout.write(JSON.stringify({
             or not pbe_doc["summary"]["dynamicIec61851Passes32AAnd63A"]):
         raise RuntimeError("AN-MPG-017A blackout evacuation, LFP BESS, PV, or EV charging invariants failed")
     ET.fromstring(pbe_svg_b.decode("ascii"))
+    iv2_json_b, iv2_svg_b = dual_results["mpg-interlock-v2"]
+    iv2_doc = json.loads(iv2_json_b)
+    if (iv2_doc["analysisId"] != "AN-MPG-018A"
+            or iv2_doc["status"] != "SIMULATED_UNREVIEWED"
+            or iv2_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or iv2_doc["reviewStatus"] != "UNREVIEWED"
+            or iv2_doc["physicalValidationPerformed"] is not False
+            or iv2_doc["fabricationRelease"] is not False
+            or iv2_doc["commercialDistributionInScope"] is not False
+            or iv2_doc["safetyRated"] is not False
+            or iv2_doc["certificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+            or iv2_doc["v2SetpointStatus"] != "TBD"
+            or not iv2_doc["summary"]["allThresholdsMatchUpstream"]
+            or iv2_doc["summary"]["totalCounterexamplesFound"] != 0
+            or iv2_doc["summary"]["totalInvariantsPassed"] != 14
+            or not iv2_doc["summary"]["allHilScenariosMatched"]
+            or iv2_doc["summary"]["hilScenariosPassed"] != 13):
+        raise RuntimeError("AN-MPG-018A Interlock v2 dual-channel HIL or model-check invariants failed")
+    ET.fromstring(iv2_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

@@ -272,6 +272,7 @@ class PackagingTests(unittest.TestCase):
                     ["mpg-fire-corrosion-carbon", "--json"],
                     ["mpg-vehicle-ergonomics", "--json"],
                     ["mpg-power-blackout-ev", "--json"],
+                    ["mpg-interlock-v2", "--json"],
                     ["maintenance", "--platform", "mpg01", "--json"],
                 )
                 for args in wheel_commands:

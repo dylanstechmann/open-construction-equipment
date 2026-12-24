@@ -370,6 +370,7 @@ def check_installed_new_commands(
         (("mpg-fire-corrosion-carbon", "--output-dir", "builds/mpg-fire-corrosion-carbon"), "builds/mpg-fire-corrosion-carbon/result.json"),
         (("mpg-vehicle-ergonomics", "--output-dir", "builds/mpg-vehicle-ergonomics"), "builds/mpg-vehicle-ergonomics/result.json"),
         (("mpg-power-blackout-ev", "--output-dir", "builds/mpg-power-blackout-ev"), "builds/mpg-power-blackout-ev/result.json"),
+        (("mpg-interlock-v2", "--output-dir", "builds/mpg-interlock-v2"), "builds/mpg-interlock-v2/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -725,6 +726,17 @@ def check_installed_new_commands(
             or not pbe_rep["summary"]["residential230v16aWithLfpPasses"]
             or not (pbe_dir / "DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg").is_file()):
         raise RuntimeError("installed mpg-power-blackout-ev failed artifact, epistemic, or blackout/LFP/PV/EV checks")
+    iv2_rep = reports[("mpg-interlock-v2", "--output-dir", "builds/mpg-interlock-v2")]
+    iv2_dir = run_dir / "builds/mpg-interlock-v2"
+    if (iv2_rep["analysisId"] != "AN-MPG-018A"
+            or iv2_rep["physicalValidationPerformed"] is not False
+            or iv2_rep["safetyRated"] is not False
+            or iv2_rep["v2SetpointStatus"] != "TBD"
+            or not iv2_rep["summary"]["allThresholdsMatchUpstream"]
+            or iv2_rep["summary"]["totalCounterexamplesFound"] != 0
+            or not iv2_rep["summary"]["allHilScenariosMatched"]
+            or not (iv2_dir / "DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg").is_file()):
+        raise RuntimeError("installed mpg-interlock-v2 failed artifact, epistemic, or Interlock v2 checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

@@ -261,6 +261,12 @@ from .mpg_power_blackout_ev import (
     mpg_power_blackout_ev_result_json,
     render_mpg_power_blackout_ev_drawing,
 )
+from .mpg_interlock_v2 import (
+    MPG_INTERLOCK_V2_DRAWING_FILE,
+    calculate_mpg_interlock_v2,
+    mpg_interlock_v2_result_json,
+    render_mpg_interlock_v2_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -1020,6 +1026,7 @@ def _validate_new_schema_envelopes(
         ("mpg-fire-corrosion-carbon-result.schema.json", "mpg-fire-corrosion-carbon"),
         ("mpg-vehicle-ergonomics-result.schema.json", "mpg-vehicle-ergonomics"),
         ("mpg-power-blackout-ev-result.schema.json", "mpg-power-blackout-ev"),
+        ("mpg-interlock-v2-result.schema.json", "mpg-interlock-v2"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1138,6 +1145,7 @@ def _validate_new_schema_envelopes(
         "mpg-fire-corrosion-carbon-result.schema.json",
         "mpg-vehicle-ergonomics-result.schema.json",
         "mpg-power-blackout-ev-result.schema.json",
+        "mpg-interlock-v2-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1157,6 +1165,7 @@ def _validate_new_schema_envelopes(
         ("mpg-fire-corrosion-carbon-result.schema.json", outputs.get("mpg-fire-corrosion-carbon"), "mpg-fire-corrosion-carbon-result"),
         ("mpg-vehicle-ergonomics-result.schema.json", outputs.get("mpg-vehicle-ergonomics"), "mpg-vehicle-ergonomics-result"),
         ("mpg-power-blackout-ev-result.schema.json", outputs.get("mpg-power-blackout-ev"), "mpg-power-blackout-ev-result"),
+        ("mpg-interlock-v2-result.schema.json", outputs.get("mpg-interlock-v2"), "mpg-interlock-v2-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3363,6 +3372,65 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_power_blackout_ev_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 blackout evacuation, LFP BESS, rooftop PV & EV charging screen (AN-MPG-017A): {exc}")
+    mpg_interlock_v2_checked = 0
+    mpg_iv2_result: dict[str, Any] | None = None
+    try:
+        iv2_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        iv2_elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_iv2_result = calculate_mpg_interlock_v2(
+            iv2_mech_model,
+            iv2_elec_model,
+            mechanics_result=mpg_mechanics_result,
+            electrical_result=mpg_electrical_result,
+            lift_sync_result=mpg_lift_sync_result,
+            erection_climate_result=mpg_ec_result,
+        )
+        iv2_text = mpg_interlock_v2_result_json(mpg_iv2_result)
+        iv2_svg = render_mpg_interlock_v2_drawing(mpg_iv2_result, standalone=True)
+        iv2_sum = mpg_iv2_result["summary"]
+        if (
+            mpg_iv2_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_iv2_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_iv2_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_iv2_result["physicalValidationPerformed"] is not False
+            or mpg_iv2_result["fabricationRelease"] is not False
+            or mpg_iv2_result["commercialDistributionInScope"] is not False
+            or mpg_iv2_result["safetyRated"] is not False
+            or mpg_iv2_result["certificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+            or mpg_iv2_result["v2SetpointStatus"] != "TBD"
+            or not iv2_sum["allThresholdsMatchUpstream"]
+            or iv2_sum["totalCounterexamplesFound"] != 0
+            or iv2_sum["totalInvariantsPassed"] != 14
+            or not iv2_sum["allHilScenariosMatched"]
+            or iv2_sum["hilScenariosPassed"] != 13
+            or mpg_iv2_result["drawingFiles"] != [MPG_INTERLOCK_V2_DRAWING_FILE]
+            or not iv2_text.isascii()
+            or not iv2_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-018A epistemic, threshold-sync, model-check, HIL, drawing, or ASCII invariant failed")
+        ET.fromstring(iv2_svg)
+        if full_repository:
+            if iv2_text != mpg_interlock_v2_result_json(
+                calculate_mpg_interlock_v2(
+                    iv2_mech_model,
+                    iv2_elec_model,
+                    mechanics_result=mpg_mechanics_result,
+                    electrical_result=mpg_electrical_result,
+                    lift_sync_result=mpg_lift_sync_result,
+                    erection_climate_result=mpg_ec_result,
+                )
+            ):
+                raise ConfigError("AN-MPG-018A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                missing_iv2 = set(mpg_iv2_result["traceIds"]) - mpg01_register_ids
+                if missing_iv2:
+                    raise ConfigError(
+                        f"AN-MPG-018A traceIds missing from hardware/mpg01/ registers: {', '.join(sorted(missing_iv2))}"
+                    )
+            v050_outputs["mpg-interlock-v2"] = parse_json_text(iv2_text, "mpg-interlock-v2-result")
+        mpg_interlock_v2_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 Interlock v2 dual-channel HIL & model check (AN-MPG-018A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3788,6 +3856,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgFireCorrosionCarbonChecked": mpg_fire_corrosion_carbon_checked,
         "mpgVehicleErgonomicsChecked": mpg_vehicle_ergonomics_checked,
         "mpgPowerBlackoutEvChecked": mpg_power_blackout_ev_checked,
+        "mpgInterlockV2Checked": mpg_interlock_v2_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,

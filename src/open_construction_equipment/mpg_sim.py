@@ -964,7 +964,7 @@ class MpgInterlockSupervisor:
             )
         return InterlockDecision(self.state, True, (InterlockReason.OK.value,))
 
-    def evaluate_move(
+    def _collect_latching_causes(
         self,
         *,
         grid: tuple[tuple[str | None, ...], ...],
@@ -980,8 +980,8 @@ class MpgInterlockSupervisor:
         limit_switch_fault: bool = False,
         slack_chain_fault: bool = False,
         active_vertical_bays: set[int] | None = None,
-    ) -> InterlockDecision:
-        """Independently gate a proposed pallet move against all hardwired safety interlocks."""
+    ) -> tuple[list[str], float]:
+        """Collect all active v1 hardwired latching causes and required arrest drop."""
         latching_causes: list[str] = []
         arrest_drop_m = 0.0
 
@@ -1042,13 +1042,53 @@ class MpgInterlockSupervisor:
             else:
                 latching_causes.append(InterlockReason.MUTUAL_EXCLUSION_BLOCK.value)
 
+        return latching_causes, arrest_drop_m
+
+    def _apply_latch(self, latching_causes: list[str], arrest_drop_m: float) -> InterlockDecision:
+        """Merge or replace latched causes and enter FAULT_LATCHED."""
+        if self.state is MpgSupervisorState.FAULT_LATCHED:
+            self._latched = tuple(dict.fromkeys((*self._latched, *latching_causes)))
+        else:
+            self._latched = tuple(dict.fromkeys(latching_causes))
+        self.state = MpgSupervisorState.FAULT_LATCHED
+        return InterlockDecision(self.state, False, self._latched, required_arrest_drop_m=arrest_drop_m)
+
+    def evaluate_move(
+        self,
+        *,
+        grid: tuple[tuple[str | None, ...], ...],
+        move: PlannedMove,
+        oil_temp_c: float,
+        active_lift_bays: int,
+        active_hpu_power_w: float,
+        requested_move_hpu_power_w: float,
+        estop_active: bool = False,
+        light_curtain_breached: bool = False,
+        latch_fault: bool = False,
+        hydraulic_pressure_drop: bool = False,
+        limit_switch_fault: bool = False,
+        slack_chain_fault: bool = False,
+        active_vertical_bays: set[int] | None = None,
+    ) -> InterlockDecision:
+        """Independently gate a proposed pallet move against all hardwired safety interlocks."""
+        latching_causes, arrest_drop_m = self._collect_latching_causes(
+            grid=grid,
+            move=move,
+            oil_temp_c=oil_temp_c,
+            active_lift_bays=active_lift_bays,
+            active_hpu_power_w=active_hpu_power_w,
+            requested_move_hpu_power_w=requested_move_hpu_power_w,
+            estop_active=estop_active,
+            light_curtain_breached=light_curtain_breached,
+            latch_fault=latch_fault,
+            hydraulic_pressure_drop=hydraulic_pressure_drop,
+            limit_switch_fault=limit_switch_fault,
+            slack_chain_fault=slack_chain_fault,
+            active_vertical_bays=active_vertical_bays,
+        )
+
         if latching_causes:
-            if self.state is MpgSupervisorState.FAULT_LATCHED:
-                self._latched = tuple(dict.fromkeys((*self._latched, *latching_causes)))
-            else:
-                self._latched = tuple(dict.fromkeys(latching_causes))
-            self.state = MpgSupervisorState.FAULT_LATCHED
-            return InterlockDecision(self.state, False, self._latched, required_arrest_drop_m=arrest_drop_m)
+            return self._apply_latch(latching_causes, arrest_drop_m)
 
         # Latched faults NEVER clear automatically when inputs return to nominal (SR-MPG-004).
         if self.state is MpgSupervisorState.FAULT_LATCHED:

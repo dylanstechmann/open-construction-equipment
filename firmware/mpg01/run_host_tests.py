@@ -42,6 +42,20 @@ def main() -> int:
         parity_cmd = [compiler, *CXX_FLAGS, str(parity_src), "-o", str(parity_bin)]
         print("+", " ".join(parity_cmd))
         subprocess.run(parity_cmd, cwd=ROOT, check=True)
+
+        # Compile and run v2 InterlockGateV2 host tests and compile parity_driver_v2.cpp under identical strict flags.
+        host_v2_src = Path(__file__).with_name("host_tests_v2.cpp")
+        host_v2_bin = run_path / "mpg01_interlock_gate_v2_tests"
+        host_v2_cmd = [compiler, *CXX_FLAGS, str(host_v2_src), "-o", str(host_v2_bin)]
+        print("+", " ".join(host_v2_cmd))
+        subprocess.run(host_v2_cmd, cwd=ROOT, check=True)
+        subprocess.run([str(host_v2_bin)], cwd=ROOT, check=True)
+
+        parity_v2_src = Path(__file__).with_name("parity_driver_v2.cpp")
+        parity_v2_bin = run_path / "mpg01_parity_driver_v2"
+        parity_v2_cmd = [compiler, *CXX_FLAGS, str(parity_v2_src), "-o", str(parity_v2_bin)]
+        print("+", " ".join(parity_v2_cmd))
+        subprocess.run(parity_v2_cmd, cwd=ROOT, check=True)
     return 0
 
 

@@ -674,6 +674,39 @@ def _run_mpg_power_blackout_ev_cli(
     return 0
 
 
+def _run_mpg_interlock_v2_cli(
+    input_path: Path,
+    electrical_input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_electrical import load_mpg_electrical_input
+    from .mpg_interlock_v2 import (
+        MPG_INTERLOCK_V2_DRAWING_FILE,
+        export_mpg_interlock_v2,
+        mpg_interlock_v2_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    elec_model = load_mpg_electrical_input(electrical_input_path)
+    res = export_mpg_interlock_v2(mech_model, elec_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_interlock_v2_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-018A ({res['acceptanceStatus']} / {res['reviewStatus']} / {res['certificationStatus']} / setpoints={res['v2SetpointStatus']}) "
+            f"Upstream sync: {sm['upstreamParametersVerified']}/{sm['upstreamParametersVerified']} | "
+            f"Model check: {sm['totalInvariantsPassed']}/{sm['totalInvariantsCount']} INV "
+            f"({sm['totalTransitionsChecked']} tr, {sm['totalCounterexamplesFound']} CE; v1 rerun={sm['v1InvariantsPassed']}/7, v2={sm['v2InvariantsPassed']}/7) | "
+            f"HIL scenarios: {sm['hilScenariosPassed']}/{sm['hilScenariosTotal']} matched"
+        )
+        print(f"Artifacts: result.json, {MPG_INTERLOCK_V2_DRAWING_FILE} in {output_dir}")
+        print("SIMULATION-ONLY, NON-SAFETY-RATED HOST REFERENCE (NOT_CERTIFIED_PL_SIL_TBD). All v2 setpoints remain TBD.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1787,6 +1820,29 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg (default: builds/analysis/mpg-power-blackout-ev)",
     )
     mpg_power_blackout_ev.add_argument("--json", action="store_true", help="emit complete AN-MPG-017A result JSON to stdout")
+    mpg_interlock_v2 = subcommands.add_parser(
+        "mpg-interlock-v2",
+        help="run deterministic OCE-MPG-01 Interlock v2 dual-channel HIL scenarios, upstream threshold sync & INV-01..14 model check (AN-MPG-018A)",
+    )
+    mpg_interlock_v2.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_interlock_v2.add_argument(
+        "--electrical-input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg005-electrical.json",
+        help="strict SI synthetic OCE-MPG-01 electrical input JSON",
+    )
+    mpg_interlock_v2.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-interlock-v2",
+        help="output directory for result.json and DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg (default: builds/analysis/mpg-interlock-v2)",
+    )
+    mpg_interlock_v2.add_argument("--json", action="store_true", help="emit complete AN-MPG-018A result JSON to stdout")
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3378,6 +3434,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-power-blackout-ev":
             return _run_mpg_power_blackout_ev_cli(
+                args.input,
+                args.electrical_input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-interlock-v2":
+            return _run_mpg_interlock_v2_cli(
                 args.input,
                 args.electrical_input,
                 args.output_dir,
