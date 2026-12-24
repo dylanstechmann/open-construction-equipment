@@ -39605,7 +39605,8 @@
         "fire_cladding_column_assembly",
         "entry_ramp_and_rear_bumper_assembly",
         "rooftop_pv_canopy_assembly",
-        "lfp_bess_and_ev_dock_assembly"
+        "lfp_bess_and_ev_dock_assembly",
+        "interlock_v2_sensor_kit_assembly"
       ],
       "readiness_level": "R0",
       "render_modes": [
@@ -39624,9 +39625,10 @@
         "fire_cladding",
         "entry_ramp_bumper",
         "pv_canopy",
-        "lfp_bess_ev"
+        "lfp_bess_ev",
+        "interlock_v2_sensors"
       ],
-      "showroom_grounded_safety_primitives_count": 29,
+      "showroom_grounded_safety_primitives_count": 30,
       "source_files": [
         "hardware/mpg01/cad/parameters.scad",
         "hardware/mpg01/cad/mpg01_concept.scad",
@@ -51671,6 +51673,5902 @@
     "space_frame_analysis_id": "AN-MPG-013A",
     "space_frame_design_status": "TBD",
     "status": "SIMULATED_UNREVIEWED"
+  },
+  "mpg01_interlock_v2": {
+    "acceptance_status": "NOT_ASSESSED",
+    "analysis_id": "AN-MPG-018A",
+    "certification_status": "NOT_CERTIFIED_PL_SIL_TBD",
+    "commercial_distribution_in_scope": false,
+    "drawings": [
+      {
+        "drawing_id": "DWG-MPG-18",
+        "elements": [
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "560"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1.5"
+              },
+              {
+                "name": "width",
+                "value": "980"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "height",
+                "value": "46"
+              },
+              {
+                "name": "width",
+                "value": "980"
+              },
+              {
+                "name": "x",
+                "value": "0"
+              },
+              {
+                "name": "y",
+                "value": "0"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "font-size",
+                "value": "13"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "16"
+              },
+              {
+                "name": "y",
+                "value": "20"
+              }
+            ],
+            "tag": "text",
+            "text": "DWG-MPG-18: OCE-MPG-01 Interlock v2 Dual-Channel Gate Priority, 13 HIL Scenarios & INV-01..14 Model Check"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "font-size",
+                "value": "9.5"
+              },
+              {
+                "name": "x",
+                "value": "16"
+              },
+              {
+                "name": "y",
+                "value": "37"
+              }
+            ],
+            "tag": "text",
+            "text": "AN-MPG-018A | SIMULATION-ONLY NON-SAFETY-RATED HOST REFERENCE | 14/14 INV (2538 tr, 0 CE) | 13/13 HIL | Setpoints: TBD"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "444"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "290"
+              },
+              {
+                "name": "x",
+                "value": "14"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "height",
+                "value": "24"
+              },
+              {
+                "name": "width",
+                "value": "290"
+              },
+              {
+                "name": "x",
+                "value": "14"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "font-size",
+                "value": "10.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "74"
+              }
+            ],
+            "tag": "text",
+            "text": "A. v2 Gate Priority Ladder (Py = C++17)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#991b1b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "90"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "102"
+              }
+            ],
+            "tag": "text",
+            "text": "1. Telemetry Check"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "114"
+              }
+            ],
+            "tag": "text",
+            "text": "non-finite/OOB -> LIMIT_SWITCH"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "119"
+              },
+              {
+                "name": "y2",
+                "value": "126"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#92400e"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "126"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "138"
+              }
+            ],
+            "tag": "text",
+            "text": "2. Cooler Fan + Stall"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "150"
+              }
+            ],
+            "tag": "text",
+            "text": "55/50 C; 2000ms -> 60/55 C"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "155"
+              },
+              {
+                "name": "y2",
+                "value": "162"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fee2e2"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#991b1b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "162"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "174"
+              }
+            ],
+            "tag": "text",
+            "text": "3. 1oo2 OR + Debounce"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "186"
+              }
+            ],
+            "tag": "text",
+            "text": "chA!=chB >=20ms -> DISCORDANCE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "191"
+              },
+              {
+                "name": "y2",
+                "value": "198"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fecaca"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#7f1d1d"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "198"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "210"
+              }
+            ],
+            "tag": "text",
+            "text": "4. Latching Causes"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "222"
+              }
+            ],
+            "tag": "text",
+            "text": "v1 + SKEW(25mm) + BUMPER"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "227"
+              },
+              {
+                "name": "y2",
+                "value": "234"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#e2e8f0"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#334155"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "234"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "246"
+              }
+            ],
+            "tag": "text",
+            "text": "5. Latched / Disabled"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "258"
+              }
+            ],
+            "tag": "text",
+            "text": "No auto-restart; zero-cmd reset"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "263"
+              },
+              {
+                "name": "y2",
+                "value": "270"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffedd5"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#9a3412"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "270"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "282"
+              }
+            ],
+            "tag": "text",
+            "text": "6. Bay Quarantine"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "294"
+              }
+            ],
+            "tag": "text",
+            "text": "LOTO bay -> BAY_QUARANTINED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "299"
+              },
+              {
+                "name": "y2",
+                "value": "306"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffedd5"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#9a3412"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "306"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "text",
+            "text": "7. EV Dock Interlock"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "330"
+              }
+            ],
+            "tag": "text",
+            "text": "Live cell -> EV_DOCK_BLOCK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "335"
+              },
+              {
+                "name": "y2",
+                "value": "342"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dbeafe"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#1e40af"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "342"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "354"
+              }
+            ],
+            "tag": "text",
+            "text": "8. Cold-Oil Cavitation"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "366"
+              }
+            ],
+            "tag": "text",
+            "text": "VG46 -4.46 / VG32 -16.45 (+3K)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "371"
+              },
+              {
+                "name": "y2",
+                "value": "378"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#fef3c7"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#92400e"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "378"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "390"
+              }
+            ],
+            "tag": "text",
+            "text": "9. Overtemp Hysteresis"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "402"
+              }
+            ],
+            "tag": "text",
+            "text": "65/60 C (or 60/55 C derated)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "407"
+              },
+              {
+                "name": "y2",
+                "value": "414"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ede9fe"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#5b21b6"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "414"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "426"
+              }
+            ],
+            "tag": "text",
+            "text": "10. Power Cap Gate"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "438"
+              }
+            ],
+            "tag": "text",
+            "text": "min(10kW, UPS/LFP) or 1-bay"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#64748b"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "159"
+              },
+              {
+                "name": "x2",
+                "value": "159"
+              },
+              {
+                "name": "y1",
+                "value": "443"
+              },
+              {
+                "name": "y2",
+                "value": "450"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "29"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#166534"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "270"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "450"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "9"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "462"
+              }
+            ],
+            "tag": "text",
+            "text": "11. Permit Move"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8"
+              },
+              {
+                "name": "x",
+                "value": "30"
+              },
+              {
+                "name": "y",
+                "value": "474"
+              }
+            ],
+            "tag": "text",
+            "text": "State=ARMED, Reason=OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "444"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "366"
+              },
+              {
+                "name": "x",
+                "value": "316"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "height",
+                "value": "24"
+              },
+              {
+                "name": "width",
+                "value": "366"
+              },
+              {
+                "name": "x",
+                "value": "316"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "font-size",
+                "value": "10.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "74"
+              }
+            ],
+            "tag": "text",
+            "text": "B. 13 Deterministic HIL Fault-Injection Scenarios"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "96"
+              }
+            ],
+            "tag": "text",
+            "text": "Scenario ID"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "96"
+              }
+            ],
+            "tag": "text",
+            "text": "Final State"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "96"
+              }
+            ],
+            "tag": "text",
+            "text": "Match"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "324"
+              },
+              {
+                "name": "x2",
+                "value": "674"
+              },
+              {
+                "name": "y1",
+                "value": "100"
+              },
+              {
+                "name": "y2",
+                "value": "100"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "106"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "117"
+              }
+            ],
+            "tag": "text",
+            "text": "NOMINAL_2L3B_RETRIEVAL"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "128"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "121"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "121"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "136"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "147"
+              }
+            ],
+            "tag": "text",
+            "text": "ESTOP_CHANNEL_B_STUCK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "158"
+              }
+            ],
+            "tag": "text",
+            "text": "ESTOP_TRIPPED, SENSOR_DISCORDANCE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "151"
+              }
+            ],
+            "tag": "text",
+            "text": "FAULT_LATCHED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "151"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "166"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "177"
+              }
+            ],
+            "tag": "text",
+            "text": "LIGHT_CURTAIN_10MS_CONTACT_SK."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "188"
+              }
+            ],
+            "tag": "text",
+            "text": "LIGHT_CURTAIN_BREACH"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "181"
+              }
+            ],
+            "tag": "text",
+            "text": "FAULT_LATCHED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "181"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "196"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "207"
+              }
+            ],
+            "tag": "text",
+            "text": "COLD_START_MINUS20_VG46"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "218"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "211"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "211"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "226"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "237"
+              }
+            ],
+            "tag": "text",
+            "text": "COLD_START_MINUS20_HVLP32"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "248"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "241"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "241"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "256"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "267"
+              }
+            ],
+            "tag": "text",
+            "text": "SKEW_RAMP_ECCENTRIC_EV"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "278"
+              }
+            ],
+            "tag": "text",
+            "text": "CYLINDER_SKEW_FAULT"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "271"
+              }
+            ],
+            "tag": "text",
+            "text": "FAULT_LATCHED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "271"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "286"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "297"
+              }
+            ],
+            "tag": "text",
+            "text": "HOSE_BURST_TRANSIENT_SKEW"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "308"
+              }
+            ],
+            "tag": "text",
+            "text": "HYDRAULIC_PRESSURE_DROP, CYLINDER_S."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "301"
+              }
+            ],
+            "tag": "text",
+            "text": "FAULT_LATCHED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "301"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "316"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "327"
+              }
+            ],
+            "tag": "text",
+            "text": "SUMMER_45C_FAN_STALL"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "338"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "331"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "331"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "346"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "357"
+              }
+            ],
+            "tag": "text",
+            "text": "DEGRADED_BAY2_QUARANTINE"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "368"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "361"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "361"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "376"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "387"
+              }
+            ],
+            "tag": "text",
+            "text": "EV_DOCK_ENERGIZED_UPPER_STALL"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "398"
+              }
+            ],
+            "tag": "text",
+            "text": "OK"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "391"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "391"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "406"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "417"
+              }
+            ],
+            "tag": "text",
+            "text": "BLACKOUT_UPS_5KW"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "428"
+              }
+            ],
+            "tag": "text",
+            "text": "BACKUP_POWER_CAP_DEFER"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#9a3412"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "421"
+              }
+            ],
+            "tag": "text",
+            "text": "INHIBITED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "421"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "436"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "447"
+              }
+            ],
+            "tag": "text",
+            "text": "REAR_BUMPER_PEDAL_ERROR"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "458"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "451"
+              }
+            ],
+            "tag": "text",
+            "text": "ARMED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "451"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "height",
+                "value": "26"
+              },
+              {
+                "name": "width",
+                "value": "354"
+              },
+              {
+                "name": "x",
+                "value": "322"
+              },
+              {
+                "name": "y",
+                "value": "466"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "477"
+              }
+            ],
+            "tag": "text",
+            "text": "ALL_CHAIN_4L2B_IGNORES_HYD_GA."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "7.5"
+              },
+              {
+                "name": "x",
+                "value": "326"
+              },
+              {
+                "name": "y",
+                "value": "488"
+              }
+            ],
+            "tag": "text",
+            "text": "SLACK_CHAIN_FAULT"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#991b1b"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "534"
+              },
+              {
+                "name": "y",
+                "value": "481"
+              }
+            ],
+            "tag": "text",
+            "text": "FAULT_LATCHED"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#166534"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "628"
+              },
+              {
+                "name": "y",
+                "value": "481"
+              }
+            ],
+            "tag": "text",
+            "text": "PASS"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#ffffff"
+              },
+              {
+                "name": "height",
+                "value": "444"
+              },
+              {
+                "name": "rx",
+                "value": "4"
+              },
+              {
+                "name": "stroke",
+                "value": "#94a3b8"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "272"
+              },
+              {
+                "name": "x",
+                "value": "694"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#1e293b"
+              },
+              {
+                "name": "height",
+                "value": "24"
+              },
+              {
+                "name": "width",
+                "value": "272"
+              },
+              {
+                "name": "x",
+                "value": "694"
+              },
+              {
+                "name": "y",
+                "value": "58"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f8fafc"
+              },
+              {
+                "name": "font-size",
+                "value": "10.5"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "704"
+              },
+              {
+                "name": "y",
+                "value": "74"
+              }
+            ],
+            "tag": "text",
+            "text": "C. INV-01..14 Model Check Scorecard"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "8.5"
+              },
+              {
+                "name": "x",
+                "value": "704"
+              },
+              {
+                "name": "y",
+                "value": "97"
+              }
+            ],
+            "tag": "text",
+            "text": "v1 Rerun: 7/7 (2455 tr) | v2 New: 7/7 (83 tr)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "stroke",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "x1",
+                "value": "702"
+              },
+              {
+                "name": "x2",
+                "value": "958"
+              },
+              {
+                "name": "y1",
+                "value": "103"
+              },
+              {
+                "name": "y2",
+                "value": "103"
+              }
+            ],
+            "tag": "line",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "109"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "120"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-01 (2016 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "129"
+              }
+            ],
+            "tag": "text",
+            "text": "Fail-closed FAULT_LATCHED a."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "136"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "147"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-02 (189 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "156"
+              }
+            ],
+            "tag": "text",
+            "text": "Zero automatic restart afte."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "163"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "174"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-03 (129 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "183"
+              }
+            ],
+            "tag": "text",
+            "text": "Manual reset rejected on an."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "190"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "201"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-04 (5 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "210"
+              }
+            ],
+            "tag": "text",
+            "text": "Arm requires zero command; ."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "217"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "228"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-05 (88 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "237"
+              }
+            ],
+            "tag": "text",
+            "text": "Hardwired mutual exclusion ."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "244"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "255"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-06 (17 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "264"
+              }
+            ],
+            "tag": "text",
+            "text": "Thermal oil hysteresis (65/."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "271"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "282"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-07 (11 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "291"
+              }
+            ],
+            "tag": "text",
+            "text": "Vehicle mass/dimension enve."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "298"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "309"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-08 (36 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "318"
+              }
+            ],
+            "tag": "text",
+            "text": "1oo2 Dual-Channel Trip & 20."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "325"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "336"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-09 (12 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "345"
+              }
+            ],
+            "tag": "text",
+            "text": "25 mm Cylinder-Skew & Rear-."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "352"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "363"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-10 (10 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "372"
+              }
+            ],
+            "tag": "text",
+            "text": "Cold-Oil Cavitation Hystere."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "379"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "390"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-11 (12 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "399"
+              }
+            ],
+            "tag": "text",
+            "text": "Cooler-Fan Hysteresis & Sti."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "406"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "417"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-12 (4 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "426"
+              }
+            ],
+            "tag": "text",
+            "text": "Degraded-Bay Quarantine Iso."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "433"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "444"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-13 (3 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "453"
+              }
+            ],
+            "tag": "text",
+            "text": "Latch-Interlocked EV Dock E."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#dcfce7"
+              },
+              {
+                "name": "height",
+                "value": "23"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#16a34a"
+              },
+              {
+                "name": "stroke-width",
+                "value": "0.8"
+              },
+              {
+                "name": "width",
+                "value": "256"
+              },
+              {
+                "name": "x",
+                "value": "702"
+              },
+              {
+                "name": "y",
+                "value": "460"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "471"
+              }
+            ],
+            "tag": "text",
+            "text": "INV-14 (6 tr, 0 CE)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#334155"
+              },
+              {
+                "name": "font-size",
+                "value": "7.3"
+              },
+              {
+                "name": "x",
+                "value": "708"
+              },
+              {
+                "name": "y",
+                "value": "480"
+              }
+            ],
+            "tag": "text",
+            "text": "Backup Inverter Power Cap (."
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#f1f5f9"
+              },
+              {
+                "name": "height",
+                "value": "36"
+              },
+              {
+                "name": "rx",
+                "value": "3"
+              },
+              {
+                "name": "stroke",
+                "value": "#cbd5e1"
+              },
+              {
+                "name": "stroke-width",
+                "value": "1"
+              },
+              {
+                "name": "width",
+                "value": "952"
+              },
+              {
+                "name": "x",
+                "value": "14"
+              },
+              {
+                "name": "y",
+                "value": "512"
+              }
+            ],
+            "tag": "rect",
+            "text": ""
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#0f172a"
+              },
+              {
+                "name": "font-size",
+                "value": "8.8"
+              },
+              {
+                "name": "font-weight",
+                "value": "bold"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "528"
+              }
+            ],
+            "tag": "text",
+            "text": "Upstream Threshold Sync: 7/7 matched (AN-MPG-005A 20 ms | AN-MPG-007A 25 mm | AN-MPG-010A -4.46/-16.45 C | AN-MPG-014A 25 W/K | AN-MPG-017A 5/18 kW)"
+          },
+          {
+            "attrs": [
+              {
+                "name": "fill",
+                "value": "#475569"
+              },
+              {
+                "name": "font-size",
+                "value": "8.2"
+              },
+              {
+                "name": "x",
+                "value": "24"
+              },
+              {
+                "name": "y",
+                "value": "542"
+              }
+            ],
+            "tag": "text",
+            "text": "CONCEPT ONLY (SIMULATED_UNREVIEWED / NOT_ASSESSED / NOT_CERTIFIED_PL_SIL_TBD) - Python MpgInterlockSupervisorV2 mirrored in firmware/mpg01/interlock_gate_v2.hpp"
+          }
+        ],
+        "filename": "DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg",
+        "height": 560,
+        "title": "DWG-MPG-18 Interlock v2 Dual-Channel 1oo2 HIL Fault Injection & 14-Invariant Model Check",
+        "width": 980
+      }
+    ],
+    "fabrication_release": false,
+    "hil_scenarios": [
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 30.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": null,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "NOMINAL_2L3B_RETRIEVAL",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 30.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 3
+          }
+        ],
+        "steps_count": 4,
+        "title": "Nominal 2L x 3B 3-move upper retrieval cycle"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 20.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "ESTOP_TRIPPED",
+          "SENSOR_DISCORDANCE"
+        ],
+        "final_state": "FAULT_LATCHED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "ESTOP_CHANNEL_B_STUCK",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "ESTOP_TRIPPED"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "ESTOP_TRIPPED",
+              "SENSOR_DISCORDANCE"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 2
+          }
+        ],
+        "steps_count": 3,
+        "title": "Dual-channel E-stop channel B stuck low -> 1oo2 trip at 10 ms, discordance at 20 ms"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 20.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "LIGHT_CURTAIN_BREACH"
+        ],
+        "final_state": "FAULT_LATCHED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "LIGHT_CURTAIN_10MS_CONTACT_SKEW",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "LIGHT_CURTAIN_BREACH"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "LIGHT_CURTAIN_BREACH"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 2
+          }
+        ],
+        "steps_count": 3,
+        "title": "Light-curtain 10 ms contact bounce skew -> trips curtain without discordance"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 50.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "COLD_START_MINUS20_VG46",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 30.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 3
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 40.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 4
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 50.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 5
+          }
+        ],
+        "steps_count": 6,
+        "title": "ISO VG 46 winter cold-start warmup (-20 C -> -1.46 C hysteresis resume)"
+      },
+      {
+        "config_preset": "2L3B_HYD_HVLP32",
+        "elapsed_ms": 30.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "COLD_START_MINUS20_HVLP32",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_COLD_CAVITATION_INHIBIT"
+            ],
+            "state": "INHIBITED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 30.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 3
+          }
+        ],
+        "steps_count": 4,
+        "title": "HVLP VG 32 arctic warmup (-20 C inhibited -> -13.45 C hysteresis resume)"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 40.0,
+        "final_cooler_fan_command": true,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "CYLINDER_SKEW_FAULT"
+        ],
+        "final_state": "FAULT_LATCHED",
+        "first_trip_step": 4,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "SKEW_RAMP_ECCENTRIC_EV",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 30.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 3
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 40.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "CYLINDER_SKEW_FAULT"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 4
+          }
+        ],
+        "steps_count": 5,
+        "title": "Eccentric EV dual-cylinder skew ramp (0.25 -> 24.99 mm OK, 25.0 mm latch)"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 10.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "HYDRAULIC_PRESSURE_DROP",
+          "CYLINDER_SKEW_FAULT"
+        ],
+        "final_state": "FAULT_LATCHED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.015,
+        "scenario_id": "HOSE_BURST_TRANSIENT_SKEW",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "HYDRAULIC_PRESSURE_DROP",
+              "CYLINDER_SKEW_FAULT"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 1
+          }
+        ],
+        "steps_count": 2,
+        "title": "Single-side hose burst + 29.135 mm skew -> dual latch & 15 mm arrest drop"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 2020.0,
+        "final_cooler_fan_command": true,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 5,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "SUMMER_45C_FAN_STALL",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 500.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 1000.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 1500.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 3
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 2000.0,
+            "fan_stall_derate": true,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 4
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 2010.0,
+            "fan_stall_derate": true,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "OIL_OVERTEMP_INHIBIT",
+              "COOLER_FAN_STALL_DERATE"
+            ],
+            "state": "INHIBITED",
+            "step": 5
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 2010.0,
+            "fan_stall_derate": false,
+            "op": "RESET",
+            "permitted": true,
+            "reasons": [
+              "RESET_COMPLETE"
+            ],
+            "state": "DISABLED",
+            "step": 6
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 2010.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 7
+          },
+          {
+            "cooler_fan_command": true,
+            "elapsed_ms": 2020.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 8
+          }
+        ],
+        "steps_count": 9,
+        "title": "45 C rush cooler-fan tach loss (2000 ms) -> sticky 60 C derate, cleared by reset"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 40.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "DEGRADED_BAY2_QUARANTINE",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "BAY_QUARANTINED"
+            ],
+            "state": "INHIBITED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "BAY_QUARANTINED"
+            ],
+            "state": "INHIBITED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 30.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 3
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 40.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 4
+          }
+        ],
+        "steps_count": 5,
+        "title": "Degraded Bay 2 LOTO quarantine blocks Bay 2 while keeping Bays 0-1 active"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 20.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "OK"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "EV_DOCK_ENERGIZED_UPPER_STALL",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "EV_DOCK_ENERGIZED_BLOCK"
+            ],
+            "state": "INHIBITED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 2
+          }
+        ],
+        "steps_count": 3,
+        "title": "Latch-interlocked EV busbar energized blocks pallet lift until de-energized"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 20.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "BACKUP_POWER_CAP_DEFER"
+        ],
+        "final_state": "INHIBITED",
+        "first_trip_step": 2,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "BLACKOUT_UPS_5KW",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "BACKUP_POWER_CAP_DEFER"
+            ],
+            "state": "INHIBITED",
+            "step": 2
+          }
+        ],
+        "steps_count": 3,
+        "title": "Blackout 5 kW UPS permits 3.75 kW evacuation lift and defers 11.36 kW peak"
+      },
+      {
+        "config_preset": "2L3B_HYD_VG46",
+        "elapsed_ms": 10.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": true,
+        "final_reasons": [
+          "ARMED"
+        ],
+        "final_state": "ARMED",
+        "first_trip_step": 1,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "REAR_BUMPER_PEDAL_ERROR",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "REAR_BUMPER_IMPACT"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "RESET",
+            "permitted": false,
+            "reasons": [
+              "REAR_BUMPER_IMPACT",
+              "RESET_CAUSE_ACTIVE"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 2
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "RESET",
+            "permitted": true,
+            "reasons": [
+              "RESET_COMPLETE"
+            ],
+            "state": "DISABLED",
+            "step": 3
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 4
+          }
+        ],
+        "steps_count": 5,
+        "title": "Rear elastomer bumper impact latches, blocks reset while pressed, resets when cleared"
+      },
+      {
+        "config_preset": "4L2B_CHAIN",
+        "elapsed_ms": 20.0,
+        "final_cooler_fan_command": false,
+        "final_fan_stall_derate": false,
+        "final_permitted": false,
+        "final_reasons": [
+          "SLACK_CHAIN_FAULT"
+        ],
+        "final_state": "FAULT_LATCHED",
+        "first_trip_step": 2,
+        "matches_expected": true,
+        "max_arrest_drop_m": 0.0,
+        "scenario_id": "ALL_CHAIN_4L2B_IGNORES_HYD_GATES",
+        "step_trace": [
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 0.0,
+            "fan_stall_derate": false,
+            "op": "ARM",
+            "permitted": true,
+            "reasons": [
+              "ARMED"
+            ],
+            "state": "ARMED",
+            "step": 0
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 10.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": true,
+            "reasons": [
+              "OK"
+            ],
+            "state": "ARMED",
+            "step": 1
+          },
+          {
+            "cooler_fan_command": false,
+            "elapsed_ms": 20.0,
+            "fan_stall_derate": false,
+            "op": "MOVE",
+            "permitted": false,
+            "reasons": [
+              "SLACK_CHAIN_FAULT"
+            ],
+            "state": "FAULT_LATCHED",
+            "step": 2
+          }
+        ],
+        "steps_count": 3,
+        "title": "4L x 2B all-chain tower bypasses oil/skew gates at -20 C / 40 mm while latching slack chain"
+      }
+    ],
+    "invariants": [
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-01",
+        "linked_requirements": [
+          "SR-MPG-001",
+          "SR-MPG-002",
+          "SR-MPG-004",
+          "SR-MPG-005",
+          "SR-MPG-006",
+          "SR-MPG-012"
+        ],
+        "passed": true,
+        "title": "Fail-closed FAULT_LATCHED across all 63 non-zero protective fault masks, 4 states & 8 move classes",
+        "transitions_checked": 2016
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-02",
+        "linked_requirements": [
+          "SR-MPG-004",
+          "SR-MPG-007"
+        ],
+        "passed": true,
+        "title": "Zero automatic restart after fault clears and no direct arm() bypass from FAULT_LATCHED",
+        "transitions_checked": 189
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-03",
+        "linked_requirements": [
+          "SR-MPG-004",
+          "SR-MPG-007"
+        ],
+        "passed": true,
+        "title": "Manual reset rejected on any active fault or nonzero command; clean reset lands in DISABLED",
+        "transitions_checked": 129
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-04",
+        "linked_requirements": [
+          "SR-MPG-004",
+          "SR-MPG-007"
+        ],
+        "passed": true,
+        "title": "Arm requires zero command; DISABLED blocks motion; clean ARMED permits valid moves",
+        "transitions_checked": 5
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-05",
+        "linked_requirements": [
+          "SR-MPG-003",
+          "SR-MPG-006",
+          "SR-MPG-007"
+        ],
+        "passed": true,
+        "title": "Hardwired mutual exclusion blocks all illegal grid/occupancy/active-vertical-bay moves (HZ-MPG-003)",
+        "transitions_checked": 88
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-06",
+        "linked_requirements": [
+          "SR-MPG-003",
+          "SR-MPG-010"
+        ],
+        "passed": true,
+        "title": "Thermal oil hysteresis (65/60 C), sequential HPU cap deferral, and fail-closed invalid telemetry",
+        "transitions_checked": 17
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v1",
+        "invariant_id": "INV-07",
+        "linked_requirements": [
+          "SR-MPG-005",
+          "SR-MPG-008"
+        ],
+        "passed": true,
+        "title": "Vehicle mass/dimension envelope inclusive pass and fail-closed rejection (over-limit/zero/neg/non-finite/bool)",
+        "transitions_checked": 11
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-08",
+        "linked_requirements": [
+          "SR-MPG-004",
+          "SR-MPG-005",
+          "SR-MPG-006"
+        ],
+        "passed": true,
+        "title": "1oo2 Dual-Channel Trip & 20 ms Discordance Debounce",
+        "transitions_checked": 36
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-09",
+        "linked_requirements": [
+          "SR-MPG-001",
+          "SR-MPG-005",
+          "SR-MPG-010"
+        ],
+        "passed": true,
+        "title": "25 mm Cylinder-Skew & Rear-Bumper Latching",
+        "transitions_checked": 12
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-10",
+        "linked_requirements": [
+          "SR-MPG-010"
+        ],
+        "passed": true,
+        "title": "Cold-Oil Cavitation Hysteresis (VG46 & HVLP32)",
+        "transitions_checked": 10
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-11",
+        "linked_requirements": [
+          "SR-MPG-010"
+        ],
+        "passed": true,
+        "title": "Cooler-Fan Hysteresis & Sticky Stall Derate",
+        "transitions_checked": 12
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-12",
+        "linked_requirements": [
+          "SR-MPG-003",
+          "SR-MPG-007"
+        ],
+        "passed": true,
+        "title": "Degraded-Bay Quarantine Isolation (Non-Latching)",
+        "transitions_checked": 4
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-13",
+        "linked_requirements": [
+          "SR-MPG-002",
+          "SR-MPG-003"
+        ],
+        "passed": true,
+        "title": "Latch-Interlocked EV Dock Energized Block",
+        "transitions_checked": 3
+      },
+      {
+        "counterexamples_count": 0,
+        "generation": "v2",
+        "invariant_id": "INV-14",
+        "linked_requirements": [
+          "SR-MPG-010"
+        ],
+        "passed": true,
+        "title": "Backup Inverter Power Cap (5 kW UPS / 18 kW LFP)",
+        "transitions_checked": 6
+      }
+    ],
+    "physical_validation_performed": false,
+    "platform": "OCE-MPG-01",
+    "review_status": "UNREVIEWED",
+    "safety_rated": false,
+    "status": "SIMULATED_UNREVIEWED",
+    "summary": {
+      "all_thresholds_match_upstream": true,
+      "hil_scenarios_passed": 13,
+      "hil_scenarios_total": 13,
+      "total_counterexamples_found": 0,
+      "total_invariants_count": 14,
+      "total_invariants_passed": 14,
+      "total_reason_codes_count": 25,
+      "total_transitions_checked": 2538,
+      "upstream_parameters_verified": 7,
+      "v2_added_reason_codes_count": 8
+    },
+    "synthetic_assumptions": {
+      "cooler_fan_off_c": 50.0,
+      "cooler_fan_on_c": 55.0,
+      "cooler_fan_stall_ms": 2000.0,
+      "derated_inhibit_c": 60.0,
+      "derated_resume_c": 55.0,
+      "oil_cold_resume_hysteresis_k": 3.0
+    },
+    "threshold_checks": [
+      {
+        "matched": true,
+        "parameter": "sensor_discordance_window_ms",
+        "upstream_source": "AN-MPG-005A sensorValidityMatrix.debounceWindow_ms",
+        "upstream_value": 20.0,
+        "v2_constant": 20.0
+      },
+      {
+        "matched": true,
+        "parameter": "cylinder_skew_trip_mm",
+        "upstream_source": "AN-MPG-007A dualCylinderSyncAndBinding.hardwiredSkewTripSetpoint_mm",
+        "upstream_value": 25.0,
+        "v2_constant": 25.0
+      },
+      {
+        "matched": true,
+        "parameter": "oil_cold_floor_vg46_c",
+        "upstream_source": "AN-MPG-010A summary.isoVg46ColdStartFloor_C",
+        "upstream_value": -4.46,
+        "v2_constant": -4.46
+      },
+      {
+        "matched": true,
+        "parameter": "oil_cold_floor_hvlp32_c",
+        "upstream_source": "AN-MPG-010A summary.hvlpVg32ColdStartFloor_C",
+        "upstream_value": -16.45,
+        "v2_constant": -16.45
+      },
+      {
+        "matched": true,
+        "parameter": "active_cooler_ua_w_k",
+        "upstream_source": "AN-MPG-014A _ACTIVE_COOLER_UA_W_K",
+        "upstream_value": 25.0,
+        "v2_constant": 25.0
+      },
+      {
+        "matched": true,
+        "parameter": "small_ups_inverter_w",
+        "upstream_source": "AN-MPG-017A SMALL_UPS_INVERTER_KW * 1000",
+        "upstream_value": 5000.0,
+        "v2_constant": 5000.0
+      },
+      {
+        "matched": true,
+        "parameter": "shared_lfp_backup_w",
+        "upstream_source": "AN-MPG-017A SHARED_LFP_CONT_RATING_W",
+        "upstream_value": 18000.0,
+        "v2_constant": 18000.0
+      }
+    ],
+    "v2_setpoint_status": "TBD"
   },
   "mpg01_lifecycle_and_safety": {
     "acceptance_status": "NOT_ASSESSED",
@@ -80415,7 +86313,7 @@
     "tracked_openscad_source_count": 47
   },
   "schema": "open-construction-equipment/explorer-bundle/1",
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "showroom_geometries": {
     "ACMS-BATCHER-01": {
       "default": [
@@ -92236,6 +98134,31 @@
             0.14
           ],
           "subsystem": "Safety"
+        },
+        {
+          "axis": "z",
+          "center_m": [
+            -4.52,
+            1.54,
+            1.26
+          ],
+          "color_hex": "#facc15",
+          "id": "iv2_safety_relay",
+          "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+          "motion_role": "static",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "rot_deg": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "shape": "box",
+          "size_m": [
+            0.36,
+            0.5,
+            0.12
+          ],
+          "subsystem": "Safety"
         }
       ],
       "variants": {
@@ -94364,6 +100287,31 @@
               0.28
             ],
             "subsystem": "Controls"
+          },
+          {
+            "axis": "z",
+            "center_m": [
+              -4.48,
+              1.15,
+              1.26
+            ],
+            "color_hex": "#facc15",
+            "id": "ac_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "motion_role": "static",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "rot_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shape": "box",
+            "size_m": [
+              0.36,
+              0.5,
+              0.12
+            ],
+            "subsystem": "Safety"
           }
         ],
         "stacker_2car": [
@@ -95636,6 +101584,31 @@
               0.06
             ],
             "subsystem": "Structure"
+          },
+          {
+            "axis": "z",
+            "center_m": [
+              -1.83,
+              1.11,
+              1.16
+            ],
+            "color_hex": "#facc15",
+            "id": "stk_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "motion_role": "static",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "rot_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shape": "box",
+            "size_m": [
+              0.34,
+              0.5,
+              0.12
+            ],
+            "subsystem": "Safety"
           }
         ],
         "tower_4l2b": [
@@ -97963,6 +103936,31 @@
               0.28
             ],
             "subsystem": "Controls"
+          },
+          {
+            "axis": "z",
+            "center_m": [
+              -3.05,
+              1.15,
+              1.31
+            ],
+            "color_hex": "#facc15",
+            "id": "twr_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "motion_role": "static",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "rot_deg": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shape": "box",
+            "size_m": [
+              0.34,
+              0.5,
+              0.12
+            ],
+            "subsystem": "Safety"
           }
         ]
       }

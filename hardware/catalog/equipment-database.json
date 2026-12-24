@@ -3829,6 +3829,25 @@
           "part_id": "PART-SAF-ESTOP-CHAIN",
           "subsystem": "Safety",
           "motion_role": "static"
+        },
+        {
+          "id": "iv2_safety_relay",
+          "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+          "shape": "box",
+          "center_m": [
+            -4.52,
+            1.54,
+            1.26
+          ],
+          "size_m": [
+            0.36,
+            0.5,
+            0.12
+          ],
+          "color_hex": "#facc15",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
         }
       ],
       "variant_overrides": {
@@ -4813,6 +4832,25 @@
             "color_hex": "#1e3a8a",
             "part_id": "PART-STEEL-HSS-COL",
             "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "shape": "box",
+            "center_m": [
+              -1.83,
+              1.11,
+              1.16
+            ],
+            "size_m": [
+              0.34,
+              0.5,
+              0.12
+            ],
+            "color_hex": "#facc15",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
             "motion_role": "static"
           }
         ],
@@ -6615,6 +6653,25 @@
             "part_id": "PART-BAT-LFP-PACK",
             "subsystem": "Controls",
             "motion_role": "static"
+          },
+          {
+            "id": "twr_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "shape": "box",
+            "center_m": [
+              -3.05,
+              1.15,
+              1.31
+            ],
+            "size_m": [
+              0.34,
+              0.5,
+              0.12
+            ],
+            "color_hex": "#facc15",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
           }
         ],
         "all_chain_2l3b": [
@@ -8278,6 +8335,25 @@
             "color_hex": "#475569",
             "part_id": "PART-BAT-LFP-PACK",
             "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_iv2_safety_relay",
+            "label": "Dual-Channel 1oo2 Safety Relay Module (AN-MPG-018A)",
+            "shape": "box",
+            "center_m": [
+              -4.48,
+              1.15,
+              1.26
+            ],
+            "size_m": [
+              0.36,
+              0.5,
+              0.12
+            ],
+            "color_hex": "#facc15",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
             "motion_role": "static"
           }
         ]

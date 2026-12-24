@@ -45,7 +45,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -68,7 +69,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -90,7 +92,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -111,7 +114,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -131,7 +135,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -150,7 +155,8 @@
               "1.6.0",
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -168,7 +174,8 @@
             "enum": [
               "1.7.0",
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -185,7 +192,8 @@
           "schema_version": {
             "enum": [
               "1.8.0",
-              "1.9.0"
+              "1.9.0",
+              "1.10.0"
             ]
           }
         }
@@ -200,13 +208,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.9.0"
+            "enum": [
+              "1.9.0",
+              "1.10.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_ergonomics_power_ev"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.10.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_interlock_v2"
         ]
       }
     }
@@ -226,7 +251,8 @@
         "1.6.0",
         "1.7.0",
         "1.8.0",
-        "1.9.0"
+        "1.9.0",
+        "1.10.0"
       ]
     },
     "repository": {
@@ -3662,6 +3688,9 @@
     },
     "mpg01_ergonomics_power_ev": {
       "$ref": "#/$defs/mpg01ErgonomicsPowerEv"
+    },
+    "mpg01_interlock_v2": {
+      "$ref": "#/$defs/mpg01InterlockV2"
     }
   },
   "$defs": {
@@ -4855,7 +4884,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13", "DWG-MPG-14", "DWG-MPG-15", "DWG-MPG-16", "DWG-MPG-17"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13", "DWG-MPG-14", "DWG-MPG-15", "DWG-MPG-16", "DWG-MPG-17", "DWG-MPG-18"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -7246,6 +7275,228 @@
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01InterlockV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "safety_rated",
+        "certification_status",
+        "v2_setpoint_status",
+        "summary",
+        "synthetic_assumptions",
+        "threshold_checks",
+        "invariants",
+        "hil_scenarios",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "analysis_id": { "const": "AN-MPG-018A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "safety_rated": { "const": false },
+        "certification_status": { "const": "NOT_CERTIFIED_PL_SIL_TBD" },
+        "v2_setpoint_status": { "const": "TBD" },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all_thresholds_match_upstream",
+            "upstream_parameters_verified",
+            "total_invariants_passed",
+            "total_invariants_count",
+            "total_transitions_checked",
+            "total_counterexamples_found",
+            "hil_scenarios_passed",
+            "hil_scenarios_total",
+            "total_reason_codes_count",
+            "v2_added_reason_codes_count"
+          ],
+          "properties": {
+            "all_thresholds_match_upstream": { "type": "boolean" },
+            "upstream_parameters_verified": { "type": "integer", "minimum": 1 },
+            "total_invariants_passed": { "type": "integer", "minimum": 1 },
+            "total_invariants_count": { "type": "integer", "minimum": 1 },
+            "total_transitions_checked": { "type": "integer", "minimum": 1 },
+            "total_counterexamples_found": { "type": "integer", "minimum": 0 },
+            "hil_scenarios_passed": { "type": "integer", "minimum": 1 },
+            "hil_scenarios_total": { "type": "integer", "minimum": 1 },
+            "total_reason_codes_count": { "type": "integer", "minimum": 1 },
+            "v2_added_reason_codes_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "synthetic_assumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oil_cold_resume_hysteresis_k",
+            "cooler_fan_on_c",
+            "cooler_fan_off_c",
+            "cooler_fan_stall_ms",
+            "derated_inhibit_c",
+            "derated_resume_c"
+          ],
+          "properties": {
+            "oil_cold_resume_hysteresis_k": { "type": "number" },
+            "cooler_fan_on_c": { "type": "number" },
+            "cooler_fan_off_c": { "type": "number" },
+            "cooler_fan_stall_ms": { "type": "number" },
+            "derated_inhibit_c": { "type": "number" },
+            "derated_resume_c": { "type": "number" }
+          }
+        },
+        "threshold_checks": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "parameter",
+              "v2_constant",
+              "upstream_value",
+              "upstream_source",
+              "matched"
+            ],
+            "properties": {
+              "parameter": { "$ref": "#/$defs/nonEmptyString" },
+              "v2_constant": { "type": "number" },
+              "upstream_value": { "type": "number" },
+              "upstream_source": { "$ref": "#/$defs/nonEmptyString" },
+              "matched": { "type": "boolean" }
+            }
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 14,
+          "maxItems": 14,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "invariant_id",
+              "generation",
+              "title",
+              "linked_requirements",
+              "transitions_checked",
+              "counterexamples_count",
+              "passed"
+            ],
+            "properties": {
+              "invariant_id": { "$ref": "#/$defs/nonEmptyString" },
+              "generation": { "enum": ["v1", "v2"] },
+              "title": { "$ref": "#/$defs/nonEmptyString" },
+              "linked_requirements": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/nonEmptyString" }
+              },
+              "transitions_checked": { "type": "integer", "minimum": 1 },
+              "counterexamples_count": { "type": "integer", "minimum": 0 },
+              "passed": { "type": "boolean" }
+            }
+          }
+        },
+        "hil_scenarios": {
+          "type": "array",
+          "minItems": 13,
+          "maxItems": 13,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenario_id",
+              "title",
+              "config_preset",
+              "steps_count",
+              "elapsed_ms",
+              "first_trip_step",
+              "final_state",
+              "final_permitted",
+              "final_reasons",
+              "max_arrest_drop_m",
+              "final_cooler_fan_command",
+              "final_fan_stall_derate",
+              "matches_expected",
+              "step_trace"
+            ],
+            "properties": {
+              "scenario_id": { "$ref": "#/$defs/nonEmptyString" },
+              "title": { "$ref": "#/$defs/nonEmptyString" },
+              "config_preset": { "$ref": "#/$defs/nonEmptyString" },
+              "steps_count": { "type": "integer", "minimum": 1 },
+              "elapsed_ms": { "type": "number", "minimum": 0 },
+              "first_trip_step": { "type": ["integer", "null"], "minimum": 0 },
+              "final_state": { "$ref": "#/$defs/nonEmptyString" },
+              "final_permitted": { "type": "boolean" },
+              "final_reasons": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/nonEmptyString" }
+              },
+              "max_arrest_drop_m": { "type": "number", "minimum": 0 },
+              "final_cooler_fan_command": { "type": "boolean" },
+              "final_fan_stall_derate": { "type": "boolean" },
+              "matches_expected": { "type": "boolean" },
+              "step_trace": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "step",
+                    "op",
+                    "elapsed_ms",
+                    "state",
+                    "permitted",
+                    "reasons",
+                    "cooler_fan_command",
+                    "fan_stall_derate"
+                  ],
+                  "properties": {
+                    "step": { "type": "integer", "minimum": 0 },
+                    "op": { "$ref": "#/$defs/nonEmptyString" },
+                    "elapsed_ms": { "type": "number", "minimum": 0 },
+                    "state": { "$ref": "#/$defs/nonEmptyString" },
+                    "permitted": { "type": "boolean" },
+                    "reasons": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": { "$ref": "#/$defs/nonEmptyString" }
+                    },
+                    "cooler_fan_command": { "type": "boolean" },
+                    "fan_stall_derate": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
           "items": {
             "$ref": "#/$defs/mpgDrawingItem"
           }

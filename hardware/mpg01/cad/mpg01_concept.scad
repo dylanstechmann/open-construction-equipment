@@ -9,7 +9,8 @@ include <subassemblies.scad>
 // Inspection render mode override via OpenSCAD -D:
 //   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop",
 //   "guide_shoe", "foundation", "service_prop", "hpu_isolator", "hpu_shroud", "c_box_bracing",
-//   "hpu_oil_cooler", "fire_cladding", "entry_ramp_bumper", "pv_canopy", "lfp_bess_ev"
+//   "hpu_oil_cooler", "fire_cladding", "entry_ramp_bumper", "pv_canopy", "lfp_bess_ev",
+//   "interlock_v2_sensors"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -283,6 +284,42 @@ module mpg01_concept() {
     if (show_subassembly_detail && show_pv_canopy) {
         rooftop_pv_canopy_assembly(total_width, frame_depth, effective_height);
     }
+
+    // Interlock v2 dual-channel 1oo2 sensor kit (AN-MPG-018A): relay atop interlock cabinet,
+    // hydraulic cylinder-base draw-wire skew transducers, rear-bumper impact switches, and fan tach.
+    if (show_subassembly_detail && show_interlock_v2_sensors) {
+        iv2_x0 = -total_width / 2 - hpu_width - hpu_gap_mm;
+        iv2_z_hpu = hpu_isolator_height_mm;
+        iv2_dw_y = column_y_half + baseplate_size / 2 - iv2_drawwire_housing / 2;
+        iv2_drawwire_pts = [
+            for (b = [0 : bay_count - 1])
+                for (sy = [-1, 1])
+                    [(-total_width / 2 + (b + 0.5) * bay_pitch) - 1120 + 60, sy * iv2_dw_y, baseplate_thick]
+        ];
+        iv2_bumper_pts = show_rear_bumpers
+            ? [
+                for (b = [0 : bay_count - 1])
+                    [
+                        -total_width / 2 + (b + 0.5) * bay_pitch,
+                        column_y_half - column_size / 2 + iv2_bumper_switch_d / 2,
+                        420 + rear_bumper_height_mm / 2
+                    ]
+              ]
+            : [];
+        iv2_tach_c = (show_hpu_acoustic_shroud && show_hpu_oil_cooler)
+            ? [
+                iv2_x0 + hpu_width * 0.5 + hpu_cooler_fan_d * 0.5 + iv2_tach_d * 0.5 + 5,
+                -1600,
+                iv2_z_hpu + hpu_shroud_height_mm + 18 + (hpu_cooler_h - 60)
+              ]
+            : undef;
+        interlock_v2_sensor_kit_assembly(
+            relay_c = [iv2_x0 + 360, 1550, 1200],
+            drawwire_pts = iv2_drawwire_pts,
+            bumper_switch_pts = iv2_bumper_pts,
+            tach_c = iv2_tach_c
+        );
+    }
 }
 
 if (render_mode == "drop_latch") {
@@ -340,6 +377,13 @@ if (render_mode == "drop_latch") {
     rooftop_pv_canopy_assembly(total_width, frame_depth, 0);
 } else if (render_mode == "lfp_bess_ev") {
     lfp_bess_and_ev_dock_assembly(0, 0, 0, true);
+} else if (render_mode == "interlock_v2_sensors") {
+    interlock_v2_sensor_kit_assembly(
+        relay_c = [0, 0, 0],
+        drawwire_pts = [[-320, -180, 0], [-320, 180, 0]],
+        bumper_switch_pts = [[320, 0, iv2_bumper_switch_h / 2]],
+        tach_c = [320, 200, 0]
+    );
 } else {
     mpg01_concept();
 }

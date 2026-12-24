@@ -3681,6 +3681,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_fire_corrosion_carbon": mpg_fcc_result,
                 "mpg_vehicle_ergonomics": mpg_ve_result,
                 "mpg_power_blackout_ev": mpg_pbe_result,
+                "mpg_interlock_v2": mpg_iv2_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
                 "acms_supply_bundle": shared_sup_bundle,
                 "ctl01_tbd_sizing": ctl01_tbd_cached if len(ctl01_tbd_cached) == 4 else None,

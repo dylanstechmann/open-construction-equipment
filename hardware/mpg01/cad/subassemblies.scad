@@ -749,3 +749,50 @@ module lfp_bess_and_ev_dock_assembly(cx, cy, z_base = 0, include_ev_dock = true)
             }
     }
 }
+
+// 20. Interlock v2 dual-channel 1oo2 sensor kit: safety relay module atop interlock cabinet,
+//     hydraulic cylinder-base draw-wire skew transducers, rear-bumper impact limit switches,
+//     and oil-cooler axial fan inductive tachometer pickup (AN-MPG-018A; NOT_CERTIFIED_PL_SIL_TBD).
+module interlock_v2_sensor_kit_assembly(
+    relay_c = [0, 0, 0],
+    drawwire_pts = [],
+    bumper_switch_pts = [],
+    tach_c = undef
+) {
+    // Dual-channel 1oo2 safety relay module + front DIN-rail lip (overlapped union for manifold STL)
+    union() {
+        color("Gold")
+            translate([relay_c[0] - iv2_relay_w / 2, relay_c[1] - iv2_relay_d / 2, relay_c[2]])
+                cube([iv2_relay_w, iv2_relay_d, iv2_relay_h]);
+        color("DarkSlateGray")
+            translate([relay_c[0] - (iv2_relay_w - 40) / 2, relay_c[1] - iv2_relay_d / 2 - 12, relay_c[2] + 10])
+                cube([iv2_relay_w - 40, 14, 24]);
+    }
+    // Hydraulic cylinder-base draw-wire skew transducer housings + top cable-exit collars
+    for (pt = drawwire_pts) {
+        union() {
+            color("DarkOrange")
+                translate([pt[0] - iv2_drawwire_housing / 2, pt[1] - iv2_drawwire_housing / 2, pt[2]])
+                    cube([iv2_drawwire_housing, iv2_drawwire_housing, iv2_drawwire_housing]);
+            color("Silver")
+                translate([pt[0], pt[1], pt[2] + iv2_drawwire_housing - 2])
+                    cylinder(d = 22, h = 26);
+        }
+    }
+    // Rear-bumper mechanical impact switch housings mounted behind rear structural bumpers
+    for (pt = bumper_switch_pts) {
+        color("Crimson")
+            translate([
+                pt[0] - iv2_bumper_switch_w / 2,
+                pt[1] - iv2_bumper_switch_d / 2,
+                pt[2] - iv2_bumper_switch_h / 2
+            ])
+                cube([iv2_bumper_switch_w, iv2_bumper_switch_d, iv2_bumper_switch_h]);
+    }
+    // Cooler-fan inductive tachometer pickup body seated atop oil cooler core beside fan cowl
+    if (!is_undef(tach_c)) {
+        color("SteelBlue")
+            translate([tach_c[0], tach_c[1], tach_c[2]])
+                cylinder(d = iv2_tach_d, h = iv2_tach_h);
+    }
+}

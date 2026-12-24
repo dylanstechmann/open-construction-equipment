@@ -187,6 +187,11 @@ class FabricationReadinessTests(unittest.TestCase):
         self.assertAlmostEqual(mpg01["parameters_mm"]["lfp_bess_h"], 1100.0, places=3)
         self.assertAlmostEqual(mpg01["parameters_mm"]["pv_canopy_panel_thick_mm"], 45.0, places=3)
         self.assertAlmostEqual(mpg01["parameters_mm"]["ev_dock_pad_w"], 220.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["iv2_relay_w"], 360.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["iv2_relay_h"], 120.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["iv2_drawwire_housing"], 80.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["iv2_bumper_switch_w"], 120.0, places=3)
+        self.assertAlmostEqual(mpg01["parameters_mm"]["iv2_tach_d"], 30.0, places=3)
 
         showroom = assets["showroom_obj"]
         self.assertEqual(showroom["readiness_level"], "R1")

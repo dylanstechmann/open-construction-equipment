@@ -55,6 +55,7 @@ show_lfp_bess_cabinet = true;  // Grounded shared OCE-CTL-01 96 V / 30 kWh LFP B
 show_rear_bumpers = true;      // Bolted elastomer rear structural bumpers shielding rear columns/cylinders (AN-MPG-016A)
 show_entry_ramps = false;      // Optional 1,500 mm (12%) steel approach ramps onto 180 mm ground pallets (AN-MPG-016A)
 show_pv_canopy = false;        // Optional 46.8 m^2 (7.20 kWp) C-box rooftop solar PV canopy (AN-MPG-017A)
+show_interlock_v2_sensors = true; // Dual-channel relay, cylinder draw-wire skew transducers, bumper impact switches, fan tach (AN-MPG-018A)
 visual_detail = 24;
 
 // Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..013A).
@@ -110,3 +111,12 @@ lfp_bess_h = 1100;             // Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclo
 ev_dock_pad_w = 220;           // Latch-interlocked stationary spring EV charging busbar pad width (mm; SR-MPG-002; AN-MPG-017A)
 ev_dock_pad_d = 160;           // Stationary EV busbar docking pad depth (mm; AN-MPG-017A)
 ev_dock_pad_h = 80;            // Stationary EV busbar docking pad housing height (mm; AN-MPG-017A)
+iv2_relay_w = 360;             // Dual-channel 1oo2 safety relay module width atop interlock cabinet (mm; AN-MPG-018A)
+iv2_relay_d = 500;             // Dual-channel 1oo2 safety relay module depth (mm; AN-MPG-018A)
+iv2_relay_h = 120;             // Dual-channel 1oo2 safety relay module height (mm; AN-MPG-018A)
+iv2_drawwire_housing = 80;     // Hydraulic cylinder draw-wire skew transducer housing cube edge (mm; AN-MPG-018A)
+iv2_bumper_switch_w = 120;     // Rear-bumper impact limit-switch housing width (mm; AN-MPG-018A)
+iv2_bumper_switch_d = 40;      // Rear-bumper impact limit-switch housing depth (mm; AN-MPG-018A)
+iv2_bumper_switch_h = 80;      // Rear-bumper impact limit-switch housing height (mm; AN-MPG-018A)
+iv2_tach_d = 30;               // Cooler-fan inductive tachometer pickup body diameter (mm; AN-MPG-018A)
+iv2_tach_h = 40;               // Cooler-fan inductive tachometer pickup body height (mm; AN-MPG-018A)

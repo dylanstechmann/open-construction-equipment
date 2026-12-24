@@ -133,6 +133,11 @@ from .mpg_power_blackout_ev import (
     calculate_mpg_power_blackout_ev,
     render_mpg_power_blackout_ev_drawing,
 )
+from .mpg_interlock_v2 import (
+    MPG_INTERLOCK_V2_DRAWING_FILE,
+    calculate_mpg_interlock_v2,
+    render_mpg_interlock_v2_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -162,7 +167,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.9.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.10.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -495,6 +500,24 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_vehicle_ergonomics=mpg_vehicle_ergonomics,
             mpg_power_blackout_ev=mpg_power_blackout_ev,
         )
+    mpg_interlock_v2 = cache.get("mpg_interlock_v2")
+    if mpg_interlock_v2 is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_interlock_v2 = calculate_mpg_interlock_v2(
+            mpg_mech_model,
+            mpg_elec_model,
+            mechanics_result=mpg_mech,
+            electrical_result=mpg_electrical,
+            lift_sync_result=mpg_lift_sync,
+            erection_climate_result=mpg_erection_climate,
+        )
+    mpg01_interlock_v2 = cache.get("mpg01_interlock_v2")
+    if mpg01_interlock_v2 is None:
+        mpg01_interlock_v2 = _build_mpg01_interlock_v2(
+            mpg_interlock_v2=mpg_interlock_v2,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -533,6 +556,7 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_fire_corrosion_carbon": mpg_fire_corrosion_carbon,
         "mpg_vehicle_ergonomics": mpg_vehicle_ergonomics,
         "mpg_power_blackout_ev": mpg_power_blackout_ev,
+        "mpg_interlock_v2": mpg_interlock_v2,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
@@ -542,6 +566,7 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg01_hydraulics_space_frame": mpg01_hydraulics_space_frame,
         "mpg01_dispatch_fire_carbon": mpg01_dispatch_fire_carbon,
         "mpg01_ergonomics_power_ev": mpg01_ergonomics_power_ev,
+        "mpg01_interlock_v2": mpg01_interlock_v2,
         "acms01_summary": acms01_summary,
         "repo_metadata": cache.get("repo_metadata"),
     }
@@ -1243,6 +1268,7 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "entry_ramp_bumper",
                 "pv_canopy",
                 "lfp_bess_ev",
+                "interlock_v2_sensors",
             ],
             "modules": [
                 "drop_latch_pawl_assembly",
@@ -1264,8 +1290,9 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "entry_ramp_and_rear_bumper_assembly",
                 "rooftop_pv_canopy_assembly",
                 "lfp_bess_and_ev_dock_assembly",
+                "interlock_v2_sensor_kit_assembly",
             ],
-            "showroom_grounded_safety_primitives_count": 29,
+            "showroom_grounded_safety_primitives_count": 30,
         },
         "drawings": drawings_out,
     }
@@ -2443,6 +2470,131 @@ def _build_mpg01_ergonomics_power_ev(
     }
 
 
+def _build_mpg01_interlock_v2(
+    *,
+    mpg_interlock_v2: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-018A Interlock v2 dual-channel HIL & model-check block + DWG-MPG-18."""
+
+    s = mpg_interlock_v2["summary"]
+    ts = mpg_interlock_v2["thresholdSync"]
+    sa = ts["syntheticAssumptions"]
+    mc = mpg_interlock_v2["modelCheck"]
+
+    invariants_out: list[dict[str, Any]] = []
+    for gen, items in (
+        ("v1", mc["v1InvariantsRerunOnV2"]),
+        ("v2", mc["v2Invariants"]),
+    ):
+        for inv in items:
+            invariants_out.append(
+                {
+                    "invariant_id": str(inv["invariantId"]),
+                    "generation": gen,
+                    "title": str(inv["title"]).replace("NaN/Inf", "non-finite"),
+                    "linked_requirements": [str(r) for r in inv["linkedRequirements"]],
+                    "transitions_checked": int(inv["transitionsChecked"]),
+                    "counterexamples_count": int(inv["counterexamplesCount"]),
+                    "passed": bool(inv["passed"]),
+                }
+            )
+
+    hil_out: list[dict[str, Any]] = []
+    for sc in mpg_interlock_v2["hilScenarios"]:
+        first_trip = sc["firstTripStep"]
+        hil_out.append(
+            {
+                "scenario_id": str(sc["scenarioId"]),
+                "title": str(sc["title"]),
+                "config_preset": str(sc["configPreset"]),
+                "steps_count": int(sc["stepsCount"]),
+                "elapsed_ms": round(float(sc["elapsed_ms"]), 3),
+                "first_trip_step": None if first_trip is None else int(first_trip),
+                "final_state": str(sc["finalState"]),
+                "final_permitted": bool(sc["finalPermitted"]),
+                "final_reasons": [str(r) for r in sc["finalReasons"]],
+                "max_arrest_drop_m": round(float(sc["maxArrestDrop_m"]), 6),
+                "final_cooler_fan_command": bool(sc["finalCoolerFanCommand"]),
+                "final_fan_stall_derate": bool(sc["finalFanStallDerate"]),
+                "matches_expected": bool(sc["matchesExpected"]),
+                "step_trace": [
+                    {
+                        "step": int(st["step"]),
+                        "op": str(st["op"]),
+                        "elapsed_ms": round(float(st["elapsed_ms"]), 3),
+                        "state": str(st["state"]),
+                        "permitted": bool(st["permitted"]),
+                        "reasons": [str(r) for r in st["reasons"]],
+                        "cooler_fan_command": bool(st["coolerFanCommand"]),
+                        "fan_stall_derate": bool(st["fanStallDerate"]),
+                    }
+                    for st in sc["stepTrace"]
+                ],
+            }
+        )
+
+    svg_text = render_mpg_interlock_v2_drawing(mpg_interlock_v2, standalone=False)
+    _assert_clean_text(svg_text, MPG_INTERLOCK_V2_DRAWING_FILE, forbid_external_urls=True)
+    root_svg = ET.fromstring(svg_text)
+    drawings_out = [
+        {
+            "drawing_id": "DWG-MPG-18",
+            "filename": MPG_INTERLOCK_V2_DRAWING_FILE,
+            "title": "DWG-MPG-18 Interlock v2 Dual-Channel 1oo2 HIL Fault Injection & 14-Invariant Model Check",
+            "width": int(root_svg.attrib["width"]),
+            "height": int(root_svg.attrib["height"]),
+            "elements": _parse_mpg_svg_elements(svg_text),
+        }
+    ]
+
+    return {
+        "platform": "OCE-MPG-01",
+        "analysis_id": "AN-MPG-018A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "safety_rated": False,
+        "certification_status": "NOT_CERTIFIED_PL_SIL_TBD",
+        "v2_setpoint_status": "TBD",
+        "summary": {
+            "all_thresholds_match_upstream": bool(s["allThresholdsMatchUpstream"]),
+            "upstream_parameters_verified": int(s["upstreamParametersVerified"]),
+            "total_invariants_passed": int(s["totalInvariantsPassed"]),
+            "total_invariants_count": int(s["totalInvariantsCount"]),
+            "total_transitions_checked": int(s["totalTransitionsChecked"]),
+            "total_counterexamples_found": int(s["totalCounterexamplesFound"]),
+            "hil_scenarios_passed": int(s["hilScenariosPassed"]),
+            "hil_scenarios_total": int(s["hilScenariosTotal"]),
+            "total_reason_codes_count": int(s["totalReasonCodesCount"]),
+            "v2_added_reason_codes_count": int(s["v2AddedReasonCodesCount"]),
+        },
+        "synthetic_assumptions": {
+            "oil_cold_resume_hysteresis_k": round(float(sa["oil_cold_resume_hysteresis_k"]), 3),
+            "cooler_fan_on_c": round(float(sa["cooler_fan_on_c"]), 3),
+            "cooler_fan_off_c": round(float(sa["cooler_fan_off_c"]), 3),
+            "cooler_fan_stall_ms": round(float(sa["cooler_fan_stall_ms"]), 3),
+            "derated_inhibit_c": round(float(sa["derated_inhibit_c"]), 3),
+            "derated_resume_c": round(float(sa["derated_resume_c"]), 3),
+        },
+        "threshold_checks": [
+            {
+                "parameter": str(c["parameter"]),
+                "v2_constant": round(float(c["v2Constant"]), 6),
+                "upstream_value": round(float(c["upstreamValue"]), 6),
+                "upstream_source": str(c["upstreamSource"]),
+                "matched": bool(c["matched"]),
+            }
+            for c in ts["checks"]
+        ],
+        "invariants": invariants_out,
+        "hil_scenarios": hil_out,
+        "drawings": drawings_out,
+    }
+
+
 def _build_acms01_summary(
     root: Path,
     *,
@@ -3108,6 +3260,7 @@ def build_explorer_bundle(
         "mpg01_hydraulics_space_frame": data["mpg01_hydraulics_space_frame"],
         "mpg01_dispatch_fire_carbon": data["mpg01_dispatch_fire_carbon"],
         "mpg01_ergonomics_power_ev": data["mpg01_ergonomics_power_ev"],
+        "mpg01_interlock_v2": data["mpg01_interlock_v2"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -7598,6 +7751,7 @@ def _mpg_sim_and_detail_tab_js() -> str:
         var hsf = BUNDLE.mpg01_hydraulics_space_frame || null;
         var dfc = BUNDLE.mpg01_dispatch_fire_carbon || null;
         var epe = BUNDLE.mpg01_ergonomics_power_ev || null;
+        var iv2 = BUNDLE.mpg01_interlock_v2 || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
           .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
@@ -7605,8 +7759,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
           .concat(cdf && cdf.drawings ? cdf.drawings : [])
           .concat(hsf && hsf.drawings ? hsf.drawings : [])
           .concat(dfc && dfc.drawings ? dfc.drawings : [])
-          .concat(epe && epe.drawings ? epe.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..17) & Component FMEA" }));
+          .concat(epe && epe.drawings ? epe.drawings : [])
+          .concat(iv2 && iv2.drawings ? iv2.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..18) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -7668,7 +7823,8 @@ def _mpg_sim_and_detail_tab_js() -> str:
             "DWG-MPG-14": "oce mpg-dispatch-queue",
             "DWG-MPG-15": "oce mpg-fire-corrosion-carbon",
             "DWG-MPG-16": "oce mpg-vehicle-ergonomics",
-            "DWG-MPG-17": "oce mpg-power-blackout-ev"
+            "DWG-MPG-17": "oce mpg-power-blackout-ev",
+            "DWG-MPG-18": "oce mpg-interlock-v2"
           };
           var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
@@ -9204,6 +9360,147 @@ def _mpg_sim_and_detail_tab_js() -> str:
           pbeClimSel.addEventListener("change", updatePowerBlackoutEvPreview);
           pbeEvseSel.addEventListener("change", updatePowerBlackoutEvPreview);
           updatePowerBlackoutEvPreview();
+        }
+
+        if (iv2) {
+          var iv2Sum = iv2.summary;
+          root.appendChild(el("h3", { textContent: "18. Interlock v2 Dual-Channel HIL Trace Replayer & Model Check (AN-MPG-018A)" }));
+          var iv2Badges = el("p", { className: "mono" }, [
+            el("span", { className: "badge badge-warn", textContent: iv2.status }),
+            el("span", { textContent: " " }),
+            el("span", { className: "badge badge-warn", textContent: iv2.certification_status }),
+            el("span", { textContent: " " }),
+            el("span", { className: "badge", textContent: "v2 setpoints " + iv2.v2_setpoint_status }),
+            el("span", { textContent: " " }),
+            el("span", {
+              className: "badge badge-preview",
+              textContent:
+                String(iv2Sum.total_invariants_passed) + "/" + String(iv2Sum.total_invariants_count) +
+                " invariants - " + String(iv2Sum.total_transitions_checked) + " transitions - " +
+                String(iv2Sum.total_counterexamples_found) + " counterexamples - " +
+                String(iv2Sum.hil_scenarios_passed) + "/" + String(iv2Sum.hil_scenarios_total) + " HIL"
+            })
+          ]);
+          root.appendChild(iv2Badges);
+
+          root.appendChild(makeTable(
+            "AN-MPG-018A Upstream Threshold Sync (" + String(iv2Sum.upstream_parameters_verified) +
+            " live parameters verified; v2 setpoints " + iv2.v2_setpoint_status + ")",
+            ["Parameter", "v2 Constant", "Upstream Value", "Upstream Source", "Match"],
+            iv2.threshold_checks.map(function (tc) {
+              return [
+                { mono: true, text: tc.parameter },
+                { mono: true, text: fmt(tc.v2_constant, 3) },
+                { mono: true, text: fmt(tc.upstream_value, 3) },
+                tc.upstream_source,
+                { mono: true, text: tc.matched ? "MATCH" : "DRIFT" }
+              ];
+            })
+          ));
+
+          root.appendChild(makeTable(
+            "AN-MPG-018A Formal Model-Check Invariants (" + String(iv2Sum.total_invariants_passed) + "/" +
+            String(iv2Sum.total_invariants_count) + " passed, " + String(iv2Sum.total_transitions_checked) +
+            " transitions, " + String(iv2Sum.total_counterexamples_found) + " counterexamples)",
+            ["ID", "Gen", "Title", "Transitions", "CE", "Pass"],
+            iv2.invariants.map(function (inv) {
+              return [
+                { mono: true, text: inv.invariant_id },
+                { mono: true, text: inv.generation },
+                inv.title,
+                { mono: true, text: String(inv.transitions_checked) },
+                { mono: true, text: String(inv.counterexamples_count) },
+                { mono: true, text: inv.passed ? "PASS" : "FAIL" }
+              ];
+            })
+          ));
+
+          var iv2Fieldset = el("fieldset", { className: "slider-group" });
+          iv2Fieldset.appendChild(el("legend", {
+            className: "mono",
+            style: "font-weight: bold;",
+            textContent: "CLIENT_PREVIEW_UNREVIEWED: Committed AN-MPG-018A HIL Scenario Trace Replayer (read-only playback; not a live supervisor)"
+          }));
+
+          var iv2ScRow = el("div", { className: "slider-row" });
+          iv2ScRow.appendChild(el("label", { "for": "mpg-iv2-scenario", textContent: "HIL Fault-Injection Scenario (13 committed traces)" }));
+          var iv2ScSel = el("select", { id: "mpg-iv2-scenario", className: "mpg-select" });
+          iv2.hil_scenarios.forEach(function (sc, idx) {
+            var opt = el("option", { value: sc.scenario_id, textContent: sc.scenario_id + " - " + sc.title });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            iv2ScSel.appendChild(opt);
+          });
+          iv2ScSel.value = iv2.hil_scenarios[0].scenario_id;
+          iv2ScRow.appendChild(iv2ScSel);
+          iv2Fieldset.appendChild(iv2ScRow);
+
+          var iv2StepRow = el("div", { className: "slider-row" });
+          iv2StepRow.appendChild(el("label", { "for": "mpg-iv2-step", textContent: "Trace Step Index" }));
+          var initLastStep = Math.max(0, iv2.hil_scenarios[0].steps_count - 1);
+          var iv2StepSlider = el("input", {
+            type: "range",
+            id: "mpg-iv2-step",
+            min: "0",
+            max: String(initLastStep),
+            step: "1",
+            value: String(initLastStep),
+            "aria-valuetext": "step " + String(initLastStep) + " of " + String(initLastStep)
+          });
+          var iv2StepOut = el("output", {
+            id: "mpg-iv2-step-out",
+            "for": "mpg-iv2-step",
+            className: "mono",
+            textContent: "step " + String(initLastStep) + " / " + String(initLastStep)
+          });
+          iv2StepRow.appendChild(iv2StepSlider);
+          iv2StepRow.appendChild(iv2StepOut);
+          iv2Fieldset.appendChild(iv2StepRow);
+
+          var iv2Out = el("p", {
+            id: "mpg-iv2-preview-out",
+            className: "mono",
+            role: "status",
+            "aria-live": "polite",
+            textContent: ""
+          });
+          iv2Fieldset.appendChild(iv2Out);
+          root.appendChild(iv2Fieldset);
+
+          var iv2ScLookup = {};
+          iv2.hil_scenarios.forEach(function (sc) { iv2ScLookup[sc.scenario_id] = sc; });
+
+          function renderIv2StepPreview() {
+            var sc = iv2ScLookup[iv2ScSel.value] || iv2.hil_scenarios[0];
+            var maxIdx = Math.max(0, sc.step_trace.length - 1);
+            var stepIdx = parseInt(String(iv2StepSlider.value), 10);
+            if (isNaN(stepIdx) || stepIdx < 0) { stepIdx = 0; }
+            if (stepIdx > maxIdx) { stepIdx = maxIdx; }
+            var st = sc.step_trace[stepIdx] || sc.step_trace[0];
+            iv2StepSlider.setAttribute("aria-valuetext", "step " + String(stepIdx) + " of " + String(maxIdx));
+            iv2StepOut.textContent = "step " + String(stepIdx) + " / " + String(maxIdx);
+            var tripText = sc.first_trip_step === null ? "none" : String(sc.first_trip_step);
+            iv2Out.textContent =
+              sc.scenario_id + " step " + String(stepIdx) + "/" + String(maxIdx) +
+              " op=" + st.op + " t=" + fmt(st.elapsed_ms, 1) + " ms state=" + st.state +
+              " permitted=" + (st.permitted ? "yes" : "no") +
+              " reasons=" + (st.reasons || []).join(",") +
+              " fan=" + (st.cooler_fan_command ? "on" : "off") +
+              " derate=" + (st.fan_stall_derate ? "yes" : "no") +
+              " | first trip step=" + tripText + " final=" + sc.final_state +
+              " matches expected=" + (sc.matches_expected ? "yes" : "no") +
+              " | CLIENT_PREVIEW_UNREVIEWED - replays committed AN-MPG-018A trace; not a live supervisor";
+          }
+          iv2ScSel.addEventListener("change", function () {
+            var sc = iv2ScLookup[iv2ScSel.value] || iv2.hil_scenarios[0];
+            var maxIdx = Math.max(0, sc.step_trace.length - 1);
+            iv2StepSlider.setAttribute("max", String(maxIdx));
+            iv2StepSlider.max = String(maxIdx);
+            iv2StepSlider.value = String(maxIdx);
+            renderIv2StepPreview();
+          });
+          iv2StepSlider.addEventListener("input", renderIv2StepPreview);
+          iv2StepSlider.addEventListener("change", renderIv2StepPreview);
+          renderIv2StepPreview();
         }
 
         loadScenario(activeScenarioKey);

@@ -622,6 +622,15 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "ev_dock_pad_w",
         "ev_dock_pad_d",
         "ev_dock_pad_h",
+        "iv2_relay_w",
+        "iv2_relay_d",
+        "iv2_relay_h",
+        "iv2_drawwire_housing",
+        "iv2_bumper_switch_w",
+        "iv2_bumper_switch_d",
+        "iv2_bumper_switch_h",
+        "iv2_tach_d",
+        "iv2_tach_h",
         "visual_detail",
     )
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
@@ -668,6 +677,9 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_pv_canopy = params.get("show_pv_canopy")
     if not isinstance(show_pv_canopy, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_pv_canopy must be an OpenSCAD boolean")
+    show_interlock_v2_sensors = params.get("show_interlock_v2_sensors")
+    if not isinstance(show_interlock_v2_sensors, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_interlock_v2_sensors must be an OpenSCAD boolean")
 
     from .acms_io import resolve_confined_file
 
@@ -767,6 +779,11 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
                 "lfp_bess_h",
                 "pv_canopy_panel_thick_mm",
                 "ev_dock_pad_w",
+                "iv2_relay_w",
+                "iv2_relay_h",
+                "iv2_drawwire_housing",
+                "iv2_bumper_switch_w",
+                "iv2_tach_d",
                 "visual_detail",
             )
         },

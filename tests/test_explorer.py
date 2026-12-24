@@ -831,7 +831,7 @@ if (mpgFaultSel && mpgFaultInject && mpgFaultClear && mpgFaultBadReset && mpgFau
   mpgFaultLogFinal = byId["mpg-fault-log"].textContent;
 }
 const mpgDwgCaptions = [];
-for (let d = 0; d < 17; d++) {
+for (let d = 0; d < 18; d++) {
   const db = byId["mpg-dwg-btn-" + d];
   if (db) {
     db.dispatchEvent("click");
@@ -1111,6 +1111,30 @@ if (mpgPbeCfgSel && mpgPbeBkSel && mpgPbeFeedSel && mpgPbeClimSel && mpgPbeEvseS
   mpgPbeEvseSel.dispatchEvent("change");
 }
 
+const mpgIv2ScSel = byId["mpg-iv2-scenario"];
+const mpgIv2StepSlider = byId["mpg-iv2-step"];
+const mpgIv2StepOutEl = byId["mpg-iv2-step-out"];
+const mpgIv2OutEl = byId["mpg-iv2-preview-out"];
+let mpgIv2DefaultOut = mpgIv2OutEl ? mpgIv2OutEl.textContent : "";
+let mpgIv2TripFinalOut = "";
+let mpgIv2TripStep0Out = "";
+let mpgIv2TripFinalStepOut = "";
+let mpgIv2Step0Valuetext = "";
+let mpgIv2OutRole = mpgIv2OutEl ? mpgIv2OutEl.getAttribute("role") : "";
+let mpgIv2OutAriaLive = mpgIv2OutEl ? mpgIv2OutEl.getAttribute("aria-live") : "";
+if (mpgIv2ScSel && mpgIv2StepSlider && mpgIv2OutEl) {
+  mpgIv2ScSel.value = "ESTOP_CHANNEL_B_STUCK";
+  mpgIv2ScSel.dispatchEvent("change");
+  mpgIv2TripFinalOut = mpgIv2OutEl.textContent;
+  mpgIv2TripFinalStepOut = mpgIv2StepOutEl ? mpgIv2StepOutEl.textContent : "";
+  mpgIv2StepSlider.value = "0";
+  mpgIv2StepSlider.dispatchEvent("input");
+  mpgIv2TripStep0Out = mpgIv2OutEl.textContent;
+  mpgIv2Step0Valuetext = mpgIv2StepSlider.getAttribute("aria-valuetext") || "";
+  mpgIv2ScSel.value = "NOMINAL_2L3B_RETRIEVAL";
+  mpgIv2ScSel.dispatchEvent("change");
+}
+
 // Verify all 7 SVG charts (4 original + 3 MPG-01 Puzzle/Thermal/Detail) and Economics Y-axis non-overlap geometry using stable IDs.
 const svgs = allElements.filter((e) => e.tagName === "svg" && e !== svgChild);
 const econSvg = byId["oce-economics-svg"];
@@ -1242,6 +1266,13 @@ process.stdout.write(JSON.stringify({
   mpgPbeManualDolOverloadOut,
   mpgPbeOutRole,
   mpgPbeOutAriaLive,
+  mpgIv2DefaultOut,
+  mpgIv2TripFinalOut,
+  mpgIv2TripStep0Out,
+  mpgIv2TripFinalStepOut,
+  mpgIv2Step0Valuetext,
+  mpgIv2OutRole,
+  mpgIv2OutAriaLive,
   drillText,
   drillMpgChainText,
   kitResultsText,
@@ -1474,7 +1505,7 @@ process.stdout.write(JSON.stringify({
         self.assertIn("AUTO-RESTART BLOCKED", result["mpgFaultLogFinal"])
         self.assertIn("RESET_REQUIRES_ZERO", result["mpgFaultLogFinal"])
         self.assertIn("RESET_COMPLETE", result["mpgFaultLogFinal"])
-        self.assertEqual(len(result["mpgDwgCaptions"]), 17)
+        self.assertEqual(len(result["mpgDwgCaptions"]), 18)
         self.assertIn("DWG-MPG-01-drop-latch-pawl-detail.svg", result["mpgDwgCaptions"][0])
         self.assertIn("DWG-MPG-02-hydraulic-manifold-schematic.svg", result["mpgDwgCaptions"][1])
         self.assertIn("DWG-MPG-03-column-baseplate-and-4l2b-tower.svg", result["mpgDwgCaptions"][2])
@@ -1506,6 +1537,8 @@ process.stdout.write(JSON.stringify({
         self.assertIn("oce mpg-vehicle-ergonomics", result["mpgDwgCaptions"][15])
         self.assertIn("DWG-MPG-17-blackout-evacuation-lfp-pv-and-ev-charging.svg", result["mpgDwgCaptions"][16])
         self.assertIn("oce mpg-power-blackout-ev", result["mpgDwgCaptions"][16])
+        self.assertIn("DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg", result["mpgDwgCaptions"][17])
+        self.assertIn("oce mpg-interlock-v2", result["mpgDwgCaptions"][17])
         self.assertIn("AN-MPG-004A", result["mpgSimPanelText"])
         self.assertIn("AN-MPG-005A", result["mpgSimPanelText"])
         self.assertIn("AN-MPG-006A", result["mpgSimPanelText"])
@@ -1520,10 +1553,26 @@ process.stdout.write(JSON.stringify({
         self.assertIn("AN-MPG-015A", result["mpgSimPanelText"])
         self.assertIn("AN-MPG-016A", result["mpgSimPanelText"])
         self.assertIn("AN-MPG-017A", result["mpgSimPanelText"])
+        self.assertIn("AN-MPG-018A", result["mpgSimPanelText"])
         self.assertEqual(result["mpgVeOutRole"], "status")
         self.assertEqual(result["mpgVeOutAriaLive"], "polite")
         self.assertEqual(result["mpgPbeOutRole"], "status")
         self.assertEqual(result["mpgPbeOutAriaLive"], "polite")
+        self.assertEqual(result["mpgIv2OutRole"], "status")
+        self.assertEqual(result["mpgIv2OutAriaLive"], "polite")
+        self.assertIn("NOMINAL_2L3B_RETRIEVAL", result["mpgIv2DefaultOut"])
+        self.assertIn("state=ARMED", result["mpgIv2DefaultOut"])
+        self.assertIn("CLIENT_PREVIEW_UNREVIEWED", result["mpgIv2DefaultOut"])
+        self.assertIn("ESTOP_CHANNEL_B_STUCK", result["mpgIv2TripFinalOut"])
+        self.assertIn("state=FAULT_LATCHED", result["mpgIv2TripFinalOut"])
+        self.assertIn("SENSOR_DISCORDANCE", result["mpgIv2TripFinalOut"])
+        self.assertIn("CLIENT_PREVIEW_UNREVIEWED", result["mpgIv2TripFinalOut"])
+        self.assertIn("step 2 / 2", result["mpgIv2TripFinalStepOut"])
+        self.assertIn("ESTOP_CHANNEL_B_STUCK", result["mpgIv2TripStep0Out"])
+        self.assertIn("step 0/2", result["mpgIv2TripStep0Out"])
+        self.assertIn("state=ARMED", result["mpgIv2TripStep0Out"])
+        self.assertIn("CLIENT_PREVIEW_UNREVIEWED", result["mpgIv2TripStep0Out"])
+        self.assertEqual(result["mpgIv2Step0Valuetext"], "step 0 of 2")
         self.assertIn("MAX_ENVELOPE_SUV", result["mpgVeDefaultOut"])
         self.assertIn("MIRROR PINCH", result["mpgVeDefaultOut"])
         self.assertIn("CLIMBS CHOCK", result["mpgVeDefaultOut"])
@@ -1687,7 +1736,7 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(receipt["schema_version"], "1.0.0")
         self.assertEqual(receipt["package_version"], "0.5.0")
         bundle_doc = json.loads(bundle_bytes.decode("ascii"))
-        self.assertEqual(bundle_doc["schema_version"], "1.9.0")
+        self.assertEqual(bundle_doc["schema_version"], "1.10.0")
         mpg_sd = bundle_doc["mpg01_sim_and_detail"]
         self.assertEqual(mpg_sd["sim_analysis_id"], "AN-MPG-002A")
         self.assertEqual(mpg_sd["detail_analysis_id"], "AN-MPG-003A")
@@ -1710,19 +1759,21 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(len(mpg_fr["degraded_recovery"]["scenarios"]), 2)
         self.assertEqual(len(mpg_fr["drawings"]), 1)
         self.assertEqual(mpg_fr["drawings"][0]["drawing_id"], "DWG-MPG-06")
-        self.assertEqual(mpg_fr["cad_subassemblies"]["showroom_grounded_safety_primitives_count"], 29)
-        self.assertEqual(len(mpg_fr["cad_subassemblies"]["render_modes"]), 16)
-        self.assertEqual(len(mpg_fr["cad_subassemblies"]["modules"]), 19)
+        self.assertEqual(mpg_fr["cad_subassemblies"]["showroom_grounded_safety_primitives_count"], 30)
+        self.assertEqual(len(mpg_fr["cad_subassemblies"]["render_modes"]), 17)
+        self.assertEqual(len(mpg_fr["cad_subassemblies"]["modules"]), 20)
         self.assertIn("hpu_oil_cooler", mpg_fr["cad_subassemblies"]["render_modes"])
         self.assertIn("fire_cladding", mpg_fr["cad_subassemblies"]["render_modes"])
         self.assertIn("entry_ramp_bumper", mpg_fr["cad_subassemblies"]["render_modes"])
         self.assertIn("pv_canopy", mpg_fr["cad_subassemblies"]["render_modes"])
         self.assertIn("lfp_bess_ev", mpg_fr["cad_subassemblies"]["render_modes"])
+        self.assertIn("interlock_v2_sensors", mpg_fr["cad_subassemblies"]["render_modes"])
         self.assertIn("hpu_oil_cooler_assembly", mpg_fr["cad_subassemblies"]["modules"])
         self.assertIn("fire_cladding_column_assembly", mpg_fr["cad_subassemblies"]["modules"])
         self.assertIn("entry_ramp_and_rear_bumper_assembly", mpg_fr["cad_subassemblies"]["modules"])
         self.assertIn("rooftop_pv_canopy_assembly", mpg_fr["cad_subassemblies"]["modules"])
         self.assertIn("lfp_bess_and_ev_dock_assembly", mpg_fr["cad_subassemblies"]["modules"])
+        self.assertIn("interlock_v2_sensor_kit_assembly", mpg_fr["cad_subassemblies"]["modules"])
         mpg_ssf = bundle_doc["mpg01_sync_safety_foundation"]
         self.assertEqual(mpg_ssf["lift_sync_analysis_id"], "AN-MPG-007A")
         self.assertEqual(mpg_ssf["safety_case_analysis_id"], "AN-MPG-008A")
@@ -1803,6 +1854,32 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(len(mpg_epe["power_blackout_ev"]["pv_climates"]), 3)
         self.assertEqual(len(mpg_epe["power_blackout_ev"]["evse_cases"]), 4)
         self.assertEqual([d["drawing_id"] for d in mpg_epe["drawings"]], ["DWG-MPG-16", "DWG-MPG-17"])
+        mpg_iv2 = bundle_doc["mpg01_interlock_v2"]
+        self.assertEqual(mpg_iv2["platform"], "OCE-MPG-01")
+        self.assertEqual(mpg_iv2["analysis_id"], "AN-MPG-018A")
+        self.assertEqual(mpg_iv2["status"], "SIMULATED_UNREVIEWED")
+        self.assertEqual(mpg_iv2["acceptance_status"], "NOT_ASSESSED")
+        self.assertEqual(mpg_iv2["review_status"], "UNREVIEWED")
+        self.assertIs(mpg_iv2["physical_validation_performed"], False)
+        self.assertIs(mpg_iv2["fabrication_release"], False)
+        self.assertIs(mpg_iv2["commercial_distribution_in_scope"], False)
+        self.assertIs(mpg_iv2["safety_rated"], False)
+        self.assertEqual(mpg_iv2["certification_status"], "NOT_CERTIFIED_PL_SIL_TBD")
+        self.assertEqual(mpg_iv2["v2_setpoint_status"], "TBD")
+        self.assertEqual(mpg_iv2["summary"]["total_invariants_passed"], 14)
+        self.assertEqual(mpg_iv2["summary"]["total_invariants_count"], 14)
+        self.assertEqual(mpg_iv2["summary"]["total_transitions_checked"], 2538)
+        self.assertEqual(mpg_iv2["summary"]["total_counterexamples_found"], 0)
+        self.assertEqual(mpg_iv2["summary"]["hil_scenarios_passed"], 13)
+        self.assertEqual(mpg_iv2["summary"]["hil_scenarios_total"], 13)
+        self.assertEqual(len(mpg_iv2["threshold_checks"]), 7)
+        self.assertEqual(len(mpg_iv2["invariants"]), 14)
+        self.assertEqual(sum(1 for i in mpg_iv2["invariants"] if i["generation"] == "v1"), 7)
+        self.assertEqual(sum(1 for i in mpg_iv2["invariants"] if i["generation"] == "v2"), 7)
+        self.assertEqual(len(mpg_iv2["hil_scenarios"]), 13)
+        for sc in mpg_iv2["hil_scenarios"]:
+            self.assertEqual(len(sc["step_trace"]), sc["steps_count"])
+        self.assertEqual([d["drawing_id"] for d in mpg_iv2["drawings"]], ["DWG-MPG-18"])
         acms_sum = bundle_doc["acms01_summary"]
         self.assertEqual(acms_sum["corpus_pins_matched"], acms_sum["corpus_pins_total"])
         self.assertGreaterEqual(acms_sum["corpus_pins_total"], 13)
@@ -1874,10 +1951,10 @@ process.stdout.write(JSON.stringify({
         jsonschema.Draft202012Validator.check_schema(schema)
         validator = jsonschema.Draft202012Validator(schema)
         doc = json.loads((ROOT / EXPLORER_BUNDLE_REL).read_text(encoding="ascii"))
-        self.assertEqual(doc["schema_version"], "1.9.0")
+        self.assertEqual(doc["schema_version"], "1.10.0")
         validator.validate(doc)
 
-        # Backward compatibility: checkpoints 1.0.0..1.8.0 remain valid.
+        # Backward compatibility: checkpoints 1.0.0..1.9.0 remain valid.
         compat_v100 = copy.deepcopy(doc)
         compat_v100["schema_version"] = "1.0.0"
         del compat_v100["acms01_summary"]
@@ -1889,6 +1966,7 @@ process.stdout.write(JSON.stringify({
         del compat_v100["mpg01_hydraulics_space_frame"]
         del compat_v100["mpg01_dispatch_fire_carbon"]
         del compat_v100["mpg01_ergonomics_power_ev"]
+        del compat_v100["mpg01_interlock_v2"]
         validator.validate(compat_v100)
 
         compat_v110 = copy.deepcopy(doc)
@@ -1901,6 +1979,7 @@ process.stdout.write(JSON.stringify({
         del compat_v110["mpg01_hydraulics_space_frame"]
         del compat_v110["mpg01_dispatch_fire_carbon"]
         del compat_v110["mpg01_ergonomics_power_ev"]
+        del compat_v110["mpg01_interlock_v2"]
         validator.validate(compat_v110)
 
         compat_v120 = copy.deepcopy(doc)
@@ -1912,6 +1991,7 @@ process.stdout.write(JSON.stringify({
         del compat_v120["mpg01_hydraulics_space_frame"]
         del compat_v120["mpg01_dispatch_fire_carbon"]
         del compat_v120["mpg01_ergonomics_power_ev"]
+        del compat_v120["mpg01_interlock_v2"]
         validator.validate(compat_v120)
 
         compat_v130 = copy.deepcopy(doc)
@@ -1922,6 +2002,7 @@ process.stdout.write(JSON.stringify({
         del compat_v130["mpg01_hydraulics_space_frame"]
         del compat_v130["mpg01_dispatch_fire_carbon"]
         del compat_v130["mpg01_ergonomics_power_ev"]
+        del compat_v130["mpg01_interlock_v2"]
         validator.validate(compat_v130)
 
         compat_v140 = copy.deepcopy(doc)
@@ -1931,6 +2012,7 @@ process.stdout.write(JSON.stringify({
         del compat_v140["mpg01_hydraulics_space_frame"]
         del compat_v140["mpg01_dispatch_fire_carbon"]
         del compat_v140["mpg01_ergonomics_power_ev"]
+        del compat_v140["mpg01_interlock_v2"]
         validator.validate(compat_v140)
 
         compat_v150 = copy.deepcopy(doc)
@@ -1939,6 +2021,7 @@ process.stdout.write(JSON.stringify({
         del compat_v150["mpg01_hydraulics_space_frame"]
         del compat_v150["mpg01_dispatch_fire_carbon"]
         del compat_v150["mpg01_ergonomics_power_ev"]
+        del compat_v150["mpg01_interlock_v2"]
         validator.validate(compat_v150)
 
         compat_v160 = copy.deepcopy(doc)
@@ -1946,20 +2029,36 @@ process.stdout.write(JSON.stringify({
         del compat_v160["mpg01_hydraulics_space_frame"]
         del compat_v160["mpg01_dispatch_fire_carbon"]
         del compat_v160["mpg01_ergonomics_power_ev"]
+        del compat_v160["mpg01_interlock_v2"]
         validator.validate(compat_v160)
 
         compat_v170 = copy.deepcopy(doc)
         compat_v170["schema_version"] = "1.7.0"
         del compat_v170["mpg01_dispatch_fire_carbon"]
         del compat_v170["mpg01_ergonomics_power_ev"]
+        del compat_v170["mpg01_interlock_v2"]
         validator.validate(compat_v170)
 
         compat_v180 = copy.deepcopy(doc)
         compat_v180["schema_version"] = "1.8.0"
         del compat_v180["mpg01_ergonomics_power_ev"]
+        del compat_v180["mpg01_interlock_v2"]
         validator.validate(compat_v180)
 
-        # Negative cases: missing mpg01_ergonomics_power_ev on 1.9.0, missing mpg01_dispatch_fire_carbon, etc.
+        compat_v190 = copy.deepcopy(doc)
+        compat_v190["schema_version"] = "1.9.0"
+        del compat_v190["mpg01_interlock_v2"]
+        validator.validate(compat_v190)
+
+        # Negative cases: missing mpg01_interlock_v2 on 1.10.0, missing mpg01_ergonomics_power_ev, etc.
+        bad_v1100_no_iv2 = copy.deepcopy(doc)
+        del bad_v1100_no_iv2["mpg01_interlock_v2"]
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v1100_no_iv2)
+        bad_v1100_iv2_extra = copy.deepcopy(doc)
+        bad_v1100_iv2_extra["mpg01_interlock_v2"]["unexpectedKey"] = True
+        with self.assertRaises(jsonschema.ValidationError):
+            validator.validate(bad_v1100_iv2_extra)
         bad_v190_no_epe = copy.deepcopy(doc)
         del bad_v190_no_epe["mpg01_ergonomics_power_ev"]
         with self.assertRaises(jsonschema.ValidationError):
