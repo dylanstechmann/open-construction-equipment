@@ -611,6 +611,17 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
         "hpu_cooler_fan_d",
         "fire_board_thick_mm",
         "fire_collar_height_mm",
+        "entry_ramp_length_mm",
+        "rear_bumper_stroke_mm",
+        "rear_bumper_height_mm",
+        "pv_canopy_panel_thick_mm",
+        "pv_canopy_rail_h_mm",
+        "lfp_bess_w",
+        "lfp_bess_d",
+        "lfp_bess_h",
+        "ev_dock_pad_w",
+        "ev_dock_pad_d",
+        "ev_dock_pad_h",
         "visual_detail",
     )
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
@@ -645,6 +656,18 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
     show_service_props = params.get("show_service_props")
     if not isinstance(show_service_props, bool):
         raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_service_props must be an OpenSCAD boolean")
+    show_lfp_bess_cabinet = params.get("show_lfp_bess_cabinet")
+    if not isinstance(show_lfp_bess_cabinet, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_lfp_bess_cabinet must be an OpenSCAD boolean")
+    show_rear_bumpers = params.get("show_rear_bumpers")
+    if not isinstance(show_rear_bumpers, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_rear_bumpers must be an OpenSCAD boolean")
+    show_entry_ramps = params.get("show_entry_ramps")
+    if not isinstance(show_entry_ramps, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_entry_ramps must be an OpenSCAD boolean")
+    show_pv_canopy = params.get("show_pv_canopy")
+    if not isinstance(show_pv_canopy, bool):
+        raise ConfigError(f"{MPG01_PARAMETERS_SCAD}: show_pv_canopy must be an OpenSCAD boolean")
 
     from .acms_io import resolve_confined_file
 
@@ -738,6 +761,12 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
                 "hpu_cooler_h",
                 "fire_board_thick_mm",
                 "fire_collar_height_mm",
+                "entry_ramp_length_mm",
+                "rear_bumper_stroke_mm",
+                "lfp_bess_w",
+                "lfp_bess_h",
+                "pv_canopy_panel_thick_mm",
+                "ev_dock_pad_w",
                 "visual_detail",
             )
         },

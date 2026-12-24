@@ -3696,6 +3696,139 @@
             0.0,
             64.7916
           ]
+        },
+        {
+          "id": "lfp_bess_cab",
+          "label": "Shared OCE-CTL-01 96 V / 30 kWh LFP BESS Enclosure (AN-MPG-017A)",
+          "shape": "box",
+          "center_m": [
+            -4.49,
+            2.34,
+            0.55
+          ],
+          "size_m": [
+            0.68,
+            0.76,
+            1.1
+          ],
+          "color_hex": "#0f766e",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "lfp_bess_inv",
+          "label": "Bidirectional Hybrid Peak-Shaving Inverter Cowl (AN-MPG-017A)",
+          "shape": "box",
+          "center_m": [
+            -4.49,
+            2.34,
+            1.24
+          ],
+          "size_m": [
+            0.56,
+            0.6,
+            0.28
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "pv_canopy_b0",
+          "label": "C-Box Rooftop 7.20 kWp Solar PV Canopy Bay 0 Array (AN-MPG-017A)",
+          "shape": "box",
+          "center_m": [
+            -2.6,
+            0.0,
+            4.43
+          ],
+          "size_m": [
+            2.44,
+            5.38,
+            0.06
+          ],
+          "color_hex": "#1e3a8a",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pv_canopy_b1",
+          "label": "C-Box Rooftop 7.20 kWp Solar PV Canopy Bay 1 Array (AN-MPG-017A)",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            4.43
+          ],
+          "size_m": [
+            2.44,
+            5.38,
+            0.06
+          ],
+          "color_hex": "#1e3a8a",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "pv_canopy_b2",
+          "label": "C-Box Rooftop 7.20 kWp Solar PV Canopy Bay 2 Array (AN-MPG-017A)",
+          "shape": "box",
+          "center_m": [
+            2.6,
+            0.0,
+            4.43
+          ],
+          "size_m": [
+            2.44,
+            5.38,
+            0.06
+          ],
+          "color_hex": "#1e3a8a",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "rear_bumper_b1",
+          "label": "Bolted Elastomer Rear Structural Bumper Bay 1 (AN-MPG-016A / SR-MPG-005)",
+          "shape": "box",
+          "center_m": [
+            0.13,
+            2.485,
+            0.5
+          ],
+          "size_m": [
+            2.16,
+            0.05,
+            0.14
+          ],
+          "color_hex": "#b91c1c",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "rear_bumper_b2",
+          "label": "Bolted Elastomer Rear Structural Bumper Bay 2 (AN-MPG-016A / SR-MPG-005)",
+          "shape": "box",
+          "center_m": [
+            2.73,
+            2.485,
+            0.5
+          ],
+          "size_m": [
+            2.16,
+            0.05,
+            0.14
+          ],
+          "color_hex": "#b91c1c",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
         }
       ],
       "variant_overrides": {
@@ -4623,6 +4756,63 @@
             "color_hex": "#1e293b",
             "part_id": "PART-HYD-PUMP-10KW",
             "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_lfp_bess_cab",
+            "label": "Shared 96 V / 30 kWh LFP BESS Enclosure (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -1.85,
+              1.98,
+              0.55
+            ],
+            "size_m": [
+              0.64,
+              0.84,
+              1.1
+            ],
+            "color_hex": "#0f766e",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_lfp_bess_inv",
+            "label": "Bidirectional Hybrid Peak-Shaving Inverter Cowl (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -1.85,
+              1.98,
+              1.24
+            ],
+            "size_m": [
+              0.52,
+              0.6,
+              0.28
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "stk_pv_canopy",
+            "label": "Stacker Rooftop Solar PV Canopy Array (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              0.0,
+              3.93
+            ],
+            "size_m": [
+              2.44,
+              5.38,
+              0.06
+            ],
+            "color_hex": "#1e3a8a",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "Structure",
             "motion_role": "static"
           }
         ],
@@ -6387,6 +6577,44 @@
               0.0,
               -65.4365
             ]
+          },
+          {
+            "id": "twr_lfp_bess_cab",
+            "label": "4L Tower Shared 96 V / 30 kWh LFP BESS Enclosure (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -3.12,
+              -1.35,
+              0.55
+            ],
+            "size_m": [
+              0.64,
+              0.84,
+              1.1
+            ],
+            "color_hex": "#0f766e",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "twr_lfp_bess_inv",
+            "label": "4L Tower Bidirectional Peak-Shaving Inverter Cowl (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -3.12,
+              -1.35,
+              1.24
+            ],
+            "size_m": [
+              0.52,
+              0.6,
+              0.28
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
           }
         ],
         "all_chain_2l3b": [
@@ -8013,6 +8241,44 @@
               0.0,
               64.7916
             ]
+          },
+          {
+            "id": "ac_lfp_bess_cab",
+            "label": "All-Chain Shared 96 V / 30 kWh LFP BESS Enclosure (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -4.48,
+              -1.5,
+              0.55
+            ],
+            "size_m": [
+              0.68,
+              0.9,
+              1.1
+            ],
+            "color_hex": "#0f766e",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "ac_lfp_bess_inv",
+            "label": "All-Chain Bidirectional Peak-Shaving Inverter Cowl (AN-MPG-017A)",
+            "shape": "box",
+            "center_m": [
+              -4.48,
+              -1.5,
+              1.24
+            ],
+            "size_m": [
+              0.56,
+              0.64,
+              0.28
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Controls",
+            "motion_role": "static"
           }
         ]
       }

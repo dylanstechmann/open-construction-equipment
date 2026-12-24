@@ -9,7 +9,7 @@ include <subassemblies.scad>
 // Inspection render mode override via OpenSCAD -D:
 //   "full" (complete gantry), "drop_latch", "sheave_clevis", "baseplate", "hard_stop",
 //   "guide_shoe", "foundation", "service_prop", "hpu_isolator", "hpu_shroud", "c_box_bracing",
-//   "hpu_oil_cooler", "fire_cladding"
+//   "hpu_oil_cooler", "fire_cladding", "entry_ramp_bumper", "pv_canopy", "lfp_bess_ev"
 render_mode = "full";
 
 $fn = visual_detail;
@@ -182,6 +182,10 @@ module hydraulic_power_unit() {
     color("Crimson")
         translate([x0 + 120, 1550 - 340, 0])
             cube([480, 680, 1200]);
+    if (show_subassembly_detail && show_lfp_bess_cabinet) {
+        // Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclosure seated cleanly on utility pad between HPU & E-stop cabinet.
+        lfp_bess_and_ev_dock_assembly(x0 + hpu_width * 0.5, 50, 0, false);
+    }
 }
 
 module vehicle_pallet(cx, z_level, show_car = true, elevated = false) {
@@ -259,6 +263,26 @@ module mpg01_concept() {
             service_prop_assembly(bay1_cx, sy * 1650, tier_height - 12);
         }
     }
+
+    // Bolted rear elastomer structural bumpers & optional 1,500 mm (12%) approach ramps (AN-MPG-016A).
+    if (show_subassembly_detail && (show_rear_bumpers || show_entry_ramps)) {
+        for (b = [0 : bay_count - 1]) {
+            cx = -total_width / 2 + (b + 0.5) * bay_pitch;
+            entry_ramp_and_rear_bumper_assembly(
+                cx,
+                -pallet_length / 2,
+                column_y_half - column_size / 2,
+                bay_pitch - column_size,
+                show_entry_ramps,
+                show_rear_bumpers
+            );
+        }
+    }
+
+    // Optional 46.8 m^2 (7.20 kWp) rooftop solar PV canopy atop C-box overhead headers (AN-MPG-017A).
+    if (show_subassembly_detail && show_pv_canopy) {
+        rooftop_pv_canopy_assembly(total_width, frame_depth, effective_height);
+    }
 }
 
 if (render_mode == "drop_latch") {
@@ -310,6 +334,12 @@ if (render_mode == "drop_latch") {
         translate([-column_size / 2, -column_size / 2, baseplate_thick])
             cube([column_size, column_size, 1800]);
     fire_cladding_column_assembly(0, 0, column_size, 1500, baseplate_thick);
+} else if (render_mode == "entry_ramp_bumper") {
+    entry_ramp_and_rear_bumper_assembly(0, -pallet_length / 2, column_y_half - column_size / 2, bay_pitch - column_size, true, true);
+} else if (render_mode == "pv_canopy") {
+    rooftop_pv_canopy_assembly(total_width, frame_depth, 0);
+} else if (render_mode == "lfp_bess_ev") {
+    lfp_bess_and_ev_dock_assembly(0, 0, 0, true);
 } else {
     mpg01_concept();
 }

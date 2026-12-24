@@ -567,11 +567,18 @@ def _validate_design_inputs(value: dict[str, Any]) -> None:
 
 
 def _false_owner_attribution(text: str) -> bool:
-    if "owner" not in text and "Owner" not in text and "OWNER" not in text:
+    low = text.lower()
+    idx = low.find("owner")
+    if idx < 0:
         return False
-    if _OWNER_ATTRIBUTION.search(text) is None:
-        return False
-    for line in text.splitlines():
+    pos = idx
+    n = len(low)
+    while pos >= 0:
+        line_start = low.rfind("\n", 0, pos) + 1
+        line_end = low.find("\n", pos)
+        if line_end < 0:
+            line_end = n
+        line = text[line_start:line_end]
         for match in _OWNER_ATTRIBUTION.finditer(line):
             # BUNKER-01 gate/handover records require future owner approval; they do
             # not attribute the current synthetic assumptions to the owner.
@@ -581,6 +588,7 @@ def _false_owner_attribution(text: str) -> bool:
             )
             if not required_future_approval and not _NEGATION.search(line[:match.start()]):
                 return True
+        pos = low.find("owner", line_end)
     return False
 
 
@@ -1384,14 +1392,25 @@ def _check_ground_rooted_bfs(
     root_set = set(roots)
     unvisited = [idx for idx in range(len(prims)) if idx not in root_set]
     queue: deque[int] = deque(roots)
+    tol_sq = tol_m * tol_m
     while queue and unvisited:
-        cur_box = aabbs[queue.popleft()]
+        ax0, ax1, ay0, ay1, az0, az1 = aabbs[queue.popleft()]
         still_unvisited: list[int] = []
         for nxt in unvisited:
-            if _aabb_gap_3d(cur_box, aabbs[nxt]) <= tol_m:
-                queue.append(nxt)
-            else:
+            bx0, bx1, by0, by1, bz0, bz1 = aabbs[nxt]
+            dx = ax0 - bx1 if ax0 > bx1 else (bx0 - ax1 if bx0 > ax1 else 0.0)
+            if dx > tol_m:
                 still_unvisited.append(nxt)
+                continue
+            dy = ay0 - by1 if ay0 > by1 else (by0 - ay1 if by0 > ay1 else 0.0)
+            if dy > tol_m:
+                still_unvisited.append(nxt)
+                continue
+            dz = az0 - bz1 if az0 > bz1 else (bz0 - az1 if bz0 > az1 else 0.0)
+            if dz > tol_m or (dx * dx + dy * dy + dz * dz) > tol_sq:
+                still_unvisited.append(nxt)
+            else:
+                queue.append(nxt)
         unvisited = still_unvisited
     if unvisited:
         disconnected = sorted(prims[idx]["id"] for idx in unvisited)
@@ -3592,6 +3611,8 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
                 "mpg_space_frame": mpg_sf_result,
                 "mpg_dispatch_queue": mpg_dq_result,
                 "mpg_fire_corrosion_carbon": mpg_fcc_result,
+                "mpg_vehicle_ergonomics": mpg_ve_result,
+                "mpg_power_blackout_ev": mpg_pbe_result,
                 "mpg_sim_runs": mpg_sim_runs if len(mpg_sim_runs) == 2 else None,
                 "acms_supply_bundle": shared_sup_bundle,
                 "ctl01_tbd_sizing": ctl01_tbd_cached if len(ctl01_tbd_cached) == 4 else None,

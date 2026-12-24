@@ -442,6 +442,10 @@ class SpaceFrameSystem:
             raise ConfigError("3D space frame has zero free degrees of freedom")
 
         k_ff = [[k_global[r][c] for c in self.free_dofs] for r in self.free_dofs]
+        self._k_nonzero: list[list[tuple[int, float]]] = [
+            [(c, v) for c, v in enumerate(row) if v != 0.0]
+            for row in k_global
+        ]
         self._lu, self._perm = _factorize_lu(k_ff)
 
     def solve(self, loads: list[SpaceLoad]) -> SpaceSolution:
@@ -465,7 +469,7 @@ class SpaceFrameSystem:
         for idx_f, dof in enumerate(self.free_dofs):
             u_global[dof] = u_f[idx_f]
 
-        ku = [sum(self.k_global[r][c] * u_global[c] for c in range(self.ndof)) for r in range(self.ndof)]
+        ku = [sum(v * u_global[c] for c, v in row) for row in self._k_nonzero]
         r_vec = [ku[d] - f_global[d] for d in range(self.ndof)]
         max_free_residual = max((abs(r_vec[d]) for d in self.free_dofs), default=0.0)
 
@@ -551,16 +555,16 @@ def _factorize_lu(a_in: list[list[float]]) -> tuple[list[list[float]], list[int]
             scales[col], scales[best_row] = scales[best_row], scales[col]
         pivot = lu[col][col]
         row_col = lu[col]
+        nz_cols = [(j, row_col[j]) for j in range(col + 1, n) if row_col[j] != 0.0]
         for r in range(col + 1, n):
             row_r = lu[r]
-            factor = row_r[col] / pivot
-            row_r[col] = factor
-            if factor == 0.0:
+            v_rc = row_r[col]
+            if v_rc == 0.0:
                 continue
-            for j in range(col + 1, n):
-                val = row_col[j]
-                if val != 0.0:
-                    row_r[j] -= factor * val
+            factor = v_rc / pivot
+            row_r[col] = factor
+            for j, val in nz_cols:
+                row_r[j] -= factor * val
     return lu, perm
 
 

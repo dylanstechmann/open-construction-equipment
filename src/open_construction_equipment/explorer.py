@@ -123,6 +123,16 @@ from .mpg_fire_corrosion_carbon import (
     calculate_mpg_fire_corrosion_carbon,
     render_mpg_fire_corrosion_carbon_drawing,
 )
+from .mpg_vehicle_ergonomics import (
+    MPG_VEHICLE_ERGONOMICS_DRAWING_FILE,
+    calculate_mpg_vehicle_ergonomics,
+    render_mpg_vehicle_ergonomics_drawing,
+)
+from .mpg_power_blackout_ev import (
+    MPG_POWER_BLACKOUT_EV_DRAWING_FILE,
+    calculate_mpg_power_blackout_ev,
+    render_mpg_power_blackout_ev_drawing,
+)
 from .mpg_sim import (
     FaultKind,
     InterlockReason,
@@ -152,7 +162,7 @@ from .workshop_campaign_bom_v1 import build_workshop_campaign_bom_v1
 
 EXPLORER_BUNDLE_SCHEMA = "open-construction-equipment/explorer-bundle/1"
 PORTFOLIO_SUMMARY_SCHEMA = "open-construction-equipment/portfolio-summary/1"
-EXPLORER_BUNDLE_SCHEMA_VERSION = "1.8.0"
+EXPLORER_BUNDLE_SCHEMA_VERSION = "1.9.0"
 PORTFOLIO_SUMMARY_SCHEMA_VERSION = "1.0.0"
 SCHEMA_VERSION = EXPLORER_BUNDLE_SCHEMA_VERSION
 STATUS_ID = "SIMULATED_UNREVIEWED"
@@ -460,6 +470,31 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
             mpg_dispatch_queue=mpg_dispatch_queue,
             mpg_fire_corrosion_carbon=mpg_fire_corrosion_carbon,
         )
+    mpg_vehicle_ergonomics = cache.get("mpg_vehicle_ergonomics")
+    if mpg_vehicle_ergonomics is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_vehicle_ergonomics = calculate_mpg_vehicle_ergonomics(
+            mpg_mech_model,
+            mechanics_result=mpg_mech,
+        )
+    mpg_power_blackout_ev = cache.get("mpg_power_blackout_ev")
+    if mpg_power_blackout_ev is None:
+        if mpg_mech_model is None:
+            mpg_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        mpg_elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_power_blackout_ev = calculate_mpg_power_blackout_ev(
+            mpg_mech_model,
+            mpg_elec_model,
+            mechanics_result=mpg_mech,
+            electrical_result=mpg_electrical,
+        )
+    mpg01_ergonomics_power_ev = cache.get("mpg01_ergonomics_power_ev")
+    if mpg01_ergonomics_power_ev is None:
+        mpg01_ergonomics_power_ev = _build_mpg01_ergonomics_power_ev(
+            mpg_vehicle_ergonomics=mpg_vehicle_ergonomics,
+            mpg_power_blackout_ev=mpg_power_blackout_ev,
+        )
     acms01_summary = cache.get("acms01_summary")
     if acms01_summary is None:
         acms01_summary = _build_acms01_summary(
@@ -496,6 +531,8 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg_space_frame": mpg_space_frame,
         "mpg_dispatch_queue": mpg_dispatch_queue,
         "mpg_fire_corrosion_carbon": mpg_fire_corrosion_carbon,
+        "mpg_vehicle_ergonomics": mpg_vehicle_ergonomics,
+        "mpg_power_blackout_ev": mpg_power_blackout_ev,
         "mpg_sim_runs": mpg_sim_runs,
         "mpg01_sim_and_detail": mpg01_sim_and_detail,
         "mpg01_lifecycle_and_safety": mpg01_lifecycle_and_safety,
@@ -504,6 +541,7 @@ def _load_or_reuse_domain_data(root: Path, precomputed: dict[str, Any] | None) -
         "mpg01_climate_dynamics_fatigue": mpg01_climate_dynamics_fatigue,
         "mpg01_hydraulics_space_frame": mpg01_hydraulics_space_frame,
         "mpg01_dispatch_fire_carbon": mpg01_dispatch_fire_carbon,
+        "mpg01_ergonomics_power_ev": mpg01_ergonomics_power_ev,
         "acms01_summary": acms01_summary,
         "repo_metadata": cache.get("repo_metadata"),
     }
@@ -1202,6 +1240,9 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "c_box_bracing",
                 "hpu_oil_cooler",
                 "fire_cladding",
+                "entry_ramp_bumper",
+                "pv_canopy",
+                "lfp_bess_ev",
             ],
             "modules": [
                 "drop_latch_pawl_assembly",
@@ -1220,8 +1261,11 @@ def _build_mpg01_frame_and_recovery(*, mpg_frame: dict[str, Any]) -> dict[str, A
                 "side_wall_diagonal_bracing_bay",
                 "hpu_oil_cooler_assembly",
                 "fire_cladding_column_assembly",
+                "entry_ramp_and_rear_bumper_assembly",
+                "rooftop_pv_canopy_assembly",
+                "lfp_bess_and_ev_dock_assembly",
             ],
-            "showroom_grounded_safety_primitives_count": 22,
+            "showroom_grounded_safety_primitives_count": 29,
         },
         "drawings": drawings_out,
     }
@@ -2140,6 +2184,265 @@ def _build_mpg01_dispatch_fire_carbon(
     }
 
 
+def _build_mpg01_ergonomics_power_ev(
+    *,
+    mpg_vehicle_ergonomics: dict[str, Any],
+    mpg_power_blackout_ev: dict[str, Any],
+) -> dict[str, Any]:
+    """Build compact, trace-free AN-MPG-016A/017A vehicle ergonomics & blackout/LFP/PV/EVSE block + DWG-MPG-16..17."""
+
+    ve_sum = mpg_vehicle_ergonomics["summary"]
+    pbe_sum = mpg_power_blackout_ev["summary"]
+    pv_scr = mpg_power_blackout_ev["rooftopPvAndStandbyScreen"]
+
+    ack_by_pv = {
+        (str(p["portalId"]), str(v["vehicleId"])): v
+        for p in mpg_vehicle_ergonomics["ackermannSweptPathScreen"]["portals"]
+        for v in p["vehicles"]
+    }
+    portal_matrix: list[dict[str, Any]] = []
+    for p in mpg_vehicle_ergonomics["portalAndDoorEgressScreen"]["portals"]:
+        pid = str(p["portalId"])
+        plabel = str(p["label"])
+        clear_mm = round(float(p["clearPortalWidth_mm"]), 1)
+        for ev in p["evaluations"]:
+            vid = str(ev["vehicleId"])
+            ack = ack_by_pv[(pid, vid)]
+            portal_matrix.append(
+                {
+                    "portal_id": pid,
+                    "portal_label": plabel,
+                    "clear_portal_mm": clear_mm,
+                    "vehicle_id": vid,
+                    "left_unfolded_mm": round(float(ev["centeredLeftUnfoldedClearance_mm"]), 1),
+                    "right_unfolded_mm": round(float(ev["centeredRightUnfoldedClearance_mm"]), 1),
+                    "left_folded_mm": round(float(ev["centeredLeftFoldedClearance_mm"]), 1),
+                    "clears_unfolded": bool(ev["clearsUnfoldedCentered"]),
+                    "bay0_fwd_door_gap_mm": round(float(ev["bay0ForwardDriverDoorGap_mm"]), 1),
+                    "bay0_rev_door_gap_mm": round(float(ev["bay0ReverseInteriorDoorGap_mm"]), 1),
+                    "fwd_aisle_m": round(float(ack["forwardMinAisleBuffered_m"]), 3),
+                    "rev_aisle_m": round(float(ack["reverseMinAisleBuffered_m"]), 3),
+                    "rev_aisle_saving_m": round(float(ack["aisleReductionByReversing_m"]), 3),
+                    "rev_fits_6p5m": bool(ack["reverseFits6p5mAisle"]),
+                }
+            )
+
+    ramp_matrix: list[dict[str, Any]] = []
+    for r in mpg_vehicle_ergonomics["entryRampAndBreakoverScreen"]["ramps"]:
+        for ev in r["evaluations"]:
+            ramp_matrix.append(
+                {
+                    "ramp_id": str(r["rampId"]),
+                    "ramp_label": str(r["label"]),
+                    "ramp_length_m": round(float(r["rampLength_m"]), 2),
+                    "max_grade_pct": round(float(r["maxGrade_pct"]), 2),
+                    "vehicle_id": str(ev["vehicleId"]),
+                    "front_clearance_mm": round(float(ev["minFrontOverhangClearance_mm"]), 2),
+                    "underbody_clearance_mm": round(float(ev["minUnderbodyBreakoverClearance_mm"]), 2),
+                    "roof_clearance_mm": round(float(ev["minLowerDeckRoofClearance_mm"]), 2),
+                    "front_clears": bool(ev["frontClears"]),
+                    "underbody_clears": bool(ev["underbodyClears"]),
+                    "ev_battery_puncture_risk": bool(ev["evBatteryPunctureRiskFlag"]),
+                }
+            )
+
+    chock_matrix: list[dict[str, Any]] = []
+    for vs in mpg_vehicle_ergonomics["curbImpactAndChockClimbScreen"]["vehicleClimbSummaries"]:
+        for sc in vs["impactSpeedCases"]:
+            chock_matrix.append(
+                {
+                    "vehicle_id": str(vs["vehicleId"]),
+                    "climb_threshold_mps": round(float(vs["climbThreshold_mps"]), 3),
+                    "climb_threshold_kph": round(float(vs["climbThreshold_kph"]), 2),
+                    "speed_mps": round(float(sc["speed_mps"]), 2),
+                    "speed_kph": round(float(sc["speed_kph"]), 2),
+                    "climbs_chock": bool(sc["climbsOver90mmChock"]),
+                    "impact_force_kn": round(float(sc["chockImpactPeakForce_kN"]), 2),
+                    "m12_sf": round(float(sc["m12PairShearSafetyFactor"]), 2),
+                    "residual_energy_kj": round(float(sc["residualPostClimbEnergy_kJ"]), 3),
+                    "rear_bumper_force_kn": round(float(sc["rearBumperPeakForce_kN"]), 2),
+                    "rear_bumper_decel_g": round(float(sc["rearBumperDecel_g"]), 2),
+                }
+            )
+
+    evac_tiers: list[dict[str, Any]] = []
+    for cfg in mpg_power_blackout_ev["blackoutEvacuationScreen"]["configurations"]:
+        for tier in cfg["backupTiers"]:
+            evac_tiers.append(
+                {
+                    "config_id": str(cfg["configId"]),
+                    "config_label": str(cfg["label"]),
+                    "capacity_vehicles": int(cfg["capacityVehicles"]),
+                    "bfs_moves": int(cfg["bfsMoves"]["totalMoves"]),
+                    "evac_dc_kwh": round(float(cfg["totalEvacDcEnergy_kWh"]), 4),
+                    "total_evac_min": round(float(cfg["totalEvacTimeWithDriverExits_min"]), 2),
+                    "backup_tier_id": str(tier["backupTierId"]),
+                    "backup_label": str(tier["label"]),
+                    "usable_kwh": round(float(tier["usableBackupEnergy_kWh"]), 2),
+                    "rescued": int(tier["vehiclesRescued"]),
+                    "trapped": int(tier["vehiclesTrapped"]),
+                    "evacuates_100pct": bool(tier["evacuates100Pct"]),
+                    "full_evacs": int(tier["fullEvacuationsSupported"]),
+                    "standby_sleep_h": round(float(tier["postEvacStandbySleep60W_h"]), 1),
+                }
+            )
+
+    drawings_out: list[dict[str, Any]] = []
+    for dwg_id, fname, title, svg_text in (
+        (
+            "DWG-MPG-16",
+            MPG_VEHICLE_ERGONOMICS_DRAWING_FILE,
+            "DWG-MPG-16 Vehicle Portal Pinch, Ackermann Swept Path, EV Ramp Breakover & Chock Climb",
+            render_mpg_vehicle_ergonomics_drawing(mpg_vehicle_ergonomics, standalone=False),
+        ),
+        (
+            "DWG-MPG-17",
+            MPG_POWER_BLACKOUT_EV_DRAWING_FILE,
+            "DWG-MPG-17 Grid-Blackout Evacuation, Shared 96 V LFP Peak-Shaving, Rooftop PV & EV Charging",
+            render_mpg_power_blackout_ev_drawing(mpg_power_blackout_ev, standalone=False),
+        ),
+    ):
+        _assert_clean_text(svg_text, fname, forbid_external_urls=True)
+        root_svg = ET.fromstring(svg_text)
+        drawings_out.append(
+            {
+                "drawing_id": dwg_id,
+                "filename": fname,
+                "title": title,
+                "width": int(root_svg.attrib["width"]),
+                "height": int(root_svg.attrib["height"]),
+                "elements": _parse_mpg_svg_elements(svg_text),
+            }
+        )
+
+    return {
+        "platform": "OCE-MPG-01",
+        "vehicle_ergonomics_analysis_id": "AN-MPG-016A",
+        "power_blackout_ev_analysis_id": "AN-MPG-017A",
+        "status": STATUS_ID,
+        "acceptance_status": "NOT_ASSESSED",
+        "review_status": "UNREVIEWED",
+        "physical_validation_performed": False,
+        "fabrication_release": False,
+        "commercial_distribution_in_scope": False,
+        "vehicle_ergonomics_design_status": "TBD",
+        "power_blackout_ev_design_status": "TBD",
+        "vehicle_ergonomics": {
+            "ramp_parity_verified": bool(ve_sum["rampAnalyticalParityVerified"]),
+            "ramp_max_error_m": float(ve_sum["rampMaxAnalyticalError_m"]),
+            "ackermann_parity_verified": bool(ve_sum["ackermannRadiusParityVerified"]),
+            "ackermann_max_error_m": float(ve_sum["ackermannMaxRadiusError_m"]),
+            "baseline_2l_mirror_pinch_count": int(ve_sum["baseline2LUnfoldedMirrorPinchCount"]),
+            "baseline_2l_max_suv_left_mirror_mm": round(float(ve_sum["baseline2LMaxSuvLeftCylMirrorClearance_mm"]), 1),
+            "mitigated_2800_all_clear_unfolded": bool(ve_sum["mitigated2800AllVehiclesClearUnfoldedMirrors"]),
+            "bay0_fwd_max_suv_door_gap_mm": round(float(ve_sum["bay0ForwardMaxSuvDoorGap_mm"]), 1),
+            "bay0_rev_max_suv_door_gap_mm": round(float(ve_sum["bay0ReverseMaxSuvDoorGap_mm"]), 1),
+            "stub_ramp_0p60m_ev_battery_mm": round(float(ve_sum["stubRamp0p60mEvBatteryClearance_mm"]), 2),
+            "dual_transition_2p00m_ev_underbody_mm": round(float(ve_sum["dualTransition2p00mEvMinUnderbody_mm"]), 2),
+            "standard_ramp_1p50m_passes_all": bool(ve_sum["standardRamp1p50mPassesAllVehicles"]),
+            "baseline_2l_fwd_max_suv_aisle_m": round(float(ve_sum["baseline2LForwardMaxSuvAisle_m"]), 3),
+            "baseline_2l_rev_max_suv_aisle_m": round(float(ve_sum["baseline2LReverseMaxSuvAisle_m"]), 3),
+            "mitigated_2800_rev_max_suv_aisle_m": round(float(ve_sum["mitigated2800ReverseMaxSuvAisle_m"]), 3),
+            "max_suv_chock_climb_mps": round(float(ve_sum["maxSuvChock90mmClimbThreshold_mps"]), 3),
+            "max_suv_chock_climb_kph": round(float(ve_sum["maxSuvChock90mmClimbThreshold_kph"]), 2),
+            "chock_pair_m12_capacity_kn": round(float(ve_sum["chockPairM12ShearCapacity_kN"]), 3),
+            "sub_climb_1p2mps_max_suv_m12_sf": round(float(ve_sum["subClimb1p2mpsMaxSuvM12SafetyFactor"]), 2),
+            "pedal_error_4mps_max_suv_residual_kj": round(float(ve_sum["pedalError4mpsMaxSuvResidualEnergy_kJ"]), 3),
+            "rear_bumper_recommended": bool(ve_sum["rearStructuralBumperRecommended"]),
+            "vehicles": [
+                {
+                    "vehicle_id": str(v["vehicleId"]),
+                    "label": str(v["label"]),
+                    "length_m": round(float(v["length_m"]), 2),
+                    "body_width_m": round(float(v["bodyWidth_m"]), 2),
+                    "mirror_width_m": round(float(v["mirrorWidth_m"]), 2),
+                    "height_m": round(float(v["height_m"]), 2),
+                    "wheelbase_m": round(float(v["wheelbase_m"]), 2),
+                    "ground_clearance_m": round(float(v["groundClearance_m"]), 3),
+                    "mass_kg": round(float(v["mass_kg"]), 1),
+                    "has_hv_battery": bool(v["hasUnderbodyHvBattery"]),
+                }
+                for v in mpg_vehicle_ergonomics["vehicleArchetypes"]
+            ],
+            "portal_matrix": portal_matrix,
+            "ramp_matrix": ramp_matrix,
+            "chock_matrix": chock_matrix,
+        },
+        "power_blackout_ev": {
+            "evac_parity_verified": bool(pbe_sum["evacuationEnergyParityVerified"]),
+            "lfp_parity_verified": bool(pbe_sum["lfpQuadraticParityVerified"]),
+            "lfp_max_power_residual_w": float(pbe_sum["lfpMaxPowerResidual_W"]),
+            "two_level_evac_moves": int(pbe_sum["twoLevelEvacTotalMoves"]),
+            "four_level_evac_moves": int(pbe_sum["fourLevelEvacTotalMoves"]),
+            "two_level_manual_rescued": int(pbe_sum["twoLevelManualRescuedOfFive"]),
+            "four_level_manual_rescued": int(pbe_sum["fourLevelManualRescuedOfSeven"]),
+            "two_level_evac_dc_kwh": round(float(pbe_sum["twoLevelEvacDcEnergy_kWh"]), 4),
+            "four_level_evac_dc_kwh": round(float(pbe_sum["fourLevelEvacDcEnergy_kWh"]), 4),
+            "shared_lfp_evacs_2l": int(pbe_sum["sharedLfp30kWhEvacuations2L"]),
+            "shared_lfp_evacs_4l": int(pbe_sum["sharedLfp30kWhEvacuations4L"]),
+            "residential_230v_dol_drop_pct": round(float(pbe_sum["residential230vDolVoltageDrop_pct"]), 3),
+            "residential_230v_16a_lfp_drop_pct": round(float(pbe_sum["residential230v16aWithLfpVoltageDrop_pct"]), 3),
+            "lfp_seq_peak_current_a": round(float(pbe_sum["lfpSequentialPeakCurrent_A"]), 2),
+            "lfp_seq_peak_c_rate": round(float(pbe_sum["lfpSequentialPeakCRate"]), 4),
+            "rooftop_pv_kwp": round(float(pbe_sum["rooftopPvNameplate_kWp"]), 2),
+            "pv_column_load_increase_pct": round(float(pbe_sum["pvInteriorColumnLoadIncrease_pct"]), 2),
+            "aux_standby_share_always_on_pct": round(float(pv_scr["auxStandbyShareAlwaysOn_pct"]), 2),
+            "sleep_mode_savings_pct": round(float(pbe_sum["sleepModeEnergySavings_pct"]), 2),
+            "temperate_daily_ev_surplus_sleep_kwh": round(float(pbe_sum["temperate4p5PshDailyEvSurplusSleep_kWh"]), 2),
+            "dynamic_32a_overnight_per_stall_kwh": round(float(pbe_sum["dynamic32aOvernightPerStall_kWh"]), 2),
+            "dynamic_63a_overnight_per_stall_kwh": round(float(pbe_sum["dynamic63aOvernightPerStall_kWh"]), 2),
+            "evac_tiers": evac_tiers,
+            "feeder_scenarios": [
+                {
+                    "scenario_id": str(f["scenarioId"]),
+                    "label": str(f["label"]),
+                    "voltage_v": round(float(f["supplyVoltage_V"]), 1),
+                    "phases": int(f["phases"]),
+                    "peak_current_a": round(float(f["peakGridCurrent_A"]), 2),
+                    "steady_current_a": round(float(f["steadyGridCurrent_A"]), 2),
+                    "voltage_drop_pct": round(float(f["feederVoltageDrop_pct"]), 3),
+                    "within_5pct": bool(f["withinFivePctVoltageDrop"]),
+                    "fits_16a": bool(f["fitsResidential16ACircuit"]),
+                }
+                for f in mpg_power_blackout_ev["feederAndBessPeakShavingScreen"]["feederScenarios"]
+            ],
+            "pv_climates": [
+                {
+                    "climate_id": str(c["climateId"]),
+                    "label": str(c["label"]),
+                    "psh_h_day": round(float(c["peakSunHours_h_day"]), 1),
+                    "daily_pv_kwh": round(float(c["dailyPvYield_kWh"]), 2),
+                    "annual_pv_kwh": round(float(c["annualPvYield_kWh"]), 1),
+                    "self_suff_always_on": round(float(c["selfSufficiencyRatioAlwaysOn"]), 3),
+                    "self_suff_sleep": round(float(c["selfSufficiencyRatioSleepMode"]), 3),
+                    "ev_surplus_always_on_kwh": round(float(c["dailyEvSurplusAlwaysOn_kWh"]), 2),
+                    "ev_surplus_sleep_kwh": round(float(c["dailyEvSurplusSleepMode_kWh"]), 2),
+                    "daily_ev_range_sleep_km": round(float(c["dailySolarEvRangeSleepMode_km"]), 1),
+                    "net_positive": bool(c["netPositiveGarageOperation"]),
+                }
+                for c in pv_scr["climates"]
+            ],
+            "evse_cases": [
+                {
+                    "case_id": str(c["caseId"]),
+                    "label": str(c["label"]),
+                    "breaker_a": round(float(c["feederBreaker_A"]), 1),
+                    "dynamic_curtailment": bool(c["dynamicCurtailmentEnabled"]),
+                    "peak_power_kw": round(float(c["peakTotalPower_kW"]), 2),
+                    "peak_current_a": round(float(c["peakFeederCurrent_A"]), 2),
+                    "utilization_pct": round(float(c["feederUtilization_pct"]), 2),
+                    "within_rating": bool(c["withinFeederRating"]),
+                    "per_stall_avg_kw": round(float(c["perStallAvgPower_kW"]), 2),
+                    "overnight_kwh": round(float(c["overnightEnergyPerStall_kWh"]), 2),
+                    "overnight_range_km": round(float(c["overnightRangePerStall_km"]), 1),
+                }
+                for c in mpg_power_blackout_ev["movingPalletEvChargingScreen"]["feederLoadCases"]
+            ],
+        },
+        "drawings": drawings_out,
+    }
+
+
 def _build_acms01_summary(
     root: Path,
     *,
@@ -2804,6 +3107,7 @@ def build_explorer_bundle(
         "mpg01_climate_dynamics_fatigue": data["mpg01_climate_dynamics_fatigue"],
         "mpg01_hydraulics_space_frame": data["mpg01_hydraulics_space_frame"],
         "mpg01_dispatch_fire_carbon": data["mpg01_dispatch_fire_carbon"],
+        "mpg01_ergonomics_power_ev": data["mpg01_ergonomics_power_ev"],
         "preview_defaults": {
             "label": "CLIENT_PREVIEW_UNREVIEWED",
             "lc001": {
@@ -7286,21 +7590,23 @@ def _mpg_sim_and_detail_tab_js() -> str:
         });
         renderFaultSandbox();
 
-        // Section 4: AN-MPG-003A..015A Engineering Drawings & Component FMEA
+        // Section 4: AN-MPG-003A..017A Engineering Drawings & Component FMEA
         var lifecycle = BUNDLE.mpg01_lifecycle_and_safety || null;
         var frameRec = BUNDLE.mpg01_frame_and_recovery || null;
         var ssf = BUNDLE.mpg01_sync_safety_foundation || null;
         var cdf = BUNDLE.mpg01_climate_dynamics_fatigue || null;
         var hsf = BUNDLE.mpg01_hydraulics_space_frame || null;
         var dfc = BUNDLE.mpg01_dispatch_fire_carbon || null;
+        var epe = BUNDLE.mpg01_ergonomics_power_ev || null;
         var allDrawings = detail.drawings
           .concat(lifecycle && lifecycle.drawings ? lifecycle.drawings : [])
           .concat(frameRec && frameRec.drawings ? frameRec.drawings : [])
           .concat(ssf && ssf.drawings ? ssf.drawings : [])
           .concat(cdf && cdf.drawings ? cdf.drawings : [])
           .concat(hsf && hsf.drawings ? hsf.drawings : [])
-          .concat(dfc && dfc.drawings ? dfc.drawings : []);
-        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..15) & Component FMEA" }));
+          .concat(dfc && dfc.drawings ? dfc.drawings : [])
+          .concat(epe && epe.drawings ? epe.drawings : []);
+        root.appendChild(el("h3", { textContent: "4. OCE-MPG-01 Engineering Drawings (DWG-MPG-01..17) & Component FMEA" }));
         var dwgWrap = el("div", { className: "mpg-svg-wrap" });
         var dwgBtnRow = el("div", { className: "mpg-btn-row" });
         var dwgBtns = [];
@@ -7360,7 +7666,9 @@ def _mpg_sim_and_detail_tab_js() -> str:
             "DWG-MPG-12": "oce mpg-hydraulics-acoustics",
             "DWG-MPG-13": "oce mpg-space-frame",
             "DWG-MPG-14": "oce mpg-dispatch-queue",
-            "DWG-MPG-15": "oce mpg-fire-corrosion-carbon"
+            "DWG-MPG-15": "oce mpg-fire-corrosion-carbon",
+            "DWG-MPG-16": "oce mpg-vehicle-ergonomics",
+            "DWG-MPG-17": "oce mpg-power-blackout-ev"
           };
           var srcCli = srcCliMap[dwg.drawing_id] || "oce mpg-detail";
           dwgCaption.textContent = "Source file: " + dwg.filename + " (generated deterministically by " + srcCli + "; CONCEPT ONLY - NOT FOR FABRICATION)";
@@ -8634,6 +8942,268 @@ def _mpg_sim_and_detail_tab_js() -> str:
           fccProtSel.addEventListener("change", updateFireCorrosionCarbonPreview);
           fccCorrSel.addEventListener("change", updateFireCorrosionCarbonPreview);
           updateFireCorrosionCarbonPreview();
+        }
+
+        // Section 16 & 17: AN-MPG-016A Vehicle Ergonomics/Swept-Path/Ramp/Chock & AN-MPG-017A Blackout/LFP/PV/EVSE
+        if (epe && epe.vehicle_ergonomics && epe.power_blackout_ev) {
+          var veData = epe.vehicle_ergonomics;
+          var pbeData = epe.power_blackout_ev;
+
+          // Section 16: AN-MPG-016A Vehicle Portal Pinch, Door Egress, Ackermann Swept Path, Ramp Breakover & Chock Climb
+          root.appendChild(el("h3", { textContent: "16. AN-MPG-016A Vehicle Portal Pinch, Ackermann Swept Path, EV Ramp Breakover & Chock Climb" }));
+          root.appendChild(makeTable(
+            "AN-MPG-016A Vehicle Archetypes & Baseline 2.6 m Portal / 90 mm Chock Climb Screen (Ramp err <= " +
+            veData.ramp_max_error_m.toExponential(1) + " m; Ackermann err <= " + veData.ackermann_max_error_m.toExponential(1) + " m)",
+            ["Vehicle Archetype", "L x Body / Mirror x H (m)", "Wheelbase / GC", "2.6 m Left Mirror", "Bay 0 Door Fwd / Rev", "2.6 m Fwd / Rev Aisle", "90 mm Chock Climb"],
+            veData.vehicles.map(function (v) {
+              var pm = veData.portal_matrix.filter(function (r) {
+                return r.portal_id === "BASELINE_2600_BARE_2L_FRONT_CYL" && r.vehicle_id === v.vehicle_id;
+              })[0];
+              var cm = veData.chock_matrix.filter(function (r) {
+                return r.vehicle_id === v.vehicle_id && r.speed_mps === 1.2;
+              })[0];
+              return [
+                v.label,
+                { mono: true, text: fmt(v.length_m, 2) + " x " + fmt(v.body_width_m, 2) + "/" + fmt(v.mirror_width_m, 2) + " x " + fmt(v.height_m, 2) },
+                { mono: true, text: fmt(v.wheelbase_m, 2) + " m / " + fmt(v.ground_clearance_m * 1000, 0) + " mm" },
+                { mono: true, text: fmt(pm.left_unfolded_mm, 1) + " mm" + (pm.clears_unfolded ? " (OK)" : " (PINCH)") },
+                { mono: true, text: fmt(pm.bay0_fwd_door_gap_mm, 0) + " / " + fmt(pm.bay0_rev_door_gap_mm, 0) + " mm" },
+                { mono: true, text: fmt(pm.fwd_aisle_m, 2) + " / " + fmt(pm.rev_aisle_m, 2) + " m" },
+                { mono: true, text: fmt(cm.climb_threshold_mps, 2) + " m/s (" + fmt(cm.climb_threshold_kph, 2) + " km/h)" }
+              ];
+            })
+          ));
+
+          var veFieldset = el("fieldset", { className: "slider-group" });
+          veFieldset.appendChild(el("legend", { className: "mono", style: "font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-016A Portal, Swept-Path, EV Ramp & Chock-Climb Explorer" }));
+
+          var veVehRow = el("div", { className: "slider-row" });
+          veVehRow.appendChild(el("label", { "for": "mpg-ve-vehicle", textContent: "Vehicle Archetype" }));
+          var veVehSel = el("select", { id: "mpg-ve-vehicle", className: "mpg-select" });
+          veData.vehicles.forEach(function (v, idx) {
+            var opt = el("option", { value: v.vehicle_id, textContent: v.label + " (" + fmt(v.mass_kg, 0) + " kg)" });
+            if (idx === 3) { opt.setAttribute("selected", "selected"); }
+            veVehSel.appendChild(opt);
+          });
+          veVehSel.value = "MAX_ENVELOPE_SUV";
+          veVehRow.appendChild(veVehSel);
+          veFieldset.appendChild(veVehRow);
+
+          var vePortalRow = el("div", { className: "slider-row" });
+          vePortalRow.appendChild(el("label", { "for": "mpg-ve-portal", textContent: "Portal Pitch & Hydraulic Cylinder Layout" }));
+          var vePortalSel = el("select", { id: "mpg-ve-portal", className: "mpg-select" });
+          [
+            { v: "BASELINE_2600_BARE_2L_FRONT_CYL", t: "Baseline 2,600 mm Pitch - Bare 2L Front Cylinder" },
+            { v: "FIRECLAD_2600_4L_FRONT_CYL", t: "Fire-Clad 2,600 mm Pitch - 4L Front Cylinder" },
+            { v: "MITIGATED_2800_REAR_CYL_FIRECLAD", t: "Mitigated 2,800 mm Pitch - Rear Cylinder + Fire-Clad" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            vePortalSel.appendChild(opt);
+          });
+          vePortalSel.value = "BASELINE_2600_BARE_2L_FRONT_CYL";
+          vePortalRow.appendChild(vePortalSel);
+          veFieldset.appendChild(vePortalRow);
+
+          var veRampRow = el("div", { className: "slider-row" });
+          veRampRow.appendChild(el("label", { "for": "mpg-ve-ramp", textContent: "180 mm Lower-Pallet Entry Ramp Profile" }));
+          var veRampSel = el("select", { id: "mpg-ve-ramp", className: "mpg-select" });
+          [
+            { v: "STUB_RAMP_0p60M", t: "0.60 m Stub Ramp (30.0% grade)" },
+            { v: "SHORT_RAMP_1p00M", t: "1.00 m Short Ramp (18.0% grade)" },
+            { v: "STANDARD_RAMP_1p50M", t: "1.50 m Standard Ramp (12.0% grade)" },
+            { v: "DUAL_TRANSITION_RAMP_2p00M", t: "2.00 m Dual-Transition Ramp (12.0% max)" },
+            { v: "RECESSED_SLAB_PIT_180MM", t: "180 mm Recessed Slab Pit (0% flush)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            veRampSel.appendChild(opt);
+          });
+          veRampSel.value = "STANDARD_RAMP_1p50M";
+          veRampRow.appendChild(veRampSel);
+          veFieldset.appendChild(veRampRow);
+
+          var veSpeedRow = el("div", { className: "slider-row" });
+          veSpeedRow.appendChild(el("label", { "for": "mpg-ve-speed", textContent: "Wheel-Chock Impact / Pedal-Error Speed" }));
+          var veSpeedSel = el("select", { id: "mpg-ve-speed", className: "mpg-select" });
+          [
+            { v: "0.8", t: "0.80 m/s (2.88 km/h - gentle stall creep)" },
+            { v: "1.2", t: "1.20 m/s (4.32 km/h - firm curb tap)" },
+            { v: "2.5", t: "2.50 m/s (9.00 km/h - brisk entry mistake)" },
+            { v: "4.0", t: "4.00 m/s (14.40 km/h - pedal-misapplication surge)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 3) { opt.setAttribute("selected", "selected"); }
+            veSpeedSel.appendChild(opt);
+          });
+          veSpeedSel.value = "4.0";
+          veSpeedRow.appendChild(veSpeedSel);
+          veFieldset.appendChild(veSpeedRow);
+
+          var veOut = el("p", { id: "mpg-ve-preview-out", className: "mono", role: "status", "aria-live": "polite", textContent: "" });
+          veFieldset.appendChild(veOut);
+          root.appendChild(veFieldset);
+
+          var portalLookup = {};
+          veData.portal_matrix.forEach(function (r) { portalLookup[r.portal_id + "|" + r.vehicle_id] = r; });
+          var rampLookup = {};
+          veData.ramp_matrix.forEach(function (r) { rampLookup[r.ramp_id + "|" + r.vehicle_id] = r; });
+          var chockLookup = {};
+          veData.chock_matrix.forEach(function (r) { chockLookup[r.vehicle_id + "|" + Number(r.speed_mps).toFixed(1)] = r; });
+
+          function updateVehicleErgonomicsPreview() {
+            var vid = veVehSel.value;
+            var pm = portalLookup[vePortalSel.value + "|" + vid] || veData.portal_matrix[0];
+            var rm = rampLookup[veRampSel.value + "|" + vid] || veData.ramp_matrix[0];
+            var cm = chockLookup[vid + "|" + Number(veSpeedSel.value).toFixed(1)] || veData.chock_matrix[0];
+            var mirrorStr = pm.clears_unfolded ? "CLEAR" : "MIRROR PINCH";
+            var rampStr = rm.ev_battery_puncture_risk
+              ? "EV BATTERY SCRAPE RISK"
+              : ((rm.front_clears && rm.underbody_clears) ? "PASS" : "SCRAPE");
+            var chockStr = cm.climbs_chock
+              ? ("CLIMBS CHOCK (residual=" + fmt(cm.residual_energy_kj, 2) + " kJ -> rear bumper " + fmt(cm.rear_bumper_force_kn, 1) + " kN / " + fmt(cm.rear_bumper_decel_g, 2) + " g)")
+              : ("ARRESTED (F=" + fmt(cm.impact_force_kn, 1) + " kN, M12 SF=" + fmt(cm.m12_sf, 2) + "x)");
+            veOut.textContent =
+              "ERGONOMICS CLIENT_PREVIEW_UNREVIEWED: " + vid + " @ " + pm.portal_id + " (clear=" + fmt(pm.clear_portal_mm, 0) +
+              " mm) -> L-mirror=" + fmt(pm.left_unfolded_mm, 1) + " mm (" + mirrorStr + "), Bay0 door Fwd/Rev=" +
+              fmt(pm.bay0_fwd_door_gap_mm, 0) + "/" + fmt(pm.bay0_rev_door_gap_mm, 0) + " mm, Aisle Fwd/Rev=" +
+              fmt(pm.fwd_aisle_m, 2) + "/" + fmt(pm.rev_aisle_m, 2) + " m (-" + fmt(pm.rev_aisle_saving_m, 2) +
+              " m) | Ramp " + rm.ramp_id + ": front=" + fmt(rm.front_clearance_mm, 1) + " mm, underbody=" +
+              fmt(rm.underbody_clearance_mm, 1) + " mm (" + rampStr + ") | Chock @ " + fmt(cm.speed_mps, 1) +
+              " m/s (climb=" + fmt(cm.climb_threshold_mps, 2) + " m/s): " + chockStr;
+          }
+          veVehSel.addEventListener("change", updateVehicleErgonomicsPreview);
+          vePortalSel.addEventListener("change", updateVehicleErgonomicsPreview);
+          veRampSel.addEventListener("change", updateVehicleErgonomicsPreview);
+          veSpeedSel.addEventListener("change", updateVehicleErgonomicsPreview);
+          updateVehicleErgonomicsPreview();
+
+          // Section 17: AN-MPG-017A Grid-Blackout Evacuation, Shared 96 V LFP Peak-Shaving, Rooftop PV & Moving-Pallet EV Charging
+          root.appendChild(el("h3", { textContent: "17. AN-MPG-017A Grid-Blackout Evacuation, Shared 96 V LFP Peak-Shaving, Rooftop PV & EV Charging" }));
+          root.appendChild(makeTable(
+            "AN-MPG-017A Feeder Voltage Drop & Shared OCE-CTL-01 96 V / 30 kWh LFP BESS Peak-Shaving (LFP quad err <= " +
+            pbeData.lfp_max_power_residual_w.toExponential(1) + " W; PV=" + fmt(pbeData.rooftop_pv_kwp, 1) + " kWp, sleep savings=" +
+            fmt(pbeData.sleep_mode_savings_pct, 1) + "%)",
+            ["Feeder / BESS Topology", "Supply", "Peak / Steady Current", "Voltage Drop", "<=5% Drop?", "Fits 16 A Residential?"],
+            pbeData.feeder_scenarios.map(function (f) {
+              return [
+                f.label,
+                { mono: true, text: fmt(f.voltage_v, 0) + " V " + String(f.phases) + "-ph" },
+                { mono: true, text: fmt(f.peak_current_a, 1) + " / " + fmt(f.steady_current_a, 1) + " A" },
+                { mono: true, text: fmt(f.voltage_drop_pct, 2) + "%" },
+                { mono: true, text: f.within_5pct ? "PASS" : "FAIL (>5%)" },
+                { mono: true, text: f.fits_16a ? "YES (16 A OK)" : "NO" }
+              ];
+            })
+          ));
+
+          var pbeFieldset = el("fieldset", { className: "slider-group" });
+          pbeFieldset.appendChild(el("legend", { className: "mono", style: "font-weight: bold;", textContent: "CLIENT_PREVIEW_UNREVIEWED: Interactive AN-MPG-017A Blackout, LFP Feeder, Rooftop PV & EVSE Explorer" }));
+
+          var pbeCfgRow = el("div", { className: "slider-row" });
+          pbeCfgRow.appendChild(el("label", { "for": "mpg-pbe-config", textContent: "Garage Architecture (Blackout BFS)" }));
+          var pbeCfgSel = el("select", { id: "mpg-pbe-config", className: "mpg-select" });
+          [
+            { v: "TWO_LEVEL_3B_HYDRAULIC", t: "2L x 3B Hydraulic (5 cars, 7 BFS moves, 0.0465 kWh DC)" },
+            { v: "FOUR_LEVEL_2B_ALL_CHAIN", t: "4L x 2B All-Chain Tower (7 cars, 36 BFS moves, 0.2058 kWh DC)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 0) { opt.setAttribute("selected", "selected"); }
+            pbeCfgSel.appendChild(opt);
+          });
+          pbeCfgSel.value = "TWO_LEVEL_3B_HYDRAULIC";
+          pbeCfgRow.appendChild(pbeCfgSel);
+          pbeFieldset.appendChild(pbeCfgRow);
+
+          var pbeBkRow = el("div", { className: "slider-row" });
+          pbeBkRow.appendChild(el("label", { "for": "mpg-pbe-backup", textContent: "Grid-Blackout Rescue Tier" }));
+          var pbeBkSel = el("select", { id: "mpg-pbe-backup", className: "mpg-select" });
+          [
+            { v: "MANUAL_GRAVITY_BYPASS_ONLY", t: "Manual Gravity-Bypass Only (0 kWh - strands upper cars)" },
+            { v: "SMALL_2KWH_UPS_EVAC_ONLY", t: "Compact 2.0 kWh / 6 kW UPS (100% single-bay rescue)" },
+            { v: "SHARED_OCE_CTL01_LFP_30KWH_BESS", t: "Shared OCE-CTL-01 96 V / 30 kWh LFP Pack (PART-BAT-LFP-PACK)" }
+          ].forEach(function (o, idx) {
+            var opt = el("option", { value: o.v, textContent: o.t });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            pbeBkSel.appendChild(opt);
+          });
+          pbeBkSel.value = "SHARED_OCE_CTL01_LFP_30KWH_BESS";
+          pbeBkRow.appendChild(pbeBkSel);
+          pbeFieldset.appendChild(pbeBkRow);
+
+          var pbeFeedRow = el("div", { className: "slider-row" });
+          pbeFeedRow.appendChild(el("label", { "for": "mpg-pbe-feeder", textContent: "Site Utility Feeder & Peak-Shaving Mode" }));
+          var pbeFeedSel = el("select", { id: "mpg-pbe-feeder", className: "mpg-select" });
+          pbeData.feeder_scenarios.forEach(function (f, idx) {
+            var opt = el("option", { value: f.scenario_id, textContent: f.label });
+            if (idx === 3) { opt.setAttribute("selected", "selected"); }
+            pbeFeedSel.appendChild(opt);
+          });
+          pbeFeedSel.value = "RESIDENTIAL_230V_1PH_16A_WITH_LFP_BESS";
+          pbeFeedRow.appendChild(pbeFeedSel);
+          pbeFieldset.appendChild(pbeFeedRow);
+
+          var pbeClimRow = el("div", { className: "slider-row" });
+          pbeClimRow.appendChild(el("label", { "for": "mpg-pbe-climate", textContent: "Rooftop 7.20 kWp PV Solar Climate" }));
+          var pbeClimSel = el("select", { id: "mpg-pbe-climate", className: "mpg-select" });
+          pbeData.pv_climates.forEach(function (c, idx) {
+            var opt = el("option", { value: c.climate_id, textContent: c.label + " (" + fmt(c.psh_h_day, 1) + " PSH/day)" });
+            if (idx === 1) { opt.setAttribute("selected", "selected"); }
+            pbeClimSel.appendChild(opt);
+          });
+          pbeClimSel.value = "TEMPERATE_4p5_PSH";
+          pbeClimRow.appendChild(pbeClimSel);
+          pbeFieldset.appendChild(pbeClimRow);
+
+          var pbeEvseRow = el("div", { className: "slider-row" });
+          pbeEvseRow.appendChild(el("label", { "for": "mpg-pbe-evse", textContent: "5-Stall Moving-Pallet EVSE Load Case" }));
+          var pbeEvseSel = el("select", { id: "mpg-pbe-evse", className: "mpg-select" });
+          pbeData.evse_cases.forEach(function (c, idx) {
+            var opt = el("option", { value: c.case_id, textContent: c.label });
+            if (idx === 2) { opt.setAttribute("selected", "selected"); }
+            pbeEvseSel.appendChild(opt);
+          });
+          pbeEvseSel.value = "DYNAMIC_IEC61851_ON_400V_32A";
+          pbeEvseRow.appendChild(pbeEvseSel);
+          pbeFieldset.appendChild(pbeEvseRow);
+
+          var pbeOut = el("p", { id: "mpg-pbe-preview-out", className: "mono", role: "status", "aria-live": "polite", textContent: "" });
+          pbeFieldset.appendChild(pbeOut);
+          root.appendChild(pbeFieldset);
+
+          var evacLookup = {};
+          pbeData.evac_tiers.forEach(function (r) { evacLookup[r.config_id + "|" + r.backup_tier_id] = r; });
+          var feederLookup = {};
+          pbeData.feeder_scenarios.forEach(function (f) { feederLookup[f.scenario_id] = f; });
+          var climLookup = {};
+          pbeData.pv_climates.forEach(function (c) { climLookup[c.climate_id] = c; });
+          var evseLookup = {};
+          pbeData.evse_cases.forEach(function (c) { evseLookup[c.case_id] = c; });
+
+          function updatePowerBlackoutEvPreview() {
+            var ev = evacLookup[pbeCfgSel.value + "|" + pbeBkSel.value] || pbeData.evac_tiers[0];
+            var fd = feederLookup[pbeFeedSel.value] || pbeData.feeder_scenarios[0];
+            var cl = climLookup[pbeClimSel.value] || pbeData.pv_climates[1];
+            var ec = evseLookup[pbeEvseSel.value] || pbeData.evse_cases[2];
+            var evacStr = ev.evacuates_100pct
+              ? (String(ev.rescued) + "/" + String(ev.capacity_vehicles) + " rescued (" + String(ev.full_evacs) + "x full evacs, " + fmt(ev.standby_sleep_h, 0) + " h sleep)")
+              : (String(ev.rescued) + "/" + String(ev.capacity_vehicles) + " rescued - " + String(ev.trapped) + " TRAPPED");
+            pbeOut.textContent =
+              "POWER/EV CLIENT_PREVIEW_UNREVIEWED: " + ev.config_id + " (" + String(ev.bfs_moves) + " BFS moves, " +
+              fmt(ev.evac_dc_kwh, 4) + " kWh DC) [" + ev.backup_tier_id + "] -> " + evacStr +
+              " | Feeder " + fd.scenario_id + ": drop=" + fmt(fd.voltage_drop_pct, 2) + "% (" +
+              (fd.within_5pct ? "PASS <=5%" : "FAIL >5%") + ") | PV " + cl.climate_id + ": yield=" +
+              fmt(cl.daily_pv_kwh, 1) + " kWh/d, sleep EV surplus=" + fmt(cl.ev_surplus_sleep_kwh, 1) +
+              " kWh/d (" + fmt(cl.daily_ev_range_sleep_km, 0) + " km/d) | EVSE " + ec.case_id + ": util=" +
+              fmt(ec.utilization_pct, 1) + "% (" + (ec.within_rating ? "PASS" : "OVERLOAD") + ", " +
+              fmt(ec.overnight_kwh, 1) + " kWh/stall = " + fmt(ec.overnight_range_km, 0) + " km)";
+          }
+          pbeCfgSel.addEventListener("change", updatePowerBlackoutEvPreview);
+          pbeBkSel.addEventListener("change", updatePowerBlackoutEvPreview);
+          pbeFeedSel.addEventListener("change", updatePowerBlackoutEvPreview);
+          pbeClimSel.addEventListener("change", updatePowerBlackoutEvPreview);
+          pbeEvseSel.addEventListener("change", updatePowerBlackoutEvPreview);
+          updatePowerBlackoutEvPreview();
         }
 
         loadScenario(activeScenarioKey);

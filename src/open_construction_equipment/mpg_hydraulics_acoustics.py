@@ -154,35 +154,61 @@ def _simulate_transient_rk4(
     omega_n = math.sqrt(k_col_n_m / m_eq_per_cyl_kg)
     c_damp_n_s_m = 2.0 * 0.08 * math.sqrt(k_col_n_m * m_eq_per_cyl_kg)  # 8% seal + viscous damping
 
-    def deriv(t: float, state: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
-        z, v, p, x_rel = state
-        p_pos = max(_P_ATM_PA, p)
-        k_eff, _ = _effective_bulk_modulus_pa(p_pos, free_air_fraction_atm, hose_volume_fraction=hose_volume_fraction)
+    inv_k_struct = (hose_volume_fraction / _HOSE_BULK_MODULUS_PA) + (
+        (1.0 - hose_volume_fraction) / _CYL_WALL_BULK_MODULUS_PA
+    )
+    alpha_atm = max(0.0, free_air_fraction_atm)
+    inv_gamma = 1.0 / _AIR_GAMMA
+    inv_k_oil_base = 1.0 / _OIL_BULK_MODULUS_PA
+    inv_p0_diff = 1.0 / max(1.0, p0_pa - _P_ATM_PA)
+    inv_p_rel = 1.0 / max(1.0, p_rel_pa)
+    inv_override = 1.0 / _RELIEF_OVERRIDE_PA
+    inv_tau = 1.0 / _RELIEF_LAG_TAU_S
+    inv_v_eff = 1.0 / v_eff_m3
+    inv_m_eq = 1.0 / m_eq_per_cyl_kg
+    pi_over_tclose = math.pi / t_close_s if t_close_s > 0.0 else 0.0
+    p_atm = _P_ATM_PA
+    air_gamma = _AIR_GAMMA
+    rel_max_q = _RELIEF_MAX_FLOW_M3_S
+    cos_fn = math.cos
+    sqrt_fn = math.sqrt
 
-        # Smooth cosine-squared spool closing ramp over t_close_s
+    def deriv(t: float, v: float, p: float, x_rel: float) -> tuple[float, float, float, float]:
+        p_pos = p if p > p_atm else p_atm
+        if alpha_atm > 0.0:
+            alpha_local = alpha_atm * ((p_atm / p_pos) ** inv_gamma)
+            k_eff = 1.0 / ((1.0 - alpha_local) * inv_k_oil_base + alpha_local / (air_gamma * p_pos) + inv_k_struct)
+        else:
+            k_eff = 1.0 / (inv_k_oil_base + inv_k_struct)
+
         if t <= 0.0:
             u_valve = 1.0
         elif t >= t_close_s:
             u_valve = 0.0
         else:
-            frac = t / t_close_s
-            u_valve = 0.5 * (1.0 + math.cos(math.pi * frac))
+            u_valve = 0.5 * (1.0 + cos_fn(pi_over_tclose * t))
 
-        q_valve = q0_cyl_m3_s * u_valve * math.sqrt(max(0.0, p_pos - _P_ATM_PA) / max(1.0, p0_pa - _P_ATM_PA))
-        # First-order lagged direct-acting relief spool opening above p_rel_pa
-        x_target = max(0.0, min(1.0, (p_pos - p_rel_pa) / _RELIEF_OVERRIDE_PA))
-        dx_rel = (x_target - x_rel) / _RELIEF_LAG_TAU_S
-        q_rel = x_rel * _RELIEF_MAX_FLOW_M3_S * math.sqrt(max(0.0, p_pos - _P_ATM_PA) / max(1.0, p_rel_pa))
+        dp_atm = p_pos - p_atm
+        if dp_atm > 0.0:
+            q_valve = q0_cyl_m3_s * u_valve * sqrt_fn(dp_atm * inv_p0_diff) if u_valve > 0.0 else 0.0
+            q_rel = x_rel * rel_max_q * sqrt_fn(dp_atm * inv_p_rel) if x_rel > 0.0 else 0.0
+        else:
+            q_valve = 0.0
+            q_rel = 0.0
 
-        # Rod sign convention: z/v positive UP; lowering has v < 0 compressing cylinder fluid
-        # Continuity: dP/dt = (K_eff / V_eff) * (-A_cyl * v - q_valve - q_rel)
-        dp_dt = (k_eff / v_eff_m3) * (-a_cyl_m2 * v - q_valve - q_rel)
-        dv_dt = (p_pos * a_cyl_m2 - f_load_n - c_damp_n_s_m * v) / m_eq_per_cyl_kg
-        dz_dt = v
-        return (dz_dt, dv_dt, dp_dt, dx_rel)
+        x_raw = (p_pos - p_rel_pa) * inv_override
+        x_target = 0.0 if x_raw <= 0.0 else (1.0 if x_raw >= 1.0 else x_raw)
+        dx_rel = (x_target - x_rel) * inv_tau
+
+        dp_dt = (k_eff * inv_v_eff) * (-a_cyl_m2 * v - q_valve - q_rel)
+        dv_dt = (p_pos * a_cyl_m2 - f_load_n - c_damp_n_s_m * v) * inv_m_eq
+        return (v, dv_dt, dp_dt, dx_rel)
 
     # Start lowering smoothly at constant v0_rod_mps (negative = descending)
-    state = (0.0, -abs(v0_rod_mps), p0_pa, 0.0)
+    z_now = 0.0
+    v_now = -abs(v0_rod_mps)
+    p_now = p0_pa
+    x_now = 0.0
     steps = int(round(t_end_s / dt_s))
     peak_p_lumped_pa = p0_pa
     min_p_lumped_pa = p0_pa
@@ -197,22 +223,20 @@ def _simulate_transient_rk4(
 
     sampled_trace: list[tuple[float, float]] = [(0.0, p0_pa / 1e6)]
     sample_stride = max(1, steps // 80)
+    half_dt = 0.5 * dt_s
+    sixth_dt = dt_s / 6.0
 
     for step in range(1, steps + 1):
         t = (step - 1) * dt_s
-        k1 = deriv(t, state)
-        s2 = tuple(state[i] + 0.5 * dt_s * k1[i] for i in range(4))
-        k2 = deriv(t + 0.5 * dt_s, s2)
-        s3 = tuple(state[i] + 0.5 * dt_s * k2[i] for i in range(4))
-        k3 = deriv(t + 0.5 * dt_s, s3)
-        s4 = tuple(state[i] + dt_s * k3[i] for i in range(4))
-        k4 = deriv(t + dt_s, s4)
-        state = tuple(
-            state[i] + (dt_s / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
-            for i in range(4)
-        )
+        k1z, k1v, k1p, k1x = deriv(t, v_now, p_now, x_now)
+        k2z, k2v, k2p, k2x = deriv(t + half_dt, v_now + half_dt * k1v, p_now + half_dt * k1p, x_now + half_dt * k1x)
+        k3z, k3v, k3p, k3x = deriv(t + half_dt, v_now + half_dt * k2v, p_now + half_dt * k2p, x_now + half_dt * k2x)
+        k4z, k4v, k4p, k4x = deriv(t + dt_s, v_now + dt_s * k3v, p_now + dt_s * k3p, x_now + dt_s * k3x)
+        z_now += sixth_dt * (k1z + 2.0 * k2z + 2.0 * k3z + k4z)
+        v_now += sixth_dt * (k1v + 2.0 * k2v + 2.0 * k3v + k4v)
+        p_now += sixth_dt * (k1p + 2.0 * k2p + 2.0 * k3p + k4p)
+        x_now += sixth_dt * (k1x + 2.0 * k2x + 2.0 * k3x + k4x)
         t_now = step * dt_s
-        z_now, v_now, p_now, x_now = state
 
         # Pipe Joukowsky wave rises monotonically to peak at full valve closure (t = t_close)
         # and decays exponentially over ~2 reflection round-trips afterward.

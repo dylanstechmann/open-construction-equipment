@@ -57,7 +57,14 @@ class Box:
     yaw_deg: float = 0.0
 
     def at(self, xyz: Vec3, yaw_deg: float | None = None) -> Box:
-        return replace(self, xyz=xyz, yaw_deg=self.yaw_deg if yaw_deg is None else yaw_deg)
+        return Box(
+            self.id,
+            self.label,
+            xyz,
+            self.size,
+            self.material,
+            self.yaw_deg if yaw_deg is None else yaw_deg,
+        )
 
     def footprint(self) -> list[Vec3]:
         return [Pose(self.xyz, self.yaw_deg).map_point((x, y, 0))
@@ -73,15 +80,23 @@ class Pose:
     def map_point(self, local: Vec3) -> Vec3:
         x, y, z = self.xyz
         dx, dy, dz = local
-        (ux, uy), (vx, vy) = axes(self.yaw_deg)
-        return (x + dx * ux + dy * vx, y + dx * uy + dy * vy, z + dz)
+        yaw = self.yaw_deg
+        if yaw == 0.0:
+            return (x + dx, y + dy, z + dz)
+        angle = radians(yaw)
+        c, s = cos(angle), sin(angle)
+        return (x + dx * c - dy * s, y + dx * s + dy * c, z + dz)
 
     def place(self, local: Box) -> Box:
         return local.at(self.map_point(local.xyz), self.yaw_deg + local.yaw_deg)
 
     def toward(self, end: Pose, t: float) -> Pose:
-        x, y, z = (a + (b - a) * t for a, b in zip(self.xyz, end.xyz, strict=True))
-        return Pose((x, y, z), self.yaw_deg + (end.yaw_deg - self.yaw_deg) * t)
+        sx, sy, sz = self.xyz
+        ex, ey, ez = end.xyz
+        return Pose(
+            (sx + (ex - sx) * t, sy + (ey - sy) * t, sz + (ez - sz) * t),
+            self.yaw_deg + (end.yaw_deg - self.yaw_deg) * t,
+        )
 
 
 def axes(yaw_deg: float) -> tuple[Point, Point]:
@@ -96,14 +111,47 @@ def dot(a: Point, b: Point) -> float:
 
 def separation(a: Box, b: Box) -> float:
     """Greatest signed projection gap on the separating axes of two boxes."""
-    dx, dy, dz = (q - p for p, q in zip(a.xyz, b.xyz, strict=True))
-    a_axes, b_axes = axes(a.yaw_deg), axes(b.yaw_deg)
-    gaps = [abs(dz) - (a.size[2] + b.size[2]) / 2]
-    for axis in (*a_axes, *b_axes):
-        a_radius = (abs(dot(axis, a_axes[0])) * a.size[0] + abs(dot(axis, a_axes[1])) * a.size[1]) / 2
-        b_radius = (abs(dot(axis, b_axes[0])) * b.size[0] + abs(dot(axis, b_axes[1])) * b.size[1]) / 2
-        gaps.append(abs(dot(axis, (dx, dy))) - a_radius - b_radius)
-    return max(gaps)
+    ax, ay, az = a.xyz
+    bx, by, bz = b.xyz
+    dx = bx - ax
+    dy = by - ay
+    dz = bz - az
+    asx, asy, asz = a.size
+    bsx, bsy, bsz = b.size
+    gz = abs(dz) - (asz + bsz) * 0.5
+    ayaw = a.yaw_deg
+    byaw = b.yaw_deg
+    if ayaw == 0.0 and byaw == 0.0:
+        gx = abs(dx) - (asx + bsx) * 0.5
+        gy = abs(dy) - (asy + bsy) * 0.5
+        return gz if (gz >= gx and gz >= gy) else (gx if gx >= gy else gy)
+    if ayaw == 0.0:
+        ca, sa = 1.0, 0.0
+    else:
+        ra = radians(ayaw)
+        ca, sa = cos(ra), sin(ra)
+    if byaw == 0.0:
+        cb, sb = 1.0, 0.0
+    else:
+        rb = radians(byaw)
+        cb, sb = cos(rb), sin(rb)
+    # Four planar separating axes: a_u=(ca,sa), a_v=(-sa,ca), b_u=(cb,sb), b_v=(-sb,cb)
+    c_ab = abs(ca * cb + sa * sb)
+    s_ab = abs(sb * ca - cb * sa)
+    g0 = abs(ca * dx + sa * dy) - (asx + c_ab * bsx + s_ab * bsy) * 0.5
+    g1 = abs(-sa * dx + ca * dy) - (asy + s_ab * bsx + c_ab * bsy) * 0.5
+    g2 = abs(cb * dx + sb * dy) - (c_ab * asx + s_ab * asy + bsx) * 0.5
+    g3 = abs(-sb * dx + cb * dy) - (s_ab * asx + c_ab * asy + bsy) * 0.5
+    best = gz
+    if g0 > best:
+        best = g0
+    if g1 > best:
+        best = g1
+    if g2 > best:
+        best = g2
+    if g3 > best:
+        best = g3
+    return best
 
 
 @dataclass(frozen=True)
@@ -168,22 +216,53 @@ class Motion:
         *,
         best: Clearance | None = None,
     ) -> Clearance:
-        delta = tuple(b - a for a, b in zip(self.start.xyz, self.end.xyz, strict=True))
-        angle = radians(abs(self.end.yaw_deg - self.start.yaw_deg))
-        speed_bound = hypot(*delta) + angle * (hypot(*part.xyz[:2]) + hypot(*part.size[:2]) / 2)
+        sx, sy, sz = self.start.xyz
+        ex, ey, ez = self.end.xyz
+        dx, dy, dz = ex - sx, ey - sy, ez - sz
+        delta = (dx, dy, dz)
+        syaw = self.start.yaw_deg
+        dyaw = self.end.yaw_deg - syaw
+        angle = radians(abs(dyaw))
+        px, py, pz = part.xyz
+        pyaw = part.yaw_deg
+        asx, asy, asz = part.size
+        pid, plabel, psize, pmat = part.id, part.label, part.size, part.material
+        speed_bound = hypot(dx, dy, dz) + angle * (hypot(px, py) + hypot(asx, asy) * 0.5)
+
+        bx, by, bz = blocker.xyz
+        bsx, bsy, bsz = blocker.size
+        byaw = blocker.yaw_deg
+        if byaw == 0.0:
+            cb, sb = 1.0, 0.0
+        else:
+            rb = radians(byaw)
+            cb, sb = cos(rb), sin(rb)
+        half_sz = (asz + bsz) * 0.5
+        half_sx = (asx + bsx) * 0.5
+        half_sy = (asy + bsy) * 0.5
+        threshold = required - min(1e-10, required * 1e-9)
+
+        def sample_pose_xyz_yaw(t: float) -> tuple[float, float, float, float]:
+            yaw = syaw + dyaw * t
+            if yaw == 0.0:
+                return (sx + dx * t + px, sy + dy * t + py, sz + dz * t + pz, pyaw)
+            rad = radians(yaw)
+            c, s = cos(rad), sin(rad)
+            return (sx + dx * t + px * c - py * s, sy + dy * t + px * s + py * c, sz + dz * t + pz, yaw + pyaw)
 
         def sample(t: float) -> Box:
-            return self.start.toward(self.end, t).place(part)
+            wx, wy, wz, wyaw = sample_pose_xyz_yaw(t)
+            return Box(pid, plabel, (wx, wy, wz), psize, pmat, wyaw)
 
         # A box translating along one of its axes sweeps out a single, exact box.
         moving = sample(0.5)
         u, v = axes(moving.yaw_deg)
-        travel = abs(dot(u, delta[:2])), abs(dot(v, delta[:2])), abs(delta[2])
+        travel = abs(dot(u, (dx, dy))), abs(dot(v, (dx, dy))), abs(dz)
         if angle == 0 and sum(length > 1e-10 for length in travel) <= 1:
-            swept = replace(moving, size=tuple(a + b for a, b in zip(moving.size, travel, strict=True)))
-            start = sample(0)
-            distance_squared = dot(delta[:2], delta[:2]) + delta[2] ** 2
-            projected = sum((q - p) * d for p, q, d in zip(start.xyz, blocker.xyz, delta, strict=True))
+            swept = Box(pid, plabel, moving.xyz, (asx + travel[0], asy + travel[1], asz + travel[2]), pmat, moving.yaw_deg)
+            start = sample(0.0)
+            distance_squared = dx * dx + dy * dy + dz * dz
+            projected = (bx - start.xyz[0]) * dx + (by - start.xyz[1]) * dy + (bz - start.xyz[2]) * dz
             t = min(1.0, max(0.0, projected / distance_squared)) if distance_squared else 0.0
             witness = sample(t)
             return Clearance(separation(swept, blocker), separation(witness, blocker),
@@ -203,19 +282,52 @@ class Motion:
             ):
                 return coarse
 
-        def visit(lo: float, hi: float, depth: int) -> Clearance:
-            t = (lo + hi) / 2
-            witness = sample(t)
-            gap = separation(witness, blocker)
-            # The separating plane at the midpoint stays valid if no moving point
-            # can reach it within this interval. This includes off-centre payloads.
-            bound = gap - speed_bound * (hi - lo) / 2
-            result = Clearance(bound, gap, required, witness, blocker, t)
-            if result.status != "uncertified" or depth == 8:
-                return result
-            halves = (visit(lo, t, depth + 1), visit(t, hi, depth + 1))
-            return min(halves, key=Clearance.priority)
+        def visit(lo: float, hi: float, depth: int) -> tuple[int, float, float, float, float, float, float, float]:
+            t = (lo + hi) * 0.5
+            wx, wy, wz, wyaw = sample_pose_xyz_yaw(t)
+            ddx = bx - wx
+            ddy = by - wy
+            gz = abs(bz - wz) - half_sz
+            if wyaw == 0.0 and byaw == 0.0:
+                gx = abs(ddx) - half_sx
+                gy = abs(ddy) - half_sy
+                gap = gz if (gz >= gx and gz >= gy) else (gx if gx >= gy else gy)
+            else:
+                if wyaw == 0.0:
+                    ca, sa = 1.0, 0.0
+                else:
+                    ra = radians(wyaw)
+                    ca, sa = cos(ra), sin(ra)
+                c_ab = abs(ca * cb + sa * sb)
+                s_ab = abs(sb * ca - cb * sa)
+                g0 = abs(ca * ddx + sa * ddy) - (asx + c_ab * bsx + s_ab * bsy) * 0.5
+                g1 = abs(-sa * ddx + ca * ddy) - (asy + s_ab * bsx + c_ab * bsy) * 0.5
+                g2 = abs(cb * ddx + sb * ddy) - (c_ab * asx + s_ab * asy + bsx) * 0.5
+                g3 = abs(-sb * ddx + cb * ddy) - (s_ab * asx + c_ab * asy + bsy) * 0.5
+                gap = gz
+                if g0 > gap:
+                    gap = g0
+                if g1 > gap:
+                    gap = g1
+                if g2 > gap:
+                    gap = g2
+                if g3 > gap:
+                    gap = g3
+            bound = gap - speed_bound * (hi - lo) * 0.5
+            if gap < threshold:
+                return (0, bound, gap, t, wx, wy, wz, wyaw)
+            if bound >= threshold:
+                return (2, bound, gap, t, wx, wy, wz, wyaw)
+            if depth == 8:
+                return (1, bound, gap, t, wx, wy, wz, wyaw)
+            left = visit(lo, t, depth + 1)
+            right = visit(t, hi, depth + 1)
+            return left if (left[0], left[1]) <= (right[0], right[1]) else right
 
-        # Coarse intervals keep the reported lower bound useful even well clear.
-        results = (visit(i / 16, (i + 1) / 16, 0) for i in range(16))
-        return min(results, key=Clearance.priority)
+        best_leaf = visit(0.0, 1.0 / 16.0, 0)
+        for i in range(1, 16):
+            cand = visit(i / 16.0, (i + 1) / 16.0, 0)
+            if (cand[0], cand[1]) < (best_leaf[0], best_leaf[1]):
+                best_leaf = cand
+        _, bound, gap, t, wx, wy, wz, wyaw = best_leaf
+        return Clearance(bound, gap, required, Box(pid, plabel, (wx, wy, wz), psize, pmat, wyaw), blocker, t)

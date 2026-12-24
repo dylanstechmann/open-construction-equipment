@@ -44,7 +44,8 @@
               "1.5.0",
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -66,7 +67,8 @@
               "1.5.0",
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -87,7 +89,8 @@
               "1.5.0",
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -107,7 +110,8 @@
               "1.5.0",
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -126,7 +130,8 @@
               "1.5.0",
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -144,7 +149,8 @@
             "enum": [
               "1.6.0",
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -161,7 +167,8 @@
           "schema_version": {
             "enum": [
               "1.7.0",
-              "1.8.0"
+              "1.8.0",
+              "1.9.0"
             ]
           }
         }
@@ -176,13 +183,30 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.8.0"
+            "enum": [
+              "1.8.0",
+              "1.9.0"
+            ]
           }
         }
       },
       "then": {
         "required": [
           "mpg01_dispatch_fire_carbon"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.9.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "mpg01_ergonomics_power_ev"
         ]
       }
     }
@@ -201,7 +225,8 @@
         "1.5.0",
         "1.6.0",
         "1.7.0",
-        "1.8.0"
+        "1.8.0",
+        "1.9.0"
       ]
     },
     "repository": {
@@ -3634,6 +3659,9 @@
     },
     "mpg01_dispatch_fire_carbon": {
       "$ref": "#/$defs/mpg01DispatchFireCarbon"
+    },
+    "mpg01_ergonomics_power_ev": {
+      "$ref": "#/$defs/mpg01ErgonomicsPowerEv"
     }
   },
   "$defs": {
@@ -4827,7 +4855,7 @@
       "additionalProperties": false,
       "required": ["drawing_id", "filename", "title", "width", "height", "elements"],
       "properties": {
-        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13", "DWG-MPG-14", "DWG-MPG-15"] },
+        "drawing_id": { "enum": ["DWG-MPG-01", "DWG-MPG-02", "DWG-MPG-03", "DWG-MPG-04", "DWG-MPG-05", "DWG-MPG-06", "DWG-MPG-07", "DWG-MPG-08", "DWG-MPG-09", "DWG-MPG-10", "DWG-MPG-11", "DWG-MPG-12", "DWG-MPG-13", "DWG-MPG-14", "DWG-MPG-15", "DWG-MPG-16", "DWG-MPG-17"] },
         "filename": { "type": "string", "pattern": "^DWG-MPG-\\d{2}-[a-z0-9-]+\\.svg$" },
         "title": { "$ref": "#/$defs/nonEmptyString" },
         "width": { "type": "integer", "minimum": 100 },
@@ -6772,6 +6800,443 @@
                   "bof_co2_per_stall_kg": { "type": "number", "exclusiveMinimum": 0 },
                   "eaf_savings_vs_rc_pct": { "type": "number", "minimum": -100, "maximum": 100 },
                   "bof_savings_vs_rc_pct": { "type": "number", "minimum": -100, "maximum": 100 }
+                }
+              }
+            }
+          }
+        },
+        "drawings": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/mpgDrawingItem"
+          }
+        }
+      }
+    },
+    "mpg01ErgonomicsPowerEv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "vehicle_ergonomics_analysis_id",
+        "power_blackout_ev_analysis_id",
+        "status",
+        "acceptance_status",
+        "review_status",
+        "physical_validation_performed",
+        "fabrication_release",
+        "commercial_distribution_in_scope",
+        "vehicle_ergonomics_design_status",
+        "power_blackout_ev_design_status",
+        "vehicle_ergonomics",
+        "power_blackout_ev",
+        "drawings"
+      ],
+      "properties": {
+        "platform": { "const": "OCE-MPG-01" },
+        "vehicle_ergonomics_analysis_id": { "const": "AN-MPG-016A" },
+        "power_blackout_ev_analysis_id": { "const": "AN-MPG-017A" },
+        "status": { "const": "SIMULATED_UNREVIEWED" },
+        "acceptance_status": { "const": "NOT_ASSESSED" },
+        "review_status": { "const": "UNREVIEWED" },
+        "physical_validation_performed": { "const": false },
+        "fabrication_release": { "const": false },
+        "commercial_distribution_in_scope": { "const": false },
+        "vehicle_ergonomics_design_status": { "const": "TBD" },
+        "power_blackout_ev_design_status": { "const": "TBD" },
+        "vehicle_ergonomics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ramp_parity_verified",
+            "ramp_max_error_m",
+            "ackermann_parity_verified",
+            "ackermann_max_error_m",
+            "baseline_2l_mirror_pinch_count",
+            "baseline_2l_max_suv_left_mirror_mm",
+            "mitigated_2800_all_clear_unfolded",
+            "bay0_fwd_max_suv_door_gap_mm",
+            "bay0_rev_max_suv_door_gap_mm",
+            "stub_ramp_0p60m_ev_battery_mm",
+            "dual_transition_2p00m_ev_underbody_mm",
+            "standard_ramp_1p50m_passes_all",
+            "baseline_2l_fwd_max_suv_aisle_m",
+            "baseline_2l_rev_max_suv_aisle_m",
+            "mitigated_2800_rev_max_suv_aisle_m",
+            "max_suv_chock_climb_mps",
+            "max_suv_chock_climb_kph",
+            "chock_pair_m12_capacity_kn",
+            "sub_climb_1p2mps_max_suv_m12_sf",
+            "pedal_error_4mps_max_suv_residual_kj",
+            "rear_bumper_recommended",
+            "vehicles",
+            "portal_matrix",
+            "ramp_matrix",
+            "chock_matrix"
+          ],
+          "properties": {
+            "ramp_parity_verified": { "type": "boolean" },
+            "ramp_max_error_m": { "type": "number", "minimum": 0 },
+            "ackermann_parity_verified": { "type": "boolean" },
+            "ackermann_max_error_m": { "type": "number", "minimum": 0 },
+            "baseline_2l_mirror_pinch_count": { "type": "integer", "minimum": 0 },
+            "baseline_2l_max_suv_left_mirror_mm": { "type": "number" },
+            "mitigated_2800_all_clear_unfolded": { "type": "boolean" },
+            "bay0_fwd_max_suv_door_gap_mm": { "type": "number", "minimum": 0 },
+            "bay0_rev_max_suv_door_gap_mm": { "type": "number", "minimum": 0 },
+            "stub_ramp_0p60m_ev_battery_mm": { "type": "number" },
+            "dual_transition_2p00m_ev_underbody_mm": { "type": "number" },
+            "standard_ramp_1p50m_passes_all": { "type": "boolean" },
+            "baseline_2l_fwd_max_suv_aisle_m": { "type": "number", "exclusiveMinimum": 0 },
+            "baseline_2l_rev_max_suv_aisle_m": { "type": "number", "exclusiveMinimum": 0 },
+            "mitigated_2800_rev_max_suv_aisle_m": { "type": "number", "exclusiveMinimum": 0 },
+            "max_suv_chock_climb_mps": { "type": "number", "exclusiveMinimum": 0 },
+            "max_suv_chock_climb_kph": { "type": "number", "exclusiveMinimum": 0 },
+            "chock_pair_m12_capacity_kn": { "type": "number", "exclusiveMinimum": 0 },
+            "sub_climb_1p2mps_max_suv_m12_sf": { "type": "number", "exclusiveMinimum": 0 },
+            "pedal_error_4mps_max_suv_residual_kj": { "type": "number", "minimum": 0 },
+            "rear_bumper_recommended": { "type": "boolean" },
+            "vehicles": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "vehicle_id",
+                  "label",
+                  "length_m",
+                  "body_width_m",
+                  "mirror_width_m",
+                  "height_m",
+                  "wheelbase_m",
+                  "ground_clearance_m",
+                  "mass_kg",
+                  "has_hv_battery"
+                ],
+                "properties": {
+                  "vehicle_id": { "enum": ["COMPACT_HATCH", "LOW_FLOOR_EV_SEDAN", "MIDSIZE_EV_CROSSOVER", "MAX_ENVELOPE_SUV"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "length_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "body_width_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "mirror_width_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "height_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "wheelbase_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "ground_clearance_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+                  "has_hv_battery": { "type": "boolean" }
+                }
+              }
+            },
+            "portal_matrix": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "portal_id",
+                  "portal_label",
+                  "clear_portal_mm",
+                  "vehicle_id",
+                  "left_unfolded_mm",
+                  "right_unfolded_mm",
+                  "left_folded_mm",
+                  "clears_unfolded",
+                  "bay0_fwd_door_gap_mm",
+                  "bay0_rev_door_gap_mm",
+                  "fwd_aisle_m",
+                  "rev_aisle_m",
+                  "rev_aisle_saving_m",
+                  "rev_fits_6p5m"
+                ],
+                "properties": {
+                  "portal_id": { "enum": ["BASELINE_2600_BARE_2L_FRONT_CYL", "FIRECLAD_2600_4L_FRONT_CYL", "MITIGATED_2800_REAR_CYL_FIRECLAD"] },
+                  "portal_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "clear_portal_mm": { "type": "number", "exclusiveMinimum": 0 },
+                  "vehicle_id": { "enum": ["COMPACT_HATCH", "LOW_FLOOR_EV_SEDAN", "MIDSIZE_EV_CROSSOVER", "MAX_ENVELOPE_SUV"] },
+                  "left_unfolded_mm": { "type": "number" },
+                  "right_unfolded_mm": { "type": "number" },
+                  "left_folded_mm": { "type": "number" },
+                  "clears_unfolded": { "type": "boolean" },
+                  "bay0_fwd_door_gap_mm": { "type": "number", "minimum": 0 },
+                  "bay0_rev_door_gap_mm": { "type": "number", "minimum": 0 },
+                  "fwd_aisle_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "rev_aisle_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "rev_aisle_saving_m": { "type": "number", "minimum": 0 },
+                  "rev_fits_6p5m": { "type": "boolean" }
+                }
+              }
+            },
+            "ramp_matrix": {
+              "type": "array",
+              "minItems": 20,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ramp_id",
+                  "ramp_label",
+                  "ramp_length_m",
+                  "max_grade_pct",
+                  "vehicle_id",
+                  "front_clearance_mm",
+                  "underbody_clearance_mm",
+                  "roof_clearance_mm",
+                  "front_clears",
+                  "underbody_clears",
+                  "ev_battery_puncture_risk"
+                ],
+                "properties": {
+                  "ramp_id": { "enum": ["STUB_RAMP_0p60M", "SHORT_RAMP_1p00M", "STANDARD_RAMP_1p50M", "DUAL_TRANSITION_RAMP_2p00M", "RECESSED_SLAB_PIT_180MM"] },
+                  "ramp_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "ramp_length_m": { "type": "number", "minimum": 0 },
+                  "max_grade_pct": { "type": "number", "minimum": 0 },
+                  "vehicle_id": { "enum": ["COMPACT_HATCH", "LOW_FLOOR_EV_SEDAN", "MIDSIZE_EV_CROSSOVER", "MAX_ENVELOPE_SUV"] },
+                  "front_clearance_mm": { "type": "number" },
+                  "underbody_clearance_mm": { "type": "number" },
+                  "roof_clearance_mm": { "type": "number" },
+                  "front_clears": { "type": "boolean" },
+                  "underbody_clears": { "type": "boolean" },
+                  "ev_battery_puncture_risk": { "type": "boolean" }
+                }
+              }
+            },
+            "chock_matrix": {
+              "type": "array",
+              "minItems": 16,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "vehicle_id",
+                  "climb_threshold_mps",
+                  "climb_threshold_kph",
+                  "speed_mps",
+                  "speed_kph",
+                  "climbs_chock",
+                  "impact_force_kn",
+                  "m12_sf",
+                  "residual_energy_kj",
+                  "rear_bumper_force_kn",
+                  "rear_bumper_decel_g"
+                ],
+                "properties": {
+                  "vehicle_id": { "enum": ["COMPACT_HATCH", "LOW_FLOOR_EV_SEDAN", "MIDSIZE_EV_CROSSOVER", "MAX_ENVELOPE_SUV"] },
+                  "climb_threshold_mps": { "type": "number", "exclusiveMinimum": 0 },
+                  "climb_threshold_kph": { "type": "number", "exclusiveMinimum": 0 },
+                  "speed_mps": { "type": "number", "exclusiveMinimum": 0 },
+                  "speed_kph": { "type": "number", "exclusiveMinimum": 0 },
+                  "climbs_chock": { "type": "boolean" },
+                  "impact_force_kn": { "type": "number", "minimum": 0 },
+                  "m12_sf": { "type": "number", "minimum": 0 },
+                  "residual_energy_kj": { "type": "number", "minimum": 0 },
+                  "rear_bumper_force_kn": { "type": "number", "minimum": 0 },
+                  "rear_bumper_decel_g": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "power_blackout_ev": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evac_parity_verified",
+            "lfp_parity_verified",
+            "lfp_max_power_residual_w",
+            "two_level_evac_moves",
+            "four_level_evac_moves",
+            "two_level_manual_rescued",
+            "four_level_manual_rescued",
+            "two_level_evac_dc_kwh",
+            "four_level_evac_dc_kwh",
+            "shared_lfp_evacs_2l",
+            "shared_lfp_evacs_4l",
+            "residential_230v_dol_drop_pct",
+            "residential_230v_16a_lfp_drop_pct",
+            "lfp_seq_peak_current_a",
+            "lfp_seq_peak_c_rate",
+            "rooftop_pv_kwp",
+            "pv_column_load_increase_pct",
+            "aux_standby_share_always_on_pct",
+            "sleep_mode_savings_pct",
+            "temperate_daily_ev_surplus_sleep_kwh",
+            "dynamic_32a_overnight_per_stall_kwh",
+            "dynamic_63a_overnight_per_stall_kwh",
+            "evac_tiers",
+            "feeder_scenarios",
+            "pv_climates",
+            "evse_cases"
+          ],
+          "properties": {
+            "evac_parity_verified": { "type": "boolean" },
+            "lfp_parity_verified": { "type": "boolean" },
+            "lfp_max_power_residual_w": { "type": "number", "minimum": 0 },
+            "two_level_evac_moves": { "type": "integer", "minimum": 1 },
+            "four_level_evac_moves": { "type": "integer", "minimum": 1 },
+            "two_level_manual_rescued": { "type": "integer", "minimum": 0 },
+            "four_level_manual_rescued": { "type": "integer", "minimum": 0 },
+            "two_level_evac_dc_kwh": { "type": "number", "exclusiveMinimum": 0 },
+            "four_level_evac_dc_kwh": { "type": "number", "exclusiveMinimum": 0 },
+            "shared_lfp_evacs_2l": { "type": "integer", "minimum": 1 },
+            "shared_lfp_evacs_4l": { "type": "integer", "minimum": 1 },
+            "residential_230v_dol_drop_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "residential_230v_16a_lfp_drop_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "lfp_seq_peak_current_a": { "type": "number", "exclusiveMinimum": 0 },
+            "lfp_seq_peak_c_rate": { "type": "number", "exclusiveMinimum": 0 },
+            "rooftop_pv_kwp": { "type": "number", "exclusiveMinimum": 0 },
+            "pv_column_load_increase_pct": { "type": "number", "minimum": 0 },
+            "aux_standby_share_always_on_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "sleep_mode_savings_pct": { "type": "number", "exclusiveMinimum": 0 },
+            "temperate_daily_ev_surplus_sleep_kwh": { "type": "number" },
+            "dynamic_32a_overnight_per_stall_kwh": { "type": "number", "exclusiveMinimum": 0 },
+            "dynamic_63a_overnight_per_stall_kwh": { "type": "number", "exclusiveMinimum": 0 },
+            "evac_tiers": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "config_id",
+                  "config_label",
+                  "capacity_vehicles",
+                  "bfs_moves",
+                  "evac_dc_kwh",
+                  "total_evac_min",
+                  "backup_tier_id",
+                  "backup_label",
+                  "usable_kwh",
+                  "rescued",
+                  "trapped",
+                  "evacuates_100pct",
+                  "full_evacs",
+                  "standby_sleep_h"
+                ],
+                "properties": {
+                  "config_id": { "enum": ["TWO_LEVEL_3B_HYDRAULIC", "FOUR_LEVEL_2B_ALL_CHAIN"] },
+                  "config_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "capacity_vehicles": { "type": "integer", "minimum": 1 },
+                  "bfs_moves": { "type": "integer", "minimum": 1 },
+                  "evac_dc_kwh": { "type": "number", "exclusiveMinimum": 0 },
+                  "total_evac_min": { "type": "number", "exclusiveMinimum": 0 },
+                  "backup_tier_id": { "enum": ["MANUAL_GRAVITY_BYPASS_ONLY", "SMALL_2KWH_UPS_EVAC_ONLY", "SHARED_OCE_CTL01_LFP_30KWH_BESS"] },
+                  "backup_label": { "$ref": "#/$defs/nonEmptyString" },
+                  "usable_kwh": { "type": "number", "minimum": 0 },
+                  "rescued": { "type": "integer", "minimum": 0 },
+                  "trapped": { "type": "integer", "minimum": 0 },
+                  "evacuates_100pct": { "type": "boolean" },
+                  "full_evacs": { "type": "integer", "minimum": 0 },
+                  "standby_sleep_h": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "feeder_scenarios": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario_id",
+                  "label",
+                  "voltage_v",
+                  "phases",
+                  "peak_current_a",
+                  "steady_current_a",
+                  "voltage_drop_pct",
+                  "within_5pct",
+                  "fits_16a"
+                ],
+                "properties": {
+                  "scenario_id": { "enum": ["COMMERCIAL_400V_3PH_VFD", "RESIDENTIAL_230V_1PH_DOL", "RESIDENTIAL_230V_1PH_VFD_SOFT", "RESIDENTIAL_230V_1PH_16A_WITH_LFP_BESS"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "voltage_v": { "type": "number", "exclusiveMinimum": 0 },
+                  "phases": { "type": "integer", "enum": [1, 3] },
+                  "peak_current_a": { "type": "number", "exclusiveMinimum": 0 },
+                  "steady_current_a": { "type": "number", "exclusiveMinimum": 0 },
+                  "voltage_drop_pct": { "type": "number", "minimum": 0 },
+                  "within_5pct": { "type": "boolean" },
+                  "fits_16a": { "type": "boolean" }
+                }
+              }
+            },
+            "pv_climates": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "climate_id",
+                  "label",
+                  "psh_h_day",
+                  "daily_pv_kwh",
+                  "annual_pv_kwh",
+                  "self_suff_always_on",
+                  "self_suff_sleep",
+                  "ev_surplus_always_on_kwh",
+                  "ev_surplus_sleep_kwh",
+                  "daily_ev_range_sleep_km",
+                  "net_positive"
+                ],
+                "properties": {
+                  "climate_id": { "enum": ["LOW_SOLAR_3p0_PSH", "TEMPERATE_4p5_PSH", "SUNNY_6p0_PSH"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "psh_h_day": { "type": "number", "exclusiveMinimum": 0 },
+                  "daily_pv_kwh": { "type": "number", "exclusiveMinimum": 0 },
+                  "annual_pv_kwh": { "type": "number", "exclusiveMinimum": 0 },
+                  "self_suff_always_on": { "type": "number", "exclusiveMinimum": 0 },
+                  "self_suff_sleep": { "type": "number", "exclusiveMinimum": 0 },
+                  "ev_surplus_always_on_kwh": { "type": "number" },
+                  "ev_surplus_sleep_kwh": { "type": "number" },
+                  "daily_ev_range_sleep_km": { "type": "number", "minimum": 0 },
+                  "net_positive": { "type": "boolean" }
+                }
+              }
+            },
+            "evse_cases": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "label",
+                  "breaker_a",
+                  "dynamic_curtailment",
+                  "peak_power_kw",
+                  "peak_current_a",
+                  "utilization_pct",
+                  "within_rating",
+                  "per_stall_avg_kw",
+                  "overnight_kwh",
+                  "overnight_range_km"
+                ],
+                "properties": {
+                  "case_id": { "enum": ["UNMANAGED_5X7p2KW_ON_400V_32A", "UNMANAGED_5X7p2KW_ON_400V_63A", "DYNAMIC_IEC61851_ON_400V_32A", "DYNAMIC_IEC61851_ON_400V_63A"] },
+                  "label": { "$ref": "#/$defs/nonEmptyString" },
+                  "breaker_a": { "type": "number", "exclusiveMinimum": 0 },
+                  "dynamic_curtailment": { "type": "boolean" },
+                  "peak_power_kw": { "type": "number", "exclusiveMinimum": 0 },
+                  "peak_current_a": { "type": "number", "exclusiveMinimum": 0 },
+                  "utilization_pct": { "type": "number", "exclusiveMinimum": 0 },
+                  "within_rating": { "type": "boolean" },
+                  "per_stall_avg_kw": { "type": "number", "exclusiveMinimum": 0 },
+                  "overnight_kwh": { "type": "number", "exclusiveMinimum": 0 },
+                  "overnight_range_km": { "type": "number", "exclusiveMinimum": 0 }
                 }
               }
             }

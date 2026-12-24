@@ -521,22 +521,34 @@ class EquipmentCatalogTests(unittest.TestCase):
             "hpu_oil_cooler_core", "hpu_oil_cooler_fan",
             "side_tie_l", "side_tie_r", "side_brace_l_lo", "roof_brace_b0",
             "chock_g1_f", "chock_g1_r", "chock_u1_f", "chock_u1_r",
+            "lfp_bess_cab", "lfp_bess_inv", "pv_canopy_b0", "pv_canopy_b1", "pv_canopy_b2",
+            "rear_bumper_b1", "rear_bumper_b2",
         ):
             self.assertIn(expected_id, mpg_default_ids)
-        self.assertGreaterEqual(len(mpg_eq["showroom_primitives"]), 118)
+        self.assertGreaterEqual(len(mpg_eq["showroom_primitives"]), 125)
         stk_ids = {p["id"] for p in mpg_eq["variant_overrides"]["stacker_2car"]}
         self.assertIn("stk_hpu_iso_fl", stk_ids)
         self.assertIn("stk_hpu_shroud_cap", stk_ids)
         self.assertIn("stk_hpu_oil_cooler_core", stk_ids)
         self.assertIn("stk_hpu_oil_cooler_fan", stk_ids)
         self.assertIn("stk_chock_u_f", stk_ids)
+        self.assertIn("stk_lfp_bess_cab", stk_ids)
+        self.assertIn("stk_lfp_bess_inv", stk_ids)
+        self.assertIn("stk_pv_canopy", stk_ids)
+        self.assertGreaterEqual(len(mpg_eq["variant_overrides"]["stacker_2car"]), 49)
         twr_ids = {p["id"] for p in mpg_eq["variant_overrides"]["tower_4l2b"]}
         self.assertIn("twr_side_tie_l1", twr_ids)
         self.assertIn("twr_side_brc_l", twr_ids)
         self.assertIn("twr_roof_brc_0", twr_ids)
+        self.assertIn("twr_lfp_bess_cab", twr_ids)
+        self.assertIn("twr_lfp_bess_inv", twr_ids)
+        self.assertGreaterEqual(len(mpg_eq["variant_overrides"]["tower_4l2b"]), 91)
         ac_ids = {p["id"] for p in mpg_eq["variant_overrides"]["all_chain_2l3b"]}
         self.assertIn("ac_side_tie_l", ac_ids)
         self.assertIn("ac_roof_brace_b0", ac_ids)
+        self.assertIn("ac_lfp_bess_cab", ac_ids)
+        self.assertIn("ac_lfp_bess_inv", ac_ids)
+        self.assertGreaterEqual(len(mpg_eq["variant_overrides"]["all_chain_2l3b"]), 83)
 
         # Every multi-equipment shared part is referenced in at least one equipment item's primitives or pad fallback,
         # and every primitive-referenced shared part actually exists in shared_parts.

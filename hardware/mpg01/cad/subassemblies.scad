@@ -643,3 +643,109 @@ module fire_cladding_column_assembly(cx = 0, cy = 0, col_w = 180, col_h = 4155, 
         }
     }
 }
+
+// 17. 1,500 mm (12%) steel approach ramp & bolted elastomer rear structural bumper (AN-MPG-016A / SR-MPG-005).
+module entry_ramp_and_rear_bumper_assembly(
+    bay_center_x,
+    y_front_edge,
+    y_rear_col_inner,
+    bay_clear_w,
+    include_ramp = true,
+    include_bumper = true
+) {
+    deck_h = guide_rail_height + pallet_thick;
+    ramp_w = pallet_width;
+    if (include_ramp) {
+        // 12% straight approach wedge rising cleanly from z=0 to z=180 mm pallet deck top
+        color("SlateGray")
+            translate([bay_center_x - ramp_w / 2, y_front_edge - entry_ramp_length_mm, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = ramp_w)
+                        polygon(points = [
+                            [0, 0],
+                            [entry_ramp_length_mm, 0],
+                            [entry_ramp_length_mm, deck_h]
+                        ]);
+        // Low-profile side tire-alignment curb strips along ramp edges
+        color("Goldenrod") {
+            for (sx = [-1, 1]) {
+                cx_k = (sx < 0) ? (bay_center_x - ramp_w / 2) : (bay_center_x + ramp_w / 2 - 45);
+                translate([cx_k, y_front_edge - entry_ramp_length_mm, 0])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = 45)
+                            polygon(points = [
+                                [0, 0],
+                                [entry_ramp_length_mm, 0],
+                                [entry_ramp_length_mm, deck_h + 45],
+                                [0, 45]
+                            ]);
+            }
+        }
+    }
+    if (include_bumper) {
+        // Bolted rear steel backing channel + elastomer cushion pads shielding rear columns/cylinders
+        bumper_w = bay_clear_w - 60;
+        z_bot = 420;
+        color("DimGray")
+            translate([bay_center_x - bumper_w / 2, y_rear_col_inner - 20, z_bot])
+                cube([bumper_w, 20, rear_bumper_height_mm]);
+        color("Firebrick")
+            for (bx = [-0.32, 0.0, 0.32]) {
+                translate([bay_center_x + bx * bumper_w - 180, y_rear_col_inner - 50, z_bot + 10])
+                    cube([360, 30, rear_bumper_height_mm - 20]);
+            }
+    }
+}
+
+// 18. 46.8 m^2 (18 x 400 Wp = 7.20 kWp) C-box rooftop solar PV canopy & racking rails (AN-MPG-017A).
+module rooftop_pv_canopy_assembly(total_w, frame_d, z_roof_top) {
+    rail_len = total_w + 180;
+    // Four longitudinal aluminum racking rails seated atop C-box overhead beams
+    color("Silver") {
+        for (ry = [-2250, -750, 750, 2250]) {
+            translate([-rail_len / 2, ry - 22.5, z_roof_top])
+                cube([rail_len, 45, pv_canopy_rail_h_mm]);
+        }
+    }
+    // 18 framed monocrystalline solar PV modules (6 columns x 3 rows)
+    n_cols = 6;
+    n_rows = 3;
+    mod_w = 1240;
+    mod_d = 1760;
+    pitch_x = 1290;
+    pitch_y = 1820;
+    z_mod = z_roof_top + pv_canopy_rail_h_mm;
+    for (ic = [0 : n_cols - 1]) {
+        px = -((n_cols - 1) * pitch_x) / 2 + ic * pitch_x;
+        for (ir = [0 : n_rows - 1]) {
+            py = -((n_rows - 1) * pitch_y) / 2 + ir * pitch_y;
+            color("MidnightBlue")
+                translate([px - mod_w / 2, py - mod_d / 2, z_mod])
+                    cube([mod_w, mod_d, pv_canopy_panel_thick_mm]);
+        }
+    }
+}
+
+// 19. Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclosure & SR-MPG-002 latch-interlocked EV busbar dock (AN-MPG-017A).
+module lfp_bess_and_ev_dock_assembly(cx, cy, z_base = 0, include_ev_dock = true) {
+    // Grounded NEMA steel LFP BESS enclosure housing shared PART-BAT-LFP-PACK
+    color("Teal")
+        translate([cx - lfp_bess_w / 2, cy - lfp_bess_d / 2, z_base])
+            cube([lfp_bess_w, lfp_bess_d, lfp_bess_h]);
+    // Bidirectional hybrid peak-shaving inverter & DC disconnect cowl atop enclosure
+    color("SlateGray")
+        translate([cx - 280, cy - 320, z_base + lfp_bess_h])
+            cube([560, 640, 280]);
+    if (include_ev_dock) {
+        // Stationary spring-loaded EV charging busbar docking pad interlocked to SR-MPG-002 latches
+        dock_x = cx + lfp_bess_w / 2;
+        color("DarkOrange")
+            translate([dock_x, cy - ev_dock_pad_d / 2, z_base + 520])
+                cube([ev_dock_pad_w, ev_dock_pad_d, ev_dock_pad_h]);
+        color("Gold")
+            for (dy = [-42, 0, 42]) {
+                translate([dock_x + ev_dock_pad_w, cy + dy - 12, z_base + 542])
+                    cube([18, 24, 36]);
+            }
+    }
+}

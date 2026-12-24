@@ -51,6 +51,10 @@ show_hpu_acoustic_shroud = true; // 50 mm baffled mineral-wool HPU acoustic shro
 show_hpu_oil_cooler = true;    // Roof-mounted 25.0 W/K air-blast hydraulic oil cooler atop HPU shroud (AN-MPG-010A / AN-MPG-014A)
 show_fire_cladding = false;    // Optional 25 mm calcium-silicate R60+ fire-board column encasement (AN-MPG-015A)
 show_service_props = false;    // Optional paired HSS 80/60 maintenance props under Bay 1 (AN-MPG-010A)
+show_lfp_bess_cabinet = true;  // Grounded shared OCE-CTL-01 96 V / 30 kWh LFP BESS cabinet on utility pad (AN-MPG-017A)
+show_rear_bumpers = true;      // Bolted elastomer rear structural bumpers shielding rear columns/cylinders (AN-MPG-016A)
+show_entry_ramps = false;      // Optional 1,500 mm (12%) steel approach ramps onto 180 mm ground pallets (AN-MPG-016A)
+show_pv_canopy = false;        // Optional 46.8 m^2 (7.20 kWp) C-box rooftop solar PV canopy (AN-MPG-017A)
 visual_detail = 24;
 
 // Detailed mechanical sub-assembly visualization parameters (mm; synced to AN-MPG-003A..013A).
@@ -95,3 +99,14 @@ hpu_cooler_h = 240;            // Active oil cooler total height including axial
 hpu_cooler_fan_d = 400;        // Active oil cooler top axial fan cowl diameter (mm; AN-MPG-014A)
 fire_board_thick_mm = 25;      // R60+ calcium-silicate fire-board column encasement thickness (mm; AN-MPG-015A)
 fire_collar_height_mm = 200;   // C5 road-salt baseplate splash-zone galvanized/epoxy drainage collar height (mm; AN-MPG-015A)
+entry_ramp_length_mm = 1500;   // 12% approach ramp length to 180 mm ground pallet deck clearing EV battery packs (mm; AN-MPG-016A)
+rear_bumper_stroke_mm = 80;    // Elastomer rear structural bumper rated arrest stroke (mm; AN-MPG-016A / SR-MPG-005)
+rear_bumper_height_mm = 140;   // Bolted rear structural bumper beam vertical face height (mm; AN-MPG-016A)
+pv_canopy_panel_thick_mm = 45; // Framed monocrystalline solar PV module thickness (mm; 18 x 400 Wp = 7.20 kWp; AN-MPG-017A)
+pv_canopy_rail_h_mm = 55;      // Rooftop PV aluminum racking rail standoff height (mm; AN-MPG-017A)
+lfp_bess_w = 680;              // Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclosure width (mm; PART-BAT-LFP-PACK; AN-MPG-017A)
+lfp_bess_d = 900;              // Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclosure depth (mm; AN-MPG-017A)
+lfp_bess_h = 1100;             // Shared OCE-CTL-01 96 V / 30 kWh LFP BESS enclosure height (mm; AN-MPG-017A)
+ev_dock_pad_w = 220;           // Latch-interlocked stationary spring EV charging busbar pad width (mm; SR-MPG-002; AN-MPG-017A)
+ev_dock_pad_d = 160;           // Stationary EV busbar docking pad depth (mm; AN-MPG-017A)
+ev_dock_pad_h = 80;            // Stationary EV busbar docking pad housing height (mm; AN-MPG-017A)
