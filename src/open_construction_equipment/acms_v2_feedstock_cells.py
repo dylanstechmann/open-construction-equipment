@@ -142,22 +142,36 @@ def _solve_single_variant_hub(
     c1_mw = 1.50
     c1_h = c1_mwh / c1_mw
 
-    c2_mass_t = pt_eff_t + float(p_by_id["recycled_secondary_copper"]["mass_t"])
-    c2_mwh = pt_eff_mwh + float(p_by_id["recycled_secondary_copper"]["energy_MWh"])
+    c2_extra_mass_t = (
+        float(p_by_id.get("helical_uplift_anchors", {}).get("mass_t", 0.0))
+        + float(p_by_id.get("bunker_access_hatches_and_bulkhead_doors", {}).get("mass_t", 0.0))
+    )
+    c2_extra_mwh = (
+        float(p_by_id.get("helical_uplift_anchors", {}).get("energy_MWh", 0.0))
+        + float(p_by_id.get("bunker_access_hatches_and_bulkhead_doors", {}).get("energy_MWh", 0.0))
+    )
+    c2_mass_t = pt_eff_t + float(p_by_id["recycled_secondary_copper"]["mass_t"]) + c2_extra_mass_t
+    c2_mwh = pt_eff_mwh + float(p_by_id["recycled_secondary_copper"]["energy_MWh"]) + c2_extra_mwh
     c2_mw = 0.85
     c2_h = c2_mwh / c2_mw
 
     c3_al_t = float(p_by_id["recycled_al_extrusions"]["mass_t"])
     c3_al_mwh = float(p_by_id["recycled_al_extrusions"]["energy_MWh"])
-    c3_gl_t = float(p_by_id["recycled_cullet_glazing"]["mass_t"])
-    c3_gl_mwh = float(p_by_id["recycled_cullet_glazing"]["energy_MWh"])
+    c3_gl_t = float(p_by_id.get("recycled_cullet_glazing", {}).get("mass_t", 0.0))
+    c3_gl_mwh = float(p_by_id.get("recycled_cullet_glazing", {}).get("energy_MWh", 0.0))
     c3_mass_t = c3_al_t + c3_gl_t
     c3_mwh = c3_al_mwh + c3_gl_mwh
     c3_mw = 1.00  # 0.35 MW Al extrusion + 0.65 MW electric cullet melter/lehr in parallel
     c3_h = max(c3_al_mwh / 0.35, c3_gl_mwh / 0.65)
 
-    c4_ppr_t = float(p_by_id["direct_extruded_ppr_hdpe"]["mass_t"])
-    c4_ppr_mwh = float(p_by_id["direct_extruded_ppr_hdpe"]["energy_MWh"])
+    c4_ppr_t = (
+        float(p_by_id["direct_extruded_ppr_hdpe"]["mass_t"])
+        + float(p_by_id.get("dual_hdpe_geomembrane", {}).get("mass_t", 0.0))
+    )
+    c4_ppr_mwh = (
+        float(p_by_id["direct_extruded_ppr_hdpe"]["energy_MWh"])
+        + float(p_by_id.get("dual_hdpe_geomembrane", {}).get("energy_MWh", 0.0))
+    )
     c4_epdm_t = float(p_by_id["dry_epdm_gaskets"]["mass_t"])
     c4_epdm_mwh = float(p_by_id["dry_epdm_gaskets"]["energy_MWh"])
     c4_mass_t = c4_ppr_t + c4_epdm_t
@@ -240,7 +254,10 @@ def _solve_single_variant_hub(
     ]
 
     # Exact energy conservation check against acms_v2_physics.py baseline (+ pt_delta_mwh if derated)
-    on_site_press_mwh = float(p_by_id["pressed_mineral_blocks"]["energy_MWh"])
+    on_site_press_mwh = (
+        float(p_by_id["pressed_mineral_blocks"]["energy_MWh"])
+        + float(p_by_id.get("outer_drainage_gallery_blocks", {}).get("energy_MWh", 0.0))
+    )
     on_site_fleet_mwh = float(v2["siteRoboticAssemblyEnergy_MWh"])
     on_site_total_mwh = on_site_press_mwh + on_site_fleet_mwh
     hub_cells_mwh = c1_mwh + c2_mwh + c3_mwh + c4_mwh + c5_mwh
@@ -259,7 +276,10 @@ def _solve_single_variant_hub(
     buildings_per_year = 365.0 / effective_days
 
     # Stage 2 bulk pods & Stage 3 autonomous 20 t-gate electric transport (18 t net payload per ISO pod)
-    in_situ_earth_t = float(p_by_id["pressed_mineral_blocks"]["mass_t"])
+    in_situ_earth_t = (
+        float(p_by_id["pressed_mineral_blocks"]["mass_t"])
+        + float(p_by_id.get("outer_drainage_gallery_blocks", {}).get("mass_t", 0.0))
+    )
     inbound_mass_t = c1_mass_t + c2_mass_t + c3_mass_t + c4_mass_t + active_mass_t
     iso_pods_20t_gate = math.ceil(inbound_mass_t / 18.0)
     legacy_dd03_trucks = int(thermo_var["legacyDd03Baseline"]["estimatedInboundTrucks_20tGate"])

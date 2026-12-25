@@ -98,7 +98,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertNotIn("'unsafe-inline'", script_src_part)
 
         # Compact acms01_summary & Study 1-2 ~1.05 MB trace exclusion in explorer-bundle.json.
-        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 47)
+        self.assertEqual(bundle["repository_invariants"]["tracked_openscad_source_count"], 55)
         for trace_token in (
             "material-to-mansion/service-bay/1",
             "material-to-mansion/room-assembly/1",
@@ -118,7 +118,7 @@ class ExplorerAndPortfolioSummaryTests(unittest.TestCase):
         self.assertEqual(acms_sum["p1_verification_rigs_count"], 10)
         self.assertEqual(acms_sum["engineering_contradictions_count"], 10)
         self.assertEqual(acms_sum["supply_contradictions_count"], 3)
-        self.assertEqual(acms_sum["live_catalog_equipment_count"], 19)
+        self.assertEqual(acms_sum["live_catalog_equipment_count"], 27)
         self.assertEqual(acms_sum["live_shop_tools_count"], 17)
         self.assertEqual(acms_sum["live_shared_parts_count"], 26)
         for link in acms_sum["studio_links"]:
@@ -1430,13 +1430,13 @@ process.stdout.write(JSON.stringify({
 
         # Verify dimension callout density guard and zero HUD pill overlaps/header hits across desktop, narrow laptop, and mobile.
         for mode_label, mode_res in (("webgl2", result), ("2d-fallback", fallback)):
-            self.assertEqual(mode_res["collectiveDimCountDesktop"], 19, mode_label)
-            self.assertEqual(mode_res["collectiveDimCountNarrow"], 19, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountDesktop"], 27, mode_label)
+            self.assertEqual(mode_res["collectiveDimCountNarrow"], 27, mode_label)
             self.assertEqual(mode_res["collectiveDimCountMobile"], 1, mode_label)
             for key, expected_pills in (
-                ("hudAuditDesktop", 38),
-                ("hudAuditNarrow", 38),
-                ("hudAuditMobile", 20),
+                ("hudAuditDesktop", 54),
+                ("hudAuditNarrow", 54),
+                ("hudAuditMobile", 28),
             ):
                 audit = mode_res[key]
                 self.assertEqual(audit["count"], expected_pills, f"{mode_label} {key}: {audit}")
@@ -1890,7 +1890,7 @@ process.stdout.write(JSON.stringify({
         self.assertTrue(any(p["screen_budget_exceeded"] for p in acms_sum["tier_a_hardware_packages"]))
         self.assertEqual(receipt["runtime_dependencies_count"], 0)
         self.assertEqual(receipt["scad_in_src_or_wheel"], 0)
-        self.assertEqual(receipt["tracked_openscad_source_count"], 47)
+        self.assertEqual(receipt["tracked_openscad_source_count"], 55)
         self.assertIs(receipt["physical_validation_performed"], False)
         self.assertIs(receipt["construction_authorized"], False)
         self.assertIs(receipt["fabrication_release"], False)
@@ -1904,9 +1904,9 @@ process.stdout.write(JSON.stringify({
         self.assertEqual(mpg_sum["mpg_analysis_id"], "AN-MPG-001A")
         self.assertEqual(mpg_sum["acceptance_status"], "NOT_ASSESSED")
         self.assertEqual(mpg_sum["review_status"], "UNREVIEWED")
-        self.assertEqual(mpg_sum["equipment_total"], 19)
+        self.assertEqual(mpg_sum["equipment_total"], 27)
         self.assertEqual(mpg_sum["shared_parts_total"], 26)
-        self.assertEqual(mpg_sum["applications_total"], 25)
+        self.assertEqual(mpg_sum["applications_total"], 38)
         self.assertEqual(mpg_sum["showroom_export_artifact_count"], 15)
 
     def test_drift_detection_fails_closed_in_cli_and_validation(self):

@@ -2788,6 +2788,10 @@ def _repo_metadata(root: Path) -> dict[str, Any]:
             for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES, *ACMS_V2_RIG_BENCH_PACKAGES)
             for path in sorted((root / spec.hardware_dir / "cad").glob("*.scad"))
         ]
+        + sorted((root / "hardware/oce-exc-deep01/cad").glob("*.scad"))
+        + sorted((root / "hardware/oce-quarry-plant01/cad").glob("*.scad"))
+        + sorted((root / "hardware/oce-mine-underground01/cad").glob("*.scad"))
+        + sorted((root / "hardware/bunker-multiscale/cad").glob("*.scad"))
         + sorted((root / "projects/bunker01/cad").glob("*.scad"))
         + sorted((root / "projects/acms01/cad").glob("*.scad"))
     )
@@ -5378,8 +5382,8 @@ def _showroom_and_catalog_js() -> str:
               }
             }
             if (!bestFree) {
-              var scanYStep = Math.max(8, Math.floor(dyStep * 0.5));
-              var scanXStep = Math.max(14, Math.floor(w * 0.35));
+              var scanYStep = Math.max(5, Math.floor(dyStep * 0.35));
+              var scanXStep = Math.max(8, Math.floor(w * 0.22));
               for (var gy2 = minY; gy2 <= maxY + 0.5; gy2 += scanYStep) {
                 var cy2 = Math.min(maxY, gy2);
                 for (var gx2 = minX; gx2 <= maxX + 0.5; gx2 += scanXStep) {
@@ -5393,10 +5397,11 @@ def _showroom_and_catalog_js() -> str:
           }
 
           var focusedDimId = (SHOWROOM_STATE.selectedHit && SHOWROOM_STATE.selectedHit.equipmentId) || SHOWROOM_STATE.equipmentId;
-          var lblFontPx = ultraCompact ? 9 : (compactHud ? 10 : 11);
-          var pillH = ultraCompact ? 13 : (compactHud ? 15 : 16);
-          var dimFontPx = ultraCompact ? 9 : (compactHud ? 10 : 11);
-          var dimPillH = ultraCompact ? 13 : (compactHud ? 15 : 16);
+          var narrowDense = !compactHud && cssW < 760 && SHOWROOM_STATE.mode === "collective" && scene.labelAnchors && scene.labelAnchors.length > 20;
+          var lblFontPx = ultraCompact ? 8.5 : (compactHud ? 9.5 : (narrowDense ? 8.5 : 11));
+          var pillH = ultraCompact ? 12 : (compactHud ? 14 : (narrowDense ? 12 : 16));
+          var dimFontPx = ultraCompact ? 8.5 : (compactHud ? 9.5 : (narrowDense ? 8 : 11));
+          var dimPillH = ultraCompact ? 12 : (compactHud ? 14 : (narrowDense ? 11 : 16));
 
           if (SHOWROOM_STATE.mode === "collective") {
             hudCtx.font = "600 " + lblFontPx + "px ui-monospace, Menlo, Consolas, monospace";
@@ -5410,9 +5415,9 @@ def _showroom_and_catalog_js() -> str:
               return (a.y - b.y) || (a.x - b.x);
             });
             sortedLbls.forEach(function (lbl) {
-              var shortId = compactHud ? lbl.id.replace("OCE-ATT-", "ATT-").replace("OCE-", "").replace("ACMS-", "A-") : lbl.id;
-              var text = lbl.partGlow ? (shortId + (compactHud ? "*" : " [MATCH]")) : shortId;
-              var w = hudCtx.measureText(text).width + (ultraCompact ? 6 : (compactHud ? 8 : 10));
+              var shortId = (compactHud || narrowDense) ? lbl.id.replace("OCE-ATT-", "ATT-").replace("OCE-", "").replace("ACMS-", "A-") : lbl.id;
+              var text = lbl.partGlow ? (shortId + (compactHud || narrowDense ? "*" : " [MATCH]")) : shortId;
+              var w = hudCtx.measureText(text).width + (ultraCompact || narrowDense ? 5 : (compactHud ? 8 : 10));
               var pos = placeHudPill(lbl.x, lbl.y, w, pillH, 0);
               labelDraws.push({
                 ax: lbl.x, ay: lbl.y, px: pos.x, py: pos.y, w: w, h: pillH,
@@ -5433,7 +5438,7 @@ def _showroom_and_catalog_js() -> str:
             dimItems.sort(function (a, b) { return (a.anchor.y - b.anchor.y) || (a.anchor.x - b.anchor.x); });
             dimItems.forEach(function (db) {
               var txt = fmt(db.dx, 2) + "x" + fmt(db.dy, 2) + "x" + fmt(db.dz, 2) + " m";
-              var w = hudCtx.measureText(txt).width + (ultraCompact ? 6 : (compactHud ? 8 : 10));
+              var w = hudCtx.measureText(txt).width + (ultraCompact || narrowDense ? 5 : (compactHud ? 8 : 10));
               var pos = placeHudPill(db.anchor.x, db.anchor.y, w, dimPillH, -14);
               dimDraws.push({
                 ax: db.anchor.x, ay: db.anchor.y, px: pos.x, py: pos.y, w: w, h: dimPillH,
@@ -6514,33 +6519,57 @@ def _showroom_and_catalog_js() -> str:
             })
           ));
 
-          // Engineering Planner 3: 1/5/10-Year Preventive Wear-Part Replacement Schedule
-          var wearRows = [];
-          uniquePids.forEach(function (pid) {
-            var pm = partMeta[pid];
-            if (!pm || !pm.svcCyc) { return; }
-            var instQ = partTotals[pid];
-            var cycYr = pm.svcCyc / 7300.0;
-            var effYr = pid === "PART-HYD-HOSE-KIT" ? Math.min(cycYr, 3.0) : cycYr;
-            var r1 = Math.floor(1.0 / effYr) * instQ;
-            var r5 = Math.floor(5.0 / effYr) * instQ;
-            var r10 = Math.floor(10.0 / effYr) * instQ;
-            wearRows.push({
+          // Engineering Planner 3: 1/5/10-Year Preventive Wear-Part Replacement Schedule (per-equipment duty profiles)
+          var wearAgg = {};
+          selected.forEach(function (sel) {
+            var eq = sel.eq, app = sel.app, q = sel.qty;
+            var pws = eq.preventive_wear_schedule || {};
+            var mechCyc = pws.assumed_annual_cycles || 2400;
+            var battCyc = pws.assumed_battery_charge_cycles_per_year || 300;
+            var resolved = (app && app.resolved_part_quantities) ? app.resolved_part_quantities : null;
+            var pairs = resolved
+              ? Object.keys(resolved).map(function (pid) { return [pid, resolved[pid]]; })
+              : eq.parts.map(function (pt) { return [pt.part_id, pt.quantity]; });
+            pairs.forEach(function (pair) {
+              var pid = pair[0], unitQ = pair[1] * q;
+              var pm = partMeta[pid];
+              if (!pm || !pm.svcCyc || unitQ <= 0) { return; }
+              var effYr = pid === "PART-BAT-LFP-PACK"
+                ? Math.min(pm.svcCyc / battCyc, 10.0)
+                : (pid === "PART-HYD-HOSE-KIT" ? Math.min(pm.svcCyc / mechCyc, 3.0) : (pm.svcCyc / mechCyc));
+              var r1 = Math.floor(1.0 / effYr) * unitQ;
+              var r5 = Math.floor(5.0 / effYr) * unitQ;
+              var r10 = Math.floor(10.0 / effYr) * unitQ;
+              if (!wearAgg[pid]) {
+                wearAgg[pid] = { pid: pid, name: pm.name, unitCost: pm.unitCost, qty: 0, wYr: 0, r1: 0, r5: 0, r10: 0 };
+              }
+              wearAgg[pid].qty += unitQ;
+              wearAgg[pid].wYr += effYr * unitQ;
+              wearAgg[pid].r1 += r1;
+              wearAgg[pid].r5 += r5;
+              wearAgg[pid].r10 += r10;
+            });
+          });
+          var wearRows = Object.keys(wearAgg).map(function (pid) {
+            var a = wearAgg[pid];
+            var effYr = a.wYr / Math.max(1, a.qty);
+            var capTag = pid === "PART-HYD-HOSE-KIT" ? " (3y cap)" : (pid === "PART-BAT-LFP-PACK" ? " (10y LFP cap)" : "");
+            return {
               effYr: effYr,
               row: [
                 { mono: true, text: pid },
-                pm.name,
-                { mono: true, text: String(instQ) },
-                { mono: true, text: fmt(effYr, 2) + " yr" + (pid === "PART-HYD-HOSE-KIT" ? " (3y cap)" : "") },
-                { mono: true, text: String(r1) + " / " + String(r5) + " / " + String(r10) },
-                { mono: true, text: "$" + fmt(r10 * pm.unitCost, 0) }
+                a.name,
+                { mono: true, text: String(a.qty) },
+                { mono: true, text: fmt(effYr, 2) + " yr" + capTag },
+                { mono: true, text: String(a.r1) + " / " + String(a.r5) + " / " + String(a.r10) },
+                { mono: true, text: "$" + fmt(a.r10 * a.unitCost, 0) }
               ]
-            });
+            };
           });
           wearRows.sort(function (a, b) { return a.effYr - b.effYr; });
           if (wearRows.length > 0) {
             kitResultsHost.appendChild(makeTable(
-              "1 / 5 / 10-Year Preventive Wear-Part Replacement Schedule (20 cyc/day = 7,300 cyc/yr)",
+              "1 / 5 / 10-Year Preventive Wear-Part Replacement Schedule (Per-Equipment Duty & LFP Charge-Cycle Profiles)",
               ["Part ID", "Wear Component", "Installed Qty", "Effective Interval", "1y / 5y / 10y Units", "10-Yr Synthetic Cost"],
               wearRows.map(function (w) { return w.row; })
             ));
@@ -10089,11 +10118,12 @@ def render_explorer_html(bundle: dict[str, Any], bundle_json_text: str | None = 
             (also saved at <span class="mono">docs/data/explorer-bundle.json</span>).
             Enable JavaScript locally to browse tables, inline SVG charts, and clearly labeled
             <span class="mono">CLIENT_PREVIEW_UNREVIEWED</span> sensitivity sliders.
-            Companion offline ACMS studios:
+            Companion offline studios:
             <a href="acms-supply-equipment.html">acms-supply-equipment.html</a>,
             <a href="acms-engineering.html">acms-engineering.html</a>,
-            <a href="acms-workcell.html">acms-workcell.html</a>, and
-            <a href="acms-v2-machines.html">acms-v2-machines.html</a>.
+            <a href="acms-workcell.html">acms-workcell.html</a>,
+            <a href="acms-v2-machines.html">acms-v2-machines.html</a>, and
+            <a href="bunker-mining-studio.html">bunker-mining-studio.html</a>.
           </p>
         </div>
       </noscript>

@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-construction-equipment.invalid/schemas/bunker-mining-result.schema.json",
+  "title": "Wave 32 Multi-Scale Bunker, Mining Fleet, Spoil Economics & Dispersed Rural Logistics Result",
+  "description": "Strict Draft 2020-12 closed schema for oce bunker-mining deterministic JSON output (SIMULATED_UNREVIEWED, zero physical validation or construction authorization).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "status",
+    "analysisStatus",
+    "acceptanceStatus",
+    "reviewStatus",
+    "simulationOnly",
+    "synthetic",
+    "physicalValidationPerformed",
+    "constructionAuthorized",
+    "fabricationRelease",
+    "quotesObtained",
+    "procurementAuthorized",
+    "occupancyAuthorized",
+    "locationDataRetained",
+    "unitSystem",
+    "currency",
+    "activeFilters",
+    "bunker01PreservationBoundary",
+    "bunkerScales",
+    "equipmentAndMaintenance",
+    "materialPriceRegister",
+    "tcoAnalysis",
+    "spoilEconomics",
+    "dispersedRuralLogisticsAndTax",
+    "drawingFiles",
+    "notice"
+  ],
+  "$defs": {
+    "nonEmptyStr": { "type": "string", "minLength": 1 },
+    "codeGateRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gateId", "topic", "requirement", "status"],
+      "properties": {
+        "gateId": { "$ref": "#/$defs/nonEmptyStr" },
+        "topic": { "$ref": "#/$defs/nonEmptyStr" },
+        "requirement": { "$ref": "#/$defs/nonEmptyStr" },
+        "status": { "$ref": "#/$defs/nonEmptyStr" }
+      }
+    },
+    "bunkerScaleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scaleId",
+        "title",
+        "bunker01BaselineGeometryMatch",
+        "excavationMode",
+        "geometry",
+        "earthworks",
+        "structuralAndEnvelopeQuantities",
+        "equipmentReachAndDuty",
+        "habitableCodeGateStudy"
+      ],
+      "properties": {
+        "scaleId": { "enum": ["MINI_12M2", "MEDIUM_100M2", "MANSION_600M2_1L", "MANSION_600M2_2L"] },
+        "title": { "$ref": "#/$defs/nonEmptyStr" },
+        "bunker01BaselineGeometryMatch": { "type": "boolean" },
+        "excavationMode": { "enum": ["benched", "shored"] },
+        "geometry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "internalLength_m", "internalWidth_m", "storeyClearHeight_m", "levels",
+            "internalFloorArea_m2", "internalVolume_m3", "externalLength_m", "externalWidth_m",
+            "externalHeight_m", "outerDrainageGalleryWidth_m", "padOuterLength_m", "padOuterWidth_m",
+            "hasInternalServiceSpine", "soilCover_m", "excavationDepth_m",
+            "pitBottomLength_m", "pitBottomWidth_m", "pitTopLength_m", "pitTopWidth_m",
+            "landDisturbanceArea_m2", "triggersSwpppOneAcre"
+          ],
+          "properties": {
+            "internalLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "internalWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "storeyClearHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+            "levels": { "type": "integer", "minimum": 1 },
+            "internalFloorArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "internalVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "externalLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "externalWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "externalHeight_m": { "type": "number", "exclusiveMinimum": 0 },
+            "outerDrainageGalleryWidth_m": { "type": "number", "minimum": 0 },
+            "padOuterLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "padOuterWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "hasInternalServiceSpine": { "type": "boolean" },
+            "soilCover_m": { "type": "number", "minimum": 0 },
+            "excavationDepth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "pitBottomLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "pitBottomWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "pitTopLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "pitTopWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "landDisturbanceArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "triggersSwpppOneAcre": { "type": "boolean" }
+          }
+        },
+        "earthworks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bankExcavationVolume_m3", "rectangularCutReference_m3", "looseSpoilVolume_m3",
+            "compactedBackfillVolume_m3", "backfillBankEquivalent_m3", "backfillLooseRequired_m3",
+            "excessBankSpoil_m3", "excessLooseSpoil_m3", "shoringWallFaceArea_m2", "drainageStoneVolume_m3"
+          ],
+          "properties": {
+            "bankExcavationVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "rectangularCutReference_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "looseSpoilVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "compactedBackfillVolume_m3": { "type": "number", "minimum": 0 },
+            "backfillBankEquivalent_m3": { "type": "number", "minimum": 0 },
+            "backfillLooseRequired_m3": { "type": "number", "minimum": 0 },
+            "excessBankSpoil_m3": { "type": "number", "minimum": 0 },
+            "excessLooseSpoil_m3": { "type": "number", "minimum": 0 },
+            "shoringWallFaceArea_m2": { "type": "number", "minimum": 0 },
+            "drainageStoneVolume_m3": { "type": "number", "minimum": 0 }
+          }
+        },
+        "structuralAndEnvelopeQuantities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "concreteNet_m3", "concreteGrossWithWaste_m3", "rebarConventional_t",
+            "ptStrandAcmsV2Equivalent_t", "structuralSteelAndEmbeds_t",
+            "waterproofingNet_m2", "waterproofingGrossWithWaste_m2", "waterstopLength_m",
+            "geotextileFleece_m2", "xpsRigidInsulation_m2", "accessHatchesCount",
+            "blastOrHeavyBulkheadDoorsCount", "peakWallLateralPressure_kPa",
+            "designWaterTableHead_m", "hydrostaticBuoyancyUplift_kN", "structureDeadWeight_kN",
+            "netAnchorDemandAfterDeadWeight_kN", "helicalUpliftAnchorCount",
+            "helicalAnchorAllowableCapacityEach_kN", "upliftSafetyFactorAnchorsOnly",
+            "upliftSafetyFactorWithDeadAndCover"
+          ],
+          "properties": {
+            "concreteNet_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "concreteGrossWithWaste_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "rebarConventional_t": { "type": "number", "exclusiveMinimum": 0 },
+            "ptStrandAcmsV2Equivalent_t": { "type": "number", "exclusiveMinimum": 0 },
+            "structuralSteelAndEmbeds_t": { "type": "number", "minimum": 0 },
+            "waterproofingNet_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "waterproofingGrossWithWaste_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "waterstopLength_m": { "type": "number", "exclusiveMinimum": 0 },
+            "geotextileFleece_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "xpsRigidInsulation_m2": { "type": "number", "exclusiveMinimum": 0 },
+            "accessHatchesCount": { "type": "integer", "minimum": 1 },
+            "blastOrHeavyBulkheadDoorsCount": { "type": "integer", "minimum": 0 },
+            "peakWallLateralPressure_kPa": { "type": "number", "exclusiveMinimum": 0 },
+            "designWaterTableHead_m": { "type": "number", "minimum": 0 },
+            "hydrostaticBuoyancyUplift_kN": { "type": "number", "minimum": 0 },
+            "structureDeadWeight_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "netAnchorDemandAfterDeadWeight_kN": { "type": "number", "minimum": 0 },
+            "helicalUpliftAnchorCount": { "type": "integer", "minimum": 1 },
+            "helicalAnchorAllowableCapacityEach_kN": { "type": "number", "exclusiveMinimum": 0 },
+            "upliftSafetyFactorAnchorsOnly": { "type": "number", "exclusiveMinimum": 0 },
+            "upliftSafetyFactorWithDeadAndCover": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "equipmentReachAndDuty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oceExc01MaxDepth_m", "oceExc01DepthShortfall_m", "oceExcDeep01MaxDepth_m",
+            "oceExcDeep01MaxReach_m", "oceExcDeep01CoversSingleBench", "stagedBenchRampRequired",
+            "recommendedDeepExcavators", "estimatedExcavationHours",
+            "estimatedExcavationEnergy_kWh", "deepExcavatorFullChargesRequired"
+          ],
+          "properties": {
+            "oceExc01MaxDepth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "oceExc01DepthShortfall_m": { "type": "number", "minimum": 0 },
+            "oceExcDeep01MaxDepth_m": { "type": "number", "exclusiveMinimum": 0 },
+            "oceExcDeep01MaxReach_m": { "type": "number", "exclusiveMinimum": 0 },
+            "oceExcDeep01CoversSingleBench": { "type": "boolean" },
+            "stagedBenchRampRequired": { "type": "boolean" },
+            "recommendedDeepExcavators": { "type": "integer", "minimum": 1 },
+            "estimatedExcavationHours": { "type": "number", "exclusiveMinimum": 0 },
+            "estimatedExcavationEnergy_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "deepExcavatorFullChargesRequired": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "habitableCodeGateStudy": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "applicable", "occupancyClass", "occupancyAuthorized",
+                "certificateOfOccupancyObtained", "ahjApprovalObtained",
+                "notice", "requiredCodeGates"
+              ],
+              "properties": {
+                "applicable": { "const": false },
+                "occupancyClass": { "const": "NON_HABITABLE_UTILITY_ONLY" },
+                "occupancyAuthorized": { "const": false },
+                "certificateOfOccupancyObtained": { "const": false },
+                "ahjApprovalObtained": { "const": false },
+                "notice": { "$ref": "#/$defs/nonEmptyStr" },
+                "requiredCodeGates": { "type": "array", "maxItems": 0 }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "applicable", "occupancyClass", "occupancyAuthorized",
+                "certificateOfOccupancyObtained", "ahjApprovalObtained",
+                "designOccupantProxyCount", "dualRemoteEgress",
+                "ventilationAndDehumidification", "emergencyPowerAndWaterSanitation",
+                "requiredCodeGates"
+              ],
+              "properties": {
+                "applicable": { "const": true },
+                "occupancyClass": { "const": "CODE_GATED_HABITABLE_STUDY_ONLY" },
+                "occupancyAuthorized": { "const": false },
+                "certificateOfOccupancyObtained": { "const": false },
+                "ahjApprovalObtained": { "const": false },
+                "designOccupantProxyCount": { "type": "integer", "minimum": 1 },
+                "dualRemoteEgress": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "exitCountRequired", "floorDiagonal_m", "minExitSeparationUnsprinklered_m",
+                    "minExitSeparationSprinklered_m", "minClearStairWidth_m", "smokeReliefShaftIncluded"
+                  ],
+                  "properties": {
+                    "exitCountRequired": { "type": "integer", "minimum": 2 },
+                    "floorDiagonal_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "minExitSeparationUnsprinklered_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "minExitSeparationSprinklered_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "minClearStairWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+                    "smokeReliefShaftIncluded": { "type": "boolean" }
+                  }
+                },
+                "ventilationAndDehumidification": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "continuousOutdoorAir_L_per_s", "ervSensibleRecoveryTarget_pct",
+                    "dehumidificationCapacity_L_per_day", "subSlabRadonMitigationRequired", "multiGasMonitoring"
+                  ],
+                  "properties": {
+                    "continuousOutdoorAir_L_per_s": { "type": "number", "exclusiveMinimum": 0 },
+                    "ervSensibleRecoveryTarget_pct": { "type": "number", "exclusiveMinimum": 0 },
+                    "dehumidificationCapacity_L_per_day": { "type": "number", "exclusiveMinimum": 0 },
+                    "subSlabRadonMitigationRequired": { "type": "boolean" },
+                    "multiGasMonitoring": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } }
+                  }
+                },
+                "emergencyPowerAndWaterSanitation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "criticalLoadAverage_kW", "lfpBackup72hNominal_kWh", "lfp30kWhPacksRequired",
+                    "duplexSumpPumps_kW_each", "sewageEjectorLiftStationRequired", "indoorCombustionProhibited"
+                  ],
+                  "properties": {
+                    "criticalLoadAverage_kW": { "type": "number", "exclusiveMinimum": 0 },
+                    "lfpBackup72hNominal_kWh": { "type": "number", "exclusiveMinimum": 0 },
+                    "lfp30kWhPacksRequired": { "type": "integer", "minimum": 1 },
+                    "duplexSumpPumps_kW_each": { "type": "number", "exclusiveMinimum": 0 },
+                    "sewageEjectorLiftStationRequired": { "type": "boolean" },
+                    "indoorCombustionProhibited": { "const": true }
+                  }
+                },
+                "requiredCodeGates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/codeGateRow" } }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "scaleCostRollup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scaleId", "internalFloorArea_m2", "currency", "quotesObtained", "totals", "lines"],
+      "properties": {
+        "scaleId": { "$ref": "#/$defs/nonEmptyStr" },
+        "internalFloorArea_m2": { "type": "number", "exclusiveMinimum": 0 },
+        "currency": { "const": "USD_SYNTHETIC_UNQUOTED" },
+        "quotesObtained": { "const": false },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["low_USD", "mid_USD", "high_USD", "midPerM2_USD"],
+          "properties": {
+            "low_USD": { "type": "number", "minimum": 0 },
+            "mid_USD": { "type": "number", "minimum": 0 },
+            "high_USD": { "type": "number", "minimum": 0 },
+            "midPerM2_USD": { "type": "number", "minimum": 0 }
+          }
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["materialCode", "name", "unit", "quantity", "low_USD", "mid_USD", "high_USD"],
+            "properties": {
+              "materialCode": { "$ref": "#/$defs/nonEmptyStr" },
+              "name": { "$ref": "#/$defs/nonEmptyStr" },
+              "unit": { "$ref": "#/$defs/nonEmptyStr" },
+              "quantity": { "type": "number", "exclusiveMinimum": 0 },
+              "low_USD": { "type": "number", "minimum": 0 },
+              "mid_USD": { "type": "number", "minimum": 0 },
+              "high_USD": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "spoilCombination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scaleId", "strataId", "strataTitle", "requiresRockBreakingAndCrushing",
+        "volumesAndMasses", "economicsSummary_USD", "sellableCommodityBreakdown",
+        "haulDistanceNrvCurve", "geohazardAndExclusionNote", "honestMineralIncidenceNote"
+      ],
+      "properties": {
+        "scaleId": { "$ref": "#/$defs/nonEmptyStr" },
+        "strataId": { "$ref": "#/$defs/nonEmptyStr" },
+        "strataTitle": { "$ref": "#/$defs/nonEmptyStr" },
+        "requiresRockBreakingAndCrushing": { "type": "boolean" },
+        "volumesAndMasses": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inSituBankVolume_m3", "swellFactor", "looseExcavatedVolume_m3",
+            "inSituWetMass_t", "inSituDryMass_t", "internalOnSiteReuse_t", "internalOnSiteReuse_pct",
+            "offSiteSellable_t", "offSiteSellable_pct", "disposalTippingWaste_t", "disposalTippingWaste_pct",
+            "importedBackfillDeficit_t", "massConservationError_t", "massConserved"
+          ],
+          "properties": {
+            "inSituBankVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "swellFactor": { "type": "number", "exclusiveMinimum": 0 },
+            "looseExcavatedVolume_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "inSituWetMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "inSituDryMass_t": { "type": "number", "exclusiveMinimum": 0 },
+            "internalOnSiteReuse_t": { "type": "number", "minimum": 0 },
+            "internalOnSiteReuse_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "offSiteSellable_t": { "type": "number", "minimum": 0 },
+            "offSiteSellable_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "disposalTippingWaste_t": { "type": "number", "minimum": 0 },
+            "disposalTippingWaste_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "importedBackfillDeficit_t": { "type": "number", "minimum": 0 },
+            "massConservationError_t": { "type": "number", "minimum": 0 },
+            "massConserved": { "const": true }
+          }
+        },
+        "economicsSummary_USD": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "internalReuseAvoidedImportValue_USD", "offSiteGrossFobLow_USD", "offSiteGrossFobMid_USD",
+            "offSiteGrossFobHigh_USD", "disposalTippingFees_USD", "weightedFobMid_USD_per_t",
+            "processingAndLoading_USD_per_t", "offSiteSaleBreakevenHaulDistance_km"
+          ],
+          "properties": {
+            "internalReuseAvoidedImportValue_USD": { "type": "number" },
+            "offSiteGrossFobLow_USD": { "type": "number", "minimum": 0 },
+            "offSiteGrossFobMid_USD": { "type": "number", "minimum": 0 },
+            "offSiteGrossFobHigh_USD": { "type": "number", "minimum": 0 },
+            "disposalTippingFees_USD": { "type": "number", "minimum": 0 },
+            "weightedFobMid_USD_per_t": { "type": "number", "minimum": 0 },
+            "processingAndLoading_USD_per_t": { "type": "number", "minimum": 0 },
+            "offSiteSaleBreakevenHaulDistance_km": { "type": ["number", "null"] }
+          }
+        },
+        "sellableCommodityBreakdown": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gradeId", "name", "grossExcavated_t", "onSiteReused_t",
+              "offSiteSellable_t", "offSiteSellablePctOfTotal",
+              "fobMidPrice_USD_per_t", "grossFobMidValue_USD"
+            ],
+            "properties": {
+              "gradeId": { "$ref": "#/$defs/nonEmptyStr" },
+              "name": { "$ref": "#/$defs/nonEmptyStr" },
+              "grossExcavated_t": { "type": "number", "minimum": 0 },
+              "onSiteReused_t": { "type": "number", "minimum": 0 },
+              "offSiteSellable_t": { "type": "number", "minimum": 0 },
+              "offSiteSellablePctOfTotal": { "type": "number", "minimum": 0, "maximum": 100 },
+              "fobMidPrice_USD_per_t": { "type": "number", "minimum": 0 },
+              "grossFobMidValue_USD": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "haulDistanceNrvCurve": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "haulDistance_km", "offSiteSellableNrvLow_USD", "offSiteSellableNrvMid_USD",
+              "offSiteSellableNrvHigh_USD", "offSiteNrvMidPerSellableTonne_USD",
+              "combinedNetIncludingInternalReuseAndDisposal_USD", "offSiteSaleEconomicallyPositive"
+            ],
+            "properties": {
+              "haulDistance_km": { "type": "number", "minimum": 0 },
+              "offSiteSellableNrvLow_USD": { "type": "number" },
+              "offSiteSellableNrvMid_USD": { "type": "number" },
+              "offSiteSellableNrvHigh_USD": { "type": "number" },
+              "offSiteNrvMidPerSellableTonne_USD": { "type": "number" },
+              "combinedNetIncludingInternalReuseAndDisposal_USD": { "type": "number" },
+              "offSiteSaleEconomicallyPositive": { "type": "boolean" }
+            }
+          }
+        },
+        "geohazardAndExclusionNote": { "$ref": "#/$defs/nonEmptyStr" },
+        "honestMineralIncidenceNote": { "$ref": "#/$defs/nonEmptyStr" }
+      }
+    },
+    "spoilByStrataMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "STRATA_GLACIAL_ALLUVIAL": { "$ref": "#/$defs/spoilCombination" },
+        "STRATA_LIMESTONE_BENCH": { "$ref": "#/$defs/spoilCombination" },
+        "STRATA_GRANITE_BASALT": { "$ref": "#/$defs/spoilCombination" },
+        "STRATA_MIDWEST_CLAY_LOAM": { "$ref": "#/$defs/spoilCombination" },
+        "STRATA_KARST_EXPANSIVE_PEAT_EXCLUSION": { "$ref": "#/$defs/spoilCombination" },
+        "STRATA_MINERALIZED_BELT_HONEST": { "$ref": "#/$defs/spoilCombination" }
+      }
+    },
+    "commodityPriceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "low_USD_t", "mid_USD_t", "high_USD_t", "basis"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyStr" },
+        "low_USD_t": { "type": "number", "minimum": 0 },
+        "mid_USD_t": { "type": "number", "minimum": 0 },
+        "high_USD_t": { "type": "number", "minimum": 0 },
+        "basis": { "$ref": "#/$defs/nonEmptyStr" }
+      }
+    }
+  },
+  "properties": {
+    "schema": { "const": "open-construction-equipment/bunker-mining/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "analysisStatus": { "const": "AGENT_AUTHORED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "simulationOnly": { "const": true },
+    "synthetic": { "const": true },
+    "physicalValidationPerformed": { "const": false },
+    "constructionAuthorized": { "const": false },
+    "fabricationRelease": { "const": false },
+    "quotesObtained": { "const": false },
+    "procurementAuthorized": { "const": false },
+    "occupancyAuthorized": { "const": false },
+    "locationDataRetained": { "const": false },
+    "unitSystem": { "const": "SI" },
+    "currency": { "const": "USD_SYNTHETIC_UNQUOTED" },
+    "activeFilters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scaleFilter", "strataFilter", "excavationMode", "siteCount", "interSiteSpacing_km"],
+      "properties": {
+        "scaleFilter": { "$ref": "#/$defs/nonEmptyStr" },
+        "strataFilter": { "$ref": "#/$defs/nonEmptyStr" },
+        "excavationMode": { "enum": ["benched", "shored"] },
+        "siteCount": { "type": "integer", "minimum": 1 },
+        "interSiteSpacing_km": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "bunker01PreservationBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legacyBunker01Unmodified", "legacyBunker01NonHabitable", "legacyHumanGatesUnresolved", "statement"],
+      "properties": {
+        "legacyBunker01Unmodified": { "const": true },
+        "legacyBunker01NonHabitable": { "const": true },
+        "legacyHumanGatesUnresolved": { "const": 15 },
+        "statement": { "$ref": "#/$defs/nonEmptyStr" }
+      }
+    },
+    "bunkerScales": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "MINI_12M2": { "$ref": "#/$defs/bunkerScaleEntry" },
+        "MEDIUM_100M2": { "$ref": "#/$defs/bunkerScaleEntry" },
+        "MANSION_600M2_1L": { "$ref": "#/$defs/bunkerScaleEntry" },
+        "MANSION_600M2_2L": { "$ref": "#/$defs/bunkerScaleEntry" }
+      }
+    },
+    "equipmentAndMaintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogEquipmentTotal", "catalogApplicationsTotal", "roster",
+        "gapClosures", "surfaceQuarryFlowsheet", "undergroundMiningCycle", "maintenanceSchedules"
+      ],
+      "properties": {
+        "catalogEquipmentTotal": { "type": "integer", "minimum": 27 },
+        "catalogApplicationsTotal": { "type": "integer", "minimum": 38 },
+        "roster": {
+          "type": "array",
+          "minItems": 14,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipmentId", "name", "category", "modelingStatus", "readiness",
+              "dimensions_m", "diyCatalogMass_kg", "diySyntheticPartCost_USD", "diyShopHoursTotal",
+              "dutyProfileId", "assumedAnnualMechanicalCycles", "assumedBatteryChargeCyclesPerYear",
+              "catalog10YrWearCost_USD", "lfpBattery10YrReplacements", "applicationIds",
+              "commercialBuyProxy_USD", "commercialRentWeekProxy_USD", "wearAndMaint_USD_per_oph", "energy_USD_per_oph"
+            ],
+            "properties": {
+              "equipmentId": { "$ref": "#/$defs/nonEmptyStr" },
+              "name": { "$ref": "#/$defs/nonEmptyStr" },
+              "category": { "$ref": "#/$defs/nonEmptyStr" },
+              "modelingStatus": { "$ref": "#/$defs/nonEmptyStr" },
+              "readiness": { "$ref": "#/$defs/nonEmptyStr" },
+              "dimensions_m": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["length_m", "width_m", "height_m", "clearance_area_m2"],
+                "properties": {
+                  "length_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "width_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "height_m": { "type": "number", "exclusiveMinimum": 0 },
+                  "clearance_area_m2": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              },
+              "diyCatalogMass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "diySyntheticPartCost_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "diyShopHoursTotal": { "type": "number", "minimum": 0 },
+              "dutyProfileId": { "$ref": "#/$defs/nonEmptyStr" },
+              "assumedAnnualMechanicalCycles": { "type": "integer", "minimum": 1 },
+              "assumedBatteryChargeCyclesPerYear": { "type": "integer", "minimum": 1 },
+              "catalog10YrWearCost_USD": { "type": "number", "minimum": 0 },
+              "lfpBattery10YrReplacements": { "type": "integer", "minimum": 0 },
+              "applicationIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+              "commercialBuyProxy_USD": { "type": ["number", "null"] },
+              "commercialRentWeekProxy_USD": { "type": ["number", "null"] },
+              "wearAndMaint_USD_per_oph": { "type": ["number", "null"] },
+              "energy_USD_per_oph": { "type": ["number", "null"] }
+            }
+          }
+        },
+        "gapClosures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oceExc01DepthGapClosed", "oceExc01EnergyGapClosed",
+            "haulAndCompactorSpecGapsResolved", "mEarthVsExc01DeepPitContradictionResolved"
+          ],
+          "properties": {
+            "oceExc01DepthGapClosed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["legacyMachine", "legacyMaxDepth_m", "bunker01RequiredDepth_m", "legacyShortfall_m", "resolvedMachine", "resolvedMaxDepth_m", "depthMarginOverBunker01_m", "closed"],
+              "properties": {
+                "legacyMachine": { "$ref": "#/$defs/nonEmptyStr" },
+                "legacyMaxDepth_m": { "type": "number" },
+                "bunker01RequiredDepth_m": { "type": "number" },
+                "legacyShortfall_m": { "type": "number" },
+                "resolvedMachine": { "$ref": "#/$defs/nonEmptyStr" },
+                "resolvedMaxDepth_m": { "type": "number" },
+                "depthMarginOverBunker01_m": { "type": "number" },
+                "closed": { "const": true }
+              }
+            },
+            "oceExc01EnergyGapClosed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["legacyUsable_kWh", "bw008Allowance_kWh", "legacyShortfall_kWh", "resolvedNominal_kWh", "resolvedUsable_kWh", "energyMarginOverBw008_kWh", "closed"],
+              "properties": {
+                "legacyUsable_kWh": { "type": "number" },
+                "bw008Allowance_kWh": { "type": "number" },
+                "legacyShortfall_kWh": { "type": "number" },
+                "resolvedNominal_kWh": { "type": "number" },
+                "resolvedUsable_kWh": { "type": "number" },
+                "energyMarginOverBw008_kWh": { "type": "number" },
+                "closed": { "const": true }
+              }
+            },
+            "haulAndCompactorSpecGapsResolved": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["oceHaul01ResolvedProfile", "oceHaul01Present", "oceComp01ResolvedProfile", "oceComp01Present", "legacyPlaceholdersPreservedForBackwardCompatibility"],
+              "properties": {
+                "oceHaul01ResolvedProfile": { "$ref": "#/$defs/nonEmptyStr" },
+                "oceHaul01Present": { "const": true },
+                "oceComp01ResolvedProfile": { "$ref": "#/$defs/nonEmptyStr" },
+                "oceComp01Present": { "const": true },
+                "legacyPlaceholdersPreservedForBackwardCompatibility": { "const": true }
+              }
+            },
+            "mEarthVsExc01DeepPitContradictionResolved": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contradiction", "resolution", "resolved"],
+              "properties": {
+                "contradiction": { "$ref": "#/$defs/nonEmptyStr" },
+                "resolution": { "$ref": "#/$defs/nonEmptyStr" },
+                "resolved": { "const": true }
+              }
+            }
+          }
+        },
+        "surfaceQuarryFlowsheet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "trainName", "stages", "bottleneckThroughputCrushed_t_per_h",
+            "bottleneckThroughputAlluvialScreenOnly_t_per_h", "totalConnectedElectricalPower_kW",
+            "closedLoopWaterRecycleFraction", "makeupWaterWetWash_L_per_t", "silicaDustControlStandardPointer"
+          ],
+          "properties": {
+            "trainName": { "$ref": "#/$defs/nonEmptyStr" },
+            "stages": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["stage", "equipmentId", "role", "throughput_t_per_h", "connectedPower_kW"],
+                "properties": {
+                  "stage": { "type": "integer", "minimum": 1 },
+                  "equipmentId": { "$ref": "#/$defs/nonEmptyStr" },
+                  "role": { "$ref": "#/$defs/nonEmptyStr" },
+                  "throughput_t_per_h": { "type": "number", "exclusiveMinimum": 0 },
+                  "connectedPower_kW": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "bottleneckThroughputCrushed_t_per_h": { "type": "number", "exclusiveMinimum": 0 },
+            "bottleneckThroughputAlluvialScreenOnly_t_per_h": { "type": "number", "exclusiveMinimum": 0 },
+            "totalConnectedElectricalPower_kW": { "type": "number", "exclusiveMinimum": 0 },
+            "closedLoopWaterRecycleFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "makeupWaterWetWash_L_per_t": { "type": "number", "minimum": 0 },
+            "silicaDustControlStandardPointer": { "$ref": "#/$defs/nonEmptyStr" }
+          }
+        },
+        "undergroundMiningCycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "headingCrossSection_m", "advancePullPerRound_m", "excavatedBankPerRound_m3",
+            "excavatedRockMassPerRound_t", "equipmentSet", "cycleBreakdown_h",
+            "totalRoundCycle_h", "auxVentilationAirflow_m3_per_s", "rockBoltPattern_m",
+            "shotcreteThickness_mm", "monitoredAtmosphereGases", "regulatoryPointer"
+          ],
+          "properties": {
+            "headingCrossSection_m": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } },
+            "advancePullPerRound_m": { "type": "number", "exclusiveMinimum": 0 },
+            "excavatedBankPerRound_m3": { "type": "number", "exclusiveMinimum": 0 },
+            "excavatedRockMassPerRound_t": { "type": "number", "exclusiveMinimum": 0 },
+            "equipmentSet": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+            "cycleBreakdown_h": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "faceDrillingAndChargingOrSplitting_h", "ventilationClearanceAndGasCheck_h",
+                "lhdMuckingAt3p5tPerBucket_h", "scalingRockBoltingAndMesh_h", "wetFiberShotcreteLining75mm_h"
+              ],
+              "properties": {
+                "faceDrillingAndChargingOrSplitting_h": { "type": "number", "exclusiveMinimum": 0 },
+                "ventilationClearanceAndGasCheck_h": { "type": "number", "exclusiveMinimum": 0 },
+                "lhdMuckingAt3p5tPerBucket_h": { "type": "number", "exclusiveMinimum": 0 },
+                "scalingRockBoltingAndMesh_h": { "type": "number", "exclusiveMinimum": 0 },
+                "wetFiberShotcreteLining75mm_h": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            "totalRoundCycle_h": { "type": "number", "exclusiveMinimum": 0 },
+            "auxVentilationAirflow_m3_per_s": { "type": "number", "exclusiveMinimum": 0 },
+            "rockBoltPattern_m": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } },
+            "shotcreteThickness_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "monitoredAtmosphereGases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+            "regulatoryPointer": { "$ref": "#/$defs/nonEmptyStr" }
+          }
+        },
+        "maintenanceSchedules": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipmentId", "fleetGroup", "commercialBuy_USD", "commercialRentDay_USD",
+              "commercialRentWeek_USD", "serviceIntervalSchedule_oph", "wearParts",
+              "wearAndMaint_USD_per_oph", "energy_USD_per_oph", "annualFixedService_USD"
+            ],
+            "properties": {
+              "equipmentId": { "$ref": "#/$defs/nonEmptyStr" },
+              "fleetGroup": { "$ref": "#/$defs/nonEmptyStr" },
+              "commercialBuy_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "commercialRentDay_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "commercialRentWeek_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "serviceIntervalSchedule_oph": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
+              "wearParts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+              "wearAndMaint_USD_per_oph": { "type": "number", "exclusiveMinimum": 0 },
+              "energy_USD_per_oph": { "type": "number", "minimum": 0 },
+              "annualFixedService_USD": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "materialPriceRegister": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "quotesObtained", "itemCount", "items", "scaleCostRollups"],
+      "properties": {
+        "currency": { "const": "USD_SYNTHETIC_UNQUOTED" },
+        "quotesObtained": { "const": false },
+        "itemCount": { "type": "integer", "minimum": 20 },
+        "items": {
+          "type": "array",
+          "minItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["materialCode", "category", "name", "unit", "low_USD", "mid_USD", "high_USD", "basis"],
+            "properties": {
+              "materialCode": { "$ref": "#/$defs/nonEmptyStr" },
+              "category": { "$ref": "#/$defs/nonEmptyStr" },
+              "name": { "$ref": "#/$defs/nonEmptyStr" },
+              "unit": { "$ref": "#/$defs/nonEmptyStr" },
+              "low_USD": { "type": "number", "minimum": 0 },
+              "mid_USD": { "type": "number", "minimum": 0 },
+              "high_USD": { "type": "number", "minimum": 0 },
+              "basis": { "$ref": "#/$defs/nonEmptyStr" }
+            }
+          }
+        },
+        "scaleCostRollups": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "MINI_12M2": { "$ref": "#/$defs/scaleCostRollup" },
+            "MEDIUM_100M2": { "$ref": "#/$defs/scaleCostRollup" },
+            "MANSION_600M2_1L": { "$ref": "#/$defs/scaleCostRollup" },
+            "MANSION_600M2_2L": { "$ref": "#/$defs/scaleCostRollup" }
+          }
+        }
+      }
+    },
+    "tcoAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency", "quotesObtained", "procurementAuthorized", "shopLaborRate_USD_per_h",
+        "earthmovingCoreSummary", "surfaceQuarryTrainSummary", "scaleComparisons"
+      ],
+      "properties": {
+        "currency": { "const": "USD_SYNTHETIC_UNQUOTED" },
+        "quotesObtained": { "const": false },
+        "procurementAuthorized": { "const": false },
+        "shopLaborRate_USD_per_h": { "type": "number", "exclusiveMinimum": 0 },
+        "earthmovingCoreSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commercialCapex_USD", "diyOpenHardwareCapex_USD", "weeklyRental_USD", "combinedOmAndEnergy_USD_per_h"],
+          "properties": {
+            "commercialCapex_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "diyOpenHardwareCapex_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "weeklyRental_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "combinedOmAndEnergy_USD_per_h": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "surfaceQuarryTrainSummary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commercialCapex_USD", "diyOpenHardwareCapex_USD", "weeklyRental_USD", "combinedOmAndEnergy_USD_per_h"],
+          "properties": {
+            "commercialCapex_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "diyOpenHardwareCapex_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "weeklyRental_USD": { "type": "number", "exclusiveMinimum": 0 },
+            "combinedOmAndEnergy_USD_per_h": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "scaleComparisons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scaleId", "fleetScope", "operatingHoursPerBuild", "weeksPerBuild",
+              "commercialFleetCapex_USD", "diyOpenHardwareCapexInclTooling_USD",
+              "diyVsRentBreakevenBuilds", "buyVsRentBreakevenBuilds", "campaigns"
+            ],
+            "properties": {
+              "scaleId": { "$ref": "#/$defs/nonEmptyStr" },
+              "fleetScope": { "$ref": "#/$defs/nonEmptyStr" },
+              "operatingHoursPerBuild": { "type": "number", "exclusiveMinimum": 0 },
+              "weeksPerBuild": { "type": "integer", "minimum": 1 },
+              "commercialFleetCapex_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "diyOpenHardwareCapexInclTooling_USD": { "type": "number", "exclusiveMinimum": 0 },
+              "diyVsRentBreakevenBuilds": { "type": ["number", "null"] },
+              "buyVsRentBreakevenBuilds": { "type": ["number", "null"] },
+              "campaigns": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "siteCount", "totalFleetOperatingHours", "buyCommercialNetTco_USD",
+                    "rentCommercialTotal_USD", "diyOpenHardwareNetTco_USD", "lowestCostPathway"
+                  ],
+                  "properties": {
+                    "siteCount": { "type": "integer", "minimum": 1 },
+                    "totalFleetOperatingHours": { "type": "number", "exclusiveMinimum": 0 },
+                    "buyCommercialNetTco_USD": { "type": "number", "exclusiveMinimum": 0 },
+                    "rentCommercialTotal_USD": { "type": "number", "exclusiveMinimum": 0 },
+                    "diyOpenHardwareNetTco_USD": { "type": "number", "exclusiveMinimum": 0 },
+                    "lowestCostPathway": { "enum": ["RENT_COMMERCIAL", "BUY_COMMERCIAL", "DIY_OPEN_HARDWARE"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "spoilEconomics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency", "quotesObtained", "mineralAssayPerformed", "commodityFobReferencePrices",
+        "haulDistancesEvaluated_km", "matrixByScaleAndStrata", "lawfulSaleChannels", "complianceGates"
+      ],
+      "properties": {
+        "currency": { "const": "USD_SYNTHETIC_UNQUOTED" },
+        "quotesObtained": { "const": false },
+        "mineralAssayPerformed": { "const": false },
+        "commodityFobReferencePrices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "screened_topsoil", "select_structural_fill", "washed_sand_gravel",
+            "crushed_stone_aggregate", "decorative_boulders", "mineral_specimen_unmilled"
+          ],
+          "properties": {
+            "screened_topsoil": { "$ref": "#/$defs/commodityPriceEntry" },
+            "select_structural_fill": { "$ref": "#/$defs/commodityPriceEntry" },
+            "washed_sand_gravel": { "$ref": "#/$defs/commodityPriceEntry" },
+            "crushed_stone_aggregate": { "$ref": "#/$defs/commodityPriceEntry" },
+            "decorative_boulders": { "$ref": "#/$defs/commodityPriceEntry" },
+            "mineral_specimen_unmilled": { "$ref": "#/$defs/commodityPriceEntry" }
+          }
+        },
+        "haulDistancesEvaluated_km": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } },
+        "matrixByScaleAndStrata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "MINI_12M2": { "$ref": "#/$defs/spoilByStrataMap" },
+            "MEDIUM_100M2": { "$ref": "#/$defs/spoilByStrataMap" },
+            "MANSION_600M2_1L": { "$ref": "#/$defs/spoilByStrataMap" },
+            "MANSION_600M2_2L": { "$ref": "#/$defs/spoilByStrataMap" }
+          }
+        },
+        "lawfulSaleChannels": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "channelId", "name", "targetGrades", "minLot_t",
+              "netRealizationPctOfRetail", "freightExposure", "qualificationGates", "notes"
+            ],
+            "properties": {
+              "channelId": { "$ref": "#/$defs/nonEmptyStr" },
+              "name": { "$ref": "#/$defs/nonEmptyStr" },
+              "targetGrades": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+              "minLot_t": { "type": "number", "exclusiveMinimum": 0 },
+              "netRealizationPctOfRetail": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+              "freightExposure": { "$ref": "#/$defs/nonEmptyStr" },
+              "qualificationGates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyStr" } },
+              "notes": { "$ref": "#/$defs/nonEmptyStr" }
+            }
+          }
+        },
+        "complianceGates": { "type": "array", "minItems": 6, "items": { "$ref": "#/$defs/codeGateRow" } }
+      }
+    },
+    "dispersedRuralLogisticsAndTax": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locationDataRetained", "siteCountModeled", "interSiteSpacing_km", "postedRuralBridgeLimit_t",
+        "lowboyRate_USD_per_km", "loadUnloadFixed_USD", "bridgeAndAxleScreening",
+        "mobilizationScalingCurves", "mobileSolarChargingTrailer", "unincorporatedPropertyTaxSensitivity"
+      ],
+      "properties": {
+        "locationDataRetained": { "const": false },
+        "siteCountModeled": { "type": "integer", "minimum": 1 },
+        "interSiteSpacing_km": { "type": "number", "exclusiveMinimum": 0 },
+        "postedRuralBridgeLimit_t": { "type": "number", "exclusiveMinimum": 0 },
+        "lowboyRate_USD_per_km": { "type": "number", "exclusiveMinimum": 0 },
+        "loadUnloadFixed_USD": { "type": "number", "minimum": 0 },
+        "bridgeAndAxleScreening": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "equipmentId", "machineMass_t", "transportWidth_m", "trailerClass",
+              "grossCombinationMass_t", "estimatedPeakAxleLoad_t", "within2p59mLegalRoadWidth",
+              "withinFederal36p3tLimit", "passesPostedRuralBridgeLimit", "mitigationIfOverBridgeLimit"
+            ],
+            "properties": {
+              "equipmentId": { "$ref": "#/$defs/nonEmptyStr" },
+              "machineMass_t": { "type": "number", "exclusiveMinimum": 0 },
+              "transportWidth_m": { "type": "number", "exclusiveMinimum": 0 },
+              "trailerClass": { "$ref": "#/$defs/nonEmptyStr" },
+              "grossCombinationMass_t": { "type": "number", "exclusiveMinimum": 0 },
+              "estimatedPeakAxleLoad_t": { "type": "number", "exclusiveMinimum": 0 },
+              "within2p59mLegalRoadWidth": { "type": "boolean" },
+              "withinFederal36p3tLimit": { "type": "boolean" },
+              "passesPostedRuralBridgeLimit": { "type": "boolean" },
+              "mitigationIfOverBridgeLimit": { "$ref": "#/$defs/nonEmptyStr" }
+            }
+          }
+        },
+        "mobilizationScalingCurves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "siteCount", "interSiteSpacing_km", "totalFleetHops",
+              "earthmovingFleetMobilizationTotal_USD", "earthmovingFleetMobilizationPerSite_USD",
+              "quarryPlusEarthmovingMobilizationTotal_USD", "quarryPlusEarthmovingMobilizationPerSite_USD",
+              "localRentalDeliveryReference_USD", "singleHopDeliveryBreakevenSpacing_km"
+            ],
+            "properties": {
+              "siteCount": { "type": "integer", "minimum": 1 },
+              "interSiteSpacing_km": { "type": "number", "exclusiveMinimum": 0 },
+              "totalFleetHops": { "type": "integer", "minimum": 1 },
+              "earthmovingFleetMobilizationTotal_USD": { "type": "number", "minimum": 0 },
+              "earthmovingFleetMobilizationPerSite_USD": { "type": "number", "minimum": 0 },
+              "quarryPlusEarthmovingMobilizationTotal_USD": { "type": "number", "minimum": 0 },
+              "quarryPlusEarthmovingMobilizationPerSite_USD": { "type": "number", "minimum": 0 },
+              "localRentalDeliveryReference_USD": { "type": "number", "minimum": 0 },
+              "singleHopDeliveryBreakevenSpacing_km": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "mobileSolarChargingTrailer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "trailerClass", "foldOutPvArray_kWp", "swappableLfpBankNominal_kWh",
+            "swappableLfpBankUsable_kWh", "swappable30kWhPackSlots", "dailyActiveFleetDemand_kWh",
+            "winterPsh_h", "summerPsh_h", "winterDailySolarHarvest_kWh", "summerDailySolarHarvest_kWh",
+            "winterSolarCoverageFraction", "summerSolarCoverageFraction",
+            "winterDailyGridOrGensetMakeup_kWh", "summerDailyGridOrGensetMakeup_kWh",
+            "trailersRecommendedForSimultaneousSites"
+          ],
+          "properties": {
+            "trailerClass": { "$ref": "#/$defs/nonEmptyStr" },
+            "foldOutPvArray_kWp": { "type": "number", "exclusiveMinimum": 0 },
+            "swappableLfpBankNominal_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "swappableLfpBankUsable_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "swappable30kWhPackSlots": { "type": "integer", "minimum": 1 },
+            "dailyActiveFleetDemand_kWh": { "type": "number", "exclusiveMinimum": 0 },
+            "winterPsh_h": { "type": "number", "exclusiveMinimum": 0 },
+            "summerPsh_h": { "type": "number", "exclusiveMinimum": 0 },
+            "winterDailySolarHarvest_kWh": { "type": "number", "minimum": 0 },
+            "summerDailySolarHarvest_kWh": { "type": "number", "minimum": 0 },
+            "winterSolarCoverageFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "summerSolarCoverageFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+            "winterDailyGridOrGensetMakeup_kWh": { "type": "number", "minimum": 0 },
+            "summerDailyGridOrGensetMakeup_kWh": { "type": "number", "minimum": 0 },
+            "trailersRecommendedForSimultaneousSites": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "unincorporatedPropertyTaxSensitivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "legalRealitySummary", "concealmentOrTaxEvasionGuidanceIncluded", "taxAdviceProvided",
+            "ahjConfirmationRequired", "scaleTaxSensitivity", "lawfulAhjChecklist"
+          ],
+          "properties": {
+            "legalRealitySummary": { "$ref": "#/$defs/nonEmptyStr" },
+            "concealmentOrTaxEvasionGuidanceIncluded": { "const": false },
+            "taxAdviceProvided": { "const": false },
+            "ahjConfirmationRequired": { "const": true },
+            "scaleTaxSensitivity": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scaleId", "syntheticAssessedImprovementProxy_USD", "multiSiteCount",
+                  "combinedAssessedPortfolioProxy_USD", "bands"
+                ],
+                "properties": {
+                  "scaleId": { "$ref": "#/$defs/nonEmptyStr" },
+                  "syntheticAssessedImprovementProxy_USD": { "type": "number", "exclusiveMinimum": 0 },
+                  "multiSiteCount": { "type": "integer", "minimum": 1 },
+                  "combinedAssessedPortfolioProxy_USD": { "type": "number", "exclusiveMinimum": 0 },
+                  "bands": {
+                    "type": "array",
+                    "minItems": 3,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "bandId", "label", "effectiveMillageRate_pct",
+                        "annualTaxAt100PctAssessment_USD", "annualTaxAt70PctAssessment_USD",
+                        "tenYearCumulativeAt100Pct_USD", "thirtyYearCumulativeAt100Pct_USD"
+                      ],
+                      "properties": {
+                        "bandId": { "$ref": "#/$defs/nonEmptyStr" },
+                        "label": { "$ref": "#/$defs/nonEmptyStr" },
+                        "effectiveMillageRate_pct": { "type": "number", "exclusiveMinimum": 0 },
+                        "annualTaxAt100PctAssessment_USD": { "type": "number", "minimum": 0 },
+                        "annualTaxAt70PctAssessment_USD": { "type": "number", "minimum": 0 },
+                        "tenYearCumulativeAt100Pct_USD": { "type": "number", "minimum": 0 },
+                        "thirtyYearCumulativeAt100Pct_USD": { "type": "number", "minimum": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "lawfulAhjChecklist": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["checkId", "authority", "scope", "finding"],
+                "properties": {
+                  "checkId": { "$ref": "#/$defs/nonEmptyStr" },
+                  "authority": { "$ref": "#/$defs/nonEmptyStr" },
+                  "scope": { "$ref": "#/$defs/nonEmptyStr" },
+                  "finding": { "$ref": "#/$defs/nonEmptyStr" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/nonEmptyStr" }
+    },
+    "notice": { "$ref": "#/$defs/nonEmptyStr" }
+  }
+}

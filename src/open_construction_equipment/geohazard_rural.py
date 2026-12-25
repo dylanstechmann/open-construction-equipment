@@ -322,6 +322,8 @@ _FORBIDDEN_KEY_PHRASES = (
     "plus_code", "parcel_id", "tax_id", "legal_location", "real_property_id",
     "property_id", "owner_name",
 )
+# Canonical schema attestation fields allowed ONLY when their value is literally False.
+_ALLOWED_FALSE_ATTESTATION_KEYS = frozenset({"locationDataRetained", "location_data_retained"})
 _PRIVATE_TEXT_PATTERNS = (
     re.compile(r"\bapn\b", re.I),
     re.compile(r"\bassessor(?:'s|s)?\b", re.I),
@@ -432,7 +434,7 @@ def _scan_private_location(value: Any) -> None:
         for key, item in value.items():
             if not isinstance(key, str):
                 raise _PrivateLocationViolation(" contains a non-string object key")
-            if _is_forbidden_key(key):
+            if _is_forbidden_key(key) and not (key in _ALLOWED_FALSE_ATTESTATION_KEYS and item is False):
                 raise _PrivateLocationViolation(" contains prohibited private location data", f".{key}")
             try:
                 _scan_private_location(item)
@@ -459,7 +461,7 @@ def _scan_private_location(value: Any) -> None:
         for key, item in value.items():
             if not isinstance(key, str):
                 raise _PrivateLocationViolation(" contains a non-string object key")
-            if _is_forbidden_key(key):
+            if _is_forbidden_key(key) and not (key in _ALLOWED_FALSE_ATTESTATION_KEYS and item is False):
                 raise _PrivateLocationViolation(" contains prohibited private location data", f".{key}")
             try:
                 _scan_private_location(item)

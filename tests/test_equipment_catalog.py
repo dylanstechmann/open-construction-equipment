@@ -342,7 +342,7 @@ class EquipmentCatalogTests(unittest.TestCase):
             "ACMS-RAIL-ARM-01",
         ):
             self.assertIn(required_id, eq_ids)
-        self.assertEqual(len(db["equipment"]), 19)
+        self.assertEqual(len(db["equipment"]), 27)
 
         printer = next(item for item in db["equipment"] if item["equipment_id"] == "ACMS-PRINTER-01")
         printer_subsystems = {u["subsystem"] for u in printer["part_usages"]}
@@ -799,7 +799,7 @@ class EquipmentCatalogTests(unittest.TestCase):
             self.assertIs(kiri["physical_validation_performed"], False)
             self.assertIs(kiri["stl_excludes_reference_vehicles"], True)
             self.assertEqual(len(kiri["cam_artifacts"]), 4)
-            self.assertGreaterEqual(len(kiri["equipment_cam_profiles"]), 19)
+            self.assertGreaterEqual(len(kiri["equipment_cam_profiles"]), 27)
 
             # 3. glTF 2.0 with embedded base64 binary buffer, linear PBR materials, Showroom_Floor_Pad, closed-loop & wheel animations.
             gltf = json.loads((dir_a / "showroom.gltf").read_text(encoding="ascii"))
@@ -852,7 +852,7 @@ class EquipmentCatalogTests(unittest.TestCase):
             self.assertNotIn("Cube", mock_bpy.data.objects.items)
             self.assertNotIn("Cube", mock_bpy.data.meshes.items)
             self.assertNotIn("Material", mock_bpy.data.materials.items)
-            self.assertEqual(len(mock_bpy.data.collections.items), 19)
+            self.assertEqual(len(mock_bpy.data.collections.items), 27)
             self.assertEqual(len(mock_bpy._saved_paths), 1)
             tr_mats = [m for k, m in mock_bpy.data.materials.items.items() if k.endswith("_tr")]
             self.assertTrue(tr_mats and all(m.blend_method == "BLEND" for m in tr_mats))

@@ -37,9 +37,9 @@ class CliTests(unittest.TestCase):
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
             "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "mpg-space-frame", "mpg-dispatch-queue", "mpg-fire-corrosion-carbon", "mpg-vehicle-ergonomics", "mpg-power-blackout-ev", "mpg-interlock-v2", "mpg-interlock-reliability", "build-explorer", "portfolio-summary",
-            "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
+            "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2", "bunker-mining",
         )
-        self.assertEqual(len(expected_commands), 60)
+        self.assertEqual(len(expected_commands), 61)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)

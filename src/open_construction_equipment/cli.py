@@ -2222,6 +2222,72 @@ def build_parser() -> argparse.ArgumentParser:
         "--json", action="store_true",
         help="emit canonical deterministic JSON output to stdout",
     )
+    bunker_mining = subcommands.add_parser(
+        "bunker-mining",
+        help="run Wave 32 multi-scale bunker sizing, surface/underground mining roster, material prices, spoil NRV & dispersed rural logistics (simulation only)",
+    )
+    bunker_mining.add_argument(
+        "--scale",
+        choices=("all", "MINI_12M2", "MEDIUM_100M2", "MANSION_600M2_1L", "MANSION_600M2_2L"),
+        default="all",
+        help="bunker scale to include in bunkerScales and material rollups (default: all)",
+    )
+    bunker_mining.add_argument(
+        "--strata",
+        choices=(
+            "all",
+            "STRATA_GLACIAL_ALLUVIAL",
+            "STRATA_LIMESTONE_BENCH",
+            "STRATA_GRANITE_BASALT",
+            "STRATA_MIDWEST_CLAY_LOAM",
+            "STRATA_KARST_EXPANSIVE_PEAT_EXCLUSION",
+            "STRATA_MINERALIZED_BELT_HONEST",
+        ),
+        default="all",
+        help="regional soil/bedrock strata to evaluate in spoil economics (default: all)",
+    )
+    bunker_mining.add_argument(
+        "--excavation-mode",
+        choices=("benched", "shored"),
+        default="benched",
+        help="excavation geometry mode (default: benched 1:1 slope)",
+    )
+    bunker_mining.add_argument(
+        "--sites",
+        type=int,
+        default=3,
+        help="dispersed rural site count for mobilization and tax sensitivity (1..20, default: 3)",
+    )
+    bunker_mining.add_argument(
+        "--spacing-km",
+        type=float,
+        default=100.0,
+        help="inter-site highway spacing in km for dispersed rural mobilization (default: 100.0)",
+    )
+    bunker_mining.add_argument(
+        "--studio", action="store_true",
+        help="render offline zero-CDN interactive studio docs/bunker-mining-studio.html (or --out PATH)",
+    )
+    bunker_mining.add_argument(
+        "--check", action="store_true",
+        help="verify committed docs/bunker-mining-studio.html matches deterministic generator bytes (source checkout required)",
+    )
+    bunker_mining.add_argument(
+        "--root", type=Path, default=None,
+        help="source checkout root for --studio / --check",
+    )
+    bunker_mining.add_argument(
+        "--out", type=Path, default=None,
+        help="optional explicit HTML output path for --studio",
+    )
+    bunker_mining.add_argument(
+        "--output-dir", type=Path, default=None,
+        help="output directory for result.json and DWG-BM-01..06 blueprints (default: builds/bunker-mining)",
+    )
+    bunker_mining.add_argument(
+        "--json", action="store_true",
+        help="emit canonical deterministic JSON output to stdout",
+    )
     return parser
 
 
@@ -4164,6 +4230,95 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 print(f"ACMS-V2 ({doc['schema']} | {doc['acceptanceStatus']} / {doc['reviewStatus']}): wrote {result_path}")
                 print("CONCEPT ONLY — pure-stdlib SI simulation; no physical validation performed.")
+            return 0
+        if args.command == "bunker-mining":
+            from .resources import is_source_repository
+            from .bunker_mining_drawings import render_all_bunker_mining_drawings
+            from .bunker_mining_studio import (
+                BUNKER_MINING_HTML_REL,
+                build_bunker_mining_bundle,
+                render_bunker_mining_studio_html,
+                serialize_bunker_mining_json,
+            )
+
+            studio_mode = args.studio or args.check
+            if args.studio and args.check:
+                raise ConfigError("--studio and --check cannot be combined")
+            if studio_mode:
+                if (
+                    args.output_dir is not None
+                    or args.scale != "all"
+                    or args.strata != "all"
+                    or args.excavation_mode != "benched"
+                    or args.sites != 3
+                    or args.spacing_km != 100.0
+                ):
+                    raise ConfigError(
+                        "--studio/--check cannot be combined with --output-dir or non-default --scale/--strata/--excavation-mode/--sites/--spacing-km"
+                    )
+                if args.root is not None:
+                    raw_root = args.root if args.root.is_absolute() else Path.cwd() / args.root
+                    check_anchored_parent_symlinks(raw_root)
+                    if not raw_root.is_dir():
+                        raise ConfigError(f"--root is not a directory: {raw_root}")
+                    target_root = raw_root
+                else:
+                    target_root = data_root
+                if args.check or args.out is None:
+                    if not is_source_repository(target_root):
+                        raise ConfigError(f"source checkout required for {BUNKER_MINING_HTML_REL} ({target_root})")
+                rc, bundle, out_path = _run_acms_studio_html_cli(
+                    target_root=target_root,
+                    default_rel=BUNKER_MINING_HTML_REL,
+                    out_arg=args.out,
+                    check_mode=args.check,
+                    json_mode=args.json,
+                    label="bunker-mining-studio",
+                    build_bundle=lambda: build_bunker_mining_bundle(root=target_root),
+                    render_html=lambda b, _p: render_bunker_mining_studio_html(b),
+                    serialize_json=serialize_bunker_mining_json,
+                )
+                if rc != 0:
+                    return rc
+                if not args.json and bundle is not None:
+                    if args.check:
+                        print(f"Verified committed Bunker & Mining studio: {BUNKER_MINING_HTML_REL}")
+                    else:
+                        print(
+                            f"Bunker & Mining Studio: {len(bundle['bunkerScales'])} scales, "
+                            f"{bundle['equipmentAndMaintenance']['catalogEquipmentTotal']} catalog machines, "
+                            f"{len(bundle['drawingFiles'])} SVG blueprints"
+                        )
+                        if out_path is not None:
+                            print(f"Wrote: {out_path}")
+                    print("CONCEPT ONLY (SIMULATED_UNREVIEWED / NOT_ASSESSED) - zero physical validation or occupancy authority.")
+                return 0
+
+            if args.out is not None or args.root is not None:
+                raise ConfigError("--out and --root require --studio or --check")
+            out_dir = args.output_dir if args.output_dir is not None else Path.cwd() / "builds/bunker-mining"
+            check_anchored_parent_symlinks(out_dir)
+            doc = build_bunker_mining_bundle(
+                root=data_root,
+                scale_filter=args.scale,
+                strata_filter=args.strata,
+                excavation_mode=args.excavation_mode,
+                site_count=args.sites,
+                inter_site_spacing_km=args.spacing_km,
+            )
+            payload = serialize_bunker_mining_json(doc)
+            result_path = _atomic_write_text(out_dir / "result.json", payload, encoding="ascii")
+            drawings = render_all_bunker_mining_drawings(doc)
+            for dwg_name, svg_text in drawings.items():
+                _atomic_write_text(out_dir / dwg_name, svg_text, encoding="ascii")
+            if args.json:
+                sys.stdout.write(payload)
+            else:
+                print(
+                    f"Bunker & Mining Suite ({doc['schema']} | {doc['status']}): "
+                    f"wrote {result_path} and {len(drawings)} SVG blueprints"
+                )
+                print("CONCEPT ONLY (SIMULATED_UNREVIEWED) - zero physical validation, zero quotes, zero occupancy authority.")
             return 0
     except (ConfigError, OSError, ValueError, OverflowError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

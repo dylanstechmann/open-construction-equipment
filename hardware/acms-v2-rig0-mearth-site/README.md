@@ -17,7 +17,7 @@ Closes the final unverified ACMS-V2 super-machine (`M-EARTH`) before site deploy
 
 - Redundant 3-circuit spring braking on 15% grade (`1.11 m/s` auto `0.504 m <= 1.20 m`; `1.67 m/s` manual `0.980 m <= 1.20 m`).
 - Static & `+0.25 g` dynamic lateral rollover stability (`4,200 kg` crawler + `900 kg` boom over `1.80 m` outer stance -> `z_cg = 0.956 m`, `SF_roll_dyn = 1.838 >= 1.50` at 8.53 deg, `1.563 >= 1.50` at 12.0 deg IMU cutoff).
-- Hoyt-Clemence helical screw-piles (`K_t = 23 m^-1`, `16.0 kNm` install <= `22.0 kNm` stall -> `Q_ult = 368 kN`, `39` V2 piles `SF = 2.263`, `72` V3 18 MN uplift anchors) plus `300 mm` `25 kN` hydraulic plate-load proof (`353.68 kPa`) and `DCP <= 15 mm/blow`.
+- Hoyt-Clemence helical screw-piles (`K_t = 23 m^-1`, `16.0 kNm` install <= `22.0 kNm` stall -> `Q_ult = 368 kN`, `39` V2 piles `SF = 2.263`, `144` V3 18 MN allowable uplift anchors @ `125.12 kN` `FS = 2.0`, reconciled with `acms_v2_compiler.py`) plus `300 mm` `25 kN` hydraulic plate-load proof (`353.68 kPa`) and `DCP <= 15 mm/blow`.
 - Hard subsurface GPR/EM utility exclusion (`>= 0.50 m` standoff) and closed-shutter NIR/XRF qualification (`TOC <= 2.0%`, `SO4 <= 0.50%`).
 
 ## Package Contents

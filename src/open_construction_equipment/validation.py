@@ -24,12 +24,9 @@ from .acms_hardware import (
     load_acms_hardware_input,
 )
 from .acms_io import confined_file_cache, resolve_confined_file
-from .acms_v2_compiler import compile_all_acms_v2_variants
-from .acms_v2_dynamics import run_acms_v2_dynamics_suite
 from .acms_v2_physics import (
     ACMS_V2_HARDWARE_PACKAGES,
     ACMS_V2_RIG_BENCH_PACKAGES,
-    run_acms_v2_physics_suite,
 )
 from .acms_v2_rig1 import (
     RIG1_RECORD_FIELDS,
@@ -1123,6 +1120,7 @@ def _validate_new_schema_envelopes(
         ("acms-v2-rig5", "schemas/acms-v2-rig5-result.schema.json"),
         ("acms-v2-cells", "schemas/acms-v2-cells-result.schema.json"),
         ("acms-v2-fleet", "schemas/acms-v2-fleet-result.schema.json"),
+        ("bunker-mining", "schemas/bunker-mining-result.schema.json"),
     ):
         rig_schema = read_cached_json(root / schema_file)
         if rig_schema.get("additionalProperties") is not False:
@@ -1437,7 +1435,9 @@ def _check_ground_rooted_bfs(
         )
 
 
-def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _validate_showroom_in_memory(
+    db: dict[str, Any], report: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any], tuple[str, str]]:
     """Verify ground-rooted 3D connectivity, zero static/animated overlaps, 100% variant BOM coverage, and export syntax."""
     parts_by_id = {p["part_id"]: p for p in db["shared_parts"]}
     prim_parts_by_eq: dict[str, set[str]] = {}
@@ -1596,6 +1596,7 @@ def _validate_showroom_in_memory(db: dict[str, Any], report: dict[str, Any]) -> 
             "notice": "CONCEPT ONLY (SIMULATED_UNREVIEWED): In-memory validation envelope.",
         },
         kirimoto_doc,
+        (obj_text, payloads["showroom.mtl"]),
     )
 
 
@@ -1743,6 +1744,10 @@ _TRACKED_OPENSCAD_DIRS = (
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_HARDWARE_PACKAGES),
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_V2_HARDWARE_PACKAGES),
     *(f"{spec.hardware_dir}/cad" for spec in ACMS_V2_RIG_BENCH_PACKAGES),
+    "hardware/oce-exc-deep01/cad",
+    "hardware/oce-quarry-plant01/cad",
+    "hardware/oce-mine-underground01/cad",
+    "hardware/bunker-multiscale/cad",
     "projects/bunker01/cad",
     "projects/acms01/cad",
 )
@@ -1754,8 +1759,8 @@ def _validate_tracked_openscad(root: Path) -> None:
         for folder in _TRACKED_OPENSCAD_DIRS
         for path in sorted((root / folder).glob("*.scad"))
     ]
-    if len(sources) != 47:
-        raise ConfigError(f"expected 47 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 55:
+        raise ConfigError(f"expected 55 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         rel_str = source.relative_to(root).as_posix()
         confined = resolve_confined_file(root, rel_str, missing_ok=False)
@@ -2555,6 +2560,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     equipment_catalog_checked = 0
     equipment_catalog_db = None
     equipment_catalog_report = None
+    precomputed_showroom_obj: tuple[str, str] | None = None
     try:
         equipment_catalog_db = load_equipment_database(root / CATALOG_DATABASE_REL)
         equipment_catalog_report = build_equipment_catalog_report(equipment_catalog_db)
@@ -2575,7 +2581,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
             v050_outputs["equipment-catalog-kit"] = parse_json_text(
                 catalog_report_json(kit_report), "equipment-catalog-kit-report"
             )
-            sr_envelope, km_manifest = _validate_showroom_in_memory(
+            sr_envelope, km_manifest, precomputed_showroom_obj = _validate_showroom_in_memory(
                 equipment_catalog_db, equipment_catalog_report
             )
             v050_outputs["showroom-export"] = sr_envelope
@@ -3567,11 +3573,12 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     acms_studios_checked = 0
     acms_v2_suite_checked = 0
     acms_v2_bundle = None
+    acms_v2_rigs_precomputed: dict[str, Any] = {}
     try:
-        v2_phys = run_acms_v2_physics_suite()
-        v2_dyn = run_acms_v2_dynamics_suite()
-        v2_compiled = compile_all_acms_v2_variants()
         acms_v2_bundle = build_acms_v2_suite_bundle()
+        v2_phys = acms_v2_bundle["physics"]
+        v2_dyn = acms_v2_bundle["dynamics"]
+        v2_compiled = acms_v2_bundle["compiledVariants"]
         v2_rig1 = run_acms_v2_rig1_suite()
         if (
             v2_rig1.get("physicalValidationPerformed") is not False
@@ -3620,6 +3627,16 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
             or v2_fleet["recordAnalysis"]["dataProvenance"] != FLEET_SYNTHETIC_PROVENANCE
         ):
             raise ConfigError("ACMS-V2 Fleet Bootstrap epistemic invariant failed")
+        acms_v2_rigs_precomputed = {
+            "rig0": v2_rig0,
+            "rig1": v2_rig1,
+            "rig2": v2_rig2,
+            "rig3": v2_rig3,
+            "rig4": v2_rig4,
+            "rig5": v2_rig5,
+            "cells": v2_cells,
+            "fleet": v2_fleet,
+        }
         if (
             not v2_phys.get("all11ContradictionsClosedInV2")
             or not v2_dyn.get("allScenariosPassed")
@@ -3656,6 +3673,38 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
     acms_v2_hardware_packages_checked = 0
     acms_v2_rig_packages_checked = 0
     acms_v2_studio_checked = 0
+    bunker_mining_suite_checked = 0
+    bunker_mining_studio_checked = 0
+    bunker_mining_bundle: dict[str, Any] | None = None
+    bm_drawings: dict[str, str] | None = None
+    try:
+        from .bunker_mining_drawings import render_all_bunker_mining_drawings
+        from .bunker_mining_studio import (
+            BUNKER_MINING_HTML_REL,
+            build_bunker_mining_bundle,
+            render_bunker_mining_studio_html,
+            serialize_bunker_mining_json,
+        )
+
+        bunker_mining_bundle = build_bunker_mining_bundle(
+            root=root, catalog_report=equipment_catalog_report
+        )
+        serialize_bunker_mining_json(bunker_mining_bundle)
+        bm_drawings = render_all_bunker_mining_drawings(bunker_mining_bundle)
+        if len(bm_drawings) != 6:
+            raise ConfigError(f"expected 6 bunker-mining drawings, got {len(bm_drawings)}")
+        if (
+            bunker_mining_bundle.get("physicalValidationPerformed") is not False
+            or bunker_mining_bundle.get("constructionAuthorized") is not False
+            or bunker_mining_bundle.get("occupancyAuthorized") is not False
+            or bunker_mining_bundle.get("quotesObtained") is not False
+        ):
+            raise ConfigError("bunker-mining bundle violated epistemic safety flags")
+        if full_repository:
+            extended_analysis_outputs["bunker-mining"] = bunker_mining_bundle
+        bunker_mining_suite_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError) as exc:
+        errors.append(f"Bunker & Mining suite: {exc}")
     expected_readiness = None
     if full_repository:
         try:
@@ -3677,12 +3726,26 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
             if acms_v2_bundle is not None:
                 v2_html_path = resolve_confined_file(root, ACMS_V2_HTML_REL, missing_ok=False)
                 assert v2_html_path is not None
-                expected_v2_html = render_acms_v2_studio_html(acms_v2_bundle, v2_html_path).encode("ascii")
+                expected_v2_html = render_acms_v2_studio_html(
+                    acms_v2_bundle, v2_html_path, precomputed_rigs=acms_v2_rigs_precomputed
+                ).encode("ascii")
                 if v2_html_path.read_bytes() != expected_v2_html:
                     raise ConfigError(f"{ACMS_V2_HTML_REL} does not match deterministic ACMS-V2 studio output")
                 acms_v2_studio_checked = 1
         except (ConfigError, OSError, ValueError) as exc:
             errors.append(f"ACMS-V2 studio: {exc}")
+        try:
+            if bunker_mining_bundle is not None:
+                bm_html_path = resolve_confined_file(root, BUNKER_MINING_HTML_REL, missing_ok=False)
+                assert bm_html_path is not None
+                expected_bm_html = render_bunker_mining_studio_html(
+                    bunker_mining_bundle, drawings=bm_drawings
+                ).encode("ascii")
+                if bm_html_path.read_bytes() != expected_bm_html:
+                    raise ConfigError(f"{BUNKER_MINING_HTML_REL} does not match deterministic bunker-mining studio output")
+                bunker_mining_studio_checked = 1
+        except (ConfigError, OSError, ValueError) as exc:
+            errors.append(f"Bunker & Mining studio: {exc}")
         try:
             _validate_new_schema_envelopes(
                 root,
@@ -3694,7 +3757,9 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
             errors.append(f"new schemas/examples/tracked OpenSCAD: {exc}")
         try:
             readiness_path = root / "examples/fabrication-readiness/readiness.json"
-            expected_readiness = build_fabrication_readiness(root)
+            expected_readiness = build_fabrication_readiness(
+                root, precomputed_showroom=precomputed_showroom_obj
+            )
             if not readiness_path.is_file():
                 raise ConfigError("examples/fabrication-readiness/readiness.json is missing")
             committed_bytes = readiness_path.read_bytes()
@@ -3862,6 +3927,9 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
             read_bom(root / spec.bom_rel)
         for spec in ACMS_V2_RIG_BENCH_PACKAGES:
             read_bom(root / spec.bom_rel)
+        read_bom(root / "hardware/oce-exc-deep01/bom/oce-exc-deep01-bom.csv")
+        read_bom(root / "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv")
+        read_bom(root / "hardware/oce-mine-underground01/bom/oce-mine-underground01-bom.csv")
     except ConfigError as exc:
         errors.append(f"BOM: {exc}")
     if full_repository:
@@ -3952,6 +4020,8 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "acmsV2RigPackagesChecked": acms_v2_rig_packages_checked,
         "acmsV2SuiteChecked": acms_v2_suite_checked,
         "acmsV2StudioChecked": acms_v2_studio_checked,
+        "bunkerMiningSuiteChecked": bunker_mining_suite_checked,
+        "bunkerMiningStudioChecked": bunker_mining_studio_checked,
         "analysisTraceIdsChecked": len(analysis_model.trace_ids) if analysis_model is not None else 0,
         "extendedAnalysisTraceIdsChecked": sum(len(model.trace_ids) for model in extended_analysis_models.values()),
         "bunkerInputsChecked": 1 if bunker_model is not None else 0,

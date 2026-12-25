@@ -48,20 +48,20 @@
       "size_bytes": 0
     },
     "docs/data/explorer-bundle.json": {
-      "sha256": "26ebb857de2112d9423b0fa5e368e377f86c73083d71a68815ca04450c5c715c",
-      "size_bytes": 2825076
+      "sha256": "574cf5b7c5fffec3ea3dc6fe0dbd6c61f6b9a3687be7d040460aecfdac639b9c",
+      "size_bytes": 3473685
     },
     "docs/index.html": {
-      "sha256": "3fd89951fc64d96a416a66160c8138a731984918d6ea7787947c2e6cfefcdede",
-      "size_bytes": 1701602
+      "sha256": "96fe9e16802d789910a74ff7135c3ade43364c17588e2fc2b5b3843b4d4ba7a8",
+      "size_bytes": 2085601
     },
     "examples/analysis/synthetic-mpg001.json": {
       "sha256": "9da05fe4a80fc2a6b04e8e746c554980ec0f530f9f2019ae0ef203b70cfd880b",
       "size_bytes": 39378
     },
     "examples/fabrication-readiness/readiness.json": {
-      "sha256": "ec31da6bac6e4946399335b48859d999fdf4007a9318212cd6d5e7b8f160ad5b",
-      "size_bytes": 75876
+      "sha256": "d6f07124877b194ae0262f6e71eae66e0d0231ac81ee16b8b3c3bc75a6c361b8",
+      "size_bytes": 85971
     },
     "examples/settlement-001/contribution.json": {
       "sha256": "12ecab632b3105eb03a3e8ae3d1952c0a1f88811522ba7bb356bd9d53c7c939d",
@@ -96,16 +96,16 @@
       "size_bytes": 353870
     },
     "hardware/catalog/equipment-database.json": {
-      "sha256": "7bd3e51218653bcb5081307c27ee754a833bfdd6864ba823adab7895513c1431",
-      "size_bytes": 471003
+      "sha256": "a6ce6432ef646d3d886b6cf017fa61e1a966d0a99c7e34415317fa7151a24064",
+      "size_bytes": 644209
     }
   },
   "construction_authorized": false,
   "fabrication_release": false,
   "mpg01_and_catalog_summary": {
     "acceptance_status": "NOT_ASSESSED",
-    "applications_total": 25,
-    "equipment_total": 19,
+    "applications_total": 38,
+    "equipment_total": 27,
     "input_sha256": "7b7c39f0c3d60a53ecab6d416e6fe7c54837049a3d8be9328080ba039e7e26c8",
     "mpg_analysis_id": "AN-MPG-001A",
     "review_status": "UNREVIEWED",
@@ -129,8 +129,8 @@
   "scad_in_src_or_wheel": 0,
   "schema": "open-construction-equipment/portfolio-summary/1",
   "schema_inventory": {
-    "strict_additional_properties_false": 84,
-    "total": 85
+    "strict_additional_properties_false": 85,
+    "total": 86
   },
   "schema_version": "1.0.0",
   "settlement_007_summary": {
@@ -142,5 +142,5 @@
   "simulation_only": true,
   "status": "SIMULATED_UNREVIEWED",
   "synthetic": true,
-  "tracked_openscad_source_count": 47
+  "tracked_openscad_source_count": 55
 }

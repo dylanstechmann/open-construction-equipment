@@ -89,6 +89,9 @@ class PackagingTests(unittest.TestCase):
             "share/open-construction-equipment/hardware/acms-v2-feedstock-cells/bom",
             "share/open-construction-equipment/hardware/acms-v2-rig0-mearth-site/bom",
             "share/open-construction-equipment/hardware/acms-v2-fleet-bootstrap/bom",
+            "share/open-construction-equipment/hardware/oce-exc-deep01/bom",
+            "share/open-construction-equipment/hardware/oce-quarry-plant01/bom",
+            "share/open-construction-equipment/hardware/oce-mine-underground01/bom",
             "share/open-construction-equipment/hardware/catalog",
         )
         self.assertEqual(set(data_files), set(expected_sections))
@@ -205,6 +208,7 @@ class PackagingTests(unittest.TestCase):
                     ["acms-v2", "--rig5", "--json"],
                     ["acms-v2", "--cells", "--json"],
                     ["acms-v2", "--fleet", "--json"],
+                    ["bunker-mining", "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/mpg01/bom/mpg01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-printer01/bom/acms-printer01-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-batcher01/bom/acms-batcher01-bom.csv"), "--json"],
@@ -225,6 +229,9 @@ class PackagingTests(unittest.TestCase):
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-feedstock-cells/bom/acms-v2-feedstock-cells-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-rig0-mearth-site/bom/acms-v2-rig0-bom.csv"), "--json"],
                     ["bom", "--bom", str(pkg_share / "hardware/acms-v2-fleet-bootstrap/bom/acms-v2-fleet-bootstrap-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/oce-exc-deep01/bom/oce-exc-deep01-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv"), "--json"],
+                    ["bom", "--bom", str(pkg_share / "hardware/oce-mine-underground01/bom/oce-mine-underground01-bom.csv"), "--json"],
                     ["bunker", "--json"],
                     ["bunker", "--multilevel", "--json"],
                     ["bunker", "--gate-evidence-ledger", "--json"],
@@ -321,6 +328,9 @@ class PackagingTests(unittest.TestCase):
                                     "acms-v2-feedstock-cells-bom.csv": "ACMS-V2-FEEDSTOCK-CELLS",
                                     "acms-v2-rig0-bom.csv": "ACMS-V2-RIG0-MEARTH-SITE",
                                     "acms-v2-fleet-bootstrap-bom.csv": "ACMS-V2-FLEET-BOOTSTRAP",
+                                    "oce-exc-deep01-bom.csv": "OCE-EXC-DEEP-01",
+                                    "oce-quarry-plant01-bom.csv": "OCE-QUARRY-PLANT-01",
+                                    "oce-mine-underground01-bom.csv": "OCE-MINE-UNDERGROUND-01",
                                 }[bom_name]
                                 self.assertEqual(payload["platform"], expected_plat)
                 for source_only_args in (
@@ -340,6 +350,8 @@ class PackagingTests(unittest.TestCase):
                     ["acms-supply", "--check"],
                     ["acms-v2", "--check"],
                     ["acms-v2", "--studio"],
+                    ["bunker-mining", "--check"],
+                    ["bunker-mining", "--studio"],
                 ):
                     with self.subTest(command=source_only_args):
                         stdout, stderr = io.StringIO(), io.StringIO()

@@ -879,12 +879,13 @@ def compute_collective_showroom_layout(database: dict[str, Any]) -> dict[str, An
     row_order = (
         ("ctl01_implements_and_attachments", ("ctl01_attachment",)),
         ("mobile_platforms_and_fleet", ("mobile_earthmoving", "mobile_autonomous_platform", "fleet_placeholder")),
+        ("surface_quarry_and_mining_fleet", ("surface_quarry_processing", "underground_mining")),
         ("modular_and_civil_structures", ("modular_mechanical_structure", "civil_utility_structure")),
     )
     assigned_cats = {c for _, cats in row_order for c in cats}
-    aisle_gap_x = 2.6
-    aisle_gap_y = 3.2
-    max_row_span_target = 28.0
+    aisle_gap_x = 1.4
+    aisle_gap_y = 1.8
+    max_row_span_target = 27.6
     placements: list[dict[str, Any]] = []
     max_row_span_x = 0.0
 
@@ -1052,11 +1053,56 @@ def _compute_assembly_schedule_dag(
     }
 
 
+# Per-equipment mechanical work-cycle and LFP battery full-equivalent charge-cycle (FEC) annual profiles.
+# Prevents garage-specific 7,300 lift-cycles/yr assumptions from inflating mobile LFP battery replacements 20x-40x.
+_EQUIPMENT_DUTY_PROFILES: dict[str, tuple[str, int, int]] = {
+    "OCE-MPG-01": ("GARAGE_20_VEH_DAY", 7300, 365),
+    "BUNKER-01": ("UTILITY_ENCLOSURE_DAILY_INSPECT", 365, 180),
+    "OCE-CTL-01": ("MOBILE_EARTHMOVING_800H_YR", 2400, 300),
+    "OCE-EXC-01": ("MOBILE_EXCAVATOR_900H_YR", 2500, 300),
+    "OCE-EXC-DEEP-01": ("DEEP_EXCAVATOR_1000H_YR", 2800, 320),
+    "OCE-HAUL-01": ("SITE_HAULER_1000H_YR", 2800, 350),
+    "OCE-COMP-01": ("BACKFILL_COMPACTOR_600H_YR", 1800, 250),
+    "OCE-ROVER-01": ("SURVEY_ROVER_500H_YR", 1500, 250),
+    "ACMS-CARRIER-01": ("AUTONOMOUS_CARRIER_1000H_YR", 3000, 350),
+    "ACMS-CRAWLER-M2": ("INDOOR_MAINTENANCE_CRAWLER", 2000, 250),
+    "ACMS-PRINTER-01": ("SITE_GANTRY_CONSTRUCTION", 2400, 300),
+    "ACMS-BATCHER-01": ("SITE_BATCHER_PUMP", 2400, 300),
+    "ACMS-RAIL-ARM-01": ("INDOOR_RAIL_ARM", 2000, 250),
+    "OCE-QUARRY-DRILL-01": ("SURFACE_ROCK_DRILL_1000H_YR", 3000, 320),
+    "OCE-CRUSH-JAW-01": ("PRIMARY_JAW_CRUSHER_1200H_YR", 3600, 350),
+    "OCE-CRUSH-SEC-01": ("SECONDARY_CRUSHER_1200H_YR", 3600, 350),
+    "OCE-SCREEN-WASH-01": ("SCREENER_WASHER_1200H_YR", 3200, 320),
+    "OCE-STACK-CONV-01": ("RADIAL_STACKER_1200H_YR", 2400, 300),
+    "OCE-MINE-JUMBO-01": ("UNDERGROUND_JUMBO_1200H_YR", 3200, 350),
+    "OCE-MINE-LHD-01": ("UNDERGROUND_LHD_1200H_YR", 3400, 350),
+}
+_CATEGORY_DUTY_FALLBACK: dict[str, tuple[str, int, int]] = {
+    "modular_mechanical_structure": ("MODULAR_STRUCTURE_STD", 2400, 300),
+    "civil_utility_structure": ("UTILITY_ENCLOSURE_STD", 365, 180),
+    "mobile_earthmoving": ("MOBILE_EARTHMOVING_STD", 2400, 300),
+    "ctl01_attachment": ("IMPLEMENT_ATTACHMENT_STD", 1200, 250),
+    "fleet_placeholder": ("FLEET_SITE_STD", 2400, 300),
+    "mobile_autonomous_platform": ("MOBILE_AUTONOMOUS_STD", 2500, 300),
+    "surface_quarry_processing": ("QUARRY_PROCESSING_STD", 3200, 340),
+    "underground_mining": ("UNDERGROUND_MINING_STD", 3200, 350),
+}
+
+
+def resolve_equipment_duty_profile(equipment_id: str, category: str) -> tuple[str, int, int]:
+    """Return (duty_profile_id, mechanical_annual_cycles, battery_annual_charge_cycles) for an equipment entry."""
+    if equipment_id in _EQUIPMENT_DUTY_PROFILES:
+        return _EQUIPMENT_DUTY_PROFILES[equipment_id]
+    return _CATEGORY_DUTY_FALLBACK.get(category, ("GENERAL_EQUIPMENT_STD", 2400, 300))
+
+
 def _compute_preventive_wear_schedule(
     usages: list[dict[str, Any]],
     parts_by_id: dict[str, dict[str, Any]],
     *,
     annual_cycles: int = 7300,
+    battery_annual_cycles: int = 365,
+    duty_profile_id: str = "GARAGE_20_VEH_DAY",
 ) -> dict[str, Any]:
     """Project deterministic 1/5/10-year wear-part replacement counts, mass, and synthetic cost."""
     # Aggregate installed quantities per part_id.
@@ -1077,9 +1123,13 @@ def _compute_preventive_wear_schedule(
         if svc is None:
             continue
         inst_q = qty_by_pid[pid]
-        cycle_yr = svc / float(annual_cycles)
-        # Apply 3-year calendar oxidation cap to hydraulic fluid/hose kits (synced with AN-MPG-001A).
-        eff_yr = min(cycle_yr, 3.0) if pid == "PART-HYD-HOSE-KIT" else cycle_yr
+        if pid == "PART-BAT-LFP-PACK":
+            # LFP packs are rated in full-equivalent charge cycles (~3,500 FEC) with a 10-year calendar aging cap.
+            eff_yr = min(svc / float(battery_annual_cycles), 10.0)
+        else:
+            cycle_yr = svc / float(annual_cycles)
+            # Apply 3-year calendar oxidation cap to hydraulic fluid/hose kits (synced with AN-MPG-001A).
+            eff_yr = min(cycle_yr, 3.0) if pid == "PART-HYD-HOSE-KIT" else cycle_yr
         r1 = int(math.floor(1.0 / eff_yr)) * inst_q
         r5 = int(math.floor(5.0 / eff_yr)) * inst_q
         r10 = int(math.floor(10.0 / eff_yr)) * inst_q
@@ -1100,7 +1150,85 @@ def _compute_preventive_wear_schedule(
         })
     wear_items.sort(key=lambda w: (w["effective_interval_years"], w["part_id"]))
     return {
+        "duty_profile_id": duty_profile_id,
         "assumed_annual_cycles": annual_cycles,
+        "assumed_battery_charge_cycles_per_year": battery_annual_cycles,
+        "horizons": {
+            k: {
+                "replacement_units": v["units"],
+                "replacement_mass_kg": round(v["mass"], 2),
+                "synthetic_replacement_cost_usd": round(v["cost"], 2),
+            }
+            for k, v in totals.items()
+        },
+        "wear_items": wear_items,
+    }
+
+
+def _aggregate_kit_wear_schedules(
+    per_item_schedules: list[tuple[int, dict[str, Any]]],
+    parts_by_id: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Aggregate equipment-specific wear schedules across a multi-machine kit without conflating duty rates."""
+    total_units = sum(qty for qty, _ in per_item_schedules) or 1
+    weighted_mech = max(1, int(round(sum(qty * s["assumed_annual_cycles"] for qty, s in per_item_schedules) / total_units)))
+    weighted_batt = max(1, int(round(sum(qty * s["assumed_battery_charge_cycles_per_year"] for qty, s in per_item_schedules) / total_units)))
+    by_pid: dict[str, dict[str, Any]] = {}
+    totals = {
+        "1_yr": {"units": 0, "mass": 0.0, "cost": 0.0},
+        "5_yr": {"units": 0, "mass": 0.0, "cost": 0.0},
+        "10_yr": {"units": 0, "mass": 0.0, "cost": 0.0},
+    }
+    for qty, sched in per_item_schedules:
+        for item in sched["wear_items"]:
+            pid = item["part_id"]
+            p = parts_by_id[pid]
+            inst_q = item["installed_quantity"] * qty
+            r1 = item["replacements_1yr"] * qty
+            r5 = item["replacements_5yr"] * qty
+            r10 = item["replacements_10yr"] * qty
+            for key, rep in (("1_yr", r1), ("5_yr", r5), ("10_yr", r10)):
+                totals[key]["units"] += rep
+                totals[key]["mass"] += rep * p["unit_mass_kg"]
+                totals[key]["cost"] += rep * p["synthetic_unit_cost_usd"]
+            if pid not in by_pid:
+                by_pid[pid] = {
+                    "part_id": pid,
+                    "name": item["name"],
+                    "installed_quantity": 0,
+                    "service_interval_cycles": item["service_interval_cycles"],
+                    "_weighted_yr_sum": 0.0,
+                    "replacements_1yr": 0,
+                    "replacements_5yr": 0,
+                    "replacements_10yr": 0,
+                    "synthetic_10yr_cost_usd": 0.0,
+                }
+            agg = by_pid[pid]
+            agg["installed_quantity"] += inst_q
+            agg["_weighted_yr_sum"] += item["effective_interval_years"] * inst_q
+            agg["replacements_1yr"] += r1
+            agg["replacements_5yr"] += r5
+            agg["replacements_10yr"] += r10
+            agg["synthetic_10yr_cost_usd"] += r10 * p["synthetic_unit_cost_usd"]
+    wear_items: list[dict[str, Any]] = []
+    for agg in by_pid.values():
+        eff_yr = agg["_weighted_yr_sum"] / max(1, agg["installed_quantity"])
+        wear_items.append({
+            "part_id": agg["part_id"],
+            "name": agg["name"],
+            "installed_quantity": agg["installed_quantity"],
+            "service_interval_cycles": agg["service_interval_cycles"],
+            "effective_interval_years": round(eff_yr, 2),
+            "replacements_1yr": agg["replacements_1yr"],
+            "replacements_5yr": agg["replacements_5yr"],
+            "replacements_10yr": agg["replacements_10yr"],
+            "synthetic_10yr_cost_usd": round(agg["synthetic_10yr_cost_usd"], 2),
+        })
+    wear_items.sort(key=lambda w: (w["effective_interval_years"], w["part_id"]))
+    return {
+        "duty_profile_id": "KIT_PER_EQUIPMENT_WEIGHTED",
+        "assumed_annual_cycles": weighted_mech,
+        "assumed_battery_charge_cycles_per_year": weighted_batt,
         "horizons": {
             k: {
                 "replacement_units": v["units"],
@@ -1298,7 +1426,13 @@ def build_equipment_catalog_report(database: dict[str, Any]) -> dict[str, Any]:
             "application_evaluations": app_evals,
             "fabrication_cut_list": _compute_fabrication_cut_list(mat_breakdown),
             "assembly_schedule_dag": _compute_assembly_schedule_dag(part_fab_h, part_asm_h),
-            "preventive_wear_schedule": _compute_preventive_wear_schedule(eq["part_usages"], parts_by_id),
+            "preventive_wear_schedule": _compute_preventive_wear_schedule(
+                eq["part_usages"],
+                parts_by_id,
+                annual_cycles=resolve_equipment_duty_profile(eid, eq["category"])[1],
+                battery_annual_cycles=resolve_equipment_duty_profile(eid, eq["category"])[2],
+                duty_profile_id=resolve_equipment_duty_profile(eid, eq["category"])[0],
+            ),
         })
 
     shared_parts_index: list[dict[str, Any]] = []
@@ -1497,12 +1631,24 @@ def plan_equipment_kit(
     recommended_crew = 1
     max_lead_time_days = 0
 
+    per_item_wear_schedules: list[tuple[int, dict[str, Any]]] = []
     for sel_idx, (eq_id, resolved_app_id) in enumerate(coalesced_order):
         qty_i = coalesced[(eq_id, resolved_app_id)]
         eq = eq_by_id[eq_id]
         app = next(a for a in eq["applications"] if a["application_id"] == resolved_app_id)
 
         usages = resolve_application_part_usages(eq, resolved_app_id, parts_by_id)
+        dp_id, mech_cyc, batt_cyc = resolve_equipment_duty_profile(eq_id, eq["category"])
+        per_item_wear_schedules.append((
+            qty_i,
+            _compute_preventive_wear_schedule(
+                usages,
+                parts_by_id,
+                annual_cycles=mech_cyc,
+                battery_annual_cycles=batt_cyc,
+                duty_profile_id=dp_id,
+            ),
+        ))
         sum_individual_skus += len(usages)
         base_int = eq["fabrication"]["base_integration_hours"] * app["assembly_hours_multiplier"]
         umass, ucost, ufab, uasm, umat = _evaluate_usages_rollup(usages, parts_by_id, base_int)
@@ -1620,7 +1766,7 @@ def plan_equipment_kit(
         "unified_shop_tooling": unified_tooling,
         "fabrication_cut_list": _compute_fabrication_cut_list(material_kg),
         "assembly_schedule_dag": _compute_assembly_schedule_dag(total_fab_h, total_asm_h),
-        "preventive_wear_schedule": _compute_preventive_wear_schedule(kit_usages_flat, parts_by_id),
+        "preventive_wear_schedule": _aggregate_kit_wear_schedules(per_item_wear_schedules, parts_by_id),
     }
 
 

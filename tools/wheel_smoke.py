@@ -175,6 +175,8 @@ def check_package_validation(validation: dict[str, Any]) -> None:
             or validation.get("acmsV2HardwarePackagesChecked") != 0
             or validation.get("acmsV2StudioChecked") != 0
             or validation.get("acmsV2SuiteChecked") != 1
+            or validation.get("bunkerMiningStudioChecked") != 0
+            or validation.get("bunkerMiningSuiteChecked") != 1
             or validation.get("acmsHardwareAnalysesChecked") != 5
             or validation.get("ctl01TbdSizingChecked") != 4
             or validation.get("mpgSimChecked") != 2
@@ -401,6 +403,7 @@ def check_installed_new_commands(
         (("acms-v2", "--rig1", "--output-dir", "builds/acms-v2-rig1"), "builds/acms-v2-rig1/result.json"),
         (("acms-v2", "--rig2", "--output-dir", "builds/acms-v2-rig2"), "builds/acms-v2-rig2/result.json"),
         (("acms-v2", "--fleet", "--output-dir", "builds/acms-v2-fleet"), "builds/acms-v2-fleet/result.json"),
+        (("bunker-mining", "--output-dir", "builds/bunker-mining"), "builds/bunker-mining/result.json"),
     )
     reports: dict[tuple[str, ...], dict[str, Any]] = {}
     for arguments, relative_result in commands:
@@ -567,8 +570,8 @@ def check_installed_new_commands(
             or agriculture["human_gate_rollup"]["human_gates_resolved"] != 0):
         raise RuntimeError("installed agriculture-support violated simulation, gate, or non-authorization boundaries")
     cat_kit = reports[("catalog", "--kit", "OCE-MPG-01:APP-MPG-COMPACT-2L3B", "OCE-CTL-01", "--output-dir", "builds/catalog-kit")]
-    if (cat_kit["counts"]["equipment_total"] != 19
-            or cat_kit["counts"]["applications_total"] != 25
+    if (cat_kit["counts"]["equipment_total"] != 27
+            or cat_kit["counts"]["applications_total"] != 38
             or "kit_consolidation_plan" not in cat_kit
             or cat_kit["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):
         raise RuntimeError("installed catalog --kit report failed consolidation checks")
@@ -749,6 +752,19 @@ def check_installed_new_commands(
             or ir_rep["summary"]["safetyFunctionsEvaluated"] != 8
             or not (ir_dir / "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg").is_file()):
         raise RuntimeError("installed mpg-interlock-reliability failed artifact, epistemic, or reliability checks")
+    bm_rep = reports[("bunker-mining", "--output-dir", "builds/bunker-mining")]
+    bm_dir = run_dir / "builds/bunker-mining"
+    if (bm_rep["schema"] != "open-construction-equipment/bunker-mining/1"
+            or bm_rep["status"] != "SIMULATED_UNREVIEWED"
+            or bm_rep["physicalValidationPerformed"] is not False
+            or bm_rep["constructionAuthorized"] is not False
+            or bm_rep["occupancyAuthorized"] is not False
+            or bm_rep["quotesObtained"] is not False
+            or bm_rep["equipmentAndMaintenance"]["catalogEquipmentTotal"] != 27
+            or not bm_rep["equipmentAndMaintenance"]["gapClosures"]["oceExc01DepthGapClosed"]["closed"]
+            or not bm_rep["equipmentAndMaintenance"]["gapClosures"]["oceExc01EnergyGapClosed"]["closed"]
+            or not all((bm_dir / fname).is_file() for fname in bm_rep["drawingFiles"])):
+        raise RuntimeError("installed bunker-mining failed artifact, epistemic, or gap-closure checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),
@@ -787,6 +803,8 @@ def check_installed_new_commands(
         ("acms-supply", "--check"),
         ("acms-v2", "--check"),
         ("acms-v2", "--studio"),
+        ("bunker-mining", "--check"),
+        ("bunker-mining", "--studio"),
     ):
         fail_result = _run_raw([str(oce), *source_only_args], cwd=run_dir, env=env)
         if fail_result.returncode != 2 or "ERROR:" not in fail_result.stderr or "Traceback" in fail_result.stderr:
@@ -956,6 +974,9 @@ def main(argv: list[str] | None = None) -> int:
             ("hardware/acms-v2-feedstock-cells/bom/acms-v2-feedstock-cells-bom.csv", "ACMS-V2-FEEDSTOCK-CELLS", 12),
             ("hardware/acms-v2-rig0-mearth-site/bom/acms-v2-rig0-bom.csv", "ACMS-V2-RIG0-MEARTH-SITE", 11),
             ("hardware/acms-v2-fleet-bootstrap/bom/acms-v2-fleet-bootstrap-bom.csv", "ACMS-V2-FLEET-BOOTSTRAP", 12),
+            ("hardware/oce-exc-deep01/bom/oce-exc-deep01-bom.csv", "OCE-EXC-DEEP-01", 15),
+            ("hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv", "OCE-QUARRY-PLANT-01", 15),
+            ("hardware/oce-mine-underground01/bom/oce-mine-underground01-bom.csv", "OCE-MINE-UNDERGROUND-01", 15),
         ):
             extra_bom = json.loads(
                 _run([str(oce), "bom", "--bom", str(pkg_share / bom_rel), "--json"], cwd=run_dir, env=installed_env)

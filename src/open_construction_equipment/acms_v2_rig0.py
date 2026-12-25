@@ -237,9 +237,10 @@ def solve_rig0_mearth_site_mechanics(
     torque_util = helical_install_torque_knm / helical_stall_limit_knm
     v2_pile_count = math.ceil(v2_building_demand_kn / (0.90 * q_allow_kn))
     v2_pile_sf = (v2_pile_count * q_ult_kn) / v2_building_demand_kn
-    # V3 buried bunker 18 MN hydrostatic buoyancy tie-down (0.68 uplift efficiency on multi-helix anchor)
-    v3_uplift_cap_per_pile_kn = 0.68 * q_ult_kn
-    v3_bunker_anchor_count = math.ceil(18000.0 / v3_uplift_cap_per_pile_kn)
+    # V3 buried bunker 18 MN hydrostatic buoyancy tie-down (0.68 uplift efficiency, FS=2.0 allowable)
+    v3_uplift_ult_per_pile_kn = 0.68 * q_ult_kn
+    v3_uplift_allow_per_pile_kn = 0.5 * v3_uplift_ult_per_pile_kn
+    v3_bunker_anchor_count = math.ceil(18000.0 / v3_uplift_allow_per_pile_kn)
     plate_area_m2 = math.pi * ((0.5 * plate_diameter_m) ** 2)
     plate_proof_kpa = plate_downforce_kn / plate_area_m2
     meets_foundation_gates = (

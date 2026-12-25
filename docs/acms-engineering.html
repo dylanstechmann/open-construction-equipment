@@ -338,8 +338,8 @@ footer a { color: var(--slate); }
     AI-assisted, deterministic offline simulation grounded directly in live Open Construction Equipment
     files (<code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>,
     <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>,
-    <code>safety.py</code>, and <code>hardware/catalog/equipment-database.json</code> with 19
-    equipment types, 25 applications, 26 shared parts, and
+    <code>safety.py</code>, and <code>hardware/catalog/equipment-database.json</code> with 27
+    equipment types, 38 applications, 26 shared parts, and
     17 shop tools) and the ACMS-01 corpus under
     <code>projects/acms01/</code>. All numeric outputs remain <code>target</code>, <code>assumption</code>,
     <code>TBD</code>, or <code>simulated</code> (evidence grades C cited / D asserted only; agent-run analysis,
@@ -490,10 +490,10 @@ footer a { color: var(--slate); }
       <h3>1.5 Live OCE-MPG-01 &amp; 19-Machine Catalog Hardware Integration</h3>
       <div class="card">
         <p><code>hardware/mpg01/</code> wired: 13 DI-MPG-* inputs (8 target, 2 assumption, 3 TBD), 9 IF-MPG-* interfaces, 9 subsystems, 12 hazards, 14 safety requirements, 8 load cases.</p>
-        <p><code>hardware/catalog/equipment-database.json</code> wired: 19 equipment types, 25 applications, 26 shared parts (25 multi-equipment), 17 shop tools.</p>
+        <p><code>hardware/catalog/equipment-database.json</code> wired: 27 equipment types, 38 applications, 26 shared parts (25 multi-equipment), 17 shop tools.</p>
       </div>
       <details class="data-details">
-        <summary>Inspect Tier A ACMS Concept Machines Wired into hardware/catalog/equipment-database.json (5 ACMS / 19 total)</summary>
+        <summary>Inspect Tier A ACMS Concept Machines Wired into hardware/catalog/equipment-database.json (5 ACMS / 27 total)</summary>
         <div tabindex="0" role="region" aria-labelledby="cap-acms-cat" class="table-wrapper">
           <table>
             <caption id="cap-acms-cat">Live Tier A ACMS concept machines in hardware/catalog/equipment-database.json</caption>
@@ -637,7 +637,7 @@ footer a { color: var(--slate); }
 <footer>
   Generated deterministically offline by <code>PYTHONPATH=src python3 -m open_construction_equipment acms-engineering</code>.
   License: CC-BY-SA-4.0 / Apache-2.0 / CERN-OHL-S-2.0 (repository files <code>LICENSE</code>, <code>NOTICE.md</code>, and <code>LICENSES/</code>).
-  Live OCE inputs: <code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>, <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>, and <code>hardware/catalog/equipment-database.json</code> (19 equipment types, 25 applications, 26 shared parts).
+  Live OCE inputs: <code>hardware/ctl01/</code>, <code>hardware/mpg01/</code>, <code>docs/decisions/ADR-0002-independent-safety-and-simulation.md</code>, and <code>hardware/catalog/equipment-database.json</code> (27 equipment types, 38 applications, 26 shared parts).
   Companion report: <a href="acms-oce-engineering.md">acms-oce-engineering.md</a>.
   AI-assisted concept-only simulation (agent-run analysis, not owner approval or physical validation) - verdict remains <strong>DOES NOT SERVE</strong>.
 </footer>

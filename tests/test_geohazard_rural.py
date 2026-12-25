@@ -129,6 +129,22 @@ class PrivacyTests(unittest.TestCase):
                     reject_private_location_data(value)
         reject_private_location_data("Generic parcel screening prose and block foundations remain synthetic.")
 
+    def test_false_location_data_retained_attestation_only_allows_boolean_false(self):
+        reject_private_location_data({"locationDataRetained": False})
+        reject_private_location_data({"location_data_retained": False})
+        for bad in (
+            {"locationDataRetained": True},
+            {"location_data_retained": True},
+            {"locationDataRetained": 0},
+            {"locationDataRetained": "false"},
+            {"locationDataRetained": None},
+            {"location": False},
+            {"legalLocation": False},
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ConfigError):
+                    reject_private_location_data(bad)
+
     def test_canonical_typed_anonymous_local_geometry_is_accepted(self):
         parcels = parse_geohazard_input(copy.deepcopy(self.data))
         candidate = parcels[0]

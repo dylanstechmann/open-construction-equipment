@@ -81,9 +81,35 @@ class AcmsV2CompilerTests(unittest.TestCase):
 
         v3 = compile_acms_v2_building("V3")
         self.assertEqual(v3["buildScheduleDag"]["machineConflictCount"], 0)
-        self.assertAlmostEqual(v3["buildScheduleDag"]["criticalPathMakespan_h"], 82.59, places=2)
+        self.assertAlmostEqual(v3["buildScheduleDag"]["criticalPathMakespan_h"], 181.79, places=2)
+        from open_construction_equipment.acms_v2_physics import solve_variant_thermodynamics_and_cycle
+        thermo_all = solve_variant_thermodynamics_and_cycle()["variants"]
+        thermo_v2 = thermo_all["V2"]["acmsV2MachineNative"]
+        thermo_v3 = thermo_all["V3"]["acmsV2MachineNative"]
+        self.assertAlmostEqual(v3["buildScheduleDag"]["criticalPathMakespan_h"], thermo_v3["autonomousBuildDuration_h"], places=2)
+        v3_passive_ids = {row["id"] for row in thermo_v3["passiveBreakdown"]}
+        v3_al = next(row for row in thermo_v3["passiveBreakdown"] if row["id"] == "recycled_al_extrusions")
+        v2_al = next(row for row in thermo_v2["passiveBreakdown"] if row["id"] == "recycled_al_extrusions")
+        self.assertIn("bulkhead/hatch frames", v3_al["label"].lower())
+        self.assertIn("window frames", v2_al["label"].lower())
+        self.assertNotIn("recycled_cullet_glazing", v3_passive_ids)
+        self.assertIn("dual_hdpe_geomembrane", v3_passive_ids)
+        self.assertIn("helical_uplift_anchors", v3_passive_ids)
+        self.assertIn("outer_drainage_gallery_blocks", v3_passive_ids)
+        for row in thermo_v3["passiveBreakdown"] + thermo_v3["activeMepBreakdown"]:
+            for forbidden in ("window", "glazing"):
+                self.assertNotIn(forbidden, row["id"].lower())
+                self.assertNotIn(forbidden, row["label"].lower())
+        self.assertFalse(any("glazing cassette" in t["name"].lower() for t in v3["buildScheduleDag"]["tasks"]))
+        self.assertFalse(
+            any(
+                "window" in t["name"].lower() or "glazing" in t["name"].lower()
+                for t in v3["buildScheduleDag"]["tasks"]
+            )
+        )
         bnk = v3["variantSpecials"]["bunkerHydrostaticAndWaterproofing"]
         self.assertIsNotNone(bnk)
+        self.assertEqual(bnk["helicalAnchorCount"], 144)
         self.assertEqual(bnk["hydrostaticHeadAboveBaseSlab_m"], 2.0)
         self.assertGreaterEqual(bnk["upliftSafetyFactorAnchorsOnly"], 1.5)
         self.assertTrue(bnk["inspectableFromOuterGalleryWithoutExcavation"])

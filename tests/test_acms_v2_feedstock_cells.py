@@ -71,11 +71,40 @@ class FeedstockCellsPhysicsTests(unittest.TestCase):
         self.assertLess(cf["closedLoopLow_USD_per_gross_sqft"], 0.50)
         self.assertGreater(cf["reductionVsOpenMarketRawLow"], 3.0)
 
-        # V0/V1 bottleneck is C5 (active MEP scales differently from passive C1..C4); V2/V3/V4 bottleneck is C3
+        # V0/V1 bottleneck is C5 (active MEP scales differently from passive C1..C4); V2/V4 is C3; zero-window V3 is C4
         self.assertEqual(hub["variantRollups"]["V0"]["bottleneckCellId"], "C5")
         self.assertEqual(hub["variantRollups"]["V1"]["bottleneckCellId"], "C5")
         self.assertEqual(hub["variantRollups"]["V2"]["bottleneckCellId"], "C3")
+        self.assertEqual(hub["variantRollups"]["V3"]["bottleneckCellId"], "C4")
+        self.assertAlmostEqual(hub["variantRollups"]["V3"]["annualBuildingsPerHub"], 36.8, places=1)
+        self.assertEqual(hub["variantRollups"]["V4"]["bottleneckCellId"], "C3")
         self.assertEqual(len(hub["variantRollups"]["V1"]["cells"]), 5)
+
+        # V3 buried bunker must conserve full in-situ mass (537.6 t pressed + 115.0 t gallery blocks = 652.6 t)
+        from open_construction_equipment.acms_v2_feedstock_cells import _solve_single_variant_hub
+        from open_construction_equipment.acms_v2_physics import solve_variant_thermodynamics_and_cycle
+        v3_thermo = solve_variant_thermodynamics_and_cycle()["variants"]["V3"]
+        v3_full = _solve_single_variant_hub(
+            "V3",
+            v3_thermo,
+            solar_array_mwp=5.0,
+            solar_yield_kwh_per_kwp_day=5.5,
+            solar_low_usd_per_kwh=0.01,
+            solar_high_usd_per_kwh=0.02,
+            pt_steel_grade_mpa=1860.0,
+            buffer_operating_hours_per_day=20.0,
+        )
+        v3_s23 = v3_full["stage23StorageAndTransport"]
+        v3_phys_mn = v3_thermo["acmsV2MachineNative"]
+        self.assertAlmostEqual(v3_s23["inSituEarthMass_t"], 652.6, places=1)
+        self.assertAlmostEqual(
+            v3_s23["inSituEarthMass_t"] + v3_s23["inboundHubMass_t"],
+            v3_phys_mn["totalMass_t"],
+            places=2,
+        )
+        self.assertAlmostEqual(
+            v3_s23["localInSituMassFraction"], v3_phys_mn["localInSituMassFraction"], places=4
+        )
 
         # V1 150 m^2 house closed-loop floor near ~$1,150 @ 1 c/kWh
         v1 = hub["variantRollups"]["V1"]

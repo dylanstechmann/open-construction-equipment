@@ -1284,6 +1284,63 @@
       "title": "BUNKER-01 concept OpenSCAD non-habitable utility enclosure",
       "units": "mm"
     },
+    "bunker_multiscale_concept": {
+      "asset_id": "bunker_multiscale_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 5240.0,
+        "length_mm": 35400.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 25400.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for BUNKER-MULTISCALE-01 only (external OpenSCAD binary not invoked); full-scale 35400x25400x5240 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "mansion1_internal_l_mm": 30000.0,
+        "medium_internal_l_mm": 12500.0,
+        "mini_internal_l_mm": 4000.0,
+        "outer_gallery_w_mm": 2000.0,
+        "overall_height_mm": 5240.0,
+        "overall_length_mm": 35400.0,
+        "overall_width_mm": 25400.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/bunker-multiscale/cad/bunker_multiscale_concept.scad",
+        "hardware/bunker-multiscale/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/bunker-multiscale/cad/bunker_multiscale_concept.scad": "e45438e23400e0a702b9d22ba417ba9113c5ece86e1b5f98eeb8d31b88b3bda6",
+        "hardware/bunker-multiscale/cad/parameters.scad": "f4cbc81ad138df574f003007db367b652759f49e440db5f6fc28b9c5e6b81550"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "BUNKER-MULTISCALE-01 Wave 32 Bunker & Mining concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "cad_scene_obj": {
       "asset_id": "cad_scene_obj",
       "blocked_by_bunker_gates": [
@@ -1559,6 +1616,174 @@
       "title": "OCE-MPG-01 concept OpenSCAD miniature parking garage envelope",
       "units": "mm"
     },
+    "oce_exc_deep01_concept": {
+      "asset_id": "oce_exc_deep01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2750.0,
+        "length_mm": 6220.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2300.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for OCE-EXC-DEEP-01 only (external OpenSCAD binary not invoked); full-scale 6220x2300x2750 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "lfp_bay_length_mm": 1300.0,
+        "max_dig_depth_mm": 4850.0,
+        "max_ground_reach_mm": 7200.0,
+        "overall_height_mm": 2750.0,
+        "overall_length_mm": 6220.0,
+        "overall_width_mm": 2300.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad",
+        "hardware/oce-exc-deep01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad": "00c6e95de2956b7e08fffc883f7198ee8850b80edf7bdb624c5c8e6624149786",
+        "hardware/oce-exc-deep01/cad/parameters.scad": "43cea1cb7479a91f9f53ae41836f10ad50d394c0da95b5911ade3f7a2b830663"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "OCE-EXC-DEEP-01 Wave 32 Bunker & Mining concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "oce_mine_underground01_concept": {
+      "asset_id": "oce_mine_underground01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 2200.0,
+        "length_mm": 6900.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 6900.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for OCE-MINE-UNDERGROUND-01 only (external OpenSCAD binary not invoked); full-scale 6900x6900x2200 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "jumbo_length_mm": 6400.0,
+        "lhd_length_mm": 5300.0,
+        "overall_height_mm": 2200.0,
+        "overall_length_mm": 6900.0,
+        "overall_width_mm": 6900.0,
+        "vent_fan_dia_mm": 600.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad",
+        "hardware/oce-mine-underground01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad": "39a874703658d0d8ff622943232c7e78feaf444eca68163dbcdb4094bc758fc6",
+        "hardware/oce-mine-underground01/cad/parameters.scad": "dcc25391e59f74a38e4238e5d7d5313d7404cc6ee2de84df676a588488beebc5"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "OCE-MINE-UNDERGROUND-01 Wave 32 Bunker & Mining concept OpenSCAD envelope",
+      "units": "mm"
+    },
+    "oce_quarry_plant01_concept": {
+      "asset_id": "oce_quarry_plant01_concept",
+      "blocked_by_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ],
+      "envelope_mm": {
+        "exceeds_reference_bed_mm": true,
+        "height_mm": 3400.0,
+        "length_mm": 33200.0,
+        "reference_bed_mm": {
+          "x_mm": 220.0,
+          "y_mm": 220.0,
+          "z_mm": 250.0
+        },
+        "width_mm": 2400.0
+      },
+      "license": "CERN-OHL-S-2.0",
+      "max_allowed_readiness_level": "R0",
+      "mesh_verified": false,
+      "notes": "OpenSCAD concept envelope for OCE-QUARRY-PLANT-01 only (external OpenSCAD binary not invoked); full-scale 33200x2400x3400 mm envelope exceeds 220x220x250 mm desktop bed and is non-printable.",
+      "parameters_mm": {
+        "jaw_length_mm": 6200.0,
+        "overall_height_mm": 3400.0,
+        "overall_length_mm": 33200.0,
+        "overall_width_mm": 2400.0,
+        "screen_length_mm": 5600.0,
+        "sec_length_mm": 5300.0
+      },
+      "printability": "non_printable_full_scale_concept",
+      "readiness_level": "R0",
+      "slicing_applicable": false,
+      "source_files": [
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad",
+        "hardware/oce-quarry-plant01/cad/parameters.scad"
+      ],
+      "source_sha256": {
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad": "69ba6fb59278efec7bfc64d75f2b2f33aee1067974c58f83becf5ab086b2edff",
+        "hardware/oce-quarry-plant01/cad/parameters.scad": "08fc31480747b14a76a7b3fb7b50b26a932a439e39940b7bfb51fbfcb5d3568d"
+      },
+      "static_checks": {
+        "concept_disclaimer_present": true,
+        "delimiters_balanced": true,
+        "external_openscad_executed": false,
+        "includes_parameters_scad": true,
+        "spdx_cern_ohl_s_2_0": true
+      },
+      "title": "OCE-QUARRY-PLANT-01 Wave 32 Bunker & Mining concept OpenSCAD envelope",
+      "units": "mm"
+    },
     "showroom_obj": {
       "asset_id": "showroom_obj",
       "blocked_by_gates": [
@@ -1575,9 +1800,9 @@
         "filename": "showroom.obj",
         "media_type": "model/obj",
         "mtl_filename": "showroom.mtl",
-        "mtl_sha256": "1e106766f2d139302716190c01c30032a0c0a5936d7249e0029622ea9c5cdab3",
-        "sha256": "87d1649d35cf389b34990c076f32d9e84858326f2ccb2bf45cb86c77d03b9dbd",
-        "size_bytes": 310160
+        "mtl_sha256": "5a8bf1f24bd58945e524c18dd6dbbcb15c5f59950caf9910c2474be08b3a6b9a",
+        "sha256": "f3f64817e55d64694640908cda47adfc599cf0ee50f68e854587a746dc8412f1",
+        "size_bytes": 411963
       },
       "license": "CC-BY-SA-4.0",
       "max_allowed_readiness_level": "R1",
@@ -1585,27 +1810,27 @@
         "all_bodies_exceed_reference_bed_mm": true,
         "bbox_m": {
           "max": [
-            12.3,
-            13.4,
+            12.63,
+            14.68,
             4.46
           ],
           "min": [
-            -12.325,
-            -13.395,
+            -12.63,
+            -14.675,
             0.0
           ],
           "size": [
-            24.625,
-            26.795,
+            25.26,
+            29.355,
             4.46
           ]
         },
         "bbox_mm": {
           "height_mm": 4460.0,
-          "length_mm": 24625.0,
-          "width_mm": 26795.0
+          "length_mm": 25260.0,
+          "width_mm": 29355.0
         },
-        "body_count": 19,
+        "body_count": 27,
         "body_ids": [
           "OCE_MPG_01",
           "OCE_CTL_01",
@@ -1625,16 +1850,24 @@
           "ACMS_BATCHER_01",
           "ACMS_CARRIER_01",
           "ACMS_CRAWLER_M2",
-          "ACMS_RAIL_ARM_01"
+          "ACMS_RAIL_ARM_01",
+          "OCE_EXC_DEEP_01",
+          "OCE_QUARRY_DRILL_01",
+          "OCE_CRUSH_JAW_01",
+          "OCE_CRUSH_SEC_01",
+          "OCE_SCREEN_WASH_01",
+          "OCE_STACK_CONV_01",
+          "OCE_MINE_JUMBO_01",
+          "OCE_MINE_LHD_01"
         ],
         "boundary_edge_count": 0,
-        "connected_components": 385,
+        "connected_components": 537,
         "coordinate_unit": "m",
         "degenerate_face_count": 0,
-        "edge_count": 13458,
-        "euler_characteristic": 770,
+        "edge_count": 17622,
+        "euler_characteristic": 1074,
         "exceeds_reference_bed_mm": true,
-        "face_count": 8972,
+        "face_count": 11748,
         "manifold": true,
         "non_manifold_edge_count": 0,
         "non_manifold_vertex_count": 0,
@@ -1644,20 +1877,20 @@
           "y_mm": 220.0,
           "z_mm": 250.0
         },
-        "signed_volume_m3": 111.938442,
+        "signed_volume_m3": 216.202395,
         "smallest_body_bbox_mm": {
           "body_id": "OCE_ATT_BUCKET",
           "height_mm": 620.0,
           "length_mm": 900.0,
           "width_mm": 1520.0
         },
-        "surface_area_m2": 1138.815958,
+        "surface_area_m2": 1780.307768,
         "unreferenced_vertex_count": 0,
-        "vertex_count": 5256,
+        "vertex_count": 6948,
         "watertight": true
       },
       "mesh_verified": true,
-      "notes": "Deterministic collective 3D showroom Wavefront OBJ generated in memory via equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume (111.938 m^3 across 19 equipment groups) at R1, capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 24625x26795x4460 mm showroom and all bodies exceed the 220x220x250 mm reference print bed.",
+      "notes": "Deterministic collective 3D showroom Wavefront OBJ generated in memory via equipment_catalog.export_showroom_wavefront; mesh is watertight, manifold, and positive-volume (216.202 m^3 across 27 equipment groups) at R1, capped at R1 (non_printable_full_scale_concept, slicing_applicable=false) because the full-scale 25260x29355x4460 mm showroom and all bodies exceed the 220x220x250 mm reference print bed.",
       "printability": "non_printable_full_scale_concept",
       "readiness_level": "R1",
       "slicing_applicable": false,
@@ -1665,9 +1898,9 @@
         "hardware/catalog/equipment-database.json"
       ],
       "source_sha256": {
-        "hardware/catalog/equipment-database.json": "7bd3e51218653bcb5081307c27ee754a833bfdd6864ba823adab7895513c1431"
+        "hardware/catalog/equipment-database.json": "a6ce6432ef646d3d886b6cf017fa61e1a966d0a99c7e34415317fa7151a24064"
       },
-      "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh"
+      "title": "Collective 27-item Open Equipment Showroom Wavefront OBJ mesh"
     }
   },
   "bunker_human_gates": {
@@ -2086,10 +2319,20 @@
       "sha256": "c2667b1285cebcbaece75fef2517563408e9368170cb9d6b5ed6b2a0b857cae4",
       "size_bytes": 2954
     },
+    "hardware/bunker-multiscale/cad/bunker_multiscale_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "e45438e23400e0a702b9d22ba417ba9113c5ece86e1b5f98eeb8d31b88b3bda6",
+      "size_bytes": 5169
+    },
+    "hardware/bunker-multiscale/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "f4cbc81ad138df574f003007db367b652759f49e440db5f6fc28b9c5e6b81550",
+      "size_bytes": 2555
+    },
     "hardware/catalog/equipment-database.json": {
       "license": "CC-BY-SA-4.0",
-      "sha256": "7bd3e51218653bcb5081307c27ee754a833bfdd6864ba823adab7895513c1431",
-      "size_bytes": 471003
+      "sha256": "a6ce6432ef646d3d886b6cf017fa61e1a966d0a99c7e34415317fa7151a24064",
+      "size_bytes": 644209
     },
     "hardware/ctl01/cad/ctl01_concept.scad": {
       "license": "CERN-OHL-S-2.0",
@@ -2115,6 +2358,36 @@
       "license": "CERN-OHL-S-2.0",
       "sha256": "bfb628f468d32ae3e2b5b41ace8fa5f82a4cf6d78f43c6e103a2e09b3f016770",
       "size_bytes": 37514
+    },
+    "hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "00c6e95de2956b7e08fffc883f7198ee8850b80edf7bdb624c5c8e6624149786",
+      "size_bytes": 4993
+    },
+    "hardware/oce-exc-deep01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "43cea1cb7479a91f9f53ae41836f10ad50d394c0da95b5911ade3f7a2b830663",
+      "size_bytes": 2606
+    },
+    "hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "39a874703658d0d8ff622943232c7e78feaf444eca68163dbcdb4094bc758fc6",
+      "size_bytes": 4877
+    },
+    "hardware/oce-mine-underground01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "dcc25391e59f74a38e4238e5d7d5313d7404cc6ee2de84df676a588488beebc5",
+      "size_bytes": 1545
+    },
+    "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "69ba6fb59278efec7bfc64d75f2b2f33aee1067974c58f83becf5ab086b2edff",
+      "size_bytes": 5804
+    },
+    "hardware/oce-quarry-plant01/cad/parameters.scad": {
+      "license": "CERN-OHL-S-2.0",
+      "sha256": "08fc31480747b14a76a7b3fb7b50b26a932a439e39940b7bfb51fbfcb5d3568d",
+      "size_bytes": 1641
     },
     "projects/bunker01/cad/bunker01_concept.scad": {
       "license": "CERN-OHL-S-2.0",

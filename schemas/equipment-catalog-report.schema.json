@@ -1395,7 +1395,9 @@
         "wear_items"
       ],
       "properties": {
+        "duty_profile_id": { "$ref": "#/$defs/nonEmptyString" },
         "assumed_annual_cycles": { "type": "integer", "minimum": 1 },
+        "assumed_battery_charge_cycles_per_year": { "type": "integer", "minimum": 1 },
         "horizons": {
           "type": "object",
           "additionalProperties": false,

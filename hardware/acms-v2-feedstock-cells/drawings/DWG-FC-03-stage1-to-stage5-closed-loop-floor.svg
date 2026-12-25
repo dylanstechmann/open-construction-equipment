@@ -14,7 +14,7 @@
     <text x="44" y="164" font-size="10">V0      |  125 m2 |     37.44 |      1.24 |    293.9 | C5         |        2 | $976 - $1318</text>
     <text x="44" y="194" font-size="10">V1      |  150 m2 |     45.14 |      1.50 |    242.6 | C5         |        2 | $1150 - $1563</text>
     <text x="44" y="224" font-size="10">V2      |  600 m2 |    149.57 |      5.19 |     70.3 | C3         |        5 | $3040 - $4467</text>
-    <text x="44" y="254" font-size="10">V3      |  600 m2 |    180.89 |      6.32 |     57.8 | C3         |        6 | $3559 - $5296</text>
+    <text x="44" y="254" font-size="10">V3      |  600 m2 |    279.95 |      9.92 |     36.8 | C4         |        7 | $4666 - $7393</text>
     <text x="44" y="284" font-size="10">V4      | 2400 m2 |    546.38 |     19.07 |     19.1 | C3         |       16 | $10656 - $15900</text>
     <text x="44" y="334" fill="#15803d" font-weight="bold" font-size="10">V2 Floor @ 1c/kWh: Solar $1427 + Quarry/Scrap Handling $563 + 35 kg OEM ICs/Comp $1050 = $3040</text>
     <text x="44" y="356" fill="#0369a1" font-size="10">(3.08x below open-market raw $9360 | C1 metakaolin pozzolan + dense precursor pods &lt;=165.5 m^3)</text>

@@ -282,26 +282,40 @@ def _compile_multi_robot_build_dag(variant_id: str, spec: dict[str, Any], block_
     set_rate = 120.0 * int(spec["mSetHeads"])
     set_walls_h = round(block_count / set_rate, 2)
     set_vaults_h = round(vault_cassettes / 12.0, 2)  # 12 vault cassettes/h
-    site_prep_h = 30.0 if spec["isBuriedBunker"] else (42.0 if spec["isClimbingCore"] else round(14.0 + 0.017 * float(spec["length_m"]) * float(spec["width_m"]), 1))
+    site_prep_h = 101.2 if spec["isBuriedBunker"] else (42.0 if spec["isClimbingCore"] else round(14.0 + 0.017 * float(spec["length_m"]) * float(spec["width_m"]), 1))
     pt_jack_h = round(3.0 * int(spec["storeys"]) + (4.0 if spec["isBuriedBunker"] else 0.0), 1)
     mep_dock_h = round(max(4.0, bay_count * 0.45), 1)
     hdpe_weld_h = 10.0 if spec["isBuriedBunker"] else 0.0
+    backfill_h = 28.0 if spec["isBuriedBunker"] else 0.0
     burnish_h = round(max(4.0, 0.02 * float(spec["length_m"]) * float(spec["width_m"]) * int(spec["storeys"])), 1)
     commission_h = round(max(3.0, bay_count * 0.25), 1)
 
+    wp01_name = (
+        "Deep shored pit excavation (5,148 m^3 via 2x OCE-EXC-DEEP-01), dewatering & 144 helical uplift anchors (M-EARTH)"
+        if spec["isBuriedBunker"]
+        else "Site grading, helical piles/anchors & perimeter total-station monuments"
+    )
+    wp01_machine = "OCE-EXC-DEEP-01 + M-EARTH" if spec["isBuriedBunker"] else "M-EARTH"
+    wp07_name = (
+        "Thin 3 mm integral mineral parge/burnish & watertight bulkhead/hatch gasket lock (sealed buried envelope)"
+        if spec["isBuriedBunker"]
+        else "Thin 3 mm integral mineral burnish & glazing cassette gasket lock"
+    )
+
     tasks: list[dict[str, Any]] = [
-        {"id": "WP-01", "name": "Site grading, helical piles/anchors & perimeter total-station monuments", "machine": "M-EARTH", "zone": "SITE-EXT", "duration_h": site_prep_h, "dependsOn": []},
+        {"id": "WP-01", "name": wp01_name, "machine": wp01_machine, "zone": "SITE-EXT", "duration_h": site_prep_h, "dependsOn": []},
         {"id": "WP-02", "name": "Continuous local earth crushing, inline NIR/XRF assay & 20 MPa block pressing", "machine": "M-PRESS", "zone": "FEED-PAD", "duration_h": press_h, "dependsOn": ["WP-01"]},
         {"id": "WP-03", "name": "M-SET truss erection & automated interlocking macro-block wall stacking", "machine": "M-SET", "zone": "STRUCT-MAIN", "duration_h": set_walls_h, "dependsOn": ["WP-01"]},
         {"id": "WP-04", "name": "Unbonded recycled EAF PT steel strand threading, jacking & seismic fuse bolting", "machine": "M-SET", "zone": "STRUCT-MAIN", "duration_h": pt_jack_h, "dependsOn": ["WP-02", "WP-03"]},
         {"id": "WP-05", "name": "Funicular compression-vault floor/roof cassette setting & keystone locking", "machine": "M-SET", "zone": "ROOF-VAULT", "duration_h": set_vaults_h, "dependsOn": ["WP-04"]},
         {"id": "WP-06", "name": "Structural service spine docking, 6-service manifolds & MEP blade plug-in", "machine": "M-SERVE", "zone": "SPINE-INT", "duration_h": mep_dock_h, "dependsOn": ["WP-04"]},
-        {"id": "WP-07", "name": "Thin 3 mm integral mineral burnish & glazing cassette gasket lock", "machine": "M-SET", "zone": "ENV-EXT", "duration_h": burnish_h, "dependsOn": ["WP-05"]},
+        {"id": "WP-07", "name": wp07_name, "machine": "M-SET", "zone": "ENV-EXT", "duration_h": burnish_h, "dependsOn": ["WP-05"]},
     ]
     if hdpe_weld_h > 0.0:
         # Serialized after WP-07 so the single M-SET platform never double-books concurrent toolheads
         tasks.append({"id": "WP-08", "name": "Dual HDPE geomembrane autonomous thermal seam welding & outer-gallery check", "machine": "M-SET", "zone": "BUNKER-EXT", "duration_h": hdpe_weld_h, "dependsOn": ["WP-07"]})
-        final_deps = ["WP-06", "WP-08"]
+        tasks.append({"id": "WP-08B", "name": "Engineered granular drainage backfill & 0.80 m roof earth-cover compaction", "machine": "OCE-CTL-01 + OCE-COMP-01", "zone": "BUNKER-EXT", "duration_h": backfill_h, "dependsOn": ["WP-08"]})
+        final_deps = ["WP-06", "WP-08B"]
     else:
         final_deps = ["WP-06", "WP-07"]
     tasks.append({"id": "WP-09", "name": "Autonomous SSCB IR/AFCI/GFCI self-test, 10-min pressure decay & NDT handover", "machine": "M-SERVE", "zone": "SPINE-INT", "duration_h": commission_h, "dependsOn": final_deps})
@@ -410,8 +424,11 @@ def compile_acms_v2_building(
         buoyancy_pa = _product("rho_w*g*h", 1000.0, STANDARD_GRAVITY_MPS2, head_m)
         uplift_n = _product("uplift", buoyancy_pa, area_m2)
         cover_n = _product("cover", float(spec["soilCover_m"]), 2000.0, STANDARD_GRAVITY_MPS2, area_m2)
-        anchor_count = 120
-        anchor_cap_each_n = 150000.0
+        # Reconciled with acms_v2_rig0.py Hoyt-Clemence allowable uplift capacity:
+        # Q_ult = 23/m * 16 kNm = 368 kN -> 0.68 uplift = 250.24 kN ult -> FS=2.0 allowable = 125.12 kN
+        # 18,000 kN factored demand / 125.12 kN = 144 allowable anchors (vs 72 ultimate-only at FS=1.0)
+        anchor_count = 144
+        anchor_cap_each_n = 125120.0
         anchor_total_n = _product("anchors", float(anchor_count), anchor_cap_each_n)
         variant_specials["bunkerHydrostaticAndWaterproofing"] = {
             "hydrostaticHeadAboveBaseSlab_m": head_m,

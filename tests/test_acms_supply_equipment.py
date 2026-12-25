@@ -222,10 +222,10 @@ class AcmsSupplyEquipmentDataTests(unittest.TestCase):
         self.assertTrue(rows_by_id["EQ-A06"]["oce_catalog_status"].startswith("attachment_concept"))
         self.assertTrue(any(rows_by_id[f"EQ-A0{i}"]["bunker_overlap_labels"] for i in range(1, 6)))
 
-        # Live equipment-database.json bootstrap graph (19 equipment, 17 tools, 26 shared parts)
+        # Live equipment-database.json bootstrap graph (27 equipment, 17 tools, 26 shared parts)
         v5 = self.bundle["visual_5_bootstrap_graph"]
-        self.assertEqual(v5["live_equipment_count"], 19)
-        self.assertEqual(v5["live_applications_count"], 25)
+        self.assertEqual(v5["live_equipment_count"], 27)
+        self.assertEqual(v5["live_applications_count"], 38)
         self.assertEqual(v5["tooling_count"], 17)
         self.assertEqual(v5["shared_part_count"], 26)
         self.assertEqual(v5["covered_tool_count"], 17)

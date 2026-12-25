@@ -30,7 +30,7 @@
     <text x="476" y="158">Rollover SF @ 8.53 deg: Static 5.09 | Dyn 1.84</text>
     <text x="476" y="180">IMU Cross-Slope Cutoff: 12.0 deg (3-Brake STO)</text>
     <text x="476" y="202">Helical Pile (16 kNm): Q_ult 368 kN | Q_all 184 kN</text>
-    <text x="476" y="224">V2 Mansion Piles: 39x (SF 2.26) | V3 Uplift: 72x</text>
+    <text x="476" y="224">V2 Mansion Piles: 39x (SF 2.26) | V3 Uplift: 144x</text>
     <text x="476" y="246">300 mm Plate Proof (25 kN): 353.7 kPa (&gt;=250 kPa)</text>
     <text x="476" y="268">S3 Dupuit Dewater: 2.32 L/s (0.23 kW &lt;=15 kW)</text>
     <text x="476" y="290">Hydraulic Breaker: 12.0 kW impact (3.6 m3/h)</text>

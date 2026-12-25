@@ -63,7 +63,7 @@ class AcmsV2Rig0Tests(unittest.TestCase):
         self.assertAlmostEqual(fnd["ultimateCapacityPerPile_kN"], 368.0, places=1)
         self.assertEqual(fnd["v2MansionPileCount"], 39)
         self.assertGreaterEqual(fnd["v2MansionPileSF"], 2.0)
-        self.assertEqual(fnd["v3Bunker18MNAnchorCount"], 72)
+        self.assertEqual(fnd["v3Bunker18MNAnchorCount"], 144)
         self.assertAlmostEqual(fnd["plateProofStress_kPa"], 353.68, places=1)
 
         dew = mech["dewateringAndRockBreaker"]

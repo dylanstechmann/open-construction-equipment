@@ -90,7 +90,14 @@ ACMS_V2_HARDWARE_PACKAGES: tuple[AcmsV2HardwarePackageSpec, ...] = (
             "auger_length_mm", "visual_detail",
         ),
         kinematic_scad_fracs=("boom_lift_frac", "auger_tilt_frac"),
-        replaces_legacy=("OCE-CTL-01 (upgraded)", "MC-01", "MC-02", "EXC-01", "COMP-01", "ROVER-01"),
+        replaces_legacy=(
+            "OCE-CTL-01 (upgraded)",
+            "MC-01",
+            "MC-02",
+            "COMP-01",
+            "ROVER-01",
+            "shallow grading/assay/helical piling only (3.65-8.90 m deep bunker excavation: OCE-EXC-DEEP-01)",
+        ),
     ),
     AcmsV2HardwarePackageSpec(
         package_key="m-press",
@@ -965,8 +972,15 @@ def solve_variant_thermodynamics_and_cycle(
         ("V0", "Demo House", 125.0, 107.0, 1, 0.23, 0.48, 225.0, 18.0, 32.0, "Dry-stack interlocking + funicular vault demo"),
         ("V1", "Repeat House", 150.0, 132.0, 1, 0.28, 0.55, 270.0, 21.0, 38.0, "150 m^2 high-efficiency family residence"),
         ("V2", "Mansion (Above Grade)", 600.0, 536.0, 2, 1.00, 1.00, 972.0, 48.0, 58.0, "600 m^2 luxury mansion (add +25-30 MWh for 200 m^2 basement)"),
-        ("V3", "Mansion-Scale Buried Bunker", 600.0, 536.0, 1, 1.28, 1.05, 1320.0, 75.0, 84.0, "Compression-arch voussoir vault + 18 MN helical anchors + dual HDPE + 2.0 m outer gallery"),
+        ("V3", "Mansion-Scale Buried Bunker", 600.0, 536.0, 1, 1.28, 1.05, 1320.0, 75.0, 181.79, "Compression-arch voussoir vault + 144 allowable helical anchors (18 MN) + 380 m dual HDPE + 2.0 m outer gallery (zero windows)"),
         ("V4", "6-Storey Climbing Apartment", 2400.0, 2112.0, 6, 3.65, 3.20, 3650.0, 140.0, 168.0, "Core-climbing M-SET truss gantry over standardized vertical service/elevator spine"),
+    )
+
+    v3_bunker_extra_passive = (
+        {"id": "dual_hdpe_geomembrane", "label": "380 m dual-layer 2.0 mm HDPE geomembrane + geotextile drainage fleece wrapping vault & 2.0 m outer gallery", "mass_t": 8.40, "specificEnergy_GJ_t": 25.0, "rawFeedstock_USD": 2520.0, "localSiteSourced": False},
+        {"id": "helical_uplift_anchors", "label": "144x multi-helix galvanized recycled-EAF steel uplift anchors (125.12 kN allowable / 250.24 kN ult each)", "mass_t": 9.36, "specificEnergy_GJ_t": 14.0, "rawFeedstock_USD": 2059.2, "localSiteSourced": False},
+        {"id": "bunker_access_hatches_and_bulkhead_doors", "label": "Watertight EAF steel access hatches & bulkhead doors (sealed buried bunker envelope openings)", "mass_t": 2.40, "specificEnergy_GJ_t": 14.0, "rawFeedstock_USD": 528.0, "localSiteSourced": False},
+        {"id": "outer_drainage_gallery_blocks", "label": "2.0 m inspectable outer perimeter drainage gallery pressed mineral blocks & crushed drainage stone", "mass_t": 115.0, "specificEnergy_GJ_t": 0.06, "rawFeedstock_USD": 57.5, "localSiteSourced": True},
     )
 
     base_passive = _v2_mansion_passive_items()
@@ -974,12 +988,18 @@ def solve_variant_thermodynamics_and_cycle(
     variants: dict[str, dict[str, Any]] = {}
 
     for vid, title, gross_m2, net_m2, storeys, p_scale, a_scale, dd03_mwh, dd04_days_mid, v2_hours, note in variant_specs:
+        is_bunker = vid == "V3"
         passive_rows: list[dict[str, Any]] = []
         passive_mass_t = 0.0
         passive_mwh = 0.0
         passive_feed_usd = 0.0
         local_mass_t = 0.0
         for item in base_passive:
+            if is_bunker and item["id"] == "recycled_cullet_glazing":
+                continue
+            item_label = item["label"]
+            if is_bunker and item["id"] == "recycled_al_extrusions":
+                item_label = "100% recycled secondary Al extrusions (bulkhead/hatch frames, DC busbars, spine rails, latches)"
             m_t = _product("scaled mass", item["mass_t"], p_scale)
             e_mwh = _quotient("GJ->MWh", _product("GJ", m_t, item["specificEnergy_GJ_t"]), 3.6)
             usd = _product("feed USD", item["rawFeedstock_USD"], p_scale)
@@ -991,7 +1011,7 @@ def solve_variant_thermodynamics_and_cycle(
             passive_rows.append(
                 {
                     "id": item["id"],
-                    "label": item["label"],
+                    "label": item_label,
                     "mass_t": round(m_t, 3),
                     "specificEnergy_GJ_t": item["specificEnergy_GJ_t"],
                     "energy_MWh": round(e_mwh, 3),
@@ -999,8 +1019,30 @@ def solve_variant_thermodynamics_and_cycle(
                     "localSiteSourced": item["localSiteSourced"],
                 }
             )
+        if is_bunker:
+            for item in v3_bunker_extra_passive:
+                m_t = float(item["mass_t"])
+                e_mwh = _quotient("GJ->MWh", _product("GJ", m_t, item["specificEnergy_GJ_t"]), 3.6)
+                usd = float(item["rawFeedstock_USD"])
+                passive_mass_t += m_t
+                passive_mwh += e_mwh
+                passive_feed_usd += usd
+                if item["localSiteSourced"]:
+                    local_mass_t += m_t
+                passive_rows.append(
+                    {
+                        "id": item["id"],
+                        "label": item["label"],
+                        "mass_t": round(m_t, 3),
+                        "specificEnergy_GJ_t": item["specificEnergy_GJ_t"],
+                        "energy_MWh": round(e_mwh, 3),
+                        "rawFeedstock_USD": round(usd, 2),
+                        "localSiteSourced": item["localSiteSourced"],
+                    }
+                )
         # Direct on-site robotic assembly & metrology electricity: 47 kWh / net m^2
-        site_elec_mwh = _quotient("site MWh", _product("net*47", net_m2, 47.0), 1000.0)
+        # Plus +18.50 MWh for V3 deep-pit excavation (5,148 m^3), 144 helical anchors & backfill compaction
+        site_elec_mwh = _quotient("site MWh", _product("net*47", net_m2, 47.0), 1000.0) + (18.5 if is_bunker else 0.0)
         passive_total_mwh = passive_mwh + site_elec_mwh
 
         active_rows: list[dict[str, Any]] = []
@@ -1008,6 +1050,11 @@ def solve_variant_thermodynamics_and_cycle(
         active_mwh = 0.0
         active_feed_usd = 0.0
         for item in base_active:
+            item_id = item["id"]
+            item_label = item["label"]
+            if is_bunker and item_id == "glazing_latches_shutters":
+                item_id = "bulkhead_hatch_seals_and_bay_shutters"
+                item_label = "Watertight hatch gaskets, bulkhead cam latches, 60-min bay shutters (sealed buried bunker envelope)"
             m_t = _product("scaled active mass", item["mass_t"], a_scale)
             e_mwh = _quotient("GJ->MWh", _product("GJ", m_t, item["specificEnergy_GJ_t"]), 3.6)
             usd = _product("active feed USD", item["rawFeedstock_USD"], a_scale)
@@ -1016,8 +1063,8 @@ def solve_variant_thermodynamics_and_cycle(
             active_feed_usd += usd
             active_rows.append(
                 {
-                    "id": item["id"],
-                    "label": item["label"],
+                    "id": item_id,
+                    "label": item_label,
                     "mass_t": round(m_t, 4),
                     "specificEnergy_GJ_t": item["specificEnergy_GJ_t"],
                     "energy_MWh": round(e_mwh, 3),

@@ -1886,7 +1886,7 @@ class DeterminismOfflineHtmlAndIsolationTests(unittest.TestCase):
         self.assertTrue(bundle["mpg01_summary"]["available"])
         self.assertEqual(bundle["mpg01_summary"]["missing_files"], [])
         self.assertTrue(bundle["catalog_summary"]["available"])
-        self.assertEqual(bundle["catalog_summary"]["equipment_count"], 19)
+        self.assertEqual(bundle["catalog_summary"]["equipment_count"], 27)
         self.assertEqual(len(bundle["catalog_summary"]["acms_equipment"]), 5)
 
         # Missing & symlinked mpg01/catalog inputs degrade cleanly and record missing_files

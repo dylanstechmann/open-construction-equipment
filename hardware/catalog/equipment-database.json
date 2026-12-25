@@ -1215,7 +1215,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 0.45,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Eliminates horizontal shuttle chain/motors completely; lowest prototype fabrication time for initial bench research.",
           "geometry_variant_id": "stacker_2car",
           "part_usage_overrides": {
@@ -1259,7 +1259,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 1.55,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Zero pressurized hydraulic oil; doubles structural bracing, wind overturning demand, and assembly crane height for maximum land compression.",
           "geometry_variant_id": "tower_4l2b",
           "part_usage_overrides": {
@@ -1315,7 +1315,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 1.05,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Removes all hydraulic pumps, cylinders, manifolds, and hoses (0.0 L fluid) while adding vertical chain masts, overhead gearmotors, and pitch-elongation maintenance.",
           "geometry_variant_id": "all_chain_2l3b",
           "part_usage_overrides": {
@@ -8537,7 +8537,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 1.02,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Zero tailpipe exhaust favors enclosed fabrication bays; requires fork retention checks.",
           "geometry_variant_id": "ctl_pallet_forks",
           "part_usage_overrides": {
@@ -8558,7 +8558,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 1.08,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "High continuous flow approaches 10 kW pump thermal limits; demands auxiliary cooler sizing.",
           "geometry_variant_id": "ctl_auger_implement",
           "part_usage_overrides": {
@@ -10445,7 +10445,7 @@
           "cost_multiplier": 1.0,
           "mass_multiplier": 1.0,
           "fab_hours_multiplier": 1.0,
-          "assembly_hours_multiplier": 3.1,
+          "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Shares vertical hoist/chain-lift mechanics research questions with OCE-MPG-01.",
           "geometry_variant_id": "multilevel_3tier",
           "part_usage_overrides": {
@@ -13140,6 +13140,31 @@
           "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Near-100% powertrain commonality with OCE-CTL-01.",
           "geometry_variant_id": "default"
+        },
+        {
+          "application_id": "APP-HAUL-SPOIL-SPEC",
+          "name": "3,000 kg / 60 kWh Resolved Articulated Bunker Spoil Hauler",
+          "context_summary": "Resolves BF-003 payload, 15% ramp braking, and dual-pack 60 kWh LFP duty gaps for medium/mansion bunker cuts and quarry shuttle.",
+          "drive_variant": "battery_lfp_96v_dual",
+          "capacity_label": "3,000 kg skip / 60 kWh LFP (46.08 kWh usable) / 15% ramp braking",
+          "footprint_m2": 5.4,
+          "height_m": 1.65,
+          "cycle_time_s": 130.0,
+          "throughput_note": "Single-shift continuous shuttle up to 46.08 kWh usable (2x 30 kWh LFP); physical brake/slope validation TBD.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Adds 2nd 30 kWh LFP pack, 10 kW tipper HPU, load-holding valve block, hose kit, and grade/payload proximity sensors.",
+          "geometry_variant_id": "haul_spoil_spec",
+          "part_usage_overrides": {
+            "PART-BAT-LFP-PACK": 2,
+            "PART-HYD-PUMP-10KW": 1,
+            "PART-HYD-VALVE-HOLD": 1,
+            "PART-HYD-HOSE-KIT": 2,
+            "PART-SEN-LIMIT-PROX": 3,
+            "PART-FASTENER-STRUCT-KIT": 2
+          }
         }
       ],
       "showroom_primitives": [
@@ -13428,7 +13453,391 @@
             0.16
           ]
         }
-      ]
+      ],
+      "variant_overrides": {
+        "haul_spoil_spec": [
+          {
+            "id": "hl_tl",
+            "label": "Left Track Module",
+            "shape": "box",
+            "center_m": [
+              -0.05,
+              -0.62,
+              0.3
+            ],
+            "size_m": [
+              2.4,
+              0.28,
+              0.6
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_tr",
+            "label": "Right Track Module",
+            "shape": "box",
+            "center_m": [
+              -0.05,
+              0.62,
+              0.3
+            ],
+            "size_m": [
+              2.4,
+              0.28,
+              0.6
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_mot_l",
+            "label": "Left 15 kW Traction Motor",
+            "shape": "cylinder",
+            "center_m": [
+              -0.92,
+              -0.36,
+              0.25
+            ],
+            "size_m": [
+              0.22,
+              0.22,
+              0.24
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-ELC-MOTOR-15KW",
+            "subsystem": "Traction",
+            "motion_role": "static",
+            "axis": "y"
+          },
+          {
+            "id": "hl_mot_r",
+            "label": "Right 15 kW Traction Motor",
+            "shape": "cylinder",
+            "center_m": [
+              -0.92,
+              0.36,
+              0.25
+            ],
+            "size_m": [
+              0.22,
+              0.22,
+              0.24
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-ELC-MOTOR-15KW",
+            "subsystem": "Traction",
+            "motion_role": "static",
+            "axis": "y"
+          },
+          {
+            "id": "hl_chassis",
+            "label": "Hauler Steel Chassis",
+            "shape": "box",
+            "center_m": [
+              -0.025,
+              0.0,
+              0.51
+            ],
+            "size_m": [
+              2.55,
+              0.96,
+              0.3
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_bat",
+            "label": "96 V LFP Battery Pack",
+            "shape": "box",
+            "center_m": [
+              -0.96,
+              0.0,
+              0.94
+            ],
+            "size_m": [
+              0.68,
+              0.92,
+              0.56
+            ],
+            "color_hex": "#0ea5e9",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Energy",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_inv",
+            "label": "96 V Traction Inverter",
+            "shape": "box",
+            "center_m": [
+              -1.04,
+              -0.23,
+              1.34
+            ],
+            "size_m": [
+              0.4,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-ELC-INV-96V",
+            "subsystem": "Traction",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_plc",
+            "label": "PLC Controller",
+            "shape": "box",
+            "center_m": [
+              -1.09,
+              0.21,
+              1.33
+            ],
+            "size_m": [
+              0.3,
+              0.34,
+              0.22
+            ],
+            "color_hex": "#2563eb",
+            "part_id": "PART-CTL-PLC-OPEN",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_estop",
+            "label": "Safety E-Stop Unit",
+            "shape": "box",
+            "center_m": [
+              -0.75,
+              0.21,
+              1.33
+            ],
+            "size_m": [
+              0.22,
+              0.34,
+              0.22
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_cyl_l",
+            "label": "Left Tipper Cylinder Barrel",
+            "shape": "cylinder",
+            "center_m": [
+              0.1,
+              -0.32,
+              0.78
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.24
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "hl_cyl_r",
+            "label": "Right Tipper Cylinder Barrel",
+            "shape": "cylinder",
+            "center_m": [
+              0.1,
+              0.32,
+              0.78
+            ],
+            "size_m": [
+              0.1,
+              0.1,
+              0.24
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "static",
+            "axis": "z"
+          },
+          {
+            "id": "hl_ram_l",
+            "label": "Left Tipper Lift Ram Guide",
+            "shape": "box",
+            "center_m": [
+              0.015,
+              -0.32,
+              0.81
+            ],
+            "size_m": [
+              0.07,
+              0.08,
+              0.18
+            ],
+            "color_hex": "#cbd5e1",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "arm",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              0.16
+            ]
+          },
+          {
+            "id": "hl_ram_r",
+            "label": "Right Tipper Lift Ram Guide",
+            "shape": "box",
+            "center_m": [
+              0.015,
+              0.32,
+              0.81
+            ],
+            "size_m": [
+              0.07,
+              0.08,
+              0.18
+            ],
+            "color_hex": "#cbd5e1",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "arm",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              0.16
+            ]
+          },
+          {
+            "id": "hl_bed",
+            "label": "Steel Tipping Dump Bed",
+            "shape": "box",
+            "center_m": [
+              0.41,
+              0.0,
+              1.19
+            ],
+            "size_m": [
+              1.94,
+              1.44,
+              0.58
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "arm",
+            "motion_delta_m": [
+              0.0,
+              0.0,
+              0.16
+            ]
+          },
+          {
+            "id": "hl_spec_pump",
+            "label": "10 kW Tipper Hydraulic Pump",
+            "shape": "box",
+            "center_m": [
+              0.46,
+              -0.22,
+              0.76
+            ],
+            "size_m": [
+              0.28,
+              0.24,
+              0.2
+            ],
+            "color_hex": "#f97316",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_spec_valve",
+            "label": "Tipper Load-Holding Valve Block",
+            "shape": "box",
+            "center_m": [
+              0.46,
+              0.22,
+              0.76
+            ],
+            "size_m": [
+              0.24,
+              0.22,
+              0.2
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-VALVE-HOLD",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_spec_hose",
+            "label": "Tipper High-Pressure Hose Manifold",
+            "shape": "box",
+            "center_m": [
+              0.8,
+              -0.2,
+              0.74
+            ],
+            "size_m": [
+              0.26,
+              0.18,
+              0.16
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-HOSE-KIT",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_spec_sen",
+            "label": "Bed-Up & Pitch Proximity Sensors",
+            "shape": "box",
+            "center_m": [
+              0.8,
+              0.2,
+              0.74
+            ],
+            "size_m": [
+              0.2,
+              0.18,
+              0.16
+            ],
+            "color_hex": "#22c55e",
+            "part_id": "PART-SEN-LIMIT-PROX",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "hl_spec_fast",
+            "label": "Reinforced Skip Pivot & Fastener Kit",
+            "shape": "box",
+            "center_m": [
+              1.08,
+              0.0,
+              0.74
+            ],
+            "size_m": [
+              0.2,
+              0.42,
+              0.16
+            ],
+            "color_hex": "#94a3b8",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          }
+        ]
+      }
     },
     {
       "equipment_id": "OCE-COMP-01",
@@ -13513,6 +13922,29 @@
           "assembly_hours_multiplier": 1.0,
           "space_time_notes": "Reuses 2.2 kW VFD motor class shared with OCE-MPG-01 shuttles.",
           "geometry_variant_id": "default"
+        },
+        {
+          "application_id": "APP-COMP-BACKFILL-SPEC",
+          "name": "30 kWh Electric Vibratory Backfill Compactor with Edge-Inhibit",
+          "context_summary": "Resolves BF-004 energy-pack, compaction-telemetry, and trench-edge safety-inhibit specification gaps for bunker backfill.",
+          "drive_variant": "battery_lfp_96v_vibratory",
+          "capacity_label": "1.0 m drum / 30 kWh LFP (23.04 kWh usable) / accelerometer CMV telemetry",
+          "footprint_m2": 2.42,
+          "height_m": 1.45,
+          "cycle_time_s": 55.0,
+          "throughput_note": "Supports 200-300 mm granular lift compaction with edge-standoff inhibit; geotechnical Proctor acceptance TBD.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Adds 96 V / 30 kWh LFP pack, inverter, compaction/edge proximity sensors, and structural fastener kit.",
+          "geometry_variant_id": "comp_backfill_spec",
+          "part_usage_overrides": {
+            "PART-BAT-LFP-PACK": 1,
+            "PART-ELC-INV-96V": 1,
+            "PART-SEN-LIMIT-PROX": 3,
+            "PART-FASTENER-STRUCT-KIT": 1
+          }
         }
       ],
       "showroom_primitives": [
@@ -13709,7 +14141,280 @@
           "motion_role": "wheel",
           "axis": "y"
         }
-      ]
+      ],
+      "variant_overrides": {
+        "comp_backfill_spec": [
+          {
+            "id": "cmp_drum",
+            "label": "Steel Vibratory Compaction Drum",
+            "shape": "cylinder",
+            "center_m": [
+              0.48,
+              0.0,
+              0.36
+            ],
+            "size_m": [
+              0.72,
+              0.72,
+              1.0
+            ],
+            "color_hex": "#94a3b8",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static",
+            "axis": "y"
+          },
+          {
+            "id": "cmp_yoke_l",
+            "label": "Left Drum Yoke Arm",
+            "shape": "box",
+            "center_m": [
+              0.35,
+              -0.53,
+              0.37
+            ],
+            "size_m": [
+              0.54,
+              0.06,
+              0.18
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_yoke_r",
+            "label": "Right Drum Yoke Arm",
+            "shape": "box",
+            "center_m": [
+              0.35,
+              0.53,
+              0.37
+            ],
+            "size_m": [
+              0.54,
+              0.06,
+              0.18
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_yoke_bar",
+            "label": "Front Yoke Cross-Bridge Beam",
+            "shape": "box",
+            "center_m": [
+              0.1,
+              0.0,
+              0.37
+            ],
+            "size_m": [
+              0.04,
+              1.0,
+              0.18
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_body",
+            "label": "Electric Drive Chassis",
+            "shape": "box",
+            "center_m": [
+              -0.37,
+              0.0,
+              0.61
+            ],
+            "size_m": [
+              0.9,
+              0.92,
+              0.74
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-ELC-MOTOR-2KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_exc_mot",
+            "label": "5.5 kW Vibratory Exciter Motor",
+            "shape": "box",
+            "center_m": [
+              -0.13,
+              0.0,
+              1.1
+            ],
+            "size_m": [
+              0.34,
+              0.56,
+              0.24
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-ELC-MOTOR-5KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_plc",
+            "label": "PLC Controller",
+            "shape": "box",
+            "center_m": [
+              -0.54,
+              0.0,
+              1.08
+            ],
+            "size_m": [
+              0.4,
+              0.64,
+              0.2
+            ],
+            "color_hex": "#2563eb",
+            "part_id": "PART-CTL-PLC-OPEN",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_handle",
+            "label": "Operator Safety Handle & E-Stop",
+            "shape": "box",
+            "center_m": [
+              -0.89,
+              0.0,
+              0.79
+            ],
+            "size_m": [
+              0.14,
+              0.84,
+              1.1
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_rw_l",
+            "label": "Left Rear Wheel",
+            "shape": "cylinder",
+            "center_m": [
+              -0.66,
+              -0.48,
+              0.12
+            ],
+            "size_m": [
+              0.24,
+              0.24,
+              0.12
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-ELC-MOTOR-2KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "wheel",
+            "axis": "y"
+          },
+          {
+            "id": "cmp_rw_r",
+            "label": "Right Rear Wheel",
+            "shape": "cylinder",
+            "center_m": [
+              -0.66,
+              0.48,
+              0.12
+            ],
+            "size_m": [
+              0.24,
+              0.24,
+              0.12
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-ELC-MOTOR-2KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "wheel",
+            "axis": "y"
+          },
+          {
+            "id": "cmp_spec_bat",
+            "label": "Swappable 30 kWh LFP Battery Pack",
+            "shape": "box",
+            "center_m": [
+              -0.54,
+              0.0,
+              1.33
+            ],
+            "size_m": [
+              0.38,
+              0.56,
+              0.3
+            ],
+            "color_hex": "#0ea5e9",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Energy",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_spec_inv",
+            "label": "96 V Exciter & Traction Inverter",
+            "shape": "box",
+            "center_m": [
+              -0.13,
+              0.0,
+              1.32
+            ],
+            "size_m": [
+              0.28,
+              0.42,
+              0.2
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-ELC-INV-96V",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_spec_sen",
+            "label": "Tilt & Proximity Safety Sensors",
+            "shape": "box",
+            "center_m": [
+              -0.15,
+              -0.37,
+              1.05
+            ],
+            "size_m": [
+              0.22,
+              0.12,
+              0.14
+            ],
+            "color_hex": "#22c55e",
+            "part_id": "PART-SEN-LIMIT-PROX",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "cmp_spec_fast",
+            "label": "Drum Mount & Frame Fastener Kit",
+            "shape": "box",
+            "center_m": [
+              -0.15,
+              0.37,
+              1.05
+            ],
+            "size_m": [
+              0.22,
+              0.12,
+              0.14
+            ],
+            "color_hex": "#94a3b8",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          }
+        ]
+      }
     },
     {
       "equipment_id": "OCE-ROVER-01",
@@ -17204,6 +17909,5478 @@
             0.0,
             -0.18
           ]
+        }
+      ]
+    },
+    {
+      "equipment_id": "OCE-EXC-DEEP-01",
+      "name": "Deep-Reach Electric Excavator & Rock-Breaker Carrier (10 t Class)",
+      "category": "mobile_earthmoving",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "battery_electric_slew_and_electro_hydraulic_boom",
+      "source_refs": [
+        "hardware/oce-exc-deep01/README.md",
+        "hardware/oce-exc-deep01/bom/oce-exc-deep01-bom.csv",
+        "hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad) plus 3D Showroom interchange.",
+      "summary": "10 t class battery-electric deep-reach excavator concept closing OCE-EXC-01's 1.15 m dig-depth shortfall (4.85 m max depth >= 3.65 m BUNKER-01 cut) and 56.96 kWh energy shortfall (120 kWh nominal / 91.8 kWh usable >= 80 kWh BW-008 allowance), plus aux breaker circuit.",
+      "engineering_notes": "Resolves M-EARTH vs OCE-EXC-01 deep-pit contradiction: M-EARTH handles pad prep/helical piles/shallow assay (1.85 m boom) while OCE-EXC-DEEP-01 handles 3.65-6.5 m cut-and-cover bunker pits and hydraulic rock breaking.",
+      "dimensions_m": {
+        "length_m": 6.22,
+        "width_m": 2.3,
+        "height_m": 2.75,
+        "clearance_area_m2": 58.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-SLEW-PRESS",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate wide-stance track carbody, press heavy slew ring, and mount reinforced track modules",
+          "Weld upper slew deck, rear 4-pack 120 kWh LFP counterweight bay, and protective canopy frame",
+          "Line-bore deep-reach two-piece boom, stick, and quick-coupler bosses",
+          "Install dual 10 kW electro-hydraulic pump banks, boom/stick/bucket cylinders, load-holding valves, and aux breaker lines",
+          "Integrate PLC, boom-angle/depth encoders, proximity edge scanners, and hardwired safety-chain inhibits"
+        ],
+        "min_shop_area_m2": 85.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 110.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Heavy 3.1 m steel/elastomer excavator track pods",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 3,
+          "role": "Carbody, slew deck, and boom/stick heavy plate weldments",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 4,
+          "role": "Deep-reach boom/stick box beams and canopy frame",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "quantity": 2,
+          "role": "Upper house cowling and cab enclosure panels",
+          "subsystem": "Enclosure"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 2,
+          "role": "0.45 m3 rock bucket cutting edge and wear teeth",
+          "subsystem": "DiggingTool"
+        },
+        {
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "quantity": 1,
+          "role": "Heavy hydraulic quick-coupler for bucket/breaker swap",
+          "subsystem": "DiggingTool"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 4,
+          "role": "120 kWh modular LFP battery bank (4x 30 kWh, 91.8 kWh usable)",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 3,
+          "role": "Dual track drives plus slew/pump prime mover",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 3,
+          "role": "Traction, slew, and HPU motor inverters",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 3,
+          "role": "30 kW combined electro-hydraulic boom/aux pump manifold",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 4,
+          "role": "Twin boom lift, stick crowd, and bucket curl cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 2,
+          "role": "Dual load-holding boom/stick valve blocks and aux breaker diverter",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 4,
+          "role": "High-pressure boom, stick, and auxiliary breaker hose sets",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "quantity": 2,
+          "role": "Rear cast/plate ballast supplementing LFP counterweight",
+          "subsystem": "Stability"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Excavator supervisory PLC and envelope monitor",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 4,
+          "role": "Boom/stick/slew angle encoders and pit-edge proximity sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired E-stop, cab gate, and overload inhibit chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 3,
+          "role": "Slew-ring bolts, hardened alloy pivot pins, and structural hardware",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-EXC-DEEP-BUNKER",
+          "name": "Deep Cut-and-Cover Bunker Excavation (4.85 m Depth / 120 kWh)",
+          "context_summary": "Excavates 3.65 m mini to 4.85 m medium/benched mansion bunker cuts on a single 91.8 kWh usable charge (> 80 kWh BW-008 allowance).",
+          "drive_variant": "battery_lfp_120kwh",
+          "capacity_label": "4.85 m max dig depth / 7.20 m reach / 120 kWh LFP (91.8 kWh usable)",
+          "footprint_m2": 14.31,
+          "height_m": 2.75,
+          "cycle_time_s": 24.0,
+          "throughput_note": "~45 m3/h bank loam/gravel at 0.45 m3 bucket; geotechnical shoring & edge stability TBD.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Closes OCE-EXC-01 1.15 m depth gap (+1.20 m margin) and 56.96 kWh energy gap (+11.8 kWh margin).",
+          "geometry_variant_id": "default"
+        },
+        {
+          "application_id": "APP-EXC-ROCK-BREAKER",
+          "name": "Hydraulic Rock Breaker & Non-Explosive Wedge Splitter Mode",
+          "context_summary": "Fractures limestone/caliche/granite bedrock in rural bunker pits without explosives using 1,200 J hydraulic hammer or wedge splitter.",
+          "drive_variant": "battery_lfp_120kwh_aux_breaker",
+          "capacity_label": "1,200 J breaker / 350 t hydraulic splitter / 120 kWh LFP",
+          "footprint_m2": 14.31,
+          "height_m": 2.75,
+          "cycle_time_s": 35.0,
+          "throughput_note": "6-14 m3/h fractured limestone/caliche; wet dust suppression & hearing protection required.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Adds auxiliary hydraulic breaker motor/hammer interface and extra wear chisels.",
+          "geometry_variant_id": "exc_rock_breaker",
+          "part_usage_overrides": {
+            "PART-HYD-MOTOR-AUX": 1,
+            "PART-STEEL-WEAR-EDGE": 4
+          }
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "ed_trk_l",
+          "label": "Left Track Undercarriage",
+          "shape": "box",
+          "center_m": [
+            -0.8,
+            -0.92,
+            0.36
+          ],
+          "size_m": [
+            3.1,
+            0.46,
+            0.72
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_trk_r",
+          "label": "Right Track Undercarriage",
+          "shape": "box",
+          "center_m": [
+            -0.8,
+            0.92,
+            0.36
+          ],
+          "size_m": [
+            3.1,
+            0.46,
+            0.72
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_carbody",
+          "label": "Undercarriage Carbody",
+          "shape": "box",
+          "center_m": [
+            -0.8,
+            0.0,
+            0.54
+          ],
+          "size_m": [
+            2.2,
+            1.38,
+            0.36
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_slew_ring",
+          "label": "Slew Bearing Pedestal",
+          "shape": "cylinder",
+          "axis": "z",
+          "center_m": [
+            -0.8,
+            0.0,
+            0.84
+          ],
+          "size_m": [
+            1.2,
+            1.2,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_deck",
+          "label": "Upper Slew Deck",
+          "shape": "box",
+          "center_m": [
+            -0.95,
+            0.0,
+            1.12
+          ],
+          "size_m": [
+            2.9,
+            2.0,
+            0.32
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_lfp_bank",
+          "label": "120 kWh LFP Counterweight Bay (4x 30 kWh)",
+          "shape": "box",
+          "center_m": [
+            -1.75,
+            0.0,
+            1.76
+          ],
+          "size_m": [
+            1.3,
+            1.96,
+            0.96
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_cab",
+          "label": "Supervisory Operator Cab",
+          "shape": "box",
+          "center_m": [
+            -0.4,
+            -0.52,
+            1.96
+          ],
+          "size_m": [
+            1.3,
+            0.9,
+            1.36
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Enclosure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_hpu_bay",
+          "label": "30 kW Electro-Hydraulic Pump Bay",
+          "shape": "box",
+          "center_m": [
+            -0.4,
+            0.52,
+            1.72
+          ],
+          "size_m": [
+            1.3,
+            0.9,
+            0.88
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_beacon",
+          "label": "Safety Beacon & Depth Sensor Pod",
+          "shape": "box",
+          "center_m": [
+            -0.4,
+            -0.52,
+            2.695
+          ],
+          "size_m": [
+            0.3,
+            0.3,
+            0.11
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_boom_foot",
+          "label": "Boom Foot Pivot Pedestal",
+          "shape": "box",
+          "center_m": [
+            0.38,
+            0.0,
+            1.54
+          ],
+          "size_m": [
+            0.24,
+            0.44,
+            0.52
+          ],
+          "color_hex": "#d97706",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_boom_1",
+          "label": "Deep-Reach Lower Boom",
+          "shape": "box",
+          "center_m": [
+            1.2,
+            0.0,
+            1.96
+          ],
+          "size_m": [
+            1.4,
+            0.36,
+            0.32
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_boom_2",
+          "label": "Deep-Reach Upper Boom",
+          "shape": "box",
+          "center_m": [
+            2.5,
+            0.0,
+            1.8
+          ],
+          "size_m": [
+            1.2,
+            0.32,
+            0.28
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_stick",
+          "label": "Extended Dipper Stick",
+          "shape": "box",
+          "center_m": [
+            3.26,
+            0.0,
+            1.2
+          ],
+          "size_m": [
+            0.32,
+            0.28,
+            1.28
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_bucket",
+          "label": "0.45 m3 Rock Excavation Bucket",
+          "shape": "box",
+          "center_m": [
+            3.46,
+            0.0,
+            0.28
+          ],
+          "size_m": [
+            0.72,
+            0.68,
+            0.56
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "DiggingTool",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_cw_ballast",
+          "label": "Steel Counterweight Ballast Plate",
+          "shape": "box",
+          "center_m": [
+            -2.22,
+            0.0,
+            2.38
+          ],
+          "size_m": [
+            0.32,
+            1.84,
+            0.28
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_inv",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            -1.82,
+            -0.48,
+            2.37
+          ],
+          "size_m": [
+            0.4,
+            0.76,
+            0.26
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_plc",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            -1.82,
+            0.48,
+            2.37
+          ],
+          "size_m": [
+            0.4,
+            0.76,
+            0.26
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_mot15",
+          "label": "15 kW Electric Drive Motor",
+          "shape": "box",
+          "center_m": [
+            -1.36,
+            -0.47,
+            2.38
+          ],
+          "size_m": [
+            0.44,
+            0.74,
+            0.28
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_valve",
+          "label": "Load-Holding Hydraulic Valve Block",
+          "shape": "box",
+          "center_m": [
+            -1.36,
+            0.47,
+            2.36
+          ],
+          "size_m": [
+            0.44,
+            0.74,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_hose",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            -0.7,
+            0.5,
+            2.28
+          ],
+          "size_m": [
+            0.6,
+            0.72,
+            0.24
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_sen",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            -0.08,
+            0.33,
+            2.27
+          ],
+          "size_m": [
+            0.52,
+            0.38,
+            0.22
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "ed_qa_plate",
+          "label": "Quick-Attach Coupler Lock Plate",
+          "shape": "box",
+          "center_m": [
+            -0.08,
+            0.73,
+            2.27
+          ],
+          "size_m": [
+            0.52,
+            0.34,
+            0.22
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-QA-COUPLER-PLATE",
+          "subsystem": "Tooling",
+          "motion_role": "static"
+        }
+      ],
+      "variant_overrides": {
+        "exc_rock_breaker": [
+          {
+            "id": "ed_trk_l",
+            "label": "Left Track Undercarriage",
+            "shape": "box",
+            "center_m": [
+              -0.8,
+              -0.92,
+              0.36
+            ],
+            "size_m": [
+              3.1,
+              0.46,
+              0.72
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_trk_r",
+            "label": "Right Track Undercarriage",
+            "shape": "box",
+            "center_m": [
+              -0.8,
+              0.92,
+              0.36
+            ],
+            "size_m": [
+              3.1,
+              0.46,
+              0.72
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_carbody",
+            "label": "Undercarriage Carbody",
+            "shape": "box",
+            "center_m": [
+              -0.8,
+              0.0,
+              0.54
+            ],
+            "size_m": [
+              2.2,
+              1.38,
+              0.36
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_slew_ring",
+            "label": "Slew Bearing Pedestal",
+            "shape": "cylinder",
+            "axis": "z",
+            "center_m": [
+              -0.8,
+              0.0,
+              0.84
+            ],
+            "size_m": [
+              1.2,
+              1.2,
+              0.24
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_deck",
+            "label": "Upper Slew Deck",
+            "shape": "box",
+            "center_m": [
+              -0.95,
+              0.0,
+              1.12
+            ],
+            "size_m": [
+              2.9,
+              2.0,
+              0.32
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_lfp_bank",
+            "label": "120 kWh LFP Counterweight Bay (4x 30 kWh)",
+            "shape": "box",
+            "center_m": [
+              -1.75,
+              0.0,
+              1.76
+            ],
+            "size_m": [
+              1.3,
+              1.96,
+              0.96
+            ],
+            "color_hex": "#16a34a",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Energy",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_cab",
+            "label": "Supervisory Operator Cab",
+            "shape": "box",
+            "center_m": [
+              -0.4,
+              -0.52,
+              1.96
+            ],
+            "size_m": [
+              1.3,
+              0.9,
+              1.36
+            ],
+            "color_hex": "#f59e0b",
+            "part_id": "PART-STEEL-SHELL-LIGHT",
+            "subsystem": "Enclosure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_hpu_bay",
+            "label": "30 kW Electro-Hydraulic Pump Bay",
+            "shape": "box",
+            "center_m": [
+              -0.4,
+              0.52,
+              1.72
+            ],
+            "size_m": [
+              1.3,
+              0.9,
+              0.88
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_beacon",
+            "label": "Safety Beacon & Depth Sensor Pod",
+            "shape": "box",
+            "center_m": [
+              -0.4,
+              -0.52,
+              2.695
+            ],
+            "size_m": [
+              0.3,
+              0.3,
+              0.11
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_boom_foot",
+            "label": "Boom Foot Pivot Pedestal",
+            "shape": "box",
+            "center_m": [
+              0.38,
+              0.0,
+              1.54
+            ],
+            "size_m": [
+              0.24,
+              0.44,
+              0.52
+            ],
+            "color_hex": "#d97706",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_boom_1",
+            "label": "Deep-Reach Lower Boom",
+            "shape": "box",
+            "center_m": [
+              1.2,
+              0.0,
+              1.96
+            ],
+            "size_m": [
+              1.4,
+              0.36,
+              0.32
+            ],
+            "color_hex": "#f59e0b",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_boom_2",
+            "label": "Deep-Reach Upper Boom",
+            "shape": "box",
+            "center_m": [
+              2.5,
+              0.0,
+              1.8
+            ],
+            "size_m": [
+              1.2,
+              0.32,
+              0.28
+            ],
+            "color_hex": "#f59e0b",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_stick",
+            "label": "Extended Dipper Stick",
+            "shape": "box",
+            "center_m": [
+              3.26,
+              0.0,
+              1.2
+            ],
+            "size_m": [
+              0.32,
+              0.28,
+              1.28
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_bucket",
+            "label": "0.45 m3 Rock Excavation Bucket",
+            "shape": "box",
+            "center_m": [
+              3.46,
+              0.0,
+              0.28
+            ],
+            "size_m": [
+              0.72,
+              0.68,
+              0.56
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-STEEL-WEAR-EDGE",
+            "subsystem": "DiggingTool",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_cw_ballast",
+            "label": "Steel Counterweight Ballast Plate",
+            "shape": "box",
+            "center_m": [
+              -2.22,
+              0.0,
+              2.38
+            ],
+            "size_m": [
+              0.32,
+              1.84,
+              0.28
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-CW-STEEL-BALLAST",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_inv",
+            "label": "96 V Traction / Drive Inverter",
+            "shape": "box",
+            "center_m": [
+              -1.82,
+              -0.48,
+              2.37
+            ],
+            "size_m": [
+              0.4,
+              0.76,
+              0.26
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-ELC-INV-96V",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_plc",
+            "label": "Open PLC Controller Cabinet",
+            "shape": "box",
+            "center_m": [
+              -1.82,
+              0.48,
+              2.37
+            ],
+            "size_m": [
+              0.4,
+              0.76,
+              0.26
+            ],
+            "color_hex": "#2563eb",
+            "part_id": "PART-CTL-PLC-OPEN",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_mot15",
+            "label": "15 kW Electric Drive Motor",
+            "shape": "box",
+            "center_m": [
+              -1.36,
+              -0.47,
+              2.38
+            ],
+            "size_m": [
+              0.44,
+              0.74,
+              0.28
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-ELC-MOTOR-15KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_valve",
+            "label": "Load-Holding Hydraulic Valve Block",
+            "shape": "box",
+            "center_m": [
+              -1.36,
+              0.47,
+              2.36
+            ],
+            "size_m": [
+              0.44,
+              0.74,
+              0.24
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-VALVE-HOLD",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_hose",
+            "label": "High-Pressure Hydraulic Hose Manifold",
+            "shape": "box",
+            "center_m": [
+              -0.7,
+              0.5,
+              2.28
+            ],
+            "size_m": [
+              0.6,
+              0.72,
+              0.24
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-HOSE-KIT",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_sen",
+            "label": "Limit & Proximity Safety Sensor Pack",
+            "shape": "box",
+            "center_m": [
+              -0.08,
+              0.33,
+              2.27
+            ],
+            "size_m": [
+              0.52,
+              0.38,
+              0.22
+            ],
+            "color_hex": "#22c55e",
+            "part_id": "PART-SEN-LIMIT-PROX",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_qa_plate",
+            "label": "Quick-Attach Coupler Lock Plate",
+            "shape": "box",
+            "center_m": [
+              -0.08,
+              0.73,
+              2.27
+            ],
+            "size_m": [
+              0.52,
+              0.34,
+              0.22
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-QA-COUPLER-PLATE",
+            "subsystem": "Tooling",
+            "motion_role": "static"
+          },
+          {
+            "id": "ed_aux_breaker_mot",
+            "label": "Auxiliary Rock-Breaker / Auger Hydraulic Motor",
+            "shape": "box",
+            "center_m": [
+              -0.7,
+              0.5,
+              2.51
+            ],
+            "size_m": [
+              0.5,
+              0.56,
+              0.22
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-HYD-MOTOR-AUX",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          }
+        ]
+      }
+    },
+    {
+      "equipment_id": "OCE-QUARRY-DRILL-01",
+      "name": "Track-Mounted Surface Rock Drill & Non-Explosive Hydraulic Splitter Rig",
+      "category": "surface_quarry_processing",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "battery_electric_tracks_and_hydraulic_drifter",
+      "source_refs": [
+        "hardware/oce-quarry-plant01/README.md",
+        "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv",
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad, render_mode=rock_drill).",
+      "summary": "Compact tracked rock drill (45-76 mm holes to 6 m) with wet/cyclone dust suppression and non-explosive hydraulic wedge splitter for rural bedrock bunker cuts without blasting permits.",
+      "engineering_notes": "Enables non-explosive fracturing of competent limestone/granite bedrock into <350 mm jaw-crusher feed; silica dust monitoring per OSHA 29 CFR 1926.1153 required.",
+      "dimensions_m": {
+        "length_m": 3.96,
+        "width_m": 2.1,
+        "height_m": 3.4,
+        "clearance_area_m2": 22.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate crawler frame and mount tracks, traction motors, and 90 kWh LFP bank",
+          "Install electro-hydraulic power pack, wet/cyclone dust collector, and articulated drill boom",
+          "Assemble 3.4 m feed mast, rotary drifter carriage, and non-explosive hydraulic wedge splitter kit",
+          "Wire remote radio pendant, mast-angle inclinometers, and E-stop safety chain"
+        ],
+        "min_shop_area_m2": 55.0,
+        "recommended_crew": 2,
+        "base_integration_hours": 72.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Crawler tracks for quarry bench tramming",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 2,
+          "role": "Crawler frame and boom pedestal weldment",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 2,
+          "role": "Vertical drill feed mast and articulated boom",
+          "subsystem": "DrillMast"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 2,
+          "role": "Feed-beam drifter carriage linear wear guides",
+          "subsystem": "DrillMast"
+        },
+        {
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "quantity": 1,
+          "role": "Drifter crowd/pullback chain loop",
+          "subsystem": "DrillMast"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 3,
+          "role": "90 kWh modular LFP battery pack",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 2,
+          "role": "Crawler traction electric drives",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 2,
+          "role": "Traction inverters",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 2,
+          "role": "20 kW percussion/rotation/splitter hydraulic pack",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "quantity": 2,
+          "role": "Rotary drill head and hydraulic wedge splitter drive",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 2,
+          "role": "Mast positioning and boom elevation cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 1,
+          "role": "Mast lock and splitter high-pressure valve block",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 3,
+          "role": "Drifter, feed, and hydraulic splitter hoses",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 2,
+          "role": "Carbide button bits, rods, and splitter feather wedges",
+          "subsystem": "Consumables"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Drill feed/anti-jam PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Mast verticality and end-of-travel sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired E-stop and rod-guard interlock",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 2,
+          "role": "Mast clamp and frame structural fasteners",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-QDRILL-BENCH",
+          "name": "Surface Bench Drilling & Non-Explosive Hydraulic Splitting",
+          "context_summary": "Drills 45-76 mm relief/splitter holes to 6 m bench depth and splits bedrock without explosives.",
+          "drive_variant": "battery_lfp_90kwh",
+          "capacity_label": "6 m hole depth / 18 m/h drill rate / 350 t hydraulic splitter",
+          "footprint_m2": 8.32,
+          "height_m": 3.4,
+          "cycle_time_s": 180.0,
+          "throughput_note": "12-20 m3/h split limestone/granite blocks ready for jaw crusher; silica dust suppression required.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Eliminates ATF blasting-magazine permits on rural parcels with nearby structures.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "qd_trk_l",
+          "label": "Left Crawler Track",
+          "shape": "box",
+          "center_m": [
+            -0.3,
+            -0.85,
+            0.3
+          ],
+          "size_m": [
+            2.6,
+            0.4,
+            0.6
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_trk_r",
+          "label": "Right Crawler Track",
+          "shape": "box",
+          "center_m": [
+            -0.3,
+            0.85,
+            0.3
+          ],
+          "size_m": [
+            2.6,
+            0.4,
+            0.6
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_frame",
+          "label": "Crawler Main Frame",
+          "shape": "box",
+          "center_m": [
+            -0.3,
+            0.0,
+            0.55
+          ],
+          "size_m": [
+            2.6,
+            1.3,
+            0.3
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_lfp",
+          "label": "90 kWh LFP & Hydraulic Pack",
+          "shape": "box",
+          "center_m": [
+            -0.95,
+            0.0,
+            1.25
+          ],
+          "size_m": [
+            1.3,
+            1.24,
+            1.1
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_dust",
+          "label": "Cyclone Dust Collector & Flush Pod",
+          "shape": "box",
+          "center_m": [
+            0.3,
+            0.0,
+            1.2
+          ],
+          "size_m": [
+            1.2,
+            1.24,
+            1.0
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_boom",
+          "label": "Articulated Drill Positioning Boom",
+          "shape": "box",
+          "center_m": [
+            1.35,
+            0.0,
+            1.15
+          ],
+          "size_m": [
+            0.9,
+            0.32,
+            0.3
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DrillMast",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_mast",
+          "label": "3.4 m Vertical Drill & Splitter Mast",
+          "shape": "box",
+          "center_m": [
+            1.96,
+            0.0,
+            1.7
+          ],
+          "size_m": [
+            0.32,
+            0.36,
+            3.4
+          ],
+          "color_hex": "#d97706",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DrillMast",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_drifter",
+          "label": "Rotary Drifter & Hydraulic Splitter Head",
+          "shape": "box",
+          "center_m": [
+            2.24,
+            0.0,
+            2.2
+          ],
+          "size_m": [
+            0.24,
+            0.34,
+            0.64
+          ],
+          "color_hex": "#ef4444",
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "subsystem": "Hydraulics",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            -0.8
+          ]
+        },
+        {
+          "id": "qd_ctrl",
+          "label": "Safety E-Stop & Drill Control Box",
+          "shape": "box",
+          "center_m": [
+            -0.95,
+            0.0,
+            1.98
+          ],
+          "size_m": [
+            0.44,
+            0.6,
+            0.36
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_00",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            -0.09,
+            -0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_01",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            -0.09,
+            0.0,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_02",
+          "label": "15 kW Electric Drive Motor",
+          "shape": "box",
+          "center_m": [
+            -0.09,
+            0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_03",
+          "label": "Load-Holding Hydraulic Valve Block",
+          "shape": "box",
+          "center_m": [
+            0.29,
+            -0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_04",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            0.29,
+            0.0,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_05",
+          "label": "Heavy Hydraulic Actuator Assembly",
+          "shape": "box",
+          "center_m": [
+            0.29,
+            0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_06",
+          "label": "ANSI #80 Heavy Chain Drive Guard",
+          "shape": "box",
+          "center_m": [
+            0.67,
+            -0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "subsystem": "PowerTrain",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_07",
+          "label": "UHMWPE Low-Friction Wear Guide Rail",
+          "shape": "box",
+          "center_m": [
+            0.67,
+            0.0,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Wear",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_sub_08",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            0.67,
+            0.4,
+            1.82
+          ],
+          "size_m": [
+            0.34,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_fast",
+          "label": "Structural Fastener & Splice Kit",
+          "shape": "box",
+          "center_m": [
+            -1.4,
+            0.0,
+            1.9
+          ],
+          "size_m": [
+            0.32,
+            1.0,
+            0.2
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "qd_wear",
+          "label": "AR400 Abrasion Wear Liner Plate",
+          "shape": "box",
+          "center_m": [
+            -0.5,
+            0.0,
+            1.9
+          ],
+          "size_m": [
+            0.32,
+            1.0,
+            0.2
+          ],
+          "color_hex": "#78716c",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "Wear",
+          "motion_role": "static"
+        }
+      ]
+    },
+    {
+      "equipment_id": "OCE-CRUSH-JAW-01",
+      "name": "Mobile Electric Tracked Primary Jaw Crusher (600x400 mm Feed)",
+      "category": "surface_quarry_processing",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "electric_eccentric_jaw_and_tracked_carrier",
+      "source_refs": [
+        "hardware/oce-quarry-plant01/README.md",
+        "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv",
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad, render_mode=jaw_crusher).",
+      "summary": "Mobile tracked 600x400 mm primary electric jaw crusher (45 kW drive, 45 t/h nominal) converting blasted/split bunker bedrock <=350 mm into 40-100 mm primary aggregate with magnetic tramp separator.",
+      "engineering_notes": "Sized under 18 t transport mass to cross typical 20 t rural county bridges on a tandem lowboy; manganese/AR400 jaw plates are primary wear items.",
+      "dimensions_m": {
+        "length_m": 6.2,
+        "width_m": 2.4,
+        "height_m": 2.8,
+        "clearance_area_m2": 36.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-DYNAMIC-BALANCER",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate heavy tracked crusher chassis and stress-relieve jaw chamber sideplates",
+          "Line-bore eccentric shaft housings, balance flywheels, and install AR400/Mn jaw plates",
+          "Mount vibrating grizzly feed hopper, 45 kW electric drive triad, and hydraulic CSS adjusters",
+          "Install discharge conveyor, overband magnet, interlocked guard panels, and E-stop lanyard chain"
+        ],
+        "min_shop_area_m2": 90.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 120.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Heavy crawler tracks for quarry repositioning",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 4,
+          "role": "Crusher main chassis and jaw box heavy plate frame",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 4,
+          "role": "Grizzly hopper support and conveyor frame",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 4,
+          "role": "Reversible fixed/swing manganese-AR400 jaw liners and cheek plates",
+          "subsystem": "CrushingChamber"
+        },
+        {
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "quantity": 2,
+          "role": "Balanced twin eccentric drive flywheels",
+          "subsystem": "CrushingChamber"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 3,
+          "role": "45 kW combined jaw crusher & track electric drives",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 2,
+          "role": "Vibrating grizzly feeder & discharge belt drives",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 3,
+          "role": "VFD soft-start and overload-reversal drive inverters",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 4,
+          "role": "120 kWh on-board LFP surge buffer (plus 480 V site shore tie)",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 2,
+          "role": "Hydraulic closed-side-setting (CSS) toggle wedge cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 2,
+          "role": "CSS adjuster and lubrication manifold hoses",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Feed-rate load-sensing & jam-clear PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 3,
+          "role": "Shaft speed, bearing temp, and guard interlock sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Perimeter pull-cord E-stop and guard interlock chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 4,
+          "role": "High-preload jaw wedge and chamber structural bolts",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-CRUSH-PRIMARY",
+          "name": "On-Site Bedrock Primary Crushing (45 t/h / 50-80 mm CSS)",
+          "context_summary": "Converts excavated limestone/granite/basalt boulders into primary aggregate for secondary crushing or roadbase.",
+          "drive_variant": "electric_45kw_lfp_or_shore",
+          "capacity_label": "600x400 mm jaw / 45 t/h nominal / <=350 mm feed",
+          "footprint_m2": 14.88,
+          "height_m": 2.8,
+          "cycle_time_s": 80.0,
+          "throughput_note": "35-65 t/h depending on rock UCS (80-220 MPa); wet dust spray bars mandatory.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Feeds OCE-CRUSH-SEC-01 or directly stockpiles 50-100 mm sub-base.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "cj_trk_l",
+          "label": "Left Heavy Crawler Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.98,
+            0.35
+          ],
+          "size_m": [
+            4.6,
+            0.44,
+            0.7
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_trk_r",
+          "label": "Right Heavy Crawler Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.98,
+            0.35
+          ],
+          "size_m": [
+            4.6,
+            0.44,
+            0.7
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_chassis",
+          "label": "Crusher Welded Main Chassis",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.65
+          ],
+          "size_m": [
+            5.6,
+            1.52,
+            0.5
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_hopper",
+          "label": "Vibrating Grizzly Feed Hopper",
+          "shape": "box",
+          "center_m": [
+            -1.85,
+            0.0,
+            1.85
+          ],
+          "size_m": [
+            1.9,
+            1.8,
+            1.9
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_chamber",
+          "label": "600x400 mm Jaw Crushing Chamber",
+          "shape": "box",
+          "center_m": [
+            -0.15,
+            0.0,
+            1.8
+          ],
+          "size_m": [
+            1.5,
+            1.56,
+            1.8
+          ],
+          "color_hex": "#d97706",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "CrushingChamber",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_fly_l",
+          "label": "Left Balanced Flywheel",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -0.15,
+            -0.92,
+            1.8
+          ],
+          "size_m": [
+            0.95,
+            0.95,
+            0.28
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "subsystem": "CrushingChamber",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_fly_r",
+          "label": "Right Balanced Flywheel",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -0.15,
+            0.92,
+            1.8
+          ],
+          "size_m": [
+            0.95,
+            0.95,
+            0.28
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "subsystem": "CrushingChamber",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_power",
+          "label": "45 kW Electric Drive & 120 kWh LFP Bay",
+          "shape": "box",
+          "center_m": [
+            1.3,
+            0.0,
+            1.5
+          ],
+          "size_m": [
+            1.4,
+            1.52,
+            1.2
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_conv",
+          "label": "Discharge Conveyor Frame",
+          "shape": "box",
+          "center_m": [
+            2.7,
+            0.0,
+            1.45
+          ],
+          "size_m": [
+            1.4,
+            0.8,
+            0.34
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_magnet",
+          "label": "Overband Tramp-Iron Magnet",
+          "shape": "box",
+          "center_m": [
+            2.7,
+            0.0,
+            1.84
+          ],
+          "size_m": [
+            0.8,
+            0.88,
+            0.44
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_estop",
+          "label": "Safety E-Stop & Load PLC Cabinet",
+          "shape": "box",
+          "center_m": [
+            1.3,
+            0.0,
+            2.3
+          ],
+          "size_m": [
+            0.5,
+            0.8,
+            0.4
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_00",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            0.82,
+            -0.5,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_01",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            0.82,
+            0.0,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_02",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            0.82,
+            0.5,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_03",
+          "label": "Heavy Hydraulic Actuator Assembly",
+          "shape": "box",
+          "center_m": [
+            1.78,
+            -0.5,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_04",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            1.78,
+            0.0,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "cj_sub_05",
+          "label": "Structural Fastener & Splice Kit",
+          "shape": "box",
+          "center_m": [
+            1.78,
+            0.5,
+            2.23
+          ],
+          "size_m": [
+            0.36,
+            0.44,
+            0.26
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        }
+      ]
+    },
+    {
+      "equipment_id": "OCE-CRUSH-SEC-01",
+      "name": "Mobile Electric Secondary Cone / Vertical-Shaft Impact (VSI) Crusher",
+      "category": "surface_quarry_processing",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "electric_rotary_cone_vsi_crusher",
+      "source_refs": [
+        "hardware/oce-quarry-plant01/README.md",
+        "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv",
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad, render_mode=sec_crusher).",
+      "summary": "Secondary electric cone/VSI aggregate shaper (35 t/h nominal) reducing 40-100 mm jaw product into cubical 6-19 mm ASTM #57 drainage/concrete stone and 0-4.75 mm manufactured sand.",
+      "engineering_notes": "Closed-circuit return from 3-deck screener overs ensures strict ASTM C33 gradation compliance; mantle/rotor tips are scheduled wear items.",
+      "dimensions_m": {
+        "length_m": 5.3,
+        "width_m": 2.34,
+        "height_m": 2.95,
+        "clearance_area_m2": 32.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-PLATE-ROLLER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-DYNAMIC-BALANCER",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Roll and weld cylindrical crusher chamber shell and mount on tracked sub-frame",
+          "Dynamically balance VSI/cone rotor spindle and fit replaceable carbide/AR400 wear liners",
+          "Install 45 kW electric drive group, lubrication cooler, and hydraulic tramp-release cylinders",
+          "Wire vibration sensors, zero-speed door interlocks, and hardwired E-stop circuit"
+        ],
+        "min_shop_area_m2": 80.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 104.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Tracked carrier undercarriage",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 3,
+          "role": "Secondary crusher skid chassis and rotor chamber",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "quantity": 2,
+          "role": "Surge feed hopper and acoustic/dust cowling",
+          "subsystem": "Enclosure"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 4,
+          "role": "Cone mantle/bowl liner or VSI carbide anvil wear kit",
+          "subsystem": "CrushingChamber"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 3,
+          "role": "45 kW rotor/cone electric prime-mover triad",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 3,
+          "role": "Variable-speed VSI rotor shaping inverters",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 3,
+          "role": "90 kWh LFP tramming & peak-shaving bank",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 1,
+          "role": "Hydraulic tramp-iron release & bearing lube pump",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 2,
+          "role": "Tramp-release & bowl-lift hydraulic cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 2,
+          "role": "Hydraulic release and oil-cooler hose lines",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Rotor speed, lube pressure, and vibration PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 3,
+          "role": "Zero-speed access interlock and vibration pickups",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Trapped-key chamber access and E-stop safety chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 3,
+          "role": "Chamber flange and rotor retention fasteners",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-CRUSH-SECONDARY",
+          "name": "Secondary #57 Stone & Manufactured Sand Shaping (35 t/h)",
+          "context_summary": "Produces cubical ASTM C33 concrete aggregate, #57 bunker drainage stone, and manufactured sand.",
+          "drive_variant": "electric_45kw_vfd",
+          "capacity_label": "35 t/h nominal / 0-20 mm output / ASTM C33 grading target",
+          "footprint_m2": 12.4,
+          "height_m": 2.95,
+          "cycle_time_s": 90.0,
+          "throughput_note": "25-45 t/h depending on closed-side setting; lab sieve & ASR testing required for structural concrete.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Pairs in closed circuit with OCE-SCREEN-WASH-01.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "cs_trk_l",
+          "label": "Left Crawler Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.95,
+            0.34
+          ],
+          "size_m": [
+            3.8,
+            0.44,
+            0.68
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_trk_r",
+          "label": "Right Crawler Track",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.95,
+            0.34
+          ],
+          "size_m": [
+            3.8,
+            0.44,
+            0.68
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_frame",
+          "label": "Secondary Crusher Main Skid",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.62
+          ],
+          "size_m": [
+            4.8,
+            1.46,
+            0.48
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_hopper",
+          "label": "Surge Feed Hopper",
+          "shape": "box",
+          "center_m": [
+            -1.6,
+            0.0,
+            1.76
+          ],
+          "size_m": [
+            1.6,
+            1.5,
+            1.8
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Enclosure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_chamber",
+          "label": "Cone / VSI Cylindrical Rotor Chamber",
+          "shape": "cylinder",
+          "axis": "z",
+          "center_m": [
+            -0.05,
+            0.0,
+            1.76
+          ],
+          "size_m": [
+            1.5,
+            1.5,
+            1.8
+          ],
+          "color_hex": "#d97706",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "CrushingChamber",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_funnel",
+          "label": "Top Feed Funnel Collar",
+          "shape": "cylinder",
+          "axis": "z",
+          "center_m": [
+            -0.05,
+            0.0,
+            2.805
+          ],
+          "size_m": [
+            0.9,
+            0.9,
+            0.29
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Enclosure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_drive",
+          "label": "45 kW VFD Drive & 90 kWh LFP Bay",
+          "shape": "box",
+          "center_m": [
+            1.55,
+            0.0,
+            1.46
+          ],
+          "size_m": [
+            1.7,
+            1.44,
+            1.2
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_chute",
+          "label": "Product Discharge Chute",
+          "shape": "box",
+          "center_m": [
+            2.65,
+            0.0,
+            1.2
+          ],
+          "size_m": [
+            0.5,
+            0.72,
+            0.44
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_00",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            1.0,
+            -0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_01",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            1.0,
+            0.0,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.4,
+            0.28
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_02",
+          "label": "15 kW Electric Drive Motor",
+          "shape": "box",
+          "center_m": [
+            1.0,
+            0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_03",
+          "label": "Structural Fastener & Splice Kit",
+          "shape": "box",
+          "center_m": [
+            1.54,
+            -0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_04",
+          "label": "Heavy Hydraulic Actuator Assembly",
+          "shape": "box",
+          "center_m": [
+            1.54,
+            0.0,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.4,
+            0.28
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_05",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            1.54,
+            0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_06",
+          "label": "10 kW Hydraulic Power Pump Unit",
+          "shape": "box",
+          "center_m": [
+            2.08,
+            -0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_07",
+          "label": "Safety E-Stop Interlock Panel",
+          "shape": "box",
+          "center_m": [
+            2.08,
+            0.0,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.4,
+            0.28
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "cs_sub_08",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            2.08,
+            0.45,
+            2.2
+          ],
+          "size_m": [
+            0.48,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        }
+      ]
+    },
+    {
+      "equipment_id": "OCE-SCREEN-WASH-01",
+      "name": "Mobile 3-Deck Vibrating Screener, Rotary Trommel & Sand-Washer Dewatering Skid",
+      "category": "surface_quarry_processing",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "electric_vibratory_screen_and_dewatering_screw",
+      "source_refs": [
+        "hardware/oce-quarry-plant01/README.md",
+        "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv",
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad, render_mode=screener_washer).",
+      "summary": "Tracks-mounted 3-deck inclined vibrating screener / modular trommel with optional closed-loop sand-washing & silt-settling dewatering tank (85% water recycle) producing 4 marketable spoil fractions.",
+      "engineering_notes": "Separates bunker excavation spoil into oversize boulders, #57 drainage stone, gravel/roadbase, and washed concrete sand/screened topsoil; wear mesh panels swap per gradation spec.",
+      "dimensions_m": {
+        "length_m": 5.6,
+        "width_m": 2.4,
+        "height_m": 3.1,
+        "clearance_area_m2": 34.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-PRESS-BRAKE",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-DYNAMIC-BALANCER",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Weld tracked sub-frame, silt-settling water basin, and feed hopper",
+          "Assemble 3-deck bolted screenbox with isolation springs and dual eccentric vibratory motors",
+          "Mount spray-bar manifolds, dewatering screw-washer trough, and side discharge chutes",
+          "Wire VFD vibration speed controls, slurry pump interlock, and perimeter E-stop chain"
+        ],
+        "min_shop_area_m2": 75.0,
+        "recommended_crew": 2,
+        "base_integration_hours": 88.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Tracked mobility undercarriages",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 3,
+          "role": "Sub-frame, settling basin, and screenbox sideplates",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "quantity": 3,
+          "role": "Feed hopper, chutes, and dewatering trough",
+          "subsystem": "Classification"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 4,
+          "role": "Woven-wire/polyurethane 3-deck screen panels & screw flights",
+          "subsystem": "Classification"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 4,
+          "role": "Dual vibratory screen exciters, dewatering screw, and wash pump",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "quantity": 2,
+          "role": "Side fines discharge conveyor drives",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 2,
+          "role": "Variable-frequency screen/screw drive inverters",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 2,
+          "role": "60 kWh LFP tramming & off-grid buffer bank",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Screen vibration & water-recycle control PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Water-level float and chute blockage sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Perimeter E-stop and screen-guard safety chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 3,
+          "role": "Huck-style/Class 10.9 vibration-resistant screenbox bolts",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-SCREEN-DRY-3DECK",
+          "name": "Dry 3-Deck Vibrating / Trommel Spoil Classification (60 t/h)",
+          "context_summary": "Screens excavated overburden, topsoil, alluvial gravel, and crushed stone into 4 clean fractions.",
+          "drive_variant": "electric_24kw_dry",
+          "capacity_label": "60 t/h dry classification / 4 fractions (topsoil/sand/gravel/overs)",
+          "footprint_m2": 13.44,
+          "height_m": 3.1,
+          "cycle_time_s": 60.0,
+          "throughput_note": "45-75 t/h depending on moisture & clay content; sticky clay requires trommel drum insert.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Zero process water required for dry topsoil/gravel scalping.",
+          "geometry_variant_id": "default"
+        },
+        {
+          "application_id": "APP-SCREEN-SAND-WASH",
+          "name": "Closed-Loop Wet Sand Washing & Dewatering Screen (30 t/h)",
+          "context_summary": "Removes <75 um silt/clay from alluvial or crushed sand to meet ASTM C33 concrete sand spec with 85% water recycle.",
+          "drive_variant": "electric_30kw_wet_wash",
+          "capacity_label": "30 t/h washed concrete sand / 85% closed-loop water recycle",
+          "footprint_m2": 15.2,
+          "height_m": 3.1,
+          "cycle_time_s": 60.0,
+          "throughput_note": "Makeup water ~150 L/t washed sand; silt filter-cake routed to non-structural berm or tipping.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Adds high-pressure rinse pump & settling flocculation dosing kit.",
+          "geometry_variant_id": "screen_sand_wash",
+          "part_usage_overrides": {
+            "PART-HYD-PUMP-10KW": 1,
+            "PART-HYD-HOSE-KIT": 2
+          }
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "sw_trk_l",
+          "label": "Left Track Module",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            -0.98,
+            0.32
+          ],
+          "size_m": [
+            4.2,
+            0.44,
+            0.64
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_trk_r",
+          "label": "Right Track Module",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.98,
+            0.32
+          ],
+          "size_m": [
+            4.2,
+            0.44,
+            0.64
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_frame",
+          "label": "Main Screener Sub-Frame",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.58
+          ],
+          "size_m": [
+            5.6,
+            1.52,
+            0.44
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_hopper",
+          "label": "Rear Spoil Feed Hopper",
+          "shape": "box",
+          "center_m": [
+            -2.05,
+            0.0,
+            1.8
+          ],
+          "size_m": [
+            1.5,
+            1.8,
+            2.0
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Classification",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_tank",
+          "label": "Closed-Loop Silt Settling Tank",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            0.0,
+            1.0
+          ],
+          "size_m": [
+            2.4,
+            1.48,
+            0.4
+          ],
+          "color_hex": "#0369a1",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_box",
+          "label": "3-Deck Vibrating Screenbox",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            0.0,
+            1.95
+          ],
+          "size_m": [
+            2.4,
+            1.6,
+            1.5
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "Classification",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_spray",
+          "label": "Wash Spray-Bar Manifold",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            0.0,
+            2.9
+          ],
+          "size_m": [
+            2.2,
+            1.4,
+            0.4
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_washer",
+          "label": "Sand-Washer Dewatering Screw Skid",
+          "shape": "box",
+          "center_m": [
+            1.95,
+            0.0,
+            1.45
+          ],
+          "size_m": [
+            1.7,
+            1.48,
+            1.3
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_chute_l",
+          "label": "Left Fraction Discharge Chute",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            -1.0,
+            1.55
+          ],
+          "size_m": [
+            0.8,
+            0.4,
+            0.34
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Classification",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_chute_r",
+          "label": "Right Fraction Discharge Chute",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            1.0,
+            1.55
+          ],
+          "size_m": [
+            0.8,
+            0.4,
+            0.34
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Classification",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_00",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            1.53,
+            -0.47,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_01",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            1.53,
+            0.0,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.4,
+            0.28
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_02",
+          "label": "2.2 kW Auxiliary Electric Motor",
+          "shape": "box",
+          "center_m": [
+            1.53,
+            0.47,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#f97316",
+          "part_id": "PART-ELC-MOTOR-2KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_03",
+          "label": "Structural Fastener & Splice Kit",
+          "shape": "box",
+          "center_m": [
+            2.33,
+            -0.47,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_04",
+          "label": "Safety E-Stop Interlock Panel",
+          "shape": "box",
+          "center_m": [
+            2.33,
+            0.0,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.4,
+            0.28
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "sw_sub_05",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            2.33,
+            0.47,
+            2.24
+          ],
+          "size_m": [
+            0.7,
+            0.42,
+            0.28
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        }
+      ],
+      "variant_overrides": {
+        "screen_sand_wash": [
+          {
+            "id": "sw_trk_l",
+            "label": "Left Track Module",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              -0.98,
+              0.32
+            ],
+            "size_m": [
+              4.2,
+              0.44,
+              0.64
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_trk_r",
+            "label": "Right Track Module",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              0.98,
+              0.32
+            ],
+            "size_m": [
+              4.2,
+              0.44,
+              0.64
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-TRACK-MODULE",
+            "subsystem": "Undercarriage",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_frame",
+            "label": "Main Screener Sub-Frame",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              0.0,
+              0.58
+            ],
+            "size_m": [
+              5.6,
+              1.52,
+              0.44
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_hopper",
+            "label": "Rear Spoil Feed Hopper",
+            "shape": "box",
+            "center_m": [
+              -2.05,
+              0.0,
+              1.8
+            ],
+            "size_m": [
+              1.5,
+              1.8,
+              2.0
+            ],
+            "color_hex": "#f59e0b",
+            "part_id": "PART-STEEL-SHELL-LIGHT",
+            "subsystem": "Classification",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_tank",
+            "label": "Closed-Loop Silt Settling Tank",
+            "shape": "box",
+            "center_m": [
+              -0.1,
+              0.0,
+              1.0
+            ],
+            "size_m": [
+              2.4,
+              1.48,
+              0.4
+            ],
+            "color_hex": "#0369a1",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_box",
+            "label": "3-Deck Vibrating Screenbox",
+            "shape": "box",
+            "center_m": [
+              -0.1,
+              0.0,
+              1.95
+            ],
+            "size_m": [
+              2.4,
+              1.6,
+              1.5
+            ],
+            "color_hex": "#0ea5e9",
+            "part_id": "PART-STEEL-WEAR-EDGE",
+            "subsystem": "Classification",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_spray",
+            "label": "Wash Spray-Bar Manifold",
+            "shape": "box",
+            "center_m": [
+              -0.1,
+              0.0,
+              2.9
+            ],
+            "size_m": [
+              2.2,
+              1.4,
+              0.4
+            ],
+            "color_hex": "#38bdf8",
+            "part_id": "PART-ELC-MOTOR-5KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_washer",
+            "label": "Sand-Washer Dewatering Screw Skid",
+            "shape": "box",
+            "center_m": [
+              1.95,
+              0.0,
+              1.45
+            ],
+            "size_m": [
+              1.7,
+              1.48,
+              1.3
+            ],
+            "color_hex": "#16a34a",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Energy",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_chute_l",
+            "label": "Left Fraction Discharge Chute",
+            "shape": "box",
+            "center_m": [
+              -0.1,
+              -1.0,
+              1.55
+            ],
+            "size_m": [
+              0.8,
+              0.4,
+              0.34
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-STEEL-SHELL-LIGHT",
+            "subsystem": "Classification",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_chute_r",
+            "label": "Right Fraction Discharge Chute",
+            "shape": "box",
+            "center_m": [
+              -0.1,
+              1.0,
+              1.55
+            ],
+            "size_m": [
+              0.8,
+              0.4,
+              0.34
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-STEEL-SHELL-LIGHT",
+            "subsystem": "Classification",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_00",
+            "label": "Open PLC Controller Cabinet",
+            "shape": "box",
+            "center_m": [
+              1.53,
+              -0.47,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.42,
+              0.28
+            ],
+            "color_hex": "#2563eb",
+            "part_id": "PART-CTL-PLC-OPEN",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_01",
+            "label": "96 V Traction / Drive Inverter",
+            "shape": "box",
+            "center_m": [
+              1.53,
+              0.0,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.4,
+              0.28
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-ELC-INV-96V",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_02",
+            "label": "2.2 kW Auxiliary Electric Motor",
+            "shape": "box",
+            "center_m": [
+              1.53,
+              0.47,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.42,
+              0.28
+            ],
+            "color_hex": "#f97316",
+            "part_id": "PART-ELC-MOTOR-2KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_03",
+            "label": "Structural Fastener & Splice Kit",
+            "shape": "box",
+            "center_m": [
+              2.33,
+              -0.47,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.42,
+              0.28
+            ],
+            "color_hex": "#94a3b8",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_04",
+            "label": "Safety E-Stop Interlock Panel",
+            "shape": "box",
+            "center_m": [
+              2.33,
+              0.0,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.4,
+              0.28
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_sub_05",
+            "label": "Limit & Proximity Safety Sensor Pack",
+            "shape": "box",
+            "center_m": [
+              2.33,
+              0.47,
+              2.24
+            ],
+            "size_m": [
+              0.7,
+              0.42,
+              0.28
+            ],
+            "color_hex": "#22c55e",
+            "part_id": "PART-SEN-LIMIT-PROX",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_wash_pump",
+            "label": "Closed-Loop Wash-Water Recirculation Pump",
+            "shape": "box",
+            "center_m": [
+              1.53,
+              -0.47,
+              2.52
+            ],
+            "size_m": [
+              0.56,
+              0.36,
+              0.28
+            ],
+            "color_hex": "#0ea5e9",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "WashWater",
+            "motion_role": "static"
+          },
+          {
+            "id": "sw_wash_hose",
+            "label": "Closed-Loop Spray & Dewatering Hose Manifold",
+            "shape": "box",
+            "center_m": [
+              1.53,
+              0.0,
+              2.5
+            ],
+            "size_m": [
+              0.56,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-HOSE-KIT",
+            "subsystem": "WashWater",
+            "motion_role": "static"
+          }
+        ]
+      }
+    },
+    {
+      "equipment_id": "OCE-STACK-CONV-01",
+      "name": "Electric Tracked Radial Stacker Conveyor (15 m Boom)",
+      "category": "surface_quarry_processing",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "electric_belt_conveyor_and_radial_crawler",
+      "source_refs": [
+        "hardware/oce-quarry-plant01/README.md",
+        "hardware/oce-quarry-plant01/bom/oce-quarry-plant01-bom.csv",
+        "hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad, render_mode=stacker_conveyor).",
+      "summary": "Electric 15 m radial stacker conveyor (120 t/h, 6.2 m discharge height) building segregated conical stockpiles directly from crusher/screener discharge without double-handling by loaders.",
+      "engineering_notes": "Showroom model depicts compact folded transport/yard span (9.2 m); eliminates 25-40% loader re-handling fuel/battery burn on quarry/bunker stockpile pads.",
+      "dimensions_m": {
+        "length_m": 9.2,
+        "width_m": 2.16,
+        "height_m": 3.1,
+        "clearance_area_m2": 42.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-BANDSAW",
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-MAG-DRILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Weld modular lattice conveyor truss sections and troughing idler brackets",
+          "Assemble tracked radial slew base, hydraulic lift struts, and tail feed hopper",
+          "Install 5.5 kW electric head-drum drive, vulcanized chevron belt, and belt-alignment switches",
+          "Wire full-length pull-cord E-stop and nip-point roller guards"
+        ],
+        "min_shop_area_m2": 65.0,
+        "recommended_crew": 2,
+        "base_integration_hours": 56.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-TRACK-MODULE",
+          "quantity": 2,
+          "role": "Radial slew crawler tracks",
+          "subsystem": "Undercarriage"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 5,
+          "role": "Folding lattice conveyor boom truss",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 1,
+          "role": "Slew undercarriage and tail hopper frame",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "quantity": 2,
+          "role": "Feed skirtboard, head hood, and nip guards",
+          "subsystem": "Enclosure"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 2,
+          "role": "Impact bed UHMWPE slider bars under feed zone",
+          "subsystem": "Conveyor"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 2,
+          "role": "Head-drum belt drive and radial slew electric motors",
+          "subsystem": "ElectricDrive"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 1,
+          "role": "30 kWh LFP self-propelled repositioning pack",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 2,
+          "role": "Boom elevation telescoping cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Automated arc-indexing stockpile PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 2,
+          "role": "Belt-tracking and zero-speed slip switches",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Dual-side pull-cord E-stop chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 2,
+          "role": "Truss splice and idler frame bolts",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-CONV-RADIAL",
+          "name": "Pit-to-Stockpile Radial Aggregate Stacking (120 t/h)",
+          "context_summary": "Transfers crushed stone, washed sand, or screened topsoil into 450 m3 conical stockpiles.",
+          "drive_variant": "electric_11kw_shore_or_lfp",
+          "capacity_label": "120 t/h / 15 m extended boom / 450 m3 arc stockpile",
+          "footprint_m2": 19.87,
+          "height_m": 3.1,
+          "cycle_time_s": 30.0,
+          "throughput_note": "Continuous belt transfer; full nip-point guarding required per MSHA/OSHA 1926.555.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Folds within 2.5 m legal road width for dispersed multi-site rural towing.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "sc_trk_l",
+          "label": "Left Radial Track",
+          "shape": "box",
+          "center_m": [
+            -2.2,
+            -0.88,
+            0.3
+          ],
+          "size_m": [
+            2.4,
+            0.4,
+            0.6
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_trk_r",
+          "label": "Right Radial Track",
+          "shape": "box",
+          "center_m": [
+            -2.2,
+            0.88,
+            0.3
+          ],
+          "size_m": [
+            2.4,
+            0.4,
+            0.6
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-TRACK-MODULE",
+          "subsystem": "Undercarriage",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_base",
+          "label": "Radial Slew Undercarriage",
+          "shape": "box",
+          "center_m": [
+            -2.2,
+            0.0,
+            0.55
+          ],
+          "size_m": [
+            2.2,
+            1.36,
+            0.3
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_leg",
+          "label": "Tail Feed Support Leg",
+          "shape": "box",
+          "center_m": [
+            -3.9,
+            0.0,
+            0.35
+          ],
+          "size_m": [
+            0.6,
+            1.2,
+            0.7
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_hopper",
+          "label": "Intake Feed Hopper & LFP Pack",
+          "shape": "box",
+          "center_m": [
+            -3.9,
+            0.0,
+            1.15
+          ],
+          "size_m": [
+            1.2,
+            1.4,
+            0.9
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_tower",
+          "label": "Telescopic Elevation Tower",
+          "shape": "box",
+          "center_m": [
+            -1.5,
+            0.0,
+            1.35
+          ],
+          "size_m": [
+            0.4,
+            1.1,
+            1.3
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_seg1",
+          "label": "Conveyor Truss Tail Section",
+          "shape": "box",
+          "center_m": [
+            -2.5,
+            0.0,
+            1.4
+          ],
+          "size_m": [
+            1.6,
+            0.96,
+            0.4
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_seg2",
+          "label": "Conveyor Truss Mid-Lower Section",
+          "shape": "box",
+          "center_m": [
+            -0.1,
+            0.0,
+            2.0
+          ],
+          "size_m": [
+            2.4,
+            0.96,
+            0.4
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_seg3",
+          "label": "Conveyor Truss Mid-Upper Section",
+          "shape": "box",
+          "center_m": [
+            2.3,
+            0.0,
+            2.4
+          ],
+          "size_m": [
+            2.4,
+            0.96,
+            0.4
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_head",
+          "label": "Head Drum Drive & Discharge Hood",
+          "shape": "box",
+          "center_m": [
+            4.1,
+            0.0,
+            2.8
+          ],
+          "size_m": [
+            1.2,
+            1.0,
+            0.6
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_00",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            -4.19,
+            -0.44,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.4,
+            0.24
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_01",
+          "label": "Structural Fastener & Splice Kit",
+          "shape": "box",
+          "center_m": [
+            -4.19,
+            0.0,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_02",
+          "label": "UHMWPE Low-Friction Wear Guide Rail",
+          "shape": "box",
+          "center_m": [
+            -4.19,
+            0.44,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.4,
+            0.24
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Wear",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_03",
+          "label": "Safety E-Stop Interlock Panel",
+          "shape": "box",
+          "center_m": [
+            -3.61,
+            -0.44,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.4,
+            0.24
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_04",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            -3.61,
+            0.0,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.36,
+            0.24
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "sc_sub_05",
+          "label": "Protective Sheet-Metal Shroud Box",
+          "shape": "box",
+          "center_m": [
+            -3.61,
+            0.44,
+            1.72
+          ],
+          "size_m": [
+            0.5,
+            0.4,
+            0.24
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-STEEL-SHELL-LIGHT",
+          "subsystem": "Enclosure",
+          "motion_role": "static"
+        }
+      ]
+    },
+    {
+      "equipment_id": "OCE-MINE-JUMBO-01",
+      "name": "Compact Battery-Electric Single-Boom Underground Jumbo Drill, Rock-Bolter & Shotcrete/Vent Carrier",
+      "category": "underground_mining",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "battery_electric_underground_jumbo_and_bolter",
+      "source_refs": [
+        "hardware/oce-mine-underground01/README.md",
+        "hardware/oce-mine-underground01/bom/oce-mine-underground01-bom.csv",
+        "hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad, render_mode=jumbo_drill).",
+      "summary": "Low-profile (2.0 m wide x 2.2 m tall) battery-electric underground jumbo drill & split-set/resin rock-bolting rig for 3.0x3.0 m to 5.0x4.5 m hard-rock bunker adits, with modular shotcrete nozzle & mine ventilation/gas-monitoring interface.",
+      "engineering_notes": "Zero diesel DPM exhaust underground (battery-electric + 480 V trailing-cable drilling); requires MSHA 30 CFR Part 57 / competent geotechnical ground-control plan & continuous O2/CO/NO2/CH4/H2S/Rn gas monitoring.",
+      "dimensions_m": {
+        "length_m": 6.4,
+        "width_m": 2.0,
+        "height_m": 2.2,
+        "clearance_area_m2": 28.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate heavy narrow-vein articulated chassis, FOPS canopy frame, and 4-wheel axles",
+          "Install 90 kWh swappable LFP battery bay, dual 15 kW traction drives, and 480 V drill power pack",
+          "Line-bore articulated drill/bolter boom, 3.2 m feed beam, and UHMWPE slide guides",
+          "Integrate rock-bolting turret, shotcrete pump interface, auxiliary vent fan/gas monitor, and E-stop chain"
+        ],
+        "min_shop_area_m2": 80.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 115.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 3,
+          "role": "Articulated underground narrow-vein carrier chassis",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 3,
+          "role": "FOPS overhead canopy and articulated drill boom/feed beam",
+          "subsystem": "DrillBoom"
+        },
+        {
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "quantity": 2,
+          "role": "3.2 m jumbo drifter feed-beam linear slide liners",
+          "subsystem": "DrillBoom"
+        },
+        {
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "quantity": 1,
+          "role": "Drill feed crowd chain assembly",
+          "subsystem": "DrillBoom"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 3,
+          "role": "90 kWh swappable zero-exhaust LFP tramming battery bank",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 2,
+          "role": "Dual 15 kW 4WD underground ramp traction motors",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "quantity": 1,
+          "role": "Auxiliary mine ventilation fan & dust-scrubber blower drive",
+          "subsystem": "Ventilation"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 2,
+          "role": "Sealed IP66 traction inverters",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 3,
+          "role": "30 kW percussion drifter & bolting hydraulic power pack",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "quantity": 2,
+          "role": "Rotary percussion drill head & rock-bolt torque spinner",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 4,
+          "role": "4x stabilizing outriggers and boom swing/lift cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 2,
+          "role": "Stabilizer lock & boom load-holding valves",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 4,
+          "role": "High-pressure abrasion-sleeved underground hydraulic hoses",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 2,
+          "role": "Carbide drill bits, steels, and bolting chuck wear sleeves",
+          "subsystem": "Consumables"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "Hole-alignment, anti-jam, and multi-gas telemetry PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 4,
+          "role": "Boom angles, stabilizer pressure, and gas-interlock inputs",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired E-stop, fire-suppression trigger, and deadman chain",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 3,
+          "role": "FOPS canopy and articulation hinge Class 10.9 hardware",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-MINE-FACE-DRILL",
+          "name": "Hard-Rock Drift/Adit Face Drilling & Rock-Bolting (3.0-5.0 m Heading)",
+          "context_summary": "Drills 3.0 m advance face rounds and installs split-set/resin roof bolts & mesh in competent bedrock adits.",
+          "drive_variant": "battery_90kwh_plus_480v_tether",
+          "capacity_label": "3.0-5.0 m heading / 3.0 m pull per round / rock-bolting turret",
+          "footprint_m2": 12.8,
+          "height_m": 2.2,
+          "cycle_time_s": 120.0,
+          "throughput_note": "1.5-2.5 h per 3.0 m face drilling + bolting round; ground-support engineering sign-off mandatory.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Eliminates underground diesel exhaust heat and particulates.",
+          "geometry_variant_id": "default"
+        },
+        {
+          "application_id": "APP-MINE-SHOTCRETE",
+          "name": "Underground Wet-Mix Shotcrete Lining & Mine Ventilation/Gas Pack",
+          "context_summary": "Swaps feed beam for robotic wet-shotcrete spray boom (8 m3/h) paired with 12 m3/s auxiliary ducted fan & 5-gas monitoring.",
+          "drive_variant": "battery_90kwh_shotcrete_vent",
+          "capacity_label": "8 m3/h fiber shotcrete (50-100 mm lining) + 12 m3/s aux vent",
+          "footprint_m2": 12.8,
+          "height_m": 2.2,
+          "cycle_time_s": 90.0,
+          "throughput_note": "Remote robotic spraying keeps operator under supported ground behind advancing face.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Adds wet shotcrete peristaltic/piston pump skid & auxiliary duct fan.",
+          "geometry_variant_id": "mine_shotcrete",
+          "part_usage_overrides": {
+            "PART-ELC-MOTOR-5KW": 2,
+            "PART-STEEL-SHELL-LIGHT": 2
+          }
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "mj_w_rl",
+          "label": "Rear-Left Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -1.1,
+            -0.8,
+            0.4
+          ],
+          "size_m": [
+            0.8,
+            0.8,
+            0.4
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "mj_w_rr",
+          "label": "Rear-Right Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -1.1,
+            0.8,
+            0.4
+          ],
+          "size_m": [
+            0.8,
+            0.8,
+            0.4
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "mj_w_fl",
+          "label": "Front-Left Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            1.1,
+            -0.8,
+            0.4
+          ],
+          "size_m": [
+            0.8,
+            0.8,
+            0.4
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "mj_w_fr",
+          "label": "Front-Right Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            1.1,
+            0.8,
+            0.4
+          ],
+          "size_m": [
+            0.8,
+            0.8,
+            0.4
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "mj_chassis",
+          "label": "Narrow-Vein Articulated Carrier Frame",
+          "shape": "box",
+          "center_m": [
+            0.0,
+            0.0,
+            0.6
+          ],
+          "size_m": [
+            3.6,
+            1.2,
+            0.48
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_lfp",
+          "label": "90 kWh Swappable Zero-Exhaust LFP Bay",
+          "shape": "box",
+          "center_m": [
+            -1.15,
+            0.0,
+            1.24
+          ],
+          "size_m": [
+            1.3,
+            1.18,
+            0.8
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_vent",
+          "label": "Aux Mine Vent Fan & Multi-Gas Pod",
+          "shape": "cylinder",
+          "axis": "x",
+          "center_m": [
+            -1.15,
+            0.0,
+            1.88
+          ],
+          "size_m": [
+            0.48,
+            0.48,
+            1.1
+          ],
+          "color_hex": "#0ea5e9",
+          "part_id": "PART-ELC-MOTOR-5KW",
+          "subsystem": "Ventilation",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_fops",
+          "label": "FOPS Operator Canopy & Control Deck",
+          "shape": "box",
+          "center_m": [
+            0.25,
+            0.0,
+            1.52
+          ],
+          "size_m": [
+            1.5,
+            1.16,
+            1.36
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DrillBoom",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu",
+          "label": "30 kW Drifter HPU & Stabilizer Console",
+          "shape": "box",
+          "center_m": [
+            1.4,
+            0.0,
+            1.2
+          ],
+          "size_m": [
+            0.8,
+            1.16,
+            0.72
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_boom",
+          "label": "Single Articulated Drill/Bolter Boom",
+          "shape": "box",
+          "center_m": [
+            2.4,
+            0.0,
+            1.2
+          ],
+          "size_m": [
+            1.2,
+            0.3,
+            0.3
+          ],
+          "color_hex": "#d97706",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "DrillBoom",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_feed",
+          "label": "3.2 m Jumbo Drill Feed Beam & Bolter",
+          "shape": "box",
+          "center_m": [
+            3.2,
+            0.0,
+            1.55
+          ],
+          "size_m": [
+            2.8,
+            0.34,
+            0.4
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-HYD-MOTOR-AUX",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_00",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            1.21,
+            -0.37,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.34,
+            0.24
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_01",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            1.21,
+            0.0,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.32,
+            0.24
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_02",
+          "label": "Load-Holding Hydraulic Valve Block",
+          "shape": "box",
+          "center_m": [
+            1.21,
+            0.37,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.34,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_03",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            1.59,
+            -0.37,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.34,
+            0.24
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_04",
+          "label": "Safety E-Stop Interlock Panel",
+          "shape": "box",
+          "center_m": [
+            1.59,
+            0.0,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.32,
+            0.24
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_hpu_sub_05",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            1.59,
+            0.37,
+            1.68
+          ],
+          "size_m": [
+            0.34,
+            0.34,
+            0.24
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_rear_sub_00",
+          "label": "15 kW Electric Drive Motor",
+          "shape": "box",
+          "center_m": [
+            -1.56,
+            -0.43,
+            1.76
+          ],
+          "size_m": [
+            0.36,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_rear_sub_01",
+          "label": "Heavy Hydraulic Actuator Assembly",
+          "shape": "box",
+          "center_m": [
+            -1.14,
+            -0.43,
+            1.76
+          ],
+          "size_m": [
+            0.36,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_rear_sub_02",
+          "label": "ANSI #80 Heavy Chain Drive Guard",
+          "shape": "box",
+          "center_m": [
+            -0.72,
+            -0.43,
+            1.76
+          ],
+          "size_m": [
+            0.36,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#94a3b8",
+          "part_id": "PART-CHAIN-80-DRIVE",
+          "subsystem": "PowerTrain",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_front_sub_00",
+          "label": "UHMWPE Low-Friction Wear Guide Rail",
+          "shape": "box",
+          "center_m": [
+            -1.44,
+            0.43,
+            1.76
+          ],
+          "size_m": [
+            0.5,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#38bdf8",
+          "part_id": "PART-GUIDE-UHMWPE-RAIL",
+          "subsystem": "Wear",
+          "motion_role": "static"
+        },
+        {
+          "id": "mj_front_sub_01",
+          "label": "AR400 Abrasion Wear Liner Plate",
+          "shape": "box",
+          "center_m": [
+            -0.84,
+            0.43,
+            1.76
+          ],
+          "size_m": [
+            0.5,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#78716c",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "Wear",
+          "motion_role": "static"
+        }
+      ],
+      "variant_overrides": {
+        "mine_shotcrete": [
+          {
+            "id": "mj_w_rl",
+            "label": "Rear-Left Mine Tire",
+            "shape": "cylinder",
+            "axis": "y",
+            "center_m": [
+              -1.1,
+              -0.8,
+              0.4
+            ],
+            "size_m": [
+              0.8,
+              0.8,
+              0.4
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Traction",
+            "motion_role": "wheel"
+          },
+          {
+            "id": "mj_w_rr",
+            "label": "Rear-Right Mine Tire",
+            "shape": "cylinder",
+            "axis": "y",
+            "center_m": [
+              -1.1,
+              0.8,
+              0.4
+            ],
+            "size_m": [
+              0.8,
+              0.8,
+              0.4
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Traction",
+            "motion_role": "wheel"
+          },
+          {
+            "id": "mj_w_fl",
+            "label": "Front-Left Mine Tire",
+            "shape": "cylinder",
+            "axis": "y",
+            "center_m": [
+              1.1,
+              -0.8,
+              0.4
+            ],
+            "size_m": [
+              0.8,
+              0.8,
+              0.4
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Traction",
+            "motion_role": "wheel"
+          },
+          {
+            "id": "mj_w_fr",
+            "label": "Front-Right Mine Tire",
+            "shape": "cylinder",
+            "axis": "y",
+            "center_m": [
+              1.1,
+              0.8,
+              0.4
+            ],
+            "size_m": [
+              0.8,
+              0.8,
+              0.4
+            ],
+            "color_hex": "#1e293b",
+            "part_id": "PART-FASTENER-STRUCT-KIT",
+            "subsystem": "Traction",
+            "motion_role": "wheel"
+          },
+          {
+            "id": "mj_chassis",
+            "label": "Narrow-Vein Articulated Carrier Frame",
+            "shape": "box",
+            "center_m": [
+              0.0,
+              0.0,
+              0.6
+            ],
+            "size_m": [
+              3.6,
+              1.2,
+              0.48
+            ],
+            "color_hex": "#475569",
+            "part_id": "PART-STEEL-CHASSIS-DECK",
+            "subsystem": "Structure",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_lfp",
+            "label": "90 kWh Swappable Zero-Exhaust LFP Bay",
+            "shape": "box",
+            "center_m": [
+              -1.15,
+              0.0,
+              1.24
+            ],
+            "size_m": [
+              1.3,
+              1.18,
+              0.8
+            ],
+            "color_hex": "#16a34a",
+            "part_id": "PART-BAT-LFP-PACK",
+            "subsystem": "Energy",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_vent",
+            "label": "Aux Mine Vent Fan & Multi-Gas Pod",
+            "shape": "cylinder",
+            "axis": "x",
+            "center_m": [
+              -1.15,
+              0.0,
+              1.88
+            ],
+            "size_m": [
+              0.48,
+              0.48,
+              1.1
+            ],
+            "color_hex": "#0ea5e9",
+            "part_id": "PART-ELC-MOTOR-5KW",
+            "subsystem": "Ventilation",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_fops",
+            "label": "FOPS Operator Canopy & Control Deck",
+            "shape": "box",
+            "center_m": [
+              0.25,
+              0.0,
+              1.52
+            ],
+            "size_m": [
+              1.5,
+              1.16,
+              1.36
+            ],
+            "color_hex": "#f59e0b",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "DrillBoom",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu",
+            "label": "30 kW Drifter HPU & Stabilizer Console",
+            "shape": "box",
+            "center_m": [
+              1.4,
+              0.0,
+              1.2
+            ],
+            "size_m": [
+              0.8,
+              1.16,
+              0.72
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-HYD-PUMP-10KW",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_boom",
+            "label": "Single Articulated Drill/Bolter Boom",
+            "shape": "box",
+            "center_m": [
+              2.4,
+              0.0,
+              1.2
+            ],
+            "size_m": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "color_hex": "#d97706",
+            "part_id": "PART-STEEL-HSS-COL",
+            "subsystem": "DrillBoom",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_feed",
+            "label": "3.2 m Jumbo Drill Feed Beam & Bolter",
+            "shape": "box",
+            "center_m": [
+              3.2,
+              0.0,
+              1.55
+            ],
+            "size_m": [
+              2.8,
+              0.34,
+              0.4
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-HYD-MOTOR-AUX",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_00",
+            "label": "Open PLC Controller Cabinet",
+            "shape": "box",
+            "center_m": [
+              1.21,
+              -0.37,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#2563eb",
+            "part_id": "PART-CTL-PLC-OPEN",
+            "subsystem": "Controls",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_01",
+            "label": "96 V Traction / Drive Inverter",
+            "shape": "box",
+            "center_m": [
+              1.21,
+              0.0,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.32,
+              0.24
+            ],
+            "color_hex": "#0284c7",
+            "part_id": "PART-ELC-INV-96V",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_02",
+            "label": "Load-Holding Hydraulic Valve Block",
+            "shape": "box",
+            "center_m": [
+              1.21,
+              0.37,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#eab308",
+            "part_id": "PART-HYD-VALVE-HOLD",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_03",
+            "label": "High-Pressure Hydraulic Hose Manifold",
+            "shape": "box",
+            "center_m": [
+              1.59,
+              -0.37,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#334155",
+            "part_id": "PART-HYD-HOSE-KIT",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_04",
+            "label": "Safety E-Stop Interlock Panel",
+            "shape": "box",
+            "center_m": [
+              1.59,
+              0.0,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.32,
+              0.24
+            ],
+            "color_hex": "#dc2626",
+            "part_id": "PART-SAF-ESTOP-CHAIN",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_hpu_sub_05",
+            "label": "Limit & Proximity Safety Sensor Pack",
+            "shape": "box",
+            "center_m": [
+              1.59,
+              0.37,
+              1.68
+            ],
+            "size_m": [
+              0.34,
+              0.34,
+              0.24
+            ],
+            "color_hex": "#22c55e",
+            "part_id": "PART-SEN-LIMIT-PROX",
+            "subsystem": "Safety",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_rear_sub_00",
+            "label": "15 kW Electric Drive Motor",
+            "shape": "box",
+            "center_m": [
+              -1.56,
+              -0.43,
+              1.76
+            ],
+            "size_m": [
+              0.36,
+              0.24,
+              0.24
+            ],
+            "color_hex": "#ea580c",
+            "part_id": "PART-ELC-MOTOR-15KW",
+            "subsystem": "ElectricDrive",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_rear_sub_01",
+            "label": "Heavy Hydraulic Actuator Assembly",
+            "shape": "box",
+            "center_m": [
+              -1.14,
+              -0.43,
+              1.76
+            ],
+            "size_m": [
+              0.36,
+              0.24,
+              0.24
+            ],
+            "color_hex": "#ca8a04",
+            "part_id": "PART-HYD-CYL-HEAVY",
+            "subsystem": "Hydraulics",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_rear_sub_02",
+            "label": "ANSI #80 Heavy Chain Drive Guard",
+            "shape": "box",
+            "center_m": [
+              -0.72,
+              -0.43,
+              1.76
+            ],
+            "size_m": [
+              0.36,
+              0.24,
+              0.24
+            ],
+            "color_hex": "#94a3b8",
+            "part_id": "PART-CHAIN-80-DRIVE",
+            "subsystem": "PowerTrain",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_front_sub_00",
+            "label": "UHMWPE Low-Friction Wear Guide Rail",
+            "shape": "box",
+            "center_m": [
+              -1.44,
+              0.43,
+              1.76
+            ],
+            "size_m": [
+              0.5,
+              0.24,
+              0.24
+            ],
+            "color_hex": "#38bdf8",
+            "part_id": "PART-GUIDE-UHMWPE-RAIL",
+            "subsystem": "Wear",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_front_sub_01",
+            "label": "AR400 Abrasion Wear Liner Plate",
+            "shape": "box",
+            "center_m": [
+              -0.84,
+              0.43,
+              1.76
+            ],
+            "size_m": [
+              0.5,
+              0.24,
+              0.24
+            ],
+            "color_hex": "#78716c",
+            "part_id": "PART-STEEL-WEAR-EDGE",
+            "subsystem": "Wear",
+            "motion_role": "static"
+          },
+          {
+            "id": "mj_shot_shroud",
+            "label": "Wet-Mix Shotcrete Pump Shroud & Hopper Panel",
+            "shape": "box",
+            "center_m": [
+              1.4,
+              0.0,
+              1.92
+            ],
+            "size_m": [
+              0.64,
+              0.88,
+              0.24
+            ],
+            "color_hex": "#64748b",
+            "part_id": "PART-STEEL-SHELL-LIGHT",
+            "subsystem": "Shotcrete",
+            "motion_role": "static"
+          }
+        ]
+      }
+    },
+    {
+      "equipment_id": "OCE-MINE-LHD-01",
+      "name": "Low-Profile Battery-Electric Underground LHD Loader (3.5 t Payload)",
+      "category": "underground_mining",
+      "modeling_status": "modeled_concept",
+      "readiness": "R0",
+      "actuation_family": "battery_electric_articulated_lhd",
+      "source_refs": [
+        "hardware/oce-mine-underground01/README.md",
+        "hardware/oce-mine-underground01/bom/oce-mine-underground01-bom.csv",
+        "hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad"
+      ],
+      "cad_workflow": "Parametric OpenSCAD (hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad, render_mode=lhd_loader).",
+      "summary": "Ultra-compact (1.75 m wide x 1.85 m tall) articulated battery-electric underground Load-Haul-Dump mucking loader (1.6 m3 bucket, 3.5 t payload, 90 kWh LFP) sized for 3.0x3.0 m hard-rock adits.",
+      "engineering_notes": "Clears 3.0 m headings with 0.625 m/side clearance; swaps 90 kWh LFP packs at portal charging bay and dumps directly into jaw crusher hopper or haul trucks.",
+      "dimensions_m": {
+        "length_m": 5.3,
+        "width_m": 1.75,
+        "height_m": 1.85,
+        "clearance_area_m2": 22.0
+      },
+      "fabrication": {
+        "shop_tooling": [
+          "TOOL-PLASMA-LASER",
+          "TOOL-MIG-TIG-300A",
+          "TOOL-LINE-BORE-MILL",
+          "TOOL-GANTRY-HOIST",
+          "TOOL-HYD-FLUSH-CRIMP",
+          "TOOL-HV-INSULATION",
+          "TOOL-ELECTRONICS-BENCH"
+        ],
+        "assembly_steps": [
+          "Fabricate heavy articulated front and rear low-profile steel frames and center hinge",
+          "Install heavy 4WD mine axles, dual 15 kW electric traction drives, and spring-applied fail-safe brakes",
+          "Mount 90 kWh swappable LFP battery bay, FOPS side-seated cab, and 20 kW lift/tilt HPU",
+          "Line-bore twin lift arms, AR400 1.6 m3 mucking bucket, proximity scanners, and E-stop chain"
+        ],
+        "min_shop_area_m2": 75.0,
+        "recommended_crew": 3,
+        "base_integration_hours": 102.0
+      },
+      "part_usages": [
+        {
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "quantity": 3,
+          "role": "Articulated front/rear low-profile mine chassis",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-HSS-COL",
+          "quantity": 3,
+          "role": "Twin LHD boom arms and low-profile FOPS canopy",
+          "subsystem": "Structure"
+        },
+        {
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "quantity": 3,
+          "role": "1.6 m3 AR400 mucking bucket lip, shrouds, and floor liners",
+          "subsystem": "MuckingBucket"
+        },
+        {
+          "part_id": "PART-BAT-LFP-PACK",
+          "quantity": 3,
+          "role": "90 kWh swappable zero-exhaust LFP traction bank",
+          "subsystem": "Energy"
+        },
+        {
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "quantity": 3,
+          "role": "45 kW combined 4WD heavy ramp traction motors",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-ELC-INV-96V",
+          "quantity": 3,
+          "role": "Heavy regenerative downhill braking traction inverters",
+          "subsystem": "Traction"
+        },
+        {
+          "part_id": "PART-HYD-PUMP-10KW",
+          "quantity": 2,
+          "role": "20 kW electro-hydraulic lift/dump/steering pump pack",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "quantity": 4,
+          "role": "Twin lift, bucket dump, and articulation steer cylinders",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "quantity": 1,
+          "role": "Load-holding lift/steer valve manifold",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-HYD-HOSE-KIT",
+          "quantity": 3,
+          "role": "Armored articulation & boom hydraulic hose sets",
+          "subsystem": "Hydraulics"
+        },
+        {
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "quantity": 1,
+          "role": "Rear bumper counterweight balancing 3.5 t bucket load",
+          "subsystem": "Stability"
+        },
+        {
+          "part_id": "PART-CTL-PLC-OPEN",
+          "quantity": 1,
+          "role": "LHD traction, line-of-sight teleop, and brake monitor PLC",
+          "subsystem": "Controls"
+        },
+        {
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "quantity": 3,
+          "role": "Articulation angle, bucket height, and pedestrian proximity sensors",
+          "subsystem": "Sensing"
+        },
+        {
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "quantity": 1,
+          "role": "Hardwired E-stop, SAHR brake, and fire-suppression interlock",
+          "subsystem": "Safety"
+        },
+        {
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "quantity": 3,
+          "role": "Center articulation pins and heavy axle hardware",
+          "subsystem": "Fasteners"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "APP-MINE-LHD-MUCK",
+          "name": "Underground Adit Mucking & Portal Haulage (3.5 t / 1.6 m3)",
+          "context_summary": "Loads blasted/split hard-rock muck from 3.0x3.0 m headings and hauls up 15% portal ramps to surface crusher/stockpile.",
+          "drive_variant": "battery_lfp_90kwh_swappable",
+          "capacity_label": "3.5 t payload / 1.6 m3 bucket / 15% ramp / 90 kWh LFP",
+          "footprint_m2": 9.28,
+          "height_m": 1.85,
+          "cycle_time_s": 160.0,
+          "throughput_note": "45-70 t/h over 150 m one-way portal haul; line-of-sight teleop required under unsupported headings.",
+          "cost_multiplier": 1.0,
+          "mass_multiplier": 1.0,
+          "fab_hours_multiplier": 1.0,
+          "assembly_hours_multiplier": 1.0,
+          "space_time_notes": "Regenerative downhill braking recovers 15-25% energy on decline adits.",
+          "geometry_variant_id": "default"
+        }
+      ],
+      "showroom_primitives": [
+        {
+          "id": "ml_w_rl",
+          "label": "Rear-Left Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -1.2,
+            -0.695,
+            0.42
+          ],
+          "size_m": [
+            0.84,
+            0.84,
+            0.36
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "ml_w_rr",
+          "label": "Rear-Right Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            -1.2,
+            0.695,
+            0.42
+          ],
+          "size_m": [
+            0.84,
+            0.84,
+            0.36
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "ml_w_fl",
+          "label": "Front-Left Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            0.9,
+            -0.695,
+            0.42
+          ],
+          "size_m": [
+            0.84,
+            0.84,
+            0.36
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "ml_w_fr",
+          "label": "Front-Right Mine Tire",
+          "shape": "cylinder",
+          "axis": "y",
+          "center_m": [
+            0.9,
+            0.695,
+            0.42
+          ],
+          "size_m": [
+            0.84,
+            0.84,
+            0.36
+          ],
+          "color_hex": "#1e293b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Traction",
+          "motion_role": "wheel"
+        },
+        {
+          "id": "ml_rear_frm",
+          "label": "Rear Power-Frame Chassis",
+          "shape": "box",
+          "center_m": [
+            -1.15,
+            0.0,
+            0.62
+          ],
+          "size_m": [
+            2.3,
+            1.03,
+            0.52
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_lfp",
+          "label": "90 kWh Swappable LFP Battery Hood",
+          "shape": "box",
+          "center_m": [
+            -1.5,
+            0.0,
+            1.32
+          ],
+          "size_m": [
+            1.6,
+            1.02,
+            0.88
+          ],
+          "color_hex": "#16a34a",
+          "part_id": "PART-BAT-LFP-PACK",
+          "subsystem": "Energy",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_cab",
+          "label": "Low-Profile Side-Seated FOPS Cab",
+          "shape": "box",
+          "center_m": [
+            -0.35,
+            0.0,
+            1.365
+          ],
+          "size_m": [
+            0.7,
+            1.02,
+            0.97
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_hinge",
+          "label": "Center Articulation Hinge",
+          "shape": "box",
+          "center_m": [
+            0.15,
+            0.0,
+            0.62
+          ],
+          "size_m": [
+            0.3,
+            0.72,
+            0.52
+          ],
+          "color_hex": "#64748b",
+          "part_id": "PART-FASTENER-STRUCT-KIT",
+          "subsystem": "Fasteners",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_front_frm",
+          "label": "Front Load-Frame Chassis",
+          "shape": "box",
+          "center_m": [
+            1.05,
+            0.0,
+            0.62
+          ],
+          "size_m": [
+            1.5,
+            1.03,
+            0.52
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-STEEL-CHASSIS-DECK",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_arm_l",
+          "label": "Left LHD Lift Arm",
+          "shape": "box",
+          "center_m": [
+            1.1,
+            -0.42,
+            1.08
+          ],
+          "size_m": [
+            1.4,
+            0.16,
+            0.4
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.45
+          ]
+        },
+        {
+          "id": "ml_arm_r",
+          "label": "Right LHD Lift Arm",
+          "shape": "box",
+          "center_m": [
+            1.1,
+            0.42,
+            1.08
+          ],
+          "size_m": [
+            1.4,
+            0.16,
+            0.4
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-STEEL-HSS-COL",
+          "subsystem": "Structure",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.45
+          ]
+        },
+        {
+          "id": "ml_bucket",
+          "label": "1.6 m3 AR400 Mucking Bucket",
+          "shape": "box",
+          "center_m": [
+            2.4,
+            0.0,
+            0.44
+          ],
+          "size_m": [
+            1.2,
+            1.72,
+            0.88
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-STEEL-WEAR-EDGE",
+          "subsystem": "MuckingBucket",
+          "motion_role": "arm",
+          "motion_delta_m": [
+            0.0,
+            0.0,
+            0.45
+          ]
+        },
+        {
+          "id": "ml_sub_00",
+          "label": "Open PLC Controller Cabinet",
+          "shape": "box",
+          "center_m": [
+            0.48,
+            -0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#2563eb",
+          "part_id": "PART-CTL-PLC-OPEN",
+          "subsystem": "Controls",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_01",
+          "label": "Steel Counterweight Ballast Plate",
+          "shape": "box",
+          "center_m": [
+            0.48,
+            0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#475569",
+          "part_id": "PART-CW-STEEL-BALLAST",
+          "subsystem": "Structure",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_02",
+          "label": "96 V Traction / Drive Inverter",
+          "shape": "box",
+          "center_m": [
+            0.76,
+            -0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#0284c7",
+          "part_id": "PART-ELC-INV-96V",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_03",
+          "label": "15 kW Electric Drive Motor",
+          "shape": "box",
+          "center_m": [
+            0.76,
+            0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#ea580c",
+          "part_id": "PART-ELC-MOTOR-15KW",
+          "subsystem": "ElectricDrive",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_04",
+          "label": "Heavy Hydraulic Actuator Assembly",
+          "shape": "box",
+          "center_m": [
+            1.04,
+            -0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#ca8a04",
+          "part_id": "PART-HYD-CYL-HEAVY",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_05",
+          "label": "High-Pressure Hydraulic Hose Manifold",
+          "shape": "box",
+          "center_m": [
+            1.04,
+            0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#334155",
+          "part_id": "PART-HYD-HOSE-KIT",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_06",
+          "label": "10 kW Hydraulic Power Pump Unit",
+          "shape": "box",
+          "center_m": [
+            1.32,
+            -0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#f59e0b",
+          "part_id": "PART-HYD-PUMP-10KW",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_07",
+          "label": "Load-Holding Hydraulic Valve Block",
+          "shape": "box",
+          "center_m": [
+            1.32,
+            0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#eab308",
+          "part_id": "PART-HYD-VALVE-HOLD",
+          "subsystem": "Hydraulics",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_08",
+          "label": "Safety E-Stop Interlock Panel",
+          "shape": "box",
+          "center_m": [
+            1.6,
+            -0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#dc2626",
+          "part_id": "PART-SAF-ESTOP-CHAIN",
+          "subsystem": "Safety",
+          "motion_role": "static"
+        },
+        {
+          "id": "ml_sub_09",
+          "label": "Limit & Proximity Safety Sensor Pack",
+          "shape": "box",
+          "center_m": [
+            1.6,
+            0.16,
+            1.0
+          ],
+          "size_m": [
+            0.24,
+            0.24,
+            0.24
+          ],
+          "color_hex": "#22c55e",
+          "part_id": "PART-SEN-LIMIT-PROX",
+          "subsystem": "Safety",
+          "motion_role": "static"
         }
       ]
     }

@@ -104,11 +104,15 @@ def static_openscad_check() -> str:
         + sorted((ROOT / "hardware/acms-v2-feedstock-cells/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-rig0-mearth-site/cad").glob("*.scad"))
         + sorted((ROOT / "hardware/acms-v2-fleet-bootstrap/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/oce-exc-deep01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/oce-quarry-plant01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/oce-mine-underground01/cad").glob("*.scad"))
+        + sorted((ROOT / "hardware/bunker-multiscale/cad").glob("*.scad"))
         + sorted((ROOT / "projects/bunker01/cad").glob("*.scad"))
         + sorted((ROOT / "projects/acms01/cad").glob("*.scad"))
     )
-    if len(sources) != 47:
-        raise RuntimeError(f"expected 47 tracked OpenSCAD sources, found {len(sources)}")
+    if len(sources) != 55:
+        raise RuntimeError(f"expected 55 tracked OpenSCAD sources, found {len(sources)}")
     for source in sources:
         text = source.read_text(encoding="utf-8")
         for opening, closing in (("{", "}"), ("(", ")"), ("[", "]")):
@@ -538,6 +542,18 @@ def main() -> int:
         "acms-v2-rig5": ([*cli_base, "acms-v2", "--rig5", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-cells": ([*cli_base, "acms-v2", "--cells", "--output-dir", "{output}", "--json"], ("result.json",)),
         "acms-v2-fleet": ([*cli_base, "acms-v2", "--fleet", "--output-dir", "{output}", "--json"], ("result.json",)),
+        "bunker-mining": (
+            [*cli_base, "bunker-mining", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-BM-01-bunker-multiscale-plans.svg",
+                "DWG-BM-02-bunker-sections-and-shoring.svg",
+                "DWG-BM-03-earthmoving-fleet-orthographics.svg",
+                "DWG-BM-04-surface-quarry-and-processing-flow.svg",
+                "DWG-BM-05-underground-mining-and-adit-blueprint.svg",
+                "DWG-BM-06-spoil-nrv-and-tco-curves.svg",
+            ),
+        ),
         "showroom-export": (
             [*cli_base, "showroom-export", "--output-dir", "{output}", "--json"],
             ("showroom.obj", "showroom.mtl", "showroom.stl", "showroom.gltf", "kirimoto_cam_manifest.json",
@@ -562,6 +578,9 @@ def main() -> int:
         acms_work_future = executor.submit(run_json_twice, [*cli_base, "acms-workcell", "--check", "--json"], "acms-workcell")
         acms_supply_future = executor.submit(run_json_twice, [*cli_base, "acms-supply", "--check", "--json"], "acms-supply")
         acms_v2_studio_future = executor.submit(run_json_twice, [*cli_base, "acms-v2", "--check", "--json"], "acms-v2-studio")
+        bunker_mining_studio_future = executor.submit(
+            run_json_twice, [*cli_base, "bunker-mining", "--check", "--json"], "bunker-mining-studio"
+        )
         dual_futures = {
             label: executor.submit(run_twice_and_compare, command, artifacts, label)
             for label, (command, artifacts) in dual_artifact_specs.items()
@@ -577,6 +596,7 @@ def main() -> int:
         acms_work_stdout = acms_work_future.result()
         acms_supply_stdout = acms_supply_future.result()
         acms_v2_studio_stdout = acms_v2_studio_future.result()
+        bunker_mining_studio_stdout = bunker_mining_studio_future.result()
         dual_results = {label: future.result() for label, future in dual_futures.items()}
     validation_doc = json.loads(validation)
     print(json.dumps(validation_doc, indent=2, sort_keys=True))
@@ -610,7 +630,9 @@ def main() -> int:
             or validation_doc.get("acmsV2HardwarePackagesChecked") != 6
             or validation_doc.get("acmsV2RigPackagesChecked") != 8
             or validation_doc.get("acmsV2SuiteChecked") != 1
-            or validation_doc.get("acmsV2StudioChecked") != 1):
+            or validation_doc.get("acmsV2StudioChecked") != 1
+            or validation_doc.get("bunkerMiningSuiteChecked") != 1
+            or validation_doc.get("bunkerMiningStudioChecked") != 1):
         raise RuntimeError("repository validation did not verify offline explorer, portfolio summary, ACMS corpus/studios, CTL-01 TBD sizing, Tier A ACMS hardware packages, or ACMS-V2 suite/packages/studio")
     acms_check_doc = json.loads(acms_check_stdout)
     if not acms_check_doc.get("ok") or acms_check_doc.get("gates_signed") != 0:
@@ -666,6 +688,7 @@ def main() -> int:
         ("docs/acms-engineering.html", ROOT / "docs/acms-engineering.html", 3),
         ("docs/acms-workcell.html", ROOT / "docs/acms-workcell.html", 0),
         ("docs/acms-v2-machines.html", ROOT / "docs/acms-v2-machines.html", 11),
+        ("docs/bunker-mining-studio.html", ROOT / "docs/bunker-mining-studio.html", 6),
     )
     node_exe = shutil.which("node")
     dom_harness_js = r"""
@@ -1504,8 +1527,8 @@ process.stdout.write(JSON.stringify({
     if (cat_report["schema"] != "open-construction-equipment/equipment-catalog-report/1"
             or cat_report["status"] != "SIMULATED_UNREVIEWED"
             or cat_report["commercial_distribution_in_scope"] is not False
-            or cat_report["counts"]["equipment_total"] != 19
-            or cat_report["counts"]["applications_total"] != 25
+            or cat_report["counts"]["equipment_total"] != 27
+            or cat_report["counts"]["applications_total"] != 38
             or cat_report["counts"]["tooling_total"] < 10
             or "kit_consolidation_plan" not in kit_report
             or kit_report["kit_consolidation_plan"]["summary"]["sku_reuse_reduction_count"] <= 0):
@@ -1984,6 +2007,29 @@ process.stdout.write(JSON.stringify({
             or not v2_fleet_doc["recordAnalysis"]["fleetAuditSummary"]["allRunsPassAllGates"]
             or not v2_fleet_doc["recordAnalysis"]["dispatchSafetyFaultFailClosedCheck"]["failsClosedAsRequired"]):
         raise RuntimeError("acms-v2 fleet bootstrap invariants failed")
+    bm_payloads = dual_results["bunker-mining"]
+    bm_doc = json.loads(bm_payloads[0].decode("ascii"))
+    bm_studio_doc = json.loads(bunker_mining_studio_stdout)
+    if (bm_doc != bm_studio_doc
+            or bm_doc.get("schema") != "open-construction-equipment/bunker-mining/1"
+            or bm_doc.get("status") != "SIMULATED_UNREVIEWED"
+            or bm_doc.get("physicalValidationPerformed") is not False
+            or bm_doc.get("constructionAuthorized") is not False
+            or bm_doc.get("occupancyAuthorized") is not False
+            or bm_doc.get("quotesObtained") is not False
+            or bm_doc["equipmentAndMaintenance"]["catalogEquipmentTotal"] != 27
+            or bm_doc["equipmentAndMaintenance"]["catalogApplicationsTotal"] != 38
+            or not bm_doc["equipmentAndMaintenance"]["gapClosures"]["oceExc01DepthGapClosed"]["closed"]
+            or not bm_doc["equipmentAndMaintenance"]["gapClosures"]["oceExc01EnergyGapClosed"]["closed"]
+            or not bm_doc["equipmentAndMaintenance"]["gapClosures"]["mEarthVsExc01DeepPitContradictionResolved"]["resolved"]):
+        raise RuntimeError("bunker-mining suite or studio invariants failed")
+    for bm_svg_bytes in bm_payloads[1:]:
+        bm_svg_text = bm_svg_bytes.decode("ascii")
+        ET.fromstring(bm_svg_text)
+    for sc_map in bm_doc["spoilEconomics"]["matrixByScaleAndStrata"].values():
+        for combo in sc_map.values():
+            if not combo["volumesAndMasses"]["massConserved"]:
+                raise RuntimeError("bunker-mining spoil mass conservation failed")
     sr_payloads = dual_results["showroom-export"]
     sr_manifest = json.loads(sr_payloads[-1])
     if (sr_manifest["schema"] != "open-construction-equipment/showroom-export/1"

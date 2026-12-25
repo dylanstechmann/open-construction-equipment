@@ -435,7 +435,14 @@ _STUDIO_JS = r"""
     var svgH = 28 + dag.tasks.length * rowH;
     ganttSvg.setAttribute("viewBox", "0 0 640 " + svgH);
     ganttSvg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: svgH, fill: "#0c1116" }));
-    var mColors = { "M-EARTH": "#eab308", "M-PRESS": "#38bdf8", "M-SET": "#f97316", "M-SERVE": "#22c55e" };
+    var mColors = {
+      "M-EARTH": "#eab308",
+      "OCE-EXC-DEEP-01 + M-EARTH": "#eab308",
+      "OCE-CTL-01 + OCE-COMP-01": "#eab308",
+      "M-PRESS": "#38bdf8",
+      "M-SET": "#f97316",
+      "M-SERVE": "#22c55e"
+    };
     dag.tasks.forEach(function (t, idx) {
       var y = 14 + idx * rowH;
       var xStart = 210 + (t.start_h / totalH) * 340;
@@ -955,7 +962,7 @@ _STUDIO_JS = r"""
     var qAllow = 0.5 * qUlt;
     var v2Piles = Math.ceil(6343.0 / (0.90 * qAllow));
     var v2PileSf = (v2Piles * qUlt) / 6343.0;
-    var v3Anchors = Math.ceil(18000.0 / (0.68 * qUlt));
+    var v3Anchors = Math.ceil(18000.0 / (0.5 * 0.68 * qUlt));
     var torqueUtil = r0Torque / r0Fnd.gearboxStallLimit_kNm;
     var r0Ok = r0Slope <= 12.0 && sfDyn >= 1.50 && r0Torque <= r0Fnd.gearboxStallLimit_kNm && torqueUtil <= 0.85 && v2PileSf >= 2.0;
 
@@ -1288,16 +1295,17 @@ _STUDIO_JS = r"""
 """.strip()
 
 
-def _build_rigs_studio_payload() -> dict[str, Any]:
+def _build_rigs_studio_payload(precomputed_rigs: dict[str, Any] | None = None) -> dict[str, Any]:
     """Assemble compact deterministic Rigs 0-5, Stage 1-3 Cells & Fleet Bootstrap data without altering acms-v2-suite/1."""
-    r0 = run_acms_v2_rig0_suite()
-    r1 = run_acms_v2_rig1_suite()
-    r2 = run_acms_v2_rig2_suite()
-    r3 = run_acms_v2_rig3_suite()
-    r4 = run_acms_v2_rig4_suite()
-    r5 = run_acms_v2_rig5_suite()
-    fc = run_acms_v2_cells_suite()
-    fb = run_acms_v2_fleet_suite()
+    pre = precomputed_rigs or {}
+    r0 = pre["rig0"] if "rig0" in pre else run_acms_v2_rig0_suite()
+    r1 = pre["rig1"] if "rig1" in pre else run_acms_v2_rig1_suite()
+    r2 = pre["rig2"] if "rig2" in pre else run_acms_v2_rig2_suite()
+    r3 = pre["rig3"] if "rig3" in pre else run_acms_v2_rig3_suite()
+    r4 = pre["rig4"] if "rig4" in pre else run_acms_v2_rig4_suite()
+    r5 = pre["rig5"] if "rig5" in pre else run_acms_v2_rig5_suite()
+    fc = pre["cells"] if "cells" in pre else run_acms_v2_cells_suite()
+    fb = pre["fleet"] if "fleet" in pre else run_acms_v2_fleet_suite()
     v2_ref = fc["hubPhysics"]["v2PrimaryReference"]
     v1_roll = fc["hubPhysics"]["variantRollups"]["V1"]
     c2_tph = next(c["throughput_t_per_h"] for c in v2_ref["cells"] if c["cellId"] == "C2")
@@ -1379,11 +1387,16 @@ def _build_rigs_studio_payload() -> dict[str, Any]:
     }
 
 
-def render_acms_v2_studio_html(bundle: dict[str, Any], out_path: Path | None = None) -> str:
+def render_acms_v2_studio_html(
+    bundle: dict[str, Any],
+    out_path: Path | None = None,
+    *,
+    precomputed_rigs: dict[str, Any] | None = None,
+) -> str:
     """Render deterministic pure-ASCII zero-CDN HTML with exact SHA-256 CSP."""
     del out_path  # Studio uses sibling docs/ relative links only (zero ../)
     data_json = safe_inline_json(bundle)
-    rigs_json = safe_inline_json(_build_rigs_studio_payload())
+    rigs_json = safe_inline_json(_build_rigs_studio_payload(precomputed_rigs))
     style_sri = _sha256_sri(_STUDIO_CSS)
     script_sri = _sha256_sri(_STUDIO_JS)
     csp = (

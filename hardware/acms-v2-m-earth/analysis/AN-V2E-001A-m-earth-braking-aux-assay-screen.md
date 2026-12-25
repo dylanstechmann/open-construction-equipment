@@ -24,7 +24,7 @@ All inputs are hypothetical, agent-authored SI values; they are not CAD-derived,
 
 - Upgraded rated operating capacity: $m_{\text{ROC}} = 900.0\ \mathrm{kg}$ (vs. $500.0\ \mathrm{kg}$ on legacy `OCE-CTL-01`).
 - Modular energy bay: `8x 48 V 5 kWh` bricks wired `2S/96 V` traction (`40 kWh`) + `1x 48 V 5 kWh` controls/aux brick = **$45.0\ \mathrm{kWh}$** nominal energy (vs. $30.0\ \mathrm{kWh}$ legacy; each `30 kg` brick top-up charges at a `10 kW` DC fast dock in `0.543 h` at `92%` charger efficiency). Detailed string-balancing / DC-DC bus isolation remains a Phase 1 electrical engineering TBD.
-- Replaces legacy `OCE-CTL-01` (upgraded), `MC-01`, `MC-02`, `EXC-01`, `COMP-01`, and `ROVER-01`.
+- Replaces legacy `OCE-CTL-01` (upgraded), `MC-01`, `MC-02`, `COMP-01`, and `ROVER-01` for shallow site grading, inline soil assay/crushing, and helical-pile installation; does **not** replace deep excavators (`3.65-8.90 m` deep bunker excavation is handled by `OCE-EXC-DEEP-01`, consistent with `hardware/exc01/README.md`).
 
 ### 2. Three-circuit single-fault braking on a 15% downhill grade (closing `ENG-C02`)
 

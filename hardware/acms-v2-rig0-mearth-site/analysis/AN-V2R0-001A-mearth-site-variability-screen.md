@@ -19,7 +19,7 @@ Evaluates autonomous site preparation, slope stability, foundation verification,
 
 - Hoyt-Clemence torque correlation (`K_t = 23 m^-1`, `16.0 kNm` nominal installation <= `22.0 kNm` stall): `Q_ult = 368.0 kN`, `Q_allow = 184.0 kN` (`FS = 2.0`).
 - `V2` `600 m^2` mansion (`6,343 kN` gravity demand): `39` helical piles (`SF = 2.263 >= 2.0`).
-- `V3` buried bunker (`18 MN` hydrostatic uplift @ `0.68` multi-helix uplift factor): `72` tie-down anchors.
+- `V3` buried bunker (`18 MN` hydrostatic uplift @ `0.68` multi-helix uplift factor, `FS = 2.0` allowable `125.12 kN/anchor` vs `250.24 kN` ultimate): `144` allowable tie-down anchors (reconciled with `acms_v2_compiler.py`).
 - `300 mm` hydraulic plate-load proof (`25.0 kN` axial ram): `353.68 kPa >= 250 kPa`, paired with `DCP <= 15.0 mm/blow`.
 - Dupuit-Thiem radial dewatering (`S3` coastal sand, `k = 1.2e-4 m/s`, `H = 4.0 m`, `1.8 m` drawdown, `R = 60 m`, `r_eq = 9.77 m`): `Q = 2.318 L/s`, hydraulic power `0.231 kW` (`<= 15.0 kW` electric PTO).
 - Rock breaker (`45 L/min @ 21 MPa` = `15.75 kW` hydraulic, `1.2 kJ/blow @ 600 bpm`): fractures `S4` hillside boulders and `S5` `32 MPa` caliche crust prior to inline crushing (`96%` usable earth recovery).

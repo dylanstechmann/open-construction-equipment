@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 from collections import Counter, deque
+from dataclasses import dataclass
 import hashlib
 import json
 import math
@@ -51,6 +52,82 @@ BUNKER01_PARAMETERS_SCAD = "projects/bunker01/cad/parameters.scad"
 MPG01_CONCEPT_SCAD = "hardware/mpg01/cad/mpg01_concept.scad"
 MPG01_PARAMETERS_SCAD = "hardware/mpg01/cad/parameters.scad"
 MPG01_SUBASSEMBLIES_SCAD = "hardware/mpg01/cad/subassemblies.scad"
+@dataclass(frozen=True)
+class Wave32CadPackageSpec:
+    asset_id: str
+    equipment_id: str
+    scad_concept_rel: str
+    scad_params_rel: str
+    envelope_m: tuple[float, float, float]
+    required_scad_scalars: tuple[str, ...]
+    kinematic_scad_fracs: tuple[str, ...] = ()
+
+
+WAVE32_CAD_PACKAGES: tuple[Wave32CadPackageSpec, ...] = (
+    Wave32CadPackageSpec(
+        asset_id="oce_exc_deep01_concept",
+        equipment_id="OCE-EXC-DEEP-01",
+        scad_concept_rel="hardware/oce-exc-deep01/cad/oce_exc_deep01_concept.scad",
+        scad_params_rel="hardware/oce-exc-deep01/cad/parameters.scad",
+        envelope_m=(6.22, 2.30, 2.75),
+        required_scad_scalars=(
+            "overall_length_mm",
+            "overall_width_mm",
+            "overall_height_mm",
+            "max_dig_depth_mm",
+            "max_ground_reach_mm",
+            "lfp_bay_length_mm",
+        ),
+        kinematic_scad_fracs=("boom_lift_frac",),
+    ),
+    Wave32CadPackageSpec(
+        asset_id="oce_quarry_plant01_concept",
+        equipment_id="OCE-QUARRY-PLANT-01",
+        scad_concept_rel="hardware/oce-quarry-plant01/cad/oce_quarry_plant01_concept.scad",
+        scad_params_rel="hardware/oce-quarry-plant01/cad/parameters.scad",
+        envelope_m=(33.20, 2.40, 3.40),
+        required_scad_scalars=(
+            "overall_length_mm",
+            "overall_width_mm",
+            "overall_height_mm",
+            "jaw_length_mm",
+            "sec_length_mm",
+            "screen_length_mm",
+        ),
+    ),
+    Wave32CadPackageSpec(
+        asset_id="oce_mine_underground01_concept",
+        equipment_id="OCE-MINE-UNDERGROUND-01",
+        scad_concept_rel="hardware/oce-mine-underground01/cad/oce_mine_underground01_concept.scad",
+        scad_params_rel="hardware/oce-mine-underground01/cad/parameters.scad",
+        envelope_m=(6.90, 6.90, 2.20),
+        required_scad_scalars=(
+            "overall_length_mm",
+            "overall_width_mm",
+            "overall_height_mm",
+            "jumbo_length_mm",
+            "lhd_length_mm",
+            "vent_fan_dia_mm",
+        ),
+    ),
+    Wave32CadPackageSpec(
+        asset_id="bunker_multiscale_concept",
+        equipment_id="BUNKER-MULTISCALE-01",
+        scad_concept_rel="hardware/bunker-multiscale/cad/bunker_multiscale_concept.scad",
+        scad_params_rel="hardware/bunker-multiscale/cad/parameters.scad",
+        envelope_m=(35.40, 25.40, 5.24),
+        required_scad_scalars=(
+            "overall_length_mm",
+            "overall_width_mm",
+            "overall_height_mm",
+            "mini_internal_l_mm",
+            "medium_internal_l_mm",
+            "mansion1_internal_l_mm",
+            "outer_gallery_w_mm",
+        ),
+    ),
+)
+
 REQUIRED_SCAD_FILES = (
     CTL01_CONCEPT_SCAD,
     CTL01_PARAMETERS_SCAD,
@@ -62,6 +139,7 @@ REQUIRED_SCAD_FILES = (
     *(rel for spec in ACMS_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_HARDWARE_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
     *(rel for spec in ACMS_V2_RIG_BENCH_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
+    *(rel for spec in WAVE32_CAD_PACKAGES for rel in (spec.scad_concept_rel, spec.scad_params_rel)),
 )
 
 CAD_SCENE_PATH = "examples/cad/synthetic-scene.json"
@@ -77,6 +155,7 @@ EXPECTED_ASSET_IDS = (
     *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
     *(spec.asset_id for spec in ACMS_V2_HARDWARE_PACKAGES),
     *(spec.asset_id for spec in ACMS_V2_RIG_BENCH_PACKAGES),
+    *(spec.asset_id for spec in WAVE32_CAD_PACKAGES),
     "cad_scene_obj",
     "showroom_obj",
 )
@@ -87,6 +166,7 @@ EXPECTED_ASSET_MAX_LEVELS = {
     **{spec.asset_id: "R0" for spec in ACMS_HARDWARE_PACKAGES},
     **{spec.asset_id: "R0" for spec in ACMS_V2_HARDWARE_PACKAGES},
     **{spec.asset_id: "R0" for spec in ACMS_V2_RIG_BENCH_PACKAGES},
+    **{spec.asset_id: "R0" for spec in WAVE32_CAD_PACKAGES},
     "cad_scene_obj": "R1",
     "showroom_obj": "R1",
 }
@@ -817,7 +897,7 @@ def _build_mpg01_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, 
 
 def _build_acms_scad_asset(
     root: Path,
-    spec: AcmsHardwarePackageSpec | AcmsV2HardwarePackageSpec,
+    spec: AcmsHardwarePackageSpec | AcmsV2HardwarePackageSpec | Wave32CadPackageSpec,
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     concept_sha, concept_size, params_sha, params_size, params = _audit_scad_asset(
         root,
@@ -849,7 +929,12 @@ def _build_acms_scad_asset(
     if not exceeds_bed:
         raise ConfigError(f"{spec.equipment_id} concept envelope unexpectedly fits reference print bed")
 
-    tier_label = "ACMS-V2 Machine-First" if isinstance(spec, AcmsV2HardwarePackageSpec) else "Tier A ACMS"
+    if isinstance(spec, AcmsV2HardwarePackageSpec):
+        tier_label = "ACMS-V2 Machine-First"
+    elif isinstance(spec, Wave32CadPackageSpec):
+        tier_label = "Wave 32 Bunker & Mining"
+    else:
+        tier_label = "Tier A ACMS"
     asset = {
         "asset_id": spec.asset_id,
         "title": f"{spec.equipment_id} {tier_label} concept OpenSCAD envelope",
@@ -1232,11 +1317,18 @@ def _build_cad_scene_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[s
     return asset, pins
 
 
-def _build_showroom_obj_asset(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+def _build_showroom_obj_asset(
+    root: Path,
+    *,
+    precomputed_showroom: tuple[str, str] | None = None,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     db_path = root / EQUIPMENT_DB_PATH
     _, db_sha, db_size = _read_text_and_pin(db_path, EQUIPMENT_DB_PATH)
-    database = load_equipment_database(db_path)
-    obj_text, mtl_text = export_showroom_wavefront(database)
+    if precomputed_showroom is not None:
+        obj_text, mtl_text = precomputed_showroom
+    else:
+        database = load_equipment_database(db_path)
+        obj_text, mtl_text = export_showroom_wavefront(database)
     obj_bytes = obj_text.encode("utf-8")
     mtl_bytes = mtl_text.encode("utf-8")
     obj_sha = _sha256_bytes(obj_bytes)
@@ -1249,7 +1341,7 @@ def _build_showroom_obj_asset(root: Path) -> tuple[dict[str, Any], dict[str, dic
 
     asset = {
         "asset_id": "showroom_obj",
-        "title": "Collective 19-item Open Equipment Showroom Wavefront OBJ mesh",
+        "title": f"Collective {metrics['body_count']}-item Open Equipment Showroom Wavefront OBJ mesh",
         "readiness_level": "R1",
         "max_allowed_readiness_level": "R1",
         "printability": NON_PRINTABLE_PRINTABILITY,
@@ -1323,19 +1415,25 @@ def _build_bunker_human_gates(root: Path) -> tuple[dict[str, Any], dict[str, dic
     return summary, pins
 
 
-def _build_report_core(root: Path) -> dict[str, Any]:
+def _build_report_core(
+    root: Path,
+    *,
+    precomputed_showroom: tuple[str, str] | None = None,
+) -> dict[str, Any]:
     _require_source_checkout(root)
     ctl01_asset, ctl01_pins = _build_ctl01_asset(root)
     bunker01_asset, bunker01_pins = _build_bunker01_asset(root)
     mpg01_asset, mpg01_pins = _build_mpg01_asset(root)
     acms_assets: dict[str, dict[str, Any]] = {}
     acms_pins: dict[str, dict[str, Any]] = {}
-    for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES, *ACMS_V2_RIG_BENCH_PACKAGES):
+    for spec in (*ACMS_HARDWARE_PACKAGES, *ACMS_V2_HARDWARE_PACKAGES, *ACMS_V2_RIG_BENCH_PACKAGES, *WAVE32_CAD_PACKAGES):
         a_doc, a_pin = _build_acms_scad_asset(root, spec)
         acms_assets[spec.asset_id] = a_doc
         acms_pins.update(a_pin)
     cad_scene_asset, cad_scene_pins = _build_cad_scene_asset(root)
-    showroom_asset, showroom_pins = _build_showroom_obj_asset(root)
+    showroom_asset, showroom_pins = _build_showroom_obj_asset(
+        root, precomputed_showroom=precomputed_showroom
+    )
     bunker_gates, gate_pins = _build_bunker_human_gates(root)
 
     source_pins: dict[str, dict[str, Any]] = {}
@@ -1410,10 +1508,14 @@ def _build_report_core(root: Path) -> dict[str, Any]:
     }
 
 
-def build_fabrication_readiness(root: Path | str) -> dict[str, Any]:
+def build_fabrication_readiness(
+    root: Path | str,
+    *,
+    precomputed_showroom: tuple[str, str] | None = None,
+) -> dict[str, Any]:
     """Audit OpenSCAD concept sources, Wavefront OBJ mesh, and BG-001..015 gates purely in stdlib."""
     repo_root = Path(root)
-    report = _build_report_core(repo_root)
+    report = _build_report_core(repo_root, precomputed_showroom=precomputed_showroom)
     errors = validate_fabrication_readiness(report, repo_root, _expected=report)
     if errors:
         raise ConfigError("; ".join(errors))
@@ -1596,6 +1698,7 @@ def validate_fabrication_readiness(
             *(spec.asset_id for spec in ACMS_HARDWARE_PACKAGES),
             *(spec.asset_id for spec in ACMS_V2_HARDWARE_PACKAGES),
             *(spec.asset_id for spec in ACMS_V2_RIG_BENCH_PACKAGES),
+            *(spec.asset_id for spec in WAVE32_CAD_PACKAGES),
         ):
             actual_asset = assets.get(scad_asset_id)
             expected_asset = expected["assets"][scad_asset_id]
