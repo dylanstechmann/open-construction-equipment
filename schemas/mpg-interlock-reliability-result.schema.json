@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/open-construction-equipment/mpg-interlock-reliability-result.schema.json",
+  "title": "OCE-MPG-01 AN-MPG-019A Interlock v2 CTMC Reliability, Spurious-Trip & Proof-Test Result",
+  "description": "Strict Draft 2020-12 schema for deterministic, simulation-only AN-MPG-019A reliability screening outputs. Non-safety-rated (NOT_CERTIFIED_PL_SIL_TBD, INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM, reliabilityDataStatus=TBD).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spdxLicenseIdentifier",
+    "schema",
+    "schemaVersion",
+    "platform",
+    "analysisId",
+    "analysisType",
+    "status",
+    "acceptanceStatus",
+    "reviewStatus",
+    "physicalValidationPerformed",
+    "fabricationRelease",
+    "commercialDistributionInScope",
+    "externalToolExecutionPerformed",
+    "safetyRated",
+    "certificationStatus",
+    "reliabilityDataStatus",
+    "bandLabelNotice",
+    "unitSystem",
+    "mechanicsInputSha256",
+    "electricalInputSha256",
+    "traceIds",
+    "syntheticNotice",
+    "summary",
+    "upstreamSync",
+    "assumptions",
+    "ctmcParity",
+    "safetyFunctions",
+    "sweeps",
+    "bomChannelReconciliation",
+    "spuriousTripAvailability",
+    "proofTestIntervals",
+    "b10dWearOut",
+    "drawingFiles",
+    "exclusions",
+    "limitations"
+  ],
+  "properties": {
+    "spdxLicenseIdentifier": { "const": "Apache-2.0" },
+    "schema": { "const": "open-construction-equipment/mpg-interlock-reliability-result/1" },
+    "schemaVersion": { "const": "1.0.0" },
+    "platform": { "const": "OCE-MPG-01" },
+    "analysisId": { "const": "AN-MPG-019A" },
+    "analysisType": { "const": "MPG_INTERLOCK_V2_RELIABILITY_PFH_SPURIOUS_TRIP_AND_PROOF_TEST" },
+    "status": { "const": "SIMULATED_UNREVIEWED" },
+    "acceptanceStatus": { "const": "NOT_ASSESSED" },
+    "reviewStatus": { "const": "UNREVIEWED" },
+    "physicalValidationPerformed": { "const": false },
+    "fabricationRelease": { "const": false },
+    "commercialDistributionInScope": { "const": false },
+    "externalToolExecutionPerformed": { "const": false },
+    "safetyRated": { "const": false },
+    "certificationStatus": { "const": "NOT_CERTIFIED_PL_SIL_TBD" },
+    "reliabilityDataStatus": { "const": "TBD" },
+    "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" },
+    "unitSystem": { "const": "SI" },
+    "mechanicsInputSha256": { "$ref": "#/$defs/sha256Hex" },
+    "electricalInputSha256": { "$ref": "#/$defs/sha256Hex" },
+    "traceIds": {
+      "type": "array",
+      "minItems": 12,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "syntheticNotice": { "$ref": "#/$defs/nonEmptyString" },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allUpstreamSyncMatched",
+        "upstreamParametersVerified",
+        "ctmcPureDu1oo1MaxAbsError",
+        "ctmcIndependent1oo2MaxAbsError",
+        "safetyFunctionsEvaluated",
+        "worst1oo1SfId",
+        "worst1oo1Pfh_per_h",
+        "worst1oo1IndicativeBand",
+        "worst1oo2SfId",
+        "worst1oo2Pfh_per_h",
+        "worst1oo2IndicativeBand",
+        "singleContactBomGroupsCount",
+        "dualChannelBomGroupsCount",
+        "garageSpuriousTrips1oo1_per_yr",
+        "garageSpuriousTrips1oo2_per_yr",
+        "spuriousRatio1oo2To1oo1",
+        "availabilityActiveCycle1oo2",
+        "availabilityCalendar8760h1oo2",
+        "proofTestGapCount",
+        "wearOutUnder20YrValet60Count",
+        "wearOutUnder20YrValet60DeviceIds"
+      ],
+      "properties": {
+        "allUpstreamSyncMatched": { "type": "boolean" },
+        "upstreamParametersVerified": { "type": "integer", "minimum": 8 },
+        "ctmcPureDu1oo1MaxAbsError": { "type": "number", "minimum": 0, "maximum": 1e-12 },
+        "ctmcIndependent1oo2MaxAbsError": { "type": "number", "minimum": 0, "maximum": 1e-12 },
+        "safetyFunctionsEvaluated": { "type": "integer", "const": 8 },
+        "worst1oo1SfId": { "$ref": "#/$defs/sfIdEnum" },
+        "worst1oo1Pfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+        "worst1oo1IndicativeBand": { "$ref": "#/$defs/bandEnum" },
+        "worst1oo2SfId": { "$ref": "#/$defs/sfIdEnum" },
+        "worst1oo2Pfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+        "worst1oo2IndicativeBand": { "$ref": "#/$defs/bandEnum" },
+        "singleContactBomGroupsCount": { "type": "integer", "minimum": 0 },
+        "dualChannelBomGroupsCount": { "type": "integer", "minimum": 0 },
+        "garageSpuriousTrips1oo1_per_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "garageSpuriousTrips1oo2_per_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "spuriousRatio1oo2To1oo1": { "type": "number", "exclusiveMinimum": 0 },
+        "availabilityActiveCycle1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+        "availabilityCalendar8760h1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+        "proofTestGapCount": { "type": "integer", "minimum": 0 },
+        "wearOutUnder20YrValet60Count": { "type": "integer", "minimum": 0 },
+        "wearOutUnder20YrValet60DeviceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    },
+    "upstreamSync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allMatched", "checks"],
+      "properties": {
+        "allMatched": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["parameter", "constant", "upstreamValue", "upstreamSource", "matched"],
+            "properties": {
+              "parameter": { "$ref": "#/$defs/nonEmptyString" },
+              "constant": { "type": "number" },
+              "upstreamValue": { "type": "number" },
+              "upstreamSource": { "$ref": "#/$defs/nonEmptyString" },
+              "matched": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reliabilityDataStatus",
+        "hoursPerYear",
+        "missionTime_yr",
+        "mttrDetectedFailure_h",
+        "spuriousTripRecovery_h",
+        "glitchMeanDuration_ms",
+        "betaMappingRule",
+        "betaBaseUsed",
+        "relayB10dCycles",
+        "contactorB10dCycles",
+        "devices"
+      ],
+      "properties": {
+        "reliabilityDataStatus": { "const": "TBD" },
+        "hoursPerYear": { "type": "number", "exclusiveMinimum": 0 },
+        "missionTime_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "mttrDetectedFailure_h": { "type": "number", "exclusiveMinimum": 0 },
+        "spuriousTripRecovery_h": { "type": "number", "exclusiveMinimum": 0 },
+        "glitchMeanDuration_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "betaMappingRule": { "$ref": "#/$defs/nonEmptyString" },
+        "betaBaseUsed": { "type": "number", "minimum": 0, "maximum": 1 },
+        "relayB10dCycles": { "type": "integer", "minimum": 1 },
+        "contactorB10dCycles": { "type": "integer", "minimum": 1 },
+        "devices": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "deviceId",
+              "label",
+              "b10dCycles",
+              "demandMode",
+              "fixedAnnualOps",
+              "mttfdFixed_yr",
+              "assumedDc_pct",
+              "spuriousRate_per_yr",
+              "status"
+            ],
+            "properties": {
+              "deviceId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "b10dCycles": { "type": ["number", "null"] },
+              "demandMode": { "$ref": "#/$defs/nonEmptyString" },
+              "fixedAnnualOps": { "type": ["number", "null"] },
+              "mttfdFixed_yr": { "type": ["number", "null"] },
+              "declaredPfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "assumedDc_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "spuriousRate_per_yr": { "type": "number", "minimum": 0 },
+              "status": { "const": "TBD" }
+            }
+          }
+        }
+      }
+    },
+    "ctmcParity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parityTolerance",
+        "casesChecked",
+        "pureDu1oo1MaxAbsError",
+        "independent1oo2PureDuMaxAbsError",
+        "allParityGatesPassed"
+      ],
+      "properties": {
+        "parityTolerance": { "type": "number", "exclusiveMinimum": 0 },
+        "casesChecked": { "type": "integer", "minimum": 1 },
+        "pureDu1oo1MaxAbsError": { "type": "number", "minimum": 0, "maximum": 1e-12 },
+        "independent1oo2PureDuMaxAbsError": { "type": "number", "minimum": 0, "maximum": 1e-12 },
+        "allParityGatesPassed": { "const": true }
+      }
+    },
+    "safetyFunctions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sfId",
+          "title",
+          "sensorGroupId",
+          "deviceId",
+          "scopeNote",
+          "proofTestInterval_h",
+          "proofTestInterval_days",
+          "inputAnnualOps",
+          "inputMttfd_yr",
+          "channelLambdaD_per_h",
+          "channelLambdaDD_per_h",
+          "channelLambdaDU_per_h",
+          "effectiveChannelDc_pct",
+          "declaredSubsystemPfh_per_h",
+          "betaUsed",
+          "pfh1oo1_per_h",
+          "pfdAvg1oo1",
+          "indicativeBand1oo1",
+          "pfh1oo2_per_h",
+          "pfdAvg1oo2",
+          "indicativeBand1oo2",
+          "pfhReductionFactor1oo1To1oo2",
+          "iecApprox1oo2Pfh_per_h",
+          "iecApproxToCtmcRatio",
+          "bandLabelNotice"
+        ],
+        "properties": {
+          "sfId": { "$ref": "#/$defs/sfIdEnum" },
+          "title": { "$ref": "#/$defs/nonEmptyString" },
+          "sensorGroupId": { "$ref": "#/$defs/nonEmptyString" },
+          "deviceId": { "$ref": "#/$defs/nonEmptyString" },
+          "scopeNote": { "$ref": "#/$defs/nonEmptyString" },
+          "proofTestInterval_h": { "type": "number", "exclusiveMinimum": 0 },
+          "proofTestInterval_days": { "type": "integer", "minimum": 1 },
+          "inputAnnualOps": { "type": "number", "exclusiveMinimum": 0 },
+          "inputMttfd_yr": { "type": ["number", "null"] },
+          "channelLambdaD_per_h": { "type": "number", "exclusiveMinimum": 0 },
+          "channelLambdaDD_per_h": { "type": "number", "minimum": 0 },
+          "channelLambdaDU_per_h": { "type": "number", "minimum": 0 },
+          "effectiveChannelDc_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "declaredSubsystemPfh_per_h": { "type": "number", "minimum": 0 },
+          "betaUsed": { "type": "number", "minimum": 0, "maximum": 1 },
+          "pfh1oo1_per_h": { "type": "number", "exclusiveMinimum": 0 },
+          "pfdAvg1oo1": { "type": "number", "minimum": 0, "maximum": 1 },
+          "indicativeBand1oo1": { "$ref": "#/$defs/bandEnum" },
+          "pfh1oo2_per_h": { "type": "number", "exclusiveMinimum": 0 },
+          "pfdAvg1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+          "indicativeBand1oo2": { "$ref": "#/$defs/bandEnum" },
+          "pfhReductionFactor1oo1To1oo2": { "type": "number", "exclusiveMinimum": 0 },
+          "iecApprox1oo2Pfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+          "iecApproxToCtmcRatio": { "type": "number", "exclusiveMinimum": 0 },
+          "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" }
+        }
+      }
+    },
+    "sweeps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["betaSweep", "dcSweep", "proofTestIntervalSweep"],
+      "properties": {
+        "betaSweep": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sfId", "beta", "pfh1oo2_per_h", "pfdAvg1oo2", "indicativeBand", "bandLabelNotice"],
+            "properties": {
+              "sfId": { "$ref": "#/$defs/sfIdEnum" },
+              "beta": { "type": "number", "minimum": 0, "maximum": 1 },
+              "pfh1oo2_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "pfdAvg1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+              "indicativeBand": { "$ref": "#/$defs/bandEnum" },
+              "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" }
+            }
+          }
+        },
+        "dcSweep": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sfId",
+              "dc_pct",
+              "pfh1oo1_per_h",
+              "indicativeBand1oo1",
+              "pfh1oo2_per_h",
+              "indicativeBand1oo2",
+              "bandLabelNotice"
+            ],
+            "properties": {
+              "sfId": { "$ref": "#/$defs/sfIdEnum" },
+              "dc_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "pfh1oo1_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "indicativeBand1oo1": { "$ref": "#/$defs/bandEnum" },
+              "pfh1oo2_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "indicativeBand1oo2": { "$ref": "#/$defs/bandEnum" },
+              "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" }
+            }
+          }
+        },
+        "proofTestIntervalSweep": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sfId", "points"],
+            "properties": {
+              "sfId": { "$ref": "#/$defs/sfIdEnum" },
+              "points": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "proofTestInterval_h",
+                    "proofTestInterval_days",
+                    "pfh1oo2_per_h",
+                    "pfdAvg1oo2",
+                    "indicativeBand",
+                    "bandLabelNotice"
+                  ],
+                  "properties": {
+                    "proofTestInterval_h": { "type": "number", "exclusiveMinimum": 0 },
+                    "proofTestInterval_days": { "type": "integer", "minimum": 1 },
+                    "pfh1oo2_per_h": { "type": "number", "exclusiveMinimum": 0 },
+                    "pfdAvg1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "indicativeBand": { "$ref": "#/$defs/bandEnum" },
+                    "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "bomChannelReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bomModified",
+        "singleContactGroupsCount",
+        "dualChannelGroupsCount",
+        "sensorGroups",
+        "v2FaultChannels"
+      ],
+      "properties": {
+        "bomModified": { "const": false },
+        "singleContactGroupsCount": { "type": "integer", "minimum": 0 },
+        "dualChannelGroupsCount": { "type": "integer", "minimum": 0 },
+        "sensorGroups": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "groupId",
+              "bomItemId",
+              "countInBomSen001",
+              "sensorRole",
+              "linkedSfId",
+              "hardwareChannelStatus",
+              "statusQuoArchitecture",
+              "statusQuoPfh_per_h",
+              "statusQuoIndicativeBand",
+              "remedied1oo2Pfh_per_h",
+              "remedied1oo2IndicativeBand",
+              "recommendedRemedy",
+              "bandLabelNotice"
+            ],
+            "properties": {
+              "groupId": { "$ref": "#/$defs/nonEmptyString" },
+              "bomItemId": { "$ref": "#/$defs/nonEmptyString" },
+              "countInBomSen001": { "type": "integer", "minimum": 0 },
+              "sensorRole": { "$ref": "#/$defs/nonEmptyString" },
+              "linkedSfId": { "$ref": "#/$defs/sfIdEnum" },
+              "hardwareChannelStatus": { "enum": ["DUAL_CHANNEL_HARDWARE", "SINGLE_CONTACT_REMEDY_REQUIRED"] },
+              "statusQuoArchitecture": { "enum": ["1oo1", "1oo2"] },
+              "statusQuoPfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "statusQuoIndicativeBand": { "$ref": "#/$defs/bandEnum" },
+              "remedied1oo2Pfh_per_h": { "type": "number", "exclusiveMinimum": 0 },
+              "remedied1oo2IndicativeBand": { "$ref": "#/$defs/bandEnum" },
+              "recommendedRemedy": { "$ref": "#/$defs/nonEmptyString" },
+              "bandLabelNotice": { "const": "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM" }
+            }
+          }
+        },
+        "v2FaultChannels": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["faultChannelFlag", "mappedSensorGroup", "hardwareStatus", "note"],
+            "properties": {
+              "faultChannelFlag": { "$ref": "#/$defs/nonEmptyString" },
+              "mappedSensorGroup": { "$ref": "#/$defs/nonEmptyString" },
+              "hardwareStatus": { "enum": ["DUAL_CHANNEL_HARDWARE", "SINGLE_CONTACT_REMEDY_REQUIRED", "NEW_V2_HARDWARE_TBD"] },
+              "note": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        }
+      }
+    },
+    "spuriousTripAvailability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spuriousRecoveryTime_h",
+        "glitchMeanDuration_ms",
+        "debounceWindow_ms",
+        "transientGlitchPassFraction",
+        "transientGlitchRejected_pct",
+        "twoOoThreeFormula",
+        "annualOperatingHoursBasis",
+        "annualOperatingHours_h",
+        "calendarHours_h",
+        "sustainableThroughput_veh_per_hr",
+        "auxiliaryFanTachSpurious_per_yr",
+        "perSafetyFunction",
+        "garageTotal"
+      ],
+      "properties": {
+        "spuriousRecoveryTime_h": { "type": "number", "exclusiveMinimum": 0 },
+        "glitchMeanDuration_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "debounceWindow_ms": { "type": "number", "minimum": 0 },
+        "transientGlitchPassFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "transientGlitchRejected_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "twoOoThreeFormula": { "$ref": "#/$defs/nonEmptyString" },
+        "annualOperatingHoursBasis": { "$ref": "#/$defs/nonEmptyString" },
+        "annualOperatingHours_h": { "type": "number", "exclusiveMinimum": 0 },
+        "calendarHours_h": { "type": "number", "exclusiveMinimum": 0 },
+        "sustainableThroughput_veh_per_hr": { "type": "number", "exclusiveMinimum": 0 },
+        "auxiliaryFanTachSpurious_per_yr": { "type": "number", "minimum": 0 },
+        "perSafetyFunction": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sfId",
+              "deviceId",
+              "rate1oo1_per_yr",
+              "rate1oo2_per_yr",
+              "rate2oo3Informational_per_yr",
+              "downtime1oo1_h_per_yr",
+              "downtime1oo2_h_per_yr"
+            ],
+            "properties": {
+              "sfId": { "$ref": "#/$defs/sfIdEnum" },
+              "deviceId": { "$ref": "#/$defs/nonEmptyString" },
+              "rate1oo1_per_yr": { "type": "number", "minimum": 0 },
+              "rate1oo2_per_yr": { "type": "number", "minimum": 0 },
+              "rate2oo3Informational_per_yr": { "type": "number", "minimum": 0 },
+              "downtime1oo1_h_per_yr": { "type": "number", "minimum": 0 },
+              "downtime1oo2_h_per_yr": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "garageTotal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spuriousTrips1oo1_per_yr",
+            "spuriousTrips1oo2_per_yr",
+            "spuriousTrips2oo3Informational_per_yr",
+            "ratio1oo2To1oo1",
+            "downtime1oo1_h_per_yr",
+            "downtime1oo2_h_per_yr",
+            "availabilityActiveCycle1oo1",
+            "availabilityActiveCycle1oo2",
+            "availabilityCalendar8760h1oo1",
+            "availabilityCalendar8760h1oo2",
+            "lostRetrievals1oo1_veh_per_yr",
+            "lostRetrievals1oo2_veh_per_yr"
+          ],
+          "properties": {
+            "spuriousTrips1oo1_per_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "spuriousTrips1oo2_per_yr": { "type": "number", "exclusiveMinimum": 0 },
+            "spuriousTrips2oo3Informational_per_yr": { "type": "number", "minimum": 0 },
+            "ratio1oo2To1oo1": { "type": "number", "exclusiveMinimum": 0 },
+            "downtime1oo1_h_per_yr": { "type": "number", "minimum": 0 },
+            "downtime1oo2_h_per_yr": { "type": "number", "minimum": 0 },
+            "availabilityActiveCycle1oo1": { "type": "number", "minimum": 0, "maximum": 1 },
+            "availabilityActiveCycle1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+            "availabilityCalendar8760h1oo1": { "type": "number", "minimum": 0, "maximum": 1 },
+            "availabilityCalendar8760h1oo2": { "type": "number", "minimum": 0, "maximum": 1 },
+            "lostRetrievals1oo1_veh_per_yr": { "type": "number", "minimum": 0 },
+            "lostRetrievals1oo2_veh_per_yr": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "proofTestIntervals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetBandCeiling", "searchRange_h", "proofTestGapCount", "safetyFunctions"],
+      "properties": {
+        "targetBandCeiling": { "$ref": "#/$defs/nonEmptyString" },
+        "searchRange_h": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "proofTestGapCount": { "type": "integer", "minimum": 0 },
+        "safetyFunctions": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sfId",
+              "maxT1ForDBandOrBetter_h",
+              "maxT1ForDBandOrBetter_days",
+              "assignedSvcId",
+              "assignedSvcInterval_days",
+              "assignedSvcInterval_h",
+              "coverageStatus"
+            ],
+            "properties": {
+              "sfId": { "$ref": "#/$defs/sfIdEnum" },
+              "maxT1ForDBandOrBetter_h": { "type": "number", "exclusiveMinimum": 0 },
+              "maxT1ForDBandOrBetter_days": { "type": "number", "exclusiveMinimum": 0 },
+              "assignedSvcId": { "type": ["string", "null"] },
+              "assignedSvcInterval_days": { "type": ["integer", "null"], "minimum": 1 },
+              "assignedSvcInterval_h": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+              "coverageStatus": { "enum": ["INTERVAL_SUFFICIENT", "PROOF_TEST_GAP"] }
+            }
+          }
+        }
+      }
+    },
+    "b10dWearOut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missionTime_yr",
+        "formula",
+        "wearOutUnder20YrValet60Count",
+        "wearOutUnder20YrValet60DeviceIds",
+        "devices"
+      ],
+      "properties": {
+        "missionTime_yr": { "type": "number", "exclusiveMinimum": 0 },
+        "formula": { "$ref": "#/$defs/nonEmptyString" },
+        "wearOutUnder20YrValet60Count": { "type": "integer", "minimum": 0 },
+        "wearOutUnder20YrValet60DeviceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        },
+        "devices": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "deviceId",
+              "label",
+              "b10dCycles",
+              "demandMode",
+              "profiles",
+              "wearOutUnder20YrInValet60"
+            ],
+            "properties": {
+              "deviceId": { "$ref": "#/$defs/nonEmptyString" },
+              "label": { "$ref": "#/$defs/nonEmptyString" },
+              "b10dCycles": { "type": "integer", "minimum": 1 },
+              "demandMode": { "enum": ["system_cycles", "fixed_low_demand"] },
+              "profiles": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "profileId",
+                    "cyclesPerDay",
+                    "deviceAnnualOps",
+                    "t10d_yr",
+                    "recommendedReplacement_yr",
+                    "underMission20Yr"
+                  ],
+                  "properties": {
+                    "profileId": { "enum": ["low_8_cycles_per_day", "baseline_20_cycles_per_day", "valet_60_cycles_per_day"] },
+                    "cyclesPerDay": { "type": "number", "exclusiveMinimum": 0 },
+                    "deviceAnnualOps": { "type": "number", "exclusiveMinimum": 0 },
+                    "t10d_yr": { "type": "number", "exclusiveMinimum": 0 },
+                    "recommendedReplacement_yr": { "type": "number", "exclusiveMinimum": 0 },
+                    "underMission20Yr": { "type": "boolean" }
+                  }
+                }
+              },
+              "wearOutUnder20YrInValet60": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "drawingFiles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "const": "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg" }
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sfIdEnum": {
+      "enum": ["SF-01", "SF-02", "SF-03", "SF-04", "SF-05", "SF-06", "SF-07", "SF-08"]
+    },
+    "bandEnum": {
+      "enum": ["below_e_band", "e_band", "d_band", "c_band", "above_c_band"]
+    }
+  }
+}

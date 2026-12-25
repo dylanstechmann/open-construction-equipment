@@ -36,10 +36,10 @@ class CliTests(unittest.TestCase):
             "emit-settlement-004", "emit-settlement-005", "cap-inc-fab-plan-v2",
             "emit-settlement-006", "workshop-gantt-v1", "emit-settlement-007",
             "workshop-campaign-bom-v1", "catalog", "showroom-export", "mpg-analyze", "mpg-sim", "mpg-detail", "mpg-bench",
-            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "mpg-space-frame", "mpg-dispatch-queue", "mpg-fire-corrosion-carbon", "mpg-vehicle-ergonomics", "mpg-power-blackout-ev", "mpg-interlock-v2", "build-explorer", "portfolio-summary",
+            "mpg-electrical", "mpg-frame", "mpg-lift-sync", "mpg-safety-case", "mpg-foundation", "mpg-erection-climate", "mpg-dynamics-fatigue", "mpg-hydraulics-acoustics", "mpg-space-frame", "mpg-dispatch-queue", "mpg-fire-corrosion-carbon", "mpg-vehicle-ergonomics", "mpg-power-blackout-ev", "mpg-interlock-v2", "mpg-interlock-reliability", "build-explorer", "portfolio-summary",
             "acms-check", "acms-engineering", "acms-workcell", "acms-supply", "acms-hardware", "acms-v2",
         )
-        self.assertEqual(len(expected_commands), 59)
+        self.assertEqual(len(expected_commands), 60)
         for command in expected_commands:
             self.assertIn(command, result.stdout)
         self.assertIn("SIMULATION-ONLY", result.stdout)
@@ -614,6 +614,7 @@ class CliTests(unittest.TestCase):
                 ("mpg-vehicle-ergonomics", "--output-dir", sym_dir),
                 ("mpg-power-blackout-ev", "--output-dir", sym_dir),
                 ("mpg-interlock-v2", "--output-dir", sym_dir),
+                ("mpg-interlock-reliability", "--output-dir", sym_dir),
                 ("analyze", "--case", "mpg001", "--output-dir", sym_dir),
             ):
                 res = self.run_cli(*args)
@@ -1125,6 +1126,44 @@ class CliTests(unittest.TestCase):
             bad_in.write_text("{}", encoding="ascii")
             bad_dir = Path(directory) / "bad-iv2-out"
             bad_res = self.run_cli("mpg-interlock-v2", "--input", bad_in, "--output-dir", bad_dir, "--json")
+            self.assertEqual(bad_res.returncode, 2)
+            self.assertNotIn("Traceback", bad_res.stderr)
+            self.assertFalse(bad_dir.exists())
+
+    def test_mpg_interlock_reliability_cli_outputs_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out_dir = Path(directory) / "mpg-interlock-reliability"
+            res = self.run_cli("mpg-interlock-reliability", "--output-dir", out_dir, "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertEqual(payload["analysisId"], "AN-MPG-019A")
+            self.assertEqual(payload["reliabilityDataStatus"], "TBD")
+            self.assertEqual(payload["bandLabelNotice"], "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM")
+            self.assertIs(payload["safetyRated"], False)
+            self.assertEqual(payload["certificationStatus"], "NOT_CERTIFIED_PL_SIL_TBD")
+            self.assertTrue(payload["summary"]["allUpstreamSyncMatched"])
+            self.assertEqual(payload["summary"]["safetyFunctionsEvaluated"], 8)
+            self.assertAlmostEqual(payload["summary"]["spuriousRatio1oo2To1oo1"], 2.0, places=9)
+            self.assertEqual(res.stdout, (out_dir / "result.json").read_text(encoding="ascii"))
+            self.assertTrue(
+                (out_dir / "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg").is_file()
+            )
+
+            out_txt = Path(directory) / "mpg-interlock-reliability-txt"
+            res_txt = self.run_cli("mpg-interlock-reliability", "--output-dir", out_txt)
+            self.assertEqual(res_txt.returncode, 0, res_txt.stderr)
+            self.assertIn("AN-MPG-019A", res_txt.stdout)
+            self.assertIn(
+                "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg",
+                res_txt.stdout,
+            )
+
+            bad_in = Path(directory) / "bad-ir.json"
+            bad_in.write_text("{}", encoding="ascii")
+            bad_dir = Path(directory) / "bad-ir-out"
+            bad_res = self.run_cli(
+                "mpg-interlock-reliability", "--input", bad_in, "--output-dir", bad_dir, "--json"
+            )
             self.assertEqual(bad_res.returncode, 2)
             self.assertNotIn("Traceback", bad_res.stderr)
             self.assertFalse(bad_dir.exists())

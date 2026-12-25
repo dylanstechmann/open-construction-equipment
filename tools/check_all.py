@@ -514,6 +514,13 @@ def main() -> int:
                 "DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg",
             ),
         ),
+        "mpg-interlock-reliability": (
+            [*cli_base, "mpg-interlock-reliability", "--output-dir", "{output}", "--json"],
+            (
+                "result.json",
+                "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg",
+            ),
+        ),
         "analysis-mpg001": ([*cli_base, "analyze", "--case", "mpg001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-brk001": ([*cli_base, "analyze", "--case", "brk001", "--output-dir", "{output}", "--json"], ("result.json",)),
         "analysis-str001": ([*cli_base, "analyze", "--case", "str001", "--output-dir", "{output}", "--json"], ("result.json",)),
@@ -595,6 +602,7 @@ def main() -> int:
             or validation_doc.get("mpgVehicleErgonomicsChecked") != 1
             or validation_doc.get("mpgPowerBlackoutEvChecked") != 1
             or validation_doc.get("mpgInterlockV2Checked") != 1
+            or validation_doc.get("mpgInterlockReliabilityChecked") != 1
             or validation_doc.get("mpgManufacturingGatesChecked") != 20
             or validation_doc.get("mpgMaintenanceServiceIdsChecked") != 14
             or validation_doc.get("acmsHardwareAnalysesChecked") != 5
@@ -1836,6 +1844,26 @@ process.stdout.write(JSON.stringify({
             or iv2_doc["summary"]["hilScenariosPassed"] != 13):
         raise RuntimeError("AN-MPG-018A Interlock v2 dual-channel HIL or model-check invariants failed")
     ET.fromstring(iv2_svg_b.decode("ascii"))
+    ir_json_b, ir_svg_b = dual_results["mpg-interlock-reliability"]
+    ir_doc = json.loads(ir_json_b)
+    if (ir_doc["analysisId"] != "AN-MPG-019A"
+            or ir_doc["status"] != "SIMULATED_UNREVIEWED"
+            or ir_doc["acceptanceStatus"] != "NOT_ASSESSED"
+            or ir_doc["reviewStatus"] != "UNREVIEWED"
+            or ir_doc["physicalValidationPerformed"] is not False
+            or ir_doc["fabricationRelease"] is not False
+            or ir_doc["commercialDistributionInScope"] is not False
+            or ir_doc["safetyRated"] is not False
+            or ir_doc["certificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+            or ir_doc["reliabilityDataStatus"] != "TBD"
+            or ir_doc["bandLabelNotice"] != "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM"
+            or not ir_doc["summary"]["allUpstreamSyncMatched"]
+            or ir_doc["summary"]["safetyFunctionsEvaluated"] != 8
+            or ir_doc["summary"]["ctmcPureDu1oo1MaxAbsError"] > 1.0e-12
+            or ir_doc["summary"]["ctmcIndependent1oo2MaxAbsError"] > 1.0e-12
+            or abs(ir_doc["summary"]["spuriousRatio1oo2To1oo1"] - 2.0) > 1.0e-6):
+        raise RuntimeError("AN-MPG-019A Interlock v2 CTMC reliability, parity, or spurious-trip invariants failed")
+    ET.fromstring(ir_svg_b.decode("ascii"))
     for tbd_label, expected_id in (
         ("analysis-brk001", "AN-BRK-001A"),
         ("analysis-str001", "AN-STR-001A"),

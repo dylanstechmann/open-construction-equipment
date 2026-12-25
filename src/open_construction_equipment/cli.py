@@ -707,6 +707,44 @@ def _run_mpg_interlock_v2_cli(
     return 0
 
 
+def _run_mpg_interlock_reliability_cli(
+    input_path: Path,
+    electrical_input_path: Path,
+    output_dir: Path,
+    as_json: bool,
+) -> int:
+    from .mpg_electrical import load_mpg_electrical_input
+    from .mpg_interlock_reliability import (
+        MPG_INTERLOCK_RELIABILITY_DRAWING_FILE,
+        export_mpg_interlock_reliability,
+        mpg_interlock_reliability_result_json,
+    )
+    from .mpg_mechanics import load_mpg_mechanics_input
+
+    mech_model = load_mpg_mechanics_input(input_path)
+    elec_model = load_mpg_electrical_input(electrical_input_path)
+    res = export_mpg_interlock_reliability(mech_model, elec_model, output_dir)
+    if as_json:
+        sys.stdout.write(mpg_interlock_reliability_result_json(res))
+    else:
+        sm = res["summary"]
+        print(
+            f"AN-MPG-019A ({res['acceptanceStatus']} / {res['reviewStatus']} / {res['certificationStatus']} / "
+            f"data={res['reliabilityDataStatus']} / {res['bandLabelNotice']}) "
+            f"Sync: {sm['upstreamParametersVerified']}/{sm['upstreamParametersVerified']} | "
+            f"SFs: {sm['safetyFunctionsEvaluated']} (worst 1oo1={sm['worst1oo1SfId']} {sm['worst1oo1IndicativeBand']}, "
+            f"worst 1oo2={sm['worst1oo2SfId']} {sm['worst1oo2IndicativeBand']}) | "
+            f"Spurious 1oo1/1oo2: {sm['garageSpuriousTrips1oo1_per_yr']:.2f}/{sm['garageSpuriousTrips1oo2_per_yr']:.2f}/yr | "
+            f"Proof-test gaps: {sm['proofTestGapCount']}"
+        )
+        print(f"Artifacts: result.json, {MPG_INTERLOCK_RELIABILITY_DRAWING_FILE} in {output_dir}")
+        print(
+            "SIMULATION-ONLY, NON-SAFETY-RATED RELIABILITY SCREEN (NOT_CERTIFIED_PL_SIL_TBD / "
+            "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM). All device failure rates remain synthetic TBD assumptions."
+        )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oce",
@@ -1843,6 +1881,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="output directory for result.json and DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg (default: builds/analysis/mpg-interlock-v2)",
     )
     mpg_interlock_v2.add_argument("--json", action="store_true", help="emit complete AN-MPG-018A result JSON to stdout")
+    mpg_interlock_reliability = subcommands.add_parser(
+        "mpg-interlock-reliability",
+        help="run deterministic OCE-MPG-01 Interlock v2 CTMC PFH/PFDavg, dual-channel BOM sync, spurious-trip availability & B10d wear-out screen (AN-MPG-019A)",
+    )
+    mpg_interlock_reliability.add_argument(
+        "--input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg001.json",
+        help="strict SI synthetic OCE-MPG-01 mechanics input JSON",
+    )
+    mpg_interlock_reliability.add_argument(
+        "--electrical-input",
+        type=Path,
+        default=data_root / "examples/analysis/synthetic-mpg005-electrical.json",
+        help="strict SI synthetic OCE-MPG-01 electrical input JSON",
+    )
+    mpg_interlock_reliability.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd() / "builds/analysis/mpg-interlock-reliability",
+        help="output directory for result.json and DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg (default: builds/analysis/mpg-interlock-reliability)",
+    )
+    mpg_interlock_reliability.add_argument(
+        "--json", action="store_true", help="emit complete AN-MPG-019A result JSON to stdout"
+    )
     build_explorer.add_argument(
         "--root", type=Path, default=None,
         help="source checkout root (defaults to repository data root; fails closed without tracked source files)",
@@ -3441,6 +3504,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "mpg-interlock-v2":
             return _run_mpg_interlock_v2_cli(
+                args.input,
+                args.electrical_input,
+                args.output_dir,
+                args.json,
+            )
+        if args.command == "mpg-interlock-reliability":
+            return _run_mpg_interlock_reliability_cli(
                 args.input,
                 args.electrical_input,
                 args.output_dir,

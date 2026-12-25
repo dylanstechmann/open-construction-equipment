@@ -371,6 +371,7 @@ def check_installed_new_commands(
         (("mpg-vehicle-ergonomics", "--output-dir", "builds/mpg-vehicle-ergonomics"), "builds/mpg-vehicle-ergonomics/result.json"),
         (("mpg-power-blackout-ev", "--output-dir", "builds/mpg-power-blackout-ev"), "builds/mpg-power-blackout-ev/result.json"),
         (("mpg-interlock-v2", "--output-dir", "builds/mpg-interlock-v2"), "builds/mpg-interlock-v2/result.json"),
+        (("mpg-interlock-reliability", "--output-dir", "builds/mpg-interlock-reliability"), "builds/mpg-interlock-reliability/result.json"),
         (("analyze", "--case", "mpg001", "--output-dir", "builds/analysis/mpg001-alias"), "builds/analysis/mpg001-alias/result.json"),
         (("analyze", "--case", "brk001"), "builds/analysis/brk001/result.json"),
         (("analyze", "--case", "str001"), "builds/analysis/str001/result.json"),
@@ -737,6 +738,17 @@ def check_installed_new_commands(
             or not iv2_rep["summary"]["allHilScenariosMatched"]
             or not (iv2_dir / "DWG-MPG-18-interlock-v2-dual-channel-hil-and-model-check.svg").is_file()):
         raise RuntimeError("installed mpg-interlock-v2 failed artifact, epistemic, or Interlock v2 checks")
+    ir_rep = reports[("mpg-interlock-reliability", "--output-dir", "builds/mpg-interlock-reliability")]
+    ir_dir = run_dir / "builds/mpg-interlock-reliability"
+    if (ir_rep["analysisId"] != "AN-MPG-019A"
+            or ir_rep["physicalValidationPerformed"] is not False
+            or ir_rep["safetyRated"] is not False
+            or ir_rep["reliabilityDataStatus"] != "TBD"
+            or ir_rep["bandLabelNotice"] != "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM"
+            or not ir_rep["summary"]["allUpstreamSyncMatched"]
+            or ir_rep["summary"]["safetyFunctionsEvaluated"] != 8
+            or not (ir_dir / "DWG-MPG-19-interlock-reliability-pfh-spurious-trip-and-proof-test.svg").is_file()):
+        raise RuntimeError("installed mpg-interlock-reliability failed artifact, epistemic, or reliability checks")
     committed_matches = (
         ("builds/settlement-001/contribution.json", "examples/settlement-001/contribution.json"),
         ("builds/fab-schedule/result.json", "examples/settlement-002/fab-schedule.json"),

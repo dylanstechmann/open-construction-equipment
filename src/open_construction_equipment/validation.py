@@ -267,6 +267,12 @@ from .mpg_interlock_v2 import (
     mpg_interlock_v2_result_json,
     render_mpg_interlock_v2_drawing,
 )
+from .mpg_interlock_reliability import (
+    MPG_INTERLOCK_RELIABILITY_DRAWING_FILE,
+    calculate_mpg_interlock_reliability,
+    mpg_interlock_reliability_result_json,
+    render_mpg_interlock_reliability_drawing,
+)
 from .engineering import LongitudinalAnalysisInput, calculate_static_longitudinal, load_analysis_input
 from .engineering_cases import (
     analysis_result_json,
@@ -1027,6 +1033,7 @@ def _validate_new_schema_envelopes(
         ("mpg-vehicle-ergonomics-result.schema.json", "mpg-vehicle-ergonomics"),
         ("mpg-power-blackout-ev-result.schema.json", "mpg-power-blackout-ev"),
         ("mpg-interlock-v2-result.schema.json", "mpg-interlock-v2"),
+        ("mpg-interlock-reliability-result.schema.json", "mpg-interlock-reliability"),
         ("showroom-export-result.schema.json", "showroom-export"),
         ("kirimoto-cam-manifest.schema.json", "kirimoto-cam-manifest"),
     )
@@ -1146,6 +1153,7 @@ def _validate_new_schema_envelopes(
         "mpg-vehicle-ergonomics-result.schema.json",
         "mpg-power-blackout-ev-result.schema.json",
         "mpg-interlock-v2-result.schema.json",
+        "mpg-interlock-reliability-result.schema.json",
         "mpg-service-interval-plan.schema.json",
         "mpg-service-history.schema.json",
     ):
@@ -1166,6 +1174,7 @@ def _validate_new_schema_envelopes(
         ("mpg-vehicle-ergonomics-result.schema.json", outputs.get("mpg-vehicle-ergonomics"), "mpg-vehicle-ergonomics-result"),
         ("mpg-power-blackout-ev-result.schema.json", outputs.get("mpg-power-blackout-ev"), "mpg-power-blackout-ev-result"),
         ("mpg-interlock-v2-result.schema.json", outputs.get("mpg-interlock-v2"), "mpg-interlock-v2-result"),
+        ("mpg-interlock-reliability-result.schema.json", outputs.get("mpg-interlock-reliability"), "mpg-interlock-reliability-result"),
         ("mpg-service-interval-plan.schema.json", read_cached_json(root / "maintenance/mpg01/service-intervals.json"), "mpg-service-plan"),
         ("mpg-service-history.schema.json", read_cached_json(root / "examples/maintenance/synthetic-mpg01-service-history.json"), "mpg-service-history"),
     ):
@@ -3431,6 +3440,77 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         mpg_interlock_v2_checked = 1
     except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
         errors.append(f"MPG-01 Interlock v2 dual-channel HIL & model check (AN-MPG-018A): {exc}")
+    mpg_interlock_reliability_checked = 0
+    mpg_ir_result: dict[str, Any] | None = None
+    try:
+        ir_mech_model = load_mpg_mechanics_input(root / MPG_INPUT_REL)
+        ir_elec_model = load_mpg_electrical_input(root / MPG_ELECTRICAL_INPUT_REL)
+        mpg_ir_result = calculate_mpg_interlock_reliability(
+            ir_mech_model,
+            ir_elec_model,
+            mechanics_result=mpg_mechanics_result,
+            electrical_result=mpg_electrical_result,
+            interlock_v2_result=mpg_iv2_result,
+            dispatch_queue_result=mpg_dq_result,
+            data_root_override=root,
+        )
+        ir_text = mpg_interlock_reliability_result_json(mpg_ir_result)
+        ir_svg = render_mpg_interlock_reliability_drawing(mpg_ir_result, standalone=True)
+        ir_sum = mpg_ir_result["summary"]
+        if (
+            mpg_ir_result["status"] != "SIMULATED_UNREVIEWED"
+            or mpg_ir_result["acceptanceStatus"] != "NOT_ASSESSED"
+            or mpg_ir_result["reviewStatus"] != "UNREVIEWED"
+            or mpg_ir_result["physicalValidationPerformed"] is not False
+            or mpg_ir_result["fabricationRelease"] is not False
+            or mpg_ir_result["commercialDistributionInScope"] is not False
+            or mpg_ir_result["safetyRated"] is not False
+            or mpg_ir_result["certificationStatus"] != "NOT_CERTIFIED_PL_SIL_TBD"
+            or mpg_ir_result["reliabilityDataStatus"] != "TBD"
+            or mpg_ir_result["bandLabelNotice"] != "INDICATIVE_PFH_BAND_NOT_A_PL_CLAIM"
+            or not ir_sum["allUpstreamSyncMatched"]
+            or ir_sum["safetyFunctionsEvaluated"] != 8
+            or ir_sum["ctmcPureDu1oo1MaxAbsError"] > 1.0e-12
+            or ir_sum["ctmcIndependent1oo2MaxAbsError"] > 1.0e-12
+            or abs(ir_sum["spuriousRatio1oo2To1oo1"] - 2.0) > 1.0e-6
+            or mpg_ir_result["drawingFiles"] != [MPG_INTERLOCK_RELIABILITY_DRAWING_FILE]
+            or not ir_text.isascii()
+            or not ir_svg.isascii()
+        ):
+            raise ConfigError("AN-MPG-019A epistemic, sync, parity, ratio, drawing, or ASCII invariant failed")
+        ET.fromstring(ir_svg)
+        if full_repository:
+            if ir_text != mpg_interlock_reliability_result_json(
+                calculate_mpg_interlock_reliability(
+                    ir_mech_model,
+                    ir_elec_model,
+                    mechanics_result=mpg_mechanics_result,
+                    electrical_result=mpg_electrical_result,
+                    interlock_v2_result=mpg_iv2_result,
+                    dispatch_queue_result=mpg_dq_result,
+                    data_root_override=root,
+                )
+            ):
+                raise ConfigError("AN-MPG-019A calculation is not deterministic")
+            if mpg01_register_ids is not None:
+                si_doc = cached_json(root / "maintenance/mpg01/service-intervals.json")
+                svc_ids = {str(it["serviceId"]) for it in si_doc.get("items", [])}
+                with (root / "hardware/mpg01/bom/mpg01-bom.csv").open(newline="", encoding="utf-8") as handle:
+                    bom_ids = {row["item_id"] for row in csv.DictReader(handle, strict=True)}
+                an_ids = {
+                    p.name.split("-", 3)[:3] and "-".join(p.name.split("-")[:3])
+                    for p in (root / "hardware/mpg01/analysis").glob("AN-MPG-*.md")
+                }
+                known_ir_ids = mpg01_register_ids | svc_ids | bom_ids | an_ids
+                missing_ir = set(mpg_ir_result["traceIds"]) - known_ir_ids
+                if missing_ir:
+                    raise ConfigError(
+                        f"AN-MPG-019A traceIds missing from OCE-MPG-01 registers/maintenance/BOM: {', '.join(sorted(missing_ir))}"
+                    )
+            v050_outputs["mpg-interlock-reliability"] = parse_json_text(ir_text, "mpg-interlock-reliability-result")
+        mpg_interlock_reliability_checked = 1
+    except (ConfigError, OSError, ValueError, OverflowError, ET.ParseError) as exc:
+        errors.append(f"MPG-01 Interlock v2 CTMC reliability & proof-test screen (AN-MPG-019A): {exc}")
     mpg_manufacturing_gates_checked = 0
     if full_repository:
         try:
@@ -3858,6 +3938,7 @@ def _validate_repository_impl(root: str | Path | None = None) -> dict[str, Any]:
         "mpgVehicleErgonomicsChecked": mpg_vehicle_ergonomics_checked,
         "mpgPowerBlackoutEvChecked": mpg_power_blackout_ev_checked,
         "mpgInterlockV2Checked": mpg_interlock_v2_checked,
+        "mpgInterlockReliabilityChecked": mpg_interlock_reliability_checked,
         "mpgManufacturingGatesChecked": mpg_manufacturing_gates_checked,
         "fabricationReadinessChecked": fabrication_readiness_checked,
         "explorerArtifactsChecked": explorer_artifacts_checked,
